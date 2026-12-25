@@ -50,7 +50,7 @@ Tout le reste, l’IA le tranche, parmi les mêmes options que celles proposées
 
 ## Le dossier de décisions
 
-Le **dossier de décisions** réunit ce que l’IA a tranché à la place de l’utilisateur. `atelier decisions` ([Commandes](../reference/commandes#ligne-de-commande-atelier)) le calcule à la demande à partir de `review.md`, de `decisions.md`, de la spec, du plan et de git, sans écrire aucun fichier. La commande répond à tous les niveaux ; seule la [revue du chantier](../cycle/revue#dossier-de-decisions-en-minimal) en `minimal` le présente d’elle-même.
+Le **dossier de décisions** réunit ce que l’IA a tranché à la place de l’utilisateur. `atelier decisions` ([Commandes](../reference/commandes#ligne-de-commande-atelier)) le calcule à la demande à partir de `review.md`, de `decisions.md`, de la spec, du plan et de git, sans écrire aucun fichier. Il lit ces documents dans la [langue du chantier](../reference/configuration#langue-des-documents) et y reprend les références telles qu’elles sont écrites. La commande répond à tous les niveaux ; seule la [revue du chantier](../cycle/revue#dossier-de-decisions-en-minimal) en `minimal` le présente d’elle-même.
 
 Les entrées sortent dans cet ordre :
 

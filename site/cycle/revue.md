@@ -182,7 +182,7 @@ Pour la revue du chantier, ou d’un chantier à tranche unique, l’utilisateur
 2. Elle lance `atelier decisions` (après un `git fetch --unshallow` si la commande signale un clone superficiel).
 3. Elle présente la sortie **en entier**, avertissement, défauts et dernière ligne compris, puis demande de valider, ou de contester une entrée nommée.
 
-Une **entrée contestée** devient un nouveau point `RD7. Contestation de <référence> : <grief>` au tableau « À discuter » de la dernière revue du chantier, la référence étant celle de l’entrée. Le point se traite selon la réponse de l’utilisateur : c’est sa décision, sans `Claude`. L’entrée d’origine reste au dossier, annotée « contestée, voir RD7 ». Une correction de code qui en découle est relue par une revue sur son diff, hors du plafond de deux revues. Le dossier est ensuite présenté de nouveau et la validation redemandée.
+Une **entrée contestée** devient un nouveau point `RD7. Contestation de <référence> : <grief>` au tableau « À discuter » de la dernière revue du chantier (`Challenge to <référence> : <grief>` dans un chantier en anglais), la référence étant celle de l’entrée. Le point se traite selon la réponse de l’utilisateur : c’est sa décision, sans `Claude`. L’entrée d’origine reste au dossier, annotée « contestée, voir RD7 ». Une correction de code qui en découle est relue par une revue sur son diff, hors du plafond de deux revues. Le dossier est ensuite présenté de nouveau et la validation redemandée.
 
 La revue facultative d’un `SPIKE` sans TDD reste un choix de l’utilisateur à tous les niveaux.
 
