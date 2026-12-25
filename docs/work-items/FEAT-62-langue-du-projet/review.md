@@ -522,9 +522,9 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD21 (repris). `main` a 20 PR d'avance : 24 conflits, 8 specs closes à `slice: chantier`, version annoncée dépassée, code nouveau écrit pour le français seul | plugins/atelier/lib/decisions*.mjs | reporté (tranche 16) : `main` intégré, specs et annonce corrigées ; reste le dossier de décisions, qui lit encore un chantier anglais en français. Choix de l'utilisateur |
+| RD21 (repris). `main` a 20 PR d'avance : 24 conflits, 8 specs closes à `slice: chantier`, version annoncée dépassée, code nouveau écrit pour le français seul | plugins/atelier/lib/decisions*.mjs | corrigé (876751e), reporté de la tranche 15 : `main` intégré, specs et annonce corrigées en tranche 15, dossier de décisions lu dans la langue du chantier en tranche 16 |
 | RD22. Trois comportements anglais nés de la fusion ne sont protégés par aucun test | lib/slices.mjs, lib/review-points-validation.mjs, lib/cli/spec.mjs:85 | test ajouté (4d0c0b1) |
-| RD23. `atelier decisions` ne refuse pas un chantier illisible | lib/cli/decisions.mjs:126 | reporté (tranche 16) : même ligne de code que la lecture dans la langue du chantier, à écrire en TDD (AC-4). Choix de l'utilisateur |
+| RD23. `atelier decisions` ne refuse pas un chantier illisible | lib/cli/decisions.mjs:126 | corrigé (876751e), reporté de la tranche 15 |
 
 - Informations :
   - Historique de la vue d'ensemble : « Verdict » et « Date » sont les mêmes mots en français et en anglais ; un bilan anglais est donc déjà lu.
@@ -553,3 +553,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - Retrait de la sous-puce de la tranche 16 dans `plan.md` : aligné sur celui de la tranche 15.
 - Bilan de la revue : RD22 réglé, chacun des trois tests échoue seul quand le code qu'il couvre est cassé.
+
+## Revue 1 : tranche 16 : 2026-12-25
+- Commit revu : 17964dfd6a496198764d435eb5efa24137c92f54
+- Base : 89edafa561960052a3fead002de0704f835641d9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Les trois termes des références composées entrent aussi dans la consigne de langue : sans conséquence, l'agent recopie la référence déjà composée.
+  - `decisions-entries.test.mjs` importe `./helpers.mjs` sur deux lignes, pour ne pas toucher une ligne figée.
+  - `site/reference/limites.md` couvre OD44 par une phrase générale, sans citer le dossier de décisions.
+- Bilan de la revue : RD21 et RD23, reportés de la tranche 15, sont réglés ; AC-4, AC-5, AC-6, AC-9, AC-12 et AC-15 couverts. En français, `atelier decisions` rend la même sortie qu'avant sur les 108 chantiers du dépôt.
