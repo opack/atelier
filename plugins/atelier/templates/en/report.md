@@ -11,7 +11,7 @@ For a FIX: sections 1, 2, 4, 7 and 8 are enough, plus the actual cause. -->
 |---|---|---|
 
 <!-- Deviations from the spec, and why. -->
-<!-- Work item that had a one-off proof (nothing to write otherwise): one line per removed proof, from the trace in decisions.md: `file › name`, what it proved, commit where it was present, result of the last run. Then the PR that keeps this commit (`PR : <link>`; in a companion, the `PR du client` line under the title); without a PR, write “no PR at closing”: nothing guarantees that the commit survives. -->
+<!-- Work item that had a one-off proof (nothing to write otherwise): one line per removed proof, from the trace in decisions.md: `file › name`, what it proved, commit where it was present, result of the last run. Then the PR that keeps this commit (`PR : <link>`; in a companion, the `Client PR` line under the title); without a PR, write “no PR at closing”: nothing guarantees that the commit survives. -->
 
 ## 3. Technical choices
 <!-- Choices specific to the work item, one line each. A project-scope decision is not written here: refer to its ADR by number (“ADR NNNN : title”). -->

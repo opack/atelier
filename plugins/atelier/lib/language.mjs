@@ -105,6 +105,7 @@ function instructionIn(language) {
     'Les skills citent les titres, colonnes et mots-clés en français ; dans les documents, écris leur équivalent (français → anglais) :',
     ...correspondence(VOCABULARIES[language], VOCABULARIES[SKILLS_LANGUAGE]),
     `Pour un titre absent de cette liste, reprends celui du template anglais (\`atelier template <nom>\`, avec \`--language ${language}\` pour une spec).`,
+    `Tout autre texte français que tu recopies dans un document (donné par les skills, les modèles ou une sortie de la CLI, dont \`validationReason\`) s’y écrit en ${LANGUAGE_NAMES[language]}.`,
   ].join('\n')
 }
 
