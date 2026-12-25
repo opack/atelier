@@ -19,3 +19,13 @@
 - Contexte : la spec ne nomme pas le mode compagnon, où la spec d'un chantier vit hors du dépôt du projet.
 - Écarté : amender la spec, parce qu'appliquée telle quelle elle donne un seul comportement ; autoriser les retouches après le retour en compagnon, parce qu'AC-12 les renvoie à la branche du chantier sans exception.
 - Conséquence : le projet revient sur sa branche d'origine, le compagnon ne change pas de branche ; « sans la spec » (AC-6) y est vrai d'office ; même message de fin.
+
+## 2026-12-25 (Claude) : une valeur d'option inconnue est signalée même quand un paramètre l'emporte
+- Contexte : AC-4 ne fixe que le mode ; rien ne dit si l'avertissement d'AC-3 reste avec `--switch` ou `--no-switch`.
+- Écarté : se taire dans ce cas, parce que le réglage de l'utilisateur est faux de toute façon et le resterait sans qu'il le sache.
+- Conséquence : même conduite qu'`agent-settings` ; aucun test ne fige ce choix.
+
+## 2026-12-25 (Claude) : un `--user` répété n'est pas refusé
+- Contexte : `agent-settings` refuse une option répétée ; ni la spec ni le plan ne le demandent ici.
+- Écarté : le même refus, parce que seule la skill appelle la commande, avec un seul `--user` (ADR 0061).
+- Conséquence : la dernière valeur l'emporte.
