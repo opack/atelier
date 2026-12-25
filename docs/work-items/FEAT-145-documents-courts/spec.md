@@ -18,7 +18,7 @@ rel_parent: EPIC-131
 <!-- Pourquoi maintenant ? Qui est concerné ? Quel problème (pas la solution) ?
 Questions si manquant : quel problème utilisateur, observé où ? Que se passe-t-il si on ne fait rien ? -->
 
-Lot 2 d'EPIC-131. Les documents de chantier sont trop longs pour être vraiment relus (mesures au §2 de l'EPIC). La recopie n'en est qu'une partie : la recopie mot pour mot représente 13 % d'un bilan médian, mais dépasse un tiers des plus longs, surtout par la reprise des points de `review.md`. À l'inverse, un quart des points repris au bilan ne disent rien (« RD1, corrigé (0ebd2f4) ») : ni résumé, ni détail.
+Lot 2 d'EPIC-131. Les documents de chantier sont trop longs pour être vraiment relus (mesures au §2 de l'EPIC). La recopie n'en est qu'une partie : la recopie mot pour mot représente 13 % d'un bilan médian, mais de 36 à 65 % dans les six pires, surtout par la reprise des points de `review.md`. À l'inverse, un quart des points repris au bilan ne disent rien (« RD1, corrigé (0ebd2f4) ») : ni résumé, ni détail.
 
 Sans ce lot, l'utilisateur signe et valide des textes qu'il survole.
 
