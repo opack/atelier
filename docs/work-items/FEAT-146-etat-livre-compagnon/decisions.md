@@ -1,0 +1,28 @@
+# Décisions : FEAT-146 État « Livré » d'un chantier en mode compagnon
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui s'impose aux chantiers suivants (portée projet) devient un ADR proposé, créé au moment de la décision (pas à la clôture) par la recette de `/atelier:plan` §5 étape 4 (`atelier adr new <slug> '<titre>'`, qui réserve le numéro) ; l'entrée porte la ligne `- Portée : projet, ADR NNNN`, et l'utilisateur l'accepte ou le rejette par `/atelier:adr NNNN` avant la clôture.
+Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de supervision, porte `(Claude)` après la date : `## AAAA-MM-JJ (Claude) : …` ; une entrée sans ce marqueur porte un accord humain.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+- Portée : projet, ADR NNNN (seulement si la décision s'impose aux chantiers suivants)
+-->
+
+## 2026-12-25 : en compagnon, la livraison vit dans la spec, à côté du statut
+- Contexte : `done` ne dit pas si le client a fusionné le code.
+- Écarté : la branche registre `atelier`, parce qu'elle sert à réserver des numéros (ADR 0055) et que l'état d'un chantier vit dans sa spec (ADR 0003).
+- Écarté : une base SQLite, et tout stockage nouveau en mode projet.
+- Conséquence : `pr_url` (une URL, pas un numéro de PR) et `delivered_at` dans l'en-tête ; une dépendance se lève toujours à `done`.
+- Portée : projet, ADR 0068
+
+## 2026-12-25 : une PR lue fusionnée s'affiche « Livré » sans demander, et ne s'écrit qu'avec un accord
+- Contexte : la vue d'ensemble lit l'état de la PR à chaque ouverture.
+- Écarté : écrire dans la spec sans demander.
+- Portée : projet, ADR 0068
+
+## 2026-12-25 : une PR fermée sans fusion laisse le chantier « Clos » et se signale
+- Écarté : un champ et un état « non livré ».
+- Conséquence : le signalement dure jusqu'à un autre lien ou une déclaration à la main.
