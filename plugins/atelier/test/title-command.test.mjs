@@ -88,7 +88,7 @@ describe('title of the active work item', () => {
   })
 
   it('en revue du chantier, {slice} et {slices} sont vides et {progress} vaut review [FEAT-107 AC-3]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     assert.equal(titleOk(directory, {}, 'slice={slice};slices={slices};progress={progress}'), 'slice=;slices=;progress=review')
   })
 
@@ -258,5 +258,28 @@ describe('title: lot of a child in the plan of its EPIC', () => {
     writeWorkItem(directory, { id: 'EPIC-55', relations: { branch: '' } })
     commitSpec(directory)
     assert.equal(titleOk(directory, {}, 'epic={epic};lot={lot}'), 'epic=55;lot=')
+  })
+})
+
+describe('title of a work item that cannot be read', () => {
+  const PLACEHOLDERS = 'id={id};title={title};epic={epic};lot={lot};slice={slice};slices={slices}'
+
+  // FEAT-20 in slice 2 of 3, cited by the first lot of EPIC-55, the spec of one of them (`id`) having the header `values`.
+  function childWith(id, values) {
+    const directory = childOfLots(['FEAT-20'])
+    setHeader(directory, id, values)
+    return directory
+  }
+
+  it('un chantier actif illisible garde son identifiant, son titre et son EPIC, sans tranche [FEAT-62 AC-4, AC-13]', () => {
+    for (const values of [{ language: 'de' }, { slice: 'chantier' }]) {
+      const label = JSON.stringify(values)
+      assert.equal(titleOk(childWith('FEAT-20', values), {}, PLACEHOLDERS), 'id=FEAT-20;title=Essai FEAT-20;epic=55;lot=1;slice=;slices=', label)
+    }
+  })
+
+  it('un EPIC parent illisible laisse {lot} vide, le reste du titre se lit [FEAT-62 AC-4]', () => {
+    const directory = childWith('EPIC-55', { language: 'de' })
+    assert.equal(titleOk(directory, {}, PLACEHOLDERS), 'id=FEAT-20;title=Essai FEAT-20;epic=55;lot=;slice=2;slices=3')
   })
 })

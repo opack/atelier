@@ -183,7 +183,7 @@ describe('validation of the review of an English work item', () => {
     const result = validationOf([
       { title: `Review 1 : slice 3 : ${DATE}`, discuss: [['RD1. Point', FILE, 'fixed']] },
       { title: `Review 1 : work item : ${DATE}`, discuss: [['RD2. Point', FILE, 'fixed']] },
-    ], { slice: 'chantier', last_slice: '3' })
+    ], { slice: 'work-item', last_slice: '3' })
     assert.deepEqual([result.validation, result.reviewCount, result.waiting], ['user', 1, []])
   })
 

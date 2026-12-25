@@ -78,13 +78,13 @@ describe('atelier list --problems --json', () => {
     }
   })
 
-  it('identique à la clé problems de atelier overview --json, dont schemaVersion vaut toujours 1 [FEAT-89 AC-1]', () => {
+  it('identique à la clé problems de atelier overview --json, dont schemaVersion vaut toujours 2 [FEAT-89 AC-1]', () => {
     const directory = duplicatesWorld()
     const problems = problemsOf(directory)
     const result = run(directory, 'overview', '--json')
     assert.equal(result.status, 0, result.output)
     const model = JSON.parse(result.stdout)
-    assert.equal(model.schemaVersion, 1)
+    assert.equal(model.schemaVersion, 2)
     assert.deepEqual(model.problems, problems)
   })
 

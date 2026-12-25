@@ -102,7 +102,7 @@ function mixedLanguagesRepository() {
       { id: 'EPIC-2', relations: en, files: { 'plan.md': epicPlanIn('en', ['FEAT-10', 'FEAT-99']) } },
       { id: 'FEAT-10', tdd: 'yes', relations: { slice: 2, rel_parent: 'EPIC-2', rel_origin: 'FEAT-21/F1' }, files: { 'plan.md': threeSlices } },
       { id: 'FEAT-11', tdd: 'yes', relations: { ...en, rel_parent: 'EPIC-1' }, files: { 'plan.md': englishPlan } },
-      { id: 'FEAT-12', tdd: 'yes', relations: { ...en, slice: 'chantier' }, body: reopened, files: { 'plan.md': englishPlan } },
+      { id: 'FEAT-12', tdd: 'yes', relations: { ...en, slice: 'work-item' }, body: reopened, files: { 'plan.md': englishPlan } },
       { id: 'TEC-13', status: 'draft', relations: { ...en, rel_depends_on: 'FEAT-20' } },
       { id: 'TEC-14', status: 'draft', relations: { rel_depends_on: 'FEAT-21' } },
       done('FEAT-20', '2026-12-01', {}, '# Bilan\n\n## 7. Suites\n- F1 : one\n- F2 : two\n  - faite le 2026-12-02 : checked\n'),

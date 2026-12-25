@@ -14,14 +14,14 @@ describe('refusing open review points in the CLI', () => {
   function reviewedWithReviewText(reviewText) {
     const directory = makeSlicedRepository({ tdd: 'no' })
     commitFiles(directory, { 'src/a.mjs': 'code\n', [path.relative(directory, reviewPath(directory))]: reviewText }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     return directory
   }
 
-  for (const [label, options] of [['revue de tranche', { slice: 2 }], ['revue du chantier', { slice: 'chantier', extra: { last_slice: '3' } }]]) {
+  for (const [label, options] of [['revue de tranche', { slice: 2 }], ['revue du chantier', { slice: 'work-item', extra: { last_slice: '3' } }]]) {
     it(`set-reviewed refuse un point ouvert de la copie de travail de review.md (${label}), sans rien écrire dans la spec [TEC-15 AC-8]`, () => {
       const { directory } = tracedSlice(options)
-      writeFileSync(reviewPath(directory), openPoint.replace('tranche 2', options.slice === 'chantier' ? 'chantier' : 'tranche 2'))
+      writeFileSync(reviewPath(directory), openPoint.replace('tranche 2', options.slice === 'work-item' ? 'chantier' : 'tranche 2'))
       const before = specFileText(directory, 'FEAT-20')
       const { status, output } = atelierRun(directory, 'set-reviewed')
       assert.notEqual(status, 0, output)

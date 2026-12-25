@@ -105,14 +105,14 @@ describe('tests of an English work item reopened, frozen and left out of TDD', (
 
   it('en revue d’ensemble, la réouverture rend la phase d’écriture des tests, et l’en-tête slice garde la valeur chantier [FEAT-62 AC-5]', () => {
     const { directory } = englishSliceTwo()
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3' })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3' })
     assert.equal(phaseOf(directory), 'none')
     atelierOk(directory, 'reopen-tests', 'missing case')
     commitSpec(directory)
     assert.equal(phaseOf(directory), 'writing-tests')
     freeze(directory, { 'test/forgotten.test.mjs': 'missing case\n' })
     assert.equal(phaseOf(directory), 'implementing')
-    assert.equal(specData(directory, 'FEAT-20').slice, 'chantier')
+    assert.equal(specData(directory, 'FEAT-20').slice, 'work-item')
   })
 
   it('set-tdd trace en anglais le TDD de la tranche en cours [FEAT-62 AC-5]', () => {

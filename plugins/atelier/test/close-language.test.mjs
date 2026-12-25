@@ -81,7 +81,7 @@ describe('closing an English work item', () => {
   function closable() {
     const directory = makeSlicedRepository({ plan: englishPlan, tdd: 'no', header: { language: 'en' } })
     commitFiles(directory, { 'src/a.mjs': 'code\n', 'docs/adr/0001-one.md': adrText('0001'), ...documents }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     return directory
   }
 

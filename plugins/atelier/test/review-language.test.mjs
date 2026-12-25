@@ -7,6 +7,8 @@ import { reviewSectionRefusal, reviewTitleScope } from '../lib/review-sections.m
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { assertLine, atelierOk, atelierRun, atSliceTwo, commitFiles, headOf, reviewTextOf, setHeader, slicedWorkItem, specData, specFileText, tracedSlice, workItemDirectoryOf } from './helpers.mjs'
 import { englishPlan, englishReviewTextOf, pseudoVocabulary } from './helpers-language.mjs'
+import { listed, threeSlices } from './helpers.mjs'
+import { overviewOf } from './helpers-overview.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
 const DATE = '2026-12-23'
@@ -38,7 +40,7 @@ describe('review section of the scope under review, in the language of the work 
   // Each scope under review: the work item, its English words, the French ones.
   const scopes = [
     ['tranche 2', (text) => sliced({ slice: '2' }, text), 'slice 2', 'tranche 2'],
-    ['revue du chantier', (text) => sliced({ slice: 'chantier', last_slice: '3' }, text), 'work item', 'chantier'],
+    ['revue du chantier', (text) => sliced({ slice: 'work-item', last_slice: '3' }, text), 'work item', 'chantier'],
     ['chantier à tranche unique', single, 'work item', 'chantier'],
     ['revue d’ensemble d’un EPIC', epic, 'overall', 'ensemble'],
   ]
@@ -97,16 +99,16 @@ describe('atelier set-reviewed on an English work item', () => {
     assert.deepEqual({ slice, sliceTdd }, { slice: '3', sliceTdd: 'no' })
   })
 
-  it('la revue de la dernière tranche écrit chantier dans l’en-tête slice, comme en français [FEAT-62 AC-5]', () => {
+  it('la revue de la dernière tranche écrit work-item dans l’en-tête slice, comme en français [FEAT-62 AC-5]', () => {
     const directory = englishSlice(3)
     writeReviewText(directory, englishReviewTextOf([{ title: `Review 1 : slice 3 : ${DATE}` }]))
     atelierOk(directory, 'set-reviewed')
     const { slice, last_slice: lastSlice } = specData(directory, 'FEAT-20')
-    assert.deepEqual({ slice, lastSlice }, { slice: 'chantier', lastSlice: '3' })
+    assert.deepEqual({ slice, lastSlice }, { slice: 'work-item', lastSlice: '3' })
   })
 
   it('la revue du chantier s’enregistre, puis une revue périmée exige une section dont le « Reviewed commit » est postérieur [FEAT-62 AC-5]', () => {
-    const directory = englishSlice('chantier', { last_slice: '3' })
+    const directory = englishSlice('work-item', { last_slice: '3' })
     const reviewed = headOf(directory)
     const first = englishReviewTextOf([{ title: `Review 1: work item: ${DATE}`, commit: reviewed }])
     writeReviewText(directory, first)
@@ -132,6 +134,34 @@ describe('atelier set-reviewed on an English work item', () => {
     assertLine(assertRefused(directory, 'sans traitement'), [/RB1\. Point/, /Resolution/, /fixed, test added/])
     writeReviewText(directory, reviewWith('fixed').replace('### Blocking', '### Bloquant'))
     assertLine(assertRefused(directory, 'titre français'), [/Blocking/, /To discuss/])
+  })
+
+  it('la revue du chantier propose un sujet de commit dans la langue du chantier : review work item [FEAT-62 AC-5]', () => {
+    const directory = englishSlice('work-item', { last_slice: '3' })
+    writeReviewText(directory, englishReviewTextOf([{ title: `Review 1 : work item : ${DATE}`, commit: headOf(directory) }]))
+    assert.match(atelierOk(directory, 'set-reviewed'), /: \[FEAT-20\] review work item\s*$/)
+  })
+})
+
+describe('codes of the scope under review, the same in every language', () => {
+  const languages = [
+    ['fr', {}, threeSlices, reviewTextOf([{ title: `Revue 1 : tranche 3 : ${DATE}` }])],
+    ['en', { language: 'en' }, englishPlan, englishReviewTextOf([{ title: `Review 1 : slice 3 : ${DATE}` }])],
+  ]
+  const scopeOf = (directory) => JSON.parse(atelierOk(directory, 'review-ids', '--json')).scope
+
+  it('la dernière tranche revue, le chantier passe à slice: work-item : étape work-item-review dans list et overview, portée slice N puis work-item dans review-ids [FEAT-62 AC-13, AC-14]', () => {
+    for (const [language, header, plan, reviewText] of languages) {
+      const { directory } = tracedSlice({ slice: 3, plan, extra: header })
+      writeReviewText(directory, reviewText)
+      assert.equal(scopeOf(directory), 'slice 3', language)
+      atelierOk(directory, 'set-reviewed')
+      assert.equal(specData(directory, 'FEAT-20').slice, 'work-item', language)
+      assert.equal(scopeOf(directory), 'work-item', language)
+      for (const [command, items] of [['list', listed(directory)], ['overview', overviewOf(directory).model.workItems]]) {
+        assert.deepEqual(items.map(({ id, step }) => [id, step]), [['FEAT-20', 'work-item-review']], `${command}, ${language}`)
+      }
+    }
   })
 })
 

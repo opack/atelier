@@ -32,7 +32,7 @@ describe('prochaine étape selon la trace manquante', () => {
     assertNamesReviewer(nextAction(slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices })), 'test-reviewer', '/atelier:write-tests', 'tranche 2')
     assertNamesReviewer(nextAction(slicedWorkItem({ slice: '2', slice_base: base, tests_reviewed_at: '' }, { plan: twoSlices })), 'test-reviewer', '/atelier:write-tests', 'tranche 2, trace vide')
     assertNamesReviewer(nextAction(slicedWorkItem({}, { plan: planOf([1]) })), 'test-reviewer', '/atelier:write-tests', 'tranche unique')
-    const refreezing = { ...slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices }), facts: { refreezing: true } }
+    const refreezing = { ...slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base }, { plan: twoSlices }), facts: { refreezing: true } }
     assertNamesReviewer(nextAction(refreezing, 'none'), 'test-reviewer', '/atelier:write-tests', 'tests rouverts en revue du chantier')
   })
 
@@ -82,7 +82,7 @@ describe('prochaine étape selon la trace manquante', () => {
     const cases = [
       ['tranche « TDD : non »', nextAction(slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: 'no' }, { plan: twoSlices }), 'none', [], true)],
       ['chantier sans TDD', nextAction(signedTec, 'none', [], true)],
-      ['revue du chantier', nextAction(slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none')],
+      ['revue du chantier', nextAction(slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none')],
     ]
     for (const [label, action] of cases) {
       assert.equal(action.command, '/atelier:review', label)

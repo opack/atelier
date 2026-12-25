@@ -79,10 +79,10 @@ describe('atelier overview --json, follow-ups judged in the reference branch', (
   const followUp = (id) => modelOf().followUps.find((entry) => entry.id === id)
   const ids = () => modelOf().followUps.map((entry) => entry.id)
 
-  it('clé followUps aux entrées de clés exactes, dans l’ordre de atelier follow-ups (date de clôture, numéro de chantier, numéro de suite), schemaVersion 1 [FEAT-88 AC-1]', () => {
+  it('clé followUps aux entrées de clés exactes, dans l’ordre de atelier follow-ups (date de clôture, numéro de chantier, numéro de suite), schemaVersion 2 [FEAT-88 AC-1]', () => {
     const model = modelOf()
     assert.equal(model.referenceBranch, 'origin/main')
-    assert.equal(model.schemaVersion, 1)
+    assert.equal(model.schemaVersion, 2)
     assert.deepEqual(model.unavailable, [])
     assert.deepEqual(ids(), ['REF-20/F1', 'FIX-10/F1', 'FIX-10/F2', 'FIX-10/F5', 'FIX-10/F6', 'FIX-10/F7', 'FIX-10/F8', 'FIX-10/F9'])
     for (const entry of model.followUps) {

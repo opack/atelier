@@ -87,7 +87,7 @@ describe('review and next slice', () => {
       writeReview(directory, 'FEAT-20', ['tranche 3'])
       const output = atelierOk(directory, 'set-reviewed')
       const data = specData(directory, 'FEAT-20')
-      assert.equal(data.slice, 'chantier')
+      assert.equal(data.slice, 'work-item')
       assert.equal(data.last_slice, '3')
       assert.equal(data.slice_base, head)
       assert.equal(data.tests_commit, testsCommit)
@@ -103,13 +103,13 @@ describe('review and next slice', () => {
   })
 
   it('en revue du chantier, set-reviewed écrit reviewed_commit sans toucher à slice [FEAT-7 AC-16]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     const head = headOf(directory)
     writeReview(directory, 'FEAT-20', ['chantier'])
     atelierOk(directory, 'set-reviewed')
     const data = specData(directory, 'FEAT-20')
     assert.equal(data.reviewed_commit, head)
-    assert.equal(data.slice, 'chantier')
+    assert.equal(data.slice, 'work-item')
   })
 
   it('un chantier à tranche unique enregistre le commit revu dans reviewed_commit [FEAT-7 AC-16]', () => {
@@ -213,7 +213,7 @@ describe('commit hint of set-reviewed and the declared commit format', () => {
   })
 
   it('la revue du chantier propose le sujet construit selon le format déclaré [FEAT-47 AC-12]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     withCommitFormat(directory, '<ID>: <description>')
     writeReview(directory, 'FEAT-20', ['chantier'])
     const output = atelierOk(directory, 'set-reviewed')

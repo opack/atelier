@@ -14,7 +14,7 @@ import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, poin
 // item with a single slice), then the spec and review.md committed with code written after the review.
 function staleWholeReview(kind) {
   const { directory, base } = kind === 'sliced'
-    ? tracedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    ? tracedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     : tracedSlice({ slice: 1, plan: null })
   writeReview(directory, 'FEAT-20', ['chantier'])
   atelierOk(directory, 'set-reviewed')
@@ -162,7 +162,7 @@ describe('atelier set-reviewed : revue du chantier périmée', () => {
   })
 
   it('sans revue du chantier enregistrée, ne contrôle pas le commit revu de la section [FEAT-109 AC-22]', () => {
-    const { directory } = tracedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    const { directory } = tracedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     writeReview(directory, 'FEAT-20', ['chantier'], ['abc1234'])
     assertRecordedAtHead(directory, 'première revue du chantier')
   })
@@ -188,7 +188,7 @@ describe('atelier status --json : le commit à écrire dans une section de revue
   })
 
   it('donne head pendant une tranche et avant la première revue du chantier [FEAT-109 AC-22]', () => {
-    for (const [options, label] of [[{ slice: 2 }, 'tranche 2'], [{ slice: 'chantier', extra: { last_slice: '3' } }, 'revue du chantier'], [{ slice: 1, plan: null }, 'tranche unique']]) {
+    for (const [options, label] of [[{ slice: 2 }, 'tranche 2'], [{ slice: 'work-item', extra: { last_slice: '3' } }, 'revue du chantier'], [{ slice: 1, plan: null }, 'tranche unique']]) {
       const { directory } = tracedSlice(options)
       const status = JSON.parse(atelierOk(directory, 'status', '--json'))
       assert.equal(status.head, headOf(directory), label)

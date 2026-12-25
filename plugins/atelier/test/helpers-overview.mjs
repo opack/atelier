@@ -33,7 +33,7 @@ function overviewWorld() {
   writeWorkItem(directory, { id: 'EPIC-1', status: 'signed' })
   writeWorkItem(directory, { id: 'FEAT-20', tdd: 'yes', relations: { slice: 2 }, files: PLAN_OF_FOUR })
   writeWorkItem(directory, { id: 'FEAT-21', tdd: 'yes' })
-  writeWorkItem(directory, { id: 'FEAT-22', tdd: 'yes', relations: { slice: 'chantier' }, files: PLAN_OF_FOUR })
+  writeWorkItem(directory, { id: 'FEAT-22', tdd: 'yes', relations: { slice: 'work-item' }, files: PLAN_OF_FOUR })
   writeWorkItem(directory, { id: 'FIX-23', status: 'done', tdd: 'yes', relations: { slice: 3 }, files: PLAN_OF_THREE })
   writeWorkItem(directory, { id: 'FEAT-24', tdd: 'yes', relations: { slice: 5 }, files: PLAN_OF_FOUR })
   writeWorkItem(directory, { id: 'TEC-25', status: 'draft', relations: { created_at: '2026-12-07' } })

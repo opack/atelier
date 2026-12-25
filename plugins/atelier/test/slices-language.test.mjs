@@ -70,9 +70,9 @@ describe('slices of a plan read in its language', () => {
     assert.deepEqual(noCodeSlices(frenchKeywords, VOCABULARIES.en), [])
   })
 
-  it('la tranche en cours d’un chantier anglais suit son plan anglais, et sa revue d’ensemble garde la valeur d’en-tête chantier [FEAT-62 AC-5]', () => {
+  it('la tranche en cours d’un chantier anglais suit son plan anglais, et sa revue d’ensemble garde la valeur d’en-tête work-item [FEAT-62 AC-5]', () => {
     assert.deepEqual(sliceState(englishWorkItem()), { model: 'sliced', slice: 1, sliceCount: 3 })
-    assert.deepEqual(sliceState(englishWorkItem({ slice: 'chantier' })), { model: 'sliced', slice: 'chantier', sliceCount: 3 })
+    assert.deepEqual(sliceState(englishWorkItem({ slice: 'work-item' })), { model: 'sliced', slice: 'work-item', sliceCount: 3 })
     assert.equal(sliceIsDeclaredNoCode(DEFAULT_CONFIG, englishWorkItem({ slice: '2' })), false)
     assert.equal(sliceIsDeclaredNoCode(DEFAULT_CONFIG, englishWorkItem({ slice: '3' })), true)
   })

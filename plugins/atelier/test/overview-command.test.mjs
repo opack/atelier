@@ -29,10 +29,10 @@ describe('atelier overview --json', () => {
     return found
   }
 
-  it('sort en code 0 un JSON aux clés de premier niveau du contrat, schemaVersion 1, date ISO, mode projet, branche de référence résolue [FEAT-87 AC-1]', () => {
+  it('sort en code 0 un JSON aux clés de premier niveau du contrat, schemaVersion 2, date ISO, mode projet, branche de référence résolue [FEAT-87 AC-1]', () => {
     const model = modelOf()
     assert.deepEqual(Object.keys(model).sort(), TOP_LEVEL_KEYS)
-    assert.equal(model.schemaVersion, 1)
+    assert.equal(model.schemaVersion, 2)
     assert.match(model.generatedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/)
     const age = Date.now() - Date.parse(model.generatedAt)
     assert.ok(age >= 0 && age < 10 * 60 * 1000, `generatedAt n’est pas l’heure de la génération : ${model.generatedAt}`)
@@ -58,7 +58,7 @@ describe('atelier overview --json', () => {
     for (const workItem of model.workItems) {
       assert.equal(workItem.step, listedById.get(workItem.id).step, workItem.id)
     }
-    assert.equal(item('FEAT-22').step, 'chantier-review')
+    assert.equal(item('FEAT-22').step, 'work-item-review')
     assert.deepEqual(item('FEAT-20').slice, { current: 2, count: 4 })
     assert.deepEqual(item('FEAT-24').slice, { current: 5, count: 4 })
     for (const id of ['FEAT-21', 'FEAT-22', 'FIX-23', 'TEC-25', 'FEAT-40']) {

@@ -89,7 +89,7 @@ describe('atelier set-reviewed : section de revue exigée pour la portée en cou
   })
 
   it('refuse sans section la revue du chantier, sans écrire reviewed_commit [FEAT-109 AC-11]', () => {
-    const directory = tracedSlice({ slice: 'chantier', extra: { last_slice: '3' } }).directory
+    const directory = tracedSlice({ slice: 'work-item', extra: { last_slice: '3' } }).directory
     assertSectionMissing(directory, 'revue du chantier')
     assert.ok(!specData(directory, 'FEAT-20').reviewed_commit, 'reviewed_commit non écrit')
   })
@@ -147,7 +147,7 @@ describe('atelier set-reviewed : les sections des autres portées ne comptent pa
   })
 
   it('pendant la revue du chantier, ne compte pas les sections des tranches [FEAT-109 AC-12]', () => {
-    const directory = tracedSlice({ slice: 'chantier', extra: { last_slice: '3' } }).directory
+    const directory = tracedSlice({ slice: 'work-item', extra: { last_slice: '3' } }).directory
     writeReview(directory, 'FEAT-20', ['tranche 1', 'tranche 2', 'tranche 3'])
     assertSectionMissing(directory, 'revue du chantier')
     assert.ok(!specData(directory, 'FEAT-20').reviewed_commit, 'reviewed_commit non écrit')
@@ -169,7 +169,7 @@ describe('atelier set-reviewed : les sections des autres portées ne comptent pa
     const single = tracedSlice({ slice: 1, plan: null }).directory
     writeReview(single, 'FEAT-20', ['ensemble'])
     assertSectionMissing(single, 'tranche unique')
-    const whole = tracedSlice({ slice: 'chantier', extra: { last_slice: '3' } }).directory
+    const whole = tracedSlice({ slice: 'work-item', extra: { last_slice: '3' } }).directory
     writeReview(whole, 'FEAT-20', ['ensemble'])
     assertSectionMissing(whole, 'revue du chantier')
   })
@@ -230,7 +230,7 @@ describe('atelier set-reviewed : titres de revue mal formés', () => {
     assert.match(singleOutput, EXPECTED_FORM)
     assertCites(singleOutput, 'Revue 1 : 2026-12-09')
 
-    const whole = tracedSlice({ slice: 'chantier', extra: { last_slice: '3' } }).directory
+    const whole = tracedSlice({ slice: 'work-item', extra: { last_slice: '3' } }).directory
     writeTitles(whole, 'FEAT-20', ['Revue 1 : tranche 3 : 2026-12-09', 'Revue 1 : chantier : 2026-12-10', 'Revue 2 : 2026-12-10'])
     const wholeOutput = assertRefused(whole, 'revue du chantier')
     assert.match(wholeOutput, EXPECTED_FORM)

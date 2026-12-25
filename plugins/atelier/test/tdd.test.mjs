@@ -160,12 +160,12 @@ describe('freezing the tests of a slice', () => {
     assert.deepEqual(amendmentEntries(directory, 'FEAT-20'), [], 'aucune entrée de gel')
   })
 
-  it('en revue du chantier, la réouverture vide tests_commit, garde slice: chantier ; le gel suivant accepte les modifications [FEAT-7 AC-10]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+  it('en revue du chantier, la réouverture vide tests_commit, garde slice: work-item ; le gel suivant accepte les modifications [FEAT-7 AC-10]', () => {
+    const { directory } = implementedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     atelierOk(directory, 'reopen-tests', 'AC', 'sans', 'test')
     let data = specData(directory, 'FEAT-20')
     assert.equal(data.tests_commit ?? '', '')
-    assert.equal(data.slice, 'chantier')
+    assert.equal(data.slice, 'work-item')
     assert.match(amendmentEntries(directory, 'FEAT-20').at(-1), /tests rouverts/)
     commitSpec(directory)
     assert.equal(JSON.parse(atelierOk(directory, 'status', '--json')).workItem.testDrivenPhase, 'writing-tests')
@@ -174,7 +174,7 @@ describe('freezing the tests of a slice', () => {
     atelierOk(directory, 'freeze-tests')
     data = specData(directory, 'FEAT-20')
     assert.ok(data.tests_commit)
-    assert.equal(data.slice, 'chantier')
+    assert.equal(data.slice, 'work-item')
   })
 
   it('refuse le gel et la revue quand slice_base n’est plus un ancêtre de HEAD [FEAT-7 AC-11]', () => {

@@ -5,6 +5,8 @@ import { describe, it } from 'node:test'
 import { applyToolEdit, parseFrontMatter } from '../lib/common.mjs'
 import { decide, makeWorkItemsRepository, signedWorkItem, threeSlices, workItemDirectoryOf } from './helpers.mjs'
 import { configDirectory, hookIn } from './helpers-companion.mjs'
+import { headOf, setHeader } from './helpers.mjs'
+import { englishPlan } from './helpers-language.mjs'
 
 // The write guard on the documents of a work item in another language than French, and on `language` itself.
 // The terms are written in full, never taken from the vocabulary under test.
@@ -157,6 +159,22 @@ describe('write guard hook with an unknown language', () => {
 
   it('le code d’un chantier signé de langue inconnue est refusé en renvoyant l’utilisateur à la spec [FEAT-62 AC-18]', () => {
     assertUserMustCorrectSpec(writeCode(repositoryOf({ language: 'de', plan: threeSlices })), 'code')
+  })
+
+  it('le code d’un chantier signé dont la valeur de slice est inconnue est refusé de même : tests à écrire, tests figés ou sans TDD [FEAT-62 AC-13]', () => {
+    for (const [label, headerOf] of [
+      ['tests à écrire', () => ({})],
+      ['tests figés', (directory) => ({ tests_commit: headOf(directory) })],
+      ['sans TDD', () => ({ tdd: 'no' })],
+    ]) {
+      const directory = repositoryOf({ language: 'en', plan: englishPlan })
+      setHeader(directory, 'FEAT-20', { slice: 'chantier', ...headerOf(directory) })
+      const reason = writeCode(directory)
+      assert.ok(reason, `${label} : écriture acceptée`)
+      // The spec, the key, the value, the accepted one, and who can correct it.
+      const expected = [/docs\/work-items\/FEAT-20-x\/spec\.md/, /\bslice\b/, /["«]\s*chantier\s*["»]/, /\bwork-item\b/, /utilisateur/, /corrig/]
+      for (const pattern of expected) assert.match(reason, pattern, label)
+    }
   })
 
   it('un ADR figé reste refusé depuis un chantier signé de langue inconnue [FEAT-62 AC-18]', () => {

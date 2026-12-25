@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { commitFiles, implementedSlice, temporaryDirectory } from './helpers.mjs'
 import { hookIn } from './helpers-companion.mjs'
+import { setHeader } from './helpers.mjs'
 
 // The end of turn when the active work item is signed in an unknown language: the checks of the project do
 // not depend on that language, so they run as for a readable work item, and the spec to correct is named.
@@ -46,5 +47,21 @@ describe('hook-gate: active work item of unknown language', () => {
     assert.equal(runs(), 1, `contrôle lancé\n${stdout}${stderr}`)
     assert.equal(status, 0, stderr)
     assertNamesSpec(JSON.parse(stdout).systemMessage)
+  })
+})
+
+describe('hook-gate: active work item that cannot be read, tests first', () => {
+  it('la fin de tour ne lance aucun contrôle, comme pour un chantier lisible, et le message nomme la spec, la clé et la valeur [FEAT-62 AC-4, AC-13]', () => {
+    for (const [key, value] of [['language', 'de'], ['slice', 'chantier']]) {
+      const { directory, runs } = changedCodeIn('fr', { fails: true })
+      setHeader(directory, 'FEAT-20', { tests_commit: '', [key]: value })
+      writeFileSync(join(directory, 'src', 'now.mjs'), 'export const now = 3\n')
+      const { status, stdout, stderr } = endOfTurn(directory)
+      assert.equal(status, 0, `${key}\n${stdout}${stderr}`)
+      assert.equal(runs(), 0, `${key} : aucun contrôle attendu\n${stdout}${stderr}`)
+      const { systemMessage } = JSON.parse(stdout)
+      assert.doesNotMatch(systemMessage, /impossible/, key)
+      for (const pattern of [/docs\/work-items\/FEAT-20-x\/spec\.md/, new RegExp(`\\b${key}\\b`), new RegExp(`["«]\\s*${value}\\s*["»]`)]) assert.match(systemMessage, pattern)
+    }
   })
 })

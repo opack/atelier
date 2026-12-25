@@ -66,7 +66,7 @@ describe('band lines of atelier status', () => {
   })
 
   it('dit la revue du chantier à la place de la tranche, sans segment de phase [FEAT-44 AC-2]', () => {
-    const summary = summaryOf({ workItem: { slice: 'chantier', testDrivenPhase: 'none' }, nextStep: 'Revue du chantier : faire relire l’ensemble : /atelier:review' })
+    const summary = summaryOf({ workItem: { slice: 'work-item', testDrivenPhase: 'none' }, nextStep: 'Revue du chantier : faire relire l’ensemble : /atelier:review' })
     assert.deepEqual(textsOfFirstLine(summary), ['atelier', 'FEAT-35 Lister les chantiers', 'revue du chantier', 'feat/FEAT-35-lister'])
   })
 
@@ -85,7 +85,7 @@ describe('band lines of atelier status', () => {
       [{ testDrivenPhase: 'writing-tests' }, ['tests d’abord']],
       [{ testDrivenPhase: 'implementing' }, ['implémentation']],
       [{ testDrivenPhase: 'none', sliceTdd: 'no' }, ['implémentation sans TDD']],
-      [{ testDrivenPhase: 'none', slice: 'chantier' }, []],
+      [{ testDrivenPhase: 'none', slice: 'work-item' }, []],
     ]
     for (const [workItem, expected] of cases) {
       assert.deepEqual(phaseOf(summaryOf({ workItem })), expected, JSON.stringify(workItem))
@@ -105,7 +105,7 @@ describe('band lines of atelier status', () => {
 
   it('retire le segment de tranche d’un chantier clos ou abandonné, même en revue du chantier [FEAT-44 AC-2]', () => {
     for (const status of ['done', 'abandoned']) {
-      for (const slice of ['chantier', 2]) {
+      for (const slice of ['work-item', 2]) {
         const line = textsOfFirstLine(summaryOf({ workItem: { status, slice, testDrivenPhase: 'none' } }))
         assert.ok(!line.some((text) => text.startsWith('tranche') || text === 'revue du chantier'), `${status} ${slice} : ${line}`)
       }
@@ -265,5 +265,17 @@ describe('footer of atelier status', () => {
     git(directory, 'init', '-q', '-b', 'main')
     commit(directory, 'chore: init')
     assert.deepEqual(JSON.parse(atelier(directory, 'status', '--band')), { lines: [], footer: '' })
+  })
+})
+
+describe('band of a work item that cannot be read', () => {
+  it('dit « illisible » à la place de la tranche et de la phase, quel que soit le statut [FEAT-62 AC-4, AC-13]', () => {
+    for (const [key, value] of [['language', 'de'], ['slice', 'chantier']]) {
+      for (const status of ['draft', 'signed', 'done']) {
+        const unreadable = { file: 'docs/work-items/FEAT-35-lister/spec.md', key, value }
+        const summary = summaryOf({ workItem: { status, unreadable, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null }, nextStep: 'corriger la spec' })
+        assert.deepEqual(textsOfFirstLine(summary), ['atelier', 'FEAT-35 Lister les chantiers', 'illisible', 'feat/FEAT-35-lister'], `${key}, ${status}`)
+      }
+    }
   })
 })
