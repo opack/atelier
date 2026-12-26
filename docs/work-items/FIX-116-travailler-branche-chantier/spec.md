@@ -2,15 +2,15 @@
 id: FIX-116
 type: FIX
 title: /atelier:new crée toujours la branche du chantier, sauf demande explicite de rester
-status: draft
+status: signed
 tdd: no
 supervision: full
 branch: fix/FIX-116-travailler-branche-chantier
 created_at: 2026-12-11
 source:
 rel_depends_on: FEAT-69
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-26
 spec_reviewed_at: 2026-12-26
 ---
 
