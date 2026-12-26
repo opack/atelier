@@ -37,6 +37,7 @@ import { commandReviewIds } from './cli/review-points.mjs'
 import { commandSetReviewed } from './cli/review.mjs'
 import { commandCheckPlan } from './cli/slices.mjs'
 import { commandCheckSpec, commandSign } from './cli/spec.mjs'
+import { commandSwitchAfterNew } from './cli/switch-after-new.mjs'
 import { hookGate } from './cli/stop-hook.mjs'
 import { commandTitle } from './cli/title.mjs'
 import { hookTitle } from './cli/title-hook.mjs'
@@ -91,6 +92,7 @@ export const commands = {
   'follow-ups': commandFollowUps,
   'close-follow-up': commandCloseFollowUp,
   'agent-settings': commandAgentSettings,
+  'switch-after-new': commandSwitchAfterNew,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,
   'hook-checks': hookChecks,

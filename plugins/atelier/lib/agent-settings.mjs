@@ -1,6 +1,8 @@
 // Model and effort of the atelier subagents: resolved from the command argument,
 // then the user's plugin option, then the default. Pure logic, no I/O.
 
+import { isUnsetOption } from './common.mjs'
+
 export const MODELS = ['sonnet', 'opus', 'haiku', 'fable']
 export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 
@@ -20,12 +22,9 @@ const AGENTS_WITH_REST = new Set(['implementer'])
 
 const SOURCE = { argument: 'argument', user: 'user', default: 'recommended' }
 
-// An option left unset reaches the skill as the literal placeholder, empty, or
-// "recommandé (…)" (follows the recommended value, whatever is in the parentheses).
+// Besides an unset option, "recommandé (…)" follows the recommended value, whatever is in the parentheses.
 function isUnset(value) {
-  if (value === undefined || value === null) return true
-  const text = String(value).trim()
-  return text === '' || /^\$\{user_config\.[^}]*\}$/.test(text) || /^recommandé\s*\(.*\)$/i.test(text)
+  return isUnsetOption(value) || /^recommandé\s*\(.*\)$/i.test(String(value).trim())
 }
 
 function optionName(agent, kind) {

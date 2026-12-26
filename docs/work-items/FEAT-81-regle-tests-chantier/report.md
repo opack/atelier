@@ -61,6 +61,7 @@ Les parcours ont été joués dans des dépôts jetables, le rôle des sous-agen
 
 ## 7. Suites
 - F1 : supervision `minimal` (FEAT-82, à mener après la fusion de ce chantier) : lire les preuves dans la section « Preuves ponctuelles » du plan, ou la spec sans plan, et corriger alors la phrase qui dit qu'atelier ne la lit pas ; compter chaque preuve parmi les choix `(Claude)` ; appliquer ce que l'ADR 0058 dit de `minimal`.
+  - faite le 2026-12-25 : par FEAT-82
 - F2 : EPIC-131, lot 1 : la refactorisation au premier vert doit précéder le dernier lancement d'une preuve, sinon il faut la rejouer.
 - F3 : EPIC-131, lot 3 : réduire l'exception répétée sans la perdre, et décompter à part les quelque 3 900 mots ajoutés ici aux skills et aux agents (+8 %). Trancher avant de l'écrire si un test de plafond de mots est compatible avec l'ADR 0058, qui n'admet un test sur un texte que pour un contrat avec le code ou une forme interdite.
 - F4 : au premier chantier réel qui a une preuve, vérifier le parcours mené par les vrais sous-agents, en particulier en `full`, sans TDD et en compagnon.

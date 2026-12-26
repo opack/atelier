@@ -47,6 +47,12 @@ export const DEFAULT_CONFIG = {
   testPaths: ['*.test.*', '*.spec.*', '*.snap', '**/__tests__/**', '**/__snapshots__/**', 'test/**', 'tests/**', 'e2e/**'],
 }
 
+// A plugin option left unset reaches a skill as the literal placeholder, or empty.
+export function isUnsetOption(value) {
+  const text = String(value ?? '').trim()
+  return text === '' || /^\$\{user_config\.[^}]*\}$/.test(text)
+}
+
 // Escapes a text so that a RegExp built from it matches it literally.
 export function escapeRegExp(text) {
   return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
