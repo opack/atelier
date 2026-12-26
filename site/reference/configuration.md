@@ -409,6 +409,26 @@ atelier garde, dans `.atelier/session-titles.json`, le dernier titre écrit pour
 
 Dans un fil de Projet de claude.ai ou une session cloud, le renommage passe autrement : voir les [limites](./limites#le-titre-de-session).
 
+## Branche après `/atelier:new`
+
+`/atelier:new` crée la branche du chantier et laisse la copie de travail dessus. Avec un worktree par chantier, git refuse d’ouvrir cette branche dans un second worktree tant que le premier s’y trouve : l’option `switch_after_new` permet de revenir sur la **branche d’origine**, celle de `HEAD` au lancement de la commande.
+
+C’est une option du plugin, réglée par `/plugin configure atelier` et valable pour tous les projets de l’utilisateur : elle ne passe pas par `.claude/atelier.json`.
+
+| Valeur | Comportement quand `/atelier:new` a créé une branche |
+|---|---|
+| `rester` (défaut) | rester sur la branche créée |
+| `revenir` | une fois la spec commitée, revenir sur la branche d’origine |
+| `demander` | une fois la spec commitée, demander s’il faut rester ou revenir |
+
+Les paramètres `--switch` (rester) et `--no-switch` (revenir) de `/atelier:new`, ou une demande équivalente en langage naturel, l’emportent sur l’option pour cet appel ; les deux ensemble sont refusés. Une valeur d’option inconnue est ignorée, avec un avertissement.
+
+- Le retour est un `git switch` local, sans `stash` ni `--force`. Il a lieu après la tentative de push, que celle-ci ait réussi ou non.
+- Sans branche créée (branche courante gardée), la branche ne change pas et aucune question n’est posée.
+- Avec une `HEAD` détachée au lancement, ou si le `git switch` de retour échoue, la copie de travail reste sur la branche du chantier, qui est ouvert.
+- Après un retour, la spec se retouche sur la branche du chantier (son worktree), où se lance aussi `/atelier:sign`.
+- En [compagnon](../projet/compagnon), seul le dépôt du projet change de branche.
+
 ## Dépôt compagnon
 
 Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `adrDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.
