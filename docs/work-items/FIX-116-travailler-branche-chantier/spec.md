@@ -11,6 +11,7 @@ source:
 rel_depends_on: FEAT-69
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-26
 ---
 
 # FIX-116 /atelier:new crée toujours la branche du chantier, sauf demande explicite de rester
