@@ -17,6 +17,7 @@ export const FIXED_NAMES = Object.freeze({
   decisions: 'decisions.md',
   workItemsDir: 'docs/work-items',
   adrDir: 'docs/adr',
+  codeReferencesDir: 'docs/code-references',
   adr: 'adr',
   rejected: 'rejected',
   superseded: 'superseded',

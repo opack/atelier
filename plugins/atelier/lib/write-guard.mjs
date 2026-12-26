@@ -115,7 +115,7 @@ export function registryRefusal(context) {
 // by default), toolName, config, workItem, candidates, branch, bypass, fileExists, existingSpec, proposedSpec,
 // committedSpec, committedSpecError, writtenPaths, stateFiles } where the specs are the parsed spec file before and after the write, and
 // in HEAD (see specWriteRefusal). With a companion (`config.mode` 'companion'), a file of the companion follows
-// the spec, state and sensitive rules and is otherwise free; a file of the project follows the sensitive
+// the spec, state, reference files and sensitive rules and is otherwise free; a file of the project follows the sensitive
 // and test paths of the companion's configuration, with only the declared free paths (and the Claude local
 // settings) free, and the work item rules for the rest. In every mode, `stateFiles` (the registry of the
 // companions, absolute, as written and canonical) and `writtenPaths` (the written file, as written and
@@ -143,6 +143,10 @@ export function decideWrite(context) {
   const stateGuarded = inCompanion ? fileExists && matches(['.claude/atelier.json']) : matches(['.atelier/**']) || ((fileExists || companionMode) && matches(['.claude/atelier.json']))
   if (stateGuarded) {
     return { allowed: false, reason: stateFileReason(relativePath) }
+  }
+  // Before the free paths and the bypass, which would let it through.
+  if ((!companionMode || inCompanion) && matches([`${FIXED_NAMES.codeReferencesDir}/**`])) {
+    return { allowed: false, reason: `atelier : « ${relativePath} » est un fichier de référence : l’utilisateur seul écrit ce dossier. Si un changement est nécessaire, propose-le-lui.` }
   }
   if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
     return {
