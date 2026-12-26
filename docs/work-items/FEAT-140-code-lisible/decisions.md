@@ -64,3 +64,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Essai de l'AC-7 : « aucune préférence » est une réponse admise. Le critère reste le même : au moins un choix pour la branche, aucun pour `main`.
 - Page « configuration d'un projet » : `projet/pret-pour-ia.md` pour l'usage, `reference/configuration.md` pour la garde.
 - `reviewer` ne juge ni la clarté des copies ni leur duplication avec le code dont elles sont tirées.
+
+## 2026-12-26 : l'ADR 0069 est précisé avant son acceptation (AD1 à AD4)
+- AD1 : une fonction ne fait que proposer des copies, l'utilisateur les pose lui-même. Écarté : « pose ou valide », qui laissait un agent écrire une copie après accord.
+- AD2 : la règle vise les modèles désignés durablement, pas un fichier voisin cité pour une tâche.
+- AD3 : le coût en compagnon est dit : la copie du code d'un client sort de son dépôt.
+- AD4 : le fichier désigné à un commit donné rejoint les options écartées, parce que l'utilisateur ne pourrait pas le retoucher.
+
+## 2026-12-26 : ADR 0069 acceptée par Opack
