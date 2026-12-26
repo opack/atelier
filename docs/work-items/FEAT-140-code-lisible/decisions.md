@@ -72,3 +72,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD4 : le fichier désigné à un commit donné rejoint les options écartées, parce que l'utilisateur ne pourrait pas le retoucher.
 
 ## 2026-12-26 : ADR 0069 acceptée par Opack
+
+## 2026-12-26 : le test du refus exige « l'utilisateur seul » d'un seul tenant (D-1)
+- Contexte : `test-reviewer` relève que « utilisateur » et « seul » cherchés séparément acceptent un message sans rapport, comme celui du refus « tests d'abord » (« seulement »).
+- Écarté : laisser le test tel quel, parce que seule la revue verrait un message vague.
+- Conséquence : le message de la garde dit « l'utilisateur seul » ou « seul l'utilisateur ».
