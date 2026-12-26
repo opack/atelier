@@ -1,21 +1,25 @@
 // Model of the overview (`atelier overview --json`, contract in types/overview.d.ts, ADR 0024): the
-// work items, their relations, the ready section and the open follow-ups (judged in the reference
-// branch), as data in codes (no displayed text).
+// work items, their relations, the ready section, the open follow-ups (judged in the reference
+// branch), the inconsistencies and the history, as data in codes (no displayed text).
 // Pure functions: no access to the disk, git or the environment.
 
 import { followUpJson, openFollowUps } from './follow-ups.mjs'
+import { historySection } from './history.mjs'
+import { workItemVocabulary } from './language.mjs'
 import { byNumber, listEntry, workItemSteps } from './list.mjs'
 import { CLOSED_STATUSES, followUpCiters, followUpReference, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
+import { problemsSection, staleDaysOf } from './problems.mjs'
 import { sliceState } from './slices.mjs'
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 // Relations of the model, in the order of the output.
 const RELATION_KINDS = [['parent', 'parent'], ['dependsOn', 'depends-on'], ['origin', 'origin'], ['replaces', 'replaces']]
 
-// { current, count } for a signed work item on a numbered slice of a sliced plan, null otherwise.
+// { current, count } for a signed work item on a numbered slice of a sliced plan, null otherwise (and for
+// an unreadable one, whose plan is not read).
 function sliceOf(version) {
-  if (version.data.status !== 'signed') {
+  if (version.data.status !== 'signed' || version.unreadable) {
     return null
   }
   const { model, slice, sliceCount } = sliceState({ id: version.id, spec: { data: version.data }, facts: { sliceCount: version.sliceCount, refreezing: version.refreezing } })
@@ -35,6 +39,7 @@ function workItemEntry(version, step, index, reference) {
     title,
     status,
     step,
+    ...(version.unreadable && { unreadable: version.unreadable }),
     slice: sliceOf(version),
     branch: version.data.branch || null,
     location: version.location ?? null,
@@ -87,15 +92,19 @@ export function followUpReports(index, { referenceBranch, currentBranch }) {
 // `atelier follow-ups` judges them in the current tree. `reports`: id → text of the report.
 function followUpsOf(reference, reports) {
   const origins = [...reference.values()]
-    .filter((entry) => statusHere(entry) === 'done' && reports.has(entry.id))
-    .map((entry) => ({ id: entry.id, doneAt: String(entry.here.done_at ?? ''), reportText: reports.get(entry.id) }))
+    .filter((entry) => statusHere(entry) === 'done' && reports.has(entry.id) && !entry.hereFacts?.unreadable)
+    .map((entry) => ({ id: entry.id, doneAt: String(entry.here.done_at ?? ''), reportText: reports.get(entry.id), vocabulary: workItemVocabulary(entry.here) }))
   return openFollowUps(origins, followUpCiters(reference)).map(followUpJson)
 }
 
 // The model: `index` (buildWorkItemIndex), `versions` (shownVersions of it), `ready` (the ready report),
-// `referenceBranch` (null when unknown), `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
-// `reports` (id → report text, read in the reference branch) are given by the caller. One line per section.
-export function overviewModel({ index, versions, ready, referenceBranch, currentBranch, mode, generatedAt, reports = new Map() }) {
+// `referenceBranch` (null when unknown), `fetch` (the fetch of the remote made before the reads,
+// of which only `outcome` is kept), `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
+// `reports` (id → report text, read in the reference branch), `historyInput` ({ repositories, mergesUnavailable }, see
+// historySection) and `problemsInput` ({ refs, worktrees, staleDays, warnings, referenceBranch,
+// integrationRefOf }, see problemsSection; `referenceBranch` must be repeated there, otherwise the plans of
+// the EPICs are not checked and a `no-reference-branch` warning is added) are given by the caller. One line per section.
+export function overviewModel({ index, versions, ready, referenceBranch, fetch = { outcome: 'no-remote' }, currentBranch, mode, generatedAt, reports = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) }, historyInput = { repositories: [] } }) {
   const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
   const workItems = workItemsOf(versions, index, reference)
   return {
@@ -103,10 +112,13 @@ export function overviewModel({ index, versions, ready, referenceBranch, current
     generatedAt,
     mode,
     referenceBranch,
+    fetch: { outcome: fetch.outcome },
     workItems,
     relations: relationsOf(workItems, index),
     ready,
     followUps: reference ? followUpsOf(reference, reports) : [],
+    problems: problemsSection(index, { currentBranch, companion: mode === 'companion', generatedAt, ...problemsInput }),
+    history: historySection({ generatedAt, knownIds: index, ...historyInput }),
     unavailable: reference ? [] : [{ section: 'followUps', reason: 'no-reference-branch' }],
   }
 }

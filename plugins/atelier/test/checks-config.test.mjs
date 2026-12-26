@@ -25,7 +25,7 @@ function writeConfig(directory, checks) {
 
 // A repository on the branch of the draft TEC-40 (complete spec), its configuration declaring `checks`.
 function draftRepository(checks) {
-  const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-40-x': [{ id: 'TEC-40', status: 'draft' }] }, checkout: 'tec/TEC-40-x' })
+  const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-40-x': [{ id: 'TEC-40', status: 'draft', relations: { spec_reviewed_at: '2026-12-10' } }] }, checkout: 'tec/TEC-40-x' })
   writeConfig(directory, checks)
   return directory
 }

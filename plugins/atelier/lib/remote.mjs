@@ -1,5 +1,9 @@
-// The rule of the remote and of the default branch (ADR 0028). Pure functions: no access to the disk or git.
-// Every command, skill or agent that needs a remote goes through this rule; reads of git are in cli/remote.mjs.
+// The rules of the remotes, pure functions with no access to the disk or git: the remote and the default branch
+// (ADR 0028), the environment of a git command that reaches a remote without prompting, and the credentials masked
+// in an address. Every command, skill or agent that needs a remote goes through these rules; the reads of git are in
+// cli/remote.mjs, and those of the environment of a remote command (`remoteEnv`) in cli/common.mjs.
+
+import { shortRefName } from './common.mjs'
 
 // The remote taken when a branch tracks none: the only name written here.
 export const DEFAULT_REMOTE = 'origin'
@@ -79,4 +83,77 @@ export function pushPlan({ branch, remotes, remote, companion, defaultBranch, de
     ? ['push', remote, `HEAD:${trackedMerge}`]
     : ['push', '-u', remote, branch]
   return { args, reason: null, message: null }
+}
+
+// ---------- Fetch of the remote: path where a work item or its branch is not found, and `overview` ----------
+
+// Limit of time of that fetch, longer than the push of `commit-docs`: a first fetch of a cloud clone brings every branch.
+export const FETCH_LIMIT_MS = 60000
+
+// The fetch of `remote` as the arguments of git and its limit, or why there is none. `branch` is the local branch whose
+// remote is asked (null: the default branch, which ignores tracking), only used to word the refusal of the rule.
+// `--no-prune`: a `fetch.prune` setting would erase remote refs that `/atelier:branches` takes as proof.
+// → { args, timeout, reason, message }: `args` null with a `reason` among no-remote, remote-unchosen (`message`: the
+// rule of the remote).
+export function fetchPlan({ remote, remotes, branch }) {
+  if (remotes.length === 0) return { args: null, reason: 'no-remote', message: null }
+  if (remote === null) return { args: null, reason: 'remote-unchosen', message: remoteRefusalMessage(remotes, branch ? 'branch' : 'default', branch ?? undefined) }
+  return { args: ['fetch', '--quiet', '--no-prune', remote], timeout: FETCH_LIMIT_MS, reason: null, message: null }
+}
+
+// Why a fetch of `remote` did not end: `result` is { status, stderr, error } of its process. A timeout gives no message
+// of git to cite and keeps the remedy of a manual fetch; the error of git is cited, credentials masked.
+// → { outcome: 'timeout' | 'failed', message }.
+export function fetchFailure(remote, { status, stderr, error }) {
+  if (error?.code === 'ETIMEDOUT') {
+    return { outcome: 'timeout', message: `délai de ${FETCH_LIMIT_MS / 1000} s dépassé : relance « git fetch ${remote} » à la main` }
+  }
+  const cause = (stderr || '').trim() || error?.message || `code ${status}`
+  return { outcome: 'failed', message: maskedAddress(cause) }
+}
+
+// The default branch among `candidates` (full refs, see defaultBranchCandidates) as the refs already
+// read know it, short name (`origin/main`), or null: the first candidate that exists, `<R>/HEAD`
+// being resolved through `symrefs` (Map full symbolic ref → full target ref). `refs`: Set of the full
+// names of the refs read. Same answer as resolving them with git, without a call.
+export function defaultBranchAmong(candidates, { refs, symrefs }) {
+  for (const candidate of candidates) {
+    const target = symrefs.get(candidate) ?? candidate
+    if (refs.has(target)) {
+      return shortRefName(target)
+    }
+  }
+  return null
+}
+
+// ---------- Git commands that reach a remote ----------
+
+// Everything that could make git wait for an answer is switched off.
+export const NO_PROMPT_ENV = { GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_ASKPASS: '', SSH_ASKPASS: '' }
+
+// Variables to set for a git command that reaches a remote without ever prompting, given the user's environment `env`
+// and the `core.sshCommand` of the configuration (null when unset). Git picks its ssh command in the order
+// GIT_SSH_COMMAND, core.sshCommand, GIT_SSH: the first of the first two that is set gets BatchMode added, after the
+// user's own options (ssh keeps the first value of an option); else a GIT_SSH program is left intact; else plain ssh
+// gets it. With `bounded` (the clone), ssh and git also give up on a silent connection or a stalled transfer, unless
+// the user set the variable: a setting of the git configuration (http.lowSpeed*) is overridden.
+export function remoteEnvironment({ env, configuredSshCommand = null, bounded = false }) {
+  const variables = { ...NO_PROMPT_ENV }
+  const options = ['-o', 'BatchMode=yes', ...(bounded ? ['-o', 'ConnectTimeout=30', '-o', 'ServerAliveInterval=15'] : [])].join(' ')
+  const command = env.GIT_SSH_COMMAND || configuredSshCommand || (env.GIT_SSH ? null : 'ssh')
+  if (command) variables.GIT_SSH_COMMAND = `${command} ${options}`
+  if (bounded) {
+    if (!env.GIT_HTTP_LOW_SPEED_LIMIT) variables.GIT_HTTP_LOW_SPEED_LIMIT = '1000'
+    if (!env.GIT_HTTP_LOW_SPEED_TIME) variables.GIT_HTTP_LOW_SPEED_TIME = '60'
+  }
+  return variables
+}
+
+// `text` with the credentials of the addresses it holds masked: `user:secret@` or a lone token before the host of an
+// http(s) or ftp address, up to the last `@` before the host (a raw `@` in a secret, as git reads it). The user of an
+// ssh address (`ssh://git@host/…`) is no secret and stays.
+export function maskedAddress(text) {
+  return text.replace(/\b([a-z][a-z0-9+.-]*:\/\/)([^/\s'"?#]*)@/gi, (whole, scheme, userinfo) => (
+    userinfo.includes(':') || /^(https?|ftps?):\/\//i.test(scheme) ? `${scheme}***@` : whole
+  ))
 }

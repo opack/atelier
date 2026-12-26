@@ -329,6 +329,16 @@ describe('commit-docs pushes the companion over ssh', () => {
     assert.equal(run.status, 0, run.output)
     assert.match(recorder.calls(), /forge-client\.example/, `la GIT_SSH_COMMAND de l’utilisateur n’a pas servi\n${run.output}`)
   })
+
+  it('ajoute à la GIT_SSH_COMMAND de l’utilisateur le mode sans question, sans borne de temps [FEAT-52 AC-18]', () => {
+    const recorder = sshRecorder()
+    const { configDir, companion, project } = companionClient({ remotes: { origin: 'ssh://forge-client.example/equipe/compagnon.git' } })
+    editSpec(companion, 'FEAT-1')
+    const run = atelierWithEnv(project, { CLAUDE_CONFIG_DIR: configDir, ...GIT_ENV, GIT_SSH_COMMAND: recorder.command }, 'commit-docs', 'FEAT-1', 'amend spec', specPathOf(companion, 'FEAT-1'))
+    assert.equal(run.status, 0, run.output)
+    assert.match(recorder.calls(), /BatchMode=yes/, run.output)
+    assert.doesNotMatch(recorder.calls(), /ConnectTimeout|ServerAliveInterval/)
+  })
 })
 
 describe('commit-docs, cases without a push or without a change', () => {

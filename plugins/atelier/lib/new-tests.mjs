@@ -3,6 +3,7 @@
 
 import { readTestDeclarations } from './test-names.mjs'
 import { lastPendingReopening, reopeningStartOf } from './tdd.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 const READ_EXTENSION = /\.(?:mjs|js|cjs)$/
 const LABEL = /\s*\[[A-Za-z]+-\d+\s+AC-[^\]]*\]\s*$/
@@ -74,9 +75,9 @@ export function newTests({ start, base, current }) {
 
 // Starting point of the new tests → { commit, origin }: the hash of a pending reopening (commit null
 // when its entry has no readable hash: never a fallback), else `sliceBase` (null when empty), else `mergeBase`.
-export function testsStartOf({ amendments, sliceBase, mergeBase }) {
-  const reopening = reopeningStartOf(amendments)
-  if (reopening || lastPendingReopening(amendments) !== null) {
+export function testsStartOf({ amendments, sliceBase, mergeBase }, vocabulary = VOCABULARY) {
+  const reopening = reopeningStartOf(amendments, vocabulary)
+  if (reopening || lastPendingReopening(amendments, vocabulary) !== null) {
     return { commit: reopening, origin: 'reopening' }
   }
   return sliceBase ? { commit: sliceBase, origin: 'slice_base' } : { commit: mergeBase, origin: 'merge-base' }

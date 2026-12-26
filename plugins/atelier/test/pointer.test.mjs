@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { parsePointer, resolveActiveWorkItem } from '../lib/pointer.mjs'
+import { officialRuleApplies, parsePointer, resolveActiveWorkItem } from '../lib/pointer.mjs'
 import * as pointerModule from '../lib/pointer.mjs'
 import {
   atelier, atelierRun, atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, temporaryDirectory, runCli,
@@ -284,13 +284,11 @@ describe('session start without an active work item', () => {
 })
 
 describe('source shown by status', () => {
-  it('actif par le repli, status l’indique « (par `branch:`) », jamais « déduit des commits » ; actif par le pointeur, non [FEAT-46 AC-15]', () => {
+  it('actif par le repli, status l’indique « (par `branch:`) » ; actif par le pointeur, non [FEAT-46 AC-15]', () => {
     const directory = repositoryOn('dev', [{ id: 'FEAT-1' }, { id: 'FEAT-2', relations: noBranch }])
     const byHeader = atelier(directory, 'status')
     assert.match(byHeader, /FEAT-1/)
     assert.ok(byHeader.includes('(par `branch:`)'), byHeader)
-    assert.doesNotMatch(byHeader, /déduit des commits/)
-    assert.doesNotMatch(atelier(directory, 'hook-session-start'), /déduit des commits/)
     pointTo(directory, 'FEAT-2')
     const byPointer = atelier(directory, 'status')
     assert.match(byPointer, /FEAT-2/)
@@ -338,5 +336,17 @@ describe('session start with an active work item', () => {
     pointTo(directory, 'FEAT-6')
     assert.equal(status(directory).workItem?.id, 'FEAT-6')
     assert.doesNotMatch(atelier(directory, 'hook-session-start'), /\/atelier:use FEAT-5/)
+  })
+})
+
+describe('officialRuleApplies', () => {
+  it('s’applique sur une branche hors compagnon, sauf à un EPIC sans branche d’intégration [FEAT-119 AC-15]', () => {
+    assert.equal(officialRuleApplies({ branch: 'feat/x', header: { type: 'FEAT' } }), true)
+    assert.equal(officialRuleApplies({ branch: 'feat/x' }), true)
+    assert.equal(officialRuleApplies({ branch: 'epic/x', header: { type: 'EPIC', integration_branch: 'yes' } }), true)
+    assert.equal(officialRuleApplies({ branch: 'dev', header: { type: 'EPIC' } }), false)
+    assert.equal(officialRuleApplies({ branch: 'feat/x', companion: true }), false)
+    assert.equal(officialRuleApplies({ branch: 'HEAD' }), false)
+    assert.equal(officialRuleApplies({ branch: null }), false)
   })
 })

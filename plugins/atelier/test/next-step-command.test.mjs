@@ -47,11 +47,13 @@ const CASES = [
   ['EPIC sans branche d’intégration, enfants clos', [epic(), 'none', closedChildren], '/atelier:close'],
   ['tranche en écriture des tests', [slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices })], '/atelier:write-tests'],
   ['tranche en implémentation', [slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none', [], false], '/atelier:build'],
-  ['tranche implémentée', [slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none', [], true], '/atelier:review'],
+  ['tranche implémentée', [slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234', overfit_checked_at: '2026-12-10' }, { plan: twoSlices }), 'none', [], true], '/atelier:review'],
+  ['tranche implémentée sans trace de surapprentissage', [slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none', [], true], '/atelier:build'],
   ['tranche sans TDD', [slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'none', [], false], '/atelier:build'],
-  ['revue du chantier', [slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none'], '/atelier:review'],
-  ['revue du chantier à jour', [slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'current'], '/atelier:close'],
-  ['tests rouverts en revue du chantier', [{ ...slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices }), facts: { refreezing: true } }, 'none'], '/atelier:write-tests'],
+  ['tranche unique, revue obsolète sans trace de surapprentissage', [slicedWorkItem({ tests_commit: 'abc1234', tests_reviewed_at: '2026-12-10' }, { plan: planOf([1]) }), 'stale'], '/atelier:build'],
+  ['revue du chantier', [slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none'], '/atelier:review'],
+  ['revue du chantier à jour', [slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'current'], '/atelier:close'],
+  ['tests rouverts en revue du chantier', [{ ...slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base }, { plan: twoSlices }), facts: { refreezing: true } }, 'none'], '/atelier:write-tests'],
   ['écriture des tests', [withPlan(signedWorkItem)], '/atelier:write-tests'],
   ['implémentation en TDD', [signed({ tdd: 'yes', tests_commit: 'abc1234', slice: '1' }), 'none', [], false], '/atelier:build'],
   ['implémentation sans TDD', [signed({ tdd: 'no' }), 'none', [], false], '/atelier:build'],
@@ -78,7 +80,7 @@ describe('step command of the next step', () => {
   })
 
   it('build quand le libellé nomme ensuite review, review quand il propose de reprendre build [FEAT-74 AC-6]', () => {
-    const implementing = signed({ tdd: 'yes', tests_commit: 'abc1234', slice: '1' })
+    const implementing = signed({ tdd: 'yes', tests_commit: 'abc1234', slice: '1', overfit_checked_at: '2026-12-10' })
     const toBuild = nextAction(implementing, 'none', [], false)
     assert.match(toBuild.step, /\/atelier:build ; ensuite faire relire : \/atelier:review/)
     assert.equal(toBuild.command, '/atelier:build')

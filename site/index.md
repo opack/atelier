@@ -3,21 +3,21 @@ layout: home
 hero:
   name: atelier
   text: Développer avec l’IA, en artisan
-  tagline: Une méthode et un plugin Claude Code pour que l’agent produise vite, et que vous restiez maître de ce qui part en production.
+  tagline: Une méthode et un plugin Claude Code pour que l’agent produise vite, et que l’utilisateur reste maître de ce qui part en production.
   actions:
     - theme: brand
       text: Démarrage rapide
       link: /guide/demarrage-rapide
     - theme: alt
-      text: Pourquoi atelier ?
+      text: Raison d’être
       link: /guide/pourquoi
 features:
   - icon: 🧾
     title: Une spec signée avant le code
-    details: Chaque modification est un chantier identifié. Rien ne se code tant qu’un humain n’a pas signé l’intention.
+    details: Chaque modification est un chantier identifié. Rien ne se code tant que l’utilisateur n’a pas signé l’intention.
   - icon: 🧪
     title: Tests d’abord, quand c’est pertinent
-    details: Vous décidez du TDD chantier par chantier. Quand c’est oui, les hooks font respecter le cycle tests, commit, code.
+    details: L’utilisateur décide du TDD chantier par chantier. En TDD, les hooks font respecter le cycle tests, commit, code.
   - icon: 🔍
     title: Une revue indépendante
     details: Un agent qui n’a pas écrit le code vérifie conformité, sécurité, performance, accessibilité et maintenabilité.

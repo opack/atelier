@@ -2,7 +2,6 @@
 // item in the repository that holds them, and in a companion pushes the current branch without ever
 // waiting for credentials. Reads the disk and git.
 
-import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES, parseFrontMatter } from '../common.mjs'
@@ -12,23 +11,15 @@ import { parentsOf, parseRelations } from '../relations.mjs'
 import { pushPlan } from '../remote.mjs'
 import { remoteOfBranch, remotesOf } from './remote.mjs'
 import { canonicalPath, ignoresCase } from './companion-roots.mjs'
-import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
+import { findProjectRoot, PUSH_LIMIT_MS, remoteEnv, requireConfig, runGit } from './common.mjs'
 import { currentBranch, findWorkItemDirectory } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
 
 const USAGE = 'Usage : atelier commit-docs <ID> <description> <fichier-du-chantier-ou-adr>…'
-const PUSH_LIMIT_MS = 8000
-// Everything that could make git wait for an answer is switched off.
-const NO_PROMPT_ENV = { GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_ASKPASS: '', SSH_ASKPASS: '' }
 
 function fail(message) {
   console.error(message)
   process.exit(1)
-}
-
-// Runs git without a prompt; stdin ignored.
-function runGit(directory, gitArguments, { env = {}, timeout } = {}) {
-  return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
 }
 
 function isInIndex(directory, path) {
@@ -51,12 +42,7 @@ function pushCompanion(atelierRoot) {
     else if (plan.reason === 'remote-unchosen') console.warn(`Avertissement : dans le dépôt compagnon, ${plan.message}. Rien n’a été poussé.`)
     return
   }
-  const env = { ...NO_PROMPT_ENV }
-  // The user's own ssh settings win; otherwise keep the companion's core.sshCommand and only add BatchMode.
-  if (!process.env.GIT_SSH_COMMAND && !process.env.GIT_SSH) {
-    const configured = gitOutput(atelierRoot, ['config', '--get', 'core.sshCommand'])
-    env.GIT_SSH_COMMAND = `${configured || 'ssh'} -o BatchMode=yes`
-  }
+  const env = remoteEnv(atelierRoot)
   const result = runGit(atelierRoot, plan.args, { env, timeout: PUSH_LIMIT_MS })
   if (result.status === 0) return
   const reason = result.error ? `délai de ${PUSH_LIMIT_MS / 1000} s dépassé ou git indisponible` : (result.stderr || '').trim()

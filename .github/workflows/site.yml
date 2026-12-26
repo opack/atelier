@@ -3,14 +3,17 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'plugins/atelier/templates/**', 'plugins/atelier/.claude-plugin/plugin.json', '.github/workflows/site.yml']
+    paths: ['site/**', 'plugins/atelier/templates/**', 'plugins/atelier/.claude-plugin/plugin.json', '.github/workflows/site.yml', 'scripts/check-site.mjs']
+  pull_request:
+    branches: [main, 'epic/**']
+    paths: ['site/**', 'plugins/atelier/templates/**', 'plugins/atelier/.claude-plugin/plugin.json', '.github/workflows/site.yml', 'scripts/check-site.mjs']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -30,20 +33,14 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - run: npm run build
-      - name: Fail on unresolved template includes
-        run: "! grep -q '@include' .vitepress/dist/reference/templates.html"
-      - name: Fail when the plugin version is missing
-        run: |
-          version=$(node -p "require('../plugins/atelier/.claude-plugin/plugin.json').version")
-          # Match rendered markup: the raw version is also in the page's site data JSON.
-          grep -qF ">v$version</span>" .vitepress/dist/index.html || { echo "v$version absent de la nav"; exit 1; }
-          grep -qF "<strong>$version</strong>" .vitepress/dist/projet/installation.html || { echo "$version absent de la page d'installation"; exit 1; }
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: site/.vitepress/dist
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

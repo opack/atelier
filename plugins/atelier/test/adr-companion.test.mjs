@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { readFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { describe, it } from 'node:test'
-import { commit, commitFiles, git, pointTo, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { commit, commitFiles, git, pointTo, setHeader, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { adrText } from './helpers-adr.mjs'
 import { GIT_ENV, atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, hookIn, inClient, writeRegistry } from './helpers-companion.mjs'
 
@@ -40,8 +40,10 @@ function companionWithAdrs({ tdd = 'yes' } = {}) {
 
 const proposedFolderOf = (companion) => join(workItemDirectoryOf(companion, 'FEAT-1'), 'adr')
 
-// Writes `text` as the proposed ADR `name` of FEAT-1 in the companion, uncommitted.
+// Writes `text` as the proposed ADR `name` of FEAT-1 in the companion, uncommitted (its review is recorded
+// in the spec header, committed).
 function propose(companion, name, text) {
+  setHeader(companion, 'FEAT-1', { adrs_reviewed: name.slice(0, 4) }) // reviewed, as record-review does
   mkdirSync(proposedFolderOf(companion), { recursive: true })
   writeFileSync(join(proposedFolderOf(companion), name), text)
 }
@@ -195,15 +197,37 @@ describe('ADRs in a companion: end-of-turn notices, listed paths, acceptance aut
     assert.ok(text.stdout.includes(join(setup.companion, companionAdr('0001', 'un'))), text.stdout)
   })
 
-  it("trace l'acceptation au nom de l'utilisateur du dépôt du code, comme signed_by [FEAT-53 AC-19]", () => {
+  it("adr list nomme en compagnon, dans ses avertissements d'en-tête illisible et de langue non reconnue, le fichier du compagnon par le chemin que la liste affiche [FEAT-62 AC-11]", () => {
     const setup = companionWithAdrs()
-    git(setup.project, 'config', 'user.name', 'Didier Client')
+    const unreadable = companionAdr('0004', 'illisible')
+    const foreign = companionAdr('0005', 'fremd')
+    const foreignTitles = { Contexte: null, Décision: null, 'Alternatives rejetées': null, Conséquences: null, Kontext: 'Text.', Entscheidung: 'Text.' }
+    commitFiles(setup.companion, { [unreadable]: 'Titre sans numéro\n\n## Contexte\nTexte.\n', [foreign]: adrText('0005', { body: foreignTitles }) }, 'docs: adr')
+    const result = run(setup, 'adr', 'list')
+    assert.equal(result.status, 0, result.output)
+    assert.ok(result.stdout.includes(join(setup.companion, foreign)), result.stdout)
+    const warnings = result.stderr.split(/\r?\n/).filter(Boolean)
+    for (const [path, subject] of [[unreadable, /en-tête/], [foreign, /langue/]]) {
+      const warning = warnings.find((line) => line.includes(path.split('/').at(-1)))
+      assert.match(warning ?? '', subject, result.stderr)
+      assert.ok(warning.includes(join(setup.companion, path)), `${join(setup.companion, path)} attendu dans : ${warning}`)
+    }
+  })
+
+  it("trace l'acceptation et le rejet au nom réglé, quel que soit le user.name des deux dépôts [FIX-104 AC-2]", () => {
+    const setup = companionWithAdrs()
+    writeFileSync(join(setup.configDir, 'settings.json'), JSON.stringify({ env: { ATELIER_USER: 'Ana' } }))
+    git(setup.project, 'config', 'user.name', 'Claude')
     git(setup.companion, 'config', 'user.name', 'Autre Nom')
     propose(setup.companion, '0004-nouvelle.md', adrText('0004'))
     const accepted = inClient(setup.project, setup.configDir, 'adr', 'accept', '0004')
     assert.equal(accepted.status, 0, accepted.output)
+    propose(setup.companion, '0005-refusee.md', adrText('0005'))
+    const rejected = inClient(setup.project, setup.configDir, 'adr', 'reject', '0005')
+    assert.equal(rejected.status, 0, rejected.output)
     const decisions = readFileSync(join(workItemDirectoryOf(setup.companion, 'FEAT-1'), 'decisions.md'), 'utf8')
-    assert.match(decisions, /ADR 0004 acceptée par Didier Client$/m)
+    assert.match(decisions, /ADR 0004 acceptée par Ana$/m)
+    assert.match(decisions, /ADR 0005 rejetée par Ana$/m)
   })
 
   it("accepte en compagnon un ADR proposé déjà commité qui en remplace un, et commit-docs emporte suppression, déplacements et remplacement [FEAT-53 AC-19, AC-20]", () => {

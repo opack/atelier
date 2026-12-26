@@ -137,7 +137,7 @@ describe('relations checked before signature', () => {
 
   it('ces manques bloquent la signature [FEAT-4 AC-5]', () => {
     const signDirectory = makeWorkItemsRepository({
-      branches: { 'tec/TEC-40-x': [{ id: 'TEC-40', status: 'draft', relations: { rel_depends_on: 'FEAT-99' } }] },
+      branches: { 'tec/TEC-40-x': [{ id: 'TEC-40', status: 'draft', relations: { rel_depends_on: 'FEAT-99', spec_reviewed_at: '2026-12-10' } }] },
       checkout: 'tec/TEC-40-x',
     })
     const { status, output } = atelierRun(signDirectory, 'sign')

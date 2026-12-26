@@ -25,7 +25,12 @@ const WELL_FORMED_TAG = /^<[a-zA-Z][a-zA-Z0-9-]*(\s+[a-zA-Z_:][a-zA-Z0-9_:.-]*(\
 function withoutEmbeddedModel(html) {
   const content = embeddedModel(html)
   const start = html.indexOf(content)
-  return html.slice(0, start) + html.slice(start + content.length)
+  return withoutPageScripts(html.slice(0, start) + html.slice(start + content.length))
+}
+
+// `html` without the content of its executable scripts (checked apart: the module of the page, no datum of the model).
+function withoutPageScripts(html) {
+  return html.replace(/(<script\b(?![^>]*application\/json)[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2')
 }
 
 // A model whose title, branch, location, warning, cause, relation target and unavailable reason are trapped.
@@ -75,7 +80,7 @@ describe('page of the overview with trapped texts', () => {
   it('aucun texte piégé n’apparaît non échappé dans le HTML : ni balise injectée, ni script refermé, ni attribut rompu, ni & nu [FEAT-87 AC-7]', () => {
     assert.ok(!html.includes(TRAP))
     assert.doesNotMatch(html, /<img\b/i)
-    assert.equal(html.split('</script>').length - 1, 1, 'un seul </script> : celui du modèle embarqué')
+    assert.equal(html.split('</script>').length - 1, 2, 'deux </script> : celui du modèle embarqué et celui du script de la page')
     const markup = withoutEmbeddedModel(html)
     for (const tag of markup.match(/<[a-zA-Z][^>]*>/g) ?? []) {
       assert.match(tag, WELL_FORMED_TAG, `balise rompue : ${tag}`)
@@ -172,7 +177,7 @@ const ALL_UNAVAILABLE = { ...FULL, unavailable: ['workItems', 'relations', 'read
 function assertEscaped(html, model) {
   assert.ok(!html.includes(TRAP), 'texte piégé non échappé')
   assert.doesNotMatch(html, /<img\b/i)
-  assert.equal(html.split('</script>').length - 1, 1, 'un seul </script> : celui du modèle embarqué')
+  assert.equal(html.split('</script>').length - 1, 2, 'deux </script> : celui du modèle embarqué et celui du script de la page')
   const markup = withoutEmbeddedModel(html)
   for (const tag of markup.match(/<[a-zA-Z][^>]*>/g) ?? []) {
     assert.match(tag, WELL_FORMED_TAG, `balise rompue : ${tag}`)
@@ -262,5 +267,103 @@ describe('page of the overview with trapped follow-ups', () => {
     const html = renderOverviewPage(model)
     assertEscaped(html, model)
     assert.ok(visibleText(html).includes(trapped('raison')))
+  })
+})
+
+// Inconsistencies of the model (FEAT-89 slice 5) whose identifiers, directories, branches, worktrees,
+// reasons and dates are trapped; `kind`, `code` and `forgotten` stay codes of the contract.
+const TRAPPED_PROBLEMS = {
+  duplicates: [
+    { kind: 'same-tree', id: trapped('FEAT-30'), directories: [trapped('dossier-a'), trapped('dossier-b')], locations: [null, trapped('emplacement')] },
+    { kind: 'number', number: 80, workItems: [{ id: trapped('FEAT-80'), versions: [{ location: trapped('branche-80'), directory: trapped('dossier-80') }] }, { id: trapped('TEC-80'), versions: [{ location: null, directory: trapped('dossier-tec') }] }] },
+    { kind: 'branch', id: trapped('FIX-42'), branches: [trapped('branche-1'), trapped('branche-2')] },
+  ],
+  stale: [{ id: trapped('FEAT-40'), lastCommitAt: trapped('date'), stale: true }, { id: trapped('FEAT-41'), code: 'branch-not-found' }],
+  bypasses: [
+    { worktree: trapped('worktree'), branch: trapped('branche-débrayée'), reason: trapped('raison'), at: trapped('depuis'), checkedOut: trapped('extraite'), workItems: [trapped('FEAT-50')], forgotten: 'work-item-closed' },
+    { worktree: trapped('illisible'), code: 'unreadable' },
+  ],
+  epicPlans: [],
+  staleDays: 14,
+  warnings: [{ code: 'invalid-stale-days', value: trapped('seuil') }],
+}
+
+describe('page of the overview with trapped inconsistencies', () => {
+  it('identifiants, dossiers, branches, worktrees et raisons piégés échappés dans la section et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-89 AC-21]', () => {
+    const model = { ...FULL, problems: TRAPPED_PROBLEMS }
+    const html = renderOverviewPage(model)
+    assertEscaped(html, model)
+    const text = visibleText(sectionTitled(html, 'Incohérences'))
+    const labels = ['FEAT-30', 'dossier-a', 'dossier-b', 'emplacement', 'FEAT-80', 'branche-80', 'dossier-80', 'TEC-80', 'dossier-tec', 'FIX-42', 'branche-1', 'branche-2', 'FEAT-40', 'FEAT-41', 'worktree', 'branche-débrayée', 'raison', 'extraite', 'FEAT-50', 'illisible']
+    for (const label of labels) {
+      assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    }
+  })
+
+  it('toutes les chaînes des incohérences piégées, codes compris, avec la page pleine ou ses sections non disponibles : rien de non échappé, modèle embarqué relu à l’identique [FEAT-89 AC-21]', () => {
+    for (const base of [FULL, ALL_UNAVAILABLE]) {
+      for (const keepCodes of [true, false]) {
+        const model = { ...base, problems: deepTrapped(TRAPPED_PROBLEMS, keepCodes) }
+        assertEscaped(renderOverviewPage(model), model)
+      }
+    }
+  })
+})
+
+// Inconsistencies of family 4 (FEAT-89 slice 7) whose identifiers are trapped; `code` stays a code of the contract.
+const TRAPPED_EPIC_PLANS = [
+  { epic: trapped('EPIC-7'), code: 'other-parent', workItem: trapped('FEAT-2'), orders: [1], parents: [trapped('EPIC-8')] },
+  { epic: trapped('EPIC-7'), code: 'not-in-plan', workItem: trapped('FEAT-4') },
+  { epic: trapped('EPIC-13'), code: 'invalid-plan', problems: [{ code: 'duplicate-order', order: 2, workItems: [trapped('FEAT-6')] }] },
+]
+
+describe('page of the overview with trapped EPIC plans', () => {
+  it('EPIC, chantiers et parents piégés des plans d’EPIC échappés dans la section et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-89 AC-21]', () => {
+    const model = { ...FULL, problems: { ...TRAPPED_PROBLEMS, epicPlans: TRAPPED_EPIC_PLANS } }
+    const html = renderOverviewPage(model)
+    assertEscaped(html, model)
+    const text = visibleText(sectionTitled(html, 'Incohérences'))
+    for (const label of ['EPIC-7', 'FEAT-2', 'EPIC-8', 'FEAT-4', 'EPIC-13', 'FEAT-6']) {
+      assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    }
+  })
+
+  it('toutes les chaînes des plans d’EPIC piégées, codes compris : rien de non échappé, modèle embarqué relu à l’identique [FEAT-89 AC-21]', () => {
+    for (const keepCodes of [true, false]) {
+      const model = { ...FULL, problems: { ...TRAPPED_PROBLEMS, epicPlans: deepTrapped(TRAPPED_EPIC_PLANS, keepCodes) } }
+      assertEscaped(renderOverviewPage(model), model)
+    }
+  })
+})
+
+// History of the model (FEAT-90) whose identifiers, titles, subjects, authors, signatories, verdicts and
+// reasons are trapped; dates, hashes and codes stay those of the contract.
+function trappedHistoryModel() {
+  const commit = (label) => ({ repository: 'project', hash: 'a'.repeat(40), committedAt: '2026-12-02T10:00:00.000Z', author: trapped(`auteur-${label}`), subject: trapped(`sujet-${label}`) })
+  const history = {
+    ...modelOf().history,
+    workItems: [{
+      id: trapped('FEAT-20'),
+      decisions: [
+        { kind: 'verdict', date: '2026-12-01', dateFromCommit: false, verdict: trapped('verdict-rendu'), commit: commit('verdict') },
+        { kind: 'signature', date: '2026-12-02T10:00:00.000Z', dateFromCommit: true, signedBy: trapped('signataire'), commit: commit('signature') },
+      ],
+      bypasses: [{ commit: commit('débrayage'), reasons: [trapped('raison-1'), trapped('raison-2')] }],
+      commits: [commit('ordinaire')],
+    }],
+    unattachedBypasses: [{ commit: commit('isolé'), reasons: [trapped('raison-isolée')] }],
+  }
+  return { ...FULL, workItems: [workItemOf(trapped('FEAT-20'), { title: trapped('titre') })], relations: [], history }
+}
+
+describe('page of the overview with a trapped history', () => {
+  it('chantier, titre, sujet, auteur, signataire, verdict et raisons piégés échappés dans la section et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-90 AC-17]', () => {
+    const model = trappedHistoryModel()
+    const html = renderOverviewPage(model)
+    assertEscaped(html, model)
+    const text = visibleText(sectionTitled(html, 'Historique'))
+    for (const label of ['FEAT-20', 'titre', 'verdict-rendu', 'signataire', 'raison-1', 'raison-2', 'auteur-débrayage', 'sujet-ordinaire', 'auteur-ordinaire', 'raison-isolée', 'auteur-isolé']) {
+      assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    }
   })
 })

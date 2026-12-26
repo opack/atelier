@@ -88,10 +88,19 @@ export function isWithin(outer, inner, ignoreCase = false) {
   return within && (ignoreCase || inner.slice(0, outer.length) === outer)
 }
 
+// True when `path` lies strictly inside the project's tree `root` (both canonical): inside it, and not the root
+// itself. The single rule shared by registration, root collection and resolution (FEAT-111).
+export function insideTree(root, path, ignoreCase = false) {
+  return isWithin(root, path, ignoreCase) && !isWithin(path, root, ignoreCase)
+}
+
 // Which root holds a file: { root: 'code' | 'atelier', relativePath } (forward slashes), or null outside
 // both. `roots` = { codeRoot, atelierRoot }; the paths are absolute and canonical (links resolved).
 export function locateFile({ codeRoot, atelierRoot }, filePath, ignoreCase = false) {
-  for (const [root, base] of [['code', codeRoot], ['atelier', atelierRoot]]) {
+  // A companion inside the project's tree is tested first: its files are atelier documents, not code (FEAT-111).
+  const nested = typeof codeRoot === 'string' && typeof atelierRoot === 'string' && insideTree(codeRoot, atelierRoot, ignoreCase)
+  const order = nested ? [['atelier', atelierRoot], ['code', codeRoot]] : [['code', codeRoot], ['atelier', atelierRoot]]
+  for (const [root, base] of order) {
     if (typeof base === 'string' && isWithin(base, filePath, ignoreCase)) {
       const rest = filePath.slice(base.length).replace(/^[\\/]+/, '')
       return { root, relativePath: rest.split(sep).join('/') }
@@ -122,7 +131,8 @@ export function distinctCompanions(paths, states = {}) {
 // - `keys`: the keys of every remote of the code repository; none, and atelier stays silent (mode null);
 // - `registry` (key → path) or `registryError` (message), read only when keys exist;
 // - `states`: path → { exists, isGit, hasConfig, canonical } of each candidate companion
-//   (`canonical`: the path with links resolved, or null when it cannot be);
+//   (`canonical`: the path with links resolved, or null when it cannot be; `placementProblem`: why its place is
+//   forbidden, from companion-place.mjs; `registerProposal`: the folder to register when it is not found);
 // - `repository`: { codeCanonical, rootCanonical, rootLogical } the code root and the git root of the
 //   code repository (canonical), and the git root written as the code root is (null when unknown);
 // - `ignoreCase`: paths compare without case.
@@ -159,11 +169,13 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   if (repository && !(isWithin(repository.rootCanonical, repository.codeCanonical, ignoreCase) && isWithin(repository.codeCanonical, repository.rootCanonical, ignoreCase))) {
     return outcome(`Claude est lancé dans un sous-dossier (${codeRoot}) : lance-le à la racine du dépôt (${repository.rootLogical}) pour utiliser le compagnon.`)
   }
-  if (repository && state.canonical && (isWithin(repository.rootCanonical, state.canonical, ignoreCase) || isWithin(state.canonical, repository.rootCanonical, ignoreCase))) {
-    return outcome(`Le compagnon ${path} doit être un dépôt distinct du projet (${repository.rootLogical}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
+  // Where the companion may live (FEAT-111): judged by cli/companion-place.mjs on the facts of git and the disk.
+  if (state.placementProblem) {
+    return outcome(state.placementProblem)
   }
   if (!state.exists) {
-    return outcome(`Le compagnon ${path} est introuvable : le dossier n’existe pas. Clone-le ou corrige le registre des compagnons.`)
+    const proposal = state.registerProposal ? ` Si c’est le compagnon de ce projet, enregistre-le : \`atelier companion register "${state.registerProposal}"\`.` : ''
+    return outcome(`Le compagnon ${path} est introuvable : le dossier n’existe pas. Clone-le ou corrige le registre des compagnons.${proposal}`)
   }
   if (!state.isGit) {
     return outcome(`Le compagnon ${path} n’est pas un dépôt git. Corrige le registre des compagnons.`)
@@ -228,18 +240,20 @@ export function withAdditionalDirectory(settings, path) {
 // companion among the additional directories of `.claude/settings.local.json` (parsed, or null).
 // With settings versioned by the client's repository (`settingsVersioned`) atelier never writes them:
 // the exclusion alone makes the copy configured, the access being given by `/add-dir` (RD22).
-export function copyState(excludeText, settings, companionPath, settingsVersioned = false) {
+// A companion inside the project's tree (`nested`) needs no access: the exclusion alone configures the copy.
+export function copyState(excludeText, settings, companionPath, settingsVersioned = false, nested = false) {
   if (!excludesAtelier(excludeText)) return false
+  if (nested) return true
   if (settingsVersioned) return true
   const directories = settings?.permissions?.additionalDirectories
   return Array.isArray(directories) && directories.includes(companionPath)
 }
 
 // The lines the session start adds in a companion about the working copy (`configured`: see copyState).
-// With versioned settings the access is `/add-dir`, never `/atelier:init` (5D1); otherwise a copy
+// With versioned settings (outside a companion in the tree) the access is `/add-dir`, never `/atelier:init` (5D1); otherwise a copy
 // not configured asks for `/atelier:init`, and a configured one says nothing.
-export function copyNotice({ atelierRoot, configured, settingsVersioned, excluded }) {
-  if (settingsVersioned) {
+export function copyNotice({ atelierRoot, configured, settingsVersioned, excluded, nested = false }) {
+  if (settingsVersioned && !nested) {
     const exclusion = excluded ? '' : ' L’exclusion de `.atelier/` par git se pose au premier `/atelier:use`.'
     return `Réglages locaux versionnés par ce dépôt : atelier n’y écrit pas. Donne l’accès au compagnon à la session avec \`/add-dir "${atelierRoot}"\`.${exclusion}`
   }
@@ -254,4 +268,19 @@ export function ignoredCompanionNotice(companionPath) {
 // The note of a session launched in the folder of a companion (`keys`: the remotes it is registered for).
 export function companionFolderNotice(keys) {
   return `Ce dossier est enregistré comme compagnon atelier (${keys.join(', ')}) : lance Claude dans le dossier du projet, pas ici.`
+}
+
+// The folders of the skeleton of a new companion for the parsed configuration `config` (work items and ADR folders,
+// the defaults of atelier when absent): { folders } or { problem } when a name is not a folder inside the companion.
+export function skeletonFolders(config, defaults) {
+  const folders = []
+  for (const key of ['workItemsDir', 'adrDir']) {
+    const value = config?.[key] === undefined ? defaults[key] : config[key]
+    const parts = typeof value === 'string' ? value.split(/[\\/]/) : []
+    if (parts.length === 0 || isAbsolute(value) || parts.some((part) => part === '' || part === '..' || part === '.') || parts[0].toLowerCase() === '.git') {
+      return { problem: `« ${key} » doit être un chemin relatif dans le compagnon, sans « .. » (reçu : ${JSON.stringify(value)}).` }
+    }
+    if (!folders.includes(parts.join('/'))) folders.push(parts.join('/'))
+  }
+  return { folders }
 }

@@ -121,7 +121,7 @@ describe('signature fixes the supervision level', () => {
   // A draft `id` checked out on its branch, under the configuration `config`; `atelier sign` run.
   function sign(id, header = {}, config = {}, main = []) {
     const branch = `${id.split('-')[0].toLowerCase()}/${id}-x`
-    const directory = makeWorkItemsRepository({ main, branches: { [branch]: [{ id, status: 'draft', relations: header }] }, checkout: branch })
+    const directory = makeWorkItemsRepository({ main, branches: { [branch]: [{ id, status: 'draft', relations: { spec_reviewed_at: '2026-12-10', ...header } }] }, checkout: branch })
     writeConfig(directory, config)
     return { ...atelierRun(directory, 'sign'), data: specData(directory, id) }
   }
@@ -200,7 +200,7 @@ describe('supervision problems reported apart', () => {
   })
 
   it('sign refuse une configuration invalide sans la dire spec incomplète [FEAT-74 AC-3]', () => {
-    const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-40-x': [{ id: 'TEC-40', status: 'draft' }] }, checkout: 'tec/TEC-40-x' })
+    const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-40-x': [{ id: 'TEC-40', status: 'draft', relations: { spec_reviewed_at: '2026-12-10' } }] }, checkout: 'tec/TEC-40-x' })
     writeConfig(directory, { supervision: 'max' })
     const { status, output } = atelierRun(directory, 'sign')
     assert.notEqual(status, 0, output)

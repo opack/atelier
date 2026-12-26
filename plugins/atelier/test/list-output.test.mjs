@@ -68,6 +68,35 @@ describe('parseListArguments: --ready', () => {
   })
 })
 
+describe('parseListArguments: --problems', () => {
+  it('--problems seul ou avec --json est accepté ; sans --problems, problems est faux [FEAT-89 AC-1]', () => {
+    assert.equal(parseListArguments(['--problems']).problems, true)
+    const options = parseListArguments(['--problems', '--json'])
+    assert.equal(options.error, undefined)
+    assert.equal(options.problems, true)
+    assert.equal(options.json, true)
+    assert.equal(parseListArguments(['--json']).problems, false)
+  })
+
+  it('--problems avec un mot, --status, --type, --parent, --all, --sort ou --ready : refusé, le mot ou l’option nommé [FEAT-89 AC-1]', () => {
+    for (const [cliArguments, named] of [
+      [['--problems', 'page'], 'page'],
+      [['--problems', '--status', 'draft'], '--status'],
+      [['--type', 'FEAT', '--problems'], '--type'],
+      [['--problems', '--parent', 'EPIC-73'], '--parent'],
+      [['--problems', '--all'], '--all'],
+      [['--problems', '--sort', 'type'], '--sort'],
+      [['--problems', '--ready'], '--ready'],
+      [['--ready', '--problems', '--json'], '--problems'],
+    ]) {
+      const { error } = parseListArguments(cliArguments)
+      assert.ok(error, `${cliArguments.join(' ')} devrait être refusé`)
+      const message = error.split('\n')[0]
+      assert.ok(message.includes(named) && message.includes('--problems'), `${cliArguments.join(' ')} : ${message}`)
+    }
+  })
+})
+
 describe('atelier list --json', () => {
   const directory = makeWorkItemsRepository({
     main: [

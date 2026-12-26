@@ -7,6 +7,8 @@ import { remoteRefusalMessage } from '../remote.mjs'
 import { isAncestor } from './common.mjs'
 import { remoteOfBranch, remotesOf, defaultBranchUnknownDetail } from './remote.mjs'
 import { referenceBranchRef } from './identifiers.mjs'
+import { shownVersions } from '../list-versions.mjs'
+import { warnUnreadable } from './language.mjs'
 
 // Base of an integration branch `name`, judged from the refs of the index (`refs`: names of the refs
 // it read, the current branch excluded): { ref } (a name of the index, or `currentBranch` for its
@@ -38,6 +40,18 @@ function integrationBase(projectRoot, name, refs, currentBranch, remotes, remote
   return { ref: choice.ref === 'remote' ? remoteName : name }
 }
 
+// The function giving the base of an integration branch by its name (see integrationBase), each
+// question asked once; `remotesGetter` is called at each new name (the caller caches the remotes).
+export function integrationResolver(projectRoot, refNames, branch, remotesGetter, remoteByBranch = {}) {
+  const chosen = new Map()
+  return (name) => {
+    if (!chosen.has(name)) {
+      chosen.set(name, integrationBase(projectRoot, name, refNames, branch, remotesGetter(), remoteByBranch))
+    }
+    return chosen.get(name)
+  }
+}
+
 // The ready report of an index already built, and the reference branch it used (null when unknown).
 // The warnings are written on the standard error. Shared by `list --ready` and `overview`.
 export function readyOfIndex(projectRoot, config, branch, index, refs) {
@@ -50,13 +64,7 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
   const remotes = remotesOf(projectRoot)
   const remoteByBranch = {}
   const warnings = []
-  const chosen = new Map()
-  const integrationOf = (name) => {
-    if (!chosen.has(name)) {
-      chosen.set(name, integrationBase(projectRoot, name, refNames, branch, remotes, remoteByBranch))
-    }
-    return chosen.get(name)
-  }
+  const integrationOf = integrationResolver(projectRoot, refNames, branch, () => remotes, remoteByBranch)
   // Base of a candidate: the integration branch of an ancestor EPIC, otherwise the reference branch
   // (null when unknown: the candidate is not judged). In a companion project the base is the branch
   // of the companion.
@@ -84,10 +92,11 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
       console.error(configWarningMessage(warning))
     }
   }
-  return { report, referenceBranch: reference ?? null, remoteByBranch }
+  return { report, referenceBranch: reference ?? null, remoteByBranch, integrationOf }
 }
 
 export function commandReady(projectRoot, config, options, branch, index, refs) {
   const { report, remoteByBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
+  warnUnreadable(projectRoot, config, shownVersions(index, branch))
   console.log(options.json ? JSON.stringify(report, null, 2) : formatReady(report, remoteByBranch))
 }

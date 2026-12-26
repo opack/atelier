@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { commit, commitFiles, git, pointTo } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
+import { commitInCompanion, onBranch, PLACES } from './helpers-companion.mjs'
 
 // The conventions in a companion (FEAT-52): the commits of the work item checked by `check-commits`
-// in the repository of the project (slice 6), and `reserves-id` (slice 2, moved here by RD12).
+// in the repository of the project (slice 6).
 
 const KEY = 'github.com/client/app'
 
@@ -56,15 +57,19 @@ describe('check-commits in a companion', () => {
   })
 })
 
-describe('reserves-id in a companion', () => {
-  it('reserves-id répond oui quels que soient branchFormat et commitFormat [FEAT-52 AC-13]', () => {
-    const configDir = configDirectory()
-    const companion = companionRepository(['FEAT-1', 'FEAT-2'], { branchFormat: null, commitFormat: null })
-    const project = clientWithDecoys()
-    writeRegistry(configDir, { [KEY]: companion })
-    git(project, 'switch', '-q', '-c', 'feature/login')
-    const run = inClient(project, configDir, 'conventions', 'reserves-id', 'FEAT-3')
-    assert.equal(run.status, 0, run.output)
-    assert.match(run.stdout, /^oui/)
+describe('the companion mode with a companion inside the project', () => {
+  it('check-commits ne juge que les commits du projet depuis la base, jamais ceux du compagnon [FEAT-111 AC-6]', () => {
+    for (const place of PLACES) {
+      const { configDir, companion, project } = onBranch(place, { commitFormat: '<ID>: <description>' })
+      commitFiles(project, { 'src/b.js': 'b\n' }, 'wip')
+      commitFiles(project, { 'src/a.js': 'a\n' }, 'FEAT-1: add a')
+      commitInCompanion(companion)
+      const run = inClient(project, configDir, 'check-commits')
+      assert.equal(run.status, 2, `${place} : ${run.output}`)
+      assert.match(run.stderr, /wip/, place)
+      assert.match(run.stderr, /feat: one/, place)
+      assert.doesNotMatch(run.stderr, /add a|decisions|FEAT-9|chore: init/, place)
+    }
   })
+
 })

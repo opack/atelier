@@ -20,6 +20,12 @@ export function hasIntegrationBranch(data) {
   return isEpicHeader(data) && data?.[INTEGRATION_FIELD] === 'yes'
 }
 
+// Whether the work item `id` has the option in the header of the current tree, otherwise of the
+// first branch (as workItemBase judges the parents of the children), not in the version shown.
+export function hasIntegrationBranchHere(index, id) {
+  return hasIntegrationBranch(headerOf(index.get(id)))
+}
+
 // Problems of the option in a spec header, as a list.
 export function integrationOptionProblems(data) {
   const value = data?.[INTEGRATION_FIELD]

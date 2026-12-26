@@ -6,7 +6,7 @@ import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { decideStop } from '../lib/stop-hook.mjs'
 import { atelierBin, atelierOk, commitFiles, draftWorkItem, git, implementingWorkItem, signedTec, signedWorkItem } from './helpers.mjs'
-import { adrRepository, adrRoot, adrText, proposedFolder } from './helpers-adr.mjs'
+import { reviewedAdrRepository as adrRepository, adrRoot, adrText, proposedFolder } from './helpers-adr.mjs'
 
 // The end of turn on ADR files (FEAT-53): an uncommitted change to an accepted, superseded or
 // rejected ADR is reported once, whatever the phase, the work item or the bypass; never undone.

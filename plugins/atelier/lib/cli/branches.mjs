@@ -3,7 +3,7 @@
 // in ../branches.mjs.
 
 import { spawnSync } from 'node:child_process'
-import { atelierRootOf, shortRefName } from '../common.mjs'
+import { atelierRootOf, parseWorktrees, shortRefName } from '../common.mjs'
 import {
   branchEntries,
   branchInputs,
@@ -17,7 +17,6 @@ import {
   needsDelivery,
   needsUpstreamDelivery,
   parseLocalBranches,
-  parseWorktrees,
   referenceStatus,
   unavailableText,
 } from '../branches.mjs'
@@ -61,7 +60,7 @@ function readResult(projectRoot, config, reference, defaultBranch, current) {
     .filter((entry) => entry.here)
     .map((entry) => ({ id: entry.id, branch: entry.here.branch, status: referenceStatus(entry.here) }))
   const locals = parseLocalBranches(gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(upstream:short)%00%(upstream:track)%00%(upstream)', 'refs/heads']))
-  const worktrees = parseWorktrees(gitRaw(projectRoot, ['worktree', 'list', '--porcelain']))
+  const worktrees = parseWorktrees(gitRaw(projectRoot, ['worktree', 'list', '--porcelain', '-z']))
   const contained = gitRaw(projectRoot, ['for-each-ref', `--merged=${reference}`, '--format=%(refname)', 'refs/heads']).split('\n').filter(Boolean).map(shortRefName)
   // The remote of the reference branch is that of the rule (ADR 0028), when the reference is a remote ref.
   const remote = gitObjectExists(projectRoot, `refs/remotes/${reference}^{commit}`) ? defaultBranchRemote(projectRoot).remote : null

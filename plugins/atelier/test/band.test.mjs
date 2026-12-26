@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { bandFooter, bandLines } from '../lib/band.mjs'
-import { VOCABULARY } from '../lib/vocabulary.mjs'
+import * as specModule from '../lib/spec.mjs'
 import { atelier, atSliceTwo, git, temporaryDirectory, commit, makeRepository } from './helpers.mjs'
+
+const { SUPERVISION_LABELS } = specModule
 
 // A `atelier status --json` summary, as `commandStatus` builds it, with only what the band reads.
 function summaryOf({ workItem = {}, ...rest } = {}) {
@@ -64,7 +66,7 @@ describe('band lines of atelier status', () => {
   })
 
   it('dit la revue du chantier à la place de la tranche, sans segment de phase [FEAT-44 AC-2]', () => {
-    const summary = summaryOf({ workItem: { slice: 'chantier', testDrivenPhase: 'none' }, nextStep: 'Revue du chantier : faire relire l’ensemble : /atelier:review' })
+    const summary = summaryOf({ workItem: { slice: 'work-item', testDrivenPhase: 'none' }, nextStep: 'Revue du chantier : faire relire l’ensemble : /atelier:review' })
     assert.deepEqual(textsOfFirstLine(summary), ['atelier', 'FEAT-35 Lister les chantiers', 'revue du chantier', 'feat/FEAT-35-lister'])
   })
 
@@ -83,7 +85,7 @@ describe('band lines of atelier status', () => {
       [{ testDrivenPhase: 'writing-tests' }, ['tests d’abord']],
       [{ testDrivenPhase: 'implementing' }, ['implémentation']],
       [{ testDrivenPhase: 'none', sliceTdd: 'no' }, ['implémentation sans TDD']],
-      [{ testDrivenPhase: 'none', slice: 'chantier' }, []],
+      [{ testDrivenPhase: 'none', slice: 'work-item' }, []],
     ]
     for (const [workItem, expected] of cases) {
       assert.deepEqual(phaseOf(summaryOf({ workItem })), expected, JSON.stringify(workItem))
@@ -103,7 +105,7 @@ describe('band lines of atelier status', () => {
 
   it('retire le segment de tranche d’un chantier clos ou abandonné, même en revue du chantier [FEAT-44 AC-2]', () => {
     for (const status of ['done', 'abandoned']) {
-      for (const slice of ['chantier', 2]) {
+      for (const slice of ['work-item', 2]) {
         const line = textsOfFirstLine(summaryOf({ workItem: { status, slice, testDrivenPhase: 'none' } }))
         assert.ok(!line.some((text) => text.startsWith('tranche') || text === 'revue du chantier'), `${status} ${slice} : ${line}`)
       }
@@ -176,6 +178,15 @@ describe('band lines of atelier status', () => {
     }
   })
 
+  it('dit le fork et nomme le branch: de l’arbre courant, sans l’appeler branche officielle, et garde la branche courante [FEAT-119 AC-19]', () => {
+    const line = textsOfFirstLine(summaryOf({ branch: 'claude/session', workItemSource: 'pointer', workItem: { fork: { branch: 'feat/FEAT-35-lister' } } }))
+    const forks = line.filter((text) => /fork/i.test(text))
+    assert.equal(forks.length, 1, line.join(' · '))
+    assert.ok(forks[0].includes('feat/FEAT-35-lister'), forks[0])
+    assert.doesNotMatch(line.join(' · '), /officiel/i)
+    assert.ok(line.includes('claude/session'), line.join(' · '))
+  })
+
   it('ne rend rien pour un dépôt sans atelier, y compris par la CLI [FEAT-44 AC-7]', () => {
     assert.deepEqual(bandLines({ installed: false }), [])
     const directory = temporaryDirectory('atelier-band-')
@@ -191,17 +202,17 @@ describe('supervision segment of the band', () => {
   it('donne le niveau après la phase, avant les avertissements et la branche, en ton normal [FEAT-74 AC-5]', () => {
     for (const level of ['full', 'light', 'minimal']) {
       const line = firstLine(summaryOf({ bypass: { at: 'x', reason: 'y' }, workItem: { supervision: level, supervisionProblem: null } }))
-      assert.deepEqual(texts(line), ['atelier', 'FEAT-35 Lister les chantiers', 'tranche 2/5', 'tests d’abord', VOCABULARY.supervision?.[level], 'débrayage', 'feat/FEAT-35-lister'], level)
+      assert.deepEqual(texts(line), ['atelier', 'FEAT-35 Lister les chantiers', 'tranche 2/5', 'tests d’abord', SUPERVISION_LABELS?.[level], 'débrayage', 'feat/FEAT-35-lister'], level)
       assert.equal(line[4].tone, 'normal', level)
     }
   })
 
   it('dit « supervision invalide » en avertissement quand le niveau manque à cause d’un problème [FEAT-74 AC-2, AC-3]', () => {
-    assert.deepEqual(supervisionSegments({ supervision: null, supervisionProblem: 'problème' }), [{ text: VOCABULARY.supervision?.invalid, tone: 'warning' }])
+    assert.deepEqual(supervisionSegments({ supervision: null, supervisionProblem: 'problème' }), [{ text: SUPERVISION_LABELS?.invalid, tone: 'warning' }])
   })
 
   it('garde le nom du niveau, en avertissement, quand seule la configuration a un problème [FEAT-74 AC-3]', () => {
-    assert.deepEqual(supervisionSegments({ supervision: 'minimal', supervisionProblem: 'problème' }), [{ text: VOCABULARY.supervision?.minimal, tone: 'warning' }])
+    assert.deepEqual(supervisionSegments({ supervision: 'minimal', supervisionProblem: 'problème' }), [{ text: SUPERVISION_LABELS?.minimal, tone: 'warning' }])
   })
 
   it('n’affiche rien pour un EPIC, même avec un problème de configuration, ni pour un chantier sans spec [FEAT-74 AC-4, AC-5]', () => {
@@ -254,5 +265,17 @@ describe('footer of atelier status', () => {
     git(directory, 'init', '-q', '-b', 'main')
     commit(directory, 'chore: init')
     assert.deepEqual(JSON.parse(atelier(directory, 'status', '--band')), { lines: [], footer: '' })
+  })
+})
+
+describe('band of a work item that cannot be read', () => {
+  it('dit « illisible » à la place de la tranche et de la phase, quel que soit le statut [FEAT-62 AC-4, AC-13]', () => {
+    for (const [key, value] of [['language', 'de'], ['slice', 'chantier']]) {
+      for (const status of ['draft', 'signed', 'done']) {
+        const unreadable = { file: 'docs/work-items/FEAT-35-lister/spec.md', key, value }
+        const summary = summaryOf({ workItem: { status, unreadable, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null }, nextStep: 'corriger la spec' })
+        assert.deepEqual(textsOfFirstLine(summary), ['atelier', 'FEAT-35 Lister les chantiers', 'illisible', 'feat/FEAT-35-lister'], `${key}, ${status}`)
+      }
+    }
   })
 })

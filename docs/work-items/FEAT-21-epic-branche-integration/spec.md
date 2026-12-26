@@ -9,7 +9,7 @@ rel_depends_on: REF-29
 signed_by: Opack
 signed_at: 2026-11-23
 tests_commit: d9746c1
-slice: chantier
+slice: work-item
 slice_base: 051c560e52b83ac4cdc4c3d6a5d3715016d026e1
 slice_tdd: 
 last_slice: 4

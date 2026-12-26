@@ -207,7 +207,7 @@ describe('atelier list --ready on the reference branch', () => {
     assert.doesNotMatch(text.stdout, /FEAT-3|FIX-4/)
   })
 
-  it('deux dossiers du même identifiant dans l’arbre courant : le doublon reste signalé sous --ready', () => {
+  it('deux dossiers du même identifiant dans l’arbre courant : --ready n’écrit rien sur la sortie d’erreur [FEAT-89 AC-7]', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
     cpSync(workItemDirectoryOf(directory, 'FEAT-3'), join(directory, 'docs', 'work-items', 'FEAT-3-autre'), { recursive: true })
@@ -215,7 +215,7 @@ describe('atelier list --ready on the reference branch', () => {
 
     for (const result of [run(directory), run(directory, '--json')]) {
       assert.equal(result.status, 0, result.output)
-      assert.match(result.stderr, /FEAT-3 a plusieurs dossiers/)
+      assert.equal(result.stderr, '')
     }
   })
 

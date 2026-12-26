@@ -5,7 +5,8 @@ import { describe, it } from 'node:test'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal } from '../lib/review.mjs'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { amendmentsDiffer } from '../lib/spec.mjs'
-import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, git, atelier, atelierRun, specData, planOf, threeSlices, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, git, atelier, atelierRun, specData, planOf, threeSlices, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice, tracedSlice, writeReview } from './helpers.mjs'
+import { reviewTextOf } from './helpers.mjs'
 
 describe('review state', () => {
   const current = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -51,9 +52,11 @@ describe('review state', () => {
   })
 
   it('records a review only on a signed, committed chantier with frozen, unchanged tests', () => {
-    const clean = { workItem: signedTec, uncommittedCode: [], specUncommitted: false, changedTests: [] }
+    const reviewText = reviewTextOf([{ title: 'Revue 1 : chantier : 2026-12-10' }])
+    const clean = { workItem: { ...signedTec, reviewText }, uncommittedCode: [], specUncommitted: false, changedTests: [] }
+    const checkedImplementing = { ...implementingWorkItem, spec: { data: { ...implementingWorkItem.spec.data, overfit_checked_at: '2026-12-10' } }, reviewText }
     assert.equal(setReviewedRefusal(clean), null)
-    assert.equal(setReviewedRefusal({ ...clean, workItem: implementingWorkItem }), null)
+    assert.equal(setReviewedRefusal({ ...clean, workItem: checkedImplementing }), null)
     assert.match(setReviewedRefusal({ ...clean, workItem: draftWorkItem }), /pas signée/)
     assert.match(setReviewedRefusal({ ...clean, uncommittedCode: ['src/a.ts'] }), /src\/a\.ts/)
     assert.match(setReviewedRefusal({ ...clean, specUncommitted: true }), /spec/)
@@ -64,8 +67,9 @@ describe('review state', () => {
 
 describe('review and next slice', () => {
   it('la revue validée de la tranche 2 sur 3 passe à la tranche 3 [FEAT-7 AC-14]', () => {
-    const { directory } = implementedSlice({ slice: 2 })
+    const { directory } = tracedSlice({ slice: 2 })
     const head = headOf(directory)
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const output = atelierOk(directory, 'set-reviewed')
     const data = specData(directory, 'FEAT-20')
     assert.equal(data.slice, '3')
@@ -78,11 +82,12 @@ describe('review and next slice', () => {
 
   for (const [label, plan] of [['tranche 3 sur 3', threeSlices], ['tranche 3 retirée d’un plan à 2', planOf([1, 2])]]) {
     it(`la revue validée de la dernière tranche passe à la revue du chantier (${label}) [FEAT-7 AC-15]`, () => {
-      const { directory, testsCommit } = implementedSlice({ slice: 3, plan })
+      const { directory, testsCommit } = tracedSlice({ slice: 3, plan })
       const head = headOf(directory)
+      writeReview(directory, 'FEAT-20', ['tranche 3'])
       const output = atelierOk(directory, 'set-reviewed')
       const data = specData(directory, 'FEAT-20')
-      assert.equal(data.slice, 'chantier')
+      assert.equal(data.slice, 'work-item')
       assert.equal(data.last_slice, '3')
       assert.equal(data.slice_base, head)
       assert.equal(data.tests_commit, testsCommit)
@@ -98,12 +103,13 @@ describe('review and next slice', () => {
   })
 
   it('en revue du chantier, set-reviewed écrit reviewed_commit sans toucher à slice [FEAT-7 AC-16]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     const head = headOf(directory)
+    writeReview(directory, 'FEAT-20', ['chantier'])
     atelierOk(directory, 'set-reviewed')
     const data = specData(directory, 'FEAT-20')
     assert.equal(data.reviewed_commit, head)
-    assert.equal(data.slice, 'chantier')
+    assert.equal(data.slice, 'work-item')
   })
 
   it('un chantier à tranche unique enregistre le commit revu dans reviewed_commit [FEAT-7 AC-16]', () => {
@@ -111,6 +117,7 @@ describe('review and next slice', () => {
       const directory = makeSlicedRepository({ tdd: 'no', plan })
       commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
       const head = headOf(directory)
+      writeReview(directory, 'FEAT-20', ['chantier'])
       atelierOk(directory, 'set-reviewed')
       assert.equal(specData(directory, 'FEAT-20').reviewed_commit, head, String(plan))
     }
@@ -120,6 +127,7 @@ describe('review and next slice', () => {
     const directory = makeSlicedRepository({ tdd: 'no', plan: planOf([1, 2]) })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
     const head = headOf(directory)
+    writeReview(directory, 'FEAT-20', ['tranche 1'])
     atelierOk(directory, 'set-reviewed')
     const data = specData(directory, 'FEAT-20')
     assert.equal(data.slice, '2')
@@ -148,6 +156,7 @@ describe('review and next slice', () => {
     setHeader(sliceTwo, 'FEAT-20', { slice: '2', slice_base: headOf(sliceTwo) })
     const sliceOne = makeSlicedRepository({ tdd: 'no' })
     for (const [label, directory] of [['tranche 2', sliceTwo], ['tranche 1', sliceOne]]) {
+      writeReview(directory, 'FEAT-20', [label])
       const before = specFileText(directory, 'FEAT-20')
       const { status, output } = atelierRun(directory, 'set-reviewed')
       assert.notEqual(status, 0, label)
@@ -162,7 +171,8 @@ describe('review and next slice', () => {
     const base = headOf(directory)
     commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
     const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
-    setHeader(directory, 'FEAT-20', { slice: '2', slice_base: base, tests_commit: testsCommit })
+    setHeader(directory, 'FEAT-20', { slice: '2', slice_base: base, tests_commit: testsCommit, tests_reviewed_at: '2026-12-10', overfit_checked_at: '2026-12-10' })
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const before = specFileText(directory, 'FEAT-20')
     const { status, output } = atelierRun(directory, 'set-reviewed')
     assert.notEqual(status, 0)
@@ -187,28 +197,32 @@ describe('commit hint of set-reviewed and the declared commit format', () => {
   ]
   for (const [label, commitFormat, subject] of cases) {
     it(`la tranche validée propose le sujet ${subject} (${label}) [FEAT-47 AC-12]`, () => {
-      const directory = withCommitFormat(implementedSlice({ slice: 2 }).directory, commitFormat)
+      const directory = withCommitFormat(tracedSlice({ slice: 2 }).directory, commitFormat)
+      writeReview(directory, 'FEAT-20', ['tranche 2'])
       const output = atelierOk(directory, 'set-reviewed')
       assert.match(output, new RegExp(`: ${subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`))
     })
   }
 
   it('avec commitFormat à null, le sujet proposé est « review 2 », sans identifiant [FEAT-47 AC-12]', () => {
-    const directory = withCommitFormat(implementedSlice({ slice: 2 }).directory, null)
+    const directory = withCommitFormat(tracedSlice({ slice: 2 }).directory, null)
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const output = atelierOk(directory, 'set-reviewed')
     assert.match(output, /: review 2\s*$/)
     assert.doesNotMatch(output, /FEAT-20/)
   })
 
   it('la revue du chantier propose le sujet construit selon le format déclaré [FEAT-47 AC-12]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     withCommitFormat(directory, '<ID>: <description>')
+    writeReview(directory, 'FEAT-20', ['chantier'])
     const output = atelierOk(directory, 'set-reviewed')
     assert.match(output, /: FEAT-20: review chantier\s*$/)
   })
 
   it('set-reviewed sort en erreur (code 1) sur un commitFormat refusé, sans rien écrire dans la spec [FEAT-47 AC-3]', () => {
-    const directory = withCommitFormat(implementedSlice({ slice: 2 }).directory, '<ID>: $<description>')
+    const directory = withCommitFormat(tracedSlice({ slice: 2 }).directory, '<ID>: $<description>')
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const before = specFileText(directory, 'FEAT-20')
     const result = atelierRun(directory, 'set-reviewed')
     assert.equal(result.status, 1, result.output)

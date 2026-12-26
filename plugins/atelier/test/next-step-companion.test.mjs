@@ -6,6 +6,9 @@ import { git, makeRepository, pointTo, temporaryDirectory, writeWorkItem } from 
 import { clientWithDecoys, companionRepository, configDirectory, statusOf, writeRegistry } from './helpers-companion.mjs'
 import { companionDirectory, hookIn, inClient, registryPathOf } from './helpers-companion.mjs'
 import { VOCABULARY } from '../lib/vocabulary.mjs'
+import { commit } from './helpers.mjs'
+import { existsSync } from 'node:fs'
+import { clientWithCompanionInside, excludeInProject, PLACES, worktreeOf } from './helpers-companion.mjs'
 
 // What `atelier status --json` says of the roots and of the working copy (FEAT-52, slice 2).
 
@@ -279,5 +282,82 @@ describe('session start in a companion: companion name, configuration path, refu
     assert.ok(beforeProcessSection(start).includes(companion), start)
     assert.match(start, /commitFormat/)
     assert.ok(start.includes('Chantier : FEAT-1'), start)
+  })
+})
+
+describe('session start with a companion inside the project', () => {
+  it('compte configurée la copie dont l’arbre contient le compagnon dès que .atelier/ est exclu, sans demander /atelier:init ni /add-dir [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, companion, project } = clientWithCompanionInside({ relativePath: place })
+      excludeInProject(project, '.atelier/')
+      assert.equal(statusOf(project, configDir).copyConfigured, true, place)
+      const start = sessionStart(project, configDir)
+      assert.ok(start.includes(companion), `${place} : ${start}`)
+      assert.doesNotMatch(start, /\/atelier:init|\/add-dir/, place)
+    }
+  })
+
+  it('ne compte pas configurée une copie qui n’exclut pas .atelier/ par info/exclude, même ignoré par le .gitignore [FEAT-111 AC-7]', () => {
+    const { configDir, project } = clientWithCompanionInside({ relativePath: 'notes/companion' })
+    assert.equal(statusOf(project, configDir).copyConfigured, false, 'sans exclusion de .atelier/')
+    writeFileSync(join(project, '.gitignore'), '.atelier/\n')
+    git(project, 'add', '.gitignore')
+    commit(project, 'chore: ignore .atelier/')
+    assert.equal(statusOf(project, configDir).copyConfigured, false, '.atelier/ ignoré par le seul .gitignore')
+    excludeInProject(project, '.atelier/')
+    assert.equal(statusOf(project, configDir).copyConfigured, true, '.atelier/ exclu par info/exclude')
+  })
+
+  it('avec des réglages locaux versionnés, compte la copie configurée sans rappeler /add-dir [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, project } = clientWithCompanionInside({ relativePath: place })
+      excludeInProject(project, '.atelier/')
+      writeLocalSettings(project, { permissions: { allow: ['Bash(npm test)'] } })
+      git(project, 'add', '.claude/settings.local.json')
+      commit(project, 'chore: réglages partagés')
+      assert.equal(statusOf(project, configDir).copyConfigured, true, place)
+      const start = sessionStart(project, configDir)
+      assert.doesNotMatch(start, /\/atelier:init|\/add-dir/, place)
+    }
+  })
+
+  it('compte configurée une copie dont le compagnon de l’arbre n’est ignoré que par le .gitignore du projet [FEAT-111 AC-7]', () => {
+    const { configDir, companion, project } = clientWithCompanionInside({ relativePath: 'notes/companion' })
+    writeFileSync(join(project, '.gitignore'), '/notes/companion/\n')
+    git(project, 'add', '.gitignore')
+    commit(project, 'chore: ignore notes/companion')
+    writeFileSync(excludeFile(project), '.atelier/\n')
+    assert.equal(statusOf(project, configDir).copyConfigured, true)
+    const start = sessionStart(project, configDir)
+    assert.ok(start.includes(companion), start)
+    assert.doesNotMatch(start, /\/atelier:init|\/add-dir/)
+    const setup = inClient(project, configDir, 'companion', 'setup')
+    assert.equal(setup.status, 0, setup.output)
+    assert.equal(existsSync(join(project, '.claude', 'settings.local.json')), false)
+  })
+
+  it('avec des réglages locaux versionnés et .atelier/ pas encore exclu, ne rappelle pas /add-dir pour un compagnon de l’arbre [FEAT-111 AC-7]', () => {
+    const { configDir, project } = clientWithCompanionInside({ relativePath: 'notes/companion' })
+    writeLocalSettings(project, { permissions: { allow: ['Bash(npm test)'] } })
+    git(project, 'add', '.claude/settings.local.json')
+    commit(project, 'chore: réglages partagés')
+    assert.equal(statusOf(project, configDir).copyConfigured, false)
+    assert.doesNotMatch(sessionStart(project, configDir), /\/add-dir/)
+  })
+
+  it('dans un worktree lié, rend le compagnon de la copie principale et ne demande plus /atelier:init après companion setup [FEAT-111 AC-8]', () => {
+    const { configDir, companion, project } = clientWithCompanionInside()
+    const worktree = worktreeOf(project)
+    const status = statusOf(worktree, configDir)
+    assert.equal(status.mode, 'companion')
+    assert.equal(status.atelierRoot, companion)
+    assert.equal(status.companionProblem, null)
+    assert.match(sessionStart(worktree, configDir), /\/atelier:init/, 'worktree neuf')
+    const setup = inClient(worktree, configDir, 'companion', 'setup')
+    assert.equal(setup.status, 0, setup.output)
+    assert.equal(statusOf(worktree, configDir).atelierRoot, companion)
+    const start = sessionStart(worktree, configDir)
+    assert.ok(start.includes(companion), start)
+    assert.doesNotMatch(start, /\/atelier:init|\/add-dir/)
   })
 })

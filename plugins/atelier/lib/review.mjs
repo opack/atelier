@@ -1,10 +1,14 @@
 // Review of a work item: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { LOCAL_SETTINGS, matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { matchesAny, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { LOCAL_SETTINGS, nonCodePaths } from './common-code-paths.mjs'
 import { buildCommitSubject } from './conventions.mjs'
+import { workItemVocabulary } from './language.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
-import { planSlices, sliceState, WORK_ITEM_SLICE } from './slices.mjs'
+import { noLaterSectionRefusal, reviewSectionRefusal } from './review-sections.mjs'
+import { ERASED_TEST_TRACES, reviewTraceRefusal } from './review-traces.mjs'
+import { planSlices, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Review ----------
@@ -62,9 +66,15 @@ export function reviewState(facts) {
 // tests_commit) }. The points of `workItem.reviewText` (working copy of review.md) must all be treated.
 // `sliceBaseIsAncestor` is false when `slice_base` is no longer an ancestor of HEAD;
 // `sliceDeliveredFiles` are the files delivered since the start of the current slice (see
-// deliveredFiles), or null when the review is not that of a slice of a work item with several
-// slices; `testDriven` tells whether the slice is in TDD (its tests do not count as delivered).
-export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false }) {
+// withoutAtelierWrites and deliveredFiles), or null when the review is not that of a slice of a work
+// item with several slices; `testDriven` is the effective TDD of the slice (see effectiveTdd): its
+// tests do not count as delivered, and the overfit-checker trace is required (reviewTraceRefusal);
+// `declaredNoCode` tells that the plan declares the slice without code deliverable (the refusal as
+// empty then names that declaration). review.md must hold a section of the scope under review, with no
+// malformed review title (reviewSectionRefusal); `laterSection` is false when a review of the work
+// item is recorded and no section reviews a later commit (see laterSectionCandidates), null when the
+// check does not apply.
+export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false, declaredNoCode = false, laterSection = null }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
   }
@@ -74,6 +84,7 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   if (specUncommitted) {
     return 'la spec a des changements non commités. Commite-la d’abord.'
   }
+  const vocabulary = workItemVocabulary(workItem.spec.data)
   const phase = testDrivenPhase(workItem)
   if (phase === 'writing-tests') {
     return 'les tests ne sont pas figés (/atelier:write-tests).'
@@ -81,14 +92,28 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   if (phase === 'implementing' && changedTests.length) {
     return `des tests ont changé depuis leur gel (${changedTests.join(', ')}).`
   }
+  const traceRefusal = reviewTraceRefusal(workItem, testDriven)
+  if (traceRefusal) {
+    return traceRefusal
+  }
   if (sliceBaseIsAncestor === false) {
     return `le début de la tranche (slice_base : ${workItem.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
   }
   if (sliceDeliveredFiles && !sliceDeliveredFiles.length) {
     const tests = testDriven ? ' Les tests ne comptent pas.' : ''
-    return `tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche.${tests} Implémente-la (/atelier:build) avant de la faire valider.`
+    if (declaredNoCode) {
+      return `tranche vide : la tranche est déclarée « ${vocabulary.plan.noCode} », mais aucun document du dossier du chantier (hors ${FIXED_NAMES.spec} et ${FIXED_NAMES.review}) n’a été commité depuis le début de la tranche dans un commit qui ne touche ni l’un ni l’autre. Commite le livrable de la tranche avant de la faire valider.`
+    }
+    return `tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche. La fermeture d’une suite et le plan de l’EPIC parent ne comptent pas.${tests} Implémente-la (/atelier:build) avant de la faire valider.`
   }
-  const pointProblems = reviewPointProblems(parseReviewPoints(workItem.reviewText))
+  const sectionRefusal = reviewSectionRefusal(workItem)
+  if (sectionRefusal) {
+    return sectionRefusal
+  }
+  if (laterSection === false) {
+    return noLaterSectionRefusal(workItem)
+  }
+  const pointProblems = reviewPointProblems(parseReviewPoints(workItem.reviewText, vocabulary), {}, vocabulary)
   if (pointProblems.length) {
     return `${FIXED_NAMES.review} a des points sans traitement ou mal formés :\n${pointProblems.map((problem) => `- ${problem}`).join('\n')}`
   }
@@ -110,26 +135,26 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
     const built = buildCommitSubject(commitFormat, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: workItem.id, description })
     return `Commite la spec et ${FIXED_NAMES.review} : ${built.value ?? description}`
   }
-  if (model === 'sliced' && slice !== WORK_ITEM_SLICE) {
+  if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the work item's.
-      const sliceTdd = planSlices(workItem.plan).find((entry) => entry.number === slice + 1)?.tdd ?? ''
+      const sliceTdd = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data)).find((entry) => entry.number === slice + 1)?.tdd ?? ''
       const next = (declaredSliceTdd(sliceTdd) ?? workItem.spec.data.tdd) === 'yes'
         ? 'écrire ses tests : /atelier:write-tests'
         : `l’implémenter${sliceTdd === 'no' ? ' (sans TDD pour cette tranche)' : ''} : /atelier:build`
       return {
-        values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: sliceTdd },
+        values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: sliceTdd, ...ERASED_TEST_TRACES },
         message: `Tranche ${slice} validée. Tranche ${slice + 1}/${sliceCount} : ${next}. ${commitHint(slice)}`,
       }
     }
     return {
-      values: { slice: WORK_ITEM_SLICE, last_slice: String(slice), slice_base: head, slice_tdd: '' },
+      values: { slice: WORK_ITEM_REVIEW, last_slice: String(slice), slice_base: head, slice_tdd: '', ...ERASED_TEST_TRACES },
       message: `Tranche ${slice} validée, c’était la dernière. Revue du chantier : faire relire l’ensemble : /atelier:review. ${commitHint(slice)}`,
     }
   }
   const firstOfCycle = model === 'single' && !String(workItem.spec.data.slice ?? '').trim()
   return {
     values: { reviewed_commit: head, ...(firstOfCycle ? { slice: '1' } : {}) },
-    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === WORK_ITEM_SLICE ? WORK_ITEM_SLICE : '').trimEnd()}`,
+    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === WORK_ITEM_REVIEW ? workItemVocabulary(workItem.spec.data).review.scopes.workItem : '').trimEnd()}`,
   }
 }

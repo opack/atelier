@@ -79,10 +79,10 @@ describe('atelier overview --json, follow-ups judged in the reference branch', (
   const followUp = (id) => modelOf().followUps.find((entry) => entry.id === id)
   const ids = () => modelOf().followUps.map((entry) => entry.id)
 
-  it('clé followUps aux entrées de clés exactes, dans l’ordre de atelier follow-ups (date de clôture, numéro de chantier, numéro de suite), schemaVersion 1 [FEAT-88 AC-1]', () => {
+  it('clé followUps aux entrées de clés exactes, dans l’ordre de atelier follow-ups (date de clôture, numéro de chantier, numéro de suite), schemaVersion 2 [FEAT-88 AC-1]', () => {
     const model = modelOf()
     assert.equal(model.referenceBranch, 'origin/main')
-    assert.equal(model.schemaVersion, 1)
+    assert.equal(model.schemaVersion, 2)
     assert.deepEqual(model.unavailable, [])
     assert.deepEqual(ids(), ['REF-20/F1', 'FIX-10/F1', 'FIX-10/F2', 'FIX-10/F5', 'FIX-10/F6', 'FIX-10/F7', 'FIX-10/F8', 'FIX-10/F9'])
     for (const entry of model.followUps) {
@@ -189,7 +189,7 @@ function reportsWorld(n) {
 }
 
 describe('atelier overview --json, git processes', () => {
-  it('appels à git indépendants du nombre de bilans : aucun de plus que list --ready sans bilan, au plus un de plus pour 1 bilan, autant pour 3 que pour 1 [FEAT-88 AC-10]', () => {
+  it('appels à git indépendants du nombre de bilans : au plus un de plus pour 1 bilan, autant pour 3 que pour 1 [FEAT-88 AC-10]', () => {
     const noReport = reportsWorld(0)
     const none = gitProcessesOf(noReport)
     const ready = gitProcessesOf(noReport, ['list', '--ready', '--json'])
@@ -199,8 +199,10 @@ describe('atelier overview --json, git processes', () => {
     assert.deepEqual(one.model.followUps.map((entry) => entry.id), ['FIX-1/F1'])
     assert.deepEqual(three.model.followUps.map((entry) => entry.id), ['FIX-1/F1', 'FIX-2/F1', 'FIX-3/F1'])
     assert.ok(none.processes > 0, 'aucune trace de git : GIT_TRACE2_EVENT ignoré')
-    // Before this work item, the model cost the index and the ready section, as list --ready.
-    assert.equal(none.processes, ready.processes, `aucun bilan : ${none.processes} appels, list --ready : ${ready.processes}`)
+    // Beyond list --ready (the index and the ready section), a fixed number of reads: one `git worktree
+    // list` (bypasses) and at most eight for the history (graph, shallow limit, commits of the window,
+    // versions of the documents and their contents, search of the merge commits in three calls).
+    assert.ok(none.processes - ready.processes <= 1 + 8, `aucun bilan : ${none.processes} appels, list --ready : ${ready.processes}`)
     assert.ok(one.processes - none.processes <= 1, `aucun bilan : ${none.processes} appels, un bilan : ${one.processes}`)
     assert.equal(three.processes, one.processes, `un bilan : ${one.processes} appels, trois : ${three.processes}`)
   })

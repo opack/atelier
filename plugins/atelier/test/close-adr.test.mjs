@@ -6,6 +6,7 @@ import { closeProblems } from '../lib/close.mjs'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { atelierRun, commitFiles, signedTec } from './helpers.mjs'
 import { adrRepository, adrText, firstAdrsOf } from './helpers-adr.mjs'
+import { assertAdrRecipe } from './helpers-adr.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierOk, headOf, makeSlicedRepository, reviewTextOf, setHeader, workItemDirectoryOf } from './helpers.mjs'
@@ -112,6 +113,19 @@ describe('ADR à la clôture : numéros en double', () => {
   })
 })
 
+describe('ADR à la clôture : renvoi à la recette de création', () => {
+  it("donne la recette pour créer l'ADR d'une entrée de portée projet sans numéro, en gardant l'entrée, la ligne de portée, /atelier:adr et le retrait de la portée [FIX-118 AC-2]", () => {
+    const decisionsText = decisions(entry('2026-12-01 : la règle des noms', '- Portée : projet'))
+    const problems = problemsOf({ paths: ['docs/adr/0001-un.md'], decisionsText })
+    assert.equal(problems.length, 1, problems.join(' | '))
+    const [problem] = problems
+    assertAdrRecipe(problem, 'portée sans numéro')
+    for (const name of ['2026-12-01 : la règle des noms', 'ligne de portée', 'ADR NNNN', '/atelier:adr', 'retire la portée']) {
+      assert.ok(problem.includes(name), `${name} absent de : ${problem}`)
+    }
+  })
+})
+
 describe('ADR à la clôture : closeProblems', () => {
   const reviewed = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
   const nominal = { workItem: signedTec, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null }
@@ -202,7 +216,7 @@ describe('atelier close-check : conclusion sur les seuls ADR (OD24)', () => {
     const workItemDirectory = workItemDirectoryOf(directory, 'FEAT-20')
     const review = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Point', '`src/a.mjs`', 'corrigé (abc1234)']] }])
     commitFiles(directory, { 'src/a.mjs': 'code\n', [join(workItemDirectory, 'review.md').slice(directory.length + 1).replace(/\\/g, '/')]: review }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     mkdirSync(join(workItemDirectory, 'adr'), { recursive: true })
     for (const [name, text] of Object.entries(files)) writeFileSync(join(workItemDirectory, 'adr', name), text)
     return directory
@@ -226,5 +240,26 @@ describe('atelier close-check : conclusion sur les seuls ADR (OD24)', () => {
     assert.equal(status, 2, output)
     assert.match(output, /\/atelier:review/, output)
     assert.ok(output.includes('0014-proposee.md'), output)
+  })
+})
+
+describe('atelier close-check : ADR en double, renvoi à la recette', () => {
+  it("donne la recette pour recréer l'ADR proposé au numéro en double et renvoie à la renumérotation de /atelier:close, quand seuls des ADR bloquent [FIX-118 AC-1]", () => {
+    const directory = makeSlicedRepository({ tdd: 'no' })
+    const workItemDirectory = workItemDirectoryOf(directory, 'FEAT-20')
+    const review = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Point', '`src/a.mjs`', 'corrigé (abc1234)']] }])
+    commitFiles(directory, { 'src/a.mjs': 'code\n', 'docs/adr/0014-prise.md': adrText('0014'), [join(workItemDirectory, 'review.md').slice(directory.length + 1).replace(/\\/g, '/')]: review }, 'feat: a')
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
+    mkdirSync(join(workItemDirectory, 'adr'), { recursive: true })
+    writeFileSync(join(workItemDirectory, 'adr', '0014-proposee.md'), adrText('0014'))
+    const { status, output } = atelierRun(directory, 'close-check')
+    assert.equal(status, 2, output)
+    assert.match(output, /0014 en double/, output)
+    assert.doesNotMatch(output, /\/atelier:review/, output)
+    const conclusion = output.trim().split('\n').at(-1)
+    assertAdrRecipe(conclusion, 'conclusion de close-check')
+    assert.match(conclusion, /renumérot\w*[^.;]*\/atelier:close|\/atelier:close[^.;]*renumérot/, conclusion)
+    assert.match(conclusion, /\/atelier:adr/, conclusion)
+    assert.match(conclusion, /atelier close-check/, conclusion)
   })
 })

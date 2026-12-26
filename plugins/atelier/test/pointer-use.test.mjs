@@ -3,19 +3,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import {
-  atelier, atelierRun, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, specData, temporaryDirectory,
-} from './helpers.mjs'
+import { atelier, atelierRun, commit, git, makeRepository, pointTo, specData, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { pointerOf, specOf } from './helpers-pointer.mjs'
 import { atelierWithEnv, clientRepository, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
 // `atelier use <id>`: { status, output } (stdout and stderr).
 const use = (directory, id) => atelierRun(directory, 'use', id)
 
-const pointerOf = (directory) => {
-  const path = join(directory, '.atelier', 'pointer.json')
-  return existsSync(path) ? readFileSync(path, 'utf8') : null
-}
-const specOf = (directory, id) => readFileSync(join(workItemDirectoryOf(directory, id), 'spec.md'), 'utf8')
 const activeOf = (directory) => JSON.parse(atelier(directory, 'status', '--json')).workItem?.id ?? null
 
 // A repository on `branch`: the `main` specs committed on main (no `branch:`), then the `own`
@@ -55,12 +49,6 @@ describe('atelier use: pointer and branch header written', () => {
     const after = specOf(directory, 'FEAT-1')
     assert.equal(after.replace(/^branch: dev\n/m, ''), before)
     assert.equal(activeOf(directory), 'FEAT-1')
-
-    const previous = specOf(directory, 'FEAT-2')
-    assert.equal(use(directory, 'FEAT-2').status, 0)
-    assert.equal(specData(directory, 'FEAT-2').branch, 'dev', 'valeur précédente remplacée')
-    assert.equal(specOf(directory, 'FEAT-2'), previous.replace('branch: disparue', 'branch: dev'))
-    assert.deepEqual(JSON.parse(pointerOf(directory)), { autre: 'FEAT-9', dev: 'FEAT-2' })
   })
 
   it('dit quand branch: change, pour que la skill sache s’il faut commiter la spec [FEAT-46 AC-7]', () => {
@@ -148,12 +136,12 @@ describe('atelier use: refusals', () => {
     writeFileSync(code, 'export const a = 2\n')
     assert.equal(use(directory, 'FEAT-2').status, 0, 'vers le chantier déjà actif')
 
-    const other = repositoryOn('dev', { main: [{ id: 'FEAT-1' }, { id: 'FEAT-3', status: 'done' }] })
+    const other = repositoryOn('dev', { main: [{ id: 'FEAT-1' }, { id: 'FEAT-2' }, { id: 'FEAT-3', status: 'done' }] })
     writeFileSync(join(other, 'loose.js'), 'export const c = 1\n')
     assert.equal(use(other, 'FEAT-1').status, 0, 'sans chantier actif')
     git(other, 'switch', '-q', '-c', 'clos')
     pointTo(other, 'FEAT-3')
-    assert.equal(use(other, 'FEAT-1').status, 0, 'avec seulement un chantier clos désigné')
+    assert.equal(use(other, 'FEAT-2').status, 0, 'avec seulement un chantier clos désigné')
   })
 })
 
@@ -176,28 +164,6 @@ describe('atelier use: warnings', () => {
     const reviewed = use(directory, 'FEAT-2')
     assert.equal(reviewed.status, 0, reviewed.output)
     assert.doesNotMatch(reviewed.output, /FEAT-4/)
-  })
-
-  it('avertit en nommant l’ancienne branche quand elle existe encore, localement ou sur le remote [FEAT-46 AC-9]', () => {
-    const directory = repositoryOn('dev', {
-      main: [{ id: 'FEAT-1', relations: { branch: 'feat/locale' } }, { id: 'FEAT-2', relations: { branch: 'feat/distante' } }, { id: 'FEAT-3', relations: { branch: 'feat/supprimee' } }],
-    })
-    git(directory, 'branch', 'feat/locale', 'main')
-    const origin = temporaryDirectory('atelier-use-origin-')
-    git(origin, 'init', '-q', '--bare', '-b', 'main')
-    git(directory, 'remote', 'add', 'origin', origin)
-    git(directory, 'push', '-q', 'origin', 'main:feat/distante')
-    git(directory, 'fetch', '-q', 'origin')
-
-    for (const [id, previous] of [['FEAT-1', 'feat/locale'], ['FEAT-2', 'feat/distante']]) {
-      const result = use(directory, id)
-      assert.equal(result.status, 0, result.output)
-      assert.match(result.output, new RegExp(previous), id)
-      assert.equal(specData(directory, id).branch, 'dev', id)
-    }
-    const gone = use(directory, 'FEAT-3')
-    assert.equal(gone.status, 0, gone.output)
-    assert.doesNotMatch(gone.output, /feat\/supprimee/)
   })
 })
 
@@ -228,7 +194,11 @@ describe('atelier use --json: the spec compared with HEAD', () => {
   it('seul branch: diffère de HEAD : à commiter sans demander, aussi à la reprise, spec déjà modifiée ; une fois commitée, rien à faire [TEC-96 AC-3]', () => {
     const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }] })
     const path = join(workItemDirectoryOf(directory, 'FEAT-1'), 'spec.md')
-    const expected = { id: 'FEAT-1', branch: 'dev', spec: { path, commit: 'yes', reason: 'branch-only' } }
+    const expected = {
+      id: 'FEAT-1', branch: 'dev', spec: { path, commit: 'yes', reason: 'branch-only' },
+      // Read when compared: once FEAT-1 is active.
+      get languageInstruction() { return JSON.parse(atelier(directory, 'status', '--json')).languageInstruction },
+    }
     assert.deepEqual(useJson(directory, 'FEAT-1'), expected)
     assert.deepEqual(useJson(directory, 'FEAT-1'), expected, 'reprise : spec modifiée, pas commitée')
     git(directory, 'add', '-A')
@@ -275,9 +245,10 @@ describe('atelier use --json: branch value and line endings', () => {
     return JSON.parse(run.stdout)
   }
 
-  it('branch: déjà dans HEAD avec une autre valeur : seule sa valeur change, à commiter sans demander [TEC-96 AC-3]', () => {
+  it('branch: déjà dans HEAD avec une autre valeur, changé sur le disque sans être commité (move pas encore commité) : rattaché, seul branch: diffère, à commiter sans demander [FEAT-119 AC-31]', () => {
     const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1', relations: { branch: 'ancienne' } }] })
     const path = join(workItemDirectoryOf(directory, 'FEAT-1'), 'spec.md')
+    writeFileSync(path, readFileSync(path, 'utf8').replace('branch: ancienne', 'branch: dev'))
     assert.deepEqual(useJson(directory, 'FEAT-1').spec, { path, commit: 'yes', reason: 'branch-only' })
     assert.match(specOf(directory, 'FEAT-1'), /^branch: dev$/m)
   })

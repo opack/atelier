@@ -1,11 +1,13 @@
-// Checks run by the checks command, the closing check and the stop hook, cached per working tree.
+// Checks run by the checks command, the closing check and the stop hook, cached per working tree
+// (the hook of the agent's own runs records its pass in the same state, see checks-hook.mjs); also
+// how a command of the project is run.
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checksGreenOn, checksPlan, withGreen } from '../checks.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
-import { findProjectRoot, gitPaths, requireConfig } from './common.mjs'
+import { findProjectRoot, gitPaths, requireConfig, writeJsonAtomically } from './common.mjs'
 
 // ---------- Running the checks ----------
 
@@ -16,6 +18,26 @@ export function changedPathsBetween(projectRoot, base, tree) {
     return gitPaths(projectRoot, ['diff', '--name-only', '--no-renames', '-z', base, tree])
   } catch {
     return null
+  }
+}
+
+// Runs a command declared by the project through the shell, within the time limit of the
+// configuration. `output` holds its last lines (standard output then error), after the reason when
+// the command could not run to its end.
+export function runProjectCommand(projectRoot, config, command, env = process.env) {
+  const result = spawnSync(command, {
+    cwd: projectRoot,
+    env,
+    shell: true,
+    encoding: 'utf8',
+    timeout: config.checkTimeoutSeconds * 1000,
+    maxBuffer: 20 * 1024 * 1024,
+  })
+  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim().split('\n').slice(-60).join('\n')
+  return {
+    ok: result.status === 0,
+    timedOut: result.error?.code === 'ETIMEDOUT',
+    output: result.error ? `${result.error.message}\n${output}` : output,
   }
 }
 
@@ -34,17 +56,9 @@ export function runChecks(projectRoot, config, plan, changed) {
   }
   for (const entry of plan) {
     const env = entry.level === 'reduced' && listPath ? { ...baseEnv, ATELIER_CHANGED_FILES: listPath } : baseEnv
-    const result = spawnSync(entry.command, {
-      cwd: projectRoot,
-      env,
-      shell: true,
-      encoding: 'utf8',
-      timeout: config.checkTimeoutSeconds * 1000,
-      maxBuffer: 20 * 1024 * 1024,
-    })
-    if (result.status !== 0) {
-      const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim().split('\n').slice(-60).join('\n')
-      return { check: entry.check, command: entry.command, output: result.error ? `${result.error.message}\n${output}` : output }
+    const { ok, output } = runProjectCommand(projectRoot, config, entry.command, env)
+    if (!ok) {
+      return { check: entry.check, command: entry.command, output }
     }
   }
   return null
@@ -64,12 +78,18 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
   const failure = runChecks(projectRoot, config, checksPlan(config, null), null)
   if (!failure && tree !== null) {
     try {
-      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree, 'full'), null, 2))
+      writeGateState(projectRoot, withGreen(cachedGateState(projectRoot), tree, 'full'))
     } catch {
       // The pass is only a cache: failing to record it means running the checks again next time.
     }
   }
   return { failure, reused: false }
+}
+
+// Writes the gate state atomically, so that a run of the checks in parallel never reads half a file (and
+// then drops the other keys). Throws when it cannot: each caller decides.
+export function writeGateState(projectRoot, state) {
+  writeJsonAtomically(gateStatePath(projectRoot), state)
 }
 
 export function commandChecks(options) {
@@ -91,7 +111,7 @@ export function commandChecks(options) {
     : `✅ ${names}`)
 }
 
-export function gateStatePath(projectRoot) {
+function gateStatePath(projectRoot) {
   return join(projectRoot, '.atelier', 'gate.json')
 }
 
@@ -110,7 +130,7 @@ function cachedGateState(projectRoot) {
 }
 
 // Id of the working tree, or null when git cannot compute it (no repository, `.atelier` unusable).
-function currentTreeId(projectRoot, config) {
+export function currentTreeId(projectRoot, config) {
   try {
     ensureAtelierDirectory(projectRoot, config)
     return workingTreeId(projectRoot)

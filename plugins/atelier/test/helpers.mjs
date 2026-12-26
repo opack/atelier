@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { after } from 'node:test'
@@ -43,6 +43,12 @@ function temporaryDirectory(prefix) {
   temporaryDirectories.push(directory)
   return directory
 }
+
+// No test depends on the Claude settings or on the session of the machine: an empty configuration directory,
+// a fixed name for the person who decides, never a cloud session. A test that gives its own variables wins.
+process.env.CLAUDE_CONFIG_DIR = temporaryDirectory('atelier-claude-')
+process.env.ATELIER_USER = 'Opack'
+delete process.env.CLAUDE_CODE_REMOTE
 
 function git(directory, ...gitArguments) {
   return execFileSync('git', [...gitIdentity, ...gitArguments], { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
@@ -108,6 +114,17 @@ function workItemDirectoryOf(directory, id) {
   return join(directory, 'docs', 'work-items', `${id}-x`)
 }
 
+// The branch of `directory`, read from `.git` to spare a git process; undefined outside the common case
+// (`.git` a directory, HEAD on a branch whose ref is a file), where the caller asks git.
+function looseBranchOf(directory) {
+  try {
+    const branch = /^ref: refs\/heads\/(.+)/.exec(readFileSync(join(directory, '.git', 'HEAD'), 'utf8'))?.[1].trim()
+    return branch && statSync(join(directory, '.git', 'refs', 'heads', branch)).isFile() ? branch : undefined
+  } catch {
+    return undefined
+  }
+}
+
 // A report that passes the close check (FEAT-45).
 const defaultReport = '# Bilan : essai\n\n## 7. Suites\nAucune.\n'
 
@@ -116,7 +133,7 @@ const defaultReport = '# Bilan : essai\n\n## 7. Suites\nAucune.\n'
 // report removes it.
 // Off main in git, the spec declares the current branch (`branch:`) unless it sets `branch` (empty: none).
 function writeWorkItem(directory, { files = {}, ...spec }) {
-  const current = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: directory, encoding: 'utf8' }).stdout?.trim()
+  const current = looseBranchOf(directory) ?? spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: directory, encoding: 'utf8' }).stdout?.trim()
   if (current && !['main', 'HEAD'].includes(current) && !('branch' in (spec.relations ?? {}))) {
     spec = { ...spec, relations: { ...spec.relations, branch: current } }
   }
@@ -248,7 +265,7 @@ function atSliceTwo(options = {}) {
   return { directory, base }
 }
 
-// Slice `slice` (a number or `'chantier'`) in implementation: tests frozen (TDD), code committed.
+// Slice `slice` (a number or `'work-item'`) in implementation: tests frozen (TDD), code committed.
 function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }) {
   const directory = makeSlicedRepository({ plan, tdd })
   commitFiles(directory, { 'src/before.mjs': 'export const before = 1\n' }, 'feat: before')
@@ -263,15 +280,31 @@ function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }
   return { directory, base, testsCommit }
 }
 
-// A review.md with the given sections: { title, blocking: [[point, file, treatment]], discuss: [...] }.
+// A review.md with the given sections: { title, commit, blocking: [[point, file, treatment]], discuss: [...] }.
 function reviewTextOf(sections) {
   const table = (rows) => ['| Point | Fichier | Traitement |', '|---|---|---|', ...rows.map((cells) => `| ${cells.join(' | ')} |`)].join('\n')
-  const body = sections.map(({ title, blocking = [], discuss = [] }) =>
-    `## ${title}\n- Commit revu : abc1234\n\n### Bloquant\n${table(blocking)}\n\n### À discuter\n${table(discuss)}\n\n- Bilan de la revue : ok\n`)
+  const body = sections.map(({ title, commit = 'abc1234', blocking = [], discuss = [] }) =>
+    `## ${title}\n- Commit revu : ${commit}\n\n### Bloquant\n${table(blocking)}\n\n### À discuter\n${table(discuss)}\n\n- Bilan de la revue : ok\n`)
   return `# Revue : TEC-30 Essai\n\n<!-- consigne -->\n\n${body.join('\n')}`
 }
 
+// `implementedSlice` as after /atelier:build in a TDD slice: the traces of the test review and of the
+// overfit check are recorded.
+function tracedSlice(options) {
+  const traces = options.tdd === 'no' ? {} : { tests_reviewed_at: '2026-12-10', overfit_checked_at: '2026-12-10' }
+  return implementedSlice({ ...options, extra: { ...traces, ...options.extra } })
+}
+
+// Writes (uncommitted) a review.md with one section per scope of `scopes` (`tranche 1`, `chantier`...),
+// as /atelier:review does; each section reviews the current HEAD unless `commits` gives its commit.
+function writeReview(directory, id, scopes, commits = []) {
+  const head = headOf(directory)
+  const sections = scopes.map((scope, index) => ({ title: `Revue ${scopes.slice(0, index).filter((earlier) => earlier === scope).length + 1} : ${scope} : 2026-12-10`, commit: commits[index] ?? head }))
+  writeFileSync(join(workItemDirectoryOf(directory, id), 'review.md'), reviewTextOf(sections))
+}
+
 export {
+  writeReview, tracedSlice,
   template,
   signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, decide,
   atelierBin, runCli, environmentChanges, temporaryDirectory, git, commit, makeRepository, atelier,
@@ -320,8 +353,9 @@ function mjsFiles(directory) {
 export { mjsFiles, pointTo }
 
 // Points the current branch (or `branch`) at work item `id` in `.atelier/pointer.json`, kept out of git.
-function pointTo(directory, id, branch = git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()) {
-  const exclude = join(path.resolve(directory, git(directory, 'rev-parse', '--git-common-dir').trim()), 'info', 'exclude')
+function pointTo(directory, id, branch = looseBranchOf(directory) ?? git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()) {
+  const gitDirectory = looseBranchOf(directory) ? join(directory, '.git') : path.resolve(directory, git(directory, 'rev-parse', '--git-common-dir').trim())
+  const exclude = join(gitDirectory, 'info', 'exclude')
   writeFileSync(exclude, '.atelier/\n', { flag: 'a' })
   const pointerPath = join(directory, '.atelier', 'pointer.json')
   mkdirSync(path.dirname(pointerPath), { recursive: true })

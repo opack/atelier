@@ -1,10 +1,11 @@
 // Test-driven phases of a work item: freezing, refreezing and reopening the tests.
 // Pure functions: no access to the disk, git or the environment.
 
-import { specStatus } from './common.mjs'
-import { sliceState, WORK_ITEM_SLICE } from './slices.mjs'
+import { escapeRegExp, specStatus } from './common.mjs'
+import { workItemVocabulary } from './language.mjs'
+import { sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { ENTRY_START_OPTIONAL_DASH, parseAmendments } from './spec.mjs'
-import { VOCABULARY } from './vocabulary.mjs'
+import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // ---------- Test-driven phases ----------
 
@@ -27,10 +28,11 @@ export function numberedSlice(workItem) {
   return model === 'sliced' && typeof slice === 'number' ? slice : null
 }
 
-// Whether a reopening of the tests is pending: the last « tests rouverts » entry of the spec is
-// not followed by a « tests regelés » entry.
+// Whether a reopening of the tests is pending: the last reopening entry of the spec is not followed
+// by a refreeze entry. The spec is read in its language.
 function reopeningPending(workItem) {
-  return isRefreeze(parseAmendments(workItem?.spec?.body ?? '').entries)
+  const vocabulary = workItemVocabulary(workItem?.spec?.data ?? {})
+  return isRefreeze(parseAmendments(workItem?.spec?.body ?? '', vocabulary).entries, vocabulary)
 }
 
 // Refusal of freeze-tests and reopen-tests in a slice without TDD (phase « none » in a numbered
@@ -52,11 +54,14 @@ export function freezeTestsPhaseRefusal(workItem) {
   return testDrivenPhase(workItem) === 'writing-tests' ? null : 'ce chantier n’est pas en phase « tests d’abord ».'
 }
 
-// Refusal of freeze-tests when the last commit holds no test file.
-export const FREEZE_WITHOUT_TEST_MESSAGE = `Le dernier commit ne contient aucun fichier de test. Commite les tests (et seulement les tests) avant de les figer. Une tranche qui n’a rien à tester se déclare « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} » au plan ; en cours de tranche : atelier set-tdd no <raison>.`
+// Refusal of freeze-tests when the last commit holds no test file; the declaration it cites is the
+// one to write in the plan.
+export function freezeWithoutTestMessage(vocabulary = VOCABULARY) {
+  return `Le dernier commit ne contient aucun fichier de test. Commite les tests (et seulement les tests) avant de les figer. Une tranche qui n’a rien à tester se déclare « ${vocabulary.plan.tdd} : ${vocabulary.plan.no} » au plan ; en cours de tranche : atelier set-tdd no <raison>.`
+}
 
 // 'none'          : no « tests first » for the current slice: the work item or the slice does not
-//                   follow TDD (decided by the human), or the review of the whole work item.
+//                   follow TDD (ADR 0063), or the review of the whole work item.
 // 'writing-tests' : TDD, tests are being written; implementation code is forbidden.
 // 'implementing'  : tests are committed and frozen; only implementation code may change.
 // Tests frozen under TDD (of the work item or of the slice, or during the review of the whole
@@ -70,10 +75,10 @@ export function testDrivenPhase(workItem) {
     return 'none'
   }
   const data = workItem?.spec?.data ?? {}
-  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(workItem) === 'yes' || slice === WORK_ITEM_SLICE)) {
+  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(workItem) === 'yes' || slice === WORK_ITEM_REVIEW)) {
     return 'implementing'
   }
-  if (slice === WORK_ITEM_SLICE) {
+  if (slice === WORK_ITEM_REVIEW) {
     return (workItem.facts?.refreezing ?? reopeningPending(workItem)) ? 'writing-tests' : 'none'
   }
   return effectiveTdd(workItem) === 'yes' ? 'writing-tests' : 'none'
@@ -81,38 +86,37 @@ export function testDrivenPhase(workItem) {
 
 // Fixed labels of the entries written by the atelier command. `ai`: a reopening decided by the AI
 // without the user, marked so that it does not make the slice resumed (see sliceResumed).
-export function reopenTestsEntry(date, commit, reason, { ai = false } = {}) {
-  const marker = ai ? ` (${VOCABULARY.amendmentEntries.aiMarker})` : ''
-  return `${date} : ${VOCABULARY.amendmentEntries.reopened} (${VOCABULARY.amendmentEntries.leftFreeze} : ${commit})${marker} : ${reason}`
+export function reopenTestsEntry(date, commit, reason, { ai = false } = {}, vocabulary = VOCABULARY) {
+  const { reopened, leftFreeze, aiMarker } = vocabulary.amendmentEntries
+  const marker = ai ? ` (${aiMarker})` : ''
+  return `${date} : ${reopened} (${leftFreeze} : ${commit})${marker} : ${reason}`
 }
 
-export function refreezeTestsEntry(date, commit) {
-  return `${date} : ${VOCABULARY.amendmentEntries.refrozen} : ${commit}`
+export function refreezeTestsEntry(date, commit, vocabulary = VOCABULARY) {
+  return `${date} : ${vocabulary.amendmentEntries.refrozen} : ${commit}`
 }
 
-// Whether freezing the tests now is a refreeze: the last "tests rouverts" entry comes after the
-// last "tests regelés" entry (or there is none). Position decides, not dates.
-export function isRefreeze(entries) {
-  return lastPendingReopening(entries) !== null
+// Whether freezing the tests now is a refreeze: the last reopening entry comes after the last
+// refreeze entry (or there is none). Position decides, not dates.
+export function isRefreeze(entries, vocabulary = VOCABULARY) {
+  return lastPendingReopening(entries, vocabulary) !== null
 }
 
 // The last reopening entry when it is not followed by a refreeze entry, else null.
-export function lastPendingReopening(entries) {
+export function lastPendingReopening(entries, vocabulary = VOCABULARY) {
   const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_START_OPTIONAL_DASH, '').startsWith(label))
-  const lastReopen = lastIndexOf(VOCABULARY.amendmentEntries.reopened)
-  return lastReopen >= 0 && lastReopen > lastIndexOf(VOCABULARY.amendmentEntries.refrozen) ? entries[lastReopen] : null
+  const lastReopen = lastIndexOf(vocabulary.amendmentEntries.reopened)
+  return lastReopen >= 0 && lastReopen > lastIndexOf(vocabulary.amendmentEntries.refrozen) ? entries[lastReopen] : null
 }
 
-// The hash after « gel quitté : » of the reopening not followed by a refreeze, as written (short or
+// The start of the hash of a reopening entry, from its opening parenthesis; the space before the
+// colon is optional.
+export const leftFreezeOf = perVocabulary((vocabulary) => new RegExp(`\\(${escapeRegExp(vocabulary.amendmentEntries.leftFreeze)}\\s?:([^)]*)`))
+
+// The hash of the left freeze of the reopening not followed by a refreeze, as written (short or
 // full), or null without a pending reopening or hash.
-export function reopeningStartOf(entries) {
-  const entry = lastPendingReopening(entries)
-  const prefix = `(${VOCABULARY.amendmentEntries.leftFreeze} : `
-  const start = entry?.indexOf(prefix) ?? -1
-  if (start < 0) {
-    return null
-  }
-  const hash = entry.slice(start + prefix.length).split(')')[0].trim()
+export function reopeningStartOf(entries, vocabulary = VOCABULARY) {
+  const hash = lastPendingReopening(entries, vocabulary)?.match(leftFreezeOf(vocabulary))?.[1].trim()
   return hash || null
 }
 
@@ -129,7 +133,7 @@ export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
     return `${withoutTdd.charAt(0).toUpperCase()}${withoutTdd.slice(1)}`
   }
   const { slice } = sliceState(workItem)
-  const tddFrozen = slice === WORK_ITEM_SLICE ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(workItem) !== 'none'
+  const tddFrozen = slice === WORK_ITEM_REVIEW ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(workItem) !== 'none'
   if (!tddFrozen) {
     return `${workItem?.id ?? 'Ce chantier'} ne suit pas le TDD (tdd: ${data.tdd || '?'}) : il n’a pas de tests figés à rouvrir. Ajoute ou modifie les tests avec le code (/atelier:build).`
   }
@@ -139,7 +143,7 @@ export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
     if (data.slice_base && reopeningPending(workItem)) {
       return `tests déjà rouverts pour ${workItem.id} : modifie-les, commite-les puis fige-les (atelier freeze-tests).`
     }
-    if (!(slice === WORK_ITEM_SLICE || (typeof slice === 'number' && slice >= 2)) || !data.slice_base) {
+    if (!(slice === WORK_ITEM_REVIEW || (typeof slice === 'number' && slice >= 2)) || !data.slice_base) {
       return `Les tests de ${workItem.id} ne sont pas figés : ils s’écrivent encore, rien à rouvrir (/atelier:write-tests).`
     }
   }
@@ -250,7 +254,7 @@ export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestF
   if (sliceBaseIsAncestor === false) {
     return `le début de la tranche (slice_base : ${workItem.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
   }
-  if (removedTestFiles.length && !isRefreeze(parseAmendments(workItem.spec.body ?? '').entries)) {
+  if (removedTestFiles.length && !reopeningPending(workItem)) {
     const cited = removedTestFiles.map(({ file, lines }) => [
       `- ${file}`,
       ...lines.slice(0, 3).map((line) => `    ${line.trim()}`),
@@ -295,7 +299,7 @@ export function setTddRefusal(workItem, value) {
 export function setTddUpdate(workItem, value, date, reason = '') {
   const signed = workItem.spec.data.status === 'signed'
   const slice = signed ? numberedSlice(workItem) : null
-  const entries = VOCABULARY.amendmentEntries
+  const entries = workItemVocabulary(workItem.spec.data).amendmentEntries
   const change = value === 'yes' ? entries.enabled : entries.disabled
   const suffix = reason ? ` : ${reason}` : ''
   if (slice !== null) {

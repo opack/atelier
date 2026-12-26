@@ -1,107 +1,15 @@
 // Page of the overview (FEAT-87): renders an overview model as one self-contained HTML document.
 // Pure: no reading of git, of the disk or of the environment. Every displayed text comes from
-// `TEXTS`; every datum of the model goes through `escapeHtml`; the model itself is embedded by
-// `embedJson`. No script other than the embedded model, no external resource, no JavaScript.
+// `TEXTS` (overview-page-texts.mjs); every datum of the model goes through `escapeHtml`; the model itself is embedded by
+// `embedJson`. One executable script (the module of `overview-script.mjs`, ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
+import * as script from './overview-script.mjs'
+import { historyBody } from './overview-page-history.mjs'
+import { problemsBody } from './overview-page-problems.mjs'
+import { TEXTS, textOf } from './overview-page-texts.mjs'
 
-const json = (value) => (typeof value === 'string' ? value : JSON.stringify(value))
-
-// Every text shown by the page (to translate as one block). A function takes the datum it speaks of.
-export const TEXTS = {
-  title: 'Vue d’ensemble',
-  lang: 'fr',
-  generatedAt: (date) => `Généré le ${date}`,
-  mode: { project: 'Mode : projet', companion: 'Mode : compagnon' },
-  referenceBranch: (branch) => `Branche de référence : ${branch}`,
-  noReferenceBranch: 'Aucune branche de référence',
-  steps: {
-    draft: 'brouillon',
-    plan: 'à planifier',
-    tests: 'tests d’abord',
-    build: 'implémentation',
-    reviewed: 'revue enregistrée',
-    'chantier-review': 'revue du chantier',
-    done: 'clos',
-    abandoned: 'abandonné',
-    'epic-children': 'en attente de ses enfants',
-    'epic-close': 'enfants clos : à clôturer',
-    'epic-abandon': 'enfants clos, aucun livré : à abandonner',
-  },
-  fallbackReasons: {
-    'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
-    'parent-cycle': (parent) => `cycle rel_parent sur ${parent}`,
-    'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
-  },
-  baseUnavailable: {
-    diverged: (branch) => `base indisponible : la branche d’intégration ${branch} a divergé de sa branche distante ; synchronise-la par une fusion de sa branche distante, jamais un rebase (sur elle : git merge --no-edit <remote>/${branch}, puis git push ; atelier list --ready nomme le remote)`,
-    missing: (branch) => `base indisponible : la branche d’intégration ${branch} est introuvable ; récupère-la (git fetch) ou pousse-la`,
-  },
-  causes: {
-    'not-found': (cause) => `${cause.dependency} : introuvable`,
-    abandoned: (cause) => `${cause.dependency} : abandonnée`,
-    'not-done': (cause) => `${cause.dependency} : pas livrée (statut : ${cause.status})`,
-    'not-in-base': (cause) => {
-      const places = []
-      if (cause.branches.length) {
-        places.push(`done sur ${cause.branches.join(', ')}`)
-      }
-      if (cause.uncommitted) {
-        places.push('done sur le disque, pas commitée')
-      }
-      return `${cause.dependency} : livrée mais pas dans la branche de base (${places.join(' ; ')})`
-    },
-    'base-unavailable': (cause) => {
-      const text = textOf(TEXTS.baseUnavailable, cause.reason)
-      return text ? text(cause.branch) : `base indisponible : branche d’intégration ${cause.branch}`
-    },
-  },
-  warnings: {
-    'no-reference-branch': 'Branche de référence introuvable : les chantiers dont la base est la branche par défaut ne sont pas jugés.',
-    'base-fallback': (warning) => `Attention : base de ${warning.id} prise sur la branche de référence : ${(textOf(TEXTS.fallbackReasons, warning.reason) ?? (() => warning.reason))(warning.parent)}.`,
-    'invalid-wip-limit': (warning) => `Attention : wipLimit ${json(warning.value)} ignoré : un entier strictement positif est attendu.`,
-    'invalid-epic-priority': (warning) => `Attention : epicPriority ${json(warning.value)} ignoré : une liste d’identifiants d’EPIC est attendue.`,
-    'unknown-epic': (warning) => `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`,
-  },
-  relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },
-  followUp: (followUp) => `suite ${followUp}`,
-  noRelations: 'Aucune relation à montrer',
-  graphTitle: 'Graphe des relations entre chantiers',
-  graphNotFound: 'introuvable',
-  graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
-  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', relations: 'Relations' },
-  // Reasons of unavailability by code; an unknown code is shown as written.
-  unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
-  unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
-  sectionUnavailable: (reason) => `Section non disponible : ${reason}`,
-  openTitle: 'Ouverts',
-  noWorkItems: 'Aucun chantier',
-  noOpenWorkItems: 'Aucun chantier ouvert',
-  closedSummary: (count, awaiting) => `Clos : ${count}${awaiting ? `, dont ${awaiting} en attente de livraison` : ''}`,
-  awaitingDelivery: 'Clos (en attente de livraison)',
-  here: 'ici',
-  slice: (current, count) => `${current}/${count}${current > count ? ' (absente du plan)' : ''}`,
-  columns: { id: 'Identifiant', type: 'Type', title: 'Titre', status: 'Statut de la spec', step: 'Étape', slice: 'Tranche', branch: 'Branche', location: 'Emplacement', delivery: 'Livraison', parent: 'Parent', causes: 'Causes' },
-  readyTitle: 'Prêts',
-  blockedTitle: 'Bloqués',
-  noReady: 'Aucun chantier prêt',
-  noBlocked: 'Aucun chantier bloqué',
-  noneToJudge: 'Aucun chantier non commencé',
-  noneJudged: 'Aucun chantier jugé : branche de référence introuvable.',
-  noFollowUps: 'Aucune suite ouverte.',
-  followUpStates: { open: 'ouverte', 'in-progress': 'en cours' },
-  followUpClosedAt: (date) => `origine close le ${date}`,
-  followUpDateUnknown: 'date inconnue',
-  followUpItem: (id, text, state, date) => `${id} : ${text} (${state} ; ${date})`,
-  followUpsTitle: (count) => `${TEXTS.sections.followUps} (${count})`,
-  followUpCitedBy: (citers) => `citée par ${citers}`,
-  followUpCiter: (id, branches) => `${id} (${branches})`,
-  referenceBranchOnly: 'branche de référence',
-  wip: (count, limit, reached) => `Travaux en cours : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
-}
-
-// Text of `code` in a dictionary of `TEXTS`: an own entry only, never one of the prototype.
-export const textOf = (dictionary, code) => (Object.hasOwn(dictionary, code) ? dictionary[code] : undefined)
+export { TEXTS, textOf }
 
 // Text of `value` for HTML text and for attributes written between double quotes.
 export function escapeHtml(value) {
@@ -133,13 +41,17 @@ function sliceText(slice) {
   return slice ? TEXTS.slice(slice.current, slice.count) : ''
 }
 
+function workItemStep(item) {
+  return item.unreadable ? TEXTS.unreadableStep(stepLabel(item.step), item.unreadable.key, item.unreadable.value) : stepLabel(item.step)
+}
+
 function workItemRow(item, { delivery }) {
   const cells = [
     item.id,
     item.type,
     item.title,
     item.status,
-    stepLabel(item.step),
+    workItemStep(item),
     sliceText(item.slice),
     item.branch ?? '',
     item.location ?? TEXTS.here,
@@ -237,6 +149,14 @@ function followUpsSection(model) {
   return `<section>${heading}<ul>${model.followUps.map(followUpItem).join('')}</ul></section>`
 }
 
+function problemsSection(model) {
+  return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, e)}</section>`
+}
+
+function historySection(model) {
+  return `<section><h2>${e(TEXTS.sections.history)}</h2>${historyBody(model, { escape: e, utcDate, reasonText: unavailableReason })}</section>`
+}
+
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
 
 function relationLine(relation, missing) {
@@ -309,7 +229,7 @@ function relationsSection(model) {
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
-const SECTIONS = ['workItems', 'ready', 'followUps', 'relations']
+const SECTIONS = ['workItems', 'ready', 'followUps', 'problems', 'history', 'relations']
 
 const unavailableReason = (reason) => textOf(TEXTS.unavailableReasons, reason) ?? reason
 
@@ -326,12 +246,30 @@ function unknownUnavailable(entries) {
   return `<section><ul>${unknown.map((entry) => `<li>${e(TEXTS.unavailable(entry.section, unavailableReason(entry.reason)))}</li>`).join('')}</ul></section>`
 }
 
+// Outcomes of the fetch after which the page may miss what the remote holds.
+const NOT_FETCHED = ['failed', 'timeout', 'remote-unchosen']
+
 function header(model) {
   const reference = model.referenceBranch === null ? TEXTS.noReferenceBranch : TEXTS.referenceBranch(model.referenceBranch)
-  return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p></header>`
+  return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p>${NOT_FETCHED.includes(model.fetch.outcome) ? `<p><strong>${e(TEXTS.notFetched)}</strong></p>` : ''}</header>`
 }
 
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}'
+
+// The one executable script: the functions of `overview-script.mjs` as written there, then the code that
+// judges the age at the display date and marks the halted items by `textContent` (no datum of the model in it).
+function pageScript() {
+  const functions = Object.values(script).map((fn) => String(fn)).join('\n')
+  const run = `
+(function () {
+  var node = document.getElementById('atelier-overview')
+  if (!node) { return }
+  var problems = JSON.parse(node.textContent).problems
+  var halted = haltedWorkItems(problems.stale, problems.staleDays, new Date().toISOString())
+  markHalted(document, halted, { before: ${JSON.stringify(TEXTS.problems.haltedBefore)}, after: ${JSON.stringify(TEXTS.problems.haltedAfter)} })
+})()`
+  return `${functions}\n${run}`
+}
 
 // The page of `model` (contract of types/overview.d.ts), as one HTML document.
 export function renderOverviewPage(model) {
@@ -340,6 +278,8 @@ export function renderOverviewPage(model) {
     relations: relationsSection,
     ready: readySection,
     followUps: followUpsSection,
+    problems: problemsSection,
+    history: historySection,
   }
   const sections = SECTIONS.map((section) => {
     const entry = model.unavailable.find((candidate) => candidate.section === section)
@@ -351,6 +291,7 @@ export function renderOverviewPage(model) {
 <body>
 <main>${header(model)}${sections.join('')}</main>
 <script type="application/json" id="atelier-overview">${embedJson(model)}</script>
+<script>${pageScript()}</script>
 </body></html>
 `
 }

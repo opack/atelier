@@ -292,7 +292,7 @@ describe('write guard on a spec whose committed version is a draft', () => {
 describe('write guard and stop hook per slice', () => {
   const sliceTwoWriting = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40) })
   const sliceTwoImplementing = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
-  const workItemReview = slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
+  const workItemReview = slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
 
   it('en tranche 2, phase « tests d’abord », refuse le code et accepte les tests [FEAT-7 AC-12]', () => {
     assert.equal(decide({ workItem: sliceTwoWriting, relativePath: 'src/budget.ts' }).allowed, false)

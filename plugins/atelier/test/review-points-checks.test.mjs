@@ -82,7 +82,7 @@ describe('checking the review points', () => {
     const text = reviewTextOf([{ title: 'Revue : 2026-11-21', blocking: cells.map((cell) => [cell, '`a.mjs`', 'corrigé (abc1234)']) }])
     const problems = pointProblems(text)
     for (const cell of cells) {
-      assert.equal(citing(problems, new RegExp(cell.replace(/[.()]/g, '\\$&'))).length, 1, cell)
+      assert.equal(citing(problems, new RegExp(`^« ${cell}`.replace(/[.()]/g, '\\$&'))).length, 1, cell)
     }
   })
 

@@ -1,6 +1,6 @@
 {
   "name": "atelier",
-  "version": "0.32.0",
+  "version": "0.49.0",
   "description": "Process IA artisanal : chantiers identifiés, spec signée avant le code, tests d'abord, revue indépendante et bilan versionné.",
   "author": {
     "name": "opack"
@@ -16,6 +16,12 @@
     "governance"
   ],
   "userConfig": {
+    "session_title_format": {
+      "type": "string",
+      "title": "Format du titre de session",
+      "description": "Modèle du titre des sessions du chantier actif : {id}, {title}, {type}, {epic}, {epic_id}, {lot}, {slice}, {slices}, {progress}, {step}, {branch} ; un groupe {?…} disparaît si l'un de ses placeholders est vide. « off » désactive le titre. Un argument de « atelier title » l'emporte pour un appel.",
+      "default": "{?[E{epic}{? L{lot}}] }{id} {progress} · {title}"
+    },
     "status_footer": {
       "type": "boolean",
       "title": "Statut en fin de réponse",
@@ -174,6 +180,60 @@
       "type": "string",
       "title": "Effort de test-reviewer",
       "description": "Effort du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (high)",
+      "options": [
+        "recommandé (high)",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "test_writer_model": {
+      "type": "string",
+      "title": "Modèle de test-writer",
+      "description": "Modèle du sous-agent test-writer, écriture des tests d'une tranche (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (opus)",
+      "options": [
+        "recommandé (opus)",
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ]
+    },
+    "test_writer_effort": {
+      "type": "string",
+      "title": "Effort de test-writer",
+      "description": "Effort du sous-agent test-writer, écriture des tests d'une tranche (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (high)",
+      "options": [
+        "recommandé (high)",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "step_runner_model": {
+      "type": "string",
+      "title": "Modèle de step-runner",
+      "description": "Modèle du sous-agent step-runner, qui mène une étape pour /atelier:autopilot. Réglable seulement par cette option : /atelier:autopilot n'accepte que l'argument stop. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (opus)",
+      "options": [
+        "recommandé (opus)",
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ]
+    },
+    "step_runner_effort": {
+      "type": "string",
+      "title": "Effort de step-runner",
+      "description": "Effort du sous-agent step-runner, qui mène une étape pour /atelier:autopilot. Réglable seulement par cette option : /atelier:autopilot n'accepte que l'argument stop. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (high)",
       "options": [
         "recommandé (high)",

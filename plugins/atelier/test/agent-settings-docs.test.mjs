@@ -4,6 +4,7 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { AGENT_DEFAULTS, EFFORTS, MODELS } from '../lib/agent-settings.mjs'
 import { parseFrontMatter } from '../lib/common.mjs'
+import { readdirSync } from 'node:fs'
 
 const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 const pluginFile = (relativePath) => read(`../${relativePath}`)
@@ -55,6 +56,12 @@ describe('agent settings: tools declared by the agents', () => {
     }
   })
 
+  it('step-runner peut mener une étape : Skill, Agent et les outils d’édition [FEAT-79 AC-8]', () => {
+    for (const tool of ['Skill', 'Agent', 'Read', 'Edit', 'Write', 'Bash', 'Grep', 'Glob']) {
+      assert.ok(tools('step-runner').includes(tool), tool)
+    }
+  })
+
   it('implementer peut éditer [FEAT-27 AC-13]', () => {
     for (const tool of ['Read', 'Edit', 'Write', 'Bash']) {
       assert.ok(tools('implementer').includes(tool), tool)
@@ -87,7 +94,40 @@ describe('agent settings: skills that launch the subagents', () => {
     }
   })
 
+  it('write-tests résout test-writer par l’appel exact de la commande, sans --args [FEAT-79 AC-10, AC-11]', () => {
+    const expected = call('test-writer', false)
+    const line = skill('write-tests').split(/\r?\n/).find((candidate) => candidate.includes('atelier agent-settings test-writer'))
+    assert.ok(line?.includes(expected), `write-tests : appel attendu « ${expected} »`)
+    assert.doesNotMatch(line, /--args/)
+  })
+
+  it('autopilot résout step-runner par l’appel exact de la commande, sans --args [FEAT-79 AC-7, AC-11]', () => {
+    const expected = call('step-runner', false)
+    const line = skill('autopilot').split(/\r?\n/).find((candidate) => candidate.includes('atelier agent-settings step-runner --user-model'))
+    assert.ok(line?.includes(expected), `autopilot : appel attendu « ${expected} »`)
+    assert.doesNotMatch(line, /--args/)
+  })
+
+  it('autopilot est réservé à l’utilisateur : disable-model-invocation: true, aucun sous-agent ne la relance [FEAT-79 AC-7]', () => {
+    assert.equal(parseFrontMatter(skill('autopilot')).data['disable-model-invocation'], 'true')
+  })
+
   it('build appelle atelier checks [FEAT-27 AC-12]', () => {
     assert.ok(skill('build').includes('`atelier checks`'))
+  })
+})
+
+describe('agent settings: sources cited by the skills', () => {
+  it('chaque skill qui résout un sous-agent cite les codes argument, user et recommended, et annonce « recommandé » [FEAT-62 AC-14]', () => {
+    const texts = readdirSync(fileURLToPath(new URL('../skills/', import.meta.url))).map((name) => [name, pluginFile(`skills/${name}/SKILL.md`)])
+    const resolving = texts.filter(([, text]) => text.includes('atelier agent-settings '))
+    assert.ok(resolving.length > 0, 'aucune skill lue')
+    for (const [name, text] of resolving) {
+      // The codes listed between parentheses after « sources ».
+      const cited = [...text.matchAll(/\bsources \(([^)]*)\)/g)].map(([, list]) => [...list.matchAll(/`([^`]+)`/g)].map(([, code]) => code))
+      assert.ok(cited.length > 0, `${name} : aucune liste de sources`)
+      for (const codes of cited) assert.deepEqual(codes, ['argument', 'user', 'recommended'], name)
+      assert.match(text, /« [a-z-]+ : [a-z]+ \/ [a-z]+ \(recommandé\) »/, `${name} : annonce en français`)
+    }
   })
 })

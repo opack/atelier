@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { escapeRegExp } from '../lib/common.mjs'
+import { defaultCompanionPlace } from '../lib/companion-place.mjs'
 import { INTEGRATION_FIELD } from '../lib/integration.mjs'
 import { VOCABULARY } from '../lib/vocabulary.mjs'
 
@@ -17,6 +18,7 @@ describe('templates on the site', () => {
   it('chaque template du plugin est inclus par la page des templates du site [FEAT-4 AC-13]', () => {
     const page = readFileSync(repositoryPath('site/reference/templates.md'), 'utf8')
     const missing = readdirSync(repositoryPath('plugins/atelier/templates'))
+      .filter((name) => name.endsWith('.md'))
       .filter((name) => !page.includes(`@include: ../../plugins/atelier/templates/${name}{`))
     assert.deepEqual(missing, [])
   })
@@ -57,5 +59,75 @@ describe('commands and fields used by the EPIC skills and template', () => {
 
   it('le template spec-epic propose integration_branch [FEAT-21 AC-12]', () => {
     assert.match(pluginText('templates/spec-epic.md'), new RegExp(escapeRegExp(INTEGRATION_FIELD)))
+  })
+})
+
+describe('companion variant of the init skill', () => {
+  const skill = pluginText('skills/init/SKILL.md')
+  // The companion variant: from its heading to the end of the skill.
+  const variant = () => {
+    const start = skill.indexOf('## Variante compagnon')
+    assert.notEqual(start, -1, 'section « Variante compagnon » absente de skills/init/SKILL.md')
+    return skill.slice(start)
+  }
+  const lines = () => variant().split(/\r?\n/)
+
+  it('propose par défaut .atelier/companion/, l’emplacement que atelier companion prepare prépare sans argument [FEAT-111 AC-10]', () => {
+    const place = defaultCompanionPlace('').replaceAll('\\', '/')
+    assert.ok(lines().some((line) => line.includes(place) && /défaut/.test(line)), `aucune ligne ne propose ${place} par défaut`)
+    assert.match(variant(), /`atelier companion prepare`/)
+  })
+
+  it('fait préparer l’emplacement par atelier companion prepare avant toute création ou tout clonage [FEAT-111 AC-10]', () => {
+    const text = variant()
+    const prepare = text.indexOf('atelier companion prepare')
+    assert.notEqual(prepare, -1, 'atelier companion prepare absent')
+    for (const command of ['atelier companion create', 'atelier companion clone']) {
+      const position = text.indexOf(command)
+      assert.notEqual(position, -1, `${command} absent`)
+      assert.ok(prepare < position, `${command} apparaît avant atelier companion prepare`)
+    }
+  })
+
+  it('fait créer le squelette d’un compagnon neuf par atelier companion create, la configuration passée sur l’entrée standard [FEAT-111 AC-10]', () => {
+    const calls = lines().filter((line) => /atelier companion create\s+[^\s`]/.test(line))
+    assert.ok(calls.length > 0, 'aucun appel de atelier companion create avec son emplacement')
+    const onStandardInput = /entrée standard|<<|\|\s*atelier companion create|atelier companion create\s+("[^"]*"|[^\s"]+)\s*<\s*\S/
+    assert.ok(calls.some((line) => onStandardInput.test(line)), `la configuration n’est pas passée sur l’entrée standard :\n${calls.join('\n')}`)
+  })
+
+  it('fait cloner un compagnon existant par atelier companion clone, son adresse puis l’emplacement [FEAT-111 AC-10]', () => {
+    const call = /atelier companion clone\s+("[^"]*"|[^\s`"]+)\s+("[^"]*"|[^\s`"]+)/
+    assert.ok(lines().some((line) => call.test(line)), 'aucun appel de atelier companion clone avec une adresse et un emplacement')
+  })
+
+  it('rappelle, après la création, de donner un remote au compagnon neuf par une commande lancée dans le compagnon [FEAT-111 AC-10]', () => {
+    const text = variant()
+    const create = text.indexOf('atelier companion create')
+    const remoteAdd = text.search(/git -C "?<[^>]+>"? remote add /)
+    assert.notEqual(remoteAdd, -1, 'aucun git -C "<compagnon>" remote add')
+    assert.ok(create !== -1 && create < remoteAdd, 'le rappel du remote ne suit pas la création')
+  })
+
+  it('n’indexe dans git que des chemins nommés après -- [FEAT-111 AC-10]', () => {
+    assert.doesNotMatch(skill, /\bgit\b[^\n`]*\badd\s+(-A|--all)\b/)
+    const additions = [...skill.matchAll(/\bgit(?:\s+-C\s+("[^"]*"|'[^']*'|\S+))?\s+add\b([^`\n]*)/g)].map((match) => match[2].trim())
+    const unnamed = additions.filter((rest) => {
+      const [separator, ...paths] = rest.split(/\s+/)
+      return separator !== '--' || paths.length === 0 || paths.some((path) => ['.', '*', ':/'].includes(path))
+    })
+    assert.deepEqual(unnamed, [])
+  })
+
+  it('fait lancer atelier companion prepare dans la section C2, qui précède la section C4 [FEAT-111 AC-10]', () => {
+    const text = variant()
+    const start = text.indexOf('### C2.')
+    const creation = text.indexOf('### C4.')
+    assert.notEqual(start, -1, 'section « C2 » absente de la variante compagnon')
+    assert.notEqual(creation, -1, 'section « C4 » absente de la variante compagnon')
+    assert.ok(start < creation, 'la section C2 ne précède pas la section C4')
+    const next = text.indexOf('\n### ', start + 1)
+    const section = text.slice(start, next === -1 ? undefined : next)
+    assert.match(section, /`atelier companion prepare\s+[^`]+`/, 'la section C2 ne fait pas lancer atelier companion prepare')
   })
 })

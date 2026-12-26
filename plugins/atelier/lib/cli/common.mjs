@@ -1,11 +1,12 @@
 // Shared input / output of the atelier CLI: project root, configuration, git, standard input.
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseBatchCheck, parseCatFileBatch, parsePorcelainPaths, parsePorcelainPathsWithSources, toProjectRelativePath } from '../common.mjs'
 import { configFile } from '../companion.mjs'
+import { remoteEnvironment } from '../remote.mjs'
 import { ignoresCase, resolveRoots } from './companion-roots.mjs'
 
 // ---------- Project and configuration ----------
@@ -63,6 +64,24 @@ export function loadConfig(projectRoot) {
 
 // ---------- Git output and plugin root ----------
 
+// Time limit of a git call that reaches a remote.
+export const PUSH_LIMIT_MS = 8000
+
+// Environment of a git command that reaches a remote without ever prompting: the rule is `remoteEnvironment`
+// (lib/remote.mjs). core.sshCommand is read only when GIT_SSH_COMMAND does not take precedence, from the configuration
+// of `directory` (local one included), which a manual `git clone` would not do for the project's configuration:
+// intended (same forge, same key).
+export function remoteEnv(directory, { bounded = false } = {}) {
+  const env = process.env
+  const configuredSshCommand = env.GIT_SSH_COMMAND ? null : gitOutput(directory, ['config', '--get', 'core.sshCommand'])
+  return remoteEnvironment({ env, configuredSshCommand, bounded })
+}
+
+// Runs git without a prompt; stdin ignored unless `input` is given.
+export function runGit(directory, gitArguments, { env = {}, timeout, input } = {}) {
+  return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
+}
+
 export function gitOutput(projectRoot, gitArguments) {
   try {
     return execFileSync('git', gitArguments, {
@@ -75,7 +94,14 @@ export function gitOutput(projectRoot, gitArguments) {
   }
 }
 
-export const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+
+// Text of the template `name` in `language`: the French templates are at the root of templates/, the
+// others in the folder of their language.
+export function readTemplate(name, language) {
+  const folder = language === 'fr' ? [] : [language]
+  return readFileSync(join(pluginRoot, 'templates', ...folder, name), 'utf8')
+}
 
 // ---------- Helpers ----------
 
@@ -111,16 +137,21 @@ export function readStandardInput() {
   }
 }
 
-export function today() {
-  return new Date().toISOString().slice(0, 10)
+// Writes `value` as JSON through a temporary file renamed over `path`, so that a reader in parallel never
+// reads half a file. Removes the temporary file and throws when either step fails.
+export function writeJsonAtomically(path, value) {
+  const temporary = `${path}.${process.pid}.tmp`
+  try {
+    writeFileSync(temporary, JSON.stringify(value, null, 2))
+    renameSync(temporary, path)
+  } catch (error) {
+    rmSync(temporary, { force: true })
+    throw error
+  }
 }
 
-export function gitUserName(projectRoot) {
-  try {
-    return execFileSync('git', ['config', 'user.name'], { cwd: projectRoot, encoding: 'utf8' }).trim()
-  } catch {
-    return 'inconnu'
-  }
+export function today() {
+  return new Date().toISOString().slice(0, 10)
 }
 
 // ---------- Git and working tree ----------
@@ -129,9 +160,9 @@ export function git(projectRoot, gitArguments) {
   return gitRaw(projectRoot, gitArguments).trim()
 }
 
-// Untrimmed output: `git status --porcelain` lines start with a significant space.
-export function gitRaw(projectRoot, gitArguments) {
-  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
+// Untrimmed output: `git status --porcelain` lines start with a significant space. `input`: given on stdin.
+export function gitRaw(projectRoot, gitArguments, { encoding = 'utf8', input } = {}) {
+  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding, input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
 }
 
 // File list printed by a git command run with -z (NUL-separated, never quoted).

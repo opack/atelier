@@ -2,12 +2,15 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { LOCAL_SETTINGS } from '../common.mjs'
+import { LOCAL_SETTINGS } from '../common-code-paths.mjs'
 import { isWithin, mergeRegistry, settingsProblem, withAdditionalDirectory, withExcludeLine } from '../companion.mjs'
-import { canonicalPath, comparablePath, ignoresCase, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
+import { commandClone, commandCreate } from './companion-create.mjs'
+import { commandPrepare } from './companion-prepare.mjs'
+import { registrationProblem, repositoryLayout } from './companion-place.mjs'
+import { canonicalPath, comparablePath, companionInTree, ignoresCase, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, resolveConfig } from './common.mjs'
 
-const USAGE = 'Usage : atelier companion register <chemin-du-compagnon> | atelier companion setup'
+const USAGE = 'Usage : atelier companion register <chemin-du-compagnon> | setup | prepare [<emplacement>] | create <emplacement> | clone <adresse> <emplacement>'
 
 function fail(message) {
   console.error(message)
@@ -44,8 +47,9 @@ function commandRegister(rest) {
   } catch (error) {
     fail(`Impossible de résoudre le chemin (${companionArgument}) : ${error.message} ; rien n’a été écrit.`)
   }
-  if (isWithin(projectRoot, canonicalCompanion, ignoresCase()) || isWithin(canonicalCompanion, projectRoot, ignoresCase())) {
-    fail(`Le compagnon (${companion}) doit être un dépôt distinct du projet (${toplevel}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
+  const placement = registrationProblem({ rootCanonical: projectRoot, rootLogical: toplevel }, companion, canonicalCompanion, repositoryLayout(projectRoot))
+  if (placement !== null) {
+    fail(`${placement} Rien n’a été écrit.`)
   }
   const path = registryPath()
   let entries
@@ -110,11 +114,13 @@ function commandSetup() {
     fail(roots.problem)
   }
   const settingsPath = join(projectRoot, LOCAL_SETTINGS)
-  if (localSettingsVersioned(projectRoot)) {
+  const nested = companionInTree(roots)
+  const versioned = localSettingsVersioned(projectRoot)
+  if (!nested && versioned) {
     fail(`${LOCAL_SETTINGS} est versionné par ce dépôt : atelier n’y écrit pas. Donne l’accès au compagnon à chaque session avec \`claude --add-dir "${roots.atelierRoot}"\` ou \`/add-dir "${roots.atelierRoot}"\`.`)
   }
   let settings = {}
-  if (existsSync(settingsPath)) {
+  if (!nested && existsSync(settingsPath)) {
     try {
       settings = JSON.parse(readFileSync(settingsPath, 'utf8'))
     } catch (error) {
@@ -129,12 +135,14 @@ function commandSetup() {
   try {
     if (excludeLine(projectRoot, '.atelier/')) written.push('.atelier/ exclu de git')
     // `check-ignore -q` prints nothing and exits 0 when the file is ignored.
-    if (gitOutput(projectRoot, ['check-ignore', '-q', LOCAL_SETTINGS]) === null && excludeLine(projectRoot, LOCAL_SETTINGS)) {
+    // Versioned local settings (companion in the tree) are never excluded: excluding a tracked file would be moot.
+    // A companion in the tree never writes them: absent, they are neither excluded nor announced (RD8).
+    if (!versioned && !(nested && !existsSync(settingsPath)) && gitOutput(projectRoot, ['check-ignore', '-q', LOCAL_SETTINGS]) === null && excludeLine(projectRoot, LOCAL_SETTINGS)) {
       written.push(`${LOCAL_SETTINGS} exclu de git`)
     }
     const wanted = comparablePath(roots.atelierRoot)
     const present = (settings.permissions?.additionalDirectories ?? []).some((path) => comparablePath(path) === wanted)
-    if (!present) {
+    if (!nested && !present) {
       mkdirSync(dirname(settingsPath), { recursive: true })
       writeFileSync(settingsPath, `${JSON.stringify(withAdditionalDirectory(settings, roots.atelierRoot), null, 2)}\n`)
       written.push(`compagnon ajouté aux dossiers additionnels de ${LOCAL_SETTINGS}`)
@@ -145,7 +153,7 @@ function commandSetup() {
   console.log(written.length > 0 ? `Copie de travail configurée : ${written.join(', ')}.` : 'Copie de travail déjà configurée : rien à changer.')
 }
 
-const subcommands = { register: commandRegister, setup: commandSetup }
+const subcommands = { register: commandRegister, setup: commandSetup, prepare: commandPrepare, create: commandCreate, clone: commandClone }
 
 export function commandCompanion(rest) {
   const [name, ...subcommandArguments] = rest

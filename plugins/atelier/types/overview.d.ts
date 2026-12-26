@@ -2,14 +2,19 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 1
+  schemaVersion: 2
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
+  // The fetch of the remote of the default branch made before the reads: after `failed`, `timeout` or
+  // `remote-unchosen`, the refs may be behind those of the remote.
+  fetch: { outcome: 'done' | 'failed' | 'timeout' | 'no-remote' | 'remote-unchosen' }
   workItems: OverviewWorkItem[]
   relations: OverviewRelation[]
   ready: ReadySection
   followUps: OverviewFollowUp[]
+  problems: ProblemsSection
+  history: HistorySection
   unavailable: Unavailable[]
 }
 
@@ -18,7 +23,9 @@ export type OverviewWorkItem = {
   type: string
   title: string
   status: string
-  step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'chantier-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon'
+  step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'unreadable'
+  // With the step 'unreadable' only.
+  unreadable?: OverviewUnreadable
   slice: OverviewSlice | null
   branch: string | null
   location: string | null
@@ -30,6 +37,14 @@ export type OverviewWorkItem = {
   origin: string[]
   replaces: string[]
   createdAt: string | null
+}
+
+// Why the documents of a work item cannot be read: the header value of its spec that atelier does not
+// know. `file`: the spec, from the root of the repository of the documents.
+export type OverviewUnreadable = {
+  file: string
+  key: 'language' | 'slice'
+  value: string
 }
 
 export type OverviewSlice = {
@@ -99,6 +114,124 @@ export type OverviewFollowUp = {
 export type OverviewFollowUpCiter = {
   id: string
   branches: string[]
+}
+
+// Inconsistencies among the work items (FEAT-89).
+export type ProblemsSection = {
+  duplicates: DuplicateProblem[]
+  stale: StaleProblem[]
+  bypasses: BypassProblem[]
+  epicPlans: EpicPlanProblem[]
+  staleDays: number
+  warnings: ProblemsWarning[]
+}
+
+// An inconsistency between the plan of an EPIC not closed and its children. `orders`: the orders of
+// the lots citing `workItem` (an order is repeated when a lot cites it several times); `parents`: the parents of `workItem` (none of them the EPIC);
+// `problems`: those of an invalid plan.
+export type EpicPlanProblem =
+  | { epic: string; code: 'invalid-plan'; problems: EpicPlanLotProblem[] }
+  | { epic: string; code: 'unknown-work-item' | 'cited-twice'; workItem: string; orders: number[] }
+  | { epic: string; code: 'other-parent'; workItem: string; orders: number[]; parents: string[] }
+  | { epic: string; code: 'not-in-plan'; workItem: string }
+
+// A problem of an invalid plan (`order`: null when it is not about a lot).
+export type EpicPlanLotProblem = {
+  code: 'several-tables' | 'empty-table' | 'invalid-order' | 'duplicate-order' | 'cell-count' | 'malformed-cell'
+  order: number | null
+  workItems: string[]
+}
+
+// A started work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
+// than `staleDays` days old), or whose branch exists neither locally nor remotely.
+export type StaleProblem =
+  | { id: string; lastCommitAt: string; stale: boolean }
+  | { id: string; code: 'branch-not-found' }
+
+// The bypass of a worktree (`worktree`: its path relative to the root of the documents repository,
+// `.` for the main worktree of a project, `../…` in a companion). `checkedOut`: the branch checked out
+// in the worktree (null: detached HEAD); `workItems`: the work items whose `branch:` names `branch`;
+// `forgotten`: null when active. A file that is not a JSON object with `branch`, `reason` and `at` is
+// `unreadable`.
+export type BypassProblem =
+  | {
+      worktree: string
+      branch: string
+      reason: string
+      at: string
+      checkedOut: string | null
+      workItems: string[]
+      forgotten: null | 'branch-not-found' | 'work-item-closed'
+    }
+  | { worktree: string; code: 'unreadable' }
+
+export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown } | { code: 'no-reference-branch' } | { code: 'worktree-other-volume' }
+
+// `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
+export type DuplicateProblem =
+  | { kind: 'same-tree'; id: string; directories: string[]; locations: (string | null)[] }
+  | { kind: 'number'; number: number; workItems: DuplicateWorkItem[] }
+  | { kind: 'branch'; id: string; branches: string[] }
+
+export type DuplicateWorkItem = {
+  id: string
+  versions: DuplicateVersion[]
+}
+
+export type DuplicateVersion = {
+  location: string | null
+  directory: string
+}
+
+// The actions of the last 30 days (FEAT-90), judged on the commit date, between `since` and `until`
+// (`generatedAt`). `workItems`: those with an action in the window, the most recently active first.
+// `unattachedCount`: commits of the window shown nowhere. `incomplete`: commits are missing from the
+// history. `mergesUnavailable`: why the merges cannot be read, null when they can.
+export type HistorySection = {
+  since: string
+  until: string
+  incomplete: boolean
+  mergesUnavailable: 'no-reference-branch' | null
+  unattachedCount: number
+  workItems: HistoryWorkItem[]
+  unattachedBypasses: HistoryBypass[]
+}
+
+// Most recent first in each list.
+export type HistoryWorkItem = {
+  id: string
+  decisions: HistoryDecision[]
+  bypasses: HistoryBypass[]
+  commits: HistoryCommit[]
+}
+
+// `hash`: full; `repository`: the repository that holds the commit; `author`: a mail address of a
+// common form is reduced to what comes before its « @ », one of an unusual form is kept as it is.
+export type HistoryCommit = {
+  repository: 'project' | 'companion'
+  hash: string
+  committedAt: string
+  author: string
+  subject: string
+}
+
+// A human decision. `date`: a day (YYYY-MM-DD) as written in the document, or the full `committedAt`
+// of `commit`, which it always is when `dateFromCommit`; a merge or a closure has the latter,
+// `dateFromCommit` false. `closure`: what a merge is in a companion, where it is read (ADR 0017).
+export type HistoryDecision = {
+  kind: 'signature' | 'verdict' | 'merge' | 'closure'
+  date: string
+  dateFromCommit: boolean
+  signedBy?: string
+  verdict?: string
+  commit: HistoryCommit
+}
+
+// A commit of the project whose message has lines `Atelier-Bypass: <reason>`: `reasons`, each one once, in
+// the order of the message. It is shown under each work item it is attached to, and never among their `commits`.
+export type HistoryBypass = {
+  commit: HistoryCommit
+  reasons: string[]
 }
 
 export type Unavailable = {
