@@ -73,6 +73,6 @@ Une revue par tranche, validées par l'IA, puis une revue du chantier, validée 
 |---|---|
 | Aucun | |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-26
