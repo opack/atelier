@@ -64,3 +64,4 @@
   - `lib/common.mjs` est à 396 lignes pour une limite de 400 : la revue de la tranche 2 dit cette information levée, mais elle vaut toujours pour le prochain chantier qui touchera au socle.
   - Le mode `ask`, le compagnon et l'option réglée par `/plugin configure` n'ont été vérifiés que par lecture et par les tests de la commande, comme la spec l'admet ; le premier usage réel avec `revenir` ou `demander` en sera l'épreuve.
 - Bilan de la revue : AC-1 à AC-14 couverts, chacun par le moyen que nomme la spec ; tranches cohérentes entre elles ; aucun ADR contredit ; suite entière verte, plugin validé, site construit.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)

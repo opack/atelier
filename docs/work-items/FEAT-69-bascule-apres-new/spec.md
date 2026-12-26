@@ -17,6 +17,7 @@ slice: work-item
 overfit_checked_at: 
 slice_base: bab2a4ce7e29bdd3caf459d9a646a42195c20bdf
 last_slice: 2
+reviewed_commit: 59ea00aa7e90c543537c640a9cabe50aad8afd4d
 ---
 
 # FEAT-69 Bascule réglable sur la branche créée par /atelier:new
