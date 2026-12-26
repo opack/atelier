@@ -10,7 +10,7 @@ created_at: 2026-12-25
 signed_by:
 signed_at:
 rel_parent: EPIC-131
-spec_reviewed_at: 2026-12-25
+spec_reviewed_at: 2026-12-26
 ---
 
 # FEAT-145 Documents de chantier courts
