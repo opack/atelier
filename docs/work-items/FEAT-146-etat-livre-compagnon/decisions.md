@@ -26,3 +26,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-25 : une PR fermée sans fusion laisse le chantier « Clos » et se signale
 - Écarté : un champ et un état « non livré ».
 - Conséquence : le signalement dure jusqu'à un autre lien ou une déclaration à la main.
+
+## 2026-12-26 : un lien de PR manquant se signale, et la PR trouvée par la branche se suggère
+- Contexte : la PR naît après la clôture, souvent dans une autre session ; un lien oublié rendrait la détection aveugle.
+- Écarté : signaler seulement, parce que tout reposerait sur la mémoire de l'utilisateur.
+- Écarté : enregistrer la PR trouvée sans validation, parce qu'une branche partagée peut porter celle d'un autre chantier.
+
+## 2026-12-26 : FEAT-146 rejoint EPIC-14 par un lot 9
+- Contexte : aucun lot du plan ne visait la livraison chez le client.

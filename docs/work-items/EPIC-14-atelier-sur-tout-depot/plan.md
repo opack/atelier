@@ -21,6 +21,7 @@ D'abord le pointeur de chantier actif : il a de la valeur seul, dans tout projet
 | 6 | | Skills et agents réécrits en anglais pivot : documents dans la langue du projet, échanges dans celle de l'utilisateur | FEAT | lot 5 | AC-7 (échanges), AC-10 |
 | 7 | FEAT-111 | Compagnon à n'importe quel emplacement, y compris dans un dossier du projet ignoré par git (`.atelier/companion/` par défaut) : racine d'atelier testée avant celle du code dans la garde et les lectures, refus des racines imbriquées levé, exclusion posée par `/atelier:init`, clonage d'un compagnon existant par `/atelier:init`, ADR qui remplace l'ADR 0016 (ajouté le 2026-12-10, voir decisions.md) | FEAT | lot 3 | AC-4, AC-5, AC-6, AC-10 |
 | 8 | TEC-64 | Essai sur un dépôt client | TEC | — | — |
+| 9 | FEAT-146 | Livraison d’un chantier chez le client : lien de la PR, détection et déclaration | FEAT | — | — |
 
 ## Risques et points d'attention
 <!-- - risque : parade -->

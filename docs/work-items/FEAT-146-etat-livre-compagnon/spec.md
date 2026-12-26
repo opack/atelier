@@ -57,7 +57,9 @@ Chaque écriture est commitée et poussée dans le compagnon.
 | ouverte | Clos | « PR ouverte » dans la page |
 | fermée sans fusion | Clos | « PR fermée sans fusion » dans la page et par la skill, jusqu'à un autre lien ou une déclaration à la main |
 | illisible (`gh` absent ou non connecté, accès refusé, réseau, délai dépassé, hébergeur autre que GitHub) | Clos | « état de la PR inconnu » dans la page, et la cause en une ligne |
-| pas de `pr_url` | Clos | « pas de lien de PR » dans la page |
+| pas de `pr_url` | Clos | « pas de lien de PR » dans la page et par la skill, avec la PR trouvée s'il y en a une |
+
+**Lien manquant.** Pour un chantier clos sans `pr_url` ni `delivered_at` et qui a du code à livrer, `atelier overview` cherche sur GitHub les PR du projet parties de la branche du chantier (`branch:`) et retient la plus récente. La page et la skill signalent le lien manquant dans tous les cas ; si une PR est trouvée, la skill la suggère (titre, état, lien) et n'enregistre `pr_url` que sur un oui. Une PR suggérée ne rend jamais le chantier « Livré », même fusionnée : une branche partagée (`dev`) peut porter la PR d'un autre chantier.
 
 **L'affichage n'écrit rien.** Une PR fusionnée donne « Livré » sans rien demander, et sans toucher à la spec. Après la page, la skill propose en une ligne d'enregistrer les livraisons ainsi vues, toutes ensemble ; elle n'écrit que sur un oui. Une fois `delivered_at` écrit, la PR n'est plus lue et l'état « Livré » s'affiche sans réseau.
 
@@ -76,7 +78,7 @@ Hors périmètre :
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 - **En-tête** : `pr_url` et `delivered_at` rejoignent `COMMAND_SPEC_FIELDS` (`lib/write-guard.mjs`, ADR 0003).
 - **CLI** (ADR 0026) : une commande qui écrit `pr_url` et une qui écrit `delivered_at`, noms à fixer au plan. Elles visent un chantier par son identifiant, puisqu'un chantier clos n'est jamais actif ; `updateSpec` n'écrit aujourd'hui que le chantier actif. Les skills commitent ensuite par `atelier commit-docs`, qui pousse le compagnon.
-- **Lecture des PR** : dans `lib/cli/`, lancée par `atelier overview` avant le calcul du modèle. `gh pr view <url> --json state,mergedAt`, sans shell, sans invite, en parallèle, avec un délai global. `gh` est un outil facultatif, pas une dépendance.
+- **Lecture des PR** : dans `lib/cli/`, lancée par `atelier overview` avant le calcul du modèle. `gh pr view <url> --json state,mergedAt`, sans shell, sans invite, en parallèle, avec un délai global ; `gh pr list --head <branche> --state all` dans le dépôt du projet pour un lien manquant. `gh` est un outil facultatif, pas une dépendance.
 - **Modèle** (`lib/overview.mjs`, `types/overview.d.ts`, ADR 0024) : une clé par chantier porte la livraison (source, date, état de la PR en code, lien). `awaitingDelivery`, toujours faux en compagnon aujourd'hui, y prend un sens : `schemaVersion` augmente.
 - **ADR 0041** : l'ADR juge la livraison des *autres* chantiers (dépendances) dans la branche du compagnon ; cette règle ne change pas.
 - **FEAT-143** : ses tests d'AC-2 changent pour le compagnon ; sa partie « branche de référence introuvable » reste. FEAT-143 prévoit `schemaVersion` 2, déjà pris sur `main` : le numéro se fixe à la réalisation.
@@ -85,7 +87,7 @@ Hors périmètre :
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Quand `pr_url` manque, la vue d'ensemble doit-elle chercher sur GitHub une PR partie de la branche du chantier et proposer son lien, ou seulement signaler « pas de lien de PR » (ce que décrit le §2) ?
+Aucune.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -94,28 +96,30 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-1 : Étant donné, en compagnon, un chantier `done` avec `delivered_at`, un autre sans `delivered_at` ni `pr_url`, un SPIKE et un EPIC sans branche d'intégration `done`, quand `atelier overview --json` est lancée, alors leurs `state` sont, dans cet ordre, `delivered`, `done`, `delivered`, `delivered`, et seul le deuxième attend sa livraison.
 - [ ] AC-2 : Étant donné des chantiers `done` dont la PR est lue fusionnée, ouverte et fermée sans fusion, quand le modèle est calculé, alors leurs `state` sont `delivered`, `done` et `done`, l'état de chaque PR est dans le modèle, et aucun fichier du compagnon ni du projet suivi par git n'est modifié.
 - [ ] AC-3 : Étant donné `gh` absent, en échec, ou qui ne répond pas, ou un `pr_url` hors GitHub, quand `atelier overview` est lancée, alors la page est écrite, la commande sort en 0, le chantier reste `done` avec un état de PR inconnu, et la cause est donnée en une ligne sur la sortie d'erreur ; un `gh` qui ne répond pas est arrêté au délai fixé.
-- [ ] AC-4 : Étant donné des chantiers ouverts, abandonnés, déjà livrés, sans `pr_url`, et un clos avec `pr_url`, quand `atelier overview` est lancée, alors `gh` n'est appelé que pour le dernier ; en projet, il n'est jamais appelé.
+- [ ] AC-4 : Étant donné des chantiers ouverts, abandonnés, déjà livrés, un SPIKE clos, et deux chantiers clos pas livrés, l'un avec `pr_url`, l'autre sans, quand `atelier overview` est lancée, alors `gh` n'est appelé que pour ces deux derniers ; en projet, il n'est jamais appelé.
 - [ ] AC-5 : Étant donné un chantier `done` en compagnon, quand la commande de livraison est lancée avec son identifiant, alors `delivered_at` porte la date du jour, ou celle de la fusion si sa PR est lue fusionnée, et `status` reste `done` ; avec plusieurs identifiants, tous sont écrits, ou aucun si l'un est refusé.
 - [ ] AC-6 : Étant donné un chantier pas `done`, déjà livré ou inconnu, ou un projet sans compagnon, quand la commande de livraison est lancée, alors elle refuse, dit pourquoi et n'écrit rien.
 - [ ] AC-7 : Étant donné un chantier signé ou `done` en compagnon, quand un lien `https://` est enregistré, alors `pr_url` le porte et remplace un lien précédent, sans écrire `delivered_at` ; une valeur qui n'est pas une URL `https://` (un numéro de PR, par exemple) est refusée, comme tout enregistrement en projet.
 - [ ] AC-8 : Étant donné une spec, quand un outil d'édition modifie `pr_url` ou `delivered_at`, alors la garde le refuse.
-- [ ] AC-9 : Étant donné un modèle de compagnon, quand la page est générée, alors chaque chantier « Clos » montre l'état de sa PR (ouverte, fermée sans fusion, inconnu, pas de lien), avec un lien vers elle quand il existe, et il est montré par défaut ; un chantier « Livré » est masqué par défaut.
+- [ ] AC-9 : Étant donné un modèle de compagnon, quand la page est générée, alors chaque chantier « Clos » montre l'état de sa PR (ouverte, fermée sans fusion, inconnu, pas de lien), avec un lien vers elle quand `pr_url` existe, et il est montré par défaut ; un chantier « Livré » est masqué par défaut.
 - [ ] AC-10 : Étant donné un chantier dont une dépendance est `done` mais pas livrée en compagnon, quand `atelier list --ready` et la clôture jugent cette dépendance, alors elle est levée.
 - [ ] AC-11 : Étant donné une PR fusionnée et une autre fermée sans fusion, quand `/atelier:overview` est lancée, alors la skill donne la page, signale la seconde, propose en une ligne d'enregistrer la livraison de la première et n'écrit rien sans un oui (vérifié par un essai à la revue).
 - [ ] AC-12 : Étant donné un chantier clos dont la PR est créée dans une session ultérieure, quand `/atelier:delivered <ID> <url>` est lancée, alors le lien est commité et poussé dans le compagnon, et le dépôt du client n'a ni commit ni fichier suivi de plus (vérifié par un essai à la revue).
+- [ ] AC-13 : Étant donné trois chantiers clos sans `pr_url`, dont la branche a donné, dans l'ordre, deux PR, une PR fusionnée et aucune PR, quand le modèle est calculé, alors les trois sont `done` avec un lien manquant, le premier avec la PR la plus récente pour suggestion, le deuxième avec sa PR fusionnée, le troisième sans suggestion ; si la recherche échoue, le lien reste signalé manquant et la cause est donnée comme à l'AC-3.
+- [ ] AC-14 : Étant donné une PR suggérée, quand `/atelier:overview` est lancée, alors la skill signale le lien manquant, montre la PR trouvée et n'enregistre `pr_url` que si l'utilisateur la valide ; sans PR trouvée, elle signale seulement le lien manquant (vérifié par un essai à la revue).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
 - Sécurité / autorisation : lien passé à `gh` en argument, sans shell, après contrôle de sa forme ; échappé dans la page. Les droits sont ceux du compte `gh` de l'utilisateur, en lecture seule
-- Performance : un appel réseau par chantier clos avec lien et pas encore enregistré comme livré, en parallèle ; délai global de 10 s au plus ajouté à l'ouverture de la page
+- Performance : un appel réseau par chantier clos pas encore enregistré comme livré, avec ou sans lien, en parallèle ; délai global de 10 s au plus ajouté à l'ouverture de la page
 - Accessibilité : état de la PR toujours écrit, jamais porté par la seule couleur
-- Données personnelles : aucune : seuls l'état et la date de fusion de la PR sont lus
+- Données personnelles : aucune : seuls l'adresse, le titre, l'état et les dates de la PR sont lus
 - Compatibilité : `gh` facultatif ; `schemaVersion` augmentée ; version mineure au moins, annoncée dans `site/reference/mises-a-jour.md`
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
-Un faux `gh` placé dans le `PATH` des tests (fusionnée, ouverte, fermée, erreur, sans réponse) ; projet et compagnon de test existants.
+Un faux `gh` placé dans le `PATH` des tests (fusionnée, ouverte, fermée, erreur, sans réponse, recherche par branche) ; projet et compagnon de test existants.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
