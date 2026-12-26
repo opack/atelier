@@ -3,7 +3,7 @@ id: FIX-116
 type: FIX
 title: /atelier:new crée toujours la branche du chantier, sauf demande explicite de rester
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: no
 supervision: full
 branch: fix/FIX-116-travailler-branche-chantier
 created_at: 2026-12-11
