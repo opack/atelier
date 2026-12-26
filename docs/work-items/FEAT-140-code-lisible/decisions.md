@@ -19,6 +19,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : où les agents trouvent le style à imiter.
 - Écarté : nommer dans `CLAUDE.md` des fichiers du code, parce qu'ils évoluent et donneraient leur propre dérive en exemple.
 - Conséquence : des copies versionnées à part, que l'utilisateur fait évoluer quand il le décide.
+- Portée : projet, ADR 0069
 
 ## 2026-12-24 : les agents lisent les références, l'utilisateur seul les écrit
 - Contexte : un agent qui renomme une fonction partout modifierait les copies au passage.
@@ -34,3 +35,32 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : classement des remarques de `reviewer`.
 - Écarté : un bloquant, parce qu'un code peu clair n'échoue pas ; une simple information, parce que rien ne serait corrigé.
 - Conséquence : correction directe ou décision ; un retrait de code garde la preuve de l'ADR 0066 (SB1).
+
+## 2026-12-26 : quatre tranches, la CLI d'abord et seule en TDD
+- Contexte : l'en-tête dit `tdd: no`, mais la garde et `atelier status --json` sont de la logique vérifiable.
+- Écarté : tout le chantier sans TDD, parce que l'AC-9 et l'AC-10 se vérifient par test ; l'essai dans sa propre tranche, parce que « sans livrable de code » interdirait les retouches qu'il révèle.
+- Conséquence : `slice_tdd: yes` pour la tranche 1. En tranche 1, `docs/code-references` s'ajoute à `CLOSED_LIST` d'`architecture-names.test.mjs`, test antérieur (point `U1`).
+
+## 2026-12-26 : les règles de lisibilité sont écrites dans chaque agent
+- Écarté : un fichier commun aux quatre agents, parce que l'AC-3 les veut formulées pour chaque rôle et qu'il ajouterait une lecture par lancement.
+- Conséquence : une évolution des règles se reporte dans quatre fichiers.
+
+## 2026-12-26 : un seul ADR, la lecture seule n'en a pas un second (SD20)
+- Écarté : un ADR sur la lecture seule, parce qu'elle découle du premier : une copie qu'un agent peut modifier n'est plus figée.
+- Conséquence : l'ADR 0069 dit que la copie n'évolue que par l'utilisateur. À rouvrir si l'une devait être levée sans l'autre.
+
+## 2026-12-26 : pas de signalement de fin de tour pour les références, sans contredire l'ADR 0004
+- Contexte : l'ADR 0004 veut que ce qui passe par le shell soit détecté en fin de tour « quand c'est détectable (code modifié, tests figés touchés) » ; SD14 écarte ce signalement.
+- Lecture retenue : la parenthèse vise le code et les tests figés ; `reference/limites.md` admet déjà des écritures par le shell non signalées (`.claude/atelier.json`, `bypass.json`).
+- Écarté : ajouter le signalement, qui rouvre SD14 ; remplacer l'ADR 0004, disproportionné.
+
+## 2026-12-26 : `reviewer` classe une modification des références en décision
+- Contexte : la spec dit « signale, que l'utilisateur confirme », sans catégorie.
+- Écarté : une information, parce qu'elle n'exige aucun traitement, donc aucune confirmation.
+- Conséquence : les copies posées par l'utilisateur (commit `9d5f7a8`) donneront lieu à une confirmation.
+
+## 2026-12-26 : précisions de la spec, sans amendement
+- Compagnon : les références vivent dans l'autre dépôt, hors du diff que lit `reviewer`. Une écriture par le shell n'y est vue par personne : à écrire dans `reference/limites.md`.
+- Essai de l'AC-7 : « aucune préférence » est une réponse admise. Le critère reste le même : au moins un choix pour la branche, aucun pour `main`.
+- Page « configuration d'un projet » : `projet/pret-pour-ia.md` pour l'usage, `reference/configuration.md` pour la garde.
+- `reviewer` ne juge ni la clarté des copies ni leur duplication avec le code dont elles sont tirées.

@@ -11,6 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-24
 rel_depends_on: FEAT-133
 spec_reviewed_at: 2026-12-24
+slice_tdd: yes
 ---
 
 # FEAT-140 Code lisible : fichiers de référence et relecture de la clarté
