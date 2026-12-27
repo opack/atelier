@@ -98,3 +98,17 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : cinq commits qui ne modifient qu'un document d'EPIC-73 portent son identifiant, et `atelier check-commits` les signale.
 - Écarté : réécrire l'historique, parce qu'il est poussé, que les sujets nommeraient le mauvais chantier et que le gel des tests y perdrait son commit.
 - Conséquence : exception acceptée, comme dans FEAT-100, FEAT-108 et FEAT-111 ; la règle de `check-commits` ne change pas ici.
+
+## 2026-12-27 (Claude) : clés exactes d'un chantier du modèle (U3)
+- Contexte : `overview-command.test.mjs` fixe les clés d'un chantier (`WORK_ITEM_KEYS`) sans `state`, `lot` ni `causes`, que la spec §3 ajoute.
+- Écarté : remplacer l'égalité par une inclusion, parce qu'une clé ajoutée par erreur ne se verrait plus ; ne rien faire, parce que la suite resterait rouge.
+- Conséquence : les trois clés entrent dans la liste, par une réouverture tracée ; nom et étiquette du test inchangés.
+
+## 2026-12-27 (Claude) : état d'un signé sans branche de référence
+- Contexte : AC-2 dit `signed` pour un signé pas commencé sans branche de référence, mais l'enfant d'un EPIC à branche d'intégration a une base connue, que `--ready` juge déjà.
+- Écarté : le dire `signed` aussi, parce que `state` contredirait `--ready` (AC-21) et le §2 (« branche de base inconnue »).
+- Conséquence : `signed` ne vaut que pour une base inconnue.
+
+## 2026-12-27 (Claude) : relecture des tests de la tranche 2
+- Contexte : `test-reviewer` relève trois trous, tous corrigés avant le gel : lot d'un EPIC clos dont la branche d'intégration existe encore, ou ouvert dont elle est introuvable ; prêt dont la dépendance est livrée ; illisible brouillon ou livré.
+- Décision en attente : AC-2 dit `signed` pour tout signé pas commencé sans branche de référence, plus largement que le §2 (« branche de base inconnue ») ; l'aligner demande un amendement, qui revient à l'utilisateur.
