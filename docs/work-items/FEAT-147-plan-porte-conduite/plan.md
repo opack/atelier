@@ -41,7 +41,7 @@ Chemins sous `plugins/atelier/` sauf mention contraire.
 Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou écrite par `lib/`, et toute clé d'un template de spec, est dans la liste des clés connues.
 
 ## Risques et points d'attention
-- Spec à amender avant la tranche 1 : points a à g, i et j de la conception (voir `decisions.md`).
+- Spec à amender avant la tranche 1 : points a à g, i et j de la conception (fait) ; liste des ADR après le remplacement du 0012 (voir `decisions.md`).
 - À relire ligne à ligne : `decideWrite` et ses champs réservés, `setReviewedUpdate`, `setReviewedRefusal`, `testDrivenPhase`, `checkPlanValues`, `reviewValidation`.
 - Tranche 1, fixtures : elles gardent leurs options `tdd` et `supervision` mais écrivent aussi les champs de tranche. Aucune réouverture n'est exigée à ce moment ; dès la tranche 2, modifier un test existant en demande une.
 - Tranche 1, `check-plan` : ne jamais écrire un TDD qui ferait sortir du gel (tests figés, ou rouverts et pas regelés) ; garder la condition de `checkPlanValues` sur `tests_commit` et les réouvertures, avec un test (AD3 de la relecture de l'ADR 0072).
@@ -51,6 +51,6 @@ Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou éc
 - Tranche 5 : `write-guard.mjs` importe `spec.mjs` ; la liste des clés connues vit plus bas, pour éviter un cycle d'imports.
 - Skills en retard sur la CLI jusqu'à la tranche 7 : tout fusionner en une seule PR.
 - EPIC signés qui portent `tdd: no` (14, 40, 61, 68, 73, 131, 135) : signalés après la fusion ; la page des mises à jour donne la marche à suivre.
-- ADR 0071 à 0075 : les accepter dans la même session, dans l'ordre 0072, 0074, 0071, 0073, 0075, au plus tard avant la revue de la tranche 8. Vérifier d'abord que les ADR 0036 et 0043 ne citent pas une règle remplacée. Si la relecture juge que l'ADR 0012 est contredit, le remplacer à titre identique, sans `tdd`.
-- Tranches 7 et 8 : mettre à jour les renvois aux ADR 0045, 0063 et 0064 (`lib/tdd.mjs`, `lib/cli/tdd.mjs`, `lib/review-points-validation.mjs`, `lib/version-bump.mjs`, `site/fondations/supervision.md`).
+- ADR 0071 à 0076 : les accepter dans la même session, dans l'ordre 0072, 0074, 0071, 0076, 0073, 0075, au plus tard avant la revue de la tranche 8. Vérifier d'abord que les ADR 0036 et 0043 ne citent pas une règle remplacée.
+- Tranches 7 et 8 : mettre à jour les renvois aux ADR 0012, 0045, 0063 et 0064 (`lib/tdd.mjs`, `lib/cli/tdd.mjs`, `lib/review-points-validation.mjs`, `lib/version-bump.mjs`, `site/fondations/supervision.md`).
 - Site : présenter la méthode, sans état des lieux ni comparaison à l'état antérieur, hors la page des mises à jour.

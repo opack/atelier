@@ -32,7 +32,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la revue du chantier n'appartient à aucune tranche ; il lui faut un niveau.
 - Écarté : garder l'intention au plan, parce qu'elle y est déjà traduite tranche par tranche.
 - Conséquence : la revue du chantier suit le niveau le plus strict déclaré au plan.
-- Portée : projet, ADR 0071
+- Portée : projet, ADR 0073
 
 ## 2026-12-27 : l'IA peut écarter le TDD sur tout le chantier en `minimal`
 - Contexte : l'ADR 0063 l'écartait, pour ne pas vider la signature d'une garantie.
@@ -107,3 +107,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : l'ADR renvoie à la table du 0073 au lieu de la recopier (AD7), dit que toute décision se consigne en `minimal` (AD8) et qu'une correction issue d'une décision est gelée sans nouveau passage du relecteur (AD9).
 
 ## 2026-12-27 : ADR 0074 acceptée par Opack
+
+## 2026-12-27 : l'ADR 0012 est remplacé par le 0076 (AB1)
+- Contexte : l'entrée « l'ADR 0012 reste en vigueur » le disait seulement sans objet. La relecture de l'ADR 0071 montre une contradiction : retirer `tdd` d'une spec signée par amendement (AC-14) est ce que le 0012 interdit, et il dit lui-même que le permettre le remplacerait.
+- Écarté : le garder avec une mention dans le 0071, parce que sept EPIC signés devraient suivre une consigne qu'un ADR en vigueur interdit.
+- Conséquence : le 0076 reprend le 0012 au même titre, sans `tdd` ; la spec est à amender (§3, AC-22) : ADR 0071 à 0076, quatre remplacements (0012, 0045, 0063, 0064).
+- Portée : projet, ADR 0076
+
+## 2026-12-27 : ADR 0071 et 0073 retouchés après relecture du 0071, AB2 et AD11 à AD15 retenus
+- Contexte : premier passage de `spec-critic` en mode ADR, deux bloquants (AB1, AB2) et cinq points à discuter.
+- Écarté : ne corriger que les bloquants, parce qu'un ADR accepté ne se retouche plus.
+- Conséquence : le 0071 dit les règles du 0063 qui changent (AB2), les ADR remplacés avec lui (AD11), ce qu'est un plan accepté (AD12), une conduite limitée aux garanties et aux accords (AD13) et le TDD inchangé à la revue du chantier (AD15) ; le niveau de cette revue et le niveau souhaité passent au 0073 (AD14).

@@ -21,7 +21,7 @@ Il en abandonne : le champ de la spec, le niveau figé à la signature, et les l
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 - **Trois niveaux**, et aucun autre, du plus strict au plus souple : `full` (l'humain intervient sur tout), `light` (la spec, le plan, les décisions, la revue du chantier) et `minimal` (la spec et la revue du chantier).
-- **Quel niveau s'applique** : une tranche suit le niveau en vigueur (ADR 0071), de l'écriture des tests à la validation de sa revue. La conception suit le niveau souhaité, résolu par une seule règle de la CLI (ADR 0026) : l'argument de l'utilisateur, sinon la clé `supervision` de `.claude/atelier.json`, sinon `full`.
+- **Quel niveau s'applique** : une tranche suit le niveau en vigueur (ADR 0071), de l'écriture des tests à la validation de sa revue. La conception suit le niveau souhaité, résolu par une seule règle de la CLI (ADR 0026) : l'argument de l'utilisateur, sinon la clé `supervision` de `.claude/atelier.json`, sinon `full`. Ce niveau souhaité ne doit pas être conservé : le plan le traduit tranche par tranche. La revue du chantier, qui n'appartient à aucune tranche, doit suivre le niveau le plus strict déclaré au plan.
 - **Valeur invalide** (hors des trois, casse comprise) : c'est une erreur, qui ne doit jamais se replier sur un défaut. Les skills doivent s'arrêter plutôt que de supposer un niveau.
 - **Un EPIC n'a pas de niveau** : lui en donner un est une erreur, ses enfants n'en héritent pas, il se traite comme en `full`.
 - **Visible** : `atelier status`, le démarrage de session et le bandeau doivent afficher le niveau en vigueur, ou « supervision invalide ».
@@ -57,6 +57,7 @@ Option : raison. -->
 - Un défaut `light` : alléger doit rester un choix.
 - Un repli sur le défaut quand la valeur est invalide : une faute de frappe changerait le niveau en silence.
 - Laisser l'IA durcir seule un niveau, ou l'assouplir jusqu'à un plafond : un seul principe suffit, l'IA ne change jamais sa propre supervision.
+- Conserver le niveau souhaité au plan : une fois traduit tranche par tranche, il ne sert plus qu'à contredire le plan.
 - En `minimal`, omettre du dossier ce que la CLI ne sait pas lire : une décision mal consignée deviendrait silencieuse.
 
 ## Conséquences
