@@ -215,3 +215,21 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le code est juste, mais aucun test ne protège la recherche par numéro (« 143 » ne doit pas retenir FEAT-86).
 - Écarté : rouvrir les tests de la tranche 4, parce que cela referait relire les tests et le surapprentissage pour six lignes.
 - Conséquence : le test s'écrit avec ceux de la tranche 5, qui doit traiter RD5.
+
+## 2026-12-27 (Claude) : tri, filtres et compteurs dans la page, tranche 5
+- Contexte : la spec fixe le comportement ; ces détails restaient ouverts.
+- **Clos masqués** : `done` sans livraison en attente, `delivered` et `abandoned`. Un filtre d'état ou une recherche les prend en compte ; un filtre d'EPIC ou de type seul ne les montre pas. Le bouton « Montrer les clos » porte `aria-pressed` et se referme en le recliquant.
+- **Compteurs** : un bouton par état, dans l'ordre des états, au-dessus du tableau. Cliquer un compteur choisit cet état dans la liste « État » ; les deux restent toujours d'accord, et le compteur choisi porte `aria-pressed="true"`. Un compteur à zéro reste désactivé. Sans chantier, ni compteurs ni barre.
+- **Tri** : les cellules dont l'ordre n'est pas celui de leur texte portent leur rang (`data-sort-value`, vide pour une cellule vide) : Identifiant, EPIC (premier parent) et Lot par numéro ; État dans l'ordre des états ; Avancement par étape (tests, implémentation, revue du chantier, revue enregistrée, puis les étapes d'EPIC, puis illisible) et par tranche. Titre, Causes et Branche se trient par leur texte.
+- Un EPIC trié par État se range avec les chantiers de son état : « EPIC pas clos » est un groupe de l'ordre par défaut, pas un état.
+- **Listes** : État (les huit), EPIC (les parents présents, par numéro) et Type (les types présents), avec une première option qui ne filtre pas. Un chantier à plusieurs parents répond à chacun.
+- **Recherche** : dans Identifiant, Titre, EPIC, Causes et Branche, à chaque frappe.
+- **Remise à zéro** : filtres, recherche, clos montrés et tri reviennent à l'affichage d'ouverture.
+- Écarté : filtrer depuis le modèle embarqué, parce que les lignes portent déjà ce qu'il faut et que le tableau des suites (tranche 6) emploiera les mêmes fonctions.
+- Conséquence : `overview-table-script.mjs` gagne `isRowShown` (règle de filtre, pure) et `startTable` (branchement d'un tableau, aides passées en argument) ; l'amorce appelle `startTable` pour chaque élément `[data-table]`.
+
+## 2026-12-27 (Claude) : éprouver le script de la page sans navigateur, tranche 5
+- Contexte : aucun test ne tourne dans un navigateur (ADR 0034) et le plugin n'a aucune dépendance.
+- Les tests lisent la page générée dans un petit document de test (`test/helpers-overview-dom.mjs`), y exécutent le script de la page, puis cliquent, choisissent et tapent comme un lecteur. Une API que ce document n'offre pas échoue avec un message qui la nomme.
+- Écarté : ne tester que les fonctions pures, parce que le branchement, où sont les erreurs, ne serait vu qu'à la revue ; ajouter jsdom, parce que le projet n'a aucune dépendance (ADR 0026).
+- Conséquence : la page est aussi essayée dans un vrai navigateur à la revue de chaque tranche qui change son script.
