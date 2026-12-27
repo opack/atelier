@@ -197,4 +197,14 @@ describe('codes declared in the contract of atelier overview --json', () => {
     ])
     assert.deepEqual(codesOf('OverviewUnreadable', 'key').sort(), ['language', 'slice'])
   })
+
+  it('le type porte les états d’un chantier, et ses causes ont la forme de celles d’un chantier bloqué [FEAT-143 AC-1]', () => {
+    const text = readFileSync(typesPath, 'utf8')
+    const states = declarationOf(text, 'OverviewWorkItem').match(/^ {2}state: (.*)$/m)
+    assert.ok(states, 'clé state absente du type OverviewWorkItem')
+    assert.deepEqual([...states[1].matchAll(/'([^']+)'/g)].map((match) => match[1]).sort(), [
+      'abandoned', 'blocked', 'delivered', 'done', 'draft', 'in-progress', 'ready', 'signed',
+    ])
+    assert.equal(typeOfKey(text, 'OverviewWorkItem', 'causes'), typeOfKey(text, 'BlockedItem', 'causes'))
+  })
 })
