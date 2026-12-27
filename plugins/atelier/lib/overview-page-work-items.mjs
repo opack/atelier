@@ -1,8 +1,9 @@
 // Section « Chantiers » of the page of the overview (FEAT-143): the single table of the work items and,
-// above it, the work in progress and the warnings of the ready section. Pure: `escape` and `reasonText`
-// (the text of a code of unavailability) are given by the page, which avoids an import cycle. Every
-// datum of the model goes through `escape`, or through `link`, which also links the identifiers. No rule of state here: the model gives it. The `data-`
-// attributes are read by `startTable` (overview-table-script.mjs).
+// above it, the work in progress and the warnings of the ready section. Pure: `e` (escaping), `link`
+// (escaping, then linking the identifiers) and `reasonText` (the text of a code of unavailability) are
+// given by the page, which avoids an import cycle; every datum of the model goes through `e` or `link`.
+// No rule of state here: the model gives it. The `data-` attributes are read by `startTable`
+// (overview-table-script.mjs).
 
 import { workItemNumber } from './identifiers.mjs'
 import { byNumber } from './list.mjs'
@@ -146,8 +147,8 @@ function aboveTable(model, { e, link }, reasonText) {
 }
 
 // The body of the section (after its heading). `model` is the model of the overview.
-export function workItemsBody(model, { escape, link, reasonText }) {
-  const writers = { e: escape, link }
+export function workItemsBody(model, { e, link, reasonText }) {
+  const writers = { e, link }
 
   return aboveTable(model, writers, reasonText) + table(model, writers)
 }

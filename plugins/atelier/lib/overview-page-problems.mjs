@@ -1,7 +1,7 @@
 // Section « Incohérences » of the page of the overview (FEAT-89): families 1 to 4 (duplicates, stale
-// work items, bypasses, EPIC plans). Pure: `escape` (the single escaping utility of the page) is given by the page, which
-// avoids an import cycle. Every datum of the model goes through it, or through `link`, which also links the
-// identifiers; the texts of the CLI are reused.
+// work items, bypasses, EPIC plans). Pure: `e` (the single escaping utility of the page) and `link`
+// (escaping, then linking the identifiers) are given by the page, which avoids an import cycle; every datum
+// of the model goes through one of them. The texts of the CLI are reused.
 
 import { EPIC_PLAN_TEXTS, formatEpicPlanProblem } from './problems-epic-plans.mjs'
 import { PROBLEMS_SHARED_TEXTS, formatBypass, formatDuplicate, problemsWarningMessage } from './problems.mjs'
@@ -27,7 +27,7 @@ function list(items) {
 
 // The body of the section (after its heading): warnings, then one subsection per non-empty family, or one line
 // saying there is no inconsistency. `problems` is the section `problems` of the model.
-export function problemsBody(problems, { escape: e, link }) {
+export function problemsBody(problems, { e, link }) {
   const texts = PROBLEMS_PAGE_TEXTS
   const item = (text, attributes = '') => ({ html: link(text), attributes })
   const parts = []

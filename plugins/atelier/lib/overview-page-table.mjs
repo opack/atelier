@@ -1,7 +1,7 @@
 // What the tables of the overview page share (FEAT-143): the cells, the headers, the filter bar and the
-// lines around them. Pure: `e` escapes and `link` also links the identifiers, both given by the page. The `data-` attributes are read by
-// `startTable` (overview-table-script.mjs), which activates the controls: without it, the headers are
-// disabled and the filter bar is hidden.
+// lines around them. Pure: `e` (escaping) and `link` (escaping, then linking the identifiers) are given by
+// the page. The `data-` attributes are read by `startTable` (overview-table-script.mjs), which activates the
+// controls: without it, the headers are disabled and the filter bar is hidden.
 
 import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
@@ -25,9 +25,9 @@ export const TABLE_STYLE = [
   '@media (prefers-reduced-motion:reduce){.reached{animation-timing-function:step-end}}',
 ].join('')
 
-// An identifier never breaks at its hyphen in a narrow column.
-export function identifier(id, e) {
-  return `<span class="identifier">${e(id)}</span>`
+// An identifier never breaks at its hyphen in a narrow column. `write`: `e`, or `link` to link it.
+export function identifier(id, write) {
+  return `<span class="identifier">${write(id)}</span>`
 }
 
 // The `<ul>` of `items`, each already escaped; nothing without one. The space keeps their words apart in

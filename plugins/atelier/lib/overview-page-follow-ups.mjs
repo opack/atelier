@@ -1,7 +1,7 @@
 // Section « Suites ouvertes » of the page of the overview (FEAT-143): the table of the follow-ups. Pure:
-// `escape` is given by the page, which avoids an import cycle. Every datum of the model goes through it, or
-// through `link`, which also links the identifiers.
-// The `data-` attributes are read by `startTable` (overview-table-script.mjs).
+// `e` (escaping) and `link` (escaping, then linking the identifiers) are given by the page, which avoids an
+// import cycle; every datum of the model goes through one of them. The `data-` attributes are read by
+// `startTable` (overview-table-script.mjs).
 
 import { workItemNumber } from './identifiers.mjs'
 import { bulletList, filterBarHtml, identifier, identifierChoices, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
@@ -93,7 +93,8 @@ function table(model, writers) {
   return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, noResult: TEXTS.followUps.noResult }, e)
 }
 
-export function followUpsSection(model, { escape: e, link }) {
+// The whole section: its heading gives the number of follow-ups.
+export function followUpsSection(model, { e, link }) {
   const count = model.followUps.length
   const body = count ? table(model, { e, link }) : `<p>${e(TEXTS.followUps.none)}</p>`
 

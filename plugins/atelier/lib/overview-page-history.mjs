@@ -1,8 +1,7 @@
 // Section « Historique » of the page of the overview (FEAT-90): the actions of the window, by work
-// item. Pure: `escape`, `utcDate` and `reasonText` (the text of a code of unavailability) are given by
-// the page, which avoids an import cycle. Every datum of the model goes through `escape`, or through `link`, which also
-// links the identifiers. The model
-// gives its lists already ordered, most recent first.
+// item. Pure: `e` (escaping), `link` (escaping, then linking the identifiers), `utcDate` and `reasonText`
+// (the text of a code of unavailability) are given by the page, which avoids an import cycle; every datum of
+// the model goes through `e` or `link`. The model gives its lists already ordered, most recent first.
 
 export const HISTORY_PAGE_TEXTS = {
   window: (since, until) => `Actions du ${since} au ${until}.`,
@@ -65,7 +64,7 @@ function block(heading, { decisions = [], bypasses, commits = [] }, { e, link })
 
 // The body of the section (after its heading): what is said of the whole window, then one block per
 // work item and the bypasses without one. `model` is the model of the overview.
-export function historyBody(model, { escape: e, link, utcDate, reasonText }) {
+export function historyBody(model, { e, link, utcDate, reasonText }) {
   const texts = HISTORY_PAGE_TEXTS
   const { since, until, incomplete, mergesUnavailable, unattachedCount, workItems, unattachedBypasses } = model.history
   const notes = [texts.window(utcDate(since), utcDate(until))]

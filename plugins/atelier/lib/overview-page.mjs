@@ -1,7 +1,8 @@
 // Page of the overview (FEAT-87): renders an overview model as one self-contained HTML document.
 // Pure: no reading of git, of the disk or of the environment. Every displayed text comes from
 // `TEXTS` (overview-page-texts.mjs); every datum of the model goes through `escapeHtml`, which `linkWriter`
-// (overview-page-links.mjs) follows with the links in the texts; the model itself is embedded by `embedJson`. One executable script (the modules `overview-script.mjs` and `overview-table-script.mjs`,
+// (overview-page-links.mjs) follows with the links in the texts; the model itself is embedded by
+// `embedJson`. One executable script (the modules `overview-script.mjs` and `overview-table-script.mjs`,
 // ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
@@ -39,16 +40,16 @@ function utcDate(iso) {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`
 }
 
-function workItemsSection(model, link) {
-  return `<section><h2>${e(TEXTS.sections.workItems)}</h2>${workItemsBody(model, { escape: e, link, reasonText: unavailableReason })}</section>`
+function workItemsSection(model, writers) {
+  return `<section><h2>${e(TEXTS.sections.workItems)}</h2>${workItemsBody(model, { ...writers, reasonText: unavailableReason })}</section>`
 }
 
-function problemsSection(model, link) {
-  return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, { escape: e, link })}</section>`
+function problemsSection(model, writers) {
+  return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, writers)}</section>`
 }
 
-function historySection(model, link) {
-  return `<section><h2>${e(TEXTS.sections.history)}</h2>${historyBody(model, { escape: e, link, utcDate, reasonText: unavailableReason })}</section>`
+function historySection(model, writers) {
+  return `<section><h2>${e(TEXTS.sections.history)}</h2>${historyBody(model, { ...writers, utcDate, reasonText: unavailableReason })}</section>`
 }
 
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
@@ -112,7 +113,7 @@ function graphSvg(layout, model) {
   return `<svg xmlns="http://www.w3.org/2000/svg" id="${GRAPH_ID}" role="img" aria-describedby="${RELATIONS_ID}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${e(TEXTS.graphTitle)}</title><defs><marker id="${ARROW_ID}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker></defs>${lines.join('')}${nodes.join('')}${legend.join('')}</svg>`
 }
 
-function relationsSection(model, link) {
+function relationsSection(model, { link }) {
   const heading = `<h2>${e(TEXTS.sections.relations)}</h2>`
   const layout = graphLayout(model)
   if (!layout.edges.length) {
@@ -176,14 +177,14 @@ export function renderOverviewPage(model) {
   const drawn = {
     workItems: workItemsSection,
     relations: relationsSection,
-    followUps: (shownModel, link) => followUpsSection(shownModel, { escape: e, link }),
+    followUps: followUpsSection,
     problems: problemsSection,
     history: historySection,
   }
-  const link = linkWriter(model, e)
+  const writers = { e, link: linkWriter(model, e) }
   const sections = SECTIONS.map((section) => {
     const entry = model.unavailable.find((candidate) => candidate.section === section)
-    return entry ? unavailableSection(entry) : drawn[section](model, link)
+    return entry ? unavailableSection(entry) : drawn[section](model, writers)
   })
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>

@@ -1,6 +1,6 @@
-// Sort, search, filters and followed links of the tables of the overview page; `normalize` is also used by the CLI. No
-// import: the page embeds these functions as text (String(fn)), so each one stands alone, without free
-// variables.
+// Sort, search, filters and followed links of the tables of the overview page; `normalize` is also used by
+// the CLI. No import: the page embeds these functions as text (String(fn)), so each one stands alone, without
+// free variables.
 
 // `text` as it is compared: without accents, case or surrounding spaces.
 export function normalize(text) {
@@ -201,32 +201,39 @@ export function startTable(element, helpers) {
     rowElement.classList.add('reached')
   }
 
-  // Shows the row, highlighted, when `hash` leads to one of this table; the sort stays. Returns whether it does.
-  function goToRow(hash) {
+  // Brings to the screen, shown and highlighted, the row that `hash` leads to, if it is one of this table;
+  // the sort stays.
+  function reachRow(hash) {
     const row = rowsByHash.get(hash)
     if (!row) {
-      return false
+      return
     }
     if (row.element.hidden) {
       clearFilters()
-      closedShown = closedShown || row.closed
+      if (row.closed) {
+        closedShown = true
+      }
       showRows()
     }
     highlight(row.element)
     row.element.scrollIntoView()
-    return true
+  }
+
+  function reachAddressedRow() {
+    reachRow(view.location.hash)
   }
 
   // A link to another address is followed by the browser, then by `hashchange`. A link to the current one
-  // sends no such event: it is followed here, instead of by the browser.
-  function followSameAddress(event) {
+  // sends no such event: a click on it is followed here, instead of by the browser.
+  function followLinkToSameAddress(event) {
     const link = event.target.closest('a')
     const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey
     if (!link || opensElsewhere || link.hash !== view.location.hash) {
       return
     }
-    if (goToRow(link.hash)) {
+    if (rowsByHash.has(link.hash)) {
       event.preventDefault()
+      reachRow(link.hash)
     }
   }
 
@@ -247,11 +254,11 @@ export function startTable(element, helpers) {
   resetButton.addEventListener('click', reset)
   // Once ended, the highlight is removed: a row shown again would play it again.
   element.addEventListener('animationend', (event) => event.target.classList.remove('reached'))
-  page.addEventListener('click', followSameAddress)
-  view.addEventListener('hashchange', () => goToRow(view.location.hash))
+  page.addEventListener('click', followLinkToSameAddress)
+  view.addEventListener('hashchange', reachAddressedRow)
 
   element.querySelector('[data-filters]').hidden = false
   // The browser may have kept the values of the lists and of the search.
   showRows()
-  goToRow(view.location.hash)
+  reachAddressedRow()
 }
