@@ -49,9 +49,11 @@ Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD
 
 Le code doit se relire et se maintenir. `implementer` y veille avec ou sans TDD, quand il écrit, pendant la [passe de refactorisation](#la-passe-de-refactorisation) et quand il corrige un point de relecture.
 
-**Les références.** Un projet peut fournir des [fichiers à imiter](../projet/pret-pour-ia#les-fichiers-de-reference). `/atelier:build` en transmet le dossier à `implementer`, qui lit leur `README.md` et les fichiers, et imite leur style (découpage, noms, commentaires), jamais une règle métier ni une API. Sans `README.md`, il lit les fichiers et signale son absence, que `/atelier:build` relaie une fois à l’utilisateur, sans s’arrêter. Sans dossier ou avec un dossier vide, les règles s’appliquent seules, sans avertissement.
+### Les références
 
-**Les sept règles.**
+Un projet peut fournir des [fichiers à imiter](../projet/pret-pour-ia#les-fichiers-de-reference). `/atelier:build` en transmet le dossier à `implementer`, qui lit leur `README.md` et les fichiers, et imite leur style (découpage, noms, commentaires), jamais une règle métier ni une API. Sans `README.md`, il lit les fichiers et signale son absence, que `/atelier:build` relaie une fois à l’utilisateur, sans s’arrêter. Sans dossier ou avec un dossier vide, les règles s’appliquent seules, sans avertissement.
+
+### Les sept règles
 
 1. La fonction principale se lit comme un sommaire ; les détails sont dans des fonctions nommées, placées selon l’usage du projet.
 2. Un nom dit ce que la chose est dans le domaine, pas sa forme (`data`, `info`, `result`) ; ni une lettre seule, ni une phrase.
@@ -63,7 +65,9 @@ Le code doit se relire et se maintenir. `implementer` y veille avec ou sans TDD,
 
 En cas de désaccord, une convention écrite du projet l’emporte, puis une référence, puis ces règles. Elles valent pour tout langage, sauf là où sa syntaxe ou son guide de style officiel dit le contraire. Une règle mécanique ou propre à un langage, comme les accolades, relève du linter du projet. Ces règles guident ce qui s’écrit et ne suffisent pas à justifier le retrait ou la fusion de code existant, qui suit la règle de la [passe de refactorisation](#la-passe-de-refactorisation) sur la [preuve](./revue#code-supprimable).
 
-**La correction d’un point de relecture.** `implementer` l’écrit selon ces règles et la relit avant de la rendre, sans passe supplémentaire. La réécriture de forme que demande un point de [clarté](./revue#clarte-du-code) se fait sans autre preuve. Une retouche qu’il ajoute de lui-même à sa correction demande un test qui exerce ce code ; sans test, il la laisse et signale ce qui reste peu clair.
+### La correction d’un point de relecture
+
+`implementer` l’écrit selon ces règles et la relit avant de la rendre, sans passe supplémentaire. La réécriture de forme que demande un point de [clarté](./revue#clarte-du-code) se fait sans autre preuve. Une retouche qu’il ajoute de lui-même à sa correction demande un test qui exerce ce code ; sans test, il la laisse et signale ce qui reste peu clair.
 
 ## La passe de refactorisation
 

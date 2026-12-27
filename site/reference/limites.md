@@ -28,7 +28,7 @@ Par le shell, un agent peut aussi :
 
 La garde refuse les outils d’édition sur `docs/code-references/` ; elle ne voit pas le shell (une commande, un renommage global). Avec les chemins libres par défaut, ce changement ne compte pas comme du code et la fin de tour ne le signale pas. Ce qui reste :
 
-- dans un projet atelier, la [revue](../cycle/revue#_2-relecture-independante) fait une décision de toute modification du dossier présente dans le diff qu’elle relit ;
+- dans un projet atelier, la [revue](../cycle/revue#_2-relecture-independante) fait une décision de toute modification du dossier présente dans le diff qu’elle relit. En supervision `minimal`, l’IA tranche cette décision, que l’utilisateur retrouve dans le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions) avant de valider la revue du chantier ;
 - dans un [compagnon](../projet/compagnon), le dossier vit dans un autre dépôt, hors du diff que lit le relecteur : une écriture par le shell n’est signalée par rien. L’état git du compagnon la montre.
 
 ### Les traces de relecture
