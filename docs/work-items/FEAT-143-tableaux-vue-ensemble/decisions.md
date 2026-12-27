@@ -132,3 +132,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : un EPIC a désormais un état, donc une base ; un EPIC pas commencé au parent introuvable donne un avertissement `base-fallback` nouveau dans `--ready`.
 - Écarté : taire cet avertissement pour les EPIC, parce qu'il dit une vraie erreur de rattachement.
 - Conséquence : rien à changer. Un EPIC illisible suit la règle des illisibles (commencé s'il a un plan).
+
+## 2026-12-27 (Claude) : surapprentissage de la tranche 2
+- Contexte : aucun bloquant ; OD2, `site/reference/commandes.md` décrivait mal `unreadable` et `delivered` depuis l'ajout des trois clés.
+- Écarté : laisser la page telle quelle, parce que la tranche l'a elle-même rendue fausse ; retirer `readyReport`, sans appelant hors tests, parce qu'il faudrait rouvrir des tests figés pour quatre lignes.
+- Conséquence : OD2 corrigé (ca66cdd). Pour les tranches 3 à 5 : masquage, couleurs et avancement se fondent sur `state`, jamais sur `closed` ni `status` (un chantier livré peut être montré signé), et les modèles en mémoire des tests de la page portent `state`.
