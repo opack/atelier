@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_parent: EPIC-14
 rel_depends_on: FEAT-143
+spec_reviewed_at: 2026-12-27
 ---
 
 # FEAT-146 État « Livré » d'un chantier en mode compagnon
