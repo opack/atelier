@@ -108,11 +108,32 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD5. Aucun test ne vérifie qu'un numéro cherché écarte les autres chantiers | test/overview-table-script.test.mjs:127 | reporté (Claude, tranche 5, ses tests s'écrivent juste après, sans rouvrir ceux-ci) |
+| RD5. Aucun test ne vérifie qu'un numéro cherché écarte les autres chantiers | test/overview-table-script.test.mjs:127 | test ajouté (bdc89e0), reporté de la tranche 4 |
 
 - Informations :
   - En tranche 5 : une cellule vide doit donner `null`, pas 0 ; choisir le rang des colonnes Branche et Causes ; mettre à jour les commentaires d'`overview-page.mjs` qui ne citent qu'`overview-script.mjs`.
   - Le contrôle « s'exécute seule » ne voit que les branches parcourues par l'exemple de `EXAMPLES`.
   - `overview-script.test.mjs:49` est recouvert par le nouveau contrôle ; gardé.
 - Bilan de la revue : AC-8 (tri), AC-11 et AC-18 couverts ; 11 mutations essayées, dont une seule révèle un manque (RD5).
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 5 : 2026-12-27
+- Commit revu : 4041ba632d5648d43408e8440f7402645e157d40
+- Base : 2d93abb929022821a0efe15d8bc185d182f871eb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. « Aucun chantier ne correspond » s'affiche alors que des clos masqués correspondent | lib/overview-page-texts.mjs:109 | corrigé (273e2cb) |
+
+- Informations :
+  - Retirer `numeric: true` du tri des textes ne fait échouer aucun test : à couvrir en tranche 6 (OD3).
+  - `architecture-embedded-scripts.test.mjs` importe deux fois `./helpers-overview-page.mjs` ; à fusionner si une tranche rouvre ce fichier.
+  - À 420 px de large, le tableau déborde et la page défile horizontalement. Firefox n'a pas été essayé.
+- Bilan de la revue : AC-7, 8, 9, 10, 17 et 22 couverts pour leur part de la tranche ; page essayée dans Chromium, clavier compris ; contraste des compteurs 6,33 au plus bas ; 9 mutations essayées, 6 vues par les tests, 3 sans test et sans gravité.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
