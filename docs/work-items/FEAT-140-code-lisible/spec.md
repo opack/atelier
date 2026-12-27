@@ -16,6 +16,7 @@ adrs_reviewed: 0069
 tests_reviewed_at: 2026-12-26
 tests_commit: e7bd007
 slice: 1
+overfit_checked_at: 2026-12-27
 ---
 
 # FEAT-140 Code lisible : fichiers de référence et relecture de la clarté
