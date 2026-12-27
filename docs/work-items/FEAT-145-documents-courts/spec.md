@@ -14,6 +14,8 @@ spec_reviewed_at: 2026-12-26
 slice_tdd: yes
 adrs_reviewed: 0070
 tests_reviewed_at: 2026-12-27
+tests_commit: f42a42e
+slice: 1
 ---
 
 # FEAT-145 Documents de chantier courts
