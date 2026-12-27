@@ -11,17 +11,18 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du chantier. -->
 
 ## Contexte
 <!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->
-Les consignes en prose se perdent, et un agent qui fait passer des tests en les modifiant défait le TDD sans bruit. L'ADR 0063 portait cette règle avec une autre, qui décide du TDD. L'ADR 0071 le remplace pour la seconde ; celui-ci énonce la première, sans la changer, hors le passage de tout un chantier en `tdd: no`, qui n'existe plus.
+Les consignes en prose se perdent, et un agent qui fait passer des tests en les modifiant défait le TDD sans bruit. L'ADR 0063 portait cette règle avec une autre, qui décide du TDD. L'ADR 0071 le remplace pour la seconde ; celui-ci énonce la première. Il n'en change que l'effet d'`atelier set-tdd` : le passage de tout un chantier en `tdd: no` n'existe plus, et le refus vaut pour toute tranche, unique comprise, et à la revue du chantier.
 
 ## Décision
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 Dans une tranche en TDD, la phase doit être appliquée par les hooks, jamais par la seule consigne :
-- pendant l'écriture des tests, seuls les fichiers de test doivent être modifiables ;
+- pendant l'écriture des tests, aucun code hors des fichiers de test ne doit être modifiable ; les documents et les chemins libres le restent ;
 - une fois les tests figés (`tests_commit`), ils ne doivent plus changer, sauf réouverture tracée (`/atelier:write-tests`, entrée « tests rouverts » dans la spec) ;
 - le TDD en vigueur doit être calculé par une seule règle de la CLI ;
-- `atelier set-tdd` ne doit jamais servir à sortir du gel : il doit être refusé quand les tests de la tranche sont figés, ou rouverts et pas encore regelés. Il est sans effet sur le gel à la revue du chantier, où il est refusé.
+- aucun changement du TDD, par `atelier set-tdd` ou depuis le plan, ne doit faire sortir du gel : `atelier set-tdd` doit être refusé quand les tests de la tranche sont figés, et vers `no` quand ils sont rouverts et pas encore regelés ;
+- à la revue du chantier, les tests figés le restent, et `atelier set-tdd` doit y être refusé.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
@@ -38,3 +39,4 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Coût : corriger un test faux demande une réouverture, un nouveau gel et une nouvelle relecture (conséquence négative acceptée).
 - Limite : une implémentation codée en dur passe les tests ; seuls `overfit-checker` et la revue peuvent la repérer.
 - Limite (ADR 0004) : par le shell, rien n'empêche de modifier un test figé ; la comparaison au commit du gel le montre.
+- Limite : dans une tranche sans TDD, ou à la revue du chantier qui la suit, les hooks n'empêchent pas de modifier un test figé par une tranche précédente ; le dossier de décisions et la revue le montrent.

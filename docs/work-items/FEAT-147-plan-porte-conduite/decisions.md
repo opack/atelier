@@ -93,3 +93,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
   - g : `set-supervision` remplace aussi un niveau en vigueur invalide ;
   - i : `sign` signale aussi les clés inconnues ; dire pourquoi un chantier clos n'est pas contrôlé, malgré l'ADR 0037 ;
   - j : AC-22 et le §3 suivent la liste des ADR 0071 à 0075, le 0012 restant en vigueur.
+
+## 2026-12-27 : ADR 0072 retouché après relecture, AD1 à AD5 retenus
+- Contexte : premier passage de `spec-critic` en mode ADR, aucun bloquant.
+- Écarté : AD6 (déplacer dans l'ADR 0071 la règle du calcul unique du TDD), parce que la redite est sans conséquence.
+- Conséquence : l'ADR dit que les tests figés le restent à la revue du chantier (AD1), ce qui change par rapport au 0063 (AD2), que le plan ne fait pas non plus sortir du gel (AD3, repris en tranche 1 au plan), que les documents restent modifiables (AD4) et la limite du gel après sa tranche (AD5).

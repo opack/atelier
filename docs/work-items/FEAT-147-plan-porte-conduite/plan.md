@@ -44,6 +44,7 @@ Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou éc
 - Spec à amender avant la tranche 1 : points a à g, i et j de la conception (voir `decisions.md`).
 - À relire ligne à ligne : `decideWrite` et ses champs réservés, `setReviewedUpdate`, `setReviewedRefusal`, `testDrivenPhase`, `checkPlanValues`, `reviewValidation`.
 - Tranche 1, fixtures : elles gardent leurs options `tdd` et `supervision` mais écrivent aussi les champs de tranche. Aucune réouverture n'est exigée à ce moment ; dès la tranche 2, modifier un test existant en demande une.
+- Tranche 1, `check-plan` : ne jamais écrire un TDD qui ferait sortir du gel (tests figés, ou rouverts et pas regelés) ; garder la condition de `checkPlanValues` sur `tests_commit` et les réouvertures, avec un test (AD3 de la relecture de l'ADR 0072).
 - Tranche 2 avant la 3 : sinon un `FIX` sans plan n'aurait plus de niveau entre les deux. `set-tdd` y écrit déjà `slice_tdd` pour une tranche unique ; sa trace ne passe dans `decisions.md` qu'en tranche 4.
 - Tranches 2 et 3 : aucun appel git ajouté à `status`, aux hooks ni au bandeau.
 - Tranche 4, la plus dense : si sa relecture dépasse 15 minutes, la couper entre les commandes et le dossier.
