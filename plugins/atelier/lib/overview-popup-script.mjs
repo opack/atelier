@@ -27,10 +27,12 @@ export function relationsOf(relations, id) {
 // Brings to life the popup `atelier-popup` of `document`, on the elements that it describes
 // (`aria-describedby`): it opens for the one under the pointer, else for the one that has the focus, until
 // Escape or a click on a link. The pointer may go onto it. Its lines `[data-popup-column]` are read in the
-// row of the work item, its lines `[data-popup-relation]` in `relations`; an empty line is hidden.
+// row of the work item, its lines `[data-popup-relation]` in `relations`; an empty line is hidden. Closed,
+// it holds no value: a screen reader reads a hidden element that describes another one.
 // `helpers`: the functions exported by this module.
 export function startPopup(document, relations, helpers) {
-  const popup = document.getElementById('atelier-popup')
+  const popupId = 'atelier-popup'
+  const popup = document.getElementById(popupId)
   if (!popup) {
     return
   }
@@ -40,8 +42,8 @@ export function startPopup(document, relations, helpers) {
   let hovered = null
   let focused = null
 
-  const triggerOf = (element) => element.closest('[aria-describedby="atelier-popup"]')
-  const isInPopup = (element) => Boolean(element?.closest('[id="atelier-popup"]'))
+  const triggerOf = (element) => element.closest('[aria-describedby="' + popupId + '"]')
+  const isInPopup = (element) => Boolean(element?.closest('[id="' + popupId + '"]'))
 
   function fillLine(line, value) {
     line.querySelector('dd').textContent = value
@@ -66,6 +68,12 @@ export function startPopup(document, relations, helpers) {
     const related = helpers.relationsOf(relations, id)
     for (const line of relationLines) {
       fillLine(line, related[line.getAttribute('data-popup-relation')].join(', '))
+    }
+  }
+
+  function empty() {
+    for (const line of [...columnLines, ...relationLines]) {
+      fillLine(line, '')
     }
   }
 
@@ -99,7 +107,19 @@ export function startPopup(document, relations, helpers) {
     if (row) {
       fill(id, row)
       place(trigger)
+    } else {
+      empty()
     }
+  }
+
+  function setHovered(trigger) {
+    hovered = trigger
+    show()
+  }
+
+  function setFocused(trigger) {
+    focused = trigger
+    show()
   }
 
   function close() {
@@ -112,25 +132,17 @@ export function startPopup(document, relations, helpers) {
     // A popup closed under the pointer uncovers an element that the reader did not move to.
     const isUncovered = popup.hidden && isInPopup(event.relatedTarget)
     if (!isInPopup(event.target) && !isUncovered) {
-      hovered = triggerOf(event.target)
-      show()
+      setHovered(triggerOf(event.target))
     }
   })
   document.addEventListener('mouseout', (event) => {
     // The pointer leaves the page.
     if (!event.relatedTarget) {
-      hovered = null
-      show()
+      setHovered(null)
     }
   })
-  document.addEventListener('focusin', (event) => {
-    focused = triggerOf(event.target)
-    show()
-  })
-  document.addEventListener('focusout', () => {
-    focused = null
-    show()
-  })
+  document.addEventListener('focusin', (event) => setFocused(triggerOf(event.target)))
+  document.addEventListener('focusout', () => setFocused(null))
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       close()

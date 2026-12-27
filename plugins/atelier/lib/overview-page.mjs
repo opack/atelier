@@ -155,19 +155,21 @@ function header(model) {
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
 
 // The one executable script: the functions of the embedded modules as written there, then the code that
-// starts the tables and the popup, judges the age at the display date and marks the halted items by `textContent` (no
-// datum of the model in it).
+// starts the tables and the popup, judges the age at the display date and marks the halted items by
+// `textContent` (no datum of the model in it).
 function pageScript() {
+  // The object that gives to a function of the page the functions that `module` exports.
+  const helpersOf = (module) => `{ ${Object.keys(module).join(', ')} }`
   const functions = [script, tableScript, popupScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
   const run = `
 (function () {
-  var tableHelpers = { ${Object.keys(tableScript).join(', ')} }
+  var tableHelpers = ${helpersOf(tableScript)}
   document.querySelectorAll('[data-table]').forEach(function (element) { startTable(element, tableHelpers) })
 
   var node = document.getElementById('atelier-overview')
   if (!node) { return }
   var model = JSON.parse(node.textContent)
-  var popupHelpers = { ${Object.keys(popupScript).join(', ')} }
+  var popupHelpers = ${helpersOf(popupScript)}
   startPopup(document, model.relations, popupHelpers)
   var problems = model.problems
   var halted = haltedWorkItems(problems.stale, problems.staleDays, new Date().toISOString())
