@@ -93,3 +93,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : aucun bloquant. OD1 : sans branche de référence, le texte dit « Prêts : aucun » dès qu'un brouillon existe, sans parler des signés non jugés.
 - OD1 : écarté (Claude, l'avertissement de la sortie d'erreur le dit à chaque appel, et le corriger changerait le contrat JSON pour un cas rare).
 - Conséquence : aucune.
+
+## 2026-12-27 (Claude) : RD3, commits d'EPIC-73 sur la branche du chantier
+- Contexte : cinq commits qui ne modifient qu'un document d'EPIC-73 portent son identifiant, et `atelier check-commits` les signale.
+- Écarté : réécrire l'historique, parce qu'il est poussé, que les sujets nommeraient le mauvais chantier et que le gel des tests y perdrait son commit.
+- Conséquence : exception acceptée, comme dans FEAT-100, FEAT-108 et FEAT-111 ; la règle de `check-commits` ne change pas ici.
