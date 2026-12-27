@@ -5,7 +5,7 @@ title: État « Livré » d'un chantier en mode compagnon
 status: draft
 tdd: yes
 supervision: full       # full | light | minimal : vide = défaut du projet (full), fixé à la signature
-branch: claude/serene-bardeen-3w9lt3
+branch: feat/FEAT-146-etat-livre-compagnon
 created_at: 2026-12-25
 signed_by:
 signed_at:

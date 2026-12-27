@@ -49,3 +49,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-27 (Claude) : une PR fusionnée avant la création du chantier est ignorée
 - Contexte : une branche longue (`dev`) déclarée par un seul chantier porte aussi d'anciennes PR, qui le feraient passer pour livré.
+
+## 2026-12-27 : branche officielle de FEAT-146 : claude/serene-bardeen-3w9lt3 → feat/FEAT-146-etat-livre-compagnon
+- Raison : La branche imposée par la session cloud ne suit pas la convention de nommage du projet ; bascule demandée par l’utilisateur
+- Conséquence : claude/serene-bardeen-3w9lt3 existe encore avec son en-tête périmé ; feat/FEAT-146-etat-livre-compagnon fait foi.
