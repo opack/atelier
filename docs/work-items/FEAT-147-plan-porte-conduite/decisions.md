@@ -44,3 +44,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 : branche officielle de FEAT-147 : claude/gifted-edison-wd9dvg → feat/FEAT-147-plan-porte-conduite
 - Raison : branche nommée selon la convention d’atelier, à la demande de l’utilisateur
 - Conséquence : claude/gifted-edison-wd9dvg existe encore avec son en-tête périmé ; feat/FEAT-147-plan-porte-conduite fait foi.
+
+## 2026-12-27 : relecture de la spec, SB1 à SB6 et SD1 à SD12 retenus
+- Contexte : premier passage de `spec-critic` ; l'utilisateur a retenu les 18 points, avec une variante pour SB3 et SD2.
+- Écarté : pour SB3, contrôler aussi les chantiers clos, qui portent tous les anciennes clés ; pour SD2, garder dans la spec la trace des tranches menées en `minimal`, parce que le dossier de décisions suffit à dire s'il est à présenter.
+- Conséquence : chaque point est cité dans la spec là où il change quelque chose. Les numéros des ADR et leur ligne de portée s'ajoutent à la conception, quand ils sont réservés (SD7).
