@@ -112,3 +112,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 (Claude) : relecture des tests de la tranche 2
 - Contexte : `test-reviewer` relève trois trous, tous corrigés avant le gel : lot d'un EPIC clos dont la branche d'intégration existe encore, ou ouvert dont elle est introuvable ; prêt dont la dépendance est livrée ; illisible brouillon ou livré.
 - Décision en attente : AC-2 dit `signed` pour tout signé pas commencé sans branche de référence, plus largement que le §2 (« branche de base inconnue ») ; l'aligner demande un amendement, qui revient à l'utilisateur.
+
+## 2026-12-27 : AC-2 amendé, sans branche de référence
+- Contexte : sa lettre disait `signed` tout signé pas commencé, contre le §2 et AC-21 pour l'enfant d'un EPIC à branche d'intégration.
+- Écarté : AC-2 à la lettre, parce que la vue et `--ready` se contrediraient.
+- Conséquence : la décision en attente de la relecture des tests est prise ; un test couvre ces enfants, prêts ou bloqués.
