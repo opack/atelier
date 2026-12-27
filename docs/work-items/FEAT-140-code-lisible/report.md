@@ -72,6 +72,6 @@ Documents trop longs, écrits pour l'essentiel avant les seuils de FEAT-145 :
 Points et traitements : `review.md`.
 - RD1, exception acceptée : les trois copies de référence apparaissent dans le diff ; Opack confirme les avoir posées et commitées.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-27
