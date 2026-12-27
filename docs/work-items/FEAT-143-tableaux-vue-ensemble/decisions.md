@@ -389,3 +389,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD10, libellés vides lus par un lecteur d'écran : corrigé (2201832), sans recréer les lignes, ce qui annule le motif retenu plus haut pour les garder. Vérifié dans l'arbre d'accessibilité de Chromium. Écarté : un test de plus, parce qu'il demanderait une troisième réouverture dans la tranche. Sans JavaScript, les libellés restent.
 - RD11, documentation d'une suite survolée : corrigé (f5a4d06).
 - Écarté : une seconde revue de la tranche, parce que la revue du chantier relit ces quelques lignes.
+
+## 2026-12-27 (Claude) : revue du chantier
+- RD12 : `main` (0.53) fusionnée dans la branche, l'annonce vise 0.54 (81f16ff). Un seul conflit, dans `commandes.md` : ligne `follow-ups` de la branche, lignes `use` et `move` de `main`. Le numéro est à revérifier à la clôture.
+- RD13 à RD15 : corrigés (81f16ff, 408d0b9, 443a71c).
+- Écarté : une seconde revue du chantier, parce que seules la documentation, une variable jamais lue et une propriété CSS ont changé, et que les contrôles sont verts après la fusion. Points non relus : RD12 à RD15.

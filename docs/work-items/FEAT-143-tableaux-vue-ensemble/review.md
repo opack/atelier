@@ -207,3 +207,31 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Firefox et Safari n'ont pas été essayés, ni aucun lecteur d'écran réel.
 - Bilan de la revue : RD9 réglé ; AC-15, 16 et 22 couverts ; popup conforme au modèle pour les 141 chantiers, jamais hors de la fenêtre ni sur son identifiant de 320 à 1 280 px ; dimensions des deux tableaux inchangées ; 0,3 ms par identifiant survolé ; page de 639 à 690 Ko.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-27
+- Commit revu : 11f96899a26e80a359a0222db060cd574f011359
+- Base : fe03b95c491fc6da3814dee7c563a8bb59e754e4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. L'annonce de rupture vise la version 0.51, déjà dépassée par `main` (0.53) | site/reference/mises-a-jour.md:5 | corrigé (81f16ff), après fusion de `main` (808528c) |
+| RD13. Le glossaire dit commencé un EPIC que la page montre « Prêt » | site/reference/glossaire.md:11 | corrigé (81f16ff) |
+| RD14. Variable morte `signedById` | lib/problems.mjs:70 | corrigé (408d0b9) |
+| RD15. Un seul chantier en attente de livraison élargit la colonne État de tout le tableau | lib/overview-page-work-items.mjs:26 | corrigé (443a71c) |
+
+- Informations :
+  - La page compte les EPIC dans « Prêt » et « En cours », `atelier list --ready` non : voulu par la spec.
+  - `decisions.md` dépasse le seuil de mots annoncé par `atelier commit-docs` : à justifier au bilan.
+  - `overview-page-work-items.test.mjs` (395 lignes) et `helpers-overview-dom.mjs` (391) sont à scinder par le prochain chantier qui les complète (FEAT-117, FEAT-92).
+  - Firefox, Safari et un lecteur d'écran réel n'ont pas été essayés.
+- Mesures pour le bilan :
+  - Contraste (seuil AA : 4,5) : pastilles d'au moins 6,16, compteurs 6,33, texte des lignes 7,55, liens 7,83 ; sur le surlignage, 5,99 au plus bas.
+  - `overview --html` : 897 ms avant, 911 ms après ; `list --ready` : 273 et 286 ms ; page de 466 à 691 Ko (82 à 99 Ko compressée).
+  - Toutes lignes montrées : tri de 8 à 26 ms, recherche 5 ms.
+- Bilan de la revue : AC-1 à AC-18 et AC-20 à AC-22 ont chacun un test ; AC-19 repose sur les essais de la tranche 6. Commande, modèle et page concordent sur les 141 chantiers ; gestes combinés vérifiés dans Chromium, clavier compris.
