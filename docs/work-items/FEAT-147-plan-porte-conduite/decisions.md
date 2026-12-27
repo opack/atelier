@@ -129,3 +129,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence, 0075 : le retrait du code d'un SPIKE ne périme pas sa revue, règle de FIX-54 (AB5) ; utilité de cette revue (AD22) ; chantiers d'origine rétablis (AD23).
 
 ## 2026-12-27 : ADR 0076 acceptée par Opack
+
+## 2026-12-27 : ADR 0073 acceptée par Opack

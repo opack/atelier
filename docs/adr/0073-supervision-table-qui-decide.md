@@ -1,6 +1,6 @@
 # 0073. La supervision a trois niveaux, et une seule table dit qui décide à chacun
 
-- Date :
+- Date : 2026-12-27
 - Chantiers d'origine : FEAT-147
 - Remplace : 0064
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
