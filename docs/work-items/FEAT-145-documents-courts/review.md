@@ -68,3 +68,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Les mots des skills sont à remesurer à la fin du chantier : c7e6815 en ajoute 16.
 - Bilan de la revue : RD1 et RD2 réglés, sans régression.
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 3 : 2026-12-27
+- Commit revu : d83864d
+- Base : 7eb6f0a (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. La consigne de `sign` se lit mal et peut allonger les specs | skills/sign/SKILL.md:37 | corrigé (4c469a5) |
+| RD4. Le modèle d'entrée de `decisions.md` contredit la règle de l'ADR écrite au-dessus | templates/decisions.md:12, templates/en/decisions.md | corrigé (4c469a5) |
+| RD5. `review` fait encore écrire des identifiants nus en `minimal` | skills/review/SKILL.md:65 | corrigé (4c469a5) |
+| RD6. Le plan ne cite pas la skill `adr`, modifiée par la tranche | plan.md:16 | corrigé (5c18d9a) |
+| RD7. Les templates de spec demandent les fichiers touchés, que la spec attribue à `plan.md` | templates/spec-feat.md:25 | |
+
+- Informations :
+  - Un changement de TDD s'écrit dans l'amendement, au plan et dans `decisions.md` : l'ADR 0063 l'impose, exception admise par l'ADR 0070.
+  - Le site décrit encore l'ancien contenu : tranche 4.
