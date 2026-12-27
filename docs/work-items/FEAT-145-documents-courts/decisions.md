@@ -75,3 +75,6 @@ for (const name of [FIXED_NAMES.spec, FIXED_NAMES.plan, FIXED_NAMES.decisions, F
 - Contexte : la spec ne dit rien du cas où `spec.md` est supprimé ; le type et le statut du chantier sont alors inconnus.
 - Écarté : ne rien mesurer, parce qu'un avertissement de trop ne coûte rien.
 - Conséquence : le chantier n'est tenu ni pour clos ni pour un EPIC.
+
+## 2026-12-27 (Claude) : vérification de surapprentissage de la tranche 1
+- OD1 : corrigé (le test « est un EPIC » recopiait `isEpicHeader` de `lib/integration.mjs`, désormais importée).
