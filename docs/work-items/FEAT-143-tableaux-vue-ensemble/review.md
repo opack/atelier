@@ -19,8 +19,8 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Commentaires et variables gardant l'ancien sens de « started » | lib/problems.mjs:50, lib/overview-page-problems.mjs:57, lib/cli/ready.mjs:1, types/overview.d.ts:147 | |
-| RD2. Deux textes du site inexacts sur les illisibles et sur `ready` / `blocked` | site/reference/configuration.md:238, site/reference/mises-a-jour.md:18 | |
+| RD1. Commentaires et variables gardant l'ancien sens de « started » | lib/problems.mjs:50, lib/overview-page-problems.mjs:57, lib/cli/ready.mjs:1, types/overview.d.ts:147 | corrigé (955ba70) |
+| RD2. Deux textes du site inexacts sur les illisibles et sur `ready` / `blocked` | site/reference/configuration.md:238, site/reference/mises-a-jour.md:18 | corrigé (cdcaed8) |
 | RD3. Cinq commits portent [EPIC-73] : 83cabda, cdd9d7c, 5d17848, 6a54e8a, f4ca0e0 | historique | exception acceptée (Claude, chacun ne modifie qu'un document d'EPIC-73, et les réécrire casserait le gel et un historique poussé) |
 
 - Informations :
