@@ -34,8 +34,9 @@ export function nextSort(sort, column) {
 }
 
 // A new list of the rows { position, values } in the order of `sort`; null gives the default order, the one
-// of `position`. The values of a column are numbers or texts, or null for an empty cell. Empty cells stay
-// last in both directions, and equal rows keep the default order.
+// of `position`. The values of a column are numbers or texts, or null for an empty cell; the numbers inside
+// texts are compared as numbers. Empty cells stay last in both directions, and equal rows keep the default
+// order.
 export function sortRows(rows, sort) {
   const byPosition = (a, b) => a.position - b.position
 
@@ -48,7 +49,7 @@ export function sortRows(rows, sort) {
 
     const ascendingOrder = typeof first === 'number'
       ? first - second
-      : first.localeCompare(second, undefined, { sensitivity: 'base' })
+      : first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true })
     const order = sort.direction === 'descending' ? -ascendingOrder : ascendingOrder
     return order || byPosition(a, b)
   }
@@ -87,8 +88,8 @@ export function startTable(element, helpers) {
   const shownCount = element.querySelector('[data-shown]')
   const noResult = element.querySelector('[data-no-result]')
 
-  let sort = null
-  let closedShown = false
+  const columnOf = (header) => header.getAttribute('data-column')
+  const filterKeyOf = (select) => select.getAttribute('data-filter')
 
   // What a cell is sorted by: its rank when it has one, else its text; null when it is empty.
   function sortValue(cell) {
@@ -104,27 +105,30 @@ export function startTable(element, helpers) {
     const cells = [...rowElement.querySelectorAll('td')]
     const values = {}
     headers.forEach((header, index) => {
-      values[header.getAttribute('data-column')] = sortValue(cells[index])
+      values[columnOf(header)] = sortValue(cells[index])
     })
 
     const filterValues = {}
     for (const select of selects) {
-      const key = select.getAttribute('data-filter')
+      const key = filterKeyOf(select)
       filterValues[key] = (rowElement.getAttribute('data-filter-' + key) ?? '').split(' ').filter(Boolean)
     }
 
     const searchedCells = cells.filter((cell) => cell.hasAttribute('data-searched'))
     const searchedText = searchedCells.map((cell) => cell.textContent).join(' ')
+    const closed = rowElement.hasAttribute('data-closed')
 
-    return { element: rowElement, position, values, filterValues, searchedText, closed: rowElement.hasAttribute('data-closed') }
+    return { element: rowElement, position, values, filterValues, searchedText, closed }
   }
 
   const rows = [...element.querySelectorAll('[data-row]')].map(readRow)
+  let sort = null
+  let closedShown = false
 
   function showRows() {
     const filters = {}
     for (const select of selects) {
-      filters[select.getAttribute('data-filter')] = select.value
+      filters[filterKeyOf(select)] = select.value
     }
     const display = { filters, query: searchField.value, closedShown }
 
@@ -144,14 +148,14 @@ export function startTable(element, helpers) {
     closedButton.setAttribute('aria-pressed', String(closedShown))
   }
 
-  function sortBy(nextOne) {
-    sort = nextOne
+  function sortBy(newSort) {
+    sort = newSort
     for (const row of helpers.sortRows(rows, sort)) {
       row.element.parentNode.appendChild(row.element)
     }
 
     for (const header of headers) {
-      const sorted = sort?.column === header.getAttribute('data-column')
+      const sorted = sort?.column === columnOf(header)
       header.setAttribute('aria-sort', sorted ? sort.direction : 'none')
     }
   }
@@ -162,6 +166,7 @@ export function startTable(element, helpers) {
     }
     searchField.value = ''
     closedShown = false
+
     sortBy(null)
     showRows()
   }
@@ -169,7 +174,7 @@ export function startTable(element, helpers) {
   // A counter chooses its state in the list of the same name, or releases it when it is already chosen.
   function toggleCounter(counter) {
     const key = counter.getAttribute('data-counter')
-    const select = selects.find((candidate) => candidate.getAttribute('data-filter') === key)
+    const select = selects.find((candidate) => filterKeyOf(candidate) === key)
     select.value = select.value === counter.value ? '' : counter.value
     showRows()
   }
@@ -181,7 +186,7 @@ export function startTable(element, helpers) {
 
   for (const header of headers) {
     const button = header.querySelector('button')
-    button.addEventListener('click', () => sortBy(helpers.nextSort(sort, header.getAttribute('data-column'))))
+    button.addEventListener('click', () => sortBy(helpers.nextSort(sort, columnOf(header))))
     button.disabled = false
   }
   for (const counter of counters) {

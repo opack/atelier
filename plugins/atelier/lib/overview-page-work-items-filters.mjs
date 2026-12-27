@@ -11,14 +11,23 @@ export const FILTERS_STYLE = [
   '[data-counters],[data-filters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
   '.counter{font:inherit;border:1px solid #888;border-radius:1rem;padding:.1rem .6rem;background:var(--pill);color:var(--pill-text,inherit);cursor:pointer}',
   '.counter:disabled{cursor:default}',
+  // A count of zero looks inactive; without the script, the other disabled counters keep their color.
+  '.counter[data-count="0"]{background:transparent;color:#595959;border-style:dashed}',
   'button[aria-pressed=true]{box-shadow:0 0 0 3px #222;font-weight:bold}',
 ].join('')
+
+// The button of a state, inactive until the script runs.
+function counterHtml({ state, label, count }, e) {
+  const attributes = `class="counter state-${e(state)}" data-counter="state" value="${e(state)}" data-count="${count}"`
+
+  return `<button type="button" ${attributes} aria-pressed="false" disabled>${e(label)} <span>${count}</span></button>`
+}
 
 // One button per state, in the order of the states, with the number of work items in it, whatever the filters.
 export function countersHtml(workItems, e) {
   const counters = Object.entries(TEXTS.states).map(([state, label]) => {
     const count = workItems.filter((item) => item.state === state).length
-    return `<button type="button" class="counter state-${e(state)}" data-counter="state" value="${e(state)}" data-count="${count}" aria-pressed="false" disabled>${e(label)} <span>${count}</span></button>`
+    return counterHtml({ state, label, count }, e)
   })
 
   return `<div data-counters>${counters.join('')}</div>`

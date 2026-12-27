@@ -5,7 +5,6 @@
 // attributes are read by `startTable` (overview-table-script.mjs).
 
 import { workItemNumber } from './identifiers.mjs'
-
 import { byNumber } from './list.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { countersHtml, filterBarHtml, FILTERS_STYLE, noResultHtml, resultHtml } from './overview-page-work-items-filters.mjs'
@@ -23,10 +22,11 @@ export const WORK_ITEMS_STYLE = [
   '.pill{display:inline-block;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit);white-space:nowrap}',
   '.identifier{white-space:nowrap}',
   'td ul{margin:0;padding-left:1rem}',
-  // The buttons of the headers look like their text; the arrow of the sort follows aria-sort.
-  'th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}',
+  // The buttons of the headers look like their text. The arrow of the sort follows aria-sort; its place
+  // is kept beside the label, so that sorting does not change the width of a column.
+  'th button{font:inherit;color:inherit;text-align:left;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}',
   'th button:disabled{color:inherit;cursor:default}',
-  'th[aria-sort=ascending] button::after,th[aria-sort=descending] button::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
+  'th button::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
   'th[aria-sort=ascending] button::after{border-bottom:.45em solid}',
   'th[aria-sort=descending] button::after{border-top:.45em solid}',
   FILTERS_STYLE,
@@ -37,8 +37,20 @@ const CLOSED_STATES = ['done', 'delivered', 'abandoned']
 const GROUPS = ['in-progress', 'ready', 'blocked', 'signed', 'draft', 'open-epic', ...CLOSED_STATES]
 // Order of the progress column: the steps of a work item, those of an EPIC, then the unreadable ones;
 // within a step, the slice number (below `SLICE_SPAN`).
-const STEP_ORDER = ['tests', 'build', 'work-item-review', 'reviewed', 'epic-children', 'epic-close', 'epic-abandon', 'unreadable']
+const STEP_ORDER = ['plan', 'tests', 'build', 'work-item-review', 'reviewed', 'epic-children', 'epic-close', 'epic-abandon', 'unreadable']
 const SLICE_SPAN = 1000
+// The columns of the table, in order: the key of their title in `TEXTS.columns` and the content of their
+// cell (see `cellHtml`).
+const COLUMNS = [
+  { key: 'id', cell: (item, e) => ({ html: identifier(item.id, e), sortValue: workItemNumber(item.id), searched: true }) },
+  { key: 'title', cell: (item, e) => ({ html: e(item.title), searched: true }) },
+  { key: 'epic', cell: epicCell },
+  { key: 'lot', cell: (item, e) => ({ html: e(item.lot ?? ''), sortValue: item.lot }) },
+  { key: 'state', cell: (item, e) => ({ html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) }) },
+  { key: 'progress', cell: (item, e) => ({ html: e(progressText(item)), sortValue: progressRank(item) }) },
+  { key: 'causes', cell: causesCell },
+  { key: 'branch', cell: (item, e) => ({ html: e(branchText(item)), searched: true }) },
+]
 
 function groupRank(item) {
   const openEpic = item.type === 'EPIC' && !CLOSED_STATES.includes(item.state)
@@ -114,8 +126,22 @@ function identifier(id, e) {
   return `<span class="identifier">${e(id)}</span>`
 }
 
+// The parents of a work item, sorted by the number of the first one.
+function epicCell(item, e) {
+  const [firstParent] = item.parent
+  const html = item.parent.map((id) => identifier(id, e)).join(', ')
+
+  return { html, sortValue: firstParent ? workItemNumber(firstParent) : null, searched: true }
+}
+
+function causesCell(item, e) {
+  const causes = item.causes.map((cause) => sentence(TEXTS.causes, cause.cause, cause))
+
+  return { html: bulletList(causes, e), searched: true }
+}
+
 // `sortValue`: the rank by which a cell is sorted when its text does not give its order; null when empty.
-function cell({ html, sortValue, searched = false }) {
+function cellHtml({ html, sortValue, searched = false }) {
   const sortAttribute = sortValue === undefined ? '' : ` data-sort-value="${sortValue ?? ''}"`
   const searchedAttribute = searched ? ' data-searched' : ''
 
@@ -123,38 +149,24 @@ function cell({ html, sortValue, searched = false }) {
 }
 
 function row(item, e) {
-  const causes = item.causes.map((cause) => sentence(TEXTS.causes, cause.cause, cause))
-  const [firstParent] = item.parent
-  const cells = [
-    { html: identifier(item.id, e), sortValue: workItemNumber(item.id), searched: true },
-    { html: e(item.title), searched: true },
-    { html: item.parent.map((id) => identifier(id, e)).join(', '), sortValue: firstParent ? workItemNumber(firstParent) : null, searched: true },
-    { html: e(item.lot ?? ''), sortValue: item.lot },
-    { html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) },
-    { html: e(progressText(item)), sortValue: progressRank(item) },
-    { html: bulletList(causes, e), searched: true },
-    { html: e(branchText(item)), searched: true },
-  ]
+  const cells = COLUMNS.map((column) => cellHtml(column.cell(item, e)))
   const filterValues = `data-filter-state="${e(item.state)}" data-filter-epic="${e(item.parent.join(' '))}" data-filter-type="${e(item.type)}"`
   const closed = isClosed(item) ? ' data-closed' : ''
 
-  return `<tr class="state-${e(item.state)}" data-row ${filterValues}${closed}>${cells.map(cell).join('')}</tr>`
+  return `<tr class="state-${e(item.state)}" data-row ${filterValues}${closed}>${cells.join('')}</tr>`
 }
 
 // The header of a column: its sort button, inactive until the script runs.
-function header(key, position, e) {
-  return `<th scope="col" aria-sort="none" data-column="${key}"><button type="button" disabled>${e(TEXTS.columns[position])}</button></th>`
+function header({ key }, e) {
+  return `<th scope="col" aria-sort="none" data-column="${key}"><button type="button" disabled>${e(TEXTS.columns[key])}</button></th>`
 }
-
-// The keys of the columns, in the order of `TEXTS.columns` and of the cells of `row`.
-const COLUMN_KEYS = ['id', 'title', 'epic', 'lot', 'state', 'progress', 'causes', 'branch']
 
 // The table with, above it, its counters and filters.
 function table(model, e) {
   if (!model.workItems.length) {
     return `<p>${e(TEXTS.noWorkItems)}</p>`
   }
-  const heads = COLUMN_KEYS.map((key, position) => header(key, position, e))
+  const heads = COLUMNS.map((column) => header(column, e))
   const rows = inDefaultOrder(model.workItems, model.ready).map((item) => row(item, e))
   const controls = countersHtml(model.workItems, e) + filterBarHtml(model.workItems, e) + resultHtml(rows.length, e)
 
