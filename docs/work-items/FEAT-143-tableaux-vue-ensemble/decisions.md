@@ -260,3 +260,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - U10, corrigé : l'étape « à planifier » manquait dans l'ordre d'Avancement ; un EPIC en cours sans plan n'était en tête que par accident.
 - Écarté : rouvrir les tests pour OD3, parce que la tranche 6 teste le même tri (F2 avant F10). Son test y ajoute le cas FEAT-86 et FEAT-100.
 - Conséquence pour la tranche 6 : `startTable` exige aujourd'hui tous les contrôles, dont « Montrer les clos », que le tableau des suites n'aura peut-être pas ; le rendre facultatif, sinon l'amorce s'arrête et ne marque plus les chantiers à l'arrêt.
+
+## 2026-12-27 (Claude) : RD6, texte affiché sans aucune ligne
+- Contexte : filtrer sur un EPIC dont tous les enfants sont clos disait « Aucun chantier ne correspond. », ce qui est faux (4 EPIC sur 9 dans ce dépôt).
+- Choix : le texte dit que les clos sont peut-être masqués et nomme le bouton qui les montre.
+- Écarté : montrer les clos dès qu'un EPIC est choisi, parce que la spec prévoit l'inverse ; compter les clos masqués, parce que cela ajoute du code pour un gain faible.
+- Conséquence : la correction, une ligne de texte, n'a pas eu de seconde revue ; contrôles verts.
