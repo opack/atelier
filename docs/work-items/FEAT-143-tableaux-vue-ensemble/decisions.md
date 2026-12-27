@@ -343,3 +343,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : accepter les deux ancres dans le code, qui n'aurait servi qu'au test. Écarté aussi : amender la spec, dont la règle évite une collision avec un autre élément.
 - Conséquence : tests rouverts et relus pour ce seul point, puis le code suit.
 - Refactorisation : les sections de la page reçoivent toutes la même paire `{ e, link }`.
+
+## 2026-12-27 (Claude) : surapprentissage, tranche 7
+- U15, ancres préfixées : corrigé (16ffd7b).
+- OD5, `preventDefault` et contrôle inutiles dans le suivi d'un lien vers l'adresse courante : corrigé (16ffd7b).
+- Laissés sans test : Ctrl + clic, fin du surlignage et relance de l'animation, que le document de test ne reproduit pas ; vérifiés dans Chromium.
+- Conséquence : un seul passage du surapprentissage ; la revue relit ces corrections.
