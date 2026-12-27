@@ -20,26 +20,31 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : sans plan, le TDD et la supervision n'ont pas d'autre place que la spec.
 - Écarté : un plan court écrit sans le planner pour les petits chantiers, parce qu'un second chemin contournerait un défaut du planner au lieu de le corriger.
 - Conséquence : deux règles de découpage pour le planner, effort faible pour un changement microscopique.
+- Portée : projet, ADR 0071
 
 ## 2026-12-27 : tout écart au niveau souhaité demande l'accord de l'utilisateur
 - Contexte : en `minimal`, l'IA valide le plan et fixerait donc seule sa supervision.
 - Écarté : un plafond de souplesse, plus compliqué à expliquer ; laisser l'IA durcir seule (FEAT-132), parce qu'un seul principe suffit.
 - Conséquence : l'IA ne change jamais un niveau seule ; `set-supervision` n'a pas d'option `--ai`.
+- Portée : projet, ADR 0073
 
 ## 2026-12-27 : le niveau souhaité n'est pas conservé
 - Contexte : la revue du chantier n'appartient à aucune tranche ; il lui faut un niveau.
 - Écarté : garder l'intention au plan, parce qu'elle y est déjà traduite tranche par tranche.
 - Conséquence : la revue du chantier suit le niveau le plus strict déclaré au plan.
+- Portée : projet, ADR 0071
 
 ## 2026-12-27 : l'IA peut écarter le TDD sur tout le chantier en `minimal`
 - Contexte : l'ADR 0063 l'écartait, pour ne pas vider la signature d'une garantie.
 - Écarté : garder le TDD du chantier dans la spec, parce que c'est un choix de réalisation.
 - Conséquence : chaque tranche de code sans TDD est motivée et figure au dossier de décisions ; l'ADR 0063 est à remplacer.
+- Portée : projet, ADR 0071
 
 ## 2026-12-27 : le `SPIKE` suit le cycle commun
 - Contexte : sans TDD, il a aujourd'hui un parcours à part et une revue facultative.
 - Écarté : garder cette exception, parce qu'un plan minimal suffit à le faire entrer dans le cycle.
 - Conséquence : sa revue devient obligatoire.
+- Portée : projet, ADR 0075
 
 ## 2026-12-27 : branche officielle de FEAT-147 : claude/gifted-edison-wd9dvg → feat/FEAT-147-plan-porte-conduite
 - Raison : branche nommée selon la convention d’atelier, à la demande de l’utilisateur
@@ -49,3 +54,42 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : premier passage de `spec-critic` ; l'utilisateur a retenu les 18 points, avec une variante pour SB3 et SD2.
 - Écarté : pour SB3, contrôler aussi les chantiers clos, qui portent tous les anciennes clés ; pour SD2, garder dans la spec la trace des tranches menées en `minimal`, parce que le dossier de décisions suffit à dire s'il est à présenter.
 - Conséquence : chaque point est cité dans la spec là où il change quelque chose. Les numéros des ADR et leur ligne de portée s'ajoutent à la conception, quand ils sont réservés (SD7).
+
+## 2026-12-27 : plan en 8 tranches, validé par l'utilisateur
+- Contexte : la première conception en comptait 14 ; l'utilisateur a demandé d'en réduire le nombre sans perdre en qualité.
+- Écarté : 14 tranches, parce que plusieurs changent pour la même raison ; fusionner encore (1 et 3, 2 et 3, 4 et 5, 6 et 7), parce que la relecture serait trop longue ou mêlerait des sujets sans lien.
+- Conséquence : les tranches 6 à 8, faites de textes, sont sans TDD ; aucune preuve ponctuelle.
+
+## 2026-12-27 : le niveau souhaité se résout dans `atelier agent-settings planner`
+- Contexte : `/atelier:plan` reçoit dans un même argument le niveau, le modèle et l'effort.
+- Écarté : une commande à part, parce que deux analyseurs liraient le même argument et que l'un signalerait les mots de l'autre comme ignorés.
+- Conséquence : pour le planner, la commande lit aussi la configuration et le chantier actif.
+
+## 2026-12-27 : cinq ADR, dont un seul porte une règle nouvelle
+- Contexte : un ADR porte une seule décision (ADR 0014) ; les 0063 et 0064 en portaient chacun deux.
+- Écarté : un ADR sur le `SPIKE`, parce que tous les types suivent le même cycle ; un seul ADR pour remplacer les 0063 et 0064, parce que la table, le relecteur de tests et la phase TDD restent des règles distinctes ; un ADR à part pour le plan obligatoire, parce qu'il découle de la conduite portée au plan.
+- Conséquence : 0071 (conduite au plan, remplace 0063), 0072 (phase TDD), 0073 (table de supervision, remplace 0064), 0074 (relecteur de tests), 0075 (preuve de la revue, remplace 0045).
+- Portée : projet, ADR 0071
+- Portée : projet, ADR 0072
+- Portée : projet, ADR 0073
+- Portée : projet, ADR 0074
+- Portée : projet, ADR 0075
+
+## 2026-12-27 : l'ADR 0012 reste en vigueur
+- Contexte : il cite `tdd` parmi les champs figés à la signature, champ qui disparaît.
+- Écarté : le remplacer à titre identique sans `tdd`, parce qu'une clause sans objet peut rester si un ADR le dit (précédent : l'ADR 0037 pour le 0020).
+- Conséquence : l'ADR 0071 le dit ; le remplacement reste le repli si la relecture bloque.
+
+## 2026-12-27 : manques de la spec à amender avant la tranche 1
+- Contexte : la conception a relevé des points que la spec ne dit pas, ou dit autrement.
+- Écarté : les laisser à l'implémentation, parce que plusieurs changent un critère.
+- Conséquence : `/atelier:amend` pour
+  - a : pour un EPIC, la présence de `plan.md` vaut plan accepté (AC-1) ;
+  - b : une entrée seulement « non marquée Claude » n'est pas une entrée illisible (AC-12) ;
+  - c : `source` et `notion` sont des clés connues (AC-14) ;
+  - d : `set-reviewed` refuse aussi l'entrée dans la revue du chantier si un niveau déclaré est invalide (AC-23) ;
+  - e : pendant la revue du chantier, `check-plan` écrit le niveau le plus strict s'il manque (AC-24) ;
+  - f : un défaut de projet invalide ne bloque plus `check-spec` ni `sign` ;
+  - g : `set-supervision` remplace aussi un niveau en vigueur invalide ;
+  - i : `sign` signale aussi les clés inconnues ; dire pourquoi un chantier clos n'est pas contrôlé, malgré l'ADR 0037 ;
+  - j : AC-22 et le §3 suivent la liste des ADR 0071 à 0075, le 0012 restant en vigueur.
