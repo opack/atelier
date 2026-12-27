@@ -130,3 +130,22 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 
 - Informations :
   - La page de clôture ne décrit pas le bilan propre à un EPIC : déjà vrai avant ce lot.
+
+## Revue 2 : tranche 4 : 2026-12-27
+- Commit revu : 006b9a2
+- Base : b773aa8 (`slice_base`)
+- Corrections depuis la revue 1 : 4f4fb84, 006b9a2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune
+- Bilan de la revue : RD9 à RD11 réglés, sans régression.
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)

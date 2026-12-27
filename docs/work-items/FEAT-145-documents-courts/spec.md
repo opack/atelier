@@ -11,13 +11,14 @@ signed_by: Opack
 signed_at: 2026-12-27
 rel_parent: EPIC-131
 spec_reviewed_at: 2026-12-26
-slice_tdd: no
+slice_tdd: 
 adrs_reviewed: 0070
 tests_reviewed_at: 
 tests_commit: 
-slice: 4
+slice: work-item
 overfit_checked_at: 
-slice_base: b773aa887e5301b0a87fb9e6652ea695620946ec
+slice_base: 006b9a202bd2e3e4c70ff4b9374d9d7fd18d0d3a
+last_slice: 4
 ---
 
 # FEAT-145 Documents de chantier courts
