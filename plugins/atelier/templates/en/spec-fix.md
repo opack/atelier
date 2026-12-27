@@ -31,7 +31,7 @@ Question if missing: can it be reproduced? If not, what signal will prove it is 
 Question if missing: what proves the cause, beyond intuition? -->
 
 ## 4. Proposed solution
-<!-- Fix the cause, not the symptom (otherwise say so and why). Files touched.
+<!-- Fix the cause, not the symptom (otherwise say so and why). Files touched: their list goes in plan.md.
 Questions if missing: is the cause or the symptom being fixed? Does already corrupted data need to be repaired? -->
 
 ## 5. Non-regression criterion
@@ -41,4 +41,4 @@ Questions if missing: is the cause or the symptom being fixed? Does already corr
 <!-- Out of scope, temporary workaround, user communication, other places where this pattern exists. Optional. -->
 
 ## Amendments
-<!-- After signature: one dated entry per change to the spec. -->
+<!-- After signature: one dated entry per change to the spec. A review point is cited there in one line that stands on its own: “SDn accepted: the threshold warns without blocking”. -->
