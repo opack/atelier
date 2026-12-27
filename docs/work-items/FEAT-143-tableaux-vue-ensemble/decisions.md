@@ -55,3 +55,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `specCriteria` (`lib/slices.mjs`) lit les critères dans toute la spec, amendements compris ; une ligne « - AC-20 et AC-23 supprimés » a donc fait réclamer un critère retiré.
 - Écarté : le corriger dans ce chantier, parce qu'il est étranger à la vue d'ensemble.
 - Conséquence : à inscrire dans les suites du bilan ; d'ici là, ne jamais commencer une ligne d'amendement par un identifiant de critère.
+
+## 2026-12-27 (Claude) : tests existants à mettre à jour en tranche 1 (U1)
+- Contexte : AC-21 change le sens de « prêt » et des travaux en cours, et `schemaVersion` passe de 2 à 3 ; des tests d'autres chantiers affirment l'ancien comportement.
+- Écarté : garder ces assertions et n'ajouter que des tests, parce que les deux se contrediraient.
+- Conséquence : dans les fichiers nommés aux risques du plan pour la tranche 1, seules changent les assertions sur les brouillons « prêts », le compte des travaux en cours, le titre « Chantiers signés » et `schemaVersion` ; leurs étiquettes d'origine restent.
