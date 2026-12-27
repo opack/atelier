@@ -149,3 +149,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Informations : Aucune
 - Bilan de la revue : RD9 à RD11 réglés, sans régression.
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-27
+- Commit revu : f35da97
+- Base : fe03b95 (base de fusion avec `main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - La correction de RD8 (9371ff8), pas encore relue par un tiers, est conforme.
+  - Mots des skills et des agents : 57 238, contre 57 161 avant la tranche 2.
+  - Recopies à retirer de `plan.md` à la clôture : texte du message, paragraphes « Bilan » et « Clôture », conduite sur « Rien à commiter ».
+- Bilan de la revue : AC-1 à AC-9 couverts, tranches cohérentes entre elles, aucun écart non consigné.
