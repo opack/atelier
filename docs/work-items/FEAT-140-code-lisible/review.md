@@ -1,0 +1,30 @@
+# Revue : FEAT-140 Code lisible : fichiers de référence et relecture de la clarté
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche, et revue d'un chantier à tranche unique : `## Revue 1 : chantier : …`) ou « ensemble » (revue d'ensemble d'un EPIC à branche d'intégration) ; `atelier set-reviewed` exige une section de la portée en cours et refuse un titre `## Revue …` sans portée lisible. Commit revu : le `head` d'`atelier status --json`. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Un traitement que l'IA décide en supervision minimal porte `Claude` en tête de parenthèse : `écarté (Claude, pourquoi)`, `exception acceptée (Claude, pourquoi)`, `reporté (Claude, tranche N, pourquoi)` (la tranche juste après `Claude` ; hors report à une tranche, aucune « tranche N » dans le motif). Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors.
+Informations : remarques du relecteur sans rien à trancher, sans identifiant ; elles s'écrivent en texte libre sous les tableaux, jamais dans un tableau.
+Validation : à la validation d'une portée, sa dernière revue reçoit `- Validée par : IA (<raison>)` ou `- Validée par : utilisateur (<raison>)`, la raison étant le `validationReason` d'`atelier review-ids --json`. -->
+
+## Revue 1 : tranche 1 : 2026-12-27
+- Commit revu : 54da30bb3f305a5440955b75356b2665eecd6d1c
+- Base : origin/main, base de fusion eb4dffb7cb47c98e031dc14fb0829e58693db7d0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Copies de référence ajoutées dans le diff, à confirmer par l'utilisateur | docs/code-references/README.md, identifiers.mjs, list-open.mjs | exception acceptée (Opack confirme avoir posé et commité ces trois fichiers, commit 9d5f7a8) |
+| RD2. La section « Structure » de `CLAUDE.md` ne cite pas `docs/code-references/` | CLAUDE.md | reporté (tranche 4) |
+
+- Informations :
+  - Fusion à venir de `main` (FEAT-62) : conflit dans `decideWrite` de `lib/write-guard.mjs`. Garder le refus des références et `inAtelierRoot` ; reprendre de `main` `const { supersedes } = writingVocabulary(workItem).adr.fields` et `shownDocumentPath(config, relativePath)`. Fusion prévue avant la revue du chantier.
+  - Si `docs/code-references` est un fichier au lieu d'un dossier, `atelier status` échoue avec `ENOTDIR` : erreur visible, cas improbable, aucun code ajouté.
+  - `codeReferencesDirectory` n'est pas encore décrit dans `site/reference/commandes.md` : prévu en tranche 4.
+- Bilan de la revue : AC-9 et AC-10 couverts, aucun code à corriger. RD2 vient d'une information du relecteur, que l'utilisateur a choisi de traiter.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)

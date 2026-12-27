@@ -11,12 +11,13 @@ signed_by: Opack
 signed_at: 2026-12-24
 rel_depends_on: FEAT-133
 spec_reviewed_at: 2026-12-24
-slice_tdd: yes
+slice_tdd: no
 adrs_reviewed: 0069
-tests_reviewed_at: 2026-12-26
-tests_commit: e7bd007
-slice: 1
-overfit_checked_at: 2026-12-27
+tests_reviewed_at: 
+tests_commit: 
+slice: 2
+overfit_checked_at: 
+slice_base: 744a56a02060569f36f69224832555fdebc0879a
 ---
 
 # FEAT-140 Code lisible : fichiers de référence et relecture de la clarté
