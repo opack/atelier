@@ -47,6 +47,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Sessions sur ce dépôt :
   - le plugin actif est celui de `main` (`.claude/settings.json` en local, script d'installation de l'environnement en cloud), pas celui de la branche (voir ADR 0008)
   - Pour éprouver la version de la branche : `claude --plugin-dir ./plugins/atelier`
+  - Autorisation permanente, sessions cloud comprises : pousser la branche d'un chantier (celle que déclare le `branch:` de sa spec) sans demander. Elle ne vaut ni pour `main`, ni pour un push forcé, ni pour la suppression d'une branche distante.
 
 ## Conventions
 Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; son en-tête et son message d'échec en donnent le détail.
