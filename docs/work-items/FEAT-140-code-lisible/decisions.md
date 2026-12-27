@@ -87,3 +87,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la section « Structure » de `CLAUDE.md` ne nomme pas le dossier, et le plan ne le prévoyait pas.
 - Écarté : ne pas l'ajouter, parce qu'une session ne saurait pas que ce dossier est réservé à l'utilisateur.
 - Conséquence : `plan.md` complété, point reporté à la tranche 4.
+
+## 2026-12-27 : l'absence du `README.md` des références est relayée à l'utilisateur (U2)
+- Contexte : SD13 fait signaler cette absence par l'agent, mais ni `build` ni `write-tests` ne la transmettaient.
+- Écarté : s'en tenir au compte rendu de l'agent, parce que l'utilisateur ne l'apprendrait pas.
+- Conséquence : une phrase dans chacune des deux skills ; une information, donnée une seule fois, sans arrêt ni question.
+
+## 2026-12-27 : aucun test pour les textes de la tranche 2
+- Écarté : un test sur les textes des agents, parce qu'il chercherait une formulation (ADR 0058).
+- Conséquence : AC-1, AC-2, AC-3, AC-5 et AC-11 se vérifient par la revue, comme le dit la spec.
+
+## 2026-12-27 : les règles de lisibilité ont leur section dans chaque agent
+- Écarté : les répéter dans l'écriture, la passe et la correction, parce que trois copies divergent.
+- Conséquence : la passe et la correction renvoient à cette section.
