@@ -72,3 +72,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `states` est facultatif dans `overviewModel` : les tests de la page doivent le fournir (tranche 3).
   - Le lot d'un EPIC à branche d'intégration n'est exercé que par les tests : aucun EPIC de ce dépôt n'a cette option.
 - Bilan de la revue : AC-1, AC-2, AC-3, AC-20 et AC-21 couverts ; états et lots vérifiés sur une copie de ce dépôt.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
