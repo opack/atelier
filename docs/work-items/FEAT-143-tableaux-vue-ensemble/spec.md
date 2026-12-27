@@ -13,7 +13,7 @@ rel_parent: EPIC-73
 rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
 slice_tdd: yes
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-27
 tests_commit: 
 slice: 4
 overfit_checked_at: 
