@@ -62,3 +62,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-27 : `delivered_at` est la date d'enregistrement, sans lire la PR (SD5)
 - Écarté : la date de la fusion, parce que rien ne l'utilise et qu'elle coûte un appel réseau.
+
+## 2026-12-27 : l'ADR 0068 est précisé avant son acceptation (AB1, AD1 à AD8)
+- Contexte : relecture de l'ADR ; aucune règle ne change, ni la spec signée.
+- Conséquence : le remplacement à la main du lien d'une PR fusionnée par celui d'une PR ouverte peut ramener un chantier pas enregistré à « Clos » (AD8) ; à écrire dans les limites du site.
+
+## 2026-12-27 : ADR 0068 acceptée par Opack
