@@ -14,7 +14,7 @@ rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
 slice_tdd: yes
 tests_reviewed_at: 2026-12-27
-tests_commit: 
+tests_commit: 3f2ba75
 slice: 6
 overfit_checked_at: 
 slice_base: b8e514784e529ce9f3d52d9023dffe1bd06f44bf
@@ -182,3 +182,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
 - 2026-12-27 : tests rouverts (gel quitté : 9521d582db0b025ac96eea0514eb46187dd4c659) (Claude) : U4, tests de la page qui décrivent les anciens tableaux, remplacés par AC-4
 - 2026-12-27 : tests regelés : 5f8455d
 - 2026-12-27 : tests rouverts (gel quitté : b8e514784e529ce9f3d52d9023dffe1bd06f44bf) (Claude) : U11, tests de la page qui décrivent la liste à puces des suites, remplacée par le tableau d'AC-12
+- 2026-12-27 : tests regelés : 3f2ba75
