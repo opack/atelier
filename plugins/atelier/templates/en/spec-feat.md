@@ -23,7 +23,7 @@ Questions if missing: what user problem, observed where? What happens if nothing
 Questions if missing: what is out of scope? What is the smallest useful version? -->
 
 ## 3. Technical notes
-<!-- Files / layers involved, constraints, dependencies. Optional. -->
+<!-- Constraints, dependencies; files only if they bound the scope, their list goes in plan.md. Optional. -->
 
 ## 4. Open questions
 <!-- Questions to settle before or during design. Answers go in decisions.md. Optional. -->

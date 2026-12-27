@@ -22,7 +22,7 @@ Questions si manquant : quel problème utilisateur, observé où ? Que se passe-
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
 ## 3. Points techniques identifiés
-<!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
+<!-- Contraintes, dépendances ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Optionnel. -->
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
