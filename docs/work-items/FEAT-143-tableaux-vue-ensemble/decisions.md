@@ -383,4 +383,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 (Claude) : surapprentissage, tranche 8
 - U18, popup vidée à la fermeture : corrigé (90c7d47). Ses libellés restent dans la page. Écarté : recréer les lignes à chaque ouverture, plus de code pour un gain faible.
 - OD6, trois règles sans test (popup vidée, fermée par un lien suivi, pas de réouverture sur l'identifiant découvert) : test ajouté, tests rouverts pour ces seuls ajouts. Écarté : ne tester que la première, parce que les utilitaires existent et que les trois tiennent en quelques lignes.
-- Conséquence : un seul passage du surapprentissage, le code ne change pas.
+- Conséquence : le code ne change pas ; un second passage, limité à ces tests, confirme que chacun garde sa règle (13 mutations, toutes vues).
