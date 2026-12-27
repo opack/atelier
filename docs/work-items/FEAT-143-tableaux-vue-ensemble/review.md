@@ -51,3 +51,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `lib/problems.mjs:70` : `signedById` n'est lu nulle part ; cette variable morte date de FEAT-89.
 - Bilan de la revue : RD1 et RD2 réglés, RD3 au motif exact ; rien ne s'oppose à la validation.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-27
+- Commit revu : c4b79320ed4ab53ee69d12bc9ee381fe7c35f4d0
+- Base : 0433348116b8a3ce7ccd7f439a1c8f1be3854839
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. L'état `signed` décrit sans le cas du chantier illisible | types/overview.d.ts:28, site/reference/commandes.md:44 | corrigé (4ee032b) |
+
+- Informations :
+  - `lib/ready.mjs` : le commentaire « EPIC excluded » ne valait plus pour les avertissements ; précisé avec RD4.
+  - `test/overview-companion.test.mjs` importe deux fois `./helpers.mjs` ; à fusionner si une tranche rouvre ce fichier.
+  - `states` est facultatif dans `overviewModel` : les tests de la page doivent le fournir (tranche 3).
+  - Le lot d'un EPIC à branche d'intégration n'est exercé que par les tests : aucun EPIC de ce dépôt n'a cette option.
+- Bilan de la revue : AC-1, AC-2, AC-3, AC-20 et AC-21 couverts ; états et lots vérifiés sur une copie de ce dépôt.

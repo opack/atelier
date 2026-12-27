@@ -137,3 +137,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : aucun bloquant ; OD2, `site/reference/commandes.md` décrivait mal `unreadable` et `delivered` depuis l'ajout des trois clés.
 - Écarté : laisser la page telle quelle, parce que la tranche l'a elle-même rendue fausse ; retirer `readyReport`, sans appelant hors tests, parce qu'il faudrait rouvrir des tests figés pour quatre lignes.
 - Conséquence : OD2 corrigé (ca66cdd). Pour les tranches 3 à 5 : masquage, couleurs et avancement se fondent sur `state`, jamais sur `closed` ni `status` (un chantier livré peut être montré signé), et les modèles en mémoire des tests de la page portent `state`.
+
+## 2026-12-27 (Claude) : pas de seconde revue de la tranche 2
+- Contexte : la revue 1 n'a qu'un point, RD4, corrigé dans une description du type, une phrase du site et un commentaire.
+- Écarté : une revue 2 pour ces trois lignes, sans effet sur le comportement.
+- Conséquence : la correction de RD4 (4ee032b) n'est pas relue à part ; la revue du chantier relit tout le diff.
