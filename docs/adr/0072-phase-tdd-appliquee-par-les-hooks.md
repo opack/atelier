@@ -1,6 +1,6 @@
 # 0072. En tranche TDD, les hooks appliquent la phase : les tests figés ne changent que par une réouverture tracée
 
-- Date :
+- Date : 2026-12-27
 - Chantiers d'origine : FEAT-147
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
