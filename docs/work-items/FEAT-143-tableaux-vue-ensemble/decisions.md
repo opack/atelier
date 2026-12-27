@@ -266,3 +266,21 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Choix : le texte dit que les clos sont peut-être masqués et nomme le bouton qui les montre.
 - Écarté : montrer les clos dès qu'un EPIC est choisi, parce que la spec prévoit l'inverse ; compter les clos masqués, parce que cela ajoute du code pour un gain faible.
 - Conséquence : la correction, une ligne de texte, n'a pas eu de seconde revue ; contrôles verts.
+
+## 2026-12-27 (Claude) : tests existants des suites à adapter en tranche 6 (U11)
+- Contexte : AC-12 remplace la liste à puces par un tableau ; trois tests de `overview-page-follow-ups.test.mjs` (FEAT-88) lisent des `<li>`.
+- Écarté : garder la liste à côté du tableau, parce que chaque suite n'est montrée qu'une fois.
+- Conséquence : chaque test garde ce qu'il protège (nombre dans le titre, ordre du modèle, référence, texte, état en toutes lettres, date, chantiers qui la traitent), lu dans le tableau ; seule la forme en liste disparaît.
+
+## 2026-12-27 (Claude) : tableau des suites, tranche 6
+- Contexte : la spec fixe colonnes, tri et filtres ; ces détails restaient ouverts.
+- **Colonnes** : Suite, Chantier d'origine, EPIC, Texte, État, Close le. EPIC est vide si l'origine n'a pas de parent ou n'est pas dans le modèle.
+- **État** : « ouverte » ou « en cours » ; une suite en cours liste dessous chaque chantier qui la traite, avec ses branches ou « branche de référence ».
+- **Ordre par défaut** : celui du modèle.
+- **Tri** : Suite par numéro de chantier puis de suite (F2 avant F10) ; origine et EPIC par numéro ; État, ouverte puis en cours ; Close le par date, « date inconnue » en dernier dans les deux sens ; Texte par son texte.
+- **Filtres** : listes « Chantier d'origine » et « EPIC » (celles présentes, par numéro) et « État » ; recherche dans la référence et le texte seulement ; nombre de lignes sur le total ; remise à zéro. Sans compteurs ni « Montrer les clos » : aucune suite n'est masquée à l'ouverture.
+- **Sans résultat** : « Aucune suite ne correspond. »
+- **Indépendance** : trier ou filtrer un tableau ne change pas l'autre.
+- **Skill `follow-ups`** : la demande se comprend par son sens, pas seulement par ses mots. AC-19 se vérifie par un essai à la revue, comme le plan le prévoit ; aucun test ne fige le texte de la skill.
+- Écarté : des compteurs par état comme pour les chantiers, parce que deux états seulement et une liste suffisent.
+- Conséquence : `startTable` accepte un tableau sans compteurs ni bouton des clos. OD3 reçoit son test (FEAT-86 avant FEAT-100 dans Causes et Branche).
