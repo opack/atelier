@@ -173,7 +173,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD8. La référence du site annonce des liens partout, et ne dit rien des liens à la ligne de la commande | site/reference/commandes.md:27 | corrigé (da079a2) |
-| RD9. Le document de test offre des API que ni le script de la page ni les tests n'utilisent | test/helpers-overview-window.mjs:5 | reporté (Claude, tranche 8, la popup rouvre ce document et dira ce qui sert) |
+| RD9. Le document de test offre des API que ni le script de la page ni les tests n'utilisent | test/helpers-overview-window.mjs:5 | corrigé (b097edf), reporté de la tranche 7 |
 
 - Informations :
   - Retirer la comparaison avec l'adresse courante dans `followLinkToSameAddress` ne fait échouer aucun test ; l'effet serait un double traitement, sans gravité.
@@ -181,4 +181,29 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Une branche nommée exactement comme un chantier deviendrait un lien dans un débrayage ou un doublon ; cas absent du dépôt.
   - `followUpOf` est écrit deux fois dans les nouveaux tests ; à partager si la tranche 8 en a besoin.
 - Bilan de la revue : AC-13, 14, 16 (hors popup) et 17 couverts ; 1 360 textes piégés affichés tels quels dans Chromium ; aucun lien sans cible ; largeurs et hauteurs des deux tableaux inchangées ; contraste des liens d'au moins 6,65 ; 24 mutations essayées, 22 vues par les tests.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 8 : 2026-12-27
+- Commit revu : e1137e39c190fcdb9ef54445ebfb8a0e8eb698e2
+- Base : da079a2c1b9d8789a7e4e2774e0aa4d8386fe41a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. Popup fermée, chaque identifiant reste décrit par treize libellés vides pour un lecteur d'écran | lib/overview-popup-script.mjs | corrigé (2201832) |
+| RD11. La référence et la skill disent qu'une suite survolée donne son titre, au lieu de celui de son chantier d'origine | site/reference/commandes.md:27 | corrigé (f5a4d06) |
+
+- Informations :
+  - Lien coupé sur deux lignes : la popup peut se fermer quand le pointeur descend de la première ligne vers elle ; au plus 10 liens selon la largeur, aucun à 1 920 px.
+  - Dans une fenêtre de 400 px de haut, la popup de 9 chantiers déborde et le clavier ne la fait pas défiler.
+  - La popup cache le titre et l'EPIC de la ligne survolée : contrepartie du placement choisi.
+  - Popup ouverte, les autres identifiants sont décrits par le chantier affiché : limite d'un élément unique relié à tous.
+  - Sans test : placement, retour à la ligne entre deux causes, suite dont l'origine n'est pas dans le modèle.
+  - Firefox et Safari n'ont pas été essayés, ni aucun lecteur d'écran réel.
+- Bilan de la revue : RD9 réglé ; AC-15, 16 et 22 couverts ; popup conforme au modèle pour les 141 chantiers, jamais hors de la fenêtre ni sur son identifiant de 320 à 1 280 px ; dimensions des deux tableaux inchangées ; 0,3 ms par identifiant survolé ; page de 639 à 690 Ko.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
