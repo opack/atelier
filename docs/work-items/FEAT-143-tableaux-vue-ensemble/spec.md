@@ -14,7 +14,7 @@ rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
 slice_tdd: yes
 tests_reviewed_at: 2026-12-27
-tests_commit: 
+tests_commit: 67647f6
 slice: 4
 overfit_checked_at: 
 slice_base: 8685187f07daef2025772c7cf2aba7a3cabef511
