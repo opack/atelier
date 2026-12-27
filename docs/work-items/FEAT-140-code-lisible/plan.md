@@ -10,7 +10,7 @@ Une petite partie CLI, le reste en textes. Ni module, ni option, ni dépendance,
   - Elle vaut pour la création comme pour la modification, contrairement à `.claude/atelier.json`.
   - Son message dit que l'utilisateur seul écrit ce dossier et ne propose pas `/atelier:off`, qui n'y changerait rien.
 - **Statut** : une clé de premier niveau `codeReferencesDirectory`, à côté de `workItemsDirectory` dans `readStatus`. Chemin absolu écrit avec `/`, `null` si le dossier est absent ou vide ; clé absente avec un compagnon inutilisable, comme `workItemsDirectory`.
-- **Textes** : les cinq règles sont écrites dans chaque agent, formulées pour son rôle. Un fichier commun est écarté : il contredirait l'AC-3 et ajouterait une lecture par lancement.
+- **Textes** : les sept règles sont écrites dans chaque agent, formulées pour son rôle. Un fichier commun est écarté : il contredirait l'AC-3 et ajouterait une lecture par lancement.
 
 ## Fichiers et couches touchés
 
