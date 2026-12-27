@@ -4,20 +4,22 @@ import { matches } from './helpers-overview-selectors.mjs'
 
 // A small document read from the HTML of the overview page, to run its script under node (ADR 0034: no
 // test runs in a browser). What it offers behaves as in a browser; anything else fails and names what is
-// missing. The script of the page uses only:
+// missing. It offers:
 // - document: getElementById, querySelector, querySelectorAll, addEventListener, defaultView (the window, see
 //   helpers-overview-window.mjs);
-// - element: getAttribute, hasAttribute, setAttribute, removeAttribute, classList, hidden, textContent,
-//   localName, parentNode, firstChild, ownerDocument, offsetWidth, insertBefore, appendChild, closest,
-//   querySelector, querySelectorAll, addEventListener, scrollIntoView, animate;
-// - button, input, select and option only: disabled, value; link only: hash;
+// - element: getAttribute, hasAttribute, setAttribute, removeAttribute, classList (add, remove), hidden,
+//   textContent, localName, parentNode, firstChild, ownerDocument, insertBefore, appendChild, closest,
+//   querySelector, querySelectorAll, addEventListener, scrollIntoView, and to place it, without any layout here:
+//   offsetWidth, getBoundingClientRect (all zeros), style (left and top, apart from the attribute);
+// - button, input, select and option only: disabled, value; link only: hash, read only;
 // - list given by querySelectorAll: index, length, forEach, iteration (not the other methods of an array);
-// - event: type, target, currentTarget, preventDefault, defaultPrevented, and the button and keys of a plain
-//   click; it bubbles up to the window.
+// - event: type, target; for a click, ctrlKey, metaKey and shiftKey, not pressed; for the pointer and the focus,
+//   relatedTarget; for a key, key. It bubbles up to the window.
 // Selectors: those of helpers-overview-selectors.mjs.
 //
-// For the tests: documentOf reads the page; click, chooseOption and typeText act as a reader does; isShown
-// and shownText say what the reader sees.
+// For the tests: documentOf reads the page; click, chooseOption and typeText act as a reader does, as do the
+// gestures of helpers-overview-popup.mjs and helpers-overview-window.mjs; isShown, shownText and shownTexts
+// say what the reader sees.
 
 const INTERNAL = Symbol('internal state of a node')
 const VOID_TAGS = ['br', 'hr', 'img', 'input', 'link', 'meta']
@@ -27,6 +29,11 @@ const EVENT_TYPES = [
   'change',
   'hashchange',
   'animationend',
+  'mouseover',
+  'mouseout',
+  'focusin',
+  'focusout',
+  'keydown',
 ]
 // Attributes whose change highlights nothing.
 const NOT_A_HIGHLIGHT = /^(?:hidden|tabindex|aria-.*)$/
@@ -45,7 +52,9 @@ export function onlyOffered(target, name) {
     },
     set(_, key, value, receiver) {
       check(key)
-      return Reflect.set(target, key, value, receiver)
+      const isWritten = Reflect.set(target, key, value, receiver)
+      assert.ok(isWritten, `écriture de « ${String(key)} » de ${name} : pas offerte par le document de test (helpers-overview-dom.mjs)`)
+      return true
     },
   })
 }
@@ -74,7 +83,8 @@ class TestText {
 
 class TestElement {
   constructor(tag, attributes) {
-    this[INTERNAL] = { tag, attributes, parent: null, nodes: [], listeners: [] }
+    const style = onlyOffered({ left: '', top: '' }, 'style')
+    this[INTERNAL] = { tag, attributes, style, parent: null, nodes: [], listeners: [] }
     return onlyOffered(this, `<${tag}>`)
   }
 
@@ -93,7 +103,6 @@ class TestElement {
     const names = (this.getAttribute('class') ?? '').split(/\s+/).filter(Boolean)
     const write = (kept) => this.setAttribute('class', kept.join(' '))
     return onlyOffered({
-      contains: (name) => names.includes(name),
       add: (...added) => write([...new Set([...names, ...added])]),
       remove: (...removed) => write(names.filter((name) => !removed.includes(name))),
     }, 'classList')
@@ -103,8 +112,9 @@ class TestElement {
   set hidden(value) { setFlag(this, 'hidden', value) }
 
   get offsetWidth() { return 0 }
+  getBoundingClientRect() { return onlyOffered({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, 'getBoundingClientRect') }
+  get style() { return this[INTERNAL].style }
   scrollIntoView() { noteEffect(this, 'scrolled') }
-  animate() { noteEffect(this, 'highlighted') }
 
   get localName() { return this[INTERNAL].tag }
   get ownerDocument() { return pageOf(this)?.document ?? null }
@@ -197,9 +207,10 @@ export function listen(listeners, type, listener, options) {
   listeners.push({ type, listener })
 }
 
-// The page that holds `node`: { document, window, windowListeners, effects }, where `effects` lists what was
-// done to the view, { kind: 'scrolled' or 'highlighted', element }; undefined for a node outside the document.
-// The window and its `addresses` are given by helpers-overview-window.mjs.
+// The page that holds `node`: { document, window, windowListeners, effects, pointed, focused }, where `effects`
+// lists what was done to the view, { kind: 'scrolled' or 'highlighted', element }, and where `pointed` and
+// `focused` are the elements that have the pointer and the focus, or null; undefined for a node outside the
+// document. The window and its `addresses` are given by helpers-overview-window.mjs.
 export function pageOf(node) {
   let root = node
   while (root[INTERNAL].parent) {
@@ -274,7 +285,7 @@ export function documentOf(html) {
   assert.equal(readLength, html.length, 'HTML non lu en entier par le document de test')
   assert.ok(parent === root, `<${parent[INTERNAL].tag}> non refermé`)
 
-  const page = { window: null, windowListeners: [], effects: [] }
+  const page = { window: null, windowListeners: [], effects: [], pointed: null, focused: null }
   const document = onlyOffered({
     getElementById: (id) => root.querySelector(`[id="${id}"]`),
     querySelector: (selector) => root.querySelector(selector),
@@ -312,10 +323,19 @@ export function shownText(node) {
   return textOf(node).replace(/\s+/g, ' ').trim()
 }
 
-const PLAIN_CLICK = { button: 0, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false }
+// The texts that `node` shows, one for each text of the HTML, in order, their spaces collapsed.
+export function shownTexts(node) {
+  if (isElement(node)) {
+    return node.hidden ? [] : node[INTERNAL].nodes.flatMap(shownTexts)
+  }
+  const text = node.textContent.replace(/\s+/g, ' ').trim()
+  return text === '' ? [] : [text]
+}
 
-// Sends an event from `target` up to the window; returns whether its default action was prevented.
-function emit(target, type) {
+const PLAIN_CLICK = { ctrlKey: false, metaKey: false, shiftKey: false }
+
+// Sends an event from `target` up to the window; `fields`: those of its type, such as `key`.
+export function emit(target, type, fields = {}) {
   const { document, window, windowListeners } = pageOf(target)
   const path = []
   for (let element = target; element; element = element.parentNode) {
@@ -323,29 +343,22 @@ function emit(target, type) {
   }
   path.push({ current: window, listeners: windowListeners })
 
-  let defaultPrevented = false
   for (const { current, listeners } of path) {
-    const event = onlyOffered({
-      ...PLAIN_CLICK,
-      type,
-      target,
-      currentTarget: current,
-      preventDefault: () => { defaultPrevented = true },
-      get defaultPrevented() { return defaultPrevented },
-    }, 'l’événement')
+    const event = onlyOffered({ ...fields, type, target }, 'l’événement')
 
     for (const { listener } of listeners.filter((entry) => entry.type === type)) {
       listener.call(current, event)
     }
   }
-  return defaultPrevented
 }
 
-// A click on `element`, on what is under the pointer: an element inside it when it has one, here the last one
-// shown. Returns whether the script prevented the default action.
+// What is under the pointer placed on `element`: an element inside it when it has one, here the last one shown.
+export function underPointer(element) {
+  return descendantsOf(element).filter(isShown).at(-1) ?? element
+}
+
 export function clickInside(element) {
-  const target = descendantsOf(element).filter(isShown).at(-1) ?? element
-  return emit(target, 'click')
+  emit(underPointer(element), 'click', PLAIN_CLICK)
 }
 
 // A click on a disabled button does nothing.

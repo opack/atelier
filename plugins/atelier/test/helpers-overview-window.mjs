@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { clickInside, isShown, listen, onlyOffered, pageOf } from './helpers-overview-dom.mjs'
 
 // The window of a document of helpers-overview-dom.mjs: its address, its history, and the links followed as in
-// a browser. The script of the page uses only: document, location (hash), addEventListener, matchMedia (no query
-// matches), requestAnimationFrame (runs at once), setTimeout and clearTimeout (the time does not pass).
+// a browser. It offers: location (hash, read only), addEventListener, and its fixed size and scroll:
+// innerWidth, innerHeight, scrollX, scrollY.
 //
 // For the tests: openWindow opens the document at an address; followLink and goBack act as a reader does;
 // takeEffects says what was brought to the screen and what was highlighted.
@@ -17,22 +17,20 @@ export function openWindow(document, hash) {
 
   const location = {
     get hash() { return page.addresses.at(-1) },
-    set hash(value) { goTo(page, `#${String(value).replace(/^#/, '')}`) },
   }
   page.window = onlyOffered({
-    document,
     location: onlyOffered(location, 'location'),
     addEventListener: (...listening) => listen(page.windowListeners, ...listening),
-    matchMedia: () => ({ matches: false }),
-    requestAnimationFrame: (callback) => callback(),
-    setTimeout: () => 0,
-    clearTimeout: () => {},
+    innerWidth: 1280,
+    innerHeight: 720,
+    scrollX: 0,
+    scrollY: 0,
   }, 'window')
   return page.window
 }
 
 function sendHashChange({ window, windowListeners }) {
-  const event = onlyOffered({ type: 'hashchange', target: window, currentTarget: window }, 'l’événement')
+  const event = onlyOffered({ type: 'hashchange', target: window }, 'l’événement')
 
   for (const { listener } of windowListeners.filter(({ type }) => type === 'hashchange')) {
     listener.call(window, event)
@@ -61,13 +59,11 @@ function goTo(page, hash) {
   }
 }
 
-// A click on `link`, then the navigation, unless the script prevented it.
+// A click on `link`, then the navigation.
 export function followLink(link) {
   assert.ok(isShown(link), `lien masqué : ${link.textContent}`)
-  const isPrevented = clickInside(link)
-  if (!isPrevented) {
-    goTo(pageOf(link), link.getAttribute('href'))
-  }
+  clickInside(link)
+  goTo(pageOf(link), link.getAttribute('href'))
 }
 
 // Back to the previous address. The browser then restores the former position of the view: it does not bring
@@ -80,8 +76,8 @@ export function goBack(document) {
   sendHashChange(page)
 }
 
-// Since the last call, the elements brought to the screen, `scrolled`, and those that received a class, an
-// attribute or an animation, `highlighted`.
+// Since the last call, the elements brought to the screen, `scrolled`, and those that received a class or an
+// attribute, `highlighted`.
 export function takeEffects(document) {
   const effects = pageOfDocument(document).effects.splice(0)
   const elementsOf = (kind) => effects.filter((effect) => effect.kind === kind).map(({ element }) => element)

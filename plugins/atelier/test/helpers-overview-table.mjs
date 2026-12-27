@@ -14,11 +14,9 @@ export function openPage(model, { withScript = true, hash = '' } = {}) {
   const html = renderOverviewPage(model)
   const document = documentOf(html)
   const window = openWindow(document, hash)
-  const { location, setTimeout, clearTimeout, requestAnimationFrame, matchMedia } = window
-  const globals = { window, document, location, setTimeout, clearTimeout, requestAnimationFrame, matchMedia }
 
   for (const code of withScript ? pageScripts(html) : []) {
-    vm.runInNewContext(code, globals)
+    vm.runInNewContext(code, { window, document })
   }
   scrollToAnchor(document)
   return document

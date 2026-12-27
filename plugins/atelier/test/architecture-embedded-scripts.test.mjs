@@ -5,6 +5,7 @@ import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { modelOf, pageScripts } from './helpers-overview-page.mjs'
 import { workItemOf } from './helpers-overview-page.mjs'
+import { focusOn, hover, popupContent, popupOf, pressKey } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { readSource } from './helpers.mjs'
 
@@ -23,7 +24,33 @@ for (const file of readdirSync(libDirectory).filter((name) => name.endsWith('-sc
 // One example for each exported function, by module: it calls the function that it is given and returns what
 // is to compare, its result or its effects. `exported`: the exports of the module, for the arguments.
 const DAYS = { first: '2026-12-01T12:00:00.000Z', tenth: '2026-12-10T12:00:00.000Z', last: '2026-12-31T12:00:00.000Z' }
+const RELATIONS = [
+  { source: 'FEAT-20', relation: 'depends-on', target: 'FEAT-9', targetKnown: true },
+  { source: 'FEAT-20', relation: 'origin', target: 'FIX-23', followUp: 'F2', targetKnown: true },
+  { source: 'FIX-23', relation: 'replaces', target: 'FEAT-9', targetKnown: true },
+]
 const EXAMPLES = {
+  'overview-popup-script.mjs': {
+    relationsOf: (relationsOf) => ['FEAT-20', 'FEAT-9', 'FIX-23', 'TEC-1'].map((id) => relationsOf(RELATIONS, id)),
+    startPopup: (startPopup, helpers) => {
+      const workItems = ['FEAT-20', 'FEAT-9', 'FIX-23'].map((id) => workItemOf(id))
+      const document = openPage(modelOf({ workItems, relations: RELATIONS }), { withScript: false })
+      startPopup(document, RELATIONS, helpers)
+
+      const table = tableReader(document, 'Identifiant')
+      const [first, second] = ['FEAT-20', 'FEAT-9'].map((id) => table.cell(id, 'Identifiant').querySelector('[aria-describedby]'))
+      const actions = [
+        () => focusOn(first),
+        () => hover(second),
+        () => hover(document.querySelector('h1')),
+        () => pressKey(document, 'Escape'),
+      ]
+      return actions.map((act) => {
+        act()
+        return popupContent(popupOf(first))
+      })
+    },
+  },
   'overview-script.mjs': {
     isStale: (isStale) => [isStale(DAYS.first, DAYS.last, 14), isStale(DAYS.tenth, DAYS.last, 30)],
     haltedWorkItems: (haltedWorkItems) => {
