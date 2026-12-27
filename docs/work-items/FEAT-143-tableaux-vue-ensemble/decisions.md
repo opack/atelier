@@ -328,3 +328,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D1, suivi d'un lien dans le JavaScript embarqué : dans `startTable`, qui possède les filtres de son tableau. Écarté : une fonction exportée à part, parce qu'il faudrait lui rendre l'accès à ces filtres.
 - Des clos déjà montrés par le lecteur le restent quand il suit un lien vers une ligne masquée par un filtre. Écarté : les masquer, que la spec ne demande pas.
 - `shownText` du document de test lit les liens comme `visibleText` (U14), sans changer d'assertion.
+
+## 2026-12-27 (Claude) : choix de l'implémentation, tranche 7
+- U15, ancres des lignes : `atelier-FEAT-86` et `atelier-TEC-1/F2`, et non la référence seule comme l'écrivait l'entrée « liens, tranche 7 ». La spec (§6) impose ce préfixe aux identifiants d'éléments ; elle l'emporte.
+- Un lien vers une autre adresse est laissé au navigateur, puis traité sur `hashchange` ; un lien vers l'adresse courante, au clic. Écarté : tout traiter au clic, parce qu'il faudrait gérer l'historique soi-même.
+- Ctrl, Cmd ou Maj + clic restent au navigateur, qui ouvre la page ailleurs.
+- Surlignage de 1,5 s par une classe retirée à la fin de l'animation, fixe si le lecteur demande moins de mouvement. Écarté : un minuteur.
+- Une ligne masquée pendant son surlignage le rejoue quand elle réapparaît : laissé tel quel, sans gravité.
+- La page passe de 582 à 614 Ko pour 1 112 liens.
