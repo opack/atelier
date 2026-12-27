@@ -240,3 +240,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Une recherche sans aucun mot (espaces, ponctuation) vaut une absence de recherche : les clos restent masqués.
 - Écarté : laisser l'implémentation choisir, parce que les exemples du contrôle des modules embarqués les appellent.
 - Conséquence : la tranche 6 les emploie avec d'autres clés de filtre.
+
+## 2026-12-27 (Claude) : relecture des tests de la tranche 5
+- D1 à D5, corrections retenues : le clic part de l'élément le plus profond du bouton, comme dans un navigateur ; deux causes sur un chantier ; Lot et Avancement exclus de la recherche ; recherche sans aucun mot ; seuls les éléments montrés sont lus.
+- D6, une règle CSS peut annuler `hidden` : la feuille de style doit porter `[hidden]{display:none !important}`, et un test l'exige.
+- Écarté : ne le contrôler que dans un navigateur à la revue, parce qu'une régression des tranches 6 à 8 passerait inaperçue.
+- Conséquence : l'ordre des compteurs et de la liste « État » est celui de la liste des états (brouillon, prêt, bloqué, signé, en cours, clos, livré, abandonné), à regarder à la revue.
