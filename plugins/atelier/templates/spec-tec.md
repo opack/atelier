@@ -23,7 +23,7 @@ Petite tâche (règle ESLint, montée de version) : seules les sections 1, 2 et 
 <!-- Le déclencheur : risque, dépréciation, échéance, douleur récurrente, faille. Ce qui arrive si on ne fait rien. -->
 
 ## 3. Périmètre
-<!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
+<!-- Services, environnements concernés ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Hors périmètre. Optionnel pour une petite tâche. -->
 
 ## 4. Impacts indirects
 <!-- Comportement visible malgré tout ? Données, déploiement, coûts, autres développeurs. Optionnel pour une petite tâche.

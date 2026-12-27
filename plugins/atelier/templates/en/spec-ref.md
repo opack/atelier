@@ -17,7 +17,7 @@ signed_at:
 <!-- Golden rule: behavior does not change. If it changes, it is a FEAT or a FIX. -->
 
 ## 1. Scope
-<!-- Modules, files, layers involved. State explicitly what is out of scope. -->
+<!-- Modules, layers involved; files only if they bound the scope, their list goes in plan.md. State explicitly what is out of scope. -->
 
 ## 2. Why now
 <!-- The pain, measurable if possible: recurring bugs, lost time, duplication, blocked feature.

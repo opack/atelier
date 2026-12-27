@@ -31,7 +31,7 @@ Question if missing: can it be reproduced? If not, what signal will prove it is 
 Question if missing: what proves the cause, beyond intuition? -->
 
 ## 4. Proposed solution
-<!-- Fix the cause, not the symptom (otherwise say so and why). Files touched.
+<!-- Fix the cause, not the symptom (otherwise say so and why). Files touched: their list goes in plan.md.
 Questions if missing: is the cause or the symptom being fixed? Does already corrupted data need to be repaired? -->
 
 ## 5. Non-regression criterion

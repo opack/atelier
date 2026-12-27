@@ -30,7 +30,7 @@ Question si manquant : arrive-t-on à reproduire ? Sinon, quel signal prouvera q
 Question si manquant : qu'est-ce qui prouve la cause, au-delà de l'intuition ? -->
 
 ## 4. Solution proposée
-<!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés.
+<!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés : leur liste va dans plan.md.
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
 
 ## 5. Critère de non-régression
