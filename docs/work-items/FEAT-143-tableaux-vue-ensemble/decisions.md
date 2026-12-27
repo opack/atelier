@@ -233,3 +233,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Les tests lisent la page générée dans un petit document de test (`test/helpers-overview-dom.mjs`), y exécutent le script de la page, puis cliquent, choisissent et tapent comme un lecteur. Une API que ce document n'offre pas échoue avec un message qui la nomme.
 - Écarté : ne tester que les fonctions pures, parce que le branchement, où sont les erreurs, ne serait vu qu'à la revue ; ajouter jsdom, parce que le projet n'a aucune dépendance (ADR 0026).
 - Conséquence : la page est aussi essayée dans un vrai navigateur à la revue de chaque tranche qui change son script.
+
+## 2026-12-27 (Claude) : signatures d'`isRowShown` et de `startTable`, tranche 5 (D1 du rédacteur des tests)
+- `isRowShown(row, display, helpers)` : `row` vaut `{ filterValues, searchedText, closed }`, `filterValues` donnant une liste de valeurs par filtre ; `display` vaut `{ filters, query, closedShown }`, une chaîne vide ne filtrant pas.
+- `startTable(element, helpers)` : `element` est l'élément `[data-table]` ; `helpers` porte les fonctions exportées du module.
+- Une recherche sans aucun mot (espaces, ponctuation) vaut une absence de recherche : les clos restent masqués.
+- Écarté : laisser l'implémentation choisir, parce que les exemples du contrôle des modules embarqués les appellent.
+- Conséquence : la tranche 6 les emploie avec d'autres clés de filtre.
