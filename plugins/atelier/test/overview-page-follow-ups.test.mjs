@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
-import { modelOf, readyItemOf, visibleText, workItemOf } from './helpers-overview-page.mjs'
+import { documentOf } from './helpers-overview-dom.mjs'
+import { modelOf, readyItemOf, rowText, visibleText, workItemOf } from './helpers-overview-page.mjs'
+import { tableReader } from './helpers-overview-table.mjs'
 
 // The section « Suites ouvertes » of the page of the overview (FEAT-88 slice 3): rendered from a
 // given model (`followUps` of the contract), without a repository.
@@ -41,37 +43,8 @@ function followUpsSection(html) {
   return sections[0]
 }
 
-// The `<li>` elements of the first `<ul>` of `html` that are direct items of it, whole (nested lists included).
-function topItems(html) {
-  const start = html.search(/<ul\b/i)
-  assert.ok(start >= 0, 'aucune liste <ul> dans la section')
-  const items = []
-  let depth = 0
-  let itemStart = -1
-  const tags = /<(\/?)(ul|li)\b[^>]*>/gi
-  tags.lastIndex = start
-  for (let match = tags.exec(html); match; match = tags.exec(html)) {
-    const [whole, closing, name] = match
-    if (name.toLowerCase() === 'ul') {
-      depth += closing ? -1 : 1
-      if (depth === 0) {
-        break
-      }
-    } else if (depth === 1 && !closing) {
-      itemStart = match.index
-    } else if (depth === 1 && closing) {
-      items.push(html.slice(itemStart, match.index + whole.length))
-    }
-  }
-  return items
-}
-
-// The visible text of the single top-level item of the section that names `id`.
-function itemText(html, id) {
-  const items = topItems(followUpsSection(html)).map(visibleText).filter((text) => text.includes(id))
-  assert.equal(items.length, 1, `un élément de liste attendu pour ${id}, ${items.length} trouvé(s)`)
-  return items[0]
-}
+// The visible text of the single row of the follow-up `id` in the table of the section.
+const itemText = (html, id) => rowText(followUpsSection(html), id)
 
 describe('page of the overview: section « Suites ouvertes »', () => {
   it('après « Chantiers » et avant « Relations », avec ou sans suites, disponible ou non [FEAT-88 AC-8]', () => {
@@ -93,14 +66,12 @@ describe('page of the overview: section « Suites ouvertes »', () => {
     }
   })
 
-  it('le titre porte le nombre de suites, une liste <ul> à un élément <li> par suite, dans l’ordre du modèle [FEAT-88 AC-8]', () => {
+  it('le titre porte le nombre de suites, le tableau une ligne par suite, dans l’ordre du modèle [FEAT-88 AC-8]', () => {
     const html = pageOf({ followUps: FOLLOW_UPS })
     const section = followUpsSection(html)
     const heading = visibleText(section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)[1])
     assert.match(heading, /\b3\b/, `nombre de suites absent du titre : ${heading}`)
-    const items = topItems(section).map(visibleText)
-    assert.equal(items.length, 3, items.join(' | '))
-    FOLLOW_UPS.forEach((followUp, position) => assert.ok(items[position].includes(followUp.id), `${followUp.id} attendue en position ${position + 1} : ${items.join(' | ')}`))
+    assert.deepEqual(tableReader(documentOf(html), 'Suite').shownIds(), FOLLOW_UPS.map((followUp) => followUp.id))
     const one = followUpsSection(pageOf({ followUps: [FOLLOW_UPS[0]] }))
     assert.match(visibleText(one.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)[1]), /\b1\b/)
   })

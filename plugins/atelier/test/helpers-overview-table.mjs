@@ -61,6 +61,12 @@ export function tableReader(document, firstColumn) {
     .map((row) => [...row.querySelectorAll('td')])
     .filter((cells) => cells.length === headers.size)
 
+  // What each cell of the shown row whose first cell reads `id` shows, by column.
+  function cellsOf(id) {
+    const cells = only(cellsOfShownRows().filter(([first]) => textOf(first) === id), `ligne « ${id} »`)
+    return Object.fromEntries([...headers.keys()].map((column, index) => [column, shownText(cells[index])]))
+  }
+
   return {
     section,
     headers,
@@ -73,6 +79,7 @@ export function tableReader(document, firstColumn) {
     searchField,
 
     shownIds: () => cellsOfShownRows().map((cells) => textOf(cells[0])),
+    cellsOf,
     // The numbers of the live region: the rows shown, and the total.
     result: () => (textOf(liveRegion()).match(/\d+/g) ?? []).map(Number),
     saysNoResult: () => /\baucun/i.test(shownText(section)),

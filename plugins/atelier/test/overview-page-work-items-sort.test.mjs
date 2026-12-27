@@ -114,6 +114,21 @@ describe('page of the overview: sort of the work items by a header', () => {
     assert.deepEqual(sortsOf('Branche'), [['FEAT-3', 'FEAT-2', 'FEAT-4', 'FEAT-1'], ['FEAT-4', 'FEAT-2', 'FEAT-3', 'FEAT-1']])
   })
 
+  it('par Causes et Branche : les numéros écrits dans le texte se comparent comme des nombres [FEAT-143 AC-8]', () => {
+    const waitingFor = (dependency) => ({ state: 'blocked', step: 'plan', causes: [{ cause: 'not-found', dependency }] })
+    const workItems = [
+      workItemOf('FEAT-1', { branch: 'feat/FEAT-100-page', ...waitingFor('FEAT-100') }),
+      workItemOf('FEAT-2', { branch: 'feat/FEAT-86-suites', ...waitingFor('FEAT-86') }),
+    ]
+
+    for (const column of ['Causes', 'Branche']) {
+      const [, ascending, descending] = ordersOf(openTable(workItems), column)
+
+      assert.deepEqual(ascending, ['FEAT-2', 'FEAT-1'], column)
+      assert.deepEqual(descending, ['FEAT-1', 'FEAT-2'], column)
+    }
+  })
+
   it('aria-sort dit la colonne triée et son sens, « none » pour les autres et dans l’ordre par défaut [FEAT-143 AC-8]', () => {
     const table = openTable([workItemOf('FEAT-1'), workItemOf('FEAT-2')])
     const sortsWith = (sorted) => COLUMNS.map((column) => sorted[column] ?? 'none')
