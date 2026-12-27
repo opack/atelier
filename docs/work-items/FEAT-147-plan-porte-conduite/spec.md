@@ -2,13 +2,13 @@
 id: FEAT-147
 type: FEAT
 title: Le plan porte la conduite du chantier : plan obligatoire, TDD et supervision par tranche
-status: draft
+status: signed
 tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-147-plan-porte-conduite
 created_at: 2026-12-27
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-27
 rel_parent: EPIC-68
 rel_replaces: FEAT-132
 spec_reviewed_at: 2026-12-27
