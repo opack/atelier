@@ -67,7 +67,6 @@ export function staleProblems(index, { currentBranch, refs, staleDays, generated
   }
   const dateOf = (branch) => (branch && dates.has(branch) ? dates.get(branch) : null)
   const signed = shownVersions(index, currentBranch).filter((version) => specStatus({ data: version.data }) === 'signed')
-  const signedById = new Map(signed.map((version) => [version.id, version]))
   const judged = (id, date) => ({ id, lastCommitAt: new Date(date * 1000).toISOString(), stale: isStale(new Date(date * 1000).toISOString(), generatedAt, staleDays) })
   const problems = []
   for (const { id, data } of signed) {
