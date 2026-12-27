@@ -5,7 +5,7 @@ title: Le plan porte la conduite du chantier : plan obligatoire, TDD et supervis
 status: draft
 tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
-branch: claude/gifted-edison-wd9dvg
+branch: feat/FEAT-147-plan-porte-conduite
 created_at: 2026-12-27
 signed_by:
 signed_at:

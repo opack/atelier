@@ -40,3 +40,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : sans TDD, il a aujourd'hui un parcours à part et une revue facultative.
 - Écarté : garder cette exception, parce qu'un plan minimal suffit à le faire entrer dans le cycle.
 - Conséquence : sa revue devient obligatoire.
+
+## 2026-12-27 : branche officielle de FEAT-147 : claude/gifted-edison-wd9dvg → feat/FEAT-147-plan-porte-conduite
+- Raison : branche nommée selon la convention d’atelier, à la demande de l’utilisateur
+- Conséquence : claude/gifted-edison-wd9dvg existe encore avec son en-tête périmé ; feat/FEAT-147-plan-porte-conduite fait foi.
