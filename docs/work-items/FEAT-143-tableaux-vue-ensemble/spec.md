@@ -12,6 +12,7 @@ signed_at: 2026-12-24
 rel_parent: EPIC-73
 rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
+slice_tdd: yes
 ---
 
 # FEAT-143 Tableaux exploitables dans la vue d'ensemble
