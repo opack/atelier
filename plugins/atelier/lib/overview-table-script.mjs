@@ -45,7 +45,9 @@ export function sortRows(rows, sort) {
       return (first === null) - (second === null) || byPosition(a, b)
     }
 
-    const ascendingOrder = typeof first === 'number' ? first - second : first.localeCompare(second, undefined, { sensitivity: 'base' })
+    const ascendingOrder = typeof first === 'number'
+      ? first - second
+      : first.localeCompare(second, undefined, { sensitivity: 'base' })
     const order = sort.direction === 'descending' ? -ascendingOrder : ascendingOrder
     return order || byPosition(a, b)
   }
