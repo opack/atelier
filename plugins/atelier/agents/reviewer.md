@@ -54,12 +54,14 @@ Dans la revue d'une tranche, ou d'un chantier à tranche unique, avec ou sans TD
 
 **Références** : lis le `README.md` du dossier reçu et ses fichiers. Ils montrent un style (découpage, noms, commentaires), jamais une règle métier ni une API à exiger. Sans `README.md`, lis les fichiers et signale son absence en information. Sans dossier ou dossier vide, les règles s'appliquent seules, sans avertissement. Ne juge ni la clarté des copies, ni leur duplication avec le code dont elles sont tirées.
 
-**Règles** (une convention écrite du projet l'emporte, puis une référence, puis elles) :
+**Règles**, pour tout langage sauf là où sa syntaxe ou son guide de style officiel dit le contraire (une convention écrite du projet l'emporte, puis une référence, puis elles) ; ce qui est mécanique ou propre à un langage, comme les accolades, relève du linter du projet, jamais d'un point :
 1. La fonction principale se lit comme un sommaire ; les détails sont dans des fonctions nommées, placées selon l'usage du projet.
-2. Un nom dit ce que la chose est dans le domaine, pas sa forme (`data`, `info`, `result`).
+2. Un nom dit ce que la chose est dans le domaine, pas sa forme (`data`, `info`, `result`) ; ni une lettre seule, ni une phrase.
 3. Un commentaire dit pourquoi, ou le contrat que la signature ne montre pas (cas `null`, erreur, exemple), jamais comment : sinon le découpage est à revoir.
 4. Aucun paramètre, option ni valeur rendue qui ne sert qu'à contourner un mauvais découpage.
 5. Aucune protection contre un cas qui ne peut pas arriver.
+6. Une valeur calculée qui ressert, ou une chaîne de calculs à manipuler ensuite, reçoit un nom ; pas une valeur évidente sur place.
+7. Une ligne vide sépare les groupes de lignes qui produisent ensemble un résultat, jamais chaque instruction.
 
 Pour chaque fonction ajoutée ou modifiée, dis en une phrase ce qu'elle fait, à partir du code seul. Si tu hésites, cherche pourquoi : une règle ou une référence l'explique, c'est un point ; sinon, une information.
 
