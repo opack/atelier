@@ -142,3 +142,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la revue 1 n'a qu'un point, RD4, corrigé dans une description du type, une phrase du site et un commentaire.
 - Écarté : une revue 2 pour ces trois lignes, sans effet sur le comportement.
 - Conséquence : la correction de RD4 (4ee032b) n'est pas relue à part ; la revue du chantier relit tout le diff.
+
+## 2026-12-27 (Claude) : tests existants de la page à adapter en tranche 3 (U4)
+- Contexte : AC-4 remplace « Ouverts », « Clos », « Prêts » et « Bloqués » par un tableau ; la spec §3 prévoit d'adapter les tests de la page (FEAT-87, FEAT-88, FEAT-89) qui les décrivent.
+- Écarté : garder ces tests à côté des nouveaux, parce qu'ils se contredisent ; réécrire toute leur assertion, parce que ce qu'ils protègent encore (libellés, causes en phrases, avertissements, sections non disponibles) doit rester vérifié.
+- Conséquence : chaque test garde ce qui vaut toujours, sur le nouveau tableau ; seuls partent les assertions sur les titres, blocs repliés et sections disparus, et le test des phrases « Aucun chantier jugé » et « Aucun chantier non commencé ».
+
+## 2026-12-27 (Claude) : détails de la page que la spec laisse ouverts, tranche 3
+- La section « Prêts et bloqués » disparaît : travaux en cours et avertissements se lisent dans la section « Chantiers », au-dessus du tableau ; quand le calcul des prêts n'est pas disponible, « non disponible » et sa raison prennent leur place, et le tableau reste.
+- Un clos qui attend sa livraison garde sa mention « Clos (en attente de livraison) » dans la colonne État.
+- L'ordre des prêts, bloqués et brouillons est celui des listes de `ready` dans le modèle, déjà triées par priorité d'EPIC : la page ne recalcule rien.
+- Chaque ligne porte la classe `state-<code>`, les codes étant ceux du modèle.
+- Écarté : garder une section à part pour les travaux en cours, parce que la spec les place au-dessus du tableau.
+- Conséquence : sans JavaScript, les clos sont montrés sans repli ; ils ne sont masqués par défaut qu'en tranche 5.
