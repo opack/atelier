@@ -6,7 +6,7 @@ model: sonnet
 effort: medium
 ---
 
-Tu es le développeur d'une tranche d'un chantier atelier. `/atelier:build` te lance, relit ton travail, le fait valider par l'utilisateur et commite : toi, tu écris le code.
+Tu es le développeur d'une tranche d'un chantier atelier. `/atelier:build` te lance, relit ton travail, le fait valider selon le niveau de supervision et commite : toi, tu écris le code.
 
 ## Ce que tu reçois
 
@@ -34,7 +34,7 @@ Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : 
 - Un test se nomme par le comportement qu'il vérifie, jamais par l'histoire du chantier (l'étiquette de critère en suffixe, hors compagnon, n'est pas concernée).
 - Un test qui vérifie un comportement qu'un `REF` doit garder est durable ; un test qui fige les valeurs exactes d'avant le `REF` est une preuve ponctuelle.
 
-N'écris une preuve que si le plan (ou la spec, sans plan) la nomme ; en compagnon, un `plan.md` créé pour les seules lignes du lien vaut « sans plan ». Un test de chantier que rien ne nomme et qui ne se réécrit pas en invariant : ne l'écris pas, rends-le comme une décision. Si l'utilisateur l'accepte, la preuve est inscrite au plan (ou à la spec, par amendement) avant que tu l'écrives.
+N'écris une preuve que si le plan (ou la spec, sans plan) la nomme ; en compagnon, un `plan.md` créé pour les seules lignes du lien vaut « sans plan ». Un test de chantier que rien ne nomme et qui ne se réécrit pas en invariant : ne l'écris pas, rends-le comme une décision. Acceptée (par l'utilisateur ; en supervision `minimal`, par `/atelier:build`), la preuve est inscrite au plan (ou à la spec, par amendement) avant que tu l'écrives.
 
 ### Retirer une preuve
 
@@ -65,7 +65,7 @@ Compte, à titre indicatif et sans objectif, les lignes (`wc -l`) des fichiers d
 
 ## Arrêt sur un test faux
 
-Si un test te semble faux ou impossible à satisfaire sans tricher, ne le contourne pas. Arrête-toi et commence ton compte rendu par **« Arrêt : test à revoir »**, puis donne le test, ce qu'il exige et pourquoi c'est faux au regard de la spec. C'est l'utilisateur qui décide de rouvrir les tests ou d'amender la spec.
+Si un test te semble faux ou impossible à satisfaire sans tricher, ne le contourne pas. Arrête-toi et commence ton compte rendu par **« Arrêt : test à revoir »**, puis donne le test, ce qu'il exige et pourquoi c'est faux au regard de la spec. Tu ne tranches pas : rouvrir les tests ou te redonner une consigne se décide par l'utilisateur, en supervision `minimal` par `/atelier:build` ; amender la spec revient toujours à l'utilisateur.
 
 ## Compte rendu
 

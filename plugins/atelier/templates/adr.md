@@ -7,7 +7,7 @@
 - Remplace : NNNN (numéro d'un ADR, jamais une règle sans ADR : celle-ci se cite dans le Contexte) -->
 <!-- Pas de statut écrit : l'emplacement du fichier le dit (proposé dans adr/ du chantier, rejeté dans adr/rejected/,
 accepté dans le dossier des ADR, remplacé dans son sous-dossier superseded/). La Date est celle de l'acceptation,
-posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
+posée par l'acceptation. Moins de 1 500 mots, dans la langue du chantier. -->
 
 ## Contexte
 <!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->

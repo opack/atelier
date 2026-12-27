@@ -23,16 +23,17 @@ function reportLine(lines, label) {
 }
 
 // The verdict a report carries, null while its line is empty.
-function verdictOf(text) {
+export function verdictOf(text, vocabulary = VOCABULARY) {
   const lines = visibleLines(text)
-  const verdict = reportLine(lines, VOCABULARY.report.verdict)
-  return verdict ? { date: writtenDate(reportLine(lines, VOCABULARY.report.date)), verdict } : null
+  const verdict = reportLine(lines, vocabulary.report.verdict)
+  return verdict ? { date: writtenDate(reportLine(lines, vocabulary.report.date)), verdict } : null
 }
 
 // The decision each document of a work item can carry.
 const DOCUMENT_DECISIONS = {
   [FIXED_NAMES.spec]: { kind: 'signature', read: signatureOf },
-  [FIXED_NAMES.report]: { kind: 'verdict', read: verdictOf },
+  // Without a vocabulary (unknown language of the work item), a report is not read.
+  [FIXED_NAMES.report]: { kind: 'verdict', read: (text, vocabulary) => (vocabulary ? verdictOf(text, vocabulary) : null) },
 }
 
 // The work item and the name of a document that can carry a decision, null for any other path.
@@ -75,12 +76,13 @@ function firstCommit(graph, carriers) {
 
 // The signatures and verdicts of the work items of `versions` (documentVersions), each at its first
 // commit: [{ hash, id, kind, date (null when unreadable), signedBy or verdict }]. `texts`: blob →
-// content. In a `shallow` history, a commit without parent is its limit and proves nothing: a
+// content. `vocabularyOf`: id → vocabulary of the documents of the work item, null when its language
+// is unknown. In a `shallow` history, a commit without parent is its limit and proves nothing: a
 // decision whose first known commit is one of them is shown nowhere.
-export function firstDecisions({ graph, versions, texts, shallow }) {
+export function firstDecisions({ graph, versions, texts, shallow, vocabularyOf }) {
   const carried = versions.flatMap(({ hash, id, name, blob }) => {
     const { kind, read } = DOCUMENT_DECISIONS[name]
-    const value = texts.has(blob) ? read(texts.get(blob)) : null
+    const value = texts.has(blob) ? read(texts.get(blob), vocabularyOf(id)) : null
     return value ? [{ hash, id, kind, ...value }] : []
   })
   return [...Map.groupBy(carried, ({ id, kind }) => `${id} ${kind}`).values()].flatMap((decisions) => {

@@ -166,21 +166,21 @@ describe('close of a sliced chantier', () => {
   })
 
   it('en revue du chantier sans reviewed_commit, demande la revue du chantier [FEAT-7 AC-21]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', tdd: 'no', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', tdd: 'no', extra: { last_slice: '3' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /revue du chantier/i)
   })
 
   it('refuse la clôture quand le plan compte une tranche après last_slice [FEAT-7 AC-22]', () => {
-    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4]), header: { slice: 'chantier', last_slice: '3' } })
+    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4]), header: { slice: 'work-item', last_slice: '3' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /tranche 4 du plan non revue/i)
   })
 
   it('clôture possible avec la revue du chantier à jour [FEAT-7 AC-23]', () => {
-    const sliced = reviewedWorkItem({ header: { slice: 'chantier', last_slice: '3' } })
+    const sliced = reviewedWorkItem({ header: { slice: 'work-item', last_slice: '3' } })
     const slicedResult = atelierRun(sliced, 'close-check')
     assert.equal(slicedResult.status, 0, slicedResult.output)
   })
@@ -189,7 +189,7 @@ describe('close of a sliced chantier', () => {
     const spike = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40) }, { type: 'SPIKE' })
     assert.equal(sliceState(spike).model, 'sliced')
     assert.match(nextStep(spike), /^Tranche 2\/3 : .*\/atelier:write-tests/)
-    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes', header: { slice: 'chantier', last_slice: '3', tests_commit: 'abc1234' } })
+    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes', header: { slice: 'work-item', last_slice: '3', tests_commit: 'abc1234' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /revue du chantier/i)
@@ -220,7 +220,7 @@ describe('close-check : aucune trace de relecture exigée', () => {
     writeReview(directory, 'FEAT-20', ['chantier'])
     git(directory, 'add', '-A')
     git(directory, 'commit', '-q', '-m', 'docs(work-items): [FEAT-20] review')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     const data = specData(directory, 'FEAT-20')
     for (const field of ['spec_reviewed_at', 'tests_reviewed_at', 'overfit_checked_at', 'adrs_reviewed']) {
       assert.equal(data[field], undefined, `${field} absent`)

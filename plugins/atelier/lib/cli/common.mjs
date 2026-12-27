@@ -94,7 +94,14 @@ export function gitOutput(projectRoot, gitArguments) {
   }
 }
 
-export const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+
+// Text of the template `name` in `language`: the French templates are at the root of templates/, the
+// others in the folder of their language.
+export function readTemplate(name, language) {
+  const folder = language === 'fr' ? [] : [language]
+  return readFileSync(join(pluginRoot, 'templates', ...folder, name), 'utf8')
+}
 
 // ---------- Helpers ----------
 

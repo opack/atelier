@@ -13,7 +13,7 @@ rel_depends_on: TEC-51
 rel_origin: TEC-51/F1, FEAT-49/F1, FEAT-52/F4, FIX-54/F4
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: 2fdfc29eea01c61e275f96be2c56340c20ec74a7
 last_slice: 11
 reviewed_commit: 6e9a5ee3978139303a00565f22126c64bc1c289b

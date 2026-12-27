@@ -10,7 +10,7 @@ Objectif : décrire ce qui doit devenir vrai, assez précisément pour que l’a
 ## Avec atelier
 
 ```text
-/atelier:new [type] [description, lien Notion ou Sentry]
+/atelier:new [type] [description, lien Notion ou Sentry] [--switch | --no-switch]
 ```
 
 1. atelier demande d’abord le type, le titre (lu dans la source quand elle le donne), l’EPIC parent et la branche voulue : hors de la branche par défaut, rester sur la branche courante (par exemple une branche imposée par l’environnement) ou en créer une. Il réserve ensuite l’identifiant (`atelier reserve`, dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs)) ; si l’utilisateur le fournit, il le contrôle (`atelier reserve --check`) et lui fait confirmer la reprise. La branche est alors nommée selon la convention de branche du projet (`atelier conventions branch`, voir les [conventions déclarées](../reference/configuration#conventions-de-branche-et-de-commit)) ; depuis la branche par défaut, il la crée toujours, et sans convention de branche, il demande le nom de la branche. Puis il crée le dossier et copie le template du type. Un identifiant non réservé (hors ligne) est signalé sans bloquer.
@@ -21,6 +21,7 @@ Objectif : décrire ce qui doit devenir vrai, assez précisément pour que l’a
 6. atelier propose les suites ouvertes proches du sujet (`atelier follow-ups` ; `/atelier:follow-ups` les liste à tout moment) ; si l’utilisateur en retient une, `rel_origin: <ID>/Fn`.
 7. `atelier check-spec` vérifie la complétude. Pour l’enfant d’un EPIC dont le plan existe, il avertit, sans bloquer, que le chantier n’est cité par aucun lot ; atelier propose alors les lots dont l’objectif concorde avec celui du chantier (en disant pourquoi) ou, si aucun ne concorde, d’ajouter un lot. Le choix est écrit par `atelier epic-lot` ; sans lot retenu, rien n’est écrit au plan.
 8. **Commit du brouillon** : après `atelier reserve --sync` (le [rattrapage](../fondations/chantier#travailler-hors-ligne) des numéros en attente), la spec est commitée seule, ou avec le plan de l’EPIC parent si un lot y a été écrit, dans un seul commit (`docs(work-items): [<ID>] spec draft` avec la convention par défaut) puis poussée, sauf si l’utilisateur refuse le push. Jamais sur la branche par défaut. Le brouillon ne se perd pas avec la session et peut faire l’objet d’une PR avant la réalisation. Chaque retouche du brouillon est commitée et poussée de la même façon.
+9. **Bascule** : quand une branche a été créée, atelier reste dessus, revient sur la branche d’origine ou le demande, selon le paramètre `--switch` / `--no-switch` ou l’option [`switch_after_new`](../reference/configuration#branche-apres-atelier-new). Après un retour, la suite (retouches, `/atelier:sign`) se fait sur la branche du chantier, par exemple dans son worktree.
 
 ## Les questions : seulement sur les manques
 

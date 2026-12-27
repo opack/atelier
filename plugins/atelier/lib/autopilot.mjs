@@ -66,10 +66,11 @@ export function stepMode(rawDepth) {
 // stop `no-progress`. An unreadable `after` throws, whatever the decision.
 // Returns { action: 'run' | 'stop', command, reason, message, fingerprint, mode, proposedAdrs }.
 // `mode`: `step-runner` or `direct` for a run (from `facts.subagentSpawnDepth`), null for every stop. It is not in the fingerprint.
-// `fingerprint` is null for the stops not-installed, companion, no-work-item and no-spec (no readable work item).
+// `fingerprint` is null for the stops not-installed, companion, no-work-item, unreadable and no-spec (no readable
+// work item).
 // `proposedAdrs` (returned): the numbers of the proposed ADRs, sorted and unique, for a run as for a stop, unlike
 // `facts.proposedAdrs` which holds file names; empty without a readable work item. It is not in the fingerprint.
-// Order of the stops: not-installed, companion, no-work-item, no-spec, closed, epic, spike-without-tdd,
+// Order of the stops: not-installed, companion, no-work-item, unreadable, no-spec, closed, epic, spike-without-tdd,
 // supervision-invalid, adr-to-accept, no-progress (replaces a run only), reserved-command.
 // A proposed ADR stops only when the next command is the closing one: a step still runs before that.
 export function autopilotDecision(facts, after) {
@@ -83,6 +84,9 @@ export function autopilotDecision(facts, after) {
   const workItem = facts.workItem
   if (!workItem) {
     return decision('stop', null, 'no-work-item', facts.nextStep || 'Aucun chantier actif : désigne celui à mener (/atelier:use <ID>).')
+  }
+  if (workItem.unreadable) {
+    return decision('stop', null, 'unreadable', facts.nextStep)
   }
   if (!workItem.directory || workItem.testDrivenPhase == null) {
     return decision('stop', STEP_COMMANDS.new, 'no-spec', `Pas de spec pour ${workItem.id} : ouvre le chantier avec ${STEP_COMMANDS.new}.`)

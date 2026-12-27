@@ -14,6 +14,7 @@ import { commandCompanion } from './cli/companion.mjs'
 import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
+import { commandDecisions } from './cli/decisions.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
 import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
 import { commandEpicLot } from './cli/epic-lots.mjs'
@@ -36,6 +37,7 @@ import { commandReviewIds } from './cli/review-points.mjs'
 import { commandSetReviewed } from './cli/review.mjs'
 import { commandCheckPlan } from './cli/slices.mjs'
 import { commandCheckSpec, commandSign } from './cli/spec.mjs'
+import { commandSwitchAfterNew } from './cli/switch-after-new.mjs'
 import { hookGate } from './cli/stop-hook.mjs'
 import { commandTitle } from './cli/title.mjs'
 import { hookTitle } from './cli/title-hook.mjs'
@@ -77,6 +79,7 @@ export const commands = {
   'close-check': commandCloseCheck,
   'tests-changed': commandTestsChanged,
   'review-ids': commandReviewIds,
+  decisions: commandDecisions,
   'review-measures': commandReviewMeasures,
   bypass: commandBypass,
   checks: commandChecks,
@@ -89,6 +92,7 @@ export const commands = {
   'follow-ups': commandFollowUps,
   'close-follow-up': commandCloseFollowUp,
   'agent-settings': commandAgentSettings,
+  'switch-after-new': commandSwitchAfterNew,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,
   'hook-checks': hookChecks,

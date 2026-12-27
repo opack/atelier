@@ -7,6 +7,7 @@ import { nonCodePaths } from './common-code-paths.mjs'
 import { workItemBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
 import { parseRelations, relationCloseProblems } from './relations.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
+import { workItemVocabulary } from './language.mjs'
 import { reviewProblems } from './review.mjs'
 import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
@@ -48,7 +49,7 @@ export function isSpike(workItem) {
 }
 
 // True for a SPIKE whose review of the whole work item is recorded: `reviewed_commit` present and the
-// current slice is the work item review (`chantier`, or the single slice of a work item without
+// current slice is the work item review (`work-item`, or the single slice of a work item without
 // several slices). Before that, files brought back to the base still count (frozen tests guard).
 export function isSpikeWorkItemReviewed(workItem) {
   if (!isSpike(workItem) || !workItem?.spec?.data?.reviewed_commit) {
@@ -150,7 +151,8 @@ export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommit
   if (specStatus(workItem?.spec) !== 'signed') {
     return [`La spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée (statut : ${specStatus(workItem?.spec)}).`]
   }
-  const adrProblems = adrFacts ? adrCloseProblems(adrFacts) : []
+  const vocabulary = workItemVocabulary(workItem.spec.data)
+  const adrProblems = adrFacts ? adrCloseProblems(adrFacts, vocabulary) : []
   const sliceProblems = sliceCloseProblems(workItem)
   const exempt = isReviewExempt(workItem)
   const problems = exempt || sliceProblems.length ? sliceProblems : reviewProblems(reviewFacts)
@@ -158,7 +160,7 @@ export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommit
     if (reviewUncommitted) {
       problems.push(`${FIXED_NAMES.review} a des modifications non commitées : commite-le.`)
     }
-    problems.push(...reviewPointProblems(parseReviewPoints(workItem.reviewText), { atClose: true }).map((problem) => `${FIXED_NAMES.review} : ${problem}`))
+    problems.push(...reviewPointProblems(parseReviewPoints(workItem.reviewText, vocabulary), { atClose: true }, vocabulary).map((problem) => `${FIXED_NAMES.review} : ${problem}`))
   }
   if (index) {
     const data = workItem.spec.data

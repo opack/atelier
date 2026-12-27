@@ -6,10 +6,12 @@ import { dirname, join, resolve } from 'node:path'
 import { OVERVIEW_USAGE, followUpReports, overviewModel, parseOverviewArguments } from '../overview.mjs'
 import { renderOverviewPage } from '../overview-page.mjs'
 import { explorerFor } from '../list-open.mjs'
+import { fetchWarning } from '../pointer-fetch.mjs'
 import { launch } from './list-open.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
-import { currentBranch } from './identifiers.mjs'
+import { clearBaseRefCache, currentBranch } from './identifiers.mjs'
+import { fetchRemote } from './remote.mjs'
 import { readProjectRefs, readWorkItemIndex } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
 import { problemsInputs, referenceFromRefs } from './problems.mjs'
@@ -60,6 +62,12 @@ export async function commandOverview(argumentList) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
+  // Fetched once, before any read of a ref, never pruned; in a companion, the project only (ADR 0018).
+  // A fetch that is not done never stops the command: its cause goes to the error output.
+  const fetched = fetchRemote(projectRoot, null)
+  clearBaseRefCache()
+  const warning = fetchWarning(fetched)
+  if (warning) console.error(warning)
   // Read once, before the reads: the end of the window of the history.
   const generatedAt = new Date().toISOString()
   const branch = currentBranch(atelierRootOf(projectRoot, config))
@@ -78,6 +86,7 @@ export async function commandOverview(argumentList) {
     versions,
     ready: report,
     referenceBranch,
+    fetch: fetched,
     reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',

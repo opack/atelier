@@ -10,7 +10,7 @@ signed_by: Opack
 signed_at: 2026-12-03
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: 549676152867c635cbc1f25e90038b161f0fa888
 last_slice: 3
 reviewed_commit: 19221dc14a4c14633bc4487a8644ae2ab6510bca

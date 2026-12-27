@@ -1,9 +1,10 @@
 // Relations read across branches (git cat-file) and shown by status and the session start hook.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, posix, resolve } from 'node:path'
 import { atelierRootOf, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
+import { workItemVocabulary } from '../language.mjs'
 import { parseFollowUps } from '../follow-ups.mjs'
 import { versionFacts } from '../work-item-facts.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
@@ -20,6 +21,12 @@ import { catFileBatch, gitOutput, gitRaw } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 
 // ---------- Work item index and relation summary ----------
+
+// The spec of the work item folder `directory`, from the root of the repository of the documents, with
+// `/` on every system.
+export function specFileOf(config, directory) {
+  return posix.join(config.workItemsDir.replaceAll('\\', '/'), directory, FIXED_NAMES.spec)
+}
 
 // Work items of the current tree, read from disk (uncommitted changes included): [{ id, directory,
 // data (spec header), facts (see versionFacts), path (absolute) }], sorted by directory name.
@@ -39,7 +46,7 @@ function workItemsHere(projectRoot, config) {
     const { data, body } = parseFrontMatter(readFileSync(specPath, 'utf8'))
     const planPath = join(path, FIXED_NAMES.plan)
     const planText = existsSync(planPath) ? readFileSync(planPath, 'utf8') : null
-    return [{ id, directory: name, data, path, facts: versionFacts({ data, specBody: body, planText, files: readdirSync(path) }) }]
+    return [{ id, directory: name, data, path, facts: versionFacts({ data, specBody: body, planText, files: readdirSync(path), specFile: specFileOf(config, name) }) }]
   })
 }
 
@@ -79,23 +86,27 @@ export function readWorkItemIndex(codeRoot, config, current = null) {
     return treesOf(workItemsTrees[index], { branch: shortRefName(ref), date, local: ref.startsWith('refs/heads/') })
   })
   const headDirectories = readHead ? treesOf(workItemsTrees[refs.length], {}) : []
-  const distinctTrees = [...new Set([...directories, ...headDirectories].map((directory) => directory.tree))]
-  const objects = catFileBatch(atelierRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
-  const facts = new Map(distinctTrees.map((tree, index) => {
+  // The facts name the spec, so they are those of a tree under a directory name.
+  const factsKey = ({ directory, tree }) => `${directory}\0${tree}`
+  const distinct = [...new Map([...directories, ...headDirectories].map((entry) => [factsKey(entry), entry])).values()]
+  const objects = catFileBatch(atelierRoot, distinct.flatMap(({ tree }) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
+  const facts = new Map(distinct.map((entry, index) => {
     const [listing, spec, plan] = objects.slice(index * 3, index * 3 + 3)
     if (!spec) {
-      return [tree, null]
+      return [factsKey(entry), null]
     }
     const { data, body } = parseFrontMatter(spec.content.toString('utf8'))
     const files = parseTreeEntries(listing.content, listing.id.length / 2).map((entry) => entry.name)
-    return [tree, versionFacts({ data, specBody: body, planText: plan?.content.toString('utf8') ?? null, files })]
+    return [factsKey(entry), versionFacts({ data, specBody: body, planText: plan?.content.toString('utf8') ?? null, files, specFile: specFileOf(config, entry.directory) })]
   }))
-  const branchHeaders = directories
-    .filter((directory) => facts.get(directory.tree))
-    .map(({ id, branch, date, local, directory, tree }) => ({ id, branch, date, local, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
-  const heads = headDirectories
-    .filter((directory) => facts.get(directory.tree))
-    .map(({ id, directory, tree }) => ({ id, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
+  const read = (entries) => entries.flatMap((entry) => {
+    const known = facts.get(factsKey(entry))
+    return known ? [{ ...entry, data: known.data, facts: known }] : []
+  })
+  const branchHeaders = read(directories)
+    .map(({ id, branch, date, local, directory, data, facts }) => ({ id, branch, date, local, directory, data, facts }))
+  const heads = read(headDirectories)
+    .map(({ id, directory, data, facts }) => ({ id, directory, data, facts }))
   const fullRefs = new Map()
   for (const { ref } of refs) {
     if (!fullRefs.has(shortRefName(ref))) {
@@ -147,10 +158,10 @@ export function readBranchRefs(codeRoot) {
 export function citedFollowUps(index, data) {
   const reports = new Map()
   for (const [id] of followUpReferencesOf({ here: data, branches: [] })) {
-    const path = index.get(id)?.herePath
+    const { here, herePath: path } = index.get(id) ?? {}
     const reportPath = path ? join(path, FIXED_NAMES.report) : null
     if (reportPath && existsSync(reportPath)) {
-      reports.set(id, parseFollowUps(readFileSync(reportPath, 'utf8')).map((followUp) => followUp.id))
+      reports.set(id, parseFollowUps(readFileSync(reportPath, 'utf8'), workItemVocabulary(here)).map((followUp) => followUp.id))
     }
   }
   return reports

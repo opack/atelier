@@ -15,7 +15,7 @@ adrs_reviewed: 0051
 slice_tdd: 
 tests_reviewed_at: 
 tests_commit: 
-slice: chantier
+slice: work-item
 overfit_checked_at: 
 slice_base: dd65ceea0986011868e93fc8211dadff5f31e944
 last_slice: 2

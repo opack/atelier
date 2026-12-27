@@ -12,7 +12,7 @@ rel_parent: EPIC-14
 rel_depends_on: FEAT-46
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: 78ab02d6c7b6802b93b4475018195e833061ea9f
 last_slice: 5
 reviewed_commit: 69f884dfc7a6ca0d4509594f3124880ed202cf97

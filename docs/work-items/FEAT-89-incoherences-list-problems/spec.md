@@ -13,7 +13,7 @@ rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: 
 tests_commit: 236a700
-slice: chantier
+slice: work-item
 slice_base: 9b5cfdf4c95a3e1f341f0831fb1ca76830237e43
 last_slice: 8
 reviewed_commit: c21bc5f4e85bd3d33d3012bda05b71b73daa144b

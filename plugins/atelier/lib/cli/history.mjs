@@ -5,9 +5,20 @@ import { atelierRootOf, DEFAULT_CONFIG } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
 import { branchAttachments, commitsInWindow, parseCommitDetails, parseCommitGraph } from '../history.mjs'
 import { documentVersions, firstDecisions } from '../history-decisions.mjs'
+import { languageProblem, workItemVocabulary } from '../language.mjs'
 import { parseHistory } from '../merge-commit.mjs'
 import { catFileBatch, gitRaw } from './common.mjs'
 import { mergeCommitHashes } from './merge-commit.mjs'
+
+// The vocabulary of the documents of each work item, from the header of its shown version in `versions`
+// (shownVersions), whatever its older versions say; null for an unknown language.
+function vocabulariesOf(versions) {
+  const headers = new Map(versions.map(({ id, data }) => [id, data]))
+  return (id) => {
+    const data = headers.get(id) ?? {}
+    return languageProblem(data) ? null : workItemVocabulary(data)
+  }
+}
 
 // Options that keep the output of `git log` free of what the git configuration of the user adds.
 const PLAIN_LOG = ['log', '--no-show-signature', '--encoding=UTF-8']
@@ -33,14 +44,14 @@ function readWindowCommits(root, graph, generatedAt) {
 
 // The signatures and verdicts of the known work items whose first commit may be in the window, from
 // the documents of `root`: two git calls, the second one only when a document changed in the window.
-function readDecisions(root, { workItemsDir, knownIds, graph, windowCommits, shallow }) {
+function readDecisions(root, { workItemsDir, knownIds, graph, windowCommits, shallow, vocabularyOf }) {
   if (!windowCommits.length) return []
   const log = gitRaw(root, [...PLAIN_LOG, '--full-history', '--diff-merges=first-parent', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', ...KNOWN_COMMITS, '--', workItemsDir])
   const windowHashes = new Set(windowCommits.map(({ hash }) => hash))
   const versions = documentVersions({ commits: parseHistory(log), workItemsDir, knownIds, windowHashes })
   const blobs = [...new Set(versions.map(({ blob }) => blob))]
   const texts = new Map(catFileBatch(root, blobs).flatMap((object, index) => (object ? [[blobs[index], object.content.toString('utf8')]] : [])))
-  return firstDecisions({ graph, versions, texts, shallow })
+  return firstDecisions({ graph, versions, texts, shallow, vocabularyOf })
 }
 
 // The merges of the known work items on `reference`, when the window has a commit to show them at. All
@@ -54,7 +65,7 @@ function readMerges(root, { workItemsDir, reference, knownIds, windowCommits, sh
 
 // What historySection reads of a repository. `documents`: it holds the work item documents. `code`: it
 // is the repository of the project, whose branches (`branches`) attach its bypasses.
-function readRepository({ repository, root, template, documents, code }, config, { knownIds, generatedAt, reference, branches }) {
+function readRepository({ repository, root, template, documents, code }, config, { knownIds, generatedAt, reference, branches, vocabularyOf }) {
   const shallow = gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
   const graph = readCommitGraph(root)
   const commits = readWindowCommits(root, graph, generatedAt)
@@ -62,7 +73,7 @@ function readRepository({ repository, root, template, documents, code }, config,
   const read = { workItemsDir, knownIds, windowCommits: commits, shallow }
   const kind = repository === 'companion' ? 'closure' : 'merge'
   const decisions = documents
-    ? [...readDecisions(root, { ...read, graph }), ...readMerges(root, { ...read, reference, kind })]
+    ? [...readDecisions(root, { ...read, graph, vocabularyOf }), ...readMerges(root, { ...read, reference, kind })]
     : []
   const attachments = code ? branchAttachments({ graph, ...branches }) : new Map()
   return { repository, template, shallow, commits, decisions, attachments }
@@ -91,10 +102,12 @@ function repositoriesOf(projectRoot, config) {
 // decisions, and why the merges cannot be read. `knownIds` (a Map by id): the known work items.
 // `reference`: revision of the reference branch in the repository of the documents, undefined when
 // unknown. `branches`: { refs, versions, referenceBranch } for branchAttachments, the refs and the
-// default branch being those of the repository of the project.
+// default branch being those of the repository of the project; the versions also give the language of
+// each work item.
 export function historyInputs(projectRoot, config, generatedAt, knownIds, reference, branches) {
+  const read = { knownIds, generatedAt, reference, branches, vocabularyOf: vocabulariesOf(branches.versions) }
   return {
-    repositories: repositoriesOf(projectRoot, config).map((repository) => readRepository(repository, config, { knownIds, generatedAt, reference, branches })),
+    repositories: repositoriesOf(projectRoot, config).map((repository) => readRepository(repository, config, read)),
     mergesUnavailable: reference ? null : 'no-reference-branch',
   }
 }
