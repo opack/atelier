@@ -17,6 +17,8 @@ export const WORK_ITEMS_STYLE = [
   '.state-done,.state-delivered,.state-abandoned{--row:#f2f2f2;--pill:#dcdcdc;color:#4d4d4d}',
   'tr[class]{background:var(--row)}',
   '.pill{display:inline-block;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit);white-space:nowrap}',
+  '.identifier{white-space:nowrap}',
+  'td ul{margin:0;padding-left:1rem}',
 ].join('')
 
 const CLOSED_STATES = ['done', 'delivered', 'abandoned']
@@ -65,30 +67,33 @@ function branchText({ branch, location }) {
   return [branch, shownIn].filter(Boolean).join(' ')
 }
 
-function causeText(cause) {
-  const text = textOf(TEXTS.causes, cause.cause)
-  return typeof text === 'function' ? text(cause) : (text ?? cause.cause)
-}
-
-function warningText(warning) {
-  const text = textOf(TEXTS.warnings, warning.code)
-  return typeof text === 'function' ? text(warning) : (text ?? warning.code)
+// The sentence of `code` in a dictionary of `TEXTS`, written from `datum` when it speaks of it; the
+// code itself when it is unknown.
+function sentence(dictionary, code, datum) {
+  const text = textOf(dictionary, code) ?? code
+  return typeof text === 'function' ? text(datum) : text
 }
 
 // The `<ul>` of `texts`, escaped here; nothing without one.
-function list(texts, e) {
+function bulletList(texts, e) {
   return texts.length ? `<ul>${texts.map((text) => `<li>${e(text)}</li>`).join('')}</ul>` : ''
 }
 
+// An identifier never breaks at its hyphen in a narrow column.
+function identifier(id, e) {
+  return `<span class="identifier">${e(id)}</span>`
+}
+
 function row(item, e) {
+  const causes = item.causes.map((cause) => sentence(TEXTS.causes, cause.cause, cause))
   const cells = [
-    e(item.id),
+    identifier(item.id, e),
     e(item.title),
-    e(item.parent.join(', ')),
+    item.parent.map((id) => identifier(id, e)).join(', '),
     e(item.lot ?? ''),
     `<span class="pill">${e(stateText(item))}</span>`,
     e(progressText(item)),
-    list(item.causes.map(causeText), e),
+    bulletList(causes, e),
     e(branchText(item)),
   ]
   return `<tr class="state-${e(item.state)}">${cells.map((html) => `<td>${html}</td>`).join('')}</tr>`
@@ -112,7 +117,9 @@ function aboveTable(model, e, reasonText) {
   }
   const { wip, warnings } = model.ready
 
-  return `${list(warnings.map(warningText), e)}<p>${e(TEXTS.wip(wip.count, wip.limit, wip.reached))}</p>`
+  const texts = warnings.map((warning) => sentence(TEXTS.warnings, warning.code, warning))
+
+  return `${bulletList(texts, e)}<p>${e(TEXTS.wip(wip.count, wip.limit, wip.reached))}</p>`
 }
 
 // The body of the section (after its heading). `model` is the model of the overview.
