@@ -126,7 +126,7 @@ Le sous-agent `test-reviewer` relit les tests avant leur gel à tous les niveaux
 
 - Il cherche l’assertion qui vérifie chaque critère et ses cas limites, jamais la simple présence d’un test.
 - Il est lancé une fois, en lecture seule, avec les listes que calcule `atelier new-tests --json` : les tests nouveaux et les fichiers à relire en entier, où toute correction d’un test est une décision.
-- Il classe chaque point : correction directe (ajouter ou renforcer un test, jamais retirer un test redondant), décision, information. Dans le doute, c’est une décision, et une correction qui touche la spec, un test figé ou une interface publique en est toujours une.
+- Il classe chaque point : correction directe (ajouter ou renforcer un test, ou reformuler un test nouveau sans changer ses assertions, jamais retirer un test redondant), décision, information. Dans le doute, c’est une décision, et une correction qui touche la spec, un test figé ou une interface publique en est toujours une.
 - Il n’a ni bloquant ni identifiant de point : un défaut grave qui se corrige en ajoutant un test est une correction directe.
 
 ## Des relectures exigées par la CLI

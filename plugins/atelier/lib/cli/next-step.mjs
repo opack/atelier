@@ -1,6 +1,6 @@
 // status command and session start hook: where the active work item stands and its next step.
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bandFooter, bandLines } from '../band.mjs'
 import { FIXED_NAMES } from '../common.mjs'
@@ -92,10 +92,16 @@ function printCompanionProblem(summary, options) {
   }
 }
 
-// The work item folders of the JSON status (`workItem.directory`, `workItemsDirectory`)
+// The folders of the JSON status (`workItem.directory`, `workItemsDirectory`, `codeReferencesDirectory`)
 // are written with `/` on every system; the roots keep the form of their source (AC-2).
 function slashed(path) {
   return path.replaceAll('\\', '/')
+}
+
+// The folder of the reference files at the atelier root, for the agents to read; null when absent or empty.
+function codeReferencesDirectory(atelierRoot) {
+  const directory = resolve(atelierRoot, FIXED_NAMES.codeReferencesDir)
+  return existsSync(directory) && readdirSync(directory).length > 0 ? slashed(directory) : null
 }
 
 // Supervision of the work item for the summaries: { supervision, supervisionProblem }, both null without a spec.
@@ -163,6 +169,7 @@ export function readStatus(options) {
     codeRoot: projectRoot,
     atelierRoot: roots.atelierRoot,
     workItemsDirectory: slashed(resolve(config.atelierRoot, config.workItemsDir)),
+    codeReferencesDirectory: codeReferencesDirectory(config.atelierRoot),
     // Only the JSON output carries it: neither the band nor the text read git for it.
     copyConfigured: options.includes('--json') ? copyConfigured(projectRoot, roots) : null,
     companionProblem: null,

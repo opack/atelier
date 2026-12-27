@@ -8,6 +8,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
   - La page Référence > Templates inclut les fichiers de `plugins/atelier/templates/` au build : à mettre à jour si un template est ajouté ou renommé.
   - La version affichée (nav, page d'installation) est lue au build dans `plugins/atelier/.claude-plugin/plugin.json` : ne jamais la recopier à la main.
 - `docs/adr/` : les ADR acceptés (`superseded/` pour les remplacés) ; un ADR proposé vit dans `adr/` du dossier du chantier jusqu'à son acceptation par `/atelier:adr`.
+- `docs/code-references/` : copies de fichiers à imiter pour leur style (leur `README.md` dit quoi), réservées à l'utilisateur : lui seul les écrit.
 - `plugins/atelier/` : le plugin.
   - `skills/` (commandes `/atelier:*`, dont le cycle TDD `tests` puis `build`)
   - `agents/`
