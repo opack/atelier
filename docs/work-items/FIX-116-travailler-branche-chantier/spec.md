@@ -12,6 +12,8 @@ rel_depends_on: FEAT-69
 signed_by: Opack
 signed_at: 2026-12-26
 spec_reviewed_at: 2026-12-26
+reviewed_commit: c7c5368e935fb9a5d29e7dac1a65912b1b698306
+slice: 1
 ---
 
 # FIX-116 /atelier:new crée toujours la branche du chantier, sauf demande explicite de rester
