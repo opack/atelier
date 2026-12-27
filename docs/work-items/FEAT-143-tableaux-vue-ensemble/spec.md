@@ -141,6 +141,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-17 : Étant donné la page générée, quand on la lit sans exécuter le JavaScript, alors toutes les lignes, les compteurs et les liens y sont, la barre de filtres est masquée et les boutons de tri des en-têtes sont désactivés.
 - [ ] AC-18 : Étant donné les modules embarqués dans la page, quand la suite de tests tourne, alors elle vérifie que chacun n'a aucun import et que chacune de ses fonctions exportées s'exécute seule (suite FEAT-89/F2).
 - [ ] AC-19 : Étant donné la demande « les suites qui parlent de lenteur des tests » à `/atelier:follow-ups`, quand une suite parle de durée d'exécution sans employer « lenteur », alors la skill la retient (vérifié par un essai sur ce dépôt à la revue).
+- [ ] AC-20 : Étant donné un FEAT signé sans plan ni dépendance, en projet comme en compagnon, quand son `plan.md` est commité, alors son `state` passe de `ready` à `in-progress`.
 - [ ] AC-21 : Étant donné des chantiers de chaque état, quand `atelier list --ready` est lancée, en texte et en JSON, alors les prêts, les bloqués et le compte des travaux en cours sont ceux de `state` dans la page (EPIC exclus), et les brouillons sont dans leur propre groupe avec leurs causes.
 - [ ] AC-22 : Étant donné la page générée, quand on lit son HTML, alors chaque en-tête de tri est un bouton dans une cellule qui porte `aria-sort`, chaque filtre a une étiquette, le nombre de résultats est dans une zone `aria-live`, et chaque identifiant de la colonne Identifiant reçoit le focus et est relié à la popup par `aria-describedby` ; le contraste AA des couleurs d'état est calculé une fois et noté au bilan.
 
@@ -169,3 +170,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
   - §2 et §3 : ni champ `started_at`, ni commande qui l'écrit, ni appel dans `plan`, `write-tests` et `build` ; l'ADR 0067 n'a plus d'objet.
   - AC-20 et AC-23 supprimés, sans renuméroter ; AC-1 et AC-5 : « sans plan » remplace « sans trace de travail » ; AC-21 : plus de FIX prêt.
   - Reporté à FEAT-147, sans rien changer à la page : un FIX, TEC ou SPIKE signé sans plan est jugé prêt ou bloqué. D'ici là, il reste « En cours » dès sa signature, comme aujourd'hui.
+- 2026-12-27 : nouvel AC-20, le passage de « Prêt » à « En cours » par le plan, en projet comme en compagnon, parce que l'amendement précédent a retiré avec `started_at` le seul critère qui vérifiait « commencé » en compagnon, et que `atelier check-plan` lit encore l'identifiant AC-20 en tête d'une de ses lignes.
