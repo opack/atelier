@@ -144,7 +144,7 @@ export type EpicPlanLotProblem = {
   workItems: string[]
 }
 
-// A started work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
+// A signed work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
 // than `staleDays` days old), or whose branch exists neither locally nor remotely.
 export type StaleProblem =
   | { id: string; lastCommitAt: string; stale: boolean }

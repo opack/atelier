@@ -54,7 +54,7 @@ export function problemsBody(problems, escape) {
   if (problems.epicPlans.length) {
     families.push(`<h3>${e(texts.epicPlans)}</h3>${list(problems.epicPlans.map((problem) => item(formatEpicPlanProblem(problem))))}`)
   }
-  // Judged on what the generation found: started work items that are not stale do not count.
+  // Judged on what the generation found: signed work items that are not stale do not count.
   const anything = problems.duplicates.length || problems.bypasses.length || problems.epicPlans.length || problems.stale.some((problem) => problem.code || problem.stale)
   if (!anything) {
     parts.push(`<p data-problems-none>${e(texts.none)}</p>`)

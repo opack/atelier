@@ -1,4 +1,5 @@
-// list --ready command: the ready and blocked work items, each judged in the tree of its base branch.
+// list --ready command: the ready and blocked work items and the drafts, each judged in the tree of
+// its base branch.
 // Reads git (reference branch, refs, ancestry); the rules are in ../ready.mjs and ../integration.mjs.
 
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
