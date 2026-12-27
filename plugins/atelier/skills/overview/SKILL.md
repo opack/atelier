@@ -1,5 +1,5 @@
 ---
-description: Écrit la page de la vue d'ensemble des chantiers (tableau, prêts et bloqués, suites ouvertes des bilans, incohérences, historique des 30 derniers jours, relations) et l'ouvre dans le navigateur, ou donne son chemin.
+description: Écrit la page de la vue d'ensemble des chantiers (tableau des chantiers et leur état, suites ouvertes des bilans, incohérences, historique des 30 derniers jours, relations) et l'ouvre dans le navigateur, ou donne son chemin.
 ---
 
 # Vue d'ensemble des chantiers
@@ -10,7 +10,9 @@ Lance `atelier overview --open` et rends à l'utilisateur le chemin de la page q
 
 La commande récupère d'abord le remote elle-même, sans élaguer : ne lance aucun `git fetch` avant elle. Si la récupération n'aboutit pas, la page est écrite quand même et son en-tête dit qu'elle est peut-être incomplète ; la cause est sur la sortie d'erreur.
 
-La page montre, entre « Prêts et bloqués » et « Relations », la section « Suites ouvertes » : les suites ouvertes et en cours des bilans des chantiers clos, jugées dans la branche de référence (pas dans l'arbre courant, contrairement à `/atelier:follow-ups`). Sans branche de référence, elle est marquée « non disponible ». Le modèle (`atelier overview --json`) les porte dans sa section `followUps`.
+La page montre, en tête, la section « Chantiers » : un seul tableau, une ligne par chantier avec son état, et au-dessus les travaux en cours et les avertissements du calcul des prêts.
+
+La page montre ensuite, entre « Chantiers » et « Relations », la section « Suites ouvertes » : les suites ouvertes et en cours des bilans des chantiers clos, jugées dans la branche de référence (pas dans l'arbre courant, contrairement à `/atelier:follow-ups`). Sans branche de référence, elle est marquée « non disponible ». Le modèle (`atelier overview --json`) les porte dans sa section `followUps`.
 
 La page montre aussi, avant « Relations », la section « Incohérences » : doublons, chantiers à l’arrêt, débrayages des worktrees et écarts entre plan d’EPIC et enfants (les mêmes que `/atelier:list` avec `atelier list --problems`). Le modèle les porte dans sa section `problems`. L’âge des chantiers à l’arrêt se juge à l’affichage, par le JavaScript de la page, à l’heure où elle est ouverte ; sans JavaScript, elle montre la date du dernier commit des chantiers signés et le seuil.
 

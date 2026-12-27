@@ -8,6 +8,7 @@ import * as script from './overview-script.mjs'
 import { historyBody } from './overview-page-history.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
+import { WORK_ITEMS_STYLE, workItemsBody } from './overview-page-work-items.mjs'
 
 export { TEXTS, textOf }
 
@@ -33,100 +34,8 @@ function utcDate(iso) {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`
 }
 
-const stepLabel = (step) => textOf(TEXTS.steps, step) ?? step
-const cell = (html) => `<td>${html}</td>`
-const table = (heads, rows) => `<table><thead><tr>${heads.map((head) => `<th scope="col">${e(head)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
-
-function sliceText(slice) {
-  return slice ? TEXTS.slice(slice.current, slice.count) : ''
-}
-
-function workItemStep(item) {
-  return item.unreadable ? TEXTS.unreadableStep(stepLabel(item.step), item.unreadable.key, item.unreadable.value) : stepLabel(item.step)
-}
-
-function workItemRow(item, { delivery }) {
-  const cells = [
-    item.id,
-    item.type,
-    item.title,
-    item.status,
-    workItemStep(item),
-    sliceText(item.slice),
-    item.branch ?? '',
-    item.location ?? TEXTS.here,
-  ]
-  if (delivery) {
-    cells.push(item.awaitingDelivery ? TEXTS.awaitingDelivery : '')
-  }
-  return `<tr>${cells.map((text) => cell(e(text))).join('')}</tr>`
-}
-
-function workItemHeads(delivery) {
-  const { columns } = TEXTS
-  return [columns.id, columns.type, columns.title, columns.status, columns.step, columns.slice, columns.branch, columns.location, ...(delivery ? [columns.delivery] : [])]
-}
-
 function workItemsSection(model) {
-  const heading = `<h2>${e(TEXTS.sections.workItems)}</h2>`
-  if (!model.workItems.length) {
-    return `<section>${heading}<p>${e(TEXTS.noWorkItems)}</p></section>`
-  }
-  const open = model.workItems.filter((item) => !item.closed)
-  const closed = model.workItems.filter((item) => item.closed)
-  const parts = [heading]
-  if (open.length) {
-    parts.push(`<h3>${e(TEXTS.openTitle)}</h3>`, table(workItemHeads(false), open.map((item) => workItemRow(item, { delivery: false }))))
-  } else {
-    parts.push(`<p>${e(TEXTS.noOpenWorkItems)}</p>`)
-  }
-  if (closed.length) {
-    const awaiting = closed.filter((item) => item.awaitingDelivery).length
-    parts.push(`<details><summary>${e(TEXTS.closedSummary(closed.length, awaiting))}</summary>${table(workItemHeads(true), closed.map((item) => workItemRow(item, { delivery: true })))}</details>`)
-  }
-  return `<section>${parts.join('')}</section>`
-}
-
-function causeText(cause) {
-  const text = textOf(TEXTS.causes, cause.cause)
-  return typeof text === 'function' ? text(cause) : (text ?? cause.cause)
-}
-
-function warningText(warning) {
-  const text = textOf(TEXTS.warnings, warning.code)
-  return typeof text === 'function' ? text(warning) : (text ?? warning.code)
-}
-
-function readyRow(item) {
-  const causes = item.causes ? `<ul>${item.causes.map((cause) => `<li>${e(causeText(cause))}</li>`).join('')}</ul>` : ''
-  const cells = [item.id, item.type, item.title, item.status, stepLabel(item.step), item.location ?? TEXTS.here].map((text) => cell(e(text)))
-  cells.push(cell(e(item.parent.join(', '))))
-  cells.push(...(item.causes ? [cell(causes)] : []))
-  return `<tr>${cells.join('')}</tr>`
-}
-
-function readyTable(items) {
-  const { columns } = TEXTS
-  const blocked = items.some((item) => item.causes)
-  const heads = [columns.id, columns.type, columns.title, columns.status, columns.step, columns.location, columns.parent, ...(blocked ? [columns.causes] : [])]
-  return table(heads, items.map(readyRow))
-}
-
-function readySection(model) {
-  const { ready, blocked, wip, warnings } = model.ready
-  const parts = [`<h2>${e(TEXTS.sections.ready)}</h2>`]
-  if (warnings.length) {
-    parts.push(`<ul>${warnings.map((warning) => `<li>${e(warningText(warning))}</li>`).join('')}</ul>`)
-  }
-  parts.push(`<p>${e(TEXTS.wip(wip.count, wip.limit, wip.reached))}</p>`)
-  if (!ready.length && !blocked.length) {
-    const unjudged = warnings.some((warning) => warning.code === 'no-reference-branch')
-    parts.push(`<p>${e(unjudged ? TEXTS.noneJudged : TEXTS.noneToJudge)}</p>`)
-  } else {
-    parts.push(`<h3>${e(TEXTS.readyTitle)}</h3>`, ready.length ? readyTable(ready) : `<p>${e(TEXTS.noReady)}</p>`)
-    parts.push(`<h3>${e(TEXTS.blockedTitle)}</h3>`, blocked.length ? readyTable(blocked) : `<p>${e(TEXTS.noBlocked)}</p>`)
-  }
-  return `<section>${parts.join('')}</section>`
+  return `<section><h2>${e(TEXTS.sections.workItems)}</h2>${workItemsBody(model, { escape: e, reasonText: unavailableReason })}</section>`
 }
 
 function followUpItem(followUp) {
@@ -229,7 +138,9 @@ function relationsSection(model) {
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
-const SECTIONS = ['workItems', 'ready', 'followUps', 'problems', 'history', 'relations']
+const SECTIONS = ['workItems', 'followUps', 'problems', 'history', 'relations']
+// Parts of the model that may be unavailable and that a section says in its own place.
+const KNOWN_PARTS = [...SECTIONS, 'ready']
 
 const unavailableReason = (reason) => textOf(TEXTS.unavailableReasons, reason) ?? reason
 
@@ -237,9 +148,9 @@ function unavailableSection(entry) {
   return `<section><h2>${e(TEXTS.sections[entry.section])}</h2><p>${e(TEXTS.sectionUnavailable(unavailableReason(entry.reason)))}</p></section>`
 }
 
-// Entries whose section the page does not draw: listed after the sections.
+// Entries the page does not know: listed after the sections.
 function unknownUnavailable(entries) {
-  const unknown = entries.filter((entry) => !SECTIONS.includes(entry.section))
+  const unknown = entries.filter((entry) => !KNOWN_PARTS.includes(entry.section))
   if (!unknown.length) {
     return ''
   }
@@ -276,7 +187,6 @@ export function renderOverviewPage(model) {
   const drawn = {
     workItems: workItemsSection,
     relations: relationsSection,
-    ready: readySection,
     followUps: followUpsSection,
     problems: problemsSection,
     history: historySection,
@@ -287,7 +197,7 @@ export function renderOverviewPage(model) {
   })
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>
-<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}</style></head>
+<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${WORK_ITEMS_STYLE}</style></head>
 <body>
 <main>${header(model)}${sections.join('')}</main>
 <script type="application/json" id="atelier-overview">${embedJson(model)}</script>

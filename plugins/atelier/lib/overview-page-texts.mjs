@@ -4,6 +4,7 @@
 import { HISTORY_PAGE_TEXTS } from './overview-page-history.mjs'
 import { PROBLEMS_PAGE_TEXTS } from './overview-page-problems.mjs'
 import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // A setting value as the CLI writes it (a string between quotes, anything else as JSON); a string stays as written.
 const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringify(value))
@@ -31,6 +32,16 @@ export const TEXTS = {
     'epic-close': 'enfants clos : à clôturer',
     'epic-abandon': 'enfants clos, aucun livré : à abandonner',
     unreadable: 'illisible',
+  },
+  states: {
+    draft: 'Brouillon',
+    ready: 'Prêt',
+    blocked: 'Bloqué',
+    signed: 'Signé',
+    'in-progress': 'En cours',
+    done: 'Clos',
+    delivered: 'Livré',
+    abandoned: 'Abandonné',
   },
   unreadableStep: (label, key, value) => `${label} (${key} : « ${value} »)`,
   fallbackReasons: {
@@ -79,25 +90,17 @@ export const TEXTS = {
   graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
   problems: PROBLEMS_PAGE_TEXTS,
   history: HISTORY_PAGE_TEXTS,
-  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', problems: 'Incohérences', history: 'Historique', relations: 'Relations' },
+  sections: { workItems: 'Chantiers', followUps: 'Suites ouvertes', problems: 'Incohérences', history: 'Historique', relations: 'Relations' },
   // Reasons of unavailability by code; an unknown code is shown as written.
   unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
   unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
   sectionUnavailable: (reason) => `Section non disponible : ${reason}`,
-  openTitle: 'Ouverts',
   noWorkItems: 'Aucun chantier',
-  noOpenWorkItems: 'Aucun chantier ouvert',
-  closedSummary: (count, awaiting) => `Clos : ${count}${awaiting ? `, dont ${awaiting} en attente de livraison` : ''}`,
   awaitingDelivery: 'Clos (en attente de livraison)',
-  here: 'ici',
-  slice: (current, count) => `${current}/${count}${current > count ? ' (absente du plan)' : ''}`,
-  columns: { id: 'Identifiant', type: 'Type', title: 'Titre', status: 'Statut de la spec', step: 'Étape', slice: 'Tranche', branch: 'Branche', location: 'Emplacement', delivery: 'Livraison', parent: 'Parent', causes: 'Causes' },
-  readyTitle: 'Prêts',
-  blockedTitle: 'Bloqués',
-  noReady: 'Aucun chantier prêt',
-  noBlocked: 'Aucun chantier bloqué',
-  noneToJudge: 'Aucun chantier non commencé',
-  noneJudged: 'Aucun chantier jugé : branche de référence introuvable.',
+  shownIn: (location) => `(lu dans ${location})`,
+  slice: (current, count) => `tranche ${current}/${count}${current > count ? ' (absente du plan)' : ''}`,
+  columns: ['Identifiant', 'Titre', 'EPIC', VOCABULARY.epicPlan.columns.lot, 'État', 'Avancement', 'Causes', 'Branche'],
+  readyUnavailable: (reason) => `Calcul des prêts non disponible : ${reason}`,
   noFollowUps: 'Aucune suite ouverte.',
   followUpStates: { open: 'ouverte', 'in-progress': 'en cours' },
   followUpClosedAt: (date) => `origine close le ${date}`,
@@ -107,7 +110,7 @@ export const TEXTS = {
   followUpCitedBy: (citers) => `citée par ${citers}`,
   followUpCiter: (id, branches) => `${id} (${branches})`,
   referenceBranchOnly: 'branche de référence',
-  wip: (count, limit, reached) => `Travaux en cours : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
+  wip: (count, limit, reached) => `Travaux en cours (hors EPIC) : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
 }
 
 // Text of `code` in a dictionary of `TEXTS`: an own entry only, never one of the prototype.
