@@ -16,6 +16,7 @@ slice_tdd: yes
 tests_reviewed_at: 2026-12-27
 tests_commit: 9a3283b
 slice: 1
+overfit_checked_at: 2026-12-27
 ---
 
 # FEAT-143 Tableaux exploitables dans la vue d'ensemble
