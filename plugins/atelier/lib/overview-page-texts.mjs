@@ -87,6 +87,15 @@ export const TEXTS = {
   },
   relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },
   followUp: (followUp) => `suite ${followUp}`,
+  // The relations of the popup of an identifier, in both directions, in the order shown.
+  popupRelations: {
+    dependsOn: 'dépend de',
+    awaitedBy: 'attendu par',
+    origin: 'a pour origine',
+    originOf: 'à l’origine de',
+    replaces: 'remplace',
+    replacedBy: 'remplacé par',
+  },
   noRelations: 'Aucune relation à montrer',
   graphTitle: 'Graphe des relations entre chantiers',
   graphNotFound: 'introuvable',

@@ -2,6 +2,7 @@
 // tables, and the anchors of those rows. Pure: `escape` is given by the page.
 
 import { WORK_ITEM_TYPES } from './common.mjs'
+import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
 
 // An identifier, alone or with its follow-up (`TEC-1/F2`), and not a part of a longer word, of a file name
 // or of a branch name. The first group is the work item.
@@ -23,7 +24,7 @@ export function linkWriter(model, escape) {
   function linked(found, workItemId) {
     const target = [found, workItemId].find((candidate) => rows.has(candidate))
 
-    return target ? `<a href="#${rowAnchor(target)}">${found}</a>` : found
+    return target ? `<a href="#${rowAnchor(target)}" ${DESCRIBED_BY_POPUP}>${found}</a>` : found
   }
 
   return (text) => escape(text).replace(IDENTIFIER, linked)

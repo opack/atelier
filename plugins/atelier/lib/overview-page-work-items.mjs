@@ -8,6 +8,7 @@
 import { workItemNumber } from './identifiers.mjs'
 import { byNumber } from './list.mjs'
 import { rowAnchor } from './overview-page-links.mjs'
+import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
 import { bulletList, identifier, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { countersHtml, FILTERS_STYLE, workItemsFilterBar } from './overview-page-work-items-filters.mjs'
@@ -35,7 +36,7 @@ const STEP_ORDER = ['plan', 'tests', 'build', 'work-item-review', 'reviewed', 'e
 const SLICE_SPAN = 1000
 // The columns of the table, in order (see `tableHtml`); their titles are `TEXTS.workItems.columns`.
 const COLUMNS = [
-  { key: 'id', cell: (item, { e }) => ({ html: identifier(item.id, e), sortValue: workItemNumber(item.id), searched: true }) },
+  { key: 'id', cell: idCell },
   { key: 'title', cell: (item, { link }) => ({ html: link(item.title), searched: true }) },
   { key: 'epic', cell: (item, { link }) => ({ ...identifiersCell(item.parent, link), searched: true }) },
   { key: 'lot', cell: (item, { e }) => ({ html: e(item.lot ?? ''), sortValue: item.lot }) },
@@ -44,6 +45,13 @@ const COLUMNS = [
   { key: 'causes', cell: causesCell },
   { key: 'branch', cell: (item, { e }) => ({ html: e(branchText(item)), searched: true }) },
 ]
+
+// Without a link: its identifier takes the focus, to open the popup.
+function idCell(item, { e }) {
+  const html = identifier(item.id, e, ` tabindex="0" ${DESCRIBED_BY_POPUP}`)
+
+  return { html, sortValue: workItemNumber(item.id), searched: true }
+}
 
 function groupRank(item) {
   const openEpic = item.type === 'EPIC' && !CLOSED_STATES.includes(item.state)

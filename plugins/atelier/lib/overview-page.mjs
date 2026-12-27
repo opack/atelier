@@ -2,15 +2,16 @@
 // Pure: no reading of git, of the disk or of the environment. Every displayed text comes from
 // `TEXTS` (overview-page-texts.mjs); every datum of the model goes through `escapeHtml`, which `linkWriter`
 // (overview-page-links.mjs) follows with the links in the texts; the model itself is embedded by
-// `embedJson`. One executable script (the modules `overview-script.mjs` and `overview-table-script.mjs`,
-// ADR 0034), no external resource.
+// `embedJson`. One executable script (the modules `lib/*-script.mjs`, ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
+import * as popupScript from './overview-popup-script.mjs'
 import * as script from './overview-script.mjs'
 import * as tableScript from './overview-table-script.mjs'
 import { FOLLOW_UPS_STYLE, followUpsSection } from './overview-page-follow-ups.mjs'
 import { historyBody } from './overview-page-history.mjs'
 import { linkWriter } from './overview-page-links.mjs'
+import { POPUP_STYLE, popupHtml } from './overview-page-popup.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
 import { TABLE_STYLE } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
@@ -154,10 +155,10 @@ function header(model) {
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
 
 // The one executable script: the functions of the embedded modules as written there, then the code that
-// starts the tables, judges the age at the display date and marks the halted items by `textContent` (no
+// starts the tables and the popup, judges the age at the display date and marks the halted items by `textContent` (no
 // datum of the model in it).
 function pageScript() {
-  const functions = [script, tableScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
+  const functions = [script, tableScript, popupScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
   const run = `
 (function () {
   var tableHelpers = { ${Object.keys(tableScript).join(', ')} }
@@ -165,7 +166,10 @@ function pageScript() {
 
   var node = document.getElementById('atelier-overview')
   if (!node) { return }
-  var problems = JSON.parse(node.textContent).problems
+  var model = JSON.parse(node.textContent)
+  var popupHelpers = { ${Object.keys(popupScript).join(', ')} }
+  startPopup(document, model.relations, popupHelpers)
+  var problems = model.problems
   var halted = haltedWorkItems(problems.stale, problems.staleDays, new Date().toISOString())
   markHalted(document, halted, { before: ${JSON.stringify(TEXTS.problems.haltedBefore)}, after: ${JSON.stringify(TEXTS.problems.haltedAfter)} })
 })()`
@@ -188,9 +192,10 @@ export function renderOverviewPage(model) {
   })
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>
-<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}</style></head>
+<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}${POPUP_STYLE}</style></head>
 <body>
 <main>${header(model)}${sections.join('')}</main>
+${popupHtml(e)}
 <script type="application/json" id="atelier-overview">${embedJson(model)}</script>
 <script>${pageScript()}</script>
 </body></html>

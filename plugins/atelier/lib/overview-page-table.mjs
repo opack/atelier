@@ -26,8 +26,8 @@ export const TABLE_STYLE = [
 ].join('')
 
 // An identifier never breaks at its hyphen in a narrow column. `write`: `e`, or `link` to link it.
-export function identifier(id, write) {
-  return `<span class="identifier">${write(id)}</span>`
+export function identifier(id, write, attributes = '') {
+  return `<span class="identifier"${attributes}>${write(id)}</span>`
 }
 
 // The `<ul>` of `items`, each already escaped; nothing without one. The space keeps their words apart in
