@@ -1,7 +1,7 @@
 # Plan : {{ID}} {{TITLE}}
 
 ## Approach
-<!-- 2 to 5 lines: the chosen solution and why this one rather than another. -->
+<!-- 2 to 5 lines: the chosen solution. Discarded options and reasons go in decisions.md. -->
 
 ## Files and layers touched
 <!-- - path : role of the change -->

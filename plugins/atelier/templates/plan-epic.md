@@ -5,7 +5,7 @@ en fin de tableau, que seule la CLI écrit (`atelier epic-lot`) : les écarts vo
 la confrontation prévu / réalisé dans report.md. -->
 
 ## Approche
-<!-- 2 à 5 lignes : comment la vision se découpe et dans quel ordre on la réalise, et pourquoi. -->
+<!-- 2 à 5 lignes : comment la vision se découpe et dans quel ordre on la réalise. Options écartées et raisons vont dans decisions.md. -->
 
 ## Lots
 <!-- Un lot = un chantier enfant à ouvrir (/atelier:new, avec rel_parent: {{ID}}), livrable seul.

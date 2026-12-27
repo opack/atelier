@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES, parseFrontMatter } from '../common.mjs'
 import { isWithin } from '../companion.mjs'
 import { buildCommitSubject, resolveTemplate } from '../conventions.mjs'
+import { lengthWarnings, WORD_LIMITS } from '../document-length.mjs'
 import { parentsOf, parseRelations } from '../relations.mjs'
 import { pushPlan } from '../remote.mjs'
 import { remoteOfBranch, remotesOf } from './remote.mjs'
@@ -49,15 +50,31 @@ function pushCompanion(atelierRoot) {
   console.warn(`Avertissement : le push de ${branch} vers ${remote} a échoué, le commit reste local (${reason}).`)
 }
 
+// Header of the spec of the work item in `directory`, empty when it has no spec.
+function specDataOf(directory) {
+  const specPath = join(directory, FIXED_NAMES.spec)
+  return existsSync(specPath) ? parseFrontMatter(readFileSync(specPath, 'utf8')).data : {}
+}
+
 // The `plan.md` of the parent EPIC of the work item `id` (FEAT-108), the only file of another work item
 // that is accepted: the lot written by `atelier epic-lot` goes in the commit of the child. Null when the
 // child has no parent or the parent has no folder here.
 function parentPlanPath(projectRoot, config, id, directory) {
-  const specPath = join(directory, FIXED_NAMES.spec)
-  const own = existsSync(specPath) ? parseRelations(parseFrontMatter(readFileSync(specPath, 'utf8')).data).parent : []
+  const own = parseRelations(specDataOf(directory)).parent
   const [parentId] = parentsOf(workItemIndex(projectRoot, config), id, own)
   const parentDirectory = parentId ? findWorkItemDirectory(projectRoot, config, parentId) : null
   return parentDirectory ? join(parentDirectory, FIXED_NAMES.plan) : null
+}
+
+// Warns about the documents of the folder of the work item named among `paths` and longer than their limit,
+// changed or not; a deleted one is left out. Never fails the command.
+function warnLongDocuments(directory, paths) {
+  const named = new Set(paths.map(canonicalPath))
+  const documents = Object.keys(WORD_LIMITS)
+    .map((name) => ({ name, path: join(directory, name) }))
+    .filter(({ path }) => named.has(canonicalPath(path)) && existsSync(path))
+    .map(({ name, path }) => ({ name, text: readFileSync(path, 'utf8') }))
+  for (const line of lengthWarnings(documents, specDataOf(directory))) console.warn(line)
 }
 
 export function commandCommitDocs([id, description, ...files]) {
@@ -104,5 +121,6 @@ export function commandCommitDocs([id, description, ...files]) {
     fail(`Commit impossible dans ${atelierRoot} : ${output}`)
   }
   console.log(`Commit : ${subject.value}`)
+  warnLongDocuments(directory, paths)
   if (companion) pushCompanion(atelierRoot)
 }

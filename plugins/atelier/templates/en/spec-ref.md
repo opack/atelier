@@ -17,7 +17,7 @@ signed_at:
 <!-- Golden rule: behavior does not change. If it changes, it is a FEAT or a FIX. -->
 
 ## 1. Scope
-<!-- Modules, files, layers involved. State explicitly what is out of scope. -->
+<!-- Modules, layers involved; files only if they bound the scope, their list goes in plan.md. State explicitly what is out of scope. -->
 
 ## 2. Why now
 <!-- The pain, measurable if possible: recurring bugs, lost time, duplication, blocked feature.
@@ -47,4 +47,4 @@ Format: - AC-1 : Given …, when …, then … -->
 - <what it proves> : `file › name` -->
 
 ## Amendments
-<!-- After signature: one dated entry per change to the spec. -->
+<!-- After signature: one dated entry per change to the spec. A review point is cited there in one line that stands on its own: “SDn accepted: the threshold warns without blocking”. -->
