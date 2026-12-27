@@ -34,3 +34,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-26 : FEAT-146 rejoint EPIC-14 par un lot 9
 - Contexte : aucun lot du plan ne visait la livraison chez le client.
+
+## 2026-12-27 : la PR se retrouve seule par la branche quand un seul chantier la déclare
+- Contexte : donner ou valider un lien était un geste de plus qu'en projet, contre le « un seul mode » d'EPIC-14.
+- Écarté : écrire `pr_url` aussi en projet, parce que ce serait un commit et une CI de plus par PR pour une information que la branche de référence donne déjà.
+- Conséquence : remplace l'entrée du 2026-12-26 sur le lien manquant, qui ne vaut plus que pour une branche partagée ; `pr_url` et `/atelier:delivered` sont des secours.
+- Portée : projet, ADR 0068
+
+## 2026-12-27 : un chantier est livré dès sa première PR fusionnée
+- Contexte : une PR complémentaire peut suivre la première, dans la foulée ou plus tard.
+- Écarté : juger la PR la plus récente, parce qu'une complémentaire ouverte ramènerait le chantier à « Clos ».
+- Conséquence : une complémentaire oubliée ne se voit pas, comme en projet ; un complément suivi passe par un nouveau chantier.
+- Portée : projet, ADR 0068
+
+## 2026-12-27 (Claude) : une PR fusionnée avant la création du chantier est ignorée
+- Contexte : une branche longue (`dev`) déclarée par un seul chantier porte aussi d'anciennes PR, qui le feraient passer pour livré.
