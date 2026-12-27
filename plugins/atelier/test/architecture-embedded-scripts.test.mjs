@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { describe, it } from 'node:test'
+import vm from 'node:vm'
+import { renderOverviewPage } from '../lib/overview-page.mjs'
+import { modelOf, pageScripts } from './helpers-overview-page.mjs'
+import { readSource } from './helpers.mjs'
+
+// Rules of the JavaScript embedded in the overview page (ADR 0034): it comes from the modules
+// `lib/*-script.mjs` only, embedded function by function; such a module imports nothing, and each function
+// that it exports runs alone, in a browser. The checks are plain functions, shown failing on fabricated examples.
+
+const libDirectory = new URL('../lib/', import.meta.url)
+const embeddedModules = new Map()
+
+for (const file of readdirSync(libDirectory).filter((name) => name.endsWith('-script.mjs'))) {
+  const url = new URL(file, libDirectory)
+  embeddedModules.set(file, { source: readFileSync(url, 'utf8'), exported: await import(url) })
+}
+
+// One example for each exported function, by module: it calls the function that it is given and returns what
+// is to compare, its result or its effects. `exported`: the exports of the module, for the arguments.
+const DAYS = { first: '2026-12-01T12:00:00.000Z', tenth: '2026-12-10T12:00:00.000Z', last: '2026-12-31T12:00:00.000Z' }
+const EXAMPLES = {
+  'overview-script.mjs': {
+    isStale: (isStale) => [isStale(DAYS.first, DAYS.last, 14), isStale(DAYS.tenth, DAYS.last, 30)],
+    haltedWorkItems: (haltedWorkItems) => {
+      const stale = [{ id: 'FEAT-1', lastCommitAt: DAYS.tenth }, { id: 'FEAT-2', lastCommitAt: DAYS.first }, { id: 'FEAT-3', code: 'branch-not-found' }]
+      return haltedWorkItems(stale, 14, DAYS.last)
+    },
+    markHalted: (markHalted) => {
+      const mark = { textContent: '' }
+      const none = { hidden: false }
+      const movedItems = []
+      const list = { firstChild: null, insertBefore: (item) => movedItems.push(item.getAttribute('data-stale-id')) }
+      const item = { getAttribute: () => 'FEAT-1', querySelector: () => mark, parentNode: list }
+      const document = { querySelectorAll: () => [item], querySelector: () => none }
+
+      markHalted(document, [{ id: 'FEAT-1', age: 20 }], { before: 'arrêt : ', after: ' jours' })
+      return { mark, none, movedItems }
+    },
+  },
+  'overview-table-script.mjs': {
+    normalize: (normalize) => normalize(' Référence '),
+    matchesWords: (matchesWords, { normalize }) => ['revue shell', 'plan', ''].map((query) => matchesWords('Shells et revues', query, normalize)),
+    nextSort: (nextSort) => {
+      const ascending = nextSort(null, 'lot')
+      const descending = nextSort(ascending, 'lot')
+      return [ascending, descending, nextSort(descending, 'lot'), nextSort(descending, 'title')]
+    },
+    sortRows: (sortRows, { nextSort }) => {
+      const rows = [{ lot: 10, title: 'Été' }, { lot: null, title: 'ete' }, { lot: 2, title: null }, { lot: 2, title: 'Aide' }]
+        .map((values, position) => ({ position, values }))
+      const sorts = ['lot', 'title'].flatMap((column) => [nextSort(null, column), nextSort(nextSort(null, column), column)])
+      return [null, ...sorts].map((sort) => sortRows(rows, sort))
+    },
+  },
+}
+
+// The import statements, dynamic imports, `import.meta` and re-exports of `source`, one entry each.
+function importsOf(source) {
+  const tokens = readSource(source).filter(({ type, text }) => type !== 'comment' && text.trim() !== '')
+  return tokens
+    .filter(({ type, text }, index) => type === 'code' && (text === 'import' || (text === 'from' && tokens[index + 1]?.type === 'string' && tokens[index - 1]?.text !== '.')))
+    .map(({ text, line }) => `${text}, ligne ${line}`)
+}
+
+// `fn` declared again from its text, as the page does, in a context with the built-ins of the language only.
+function rebuiltAlone(fn) {
+  const context = vm.createContext({})
+  vm.runInContext(String(fn), context)
+  return vm.runInContext(fn.name, context)
+}
+
+// What makes `fn` unable to run alone on `example`, or null. The results are compared as JSON: those of
+// the rebuilt function belong to another context.
+function standaloneProblem(fn, example, exported) {
+  const expected = JSON.stringify(example(fn, exported))
+
+  try {
+    const observed = JSON.stringify(example(rebuiltAlone(fn), exported))
+    return observed === expected ? null : `${fn.name} rend seule ${observed} au lieu de ${expected}`
+  } catch (error) {
+    return `${fn.name} ne s’exécute pas seule : ${error.message}`
+  }
+}
+
+// The declarations that `code` makes at its root, once the text of each of `functions` is taken out.
+function otherDeclarations(code, functions) {
+  const remainder = functions.reduce((text, fn) => text.replaceAll(String(fn), () => ''), code)
+  return remainder.match(/^(?:async\s+function|function|class|const|let|var)\s.*$/gm) ?? []
+}
+
+describe('JavaScript embarqué dans la page', () => {
+  it('aucun module embarqué n’importe quoi que ce soit [FEAT-143 AC-18]', () => {
+    const problems = [...embeddedModules].flatMap(([file, { source }]) => importsOf(source).map((found) => `${file} : ${found}`))
+
+    assert.deepEqual(problems, [])
+  })
+
+  it('chaque fonction exportée a son exemple et rend, seule et sans API de node, le même résultat [FEAT-143 AC-18]', () => {
+    const exportedNames = [...embeddedModules].flatMap(([file, { exported }]) => Object.keys(exported).map((name) => `${file} › ${name}`))
+    const exampleNames = Object.entries(EXAMPLES).flatMap(([file, examples]) => Object.keys(examples).map((name) => `${file} › ${name}`))
+    assert.deepEqual(exportedNames.sort(), exampleNames.sort(), 'fonctions exportées par lib/*-script.mjs, et celles qui ont un exemple dans EXAMPLES')
+
+    const problems = [...embeddedModules].flatMap(([file, { exported }]) => {
+      return Object.entries(EXAMPLES[file]).map(([name, example]) => standaloneProblem(exported[name], example, exported))
+    })
+    assert.deepEqual(problems.filter((problem) => problem !== null), [])
+  })
+
+  it('hors des fonctions de ces modules, le script de la page ne déclare rien à sa racine [FEAT-143 AC-18]', () => {
+    const code = pageScripts(renderOverviewPage(modelOf())).join('\n')
+    const functions = [...embeddedModules.values()].flatMap(({ exported }) => Object.values(exported))
+
+    assert.ok(functions.some((fn) => code.includes(String(fn))), 'aucune fonction de lib/*-script.mjs dans le script de la page')
+    assert.deepEqual(otherDeclarations(code, functions), [])
+  })
+})
+
+describe('contrôles du JavaScript embarqué', () => {
+  it('un import, un import dynamique et une réexportation sont signalés, pas un commentaire ni une chaîne [FEAT-143 AC-18]', () => {
+    assert.deepEqual(importsOf("import { a } from './a.mjs'"), ['import, ligne 1', 'from, ligne 1'])
+    assert.deepEqual(importsOf("function f() {\n  return import('./a.mjs')\n}"), ['import, ligne 2'])
+    assert.deepEqual(importsOf("export {\n  a,\n} from './a.mjs'"), ['from, ligne 3'])
+    assert.deepEqual(importsOf("// import './a.mjs'\nconst a = \"import './a.mjs'\""), [])
+  })
+
+  it('une fonction qui dépend de son module ou d’une API de node, ou qui n’a pas de déclaration, est signalée [FEAT-143 AC-18]', () => {
+    const limit = 3
+    function belowLimit(value) {
+      return value < limit
+    }
+    function currentDirectory() {
+      return process.cwd()
+    }
+    function double(value) {
+      return value * 2
+    }
+    const triple = (value) => value * 3
+    const callWithTwo = (fn) => fn(2)
+
+    assert.match(standaloneProblem(belowLimit, callWithTwo), /limit is not defined/)
+    assert.match(standaloneProblem(currentDirectory, callWithTwo), /process is not defined/)
+    assert.match(standaloneProblem(triple, callWithTwo), /triple is not defined/)
+    assert.equal(standaloneProblem(double, callWithTwo), null)
+  })
+
+  it('une déclaration ajoutée au script de la page est signalée [FEAT-143 AC-18]', () => {
+    function embedded() {
+      return 1
+    }
+    const start = '(function () {\n  var shown = embedded()\n})()'
+
+    assert.deepEqual(otherDeclarations(`${embedded}\n${start}`, [embedded]), [])
+    assert.deepEqual(otherDeclarations(`${embedded}\nfunction added() {}\n${start}`, [embedded]), ['function added() {}'])
+  })
+})
