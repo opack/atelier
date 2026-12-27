@@ -39,6 +39,8 @@ Le code des tests se soigne avant le gel : un test figé peu lisible le reste.
 4. Aucun paramètre, option ni valeur rendue d'un utilitaire qui ne sert qu'à contourner un mauvais découpage.
 5. Aucune protection contre un cas qui ne peut pas arriver.
 
+Elles guident ce que tu écris : ne retire, ne fusionne ni ne réécris un utilitaire de test existant pour les appliquer ; signale-le.
+
 ## Tests du projet et tests de chantier
 
 - Un test de la suite protège un comportement durable du projet. Un test qui ne sert qu'à valider le chantier qui l'écrit (migration, renommage, forme retirée, valeurs d'avant un `REF`) est un test de chantier : il se réécrit en invariant positif durable (« on ne lit que X »), qui reste ; à défaut, c'est une **preuve ponctuelle**.
@@ -76,7 +78,7 @@ Réponds en français, de façon concise :
 - les fichiers de test écrits ou modifiés, en une ligne chacun ;
 - un tableau : test, `AC` couvert, résultat, raison de l'échec ;
 - les tests qui passent sans raison apparente ;
-- l'absence du `README.md` des références ;
+- l'absence du `README.md` des références, et les utilitaires existants signalés ;
 - en compagnon, les lignes `- AC-x : fichier › nom du test` pour le `plan.md` du chantier ;
 - les décisions à prendre, chacune avec ses options, ta recommandation et leur conséquence ;
 - après relecture, le traitement de chaque point par son identifiant.
