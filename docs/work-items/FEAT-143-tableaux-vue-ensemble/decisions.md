@@ -284,3 +284,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - **Skill `follow-ups`** : la demande se comprend par son sens, pas seulement par ses mots. AC-19 se vérifie par un essai à la revue, comme le plan le prévoit ; aucun test ne fige le texte de la skill.
 - Écarté : des compteurs par état comme pour les chantiers, parce que deux états seulement et une liste suffisent.
 - Conséquence : `startTable` accepte un tableau sans compteurs ni bouton des clos. OD3 reçoit son test (FEAT-86 avant FEAT-100 dans Causes et Branche).
+
+## 2026-12-27 (Claude) : relecture des tests de la tranche 6
+- D1, origine rattachée à plusieurs EPIC : elle se montre, se trie et se filtre comme dans le tableau des chantiers (tous montrés, tri par le premier, filtre sur chacun).
+- Écarté : un test, parce qu'aucun chantier du dépôt n'a deux EPIC et que la même règle est déjà testée pour les chantiers.
+- Conséquence : à relire à la revue ; aucune autre correction avant le gel.
