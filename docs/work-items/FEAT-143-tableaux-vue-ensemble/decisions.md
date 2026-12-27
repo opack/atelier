@@ -205,3 +205,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D2, AC-8 rattaché aussi à la tranche 5 : la tranche 4 trie des nombres donnés par les tests, la tranche 5 les calcule (identifiants, lots, états, avancement) et ses tests le vérifieront sur la page générée.
 - Écarté : avancer le calcul des rangs en tranche 4, parce qu'il appartient au rendu ; ne rien faire, parce qu'un rang alphabétique passerait tous les tests.
 - Conséquence : `plan.md` change, tranche 5.
+
+## 2026-12-27 (Claude) : choix d'implémentation, tranche 4
+- Les textes se trient par `localeCompare` avec `sensitivity: 'base'`, selon la langue du navigateur.
+- Écarté : passer `normalize` à `sortRows`, parce que l'interface n'a pas besoin d'un argument de plus.
+- Conséquence : un tri est `{ column, direction }`, où `direction` est la valeur d'`aria-sort`.
