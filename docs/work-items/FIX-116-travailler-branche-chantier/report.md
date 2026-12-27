@@ -63,6 +63,6 @@ Deux revues du chantier (2026-12-27) : aucun point bloquant ; quatre points à d
 | RD3. Accord de push absent du rappel de `/atelier:sign` | corrigé (e41b5d9) |
 | RD4. Branche créée sans annonce dans un essai | corrigé (e41b5d9), rejoué trois fois |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-27

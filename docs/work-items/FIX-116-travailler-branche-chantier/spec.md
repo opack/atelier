@@ -2,7 +2,7 @@
 id: FIX-116
 type: FIX
 title: /atelier:new crée toujours la branche du chantier, sauf demande explicite de rester
-status: signed
+status: done
 tdd: no
 supervision: full
 branch: fix/FIX-116-travailler-branche-chantier
@@ -14,6 +14,7 @@ signed_at: 2026-12-26
 spec_reviewed_at: 2026-12-26
 reviewed_commit: c7c5368e935fb9a5d29e7dac1a65912b1b698306
 slice: 1
+done_at: 2026-12-27
 ---
 
 # FIX-116 /atelier:new crée toujours la branche du chantier, sauf demande explicite de rester
