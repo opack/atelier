@@ -364,3 +364,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - **Sans minuteur** : un éventuel délai d'apparition se fait en CSS.
 - **Code** : `lib/overview-popup-script.mjs`, embarqué (ADR 0034), qui exporte `relationsOf(relations, id)` et `startPopup(document, relations, helpers)`.
 - RD9 : traité ici, tests rouverts pour retirer du document de test ce que le script n'emploie pas.
+
+## 2026-12-27 (Claude) : décisions sur les tests de la tranche 8
+- D1, focus donné après Échap, le pointeur restant sur un autre identifiant : la popup montre celui qui vient de recevoir le focus. Échap oublie donc le survol et le focus en cours. Écarté : le survol l'emporte toujours, parce qu'au clavier la popup décrirait un autre identifiant que celui atteint.
+- D2, RD9 : `classList.contains`, `currentTarget`, `button` et `altKey` du clic et `window.document`, sans usage, sont retirés aussi. Le reste, prévu pour placer la popup, se juge à la revue. Écarté : une réouverture de plus après le code.
+- « À l'origine de » nomme un chantier une seule fois, même s'il reprend plusieurs suites du même.
+- Test ajouté : focus perdu après Échap, le pointeur restant sur un identifiant.
