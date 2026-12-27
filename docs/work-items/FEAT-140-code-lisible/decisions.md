@@ -82,3 +82,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `atelier status --json` rend `null` pour un dossier vide (AC-9), sans dire ce qu'il en est d'un dossier qui ne contient qu'un sous-dossier ou un fichier caché.
 - Écarté : chercher un fichier dans les sous-dossiers, parce que c'est plus de code pour un cas improbable.
 - Conséquence : un tel dossier rend son chemin ; l'agent n'y trouve rien à imiter et applique les règles seules.
+
+## 2026-12-27 : `CLAUDE.md` cite `docs/code-references/` en tranche 4 (RD2)
+- Contexte : la section « Structure » de `CLAUDE.md` ne nomme pas le dossier, et le plan ne le prévoyait pas.
+- Écarté : ne pas l'ajouter, parce qu'une session ne saurait pas que ce dossier est réservé à l'utilisateur.
+- Conséquence : `plan.md` complété, point reporté à la tranche 4.

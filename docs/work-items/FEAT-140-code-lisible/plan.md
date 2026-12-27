@@ -42,6 +42,8 @@ Site (`site/`) :
 - `reference/commandes.md` : ligne `atelier status`
 - `reference/limites.md`, `projet/compagnon.md`
 
+`CLAUDE.md` : `docs/code-references/` dans la section « Structure », réservé à l'utilisateur (RD2, tranche 4).
+
 `site/reference/mises-a-jour.md` ne change pas : aucun format lu par atelier ne change (ADR 0037). `docs/code-references/` est posé par l'utilisateur (commit `9d5f7a8`) : aucune tranche ne l'écrit.
 
 ## Tranches
@@ -49,7 +51,7 @@ Site (`site/`) :
 1. CLI : nom du dossier, refus de la garde et chemin rendu par `atelier status --json` — AC couverts : AC-9, AC-10 — TDD : oui
 2. Écriture : `implementer`, `test-writer`, `build` et `write-tests` — AC couverts : AC-1, AC-2, AC-3, AC-5, AC-11 — TDD : non
 3. Relecture : `reviewer`, `test-reviewer` et `review` — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-11 — TDD : non
-4. Essai, retouches des textes qu'il révèle, puis site — AC couverts : AC-4, AC-6, AC-7, AC-8 — TDD : non
+4. Essai, retouches des textes qu'il révèle, puis site et `CLAUDE.md` — AC couverts : AC-4, AC-6, AC-7, AC-8 — TDD : non
 
 - La CLI passe d'abord : les skills citent sa clé, et l'ajout à `CLOSED_LIST` modifie une ligne existante, que `freeze-tests` ne refuse pas en tranche 1.
 - L'essai précède le site : s'il échoue, les textes changent, et le site avec eux. Ses résultats vont dans `decisions.md`, puis au bilan.
