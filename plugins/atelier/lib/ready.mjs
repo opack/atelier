@@ -127,7 +127,7 @@ function stateOf({ status, step, delivered, started, causesOf }) {
 
 // The states of all the work items, and the report of those not started and of the work in progress:
 // { states, report }. `states`: Map id → { state, causes }, EPIC included. `report`: { ready, blocked,
-// drafts, wip, warnings }, EPIC excluded.
+// drafts, wip, warnings }, EPIC excluded (a warning may still name one).
 // - `index`: index of the known work items (buildWorkItemIndex) and `currentBranch`;
 // - `baseOf({ id, parent })` (parent: the one that fixes the base, or null): { ref } (a branch of
 //   the index, or `currentBranch` for its committed version), { unavailable: { branch, reason } },
