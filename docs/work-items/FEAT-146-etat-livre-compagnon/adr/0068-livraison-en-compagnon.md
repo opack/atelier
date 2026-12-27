@@ -20,8 +20,8 @@ L'ADR 0003 fait vivre l'état d'un chantier dans l'en-tête de sa spec. L'ADR 00
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 Dans un compagnon, la livraison d'un chantier doit être un fait distinct de son statut, connu par deux sources seulement :
-- une date de livraison dans l'en-tête de sa spec, écrite par la seule CLI et sur l'accord de l'utilisateur ; elle fait foi ;
-- à défaut, l'état « fusionnée » d'au moins une PR du client, lu chez l'hébergeur au moment de l'affichage : celle dont l'en-tête porte l'adresse, ou une PR partie de la branche du chantier quand aucun autre chantier ne la déclare. Une PR retrouvée par une branche partagée peut être suggérée à l'utilisateur, jamais comptée. Cette lecture ne doit rien écrire, ni dans les documents ni chez le client.
+- une date d'enregistrement de la livraison dans l'en-tête de sa spec, écrite par la seule CLI et sur l'accord de l'utilisateur ; elle fait foi ;
+- à défaut, l'état « fusionnée » d'au moins une PR du client, lu chez l'hébergeur au moment de l'affichage : celle dont l'en-tête porte l'adresse, ou une PR qui contient le commit revu du chantier. Une PR retrouvée ne doit jamais compter sur le seul nom de sa branche. Cette lecture ne doit rien écrire, ni dans les documents ni chez le client.
 
 Un chantier sans code à fusionner chez le client (SPIKE, EPIC sans branche d'intégration) doit compter comme livré dès `done`.
 
@@ -36,6 +36,7 @@ Option : raison. -->
 - Un statut `delivered` après `done` : il changerait le sens de « clos » dans toutes les commandes, pour une information qui n'existe qu'en compagnon.
 - Écrire la livraison dès que la PR est lue fusionnée : consulter une page modifierait, commiterait et pousserait des documents sans que l'utilisateur l'ait demandé.
 - Exiger de l'utilisateur l'adresse de chaque PR : un geste de plus que dans un projet, et un lien oublié rend la livraison invisible.
+- Retrouver la PR par le nom de la branche : une branche longue ou partagée porte aussi des PR sans le code du chantier, qui passerait pour livré sans aucun signal.
 - Ne juger que la PR la plus récente : une PR complémentaire ferait repasser un chantier livré à « clos ».
 - Lire la PR sans jamais rien écrire : aucune réponse hors GitHub ou hors ligne, et un nombre de lectures qui grandit avec l'historique.
 - Lever les dépendances à la livraison : un chantier attendrait le rythme de l'équipe du client (ADR 0017).
@@ -46,8 +47,10 @@ Option : raison. -->
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - Les chantiers clos que le client n'a pas fusionnés se voient, quel que soit son hébergeur.
 - Coût : tant que la livraison n'est pas écrite, l'affichage dépend du réseau ; un même chantier peut paraître « livré » puis « clos » hors ligne.
-- Les gestes de l'utilisateur sont les mêmes qu'en projet quand la branche n'a qu'un chantier.
+- Les gestes de l'utilisateur sont les mêmes qu'en projet, quel que soit le nombre de chantiers sur une branche.
+- « Livré » veut dire « PR fusionnée », quelle que soit sa branche cible.
+- Coût : une branche réécrite après la revue rend la PR introuvable ; son adresse ou une déclaration à la main la remplace.
 - Coût : une PR complémentaire oubliée ne se voit pas, comme dans un projet.
-- Coût : hors GitHub, rien n'est détecté ; la date dépend de ce que l'utilisateur déclare, et rien ne la vérifie.
+- Coût : hors GitHub, rien n'est détecté ; la livraison dépend de ce que l'utilisateur déclare, et rien ne la vérifie.
 - La livraison d'un chantier ne prouve pas le contenu de sa branche : l'ADR 0029 s'applique toujours.
 - Une dépendance levée peut ne pas être fusionnée chez le client : l'ordre des fusions reste à vérifier par l'utilisateur.

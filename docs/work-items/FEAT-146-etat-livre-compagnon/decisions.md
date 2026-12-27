@@ -53,3 +53,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 : branche officielle de FEAT-146 : claude/serene-bardeen-3w9lt3 → feat/FEAT-146-etat-livre-compagnon
 - Raison : La branche imposée par la session cloud ne suit pas la convention de nommage du projet ; bascule demandée par l’utilisateur
 - Conséquence : claude/serene-bardeen-3w9lt3 existe encore avec son en-tête périmé ; feat/FEAT-146-etat-livre-compagnon fait foi.
+
+## 2026-12-27 : la PR d'un chantier se retrouve par son commit revu, jamais par sa branche (SB1)
+- Contexte : relecture de la spec. Une PR partie de la bonne branche peut avoir été fusionnée sans le code du chantier, qui passerait pour livré sans signal.
+- Écarté : ignorer les PR fusionnées avant la clôture et celles d'un fork, parce que la règle de la branche partagée resterait nécessaire.
+- Conséquence : remplace les entrées du 2026-12-26 sur le lien manquant et du 2026-12-27 sur la branche et sur la date de création ; plus de PR suggérée ni de validation du lien (SD1, SD9 sans objet).
+- Portée : projet, ADR 0068
+
+## 2026-12-27 : `delivered_at` est la date d'enregistrement, sans lire la PR (SD5)
+- Écarté : la date de la fusion, parce que rien ne l'utilise et qu'elle coûte un appel réseau.
