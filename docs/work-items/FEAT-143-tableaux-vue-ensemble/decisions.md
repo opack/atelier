@@ -323,3 +323,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - **Adresse** : même effet à l'ouverture de la page avec une ancre et au retour en arrière. Une ancre inconnue ne fait rien.
 - Écarté : le surlignage par `:target` en CSS, parce qu'un second lien vers la même ligne ne la surlignerait plus. Écarté aussi : remettre le tri à zéro, que la spec ne demande pas.
 - Conséquence : le document de test gagne ce que suivre un lien demande (adresse, ancre, défilement).
+
+## 2026-12-27 (Claude) : décisions sur les tests de la tranche 7
+- D1, suivi d'un lien dans le JavaScript embarqué : dans `startTable`, qui possède les filtres de son tableau. Écarté : une fonction exportée à part, parce qu'il faudrait lui rendre l'accès à ces filtres.
+- Des clos déjà montrés par le lecteur le restent quand il suit un lien vers une ligne masquée par un filtre. Écarté : les masquer, que la spec ne demande pas.
+- `shownText` du document de test lit les liens comme `visibleText` (U14), sans changer d'assertion.
