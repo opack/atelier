@@ -75,6 +75,6 @@ Une suite se ferme par un sous-élément `faite le` ou `écartée le`, ou automa
 Les trois lignes ci-dessous restent vides jusqu'au verdict de l'utilisateur. -->
 Points et traitements : `review.md`. Aucun point accepté en exception, écarté, reporté, ni ayant amendé la spec.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-27

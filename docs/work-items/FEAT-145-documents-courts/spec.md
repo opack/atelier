@@ -2,7 +2,7 @@
 id: FEAT-145
 type: FEAT
 title: Documents de chantier courts
-status: signed
+status: done
 tdd: yes
 supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-145-documents-courts
@@ -20,6 +20,7 @@ overfit_checked_at:
 slice_base: 006b9a202bd2e3e4c70ff4b9374d9d7fd18d0d3a
 last_slice: 4
 reviewed_commit: b7d1052713c1eff9a6dd0391356fa90cbf809238
+done_at: 2026-12-27
 ---
 
 # FEAT-145 Documents de chantier courts
