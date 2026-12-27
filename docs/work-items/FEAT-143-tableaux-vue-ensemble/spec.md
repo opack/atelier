@@ -13,11 +13,11 @@ rel_parent: EPIC-73
 rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
 slice_tdd: yes
-tests_reviewed_at: 2026-12-27
-tests_commit: 67647f6
-slice: 4
-overfit_checked_at: 2026-12-27
-slice_base: 8685187f07daef2025772c7cf2aba7a3cabef511
+tests_reviewed_at: 
+tests_commit: 
+slice: 5
+overfit_checked_at: 
+slice_base: 2d93abb929022821a0efe15d8bc185d182f871eb
 ---
 
 # FEAT-143 Tableaux exploitables dans la vue d'ensemble

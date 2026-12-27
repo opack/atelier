@@ -95,3 +95,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Contrastes calculés : 6,16 au plus bas.
 - Bilan de la revue : AC-4, AC-5 et AC-6 couverts ; page vérifiée sur les 141 chantiers de ce dépôt.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 4 : 2026-12-27
+- Commit revu : 78fcf844633f768a4301ee33b4928a14fd0b9d8e
+- Base : 8685187f07daef2025772c7cf2aba7a3cabef511
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Aucun test ne vérifie qu'un numéro cherché écarte les autres chantiers | test/overview-table-script.test.mjs:127 | reporté (Claude, tranche 5, ses tests s'écrivent juste après, sans rouvrir ceux-ci) |
+
+- Informations :
+  - En tranche 5 : une cellule vide doit donner `null`, pas 0 ; choisir le rang des colonnes Branche et Causes ; mettre à jour les commentaires d'`overview-page.mjs` qui ne citent qu'`overview-script.mjs`.
+  - Le contrôle « s'exécute seule » ne voit que les branches parcourues par l'exemple de `EXAMPLES`.
+  - `overview-script.test.mjs:49` est recouvert par le nouveau contrôle ; gardé.
+- Bilan de la revue : AC-8 (tri), AC-11 et AC-18 couverts ; 11 mutations essayées, dont une seule révèle un manque (RD5).
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
