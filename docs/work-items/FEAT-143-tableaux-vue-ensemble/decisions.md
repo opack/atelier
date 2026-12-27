@@ -336,3 +336,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Surlignage de 1,5 s par une classe retirée à la fin de l'animation, fixe si le lecteur demande moins de mouvement. Écarté : un minuteur.
 - Une ligne masquée pendant son surlignage le rejoue quand elle réapparaît : laissé tel quel, sans gravité.
 - La page passe de 582 à 614 Ko pour 1 112 liens.
+
+## 2026-12-27 (Claude) : test figé contraire à la spec, tranche 7 (U15)
+- Contexte : `overview-page-follow-link.test.mjs` ouvre la page sur `#FEAT-32`, sans le préfixe `atelier-` du §6 de la spec. L'erreur vient de l'entrée « liens, tranche 7 », pas du rédacteur des tests.
+- Décision : l'assertion figée change ; le test prend l'ancre dans le lien lui-même, et un autre vérifie le préfixe.
+- Écarté : accepter les deux ancres dans le code, qui n'aurait servi qu'au test. Écarté aussi : amender la spec, dont la règle évite une collision avec un autre élément.
+- Conséquence : tests rouverts et relus pour ce seul point, puis le code suit.
+- Refactorisation : les sections de la page reçoivent toutes la même paire `{ e, link }`.
