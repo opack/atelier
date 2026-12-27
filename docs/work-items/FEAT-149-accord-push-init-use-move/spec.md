@@ -2,7 +2,7 @@
 id: FEAT-149
 type: FEAT
 title: Accord de push proposé par /atelier:init, respecté par /atelier:use et /atelier:move
-status: signed
+status: done
 tdd: no
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-149-accord-push-init-use-move
@@ -13,6 +13,7 @@ rel_origin: FIX-116/F2, FIX-116/F3
 spec_reviewed_at: 2026-12-27
 reviewed_commit: 179652ac9f622670b8cd2462dc3f2804ab1c453e
 slice: 1
+done_at: 2026-12-27
 ---
 
 # FEAT-149 Accord de push proposé par /atelier:init, respecté par /atelier:use et /atelier:move

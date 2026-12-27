@@ -56,6 +56,6 @@ Deux revues du chantier (2026-12-27) : aucun point bloquant ; trois points à di
 | RD2. `/atelier:plan` ne couvrait que l'échec du push, pas le refus | corrigé (1107136) |
 | RD3. Avertissement absent après un refus dans `/atelier:move` | corrigé (1107136), essai rejoué |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-27
