@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict'
 import { decodeEntities } from './helpers-overview-page.mjs'
+import { matches } from './helpers-overview-selectors.mjs'
 
 // A small document read from the HTML of the overview page, to run its script under node (ADR 0034: no
 // test runs in a browser). What it offers behaves as in a browser; anything else fails and names what is
 // missing. The script of the page uses only:
-// - document: getElementById, querySelector, querySelectorAll;
-// - element: getAttribute, hasAttribute, setAttribute, removeAttribute, hidden, textContent, parentNode,
-//   firstChild, insertBefore, appendChild, closest, querySelector, querySelectorAll, addEventListener;
-// - button, input, select and option only: disabled, value;
+// - document: getElementById, querySelector, querySelectorAll, addEventListener, defaultView (the window, see
+//   helpers-overview-window.mjs);
+// - element: getAttribute, hasAttribute, setAttribute, removeAttribute, classList, hidden, textContent,
+//   localName, parentNode, firstChild, ownerDocument, offsetWidth, insertBefore, appendChild, closest,
+//   querySelector, querySelectorAll, addEventListener, scrollIntoView, animate;
+// - button, input, select and option only: disabled, value; link only: hash;
 // - list given by querySelectorAll: index, length, forEach, iteration (not the other methods of an array);
-// - event (click, input, change; they bubble): type, target, currentTarget.
-// Selectors: tag, #id, .class, [name], [name="value"], combined, with spaces (descendants) and commas.
+// - event: type, target, currentTarget, preventDefault, defaultPrevented, and the button and keys of a plain
+//   click; it bubbles up to the window.
+// Selectors: those of helpers-overview-selectors.mjs.
 //
 // For the tests: documentOf reads the page; click, chooseOption and typeText act as a reader does; isShown
 // and shownText say what the reader sees.
@@ -21,10 +25,14 @@ const EVENT_TYPES = [
   'click',
   'input',
   'change',
+  'hashchange',
+  'animationend',
 ]
+// Attributes whose change highlights nothing.
+const NOT_A_HIGHLIGHT = /^(?:hidden|tabindex|aria-.*)$/
 
 // `target`, failing on each property that it does not have (an index beyond the end of a list has no value).
-function onlyOffered(target, name) {
+export function onlyOffered(target, name) {
   function check(key) {
     const isMissing = typeof key === 'string' && !(key in target) && !/^\d+$/.test(key)
     assert.ok(!isMissing, `« ${String(key)} » de ${name} : pas offert par le document de test (helpers-overview-dom.mjs)`)
@@ -52,53 +60,10 @@ function nodeList(elements) {
   return onlyOffered(list, 'la liste de querySelectorAll')
 }
 
-// ---------- Selectors ----------
-
-const COMPOUND = /^(?:[a-z][\w-]*)?(?:#[\w-]+|\.[\w-]+|\[[\w-]+(?:="[^"]*")?\])*$/i
-
-function matchesPart(element, part) {
-  if (part.startsWith('#')) {
-    return element.getAttribute('id') === part.slice(1)
-  }
-  if (part.startsWith('.')) {
-    return (element.getAttribute('class') ?? '').split(/\s+/).includes(part.slice(1))
-  }
-  if (part.startsWith('[')) {
-    const [, name, value] = /^\[([\w-]+)(?:="([^"]*)")?\]$/.exec(part)
-    return value === undefined ? element.hasAttribute(name) : element.getAttribute(name) === value
-  }
-  return element[INTERNAL].tag === part
-}
-
-function matchesCompound(element, compound) {
-  assert.match(compound, COMPOUND, `sélecteur « ${compound} » pas offert par le document de test (helpers-overview-dom.mjs)`)
-  return compound.match(/^[a-z][\w-]*|#[\w-]+|\.[\w-]+|\[[^\]]*\]/gi).every((part) => matchesPart(element, part))
-}
-
-// Whether `element` matches the last compound, and its ancestors the others, from the nearest to the farthest.
-function matchesDescendant(element, compounds) {
-  const others = compounds.slice(0, -1)
-  if (!matchesCompound(element, compounds.at(-1))) {
-    return false
-  }
-
-  for (let ancestor = element.parentNode; ancestor && others.length; ancestor = ancestor.parentNode) {
-    if (matchesCompound(ancestor, others.at(-1))) {
-      others.pop()
-    }
-  }
-  return others.length === 0
-}
-
-function matches(element, selector) {
-  const alternatives = selector.split(/,(?![^[]*\])/)
-  return alternatives.some((alternative) => matchesDescendant(element, alternative.trim().split(/\s+(?![^[]*\])/)))
-}
+// ---------- Nodes ----------
 
 const isElement = (node) => node instanceof TestElement
 const descendantsOf = (element) => element[INTERNAL].nodes.filter(isElement).flatMap((child) => [child, ...descendantsOf(child)])
-
-// ---------- Nodes ----------
 
 class TestText {
   constructor(text) {
@@ -115,12 +80,34 @@ class TestElement {
 
   getAttribute(name) { return this[INTERNAL].attributes.get(name) ?? null }
   hasAttribute(name) { return this[INTERNAL].attributes.has(name) }
-  setAttribute(name, value) { this[INTERNAL].attributes.set(name, String(value)) }
+  setAttribute(name, value) {
+    const previous = this.getAttribute(name)
+    this[INTERNAL].attributes.set(name, String(value))
+    if (addsHighlight(name, previous, String(value))) {
+      noteEffect(this, 'highlighted')
+    }
+  }
   removeAttribute(name) { this[INTERNAL].attributes.delete(name) }
+
+  get classList() {
+    const names = (this.getAttribute('class') ?? '').split(/\s+/).filter(Boolean)
+    const write = (kept) => this.setAttribute('class', kept.join(' '))
+    return onlyOffered({
+      contains: (name) => names.includes(name),
+      add: (...added) => write([...new Set([...names, ...added])]),
+      remove: (...removed) => write(names.filter((name) => !removed.includes(name))),
+    }, 'classList')
+  }
 
   get hidden() { return this.hasAttribute('hidden') }
   set hidden(value) { setFlag(this, 'hidden', value) }
 
+  get offsetWidth() { return 0 }
+  scrollIntoView() { noteEffect(this, 'scrolled') }
+  animate() { noteEffect(this, 'highlighted') }
+
+  get localName() { return this[INTERNAL].tag }
+  get ownerDocument() { return pageOf(this)?.document ?? null }
   get parentNode() { return this[INTERNAL].parent }
   get firstChild() { return this[INTERNAL].nodes[0] ?? null }
 
@@ -159,11 +146,11 @@ class TestElement {
   querySelectorAll(selector) { return nodeList(descendantsOf(this).filter((element) => matches(element, selector))) }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null }
 
-  addEventListener(type, listener, options) {
-    assert.ok(EVENT_TYPES.includes(type), `événement « ${type} » pas offert par le document de test (helpers-overview-dom.mjs)`)
-    assert.equal(options, undefined, 'options d’addEventListener pas offertes par le document de test (helpers-overview-dom.mjs)')
-    this[INTERNAL].listeners.push({ type, listener })
-  }
+  addEventListener(...listening) { listen(this[INTERNAL].listeners, ...listening) }
+}
+
+class TestLink extends TestElement {
+  get hash() { return this.getAttribute('href') ?? '' }
 }
 
 // A button, an input or an option.
@@ -204,6 +191,39 @@ function setFlag(element, name, value) {
   }
 }
 
+export function listen(listeners, type, listener, options) {
+  assert.ok(EVENT_TYPES.includes(type), `événement « ${type} » pas offert par le document de test (helpers-overview-dom.mjs)`)
+  assert.equal(options, undefined, 'options d’addEventListener pas offertes par le document de test (helpers-overview-dom.mjs)')
+  listeners.push({ type, listener })
+}
+
+// The page that holds `node`: { document, window, windowListeners, effects }, where `effects` lists what was
+// done to the view, { kind: 'scrolled' or 'highlighted', element }; undefined for a node outside the document.
+// The window and its `addresses` are given by helpers-overview-window.mjs.
+export function pageOf(node) {
+  let root = node
+  while (root[INTERNAL].parent) {
+    root = root[INTERNAL].parent
+  }
+  return root[INTERNAL].page
+}
+
+// Whether the attribute `name`, going from `previous` to `value`, may highlight: a new class or a new value.
+function addsHighlight(name, previous, value) {
+  if (name === 'class') {
+    const previousClasses = (previous ?? '').split(/\s+/)
+    return value.split(/\s+/).some((added) => added !== '' && !previousClasses.includes(added))
+  }
+  return !NOT_A_HIGHLIGHT.test(name) && value !== previous
+}
+
+// A hidden element is not brought to the screen.
+function noteEffect(element, kind) {
+  if (kind === 'highlighted' || isShown(element)) {
+    pageOf(element)?.effects.push({ kind, element })
+  }
+}
+
 function detach(node) {
   const siblings = node[INTERNAL].parent?.[INTERNAL].nodes
   if (siblings) {
@@ -219,7 +239,7 @@ export function chosenOption(select) {
 
 // ---------- Reading of the HTML ----------
 
-const CLASS_OF_TAG = { button: TestControl, input: TestControl, option: TestControl, select: TestSelect }
+const CLASS_OF_TAG = { a: TestLink, button: TestControl, input: TestControl, option: TestControl, select: TestSelect }
 
 function elementOf(tag, attributesHtml) {
   assert.match(attributesHtml, /^(?:\s+[^\s="'/]+(?:="[^"]*")?)*\s*\/?$/, `attributs de <${tag}> non lus par le document de test`)
@@ -254,11 +274,18 @@ export function documentOf(html) {
   assert.equal(readLength, html.length, 'HTML non lu en entier par le document de test')
   assert.ok(parent === root, `<${parent[INTERNAL].tag}> non refermé`)
 
-  return onlyOffered({
+  const page = { window: null, windowListeners: [], effects: [] }
+  const document = onlyOffered({
     getElementById: (id) => root.querySelector(`[id="${id}"]`),
     querySelector: (selector) => root.querySelector(selector),
     querySelectorAll: (selector) => root.querySelectorAll(selector),
+    addEventListener: (...listening) => root.addEventListener(...listening),
+    get defaultView() { return page.window },
   }, 'document')
+
+  page.document = document
+  root[INTERNAL].page = page
+  return document
 }
 
 // ---------- The reader ----------
@@ -267,37 +294,65 @@ export function isShown(element) {
   return element.closest('[hidden]') === null
 }
 
-// The text that `node` shows, without the choices of the lists, its spaces collapsed.
+// The text that `node` shows, without the choices of the lists, its spaces collapsed. As in a browser, a link
+// or a span adds no space to the text around it.
 export function shownText(node) {
-  function textsOf(current) {
+  function textOf(current) {
     if (!isElement(current)) {
       return current.textContent
     }
-    const isSkipped = current.hidden || current[INTERNAL].tag === 'select'
-    return isSkipped ? '' : current[INTERNAL].nodes.map(textsOf).join(' ')
+    const { tag, nodes } = current[INTERNAL]
+    if (current.hidden || tag === 'select') {
+      return ' '
+    }
+    const text = nodes.map(textOf).join('')
+    return ['a', 'span'].includes(tag) ? text : ` ${text} `
   }
 
-  return textsOf(node).replace(/\s+/g, ' ').trim()
+  return textOf(node).replace(/\s+/g, ' ').trim()
 }
 
-function emit(target, type) {
-  for (let element = target; element; element = element.parentNode) {
-    const event = onlyOffered({ type, target, currentTarget: element }, 'l’événement')
-    const listeners = element[INTERNAL].listeners.filter((entry) => entry.type === type)
+const PLAIN_CLICK = { button: 0, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false }
 
-    for (const { listener } of listeners) {
-      listener.call(element, event)
+// Sends an event from `target` up to the window; returns whether its default action was prevented.
+function emit(target, type) {
+  const { document, window, windowListeners } = pageOf(target)
+  const path = []
+  for (let element = target; element; element = element.parentNode) {
+    path.push({ current: element.parentNode ? element : document, listeners: element[INTERNAL].listeners })
+  }
+  path.push({ current: window, listeners: windowListeners })
+
+  let defaultPrevented = false
+  for (const { current, listeners } of path) {
+    const event = onlyOffered({
+      ...PLAIN_CLICK,
+      type,
+      target,
+      currentTarget: current,
+      preventDefault: () => { defaultPrevented = true },
+      get defaultPrevented() { return defaultPrevented },
+    }, 'l’événement')
+
+    for (const { listener } of listeners.filter((entry) => entry.type === type)) {
+      listener.call(current, event)
     }
   }
+  return defaultPrevented
 }
 
-// A click on a disabled button does nothing. As in a browser, the target of the event is what is under the
-// pointer: an element inside the button when it has one, here the last one shown.
+// A click on `element`, on what is under the pointer: an element inside it when it has one, here the last one
+// shown. Returns whether the script prevented the default action.
+export function clickInside(element) {
+  const target = descendantsOf(element).filter(isShown).at(-1) ?? element
+  return emit(target, 'click')
+}
+
+// A click on a disabled button does nothing.
 export function click(button) {
   assert.ok(isShown(button), `bouton masqué : ${button.textContent}`)
   if (!button.disabled) {
-    const target = descendantsOf(button).filter(isShown).at(-1) ?? button
-    emit(target, 'click')
+    clickInside(button)
   }
 }
 

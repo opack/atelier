@@ -3,22 +3,44 @@ import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { chooseOption, chosenOption, click, documentOf, isShown, shownText, typeText } from './helpers-overview-dom.mjs'
 import { pageScripts } from './helpers-overview-page.mjs'
+import { openWindow, scrollToAnchor } from './helpers-overview-window.mjs'
 
 // A table of the overview page as its reader uses it: what is shown, and the counters, the headers, the
-// lists and the search found by their texts.
+// lists and the search found by their texts; and the links of the page, by the row they lead to.
 
-// The document of the page of `model`, its script run with the document alone, unless `withScript` is false.
-export function openPage(model, { withScript = true } = {}) {
+// The document of the page of `model`, opened at the anchor `hash`, its script run with the window and the
+// document alone, unless `withScript` is false.
+export function openPage(model, { withScript = true, hash = '' } = {}) {
   const html = renderOverviewPage(model)
   const document = documentOf(html)
+  const window = openWindow(document, hash)
+  const { location, setTimeout, clearTimeout, requestAnimationFrame, matchMedia } = window
+  const globals = { window, document, location, setTimeout, clearTimeout, requestAnimationFrame, matchMedia }
 
   for (const code of withScript ? pageScripts(html) : []) {
-    vm.runInNewContext(code, { document })
+    vm.runInNewContext(code, globals)
   }
+  scrollToAnchor(document)
   return document
 }
 
 const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
+
+// The name of the row that holds `element`: the text of its first cell, or null outside the rows of a table.
+export function rowNameOf(element) {
+  const row = element.closest('tbody tr')
+  return row ? textOf(row.querySelector('td')) : null
+}
+
+// The links inside `element`, in order: [text, name of the row that the link leads to].
+export function linksIn(element) {
+  return [...element.querySelectorAll('a')].map((link) => {
+    const href = link.getAttribute('href') ?? ''
+    const target = href.startsWith('#') ? element.ownerDocument.getElementById(decodeURIComponent(href.slice(1))) : null
+    assert.ok(target, `lien « ${link.textContent} » sans cible dans la page : ${href}`)
+    return [link.textContent, rowNameOf(target)]
+  })
+}
 
 // The label of `control`: its <label>, around it or tied by `for`, else its `aria-label`.
 function labelOf(control, section) {
@@ -61,6 +83,12 @@ export function tableReader(document, firstColumn) {
     .map((row) => [...row.querySelectorAll('td')])
     .filter((cells) => cells.length === headers.size)
 
+  // The cell of the column `column` in the row whose first cell reads `id`, shown or not.
+  function cell(id, column) {
+    const row = only([...table.querySelectorAll('tbody tr')].filter((candidate) => rowNameOf(candidate) === id), `ligne « ${id} »`)
+    return row.querySelectorAll('td')[[...headers.keys()].indexOf(column)]
+  }
+
   // What each cell of the shown row whose first cell reads `id` shows, by column.
   function cellsOf(id) {
     const cells = only(cellsOfShownRows().filter(([first]) => textOf(first) === id), `ligne « ${id} »`)
@@ -80,6 +108,7 @@ export function tableReader(document, firstColumn) {
 
     shownIds: () => cellsOfShownRows().map((cells) => textOf(cells[0])),
     cellsOf,
+    cell,
     // The numbers of the live region: the rows shown, and the total.
     result: () => (textOf(liveRegion()).match(/\d+/g) ?? []).map(Number),
     saysNoResult: () => /\baucun/i.test(shownText(section)),
@@ -88,6 +117,15 @@ export function tableReader(document, firstColumn) {
     choices: (label) => [...list(label).querySelectorAll('option')].map(textOf),
     chosen: (label) => textOf(chosenOption(list(label))),
     label: (control) => labelOf(control, section),
+    // All that the reader can change.
+    display: () => ({
+      ids: cellsOfShownRows().map((cells) => textOf(cells[0])),
+      result: textOf(liveRegion()),
+      sorts: [...headers.values()].map((header) => header.getAttribute('aria-sort')),
+      choices: [...section.querySelectorAll('select')].map((select) => textOf(chosenOption(select))),
+      searched: searchField().value,
+      pressedButtons: [...section.querySelectorAll('[aria-pressed="true"]')].map(textOf),
+    }),
 
     sortBy: (column) => click(sortButton(column)),
     clickCounter: (label) => click(counter(label).button),

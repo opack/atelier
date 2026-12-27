@@ -76,10 +76,12 @@ function decodeEntities(html) {
 }
 
 // What a reader sees of `html`: without scripts, styles and tags, references decoded, ASCII spaces
-// collapsed (U+2028 and U+2029 are kept: they are part of the texts to show as written).
+// collapsed (U+2028 and U+2029 are kept: they are part of the texts to show as written). As in a browser, a
+// link or a span adds no space to the text around it.
 function visibleText(html) {
   const withoutBlocks = html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-  return decodeEntities(withoutBlocks.replace(/<[^>]*>/g, ' ')).replace(/[ \t\r\n\f]+/g, ' ').trim()
+  const withoutInlineTags = withoutBlocks.replace(/<\/?(?:a|span)\b[^>]*>/gi, '')
+  return decodeEntities(withoutInlineTags.replace(/<[^>]*>/g, ' ')).replace(/[ \t\r\n\f]+/g, ' ').trim()
 }
 
 // The `<details>` blocks of `html`, whole.
