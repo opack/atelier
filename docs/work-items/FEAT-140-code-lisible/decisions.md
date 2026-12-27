@@ -123,3 +123,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la spec dit « décision pour un test déjà figé » sans borne ; un ancien test du même fichier aurait sollicité l'utilisateur avant le gel.
 - Écarté : ne rien préciser, parce que l'essai, sans TDD, ne montrerait pas ce bruit.
 - Conséquence : la décision vaut pour un test figé des critères relus. Un utilitaire de test existant est aussi une information, `test-writer` ne devant pas le réécrire (RD4).
+
+## 2026-12-27 : `main` est fusionnée avant l'essai, pas avant la revue du chantier
+- Contexte : `main` a changé des textes de `build`, `review`, `implementer` et `reviewer` depuis le début de la branche (FEAT-62, FEAT-82).
+- Écarté : mener l'essai d'abord, parce qu'une préférence aurait pu venir de ces changements.
+- Conséquence : les deux plugins comparés ne diffèrent que par ce chantier. Quatre conflits résolus en gardant les deux apports.
+
+## 2026-12-27 : en `minimal`, une modification des références suit la règle commune
+- Contexte : `reviewer` en fait une décision, et l'IA tranche les décisions de revue en `minimal`.
+- Écarté : une règle propre à ce cas, parce que l'ADR 0064 présente déjà ces décisions à l'utilisateur avant qu'il valide la revue du chantier.

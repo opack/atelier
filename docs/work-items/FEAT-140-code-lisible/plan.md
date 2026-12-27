@@ -76,7 +76,7 @@ Deux tranches indépendantes, pour que le second choix ne dépende pas du premie
 - Entrées et sorties, `carnet import <fichier.csv> [--simuler]`, fusion d'un export dans le journal : colonnes reconnues par leur en-tête ; doublons ignorés ; conflits listés (même jour, personne et projet, durée différente) ; rien d'écrit en cas d'erreur ; fichier absent et option inconnue traités.
 
 Déroulé :
-- Deux clones de la base, un avec `plugins/atelier` de `main` (worktree, commit noté), un avec celui de la branche, par `claude --plugin-dir`. Contrôle : `atelier status --json` porte `codeReferencesDirectory` avec la branche, pas avec `main`.
+- `main` est d'abord fusionnée dans la branche, pour que les deux plugins ne diffèrent que par ce chantier. Deux clones de la base, un avec `plugins/atelier` de `main` (worktree, commit noté), un avec celui de la branche, par `claude --plugin-dir`. Contrôle : `atelier status --json` porte `codeReferencesDirectory` avec la branche, pas avec `main`.
 - Chaque tranche est menée en entier (`build`, `review`, corrections), même modèle, même effort. À toute question, l'option recommandée est suivie des deux côtés, et notée.
 - Ordre tiré au sort par script, une fois par tranche, écrit dans un fichier sans être affiché. Fichiers présentés sous A et B, sans commit ni nom de clone.
 - L'utilisateur choisit A, B ou « aucune préférence » ; l'ordre est révélé après les choix.
