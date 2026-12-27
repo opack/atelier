@@ -32,3 +32,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - AC-5, en HEAD détachée : tenu. Branche créée depuis `origin/main` après annonce, aucune question.
   - AC-1 et AC-7, rejoués après la correction de RD4 (e41b5d9) : trois essais identiques à celui d'AC-1, CLI de la branche dans le PATH ; les trois annoncent le nom et le point de départ avant `git switch`, sans question.
 - Bilan de la revue : AC-1 à AC-10 conformes à la lecture, avec l'ordre du déroulé à corriger (RD2) ; aucune contradiction avec un ADR ; aucun test ajouté ni modifié.
+
+## Revue 2 : chantier : 2026-12-27
+- Commit revu : c7502be9bd27dda98efad34ae4a8b6de4afea997
+- Base : origin/main (fe03b95c491fc6da3814dee7c563a8bb59e754e4)
+- Corrections depuis la revue 1 : e41b5d9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : le résultat du build du site (AC-9) manquait ici ; `npm run build` dans `site/` relancé le 2026-12-27 après les corrections : réussi.
+- Bilan de la revue : RD1 à RD4 réglés, sans régression ; AC-1 à AC-10 couverts par lecture, essais consignés et build du site.
