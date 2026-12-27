@@ -2,13 +2,13 @@
 id: FEAT-146
 type: FEAT
 title: État « Livré » d'un chantier en mode compagnon
-status: draft
+status: signed
 tdd: yes
-supervision: full       # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light      # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-146-etat-livre-compagnon
 created_at: 2026-12-25
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-27
 rel_parent: EPIC-14
 rel_depends_on: FEAT-143
 spec_reviewed_at: 2026-12-27
