@@ -60,3 +60,24 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : AC-21 change le sens de « prêt » et des travaux en cours, et `schemaVersion` passe de 2 à 3 ; des tests d'autres chantiers affirment l'ancien comportement.
 - Écarté : garder ces assertions et n'ajouter que des tests, parce que les deux se contrediraient.
 - Conséquence : dans les fichiers nommés aux risques du plan pour la tranche 1, seules changent les assertions sur les brouillons « prêts », le compte des travaux en cours, le titre « Chantiers signés » et `schemaVersion` ; leurs étiquettes d'origine restent.
+
+## 2026-12-27 (Claude) : autres assertions existantes à mettre à jour en tranche 1 (D1 à D5)
+- Contexte : `test-writer` a relevé des assertions qu'AC-21 et le §2 contredisent, hors de U1.
+- D1, brouillons rangés parmi les bloqués : lus avec leurs causes dans `drafts`, mêmes valeurs. Écarté : passer les fixtures en FEAT signés, parce que cela réécrit les données de nombreux tests.
+- D2, `list-language.test.mjs` : les brouillons illisibles sont dans `drafts`. Écarté : les exclure, parce que le §2 leur donne l'état de leur statut.
+- D3, `history-command.test.mjs` et `problems-command.test.mjs` : `schemaVersion` à 3. Écarté : ne rien faire, la suite resterait rouge.
+- D4, sans branche de référence : les brouillons restent montrés, sans cause. Écarté : les masquer, parce que `--ready` ne suivrait plus `state`.
+- D5, noms de tests devenus faux et fixture de page en version 2 : corrigés, étiquettes inchangées. Écarté : les laisser, parce que les noms mentiraient.
+- Conséquence : en tranche 2, un test compare `--ready` à `state` sur les mêmes chantiers.
+
+## 2026-12-27 (Claude) : dernières retouches des tests existants de la tranche 1 (A et B)
+- Contexte : une fixture de `ready.test.mjs` passe à `formatReady` un rapport sans `drafts`, et des noms de tests appellent « prêt » ou « bloqué » ce qui est désormais un brouillon.
+- A : `drafts: []` ajouté à la fixture. Écarté : un défaut dans le code, parce qu'il tolérerait un rapport hors contrat qu'aucun appel réel ne produit.
+- B : noms corrigés avant le gel, étiquettes inchangées. Écarté : les laisser, parce que les corriger ensuite demanderait une réouverture.
+- Conséquence : dans `remote-git.test.mjs`, deux fixtures changent aussi (U2), pour que l'intention d'origine se vérifie sur `drafts`.
+
+## 2026-12-27 (Claude) : relecture des tests de la tranche 1
+- Contexte : `test-reviewer` relève quatre trous, dus au passage des anciennes fixtures en brouillons : texte d'un brouillon illisible, signé bloqué par une base indisponible, contenu des entrées prêtes et bloquées, ordre par priorité d'EPIC. Tous corrigés dans `ready.test.mjs`.
+- C, deux titres de groupe devenus faux (`ready`, `ready-git`) : corrigés avant le gel. Écarté : les laisser, parce que les corriger ensuite demanderait une réouverture.
+- Écarté : un test qu'un FIX signé sans plan est en cours, parce que FEAT-147 change cette règle ; la revue du code le contrôle.
+- Conséquence : AC-21 est aussi couvert par la tranche 2, qui compare `--ready` à `state`.

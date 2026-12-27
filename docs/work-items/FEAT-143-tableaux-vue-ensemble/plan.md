@@ -23,7 +23,7 @@ Une seule règle d'état vit dans `lib/`, et la page ne fait que montrer ce qu'e
 ## Tranches
 <!-- Une entrée numérotée de premier niveau par tranche, dans l'ordre : atelier y lit le nombre de tranches. -->
 1. `atelier list --ready` aligné : brouillons à part, travaux en cours limités aux chantiers commencés ; `schemaVersion` 3, annonce, titre « Chantiers signés » — AC couverts : AC-21 — TDD : oui
-2. État, causes et lot dans le modèle — AC couverts : AC-1, AC-2, AC-3, AC-20 — TDD : oui
+2. État, causes et lot dans le modèle — AC couverts : AC-1, AC-2, AC-3, AC-20, AC-21 — TDD : oui
 3. Tableau unique des chantiers, sans JavaScript : colonnes, ordre par défaut, couleurs, travaux en cours et avertissements au-dessus — AC couverts : AC-4, AC-5, AC-6 — TDD : oui
 4. Module embarqué de tri, filtre et recherche, pas encore appelé par la page ; contrôle de tous les modules embarqués — AC couverts : AC-8, AC-11, AC-18 — TDD : oui
 5. Compteurs, tri et filtres du tableau des chantiers, clos masqués par défaut — AC couverts : AC-7, AC-9, AC-10, AC-17, AC-22 — TDD : oui
