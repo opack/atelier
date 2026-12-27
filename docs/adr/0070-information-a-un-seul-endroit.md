@@ -1,6 +1,6 @@
 # 0070. Une information de chantier n'est écrite qu'à un endroit ; ailleurs, un renvoi d'une ligne se comprend seul
 
-- Date :
+- Date : 2026-12-27
 - Chantiers d'origine : FEAT-145
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
@@ -23,10 +23,15 @@ pas écrit ici. -->
 
 Une information de chantier doit être écrite dans un seul document. Les autres doivent y renvoyer, sans jamais la recopier.
 
-- **Endroit** : le besoin, le périmètre et les critères dans la spec ; l'approche retenue et les tranches dans le plan ; les choix, leurs raisons et les options écartées dans `decisions.md` ; les points de revue et leur traitement dans `review.md` ; le résultat, les écarts, la dette, les suites et le verdict dans le bilan.
-- **Renvoi** : il doit se comprendre seul, en une ligne : l'identifiant ou l'endroit, ce dont il s'agit et ce qui a été décidé. Un identifiant nu ne doit jamais tenir lieu de renvoi. Ce rappel n'est pas une recopie ; le raisonnement, les preuves et les tableaux en sont une.
-- **Portée** : la règle vaut pour les templates, les skills et les agents qui font écrire ces documents, comme pour les documents eux-mêmes.
-- **Exception** : ce qu'un ADR en vigueur exige de citer ailleurs (par exemple une preuve ponctuelle au bilan, ADR 0058) s'y cite en entier.
+- **Endroit** :
+  - spec : le besoin, le périmètre, les critères et les amendements avec leur raison ;
+  - plan : l'approche retenue et les tranches ;
+  - `decisions.md` : les choix, leurs raisons, les options écartées et les écarts au plan ; pour une décision de portée projet, l'ADR porte le détail et l'entrée y renvoie ;
+  - `review.md` : les points de la revue de code, leur traitement et sa raison ; ceux des autres relectures, quand ils changent quelque chose, vont dans la spec ou `decisions.md` ;
+  - bilan : le résultat, les écarts à la spec, la dette, les suites et le verdict.
+- **Renvoi** : il doit se comprendre seul, en une ligne : l'identifiant ou l'endroit, ce dont il s'agit et, s'il y a lieu, ce qui a été décidé. Un identifiant nu ne doit jamais tenir lieu de renvoi ; celui qui suit une phrase déjà complète n'en est pas un, il en marque l'origine. Ce rappel n'est pas une recopie ; le raisonnement, les preuves et les tableaux en sont une.
+- **Portée** : les templates, les skills et les agents qui font écrire ces documents, comme les documents eux-mêmes. La règle joue entre les documents d'un même chantier ; la spec d'un enfant peut reprendre ce qu'elle applique du cadre de son EPIC.
+- **Exception** : ce qu'un ADR en vigueur ou un format lu par la CLI exige d'écrire ailleurs s'y écrit sous la forme exigée, sans plus (par exemple une preuve ponctuelle au bilan, ADR 0058, ou les critères couverts par une tranche).
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
