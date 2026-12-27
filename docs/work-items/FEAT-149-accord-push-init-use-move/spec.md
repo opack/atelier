@@ -10,6 +10,7 @@ created_at: 2026-12-27
 signed_by:
 signed_at:
 rel_origin: FIX-116/F2, FIX-116/F3
+spec_reviewed_at: 2026-12-27
 ---
 
 # FEAT-149 Accord de push proposé par /atelier:init, respecté par /atelier:use et /atelier:move
