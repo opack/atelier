@@ -27,3 +27,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `spec.md` (1 723 mots) et `plan.md` (751) dépassent leur seuil : à justifier au bilan, ou à élaguer pour le plan.
 - Bilan de la revue : aucun point ; médianes et seuils retrouvés à l'identique en relançant la mesure (AC-6).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-27
+- Commit revu : 4e832fe
+- Base : 04c7c8f (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Un SPIKE sans TDD mais relu perdrait ses points de revue au bilan | skills/close/SKILL.md:53 | corrigé (c7e6815) |
+| RD2. Une correction demandée à la relecture du bilan peut rester non commitée | skills/close/SKILL.md:66 | corrigé (c7e6815) |
+
+- Informations :
+  - Une spec modifiée que l'utilisateur a refusé de commiter au §1 part avec le bilan ; le commit `close` le faisait déjà.
+  - Un point reporté vers un chantier déjà ouvert n'est cité que dans `review.md` : conforme à la spec (SD9, un point reporté ne figure pas au verdict).
+  - Mots des skills et des agents : 57 168 après la tranche, contre 57 161 avant.
+- Bilan de la revue : aucun verdict commité avant l'accord, aucune règle perdue ; deux corrections directes faites.
