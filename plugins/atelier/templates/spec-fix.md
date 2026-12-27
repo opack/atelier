@@ -30,7 +30,7 @@ Question si manquant : arrive-t-on à reproduire ? Sinon, quel signal prouvera q
 Question si manquant : qu'est-ce qui prouve la cause, au-delà de l'intuition ? -->
 
 ## 4. Solution proposée
-<!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés.
+<!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés : leur liste va dans plan.md.
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
 
 ## 5. Critère de non-régression
@@ -40,4 +40,4 @@ Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données dé
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
 
 ## Amendements
-<!-- Après signature : une entrée datée par modification de la spec. -->
+<!-- Après signature : une entrée datée par modification de la spec. Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->

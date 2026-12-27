@@ -46,7 +46,7 @@ atelier commit-docs <ID> 'use branch' "<spec.path>"
 
 **En compagnon** (`mode` vaut `companion` dans `atelier status --json`) : aucun push du projet ; `atelier commit-docs` a déjà poussé le compagnon. Fin.
 
-Si le §2 n'a rien commité (`spec.commit` vaut `no`), rien à pousser. Sinon, lance `atelier remote --json` (sans `2>&1`) et lis `project.push`, sauf si l'utilisateur refuse de pousser. Selon son contenu :
+Si le §2 n'a rien commité (`spec.commit` vaut `no`), rien à pousser. Sinon, lance `atelier remote --json` (sans `2>&1`) et lis `project.push`, sauf si l'utilisateur refuse de pousser. Avant de pousser, suis la règle « Push restreint » de `/atelier:new` (§7) ; en cas de refus, ne pousse pas et préviens que le commit, local seulement, disparaît avec le conteneur. Selon le contenu de `project.push` :
 1. `reason` vaut `default-branch` (la branche courante est la branche par défaut) : ne pousse jamais, le commit reste local. Dis-le à l'utilisateur : `branch:` y porte le nom de la branche par défaut, et ce commit n'est partagé que si la branche par défaut est poussée hors d'atelier ; d'ici là, les autres postes et les sessions cloud ne retrouvent pas le chantier par `branch:`. Rattacher un chantier à la branche par défaut est rarement voulu : propose plutôt une branche dédiée.
 2. `args` est une liste : lance `git` avec ces arguments, tels quels (la CLI a choisi le remote et la forme du push).
 3. `args` est `null` : ne pousse pas ; selon `reason` : `no-remote` (rien à pousser, ne dis rien), `detached` (dis-le : HEAD détaché, rien n'est poussé), `remote-unchosen` ou `default-branch-unknown` (relaie `message`).
