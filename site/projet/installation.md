@@ -39,6 +39,14 @@ Chaque session part d’un conteneur neuf et installe ainsi la dernière version
 
 En cloud, l’imbrication des sous-agents est souvent coupée : l’autopilot mène alors les étapes en [mode direct](../agent/autopilot#le-mode-direct), et le réglage `env` qui rétablit un contexte neuf par étape est dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
 
+Une session cloud peut aussi interdire de pousser une autre branche que la sienne sans accord. `/atelier:new`, qui [crée la branche du chantier](../cycle/intention#avec-atelier), demande alors l’accord de la pousser une fois la spec commitée. Pour le donner d’avance, l’écrire dans la demande ou dans le `CLAUDE.md` du projet, par exemple :
+
+```text
+Accord donné pour pousser la branche du chantier.
+```
+
+En cas de refus, le brouillon reste commité en local seulement et disparaît avec le conteneur.
+
 ## Régler son nom
 
 atelier inscrit le [nom de l’utilisateur](../reference/configuration#nom-de-l-utilisateur) dans ce que celui-ci signe, accepte ou valide, et refuse de le faire sans nom. Sur un poste, le nom se règle une fois, dans une session Claude Code :
