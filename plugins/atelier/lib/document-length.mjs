@@ -2,6 +2,7 @@
 // `atelier commit-docs`. Pure functions: the disk is read by cli/commit-docs.mjs.
 
 import { FIXED_NAMES, parseFrontMatter } from './common.mjs'
+import { isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
 // In words: 30 % less than the median of the document over the closed work items, rounded to the nearest
@@ -30,9 +31,8 @@ export function countWords(text) {
 // warned about, nor the plan of an EPIC, written once (ADR 0030).
 export function lengthWarnings(documents, specData) {
   if (CLOSED_STATUSES.includes(specData.status)) return []
-  const isEpic = (specData.type ?? '').toUpperCase() === 'EPIC'
   const warnings = documents
-    .filter(({ name }) => !(isEpic && name === FIXED_NAMES.plan))
+    .filter(({ name }) => !(isEpicHeader(specData) && name === FIXED_NAMES.plan))
     .map(({ name, text }) => ({ name, words: countWords(text), limit: WORD_LIMITS[name] }))
     .filter(({ words, limit }) => words > limit)
     .map(({ name, words, limit }) => `Avertissement : ${name} fait ${words} mots, au-dessus de son seuil de ${limit} (hors en-tête et commentaires).`)
