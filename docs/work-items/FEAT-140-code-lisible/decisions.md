@@ -145,3 +145,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : l'utilisateur veut des blocs partout ; les fichiers de référence en mettent, et les deux versions de l'essai ne les ont pas imités.
 - Écarté : une règle dans les agents, parce que le plugin sert à tous les langages ; une ligne dans le `README.md` des références, parce qu'un linter vérifie une règle mécanique à coup sûr.
 - Conséquence : les règles gardent ce qui demande du jugement. Ce dépôt n'a pas de linter : en ajouter un est un autre sujet, à porter aux suites du bilan. Dans le nouvel essai, l'absence d'accolades ne départage pas les versions.
+
+## 2026-12-27 : résultat du second essai de l'AC-7, critère atteint
+- Tranche 2 refaite avec les règles complétées : l'utilisateur préfère globalement le code de la branche. Avec la tranche 1, la branche est préférée deux fois et `main` aucune.
+- Départ : la fin de la tranche 1 de chaque version, dans des dépôts recréés sans l'ancienne tranche 2, pour que rien ne puisse en être recopié.
+- Coût, `build` et `review` de la tranche 2 : `main` 326 s, 41 996 jetons produits ; branche 321 s, 42 268 jetons produits.
+- Même écart au déroulé qu'au premier essai : les deux revues recommandent d'amender la spec d'essai, ce qui n'a été fait d'aucun côté. Elles ne sont donc pas closes.
+- Limite : un seul essai par version et par tranche, jugé par une seule personne.
