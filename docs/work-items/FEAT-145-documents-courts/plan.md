@@ -16,21 +16,7 @@ Un module pur `lib/document-length.mjs` compte les mots d'un document et porte l
 - `plugins/atelier/skills/` : `close` (tranche 2) ; `plan`, `review`, `sign`, `amend`, `build`, `adr` (tranche 3). Agents : aucun changement.
 - `site/` : `reference/commandes.md` (seule page avec les seuils), `cycle/cloture.md`, `fondations/trace.md`, `reference/glossaire.md`, `guide/pourquoi.md`, `cycle/amendement.md`, `agent/revue.md`, `reference/nomenclature.md`.
 
-**Message** (sortie d'erreur, code 0), une ligne par document puis une seule ligne de conduite :
-
-```
-Avertissement : report.md fait 1169 mots, au-dessus de son seuil de 800 (hors en-tête et commentaires).
-Conduite à tenir : ne retirer que ce qui recopie un autre document (un renvoi d'une ligne suffit), jamais une décision, un point de relecture, une preuve ou un amendement ; sinon, justifier le dépassement au bilan, une ligne par document. Une spec signée ne se raccourcit pas : elle se justifie.
-```
-
-**Bilan** : 1. Résumé ; 2. Livré vs spécifié (tableau, écarts, une ligne par document trop long « <document> : <mots> mots pour <seuil>, parce que … », une ligne par preuve ponctuelle avec les cinq éléments de l'ADR 0058) ; 3. Choix techniques (renvois d'une ligne) ; 4. Éléments de code principaux ; 5. Dette assumée ; 6. Suites ; 7. Verdict de revue (« Points et traitements : `review.md`. », une ligne par exception, point écarté ou point ayant amendé la spec, puis `Verdict`, `Validé par`, `Date`). « Pistes écartées » et le tableau des points disparaissent.
-
-**Clôture**, avant la demande du verdict :
-- écrire le bilan, lignes `Verdict`, `Validé par` et `Date` vides, vidées si une clôture précédente les a remplies ;
-- le commiter avec les autres documents du chantier qui existent, description `report` ;
-- pour chaque document signalé, retirer ses recopies ou écrire la ligne qui justifie, puis recommiter une fois ;
-- sur « Rien à commiter », poursuivre ; sur toute autre erreur, la rapporter et s'arrêter ;
-- faire relire le bilan. Le §3 de la skill garde son ordre ; son commit `close` est le premier à porter le verdict.
+Textes livrés, à lire à leur place : le message dans `lib/document-length.mjs`, la forme du bilan dans `templates/report.md`, le commit avant le verdict dans `close` §2. Le §3 de `close` garde son ordre ; son commit `close` est le premier à porter le verdict.
 
 ## Tranches
 <!-- Une entrée numérotée de premier niveau par tranche, dans l'ordre : atelier y lit le nombre de tranches.
