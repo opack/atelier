@@ -33,3 +33,45 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : la commande de mesure, consignée en tranche 1, suit cette règle.
 
 ## 2026-12-27 : ADR 0070 acceptée par Opack
+
+## 2026-12-27 (Claude) : seuils mesurés sur `main`, arrondis à la cinquantaine la plus proche
+- Contexte : AC-6 ; mesure faite avec `countWords` sur le commit `fe03b95c491fc6da3814dee7c563a8bb59e754e4`.
+- Écarté : l'arrondi inférieur ou supérieur, parce que le tableau indicatif de la spec (§2) suit déjà l'arrondi au plus proche.
+- Conséquence : `decisions.md` passe à 1 000 mots et `review.md` à 800, contre 1 050 et 850 au tableau indicatif ; la mesure fait foi (spec §2).
+
+| Document | Mesurés | Médiane | Moins 30 % | Seuil |
+|---|---|---|---|---|
+| `spec.md` | 102 | 1 899,5 | 1 329,65 | 1 350 |
+| `plan.md` | 68 | 730,5 | 511,35 | 500 |
+| `decisions.md` | 96 | 1 394,5 | 976,15 | 1 000 |
+| `review.md` | 94 | 1 177 | 823,9 | 800 |
+| `report.md` | 100 | 1 121 | 784,7 | 800 |
+
+Commande, depuis la racine :
+
+```bash
+node --input-type=module -e '
+import { execFileSync } from "node:child_process"
+import { FIXED_NAMES, parseFrontMatter } from "./plugins/atelier/lib/common.mjs"
+import { countWords } from "./plugins/atelier/lib/document-length.mjs"
+import { CLOSED_STATUSES } from "./plugins/atelier/lib/relations.mjs"
+const commit = "fe03b95c491fc6da3814dee7c563a8bb59e754e4"
+const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 26 })
+const files = new Set(git("ls-tree", "-r", "-z", "--name-only", commit, "--", FIXED_NAMES.workItemsDir).split("\0"))
+const read = (path) => git("show", `${commit}:${path}`)
+const closed = [...files].filter((path) => path.split("/").length === 4 && path.endsWith(`/${FIXED_NAMES.spec}`))
+  .map((path) => ({ directory: path.slice(0, path.lastIndexOf("/")), data: parseFrontMatter(read(path)).data }))
+  .filter(({ data }) => CLOSED_STATUSES.includes(data.status))
+for (const name of [FIXED_NAMES.spec, FIXED_NAMES.plan, FIXED_NAMES.decisions, FIXED_NAMES.review, FIXED_NAMES.report]) {
+  const counts = closed.filter(({ directory, data }) => files.has(`${directory}/${name}`) && !(name === FIXED_NAMES.plan && data.type === "EPIC"))
+    .map(({ directory }) => countWords(read(`${directory}/${name}`))).sort((a, b) => a - b)
+  const median = (counts[Math.floor((counts.length - 1) / 2)] + counts[Math.ceil((counts.length - 1) / 2)]) / 2
+  console.log(name, "documents", counts.length, "médiane", median, "70 %", median * 7 / 10, "seuil", Math.round(median * 7 / 500) * 50)
+}
+'
+```
+
+## 2026-12-27 (Claude) : sans spec sur le disque, les documents sont mesurés quand même
+- Contexte : la spec ne dit rien du cas où `spec.md` est supprimé ; le type et le statut du chantier sont alors inconnus.
+- Écarté : ne rien mesurer, parce qu'un avertissement de trop ne coûte rien.
+- Conséquence : le chantier n'est tenu ni pour clos ni pour un EPIC.
