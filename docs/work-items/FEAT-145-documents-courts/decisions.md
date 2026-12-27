@@ -78,3 +78,17 @@ for (const name of [FIXED_NAMES.spec, FIXED_NAMES.plan, FIXED_NAMES.decisions, F
 
 ## 2026-12-27 (Claude) : vérification de surapprentissage de la tranche 1
 - OD1 : corrigé (le test « est un EPIC » recopiait `isEpicHeader` de `lib/integration.mjs`, désormais importée).
+
+## 2026-12-27 (Claude) : le bilan et `close` allégés, choix de la tranche 2
+- Contexte : AC-5, AC-7, AC-8 ; `close/SKILL.md` répétait le template du bilan.
+- Écarté : garder le format des suites et la définition de la dette dans les deux, à cause des mots des skills (EPIC-131) ; écrire « pas de section de revue » sans revue, parce que le verdict vit dans cette section.
+- Conséquence : la skill renvoie au template ; sans revue, la section « Verdict de revue » ne garde que ses trois lignes. Un `review.md` non commité part avec le bilan avant le verdict, au lieu de faire refuser `close-check`, qui contrôle toujours ses points.
+
+| Information | Document | Consigne modifiée |
+|---|---|---|
+| Points de revue et traitements | `review.md` | template du bilan §7, `close` §2 |
+| Point reporté | suite `Fn` du bilan | template §7, `close` §2 |
+| Choix, options écartées | `decisions.md`, ADR | template §3 (« Pistes écartées » supprimée), `close` §2 |
+| Écarts d'un EPIC | `decisions.md` | `close` §2 |
+
+Mots des skills et des agents avant la tranche 2 : 57 161 (AC-6 d'EPIC-131).
