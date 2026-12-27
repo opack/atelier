@@ -117,3 +117,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : sa lettre disait `signed` tout signé pas commencé, contre le §2 et AC-21 pour l'enfant d'un EPIC à branche d'intégration.
 - Écarté : AC-2 à la lettre, parce que la vue et `--ready` se contrediraient.
 - Conséquence : la décision en attente de la relecture des tests est prise ; un test couvre ces enfants, prêts ou bloqués.
+
+## 2026-12-27 (Claude) : un seul calcul pour `state` et `--ready`
+- Contexte : la page et `atelier list --ready` doivent dire la même chose (AC-21), et `ready.test.mjs` fixe les clés du rapport.
+- Écarté : une fonction d'état appelée après `readyReport`, qui ferait deux calculs parallèles ; ajouter les états au rapport, dont les clés sont figées.
+- Conséquence : `readyAnalysis` rend les états et le rapport dans la même boucle ; `overviewModel` reçoit les états en paramètre facultatif, absents des modèles en mémoire des tests.
+
+## 2026-12-27 (Claude) : branche où se lit le lot
+- Contexte : le lot se lit dans la branche de l'enfant, sinon là où se lit le plan de l'EPIC ; la spec §3 lit un EPIC clos dans la branche de référence.
+- Écarté : juger aussi « clos » sur la livraison dans la branche de référence, pour un EPIC livré dont la version montrée serait restée signée : cas improbable.
+- Conséquence : `epicPlanRefs`, partagée avec les incohérences, lit un EPIC clos à branche d'intégration dans la branche de référence ; « clos » se juge sur la version montrée.
+
+## 2026-12-27 (Claude) : base demandée aussi pour les EPIC pas commencés
+- Contexte : un EPIC a désormais un état, donc une base ; un EPIC pas commencé au parent introuvable donne un avertissement `base-fallback` nouveau dans `--ready`.
+- Écarté : taire cet avertissement pour les EPIC, parce qu'il dit une vraie erreur de rattachement.
+- Conséquence : rien à changer. Un EPIC illisible suit la règle des illisibles (commencé s'il a un plan).
