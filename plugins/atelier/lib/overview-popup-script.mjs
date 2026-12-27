@@ -27,8 +27,9 @@ export function relationsOf(relations, id) {
 // Brings to life the popup `atelier-popup` of `document`, on the elements that it describes
 // (`aria-describedby`): it opens for the one under the pointer, else for the one that has the focus, until
 // Escape or a click on a link. The pointer may go onto it. Its lines `[data-popup-column]` are read in the
-// row of the work item, its lines `[data-popup-relation]` in `relations`; an empty line is hidden. Closed,
-// it holds no value: a screen reader reads a hidden element that describes another one.
+// row of the work item, its lines `[data-popup-relation]` in `relations`; an empty line is hidden, without
+// its label. Closed, it holds no text, neither value nor label: a screen reader reads a hidden element
+// that describes another one.
 // `helpers`: the functions exported by this module.
 export function startPopup(document, relations, helpers) {
   const popupId = 'atelier-popup'
@@ -39,6 +40,8 @@ export function startPopup(document, relations, helpers) {
   const view = document.defaultView
   const columnLines = [...popup.querySelectorAll('[data-popup-column]')]
   const relationLines = [...popup.querySelectorAll('[data-popup-relation]')]
+  const lines = [...columnLines, ...relationLines]
+  const labels = new Map(lines.map((line) => [line, line.querySelector('dt').textContent]))
   let hovered = null
   let focused = null
 
@@ -46,8 +49,10 @@ export function startPopup(document, relations, helpers) {
   const isInPopup = (element) => Boolean(element?.closest('[id="' + popupId + '"]'))
 
   function fillLine(line, value) {
+    const isEmpty = value === ''
+    line.querySelector('dt').textContent = isEmpty ? '' : labels.get(line)
     line.querySelector('dd').textContent = value
-    line.hidden = value === ''
+    line.hidden = isEmpty
   }
 
   // A cell that lists its values gives one line for each.
@@ -72,7 +77,7 @@ export function startPopup(document, relations, helpers) {
   }
 
   function empty() {
-    for (const line of [...columnLines, ...relationLines]) {
+    for (const line of lines) {
       fillLine(line, '')
     }
   }
@@ -127,6 +132,8 @@ export function startPopup(document, relations, helpers) {
     focused = null
     show()
   }
+
+  empty()
 
   document.addEventListener('mouseover', (event) => {
     // A popup closed under the pointer uncovers an element that the reader did not move to.
