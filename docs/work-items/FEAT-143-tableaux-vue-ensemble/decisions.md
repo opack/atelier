@@ -81,3 +81,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - C, deux titres de groupe devenus faux (`ready`, `ready-git`) : corrigés avant le gel. Écarté : les laisser, parce que les corriger ensuite demanderait une réouverture.
 - Écarté : un test qu'un FIX signé sans plan est en cours, parce que FEAT-147 change cette règle ; la revue du code le contrôle.
 - Conséquence : AC-21 est aussi couvert par la tranche 2, qui compare `--ready` à `state`.
+
+## 2026-12-27 (Claude) : choix d'implémentation de la tranche 1
+- Chantier illisible signé : commencé seulement si `plan.md` existe, quel que soit son type (spec §2). Écarté : lui appliquer `needsPlan`, parce qu'un FIX illisible sans plan serait compté en cours.
+- `readyReport` reçoit la branche de référence, nulle en compagnon (ADR 0017) : un chantier `done` dans cette branche n'est ni listé ni compté. Écarté : l'appliquer au compagnon, où la livraison ne s'y lit pas.
+- Texte d'un brouillon illisible : étape « illisible », la clé fautive restant sur la sortie d'erreur. Écarté : une clé de plus dans le rapport.
+- Groupe vide : « Brouillons : aucun », comme les deux autres. `drafts` reprend le type `BlockedItem`, avec `causes` vide sans cause. Écarté : un type de plus.
+- Conséquence : jusqu'à la tranche 3, la section « Prêts et bloqués » de la page ne montre pas les brouillons, et dit « Aucun chantier non commencé » quand il n'y a qu'eux ; la tranche 3 retire cette section.
+
+## 2026-12-27 (Claude) : surapprentissage de la tranche 1
+- Contexte : aucun bloquant. OD1 : sans branche de référence, le texte dit « Prêts : aucun » dès qu'un brouillon existe, sans parler des signés non jugés.
+- OD1 : écarté (Claude, l'avertissement de la sortie d'erreur le dit à chaque appel, et le corriger changerait le contrat JSON pour un cas rare).
+- Conséquence : aucune.
