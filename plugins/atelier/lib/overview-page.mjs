@@ -7,8 +7,10 @@
 import { graphLayout } from './overview-graph.mjs'
 import * as script from './overview-script.mjs'
 import * as tableScript from './overview-table-script.mjs'
+import { FOLLOW_UPS_STYLE, followUpsSection } from './overview-page-follow-ups.mjs'
 import { historyBody } from './overview-page-history.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
+import { TABLE_STYLE } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { WORK_ITEMS_STYLE, workItemsBody } from './overview-page-work-items.mjs'
 
@@ -38,26 +40,6 @@ function utcDate(iso) {
 
 function workItemsSection(model) {
   return `<section><h2>${e(TEXTS.sections.workItems)}</h2>${workItemsBody(model, { escape: e, reasonText: unavailableReason })}</section>`
-}
-
-function followUpItem(followUp) {
-  const state = textOf(TEXTS.followUpStates, followUp.state) ?? followUp.state
-  const date = followUp.closedAt ? TEXTS.followUpClosedAt(followUp.closedAt) : TEXTS.followUpDateUnknown
-  const head = TEXTS.followUpItem(followUp.id, followUp.text, state, date)
-  if (followUp.state !== 'in-progress' || !followUp.by.length) {
-    return `<li>${e(head)}</li>`
-  }
-  const citers = followUp.by.map((citer) => TEXTS.followUpCiter(citer.id, citer.branches.length ? citer.branches.join(', ') : TEXTS.referenceBranchOnly))
-  return `<li>${e(head)}<ul>${citers.map((citer) => `<li>${e(TEXTS.followUpCitedBy(citer))}</li>`).join('')}</ul></li>`
-}
-
-function followUpsSection(model) {
-  const count = model.followUps.length
-  const heading = `<h2>${e(TEXTS.followUpsTitle(count))}</h2>`
-  if (!count) {
-    return `<section>${heading}<p>${e(TEXTS.noFollowUps)}</p></section>`
-  }
-  return `<section>${heading}<ul>${model.followUps.map(followUpItem).join('')}</ul></section>`
 }
 
 function problemsSection(model) {
@@ -193,7 +175,7 @@ export function renderOverviewPage(model) {
   const drawn = {
     workItems: workItemsSection,
     relations: relationsSection,
-    followUps: followUpsSection,
+    followUps: (model) => followUpsSection(model, e),
     problems: problemsSection,
     history: historySection,
   }
@@ -203,7 +185,7 @@ export function renderOverviewPage(model) {
   })
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>
-<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${WORK_ITEMS_STYLE}</style></head>
+<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}</style></head>
 <body>
 <main>${header(model)}${sections.join('')}</main>
 <script type="application/json" id="atelier-overview">${embedJson(model)}</script>

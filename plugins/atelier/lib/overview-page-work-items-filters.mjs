@@ -1,14 +1,15 @@
 // Controls above the table of the work items of the page of the overview (FEAT-143): the counters by
-// state, the filter bar and the number of rows shown. Pure: `e` escapes, given by the page. The `data-`
-// attributes are read by `startTable` (overview-table-script.mjs), which activates the controls: without
-// it, the counters are disabled and the filter bar is hidden.
+// state and the filter bar. Pure: `e` escapes, given by the page. The `data-` attributes are read by
+// `startTable` (overview-table-script.mjs), which activates the controls: without it, the counters are
+// disabled and the filter bar is hidden.
 
 import { WORK_ITEM_TYPES } from './common.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
+import { filterBarHtml } from './overview-page-table.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 
 export const FILTERS_STYLE = [
-  '[data-counters],[data-filters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
+  '[data-counters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
   '.counter{font:inherit;border:1px solid #888;border-radius:1rem;padding:.1rem .6rem;background:var(--pill);color:var(--pill-text,inherit);cursor:pointer}',
   '.counter:disabled{cursor:default}',
   // A count of zero looks inactive; without the script, the other disabled counters keep their color.
@@ -33,33 +34,16 @@ export function countersHtml(workItems, e) {
   return `<div data-counters>${counters.join('')}</div>`
 }
 
-// The list of the filter `key`: a first choice that filters nothing, then the `choices` [value, text].
-function filterList(key, choices, e) {
-  const options = [['', TEXTS.filters.all], ...choices].map(([value, text]) => `<option value="${e(value)}">${e(text)}</option>`)
-
-  return `<label>${e(TEXTS.filters[key])} <select data-filter="${key}">${options.join('')}</select></label>`
-}
-
-export function filterBarHtml(workItems, e) {
+export function workItemsFilterBar(workItems, e) {
   const epics = [...new Set(workItems.flatMap((item) => item.parent))].sort(compareWorkItemIds)
   const types = WORK_ITEM_TYPES.filter((type) => workItems.some((item) => item.type === type))
 
-  const controls = [
-    filterList('state', Object.entries(TEXTS.states), e),
-    filterList('epic', epics.map((epic) => [epic, epic]), e),
-    filterList('type', types.map((type) => [type, type]), e),
-    `<label>${e(TEXTS.filters.search)} <input type="search" data-search></label>`,
-    `<button type="button" data-show-closed aria-pressed="false">${e(TEXTS.filters.showClosed)}</button>`,
-    `<button type="button" data-reset>${e(TEXTS.filters.reset)}</button>`,
+  const lists = [
+    { key: 'state', label: TEXTS.filters.state, choices: Object.entries(TEXTS.states) },
+    { key: 'epic', label: TEXTS.filters.epic, choices: epics.map((epic) => [epic, epic]) },
+    { key: 'type', label: TEXTS.filters.type, choices: types.map((type) => [type, type]) },
   ]
-  return `<div data-filters hidden>${controls.join('')}</div>`
-}
+  const showClosed = `<button type="button" data-show-closed aria-pressed="false">${e(TEXTS.filters.showClosed)}</button>`
 
-// The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
-export function resultHtml(total, e) {
-  return `<p aria-live="polite" aria-atomic="true">${e(TEXTS.filters.shown)} <span data-shown>${total}</span> ${e(TEXTS.filters.outOf(total))}</p>`
-}
-
-export function noResultHtml(e) {
-  return `<p data-no-result hidden>${e(TEXTS.filters.noResult)}</p>`
+  return filterBarHtml({ lists, buttons: [showClosed] }, e)
 }

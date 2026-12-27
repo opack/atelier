@@ -12,7 +12,7 @@ La commande récupère d'abord le remote elle-même, sans élaguer : ne lance au
 
 La page montre, en tête, la section « Chantiers » : un seul tableau, une ligne par chantier avec son état (compteurs, tri, filtres et recherche ; les clos, livrés et abandonnés sont masqués à l'ouverture, sauf ceux en attente de livraison), et au-dessus les travaux en cours et les avertissements du calcul des prêts.
 
-La page montre ensuite, entre « Chantiers » et « Relations », la section « Suites ouvertes » : les suites ouvertes et en cours des bilans des chantiers clos, jugées dans la branche de référence (pas dans l'arbre courant, contrairement à `/atelier:follow-ups`). Sans branche de référence, elle est marquée « non disponible ». Le modèle (`atelier overview --json`) les porte dans sa section `followUps`.
+La page montre ensuite, entre « Chantiers » et « Relations », la section « Suites ouvertes » : un tableau (tri, filtres par chantier d'origine, EPIC et état, recherche) des suites ouvertes et en cours des bilans des chantiers clos, jugées dans la branche de référence (pas dans l'arbre courant, contrairement à `/atelier:follow-ups`). Sans branche de référence, elle est marquée « non disponible ». Le modèle (`atelier overview --json`) les porte dans sa section `followUps`.
 
 La page montre aussi, avant « Relations », la section « Incohérences » : doublons, chantiers à l’arrêt, débrayages des worktrees et écarts entre plan d’EPIC et enfants (les mêmes que `/atelier:list` avec `atelier list --problems`). Le modèle les porte dans sa section `problems`. L’âge des chantiers à l’arrêt se juge à l’affichage, par le JavaScript de la page, à l’heure où elle est ouverte ; sans JavaScript, elle montre la date du dernier commit des chantiers signés et le seuil.
 

@@ -1,0 +1,98 @@
+// Section « Suites ouvertes » of the page of the overview (FEAT-143): the table of the follow-ups. Pure:
+// `escape` is given by the page, which avoids an import cycle. Every datum of the model goes through it.
+// The `data-` attributes are read by `startTable` (overview-table-script.mjs).
+
+import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
+import { bulletList, filterBarHtml, identifier, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { TEXTS, textOf } from './overview-page-texts.mjs'
+import { followUpReference } from './relations.mjs'
+
+// The text takes most of the width: the other columns stay narrow.
+export const FOLLOW_UPS_STYLE = 'th[data-column=text]{width:55%}'
+
+// Below this number, the follow-ups of one work item are told apart in the rank of a reference.
+const FOLLOW_UP_SPAN = 1000
+
+const stateLabel = (state) => textOf(TEXTS.followUps.states, state) ?? state
+
+// The columns of the table, in order (see `tableHtml`). A row is a follow-up with the parents of its origin.
+const COLUMNS = [
+  { key: 'id', cell: (followUp, e) => ({ html: identifier(followUp.id, e), sortValue: referenceRank(followUp.id), searched: true }) },
+  { key: 'origin', cell: (followUp, e) => identifiersCell([followUp.origin], e) },
+  { key: 'epic', cell: (followUp, e) => identifiersCell(followUp.epics, e) },
+  { key: 'text', cell: (followUp, e) => ({ html: e(followUp.text), searched: true }) },
+  { key: 'state', cell: stateCell },
+  { key: 'closedAt', cell: closedAtCell },
+]
+
+// By the number of the work item, then by the number of the follow-up: F2 before F10.
+function referenceRank(id) {
+  const reference = followUpReference(id)
+  if (!reference) {
+    return null
+  }
+  const [workItemId, followUpId] = reference
+
+  return workItemNumber(workItemId) * FOLLOW_UP_SPAN + Number(followUpId.slice(1))
+}
+
+// The state and, for a follow-up in progress, the work items that treat it with their branches.
+function stateCell(followUp, e) {
+  const citers = followUp.state === 'in-progress' ? followUp.by : []
+  const items = citers.map((citer) => {
+    const branches = citer.branches.length ? citer.branches.join(', ') : TEXTS.followUps.referenceBranchOnly
+    return TEXTS.followUps.citer(identifier(citer.id, e), e(branches))
+  })
+
+  return {
+    html: `${e(stateLabel(followUp.state))} ${bulletList(items)}`,
+    sortValue: Object.keys(TEXTS.followUps.states).indexOf(followUp.state),
+  }
+}
+
+function closedAtCell({ closedAt }, e) {
+  const time = Date.parse(closedAt)
+  const date = closedAt || TEXTS.followUps.dateUnknown
+
+  return { html: `<span class="date">${e(date)}</span>`, sortValue: Number.isNaN(time) ? null : time }
+}
+
+function row(followUp, e) {
+  const attributes = `data-row data-filter-origin="${e(followUp.origin)}" data-filter-epic="${e(followUp.epics.join(' '))}" data-filter-state="${e(followUp.state)}"`
+
+  return rowHtml(followUp, COLUMNS, attributes, e)
+}
+
+// The lists of the filter bar: the origins and the EPICs present, by number, and the states.
+function filterLists(followUps) {
+  const titles = TEXTS.followUps.columns
+  const byNumber = (ids) => [...new Set(ids)].sort(compareWorkItemIds).map((id) => [id, id])
+
+  return [
+    { key: 'origin', label: titles.origin, choices: byNumber(followUps.map((followUp) => followUp.origin)) },
+    { key: 'epic', label: titles.epic, choices: byNumber(followUps.flatMap((followUp) => followUp.epics)) },
+    { key: 'state', label: titles.state, choices: Object.entries(TEXTS.followUps.states) },
+  ]
+}
+
+// The follow-ups of the model, each with `epics`: the parents of its origin, none when it is not in the model.
+function withEpics({ followUps, workItems }) {
+  const parents = new Map(workItems.map((item) => [item.id, item.parent]))
+
+  return followUps.map((followUp) => ({ ...followUp, epics: parents.get(followUp.origin) ?? [] }))
+}
+
+function table(model, e) {
+  const followUps = withEpics(model)
+  const rows = followUps.map((followUp) => row(followUp, e))
+  const controls = filterBarHtml({ lists: filterLists(followUps) }, e)
+
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, noResult: TEXTS.followUps.noResult }, e)
+}
+
+export function followUpsSection(model, e) {
+  const count = model.followUps.length
+  const body = count ? table(model, e) : `<p>${e(TEXTS.followUps.none)}</p>`
+
+  return `<section><h2>${e(TEXTS.followUps.title(count))}</h2>${body}</section>`
+}

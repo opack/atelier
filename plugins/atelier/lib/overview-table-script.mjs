@@ -76,7 +76,7 @@ export function isRowShown(row, display, helpers) {
 
 // Brings to life the table inside `element` (`[data-table]`): sort by the headers `[data-column]`, lists
 // `[data-filter]`, search `[data-search]`, counters `[data-counter]` (named after a filter), and the buttons
-// `[data-show-closed]` and `[data-reset]`. The filter bar `[data-filters]` and the buttons, inactive without
+// `[data-show-closed]` and `[data-reset]`. A table may have no counter and no `[data-show-closed]`. The filter bar `[data-filters]` and the buttons, inactive without
 // this script, are activated. `helpers`: the functions exported by this module.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
@@ -145,7 +145,9 @@ export function startTable(element, helpers) {
       const pressed = filters[counter.getAttribute('data-counter')] === counter.value
       counter.setAttribute('aria-pressed', String(pressed))
     }
-    closedButton.setAttribute('aria-pressed', String(closedShown))
+    if (closedButton) {
+      closedButton.setAttribute('aria-pressed', String(closedShown))
+    }
   }
 
   function sortBy(newSort) {
@@ -197,7 +199,9 @@ export function startTable(element, helpers) {
     select.addEventListener('change', showRows)
   }
   searchField.addEventListener('input', showRows)
-  closedButton.addEventListener('click', toggleClosed)
+  if (closedButton) {
+    closedButton.addEventListener('click', toggleClosed)
+  }
   resetButton.addEventListener('click', reset)
 
   element.querySelector('[data-filters]').hidden = false

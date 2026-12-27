@@ -125,15 +125,24 @@ export const TEXTS = {
     branch: 'Branche',
   },
   readyUnavailable: (reason) => `Calcul des prêts non disponible : ${reason}`,
-  noFollowUps: 'Aucune suite ouverte.',
-  followUpStates: { open: 'ouverte', 'in-progress': 'en cours' },
-  followUpClosedAt: (date) => `origine close le ${date}`,
-  followUpDateUnknown: 'date inconnue',
-  followUpItem: (id, text, state, date) => `${id} : ${text} (${state} ; ${date})`,
-  followUpsTitle: (count) => `${TEXTS.sections.followUps} (${count})`,
-  followUpCitedBy: (citers) => `citée par ${citers}`,
-  followUpCiter: (id, branches) => `${id} (${branches})`,
-  referenceBranchOnly: 'branche de référence',
+  followUps: {
+    title: (count) => `${TEXTS.sections.followUps} (${count})`,
+    none: 'Aucune suite ouverte.',
+    columns: {
+      id: 'Suite',
+      origin: 'Chantier d’origine',
+      epic: 'EPIC',
+      text: 'Texte',
+      state: 'État',
+      closedAt: 'Close le',
+    },
+    // In the order of the sort and of the list of the states.
+    states: { open: 'ouverte', 'in-progress': 'en cours' },
+    citer: (id, branches) => `${id} (${branches})`,
+    referenceBranchOnly: 'branche de référence',
+    dateUnknown: 'date inconnue',
+    noResult: 'Aucune suite ne correspond.',
+  },
   wip: (count, limit, reached) => `Travaux en cours (hors EPIC) : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
 }
 
