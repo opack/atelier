@@ -39,13 +39,9 @@ Chaque session part d’un conteneur neuf et installe ainsi la dernière version
 
 En cloud, l’imbrication des sous-agents est souvent coupée : l’autopilot mène alors les étapes en [mode direct](../agent/autopilot#le-mode-direct), et le réglage `env` qui rétablit un contexte neuf par étape est dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
 
-Une session cloud peut aussi interdire de pousser une autre branche que la sienne sans accord. `/atelier:new`, qui [crée la branche du chantier](../cycle/intention#avec-atelier), demande alors l’accord de la pousser une fois la spec commitée. Pour le donner d’avance, l’écrire dans la demande ou dans le `CLAUDE.md` du projet, par exemple :
+Une session cloud peut aussi interdire de pousser une autre branche que la sienne sans accord. `/atelier:new`, qui [crée la branche du chantier](../cycle/intention#avec-atelier), demande alors l’accord de la pousser une fois la spec commitée ; `/atelier:use`, `/atelier:move` et `/atelier:plan` le demandent aussi avant de pousser une telle branche. Pour le donner d’avance, `/atelier:init` propose d’inscrire une autorisation permanente dans la section Process du `CLAUDE.md` ; elle ne vaut pas avec un [dépôt compagnon](./compagnon). L’accord peut aussi se donner dans la demande.
 
-```text
-Accord donné pour pousser la branche du chantier.
-```
-
-En cas de refus, le brouillon reste commité en local seulement et disparaît avec le conteneur.
+En cas de refus, la branche n’est pas poussée : ce qui n’y est commité qu’en local disparaît avec le conteneur. Avec un compagnon, les documents sont poussés dans le compagnon ; seule la branche du projet n’est pas publiée.
 
 ## Régler son nom
 
@@ -76,7 +72,7 @@ Dans une session Claude Code ouverte sur le répertoire du projet (les commandes
 1. **Configure les contrôles** dans `.claude/atelier.json` à partir des scripts du projet (types, lint, tests). Il vérifie que la commande de tests teste vraiment quelque chose. Ensuite, ce fichier appartient à l’utilisateur : l’agent peut le créer, pas le modifier.
 2. **Crée** `docs/work-items/` et `docs/adr/`.
 3. **Ajoute** `.atelier/` au `.gitignore` (fichier local du débrayage).
-4. **Ajoute** une section « Process » au `CLAUDE.md`.
+4. **Ajoute** une section « Process » au `CLAUDE.md`, après avoir demandé l’accord sur l’[autorisation de push](#installation-dans-une-session-cloud) qu’elle contient ; refusée, l’autorisation n’est pas écrite.
 5. **Déclare le plugin** dans `.claude/settings.json` : toute personne qui ouvre le projet se voit proposer atelier (sauf en session cloud, voir plus haut).
 
 Si le projet a déjà des identifiants de chantier dans son historique, le compteur les continue.
@@ -137,6 +133,8 @@ claude plugin marketplace update atelier && claude plugin update atelier@atelier
 ```
 
 Puis redémarrer Claude Code.
+
+Relancer ensuite `/atelier:init` dans chaque projet installé sans compagnon : il propose d’ajouter les lignes nouvelles de la section Process.
 
 Pour les versions qui demandent une action à la mise à jour, voir [Mises à jour](../reference/mises-a-jour).
 

@@ -47,7 +47,6 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Sessions sur ce dépôt :
   - le plugin actif est celui de `main` (`.claude/settings.json` en local, script d'installation de l'environnement en cloud), pas celui de la branche (voir ADR 0008)
   - Pour éprouver la version de la branche : `claude --plugin-dir ./plugins/atelier`
-  - Autorisation permanente, sessions cloud comprises : pousser la branche d'un chantier (celle que déclare le `branch:` de sa spec) sans demander. Elle ne vaut ni pour `main`, ni pour un push forcé, ni pour la suppression d'une branche distante.
 
 ## Conventions
 Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; son en-tête et son message d'échec en donnent le détail.
@@ -86,3 +85,4 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Décision prise en cours de chantier : une entrée datée dans `decisions.md`.
 - Décision de portée projet : un ADR proposé (dossier `adr/` du chantier, ligne `- Portée : projet, ADR NNNN` dans `decisions.md`), accepté par l'utilisateur via `/atelier:adr` (il passe alors dans `docs/adr/`) ; respecter les ADR en vigueur (`atelier adr list`).
 - Sujet qui couvre plusieurs livrables : un EPIC d'abord (`/atelier:new`), puis des chantiers rattachés par `rel_parent` ; les autres liens se déclarent dans l'en-tête de la spec (`rel_depends_on`, `rel_origin`, `rel_replaces`).
+- Autorisation permanente, sessions cloud comprises, sauf en mode compagnon : pousser la branche d'un chantier (celle que déclare le `branch:` de sa spec) sans demander. Elle ne vaut ni pour la branche par défaut, ni pour un push forcé, ni pour la suppression d'une branche distante.
