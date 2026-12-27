@@ -171,3 +171,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D1, travaux en cours et avertissements d'une page sans chantier : test ajouté. Écarté : ne rien montrer au-dessus d'un tableau absent, parce qu'un réglage invalide ne se verrait plus dans un projet neuf.
 - D2, règle de style par état : elle doit contenir une couleur (fond ou texte), sans teinte fixée. Écarté : comparer les couleurs entre états, parce que le test dépendrait de l'écriture du CSS ; les nuances se jugent à la revue.
 - Conséquence : deux renforcements avant le gel ; les cas peu probables cités par le relecteur ne sont pas testés.
+
+## 2026-12-27 (Claude) : choix d'implémentation, tranche 3
+- Le calcul des prêts indisponible s'écrit « Calcul des prêts non disponible : raison ». Écarté : « Section non disponible », parce que la section et son tableau restent affichés.
+- L'emplacement s'écrit « (lu dans origin/…) » après la branche, et rien pour l'arbre courant. Écarté : garder « ici », parce qu'il se répéterait sans rien apprendre.
+- Les couleurs sont des variables CSS par état, dans le module du tableau ; texte à 4,5 de contraste au moins. Écarté : un thème sombre, parce que la page n'en a pas.
+- Conséquence : l'en-tête « Lot » vient du vocabulaire des documents, comme l'exige le test d'architecture.
