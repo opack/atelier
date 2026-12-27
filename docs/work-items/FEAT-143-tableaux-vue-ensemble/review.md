@@ -159,3 +159,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Le repli d'un état inconnu n'est pas testé ; il existait avant la tranche.
 - Bilan de la revue : AC-12 et AC-19 couverts ; page essayée dans Chromium sur 161 suites, clavier et sans JavaScript compris ; la sélection du relecteur pour « lenteur des tests » donne les mêmes quatre suites que la skill ; 18 mutations essayées, 14 vues par les tests, 4 sans gravité.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 7 : 2026-12-27
+- Commit revu : 198b1239b1edbe2f58f6e58504bbd0fe4007adce
+- Base : b1587fb67e57d0f22004f7fdd58d7d17677d8de0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. La référence du site annonce des liens partout, et ne dit rien des liens à la ligne de la commande | site/reference/commandes.md:27 | corrigé (da079a2) |
+| RD9. Le document de test offre des API que ni le script de la page ni les tests n'utilisent | test/helpers-overview-window.mjs:5 | reporté (Claude, tranche 8, la popup rouvre ce document et dira ce qui sert) |
+
+- Informations :
+  - Retirer la comparaison avec l'adresse courante dans `followLinkToSameAddress` ne fait échouer aucun test ; l'effet serait un double traitement, sans gravité.
+  - La fin du surlignage n'est vue par aucun test ; vérifiée dans Chromium, y compris avec moins de mouvement.
+  - Une branche nommée exactement comme un chantier deviendrait un lien dans un débrayage ou un doublon ; cas absent du dépôt.
+  - `followUpOf` est écrit deux fois dans les nouveaux tests ; à partager si la tranche 8 en a besoin.
+- Bilan de la revue : AC-13, 14, 16 (hors popup) et 17 couverts ; 1 360 textes piégés affichés tels quels dans Chromium ; aucun lien sans cible ; largeurs et hauteurs des deux tableaux inchangées ; contraste des liens d'au moins 6,65 ; 24 mutations essayées, 22 vues par les tests.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)

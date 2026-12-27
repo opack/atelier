@@ -349,3 +349,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD5, `preventDefault` et contrôle inutiles dans le suivi d'un lien vers l'adresse courante : corrigé (16ffd7b).
 - Laissés sans test : Ctrl + clic, fin du surlignage et relance de l'animation, que le document de test ne reproduit pas ; vérifiés dans Chromium.
 - Conséquence : un seul passage du surapprentissage ; la revue relit ces corrections.
+
+## 2026-12-27 (Claude) : revue de la tranche 7
+- RD8, documentation des liens inexacte : corrigé (da079a2).
+- RD9, API inutilisées du document de test : reporté à la tranche 8. Écarté : les retirer maintenant, parce qu'il faudrait une troisième réouverture des tests et que la popup rouvre ce document.
+- Écarté : une seconde revue, parce que seule de la documentation a changé depuis.
