@@ -1,5 +1,6 @@
 // Section « Suites ouvertes » of the page of the overview (FEAT-143): the table of the follow-ups. Pure:
-// `escape` is given by the page, which avoids an import cycle. Every datum of the model goes through it.
+// `escape` is given by the page, which avoids an import cycle. Every datum of the model goes through it, or
+// through `link`, which also links the identifiers.
 // The `data-` attributes are read by `startTable` (overview-table-script.mjs).
 
 import { workItemNumber } from './identifiers.mjs'
@@ -19,10 +20,10 @@ const stateLabel = (state) => textOf(TEXTS.followUps.states, state) ?? state
 
 // The columns of the table, in order (see `tableHtml`). A row is a follow-up with the parents of its origin.
 const COLUMNS = [
-  { key: 'id', cell: (followUp, e) => ({ html: identifier(followUp.id, e), sortValue: referenceRank(followUp.id), searched: true }) },
-  { key: 'origin', cell: (followUp, e) => identifiersCell([followUp.origin], e) },
-  { key: 'epic', cell: (followUp, e) => identifiersCell(followUp.epics, e) },
-  { key: 'text', cell: (followUp, e) => ({ html: e(followUp.text), searched: true }) },
+  { key: 'id', cell: (followUp, { e }) => ({ html: identifier(followUp.id, e), sortValue: referenceRank(followUp.id), searched: true }) },
+  { key: 'origin', cell: (followUp, { link }) => identifiersCell([followUp.origin], link) },
+  { key: 'epic', cell: (followUp, { link }) => identifiersCell(followUp.epics, link) },
+  { key: 'text', cell: (followUp, { link }) => ({ html: link(followUp.text), searched: true }) },
   { key: 'state', cell: stateCell },
   { key: 'closedAt', cell: closedAtCell },
 ]
@@ -39,10 +40,10 @@ function referenceRank(id) {
 }
 
 // The state and, for a follow-up in progress, the work items that treat it with their branches.
-function stateCell(followUp, e) {
+function stateCell(followUp, { e, link }) {
   const items = followUp.by.map((citer) => {
     const branches = citer.branches.length ? citer.branches.join(', ') : TEXTS.followUps.referenceBranchOnly
-    return TEXTS.followUps.citer(identifier(citer.id, e), e(branches))
+    return TEXTS.followUps.citer(identifier(citer.id, link), e(branches))
   })
 
   return {
@@ -51,17 +52,18 @@ function stateCell(followUp, e) {
   }
 }
 
-function closedAtCell({ closedAt }, e) {
+function closedAtCell({ closedAt }, { e }) {
   const time = Date.parse(closedAt)
   const date = closedAt || TEXTS.followUps.dateUnknown
 
   return { html: `<span class="date">${e(date)}</span>`, sortValue: Number.isNaN(time) ? null : time }
 }
 
-function row(followUp, e) {
-  const attributes = `data-row data-filter-origin="${e(followUp.origin)}" data-filter-epic="${e(followUp.epics.join(' '))}" data-filter-state="${e(followUp.state)}"`
+function row(followUp, writers) {
+  const { e } = writers
+  const attributes = `id="${e(followUp.id)}" data-row data-filter-origin="${e(followUp.origin)}" data-filter-epic="${e(followUp.epics.join(' '))}" data-filter-state="${e(followUp.state)}"`
 
-  return rowHtml(followUp, COLUMNS, attributes, e)
+  return rowHtml(followUp, COLUMNS, attributes, writers)
 }
 
 // The lists of the filter bar: the origins and the EPICs present, by number, and the states.
@@ -82,17 +84,18 @@ function withEpics({ followUps, workItems }) {
   return followUps.map((followUp) => ({ ...followUp, epics: parents.get(followUp.origin) ?? [] }))
 }
 
-function table(model, e) {
+function table(model, writers) {
+  const { e } = writers
   const followUps = withEpics(model)
-  const rows = followUps.map((followUp) => row(followUp, e))
+  const rows = followUps.map((followUp) => row(followUp, writers))
   const controls = filterBarHtml({ lists: filterLists(followUps) }, e)
 
   return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, noResult: TEXTS.followUps.noResult }, e)
 }
 
-export function followUpsSection(model, e) {
+export function followUpsSection(model, { escape: e, link }) {
   const count = model.followUps.length
-  const body = count ? table(model, e) : `<p>${e(TEXTS.followUps.none)}</p>`
+  const body = count ? table(model, { e, link }) : `<p>${e(TEXTS.followUps.none)}</p>`
 
   return `<section><h2>${e(TEXTS.followUps.title(count))}</h2>${body}</section>`
 }

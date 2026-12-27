@@ -1,4 +1,4 @@
-// Sort, search and filters of the tables of the overview page; `normalize` is also used by the CLI. No
+// Sort, search, filters and followed links of the tables of the overview page; `normalize` is also used by the CLI. No
 // import: the page embeds these functions as text (String(fn)), so each one stands alone, without free
 // variables.
 
@@ -77,8 +77,10 @@ export function isRowShown(row, display, helpers) {
 // Brings to life the table inside `element` (`[data-table]`): sort by the headers `[data-column]`, lists
 // `[data-filter]`, search `[data-search]`, counters `[data-counter]` (named after a filter), and the buttons
 // `[data-show-closed]` and `[data-reset]`. A table may have no counter and no `[data-show-closed]`. The
-// filter bar `[data-filters]` and the buttons, inactive without this script, are activated. `helpers`: the
-// functions exported by this module.
+// filter bar `[data-filters]` and the buttons, inactive without this script, are activated. A link to a row
+// of the table (`#` and its id), from anywhere in the document or from the address of the page, shows the
+// row, brings it to the screen and gives it the class `reached`. `helpers`: the functions exported by this
+// module.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
   const selects = [...element.querySelectorAll('[data-filter]')]
@@ -123,6 +125,9 @@ export function startTable(element, helpers) {
   }
 
   const rows = [...element.querySelectorAll('[data-row]')].map(readRow)
+  const rowsByHash = new Map(rows.map((row) => ['#' + row.element.getAttribute('id'), row]))
+  const page = element.ownerDocument
+  const view = page.defaultView
   let sort = null
   let closedShown = false
 
@@ -161,11 +166,15 @@ export function startTable(element, helpers) {
     }
   }
 
-  function reset() {
+  function clearFilters() {
     for (const select of selects) {
       select.value = ''
     }
     searchField.value = ''
+  }
+
+  function reset() {
+    clearFilters()
     closedShown = false
 
     sortBy(null)
@@ -185,6 +194,42 @@ export function startTable(element, helpers) {
     showRows()
   }
 
+  function highlight(rowElement) {
+    rowElement.classList.remove('reached')
+    // Reading the layout between the two changes restarts the animation of a row already highlighted.
+    void rowElement.offsetWidth
+    rowElement.classList.add('reached')
+  }
+
+  // Shows the row, highlighted, when `hash` leads to one of this table; the sort stays. Returns whether it does.
+  function goToRow(hash) {
+    const row = rowsByHash.get(hash)
+    if (!row) {
+      return false
+    }
+    if (row.element.hidden) {
+      clearFilters()
+      closedShown = closedShown || row.closed
+      showRows()
+    }
+    highlight(row.element)
+    row.element.scrollIntoView()
+    return true
+  }
+
+  // A link to another address is followed by the browser, then by `hashchange`. A link to the current one
+  // sends no such event: it is followed here, instead of by the browser.
+  function followSameAddress(event) {
+    const link = event.target.closest('a')
+    const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey
+    if (!link || opensElsewhere || link.hash !== view.location.hash) {
+      return
+    }
+    if (goToRow(link.hash)) {
+      event.preventDefault()
+    }
+  }
+
   for (const header of headers) {
     const button = header.querySelector('button')
     button.addEventListener('click', () => sortBy(helpers.nextSort(sort, columnOf(header))))
@@ -200,8 +245,13 @@ export function startTable(element, helpers) {
   searchField.addEventListener('input', showRows)
   closedButton?.addEventListener('click', toggleClosed)
   resetButton.addEventListener('click', reset)
+  // Once ended, the highlight is removed: a row shown again would play it again.
+  element.addEventListener('animationend', (event) => event.target.classList.remove('reached'))
+  page.addEventListener('click', followSameAddress)
+  view.addEventListener('hashchange', () => goToRow(view.location.hash))
 
   element.querySelector('[data-filters]').hidden = false
   // The browser may have kept the values of the lists and of the search.
   showRows()
+  goToRow(view.location.hash)
 }

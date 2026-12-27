@@ -1,5 +1,5 @@
 // What the tables of the overview page share (FEAT-143): the cells, the headers, the filter bar and the
-// lines around them. Pure: `e` escapes, given by the page. The `data-` attributes are read by
+// lines around them. Pure: `e` escapes and `link` also links the identifiers, both given by the page. The `data-` attributes are read by
 // `startTable` (overview-table-script.mjs), which activates the controls: without it, the headers are
 // disabled and the filter bar is hidden.
 
@@ -17,6 +17,12 @@ export const TABLE_STYLE = [
   'th button::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
   'th[aria-sort=ascending] button::after{border-bottom:.45em solid}',
   'th[aria-sort=descending] button::after{border-top:.45em solid}',
+  // The row that a link leads to stays clear of the edge of the window, and is highlighted for a while:
+  // `startTable` gives it the class. The highlight fades out, at once when the reader asks for less motion.
+  'tbody tr{scroll-margin-top:3rem}',
+  '.reached{animation:atelier-reached 1.5s}',
+  '@keyframes atelier-reached{0%,60%{background:#ffd54a}}',
+  '@media (prefers-reduced-motion:reduce){.reached{animation-timing-function:step-end}}',
 ].join('')
 
 // An identifier never breaks at its hyphen in a narrow column.
@@ -31,9 +37,9 @@ export function bulletList(items) {
 }
 
 // The cell of the identifiers `ids`, sorted by the number of the first one.
-export function identifiersCell(ids, e) {
+export function identifiersCell(ids, link) {
   const [first] = ids
-  const html = ids.map((id) => identifier(id, e)).join(', ')
+  const html = ids.map((id) => identifier(id, link)).join(', ')
 
   return { html, sortValue: first ? workItemNumber(first) : null }
 }
@@ -52,8 +58,8 @@ function cellHtml({ html, sortValue, searched = false }) {
 }
 
 // The row of `item`, one cell by column; `attributes`: those of the row, already escaped.
-export function rowHtml(item, columns, attributes, e) {
-  const cells = columns.map((column) => cellHtml(column.cell(item, e)))
+export function rowHtml(item, columns, attributes, writers) {
+  const cells = columns.map((column) => cellHtml(column.cell(item, writers)))
 
   return `<tr ${attributes}>${cells.join('')}</tr>`
 }

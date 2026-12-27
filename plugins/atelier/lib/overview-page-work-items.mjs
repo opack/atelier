@@ -1,7 +1,7 @@
 // Section « Chantiers » of the page of the overview (FEAT-143): the single table of the work items and,
 // above it, the work in progress and the warnings of the ready section. Pure: `escape` and `reasonText`
 // (the text of a code of unavailability) are given by the page, which avoids an import cycle. Every
-// datum of the model goes through `escape`. No rule of state here: the model gives it. The `data-`
+// datum of the model goes through `escape`, or through `link`, which also links the identifiers. No rule of state here: the model gives it. The `data-`
 // attributes are read by `startTable` (overview-table-script.mjs).
 
 import { workItemNumber } from './identifiers.mjs'
@@ -33,14 +33,14 @@ const STEP_ORDER = ['plan', 'tests', 'build', 'work-item-review', 'reviewed', 'e
 const SLICE_SPAN = 1000
 // The columns of the table, in order (see `tableHtml`); their titles are `TEXTS.workItems.columns`.
 const COLUMNS = [
-  { key: 'id', cell: (item, e) => ({ html: identifier(item.id, e), sortValue: workItemNumber(item.id), searched: true }) },
-  { key: 'title', cell: (item, e) => ({ html: e(item.title), searched: true }) },
-  { key: 'epic', cell: (item, e) => ({ ...identifiersCell(item.parent, e), searched: true }) },
-  { key: 'lot', cell: (item, e) => ({ html: e(item.lot ?? ''), sortValue: item.lot }) },
-  { key: 'state', cell: (item, e) => ({ html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) }) },
-  { key: 'progress', cell: (item, e) => ({ html: e(progressText(item)), sortValue: progressRank(item) }) },
+  { key: 'id', cell: (item, { e }) => ({ html: identifier(item.id, e), sortValue: workItemNumber(item.id), searched: true }) },
+  { key: 'title', cell: (item, { link }) => ({ html: link(item.title), searched: true }) },
+  { key: 'epic', cell: (item, { link }) => ({ ...identifiersCell(item.parent, link), searched: true }) },
+  { key: 'lot', cell: (item, { e }) => ({ html: e(item.lot ?? ''), sortValue: item.lot }) },
+  { key: 'state', cell: (item, { e }) => ({ html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) }) },
+  { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
   { key: 'causes', cell: causesCell },
-  { key: 'branch', cell: (item, e) => ({ html: e(branchText(item)), searched: true }) },
+  { key: 'branch', cell: (item, { e }) => ({ html: e(branchText(item)), searched: true }) },
 ]
 
 function groupRank(item) {
@@ -106,44 +106,48 @@ function sentence(dictionary, code, datum) {
   return typeof text === 'function' ? text(datum) : text
 }
 
-function causesCell(item, e) {
-  const causes = item.causes.map((cause) => e(sentence(TEXTS.causes, cause.cause, cause)))
+function causesCell(item, { link }) {
+  const causes = item.causes.map((cause) => link(sentence(TEXTS.causes, cause.cause, cause)))
 
   return { html: bulletList(causes), searched: true }
 }
 
-function row(item, e) {
+function row(item, writers) {
+  const { e } = writers
   const filterValues = `data-filter-state="${e(item.state)}" data-filter-epic="${e(item.parent.join(' '))}" data-filter-type="${e(item.type)}"`
   const closed = isClosed(item) ? ' data-closed' : ''
 
-  return rowHtml(item, COLUMNS, `class="state-${e(item.state)}" data-row ${filterValues}${closed}`, e)
+  return rowHtml(item, COLUMNS, `id="${e(item.id)}" class="state-${e(item.state)}" data-row ${filterValues}${closed}`, writers)
 }
 
 // The table with, above it, its counters and filters.
-function table(model, e) {
+function table(model, writers) {
+  const { e } = writers
   if (!model.workItems.length) {
     return `<p>${e(TEXTS.workItems.none)}</p>`
   }
-  const rows = inDefaultOrder(model.workItems, model.ready).map((item) => row(item, e))
+  const rows = inDefaultOrder(model.workItems, model.ready).map((item) => row(item, writers))
   const controls = countersHtml(model.workItems, e) + workItemsFilterBar(model.workItems, e)
 
   return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, noResult: TEXTS.workItems.noResult }, e)
 }
 
 // Warnings and work in progress of the ready section, or why it is unavailable.
-function aboveTable(model, e, reasonText) {
+function aboveTable(model, { e, link }, reasonText) {
   const unavailable = model.unavailable.find((entry) => entry.section === 'ready')
   if (unavailable) {
     return `<p>${e(TEXTS.readyUnavailable(reasonText(unavailable.reason)))}</p>`
   }
   const { wip, warnings } = model.ready
 
-  const texts = warnings.map((warning) => e(sentence(TEXTS.warnings, warning.code, warning)))
+  const texts = warnings.map((warning) => link(sentence(TEXTS.warnings, warning.code, warning)))
 
   return `${bulletList(texts)}<p>${e(TEXTS.wip(wip.count, wip.limit, wip.reached))}</p>`
 }
 
 // The body of the section (after its heading). `model` is the model of the overview.
-export function workItemsBody(model, { escape, reasonText }) {
-  return aboveTable(model, escape, reasonText) + table(model, escape)
+export function workItemsBody(model, { escape, link, reasonText }) {
+  const writers = { e: escape, link }
+
+  return aboveTable(model, writers, reasonText) + table(model, writers)
 }

@@ -1,7 +1,7 @@
 // Page of the overview (FEAT-87): renders an overview model as one self-contained HTML document.
 // Pure: no reading of git, of the disk or of the environment. Every displayed text comes from
-// `TEXTS` (overview-page-texts.mjs); every datum of the model goes through `escapeHtml`; the model itself is embedded by
-// `embedJson`. One executable script (the modules `overview-script.mjs` and `overview-table-script.mjs`,
+// `TEXTS` (overview-page-texts.mjs); every datum of the model goes through `escapeHtml`, which `linkWriter`
+// (overview-page-links.mjs) follows with the links in the texts; the model itself is embedded by `embedJson`. One executable script (the modules `overview-script.mjs` and `overview-table-script.mjs`,
 // ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
@@ -9,6 +9,7 @@ import * as script from './overview-script.mjs'
 import * as tableScript from './overview-table-script.mjs'
 import { FOLLOW_UPS_STYLE, followUpsSection } from './overview-page-follow-ups.mjs'
 import { historyBody } from './overview-page-history.mjs'
+import { linkWriter } from './overview-page-links.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
 import { TABLE_STYLE } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
@@ -38,24 +39,24 @@ function utcDate(iso) {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`
 }
 
-function workItemsSection(model) {
-  return `<section><h2>${e(TEXTS.sections.workItems)}</h2>${workItemsBody(model, { escape: e, reasonText: unavailableReason })}</section>`
+function workItemsSection(model, link) {
+  return `<section><h2>${e(TEXTS.sections.workItems)}</h2>${workItemsBody(model, { escape: e, link, reasonText: unavailableReason })}</section>`
 }
 
-function problemsSection(model) {
-  return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, e)}</section>`
+function problemsSection(model, link) {
+  return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, { escape: e, link })}</section>`
 }
 
-function historySection(model) {
-  return `<section><h2>${e(TEXTS.sections.history)}</h2>${historyBody(model, { escape: e, utcDate, reasonText: unavailableReason })}</section>`
+function historySection(model, link) {
+  return `<section><h2>${e(TEXTS.sections.history)}</h2>${historyBody(model, { escape: e, link, utcDate, reasonText: unavailableReason })}</section>`
 }
 
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
 
-function relationLine(relation, missing) {
+function relationLine(relation, missing, link) {
   const notFound = missing.has(relation.target) ? ` (${TEXTS.graphNotFound})` : ''
   const followUp = relation.followUp ? ` (${TEXTS.followUp(relation.followUp)})` : ''
-  return `<li>${e(`${relation.source} ${relationWords(relation.relation)} ${relation.target}${notFound}${followUp}`)}</li>`
+  return `<li>${link(`${relation.source} ${relationWords(relation.relation)} ${relation.target}${notFound}${followUp}`)}</li>`
 }
 
 const NODE = { width: 140, height: 44, gapX: 30, gapY: 50, margin: 10, legendRow: 18 }
@@ -111,14 +112,14 @@ function graphSvg(layout, model) {
   return `<svg xmlns="http://www.w3.org/2000/svg" id="${GRAPH_ID}" role="img" aria-describedby="${RELATIONS_ID}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${e(TEXTS.graphTitle)}</title><defs><marker id="${ARROW_ID}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker></defs>${lines.join('')}${nodes.join('')}${legend.join('')}</svg>`
 }
 
-function relationsSection(model) {
+function relationsSection(model, link) {
   const heading = `<h2>${e(TEXTS.sections.relations)}</h2>`
   const layout = graphLayout(model)
   if (!layout.edges.length) {
     return `<section>${heading}<p>${e(TEXTS.noRelations)}</p></section>`
   }
   const missing = new Set(layout.nodes.filter((node) => !node.known).map((node) => node.id))
-  return `<section>${heading}<ul id="${RELATIONS_ID}">${layout.edges.map((relation) => relationLine(relation, missing)).join('')}</ul>${graphSvg(layout, model)}<p>${e(TEXTS.graphListWins)}</p></section>`
+  return `<section>${heading}<ul id="${RELATIONS_ID}">${layout.edges.map((relation) => relationLine(relation, missing, link)).join('')}</ul>${graphSvg(layout, model)}<p>${e(TEXTS.graphListWins)}</p></section>`
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
@@ -175,13 +176,14 @@ export function renderOverviewPage(model) {
   const drawn = {
     workItems: workItemsSection,
     relations: relationsSection,
-    followUps: followUpsSection,
+    followUps: (shownModel, link) => followUpsSection(shownModel, { escape: e, link }),
     problems: problemsSection,
     history: historySection,
   }
+  const link = linkWriter(model, e)
   const sections = SECTIONS.map((section) => {
     const entry = model.unavailable.find((candidate) => candidate.section === section)
-    return entry ? unavailableSection(entry) : drawn[section](model, e)
+    return entry ? unavailableSection(entry) : drawn[section](model, link)
   })
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>
