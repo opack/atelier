@@ -54,8 +54,8 @@ export function integrationResolver(projectRoot, refNames, branch, remotesGetter
 }
 
 // The ready report of an index already built, the states of all its work items and the reference
-// branch used (null when unknown).
-// The warnings are written on the standard error. Shared by `list --ready` and `overview`.
+// branch used (null when unknown). The warnings are written on the standard error. Shared by
+// `list --ready` and `overview`.
 export function readyOfIndex(projectRoot, config, branch, index, refs) {
   if (!branch) {
     console.error('Branche courante sans commit : fais un premier commit avant de lancer cette commande.')

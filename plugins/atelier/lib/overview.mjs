@@ -1,6 +1,7 @@
 // Model of the overview (`atelier overview --json`, contract in types/overview.d.ts, ADR 0024): the
-// work items (with their state and lot), their relations, the ready section, the open follow-ups (judged in the reference
-// branch), the inconsistencies and the history, as data in codes (no displayed text).
+// work items (with their state and lot), their relations, the ready section, the open follow-ups
+// (judged in the reference branch), the inconsistencies and the history, as data in codes (no
+// displayed text).
 // Pure functions: no access to the disk, git or the environment.
 
 import { followUpJson, openFollowUps } from './follow-ups.mjs'
@@ -43,11 +44,13 @@ function lotFinder(index, { currentBranch, planRefOf }) {
     if (!epic) {
       return null
     }
-    const own = location ? factsAt(index, epic, location, currentBranch) : index.get(epic)?.hereFacts
-    const ownLot = lotCiting(own, id)
+
+    const ownFacts = location ? factsAt(index, epic, location, currentBranch) : index.get(epic)?.hereFacts
+    const ownLot = lotCiting(ownFacts, id)
     if (ownLot !== null) {
       return ownLot
     }
+
     const ref = planRefOf(epic)
     return ref ? lotCiting(factsAt(index, epic, ref, currentBranch), id) : null
   }

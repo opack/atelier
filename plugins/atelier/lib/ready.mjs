@@ -10,7 +10,7 @@ import { fallbackReasonText, integrationAction } from './integration.mjs'
 import { shownVersions } from './list-versions.mjs'
 import { CLOSED_STATUSES, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
 
-// Why a dependency is not delivered in the projected index (see readyReport), or null when it is.
+// Why a dependency is not delivered in the projected index (see readyAnalysis), or null when it is.
 function causeOf(dependency, projected, shown, currentBranch) {
   const entry = projected.get(dependency)
   if (!entry) {
@@ -116,6 +116,7 @@ function stateOf({ status, step, delivered, started, causesOf }) {
   if (started) {
     return { state: 'in-progress', causes: [] }
   }
+
   // An unreadable work item is not judged.
   const causes = step === 'unreadable' ? null : causesOf()
   if (!causes) {
@@ -143,6 +144,7 @@ export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = 
   const wipLimit = validWipLimit(config.wipLimit, warnings)
   const epicRanks = epicPriorityRanks(config.epicPriority, byId, warnings)
   const steps = workItemSteps(shown)
+
   const projections = new Map()
   const projectedOn = (ref) => {
     if (!projections.has(ref)) {
@@ -154,27 +156,33 @@ export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = 
   const causesOn = (id, base) => base.unavailable
     ? [{ cause: 'base-unavailable', branch: base.unavailable.branch, reason: base.unavailable.reason }]
     : knownLinks(index, id, 'dependsOn').map((dependency) => causeOf(dependency, projectedOn(base.ref), byId, currentBranch)).filter(Boolean)
-  const parents = new Set(shown.flatMap((version) => parentsOf(index, version.id, listEntry(version).parent)))
+  const idsNamedAsParent = new Set(shown.flatMap((version) => parentsOf(index, version.id, listEntry(version).parent)))
+
   const states = new Map()
-  let count = 0
+  let inProgressCount = 0
   const ready = []
   const blocked = []
   const drafts = []
+
   for (const version of shown) {
     const { id, type, title, status, parent: own } = listEntry(version)
     const { step } = steps.get(id)
+
     const causesOf = () => {
       const base = baseOf({ id, parent: parentsOf(index, id, own)[0] ?? null })
       return base ? causesOn(id, base) : null
     }
-    const { state, causes } = stateOf({ status, step, delivered: delivered(id), started: hasStarted(version, step, parents), causesOf })
+    const started = hasStarted(version, step, idsNamedAsParent)
+    const { state, causes } = stateOf({ status, step, delivered: delivered(id), started, causesOf })
     states.set(id, { state, causes })
+
     if (type === 'EPIC') {
       continue
     }
+
     const item = { id, type, title, status, step, location: version.location, parent: own }
     if (state === 'in-progress') {
-      count++
+      inProgressCount++
     } else if (state === 'draft') {
       drafts.push({ ...item, causes })
     } else if (state === 'blocked') {
@@ -183,15 +191,18 @@ export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = 
       ready.push(item)
     }
   }
+
   const rankOf = (item) => epicRank(index, item, epicRanks)
   const sorted = (items) => items.sort((a, b) => rankOf(a) - rankOf(b) || byNumber(a, b))
+
   const report = {
     ready: sorted(ready),
     blocked: sorted(blocked),
     drafts: sorted(drafts),
-    wip: { limit: wipLimit, count, reached: wipLimit !== null && count >= wipLimit },
+    wip: { limit: wipLimit, count: inProgressCount, reached: wipLimit !== null && inProgressCount >= wipLimit },
     warnings,
   }
+
   return { states, report }
 }
 
