@@ -45,12 +45,32 @@ Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD
 3. Il itère jusqu’à ce que les contrôles soient verts, puis vient la [passe de refactorisation](#la-passe-de-refactorisation).
 4. `/atelier:build` résume, puis il commite, avec l’accord de l’utilisateur ou sans question, selon la supervision (voir ci-dessous). Quand la tranche retire une preuve ponctuelle, son [retrait](#retrait-d-une-preuve-ponctuelle) suit ce commit, dans un commit à part.
 
+## Les règles de lisibilité
+
+Le code doit se relire et se maintenir. `implementer` y veille avec ou sans TDD, quand il écrit, pendant la [passe de refactorisation](#la-passe-de-refactorisation) et quand il corrige un point de relecture.
+
+**Les références.** Un projet peut fournir des [fichiers à imiter](../projet/pret-pour-ia#les-fichiers-de-reference). `/atelier:build` en transmet le dossier à `implementer`, qui lit leur `README.md` et les fichiers, et imite leur style (découpage, noms, commentaires), jamais une règle métier ni une API. Sans `README.md`, il lit les fichiers et signale son absence, que `/atelier:build` relaie une fois à l’utilisateur, sans s’arrêter. Sans dossier ou avec un dossier vide, les règles s’appliquent seules, sans avertissement.
+
+**Les sept règles.**
+
+1. La fonction principale se lit comme un sommaire ; les détails sont dans des fonctions nommées, placées selon l’usage du projet.
+2. Un nom dit ce que la chose est dans le domaine, pas sa forme (`data`, `info`, `result`) ; ni une lettre seule, ni une phrase.
+3. Un commentaire dit pourquoi, ou le contrat que la signature ne montre pas (cas `null`, erreur, exemple). S’il doit expliquer comment, le découpage est à revoir.
+4. Aucun paramètre, option ni valeur rendue qui ne sert qu’à contourner un mauvais découpage.
+5. Aucune protection contre un cas qui ne peut pas arriver.
+6. Une valeur calculée qui ressert, ou une chaîne de calculs à manipuler ensuite, reçoit un nom ; pas une valeur évidente sur place.
+7. Une ligne vide sépare les groupes de lignes qui produisent ensemble un résultat, jamais chaque instruction.
+
+En cas de désaccord, une convention écrite du projet l’emporte, puis une référence, puis ces règles. Elles valent pour tout langage, sauf là où sa syntaxe ou son guide de style officiel dit le contraire. Une règle mécanique ou propre à un langage, comme les accolades, relève du linter du projet. Ces règles guident ce qui s’écrit et ne suffisent pas à justifier le retrait ou la fusion de code existant, qui suit la règle de la [passe de refactorisation](#la-passe-de-refactorisation) sur la [preuve](./revue#code-supprimable).
+
+**La correction d’un point de relecture.** `implementer` l’écrit selon ces règles et la relit avant de la rendre, sans passe supplémentaire. La réécriture de forme que demande un point de [clarté](./revue#clarte-du-code) se fait sans autre preuve. Une retouche qu’il ajoute de lui-même à sa correction demande un test qui exerce ce code ; sans test, il la laisse et signale ce qui reste peu clair.
+
 ## La passe de refactorisation
 
 Avec ou sans TDD, quand `implementer` a écrit du code de la tranche pendant ce lancement de `/atelier:build`, une passe suit le premier vert :
 
 1. **premier commit** du code vert, sans question ni push, une fois tranchées les décisions d’`implementer` (par l’utilisateur, ou par l’IA selon la supervision) ;
-2. `implementer` réduit et clarifie ce code, y compris le code existant que la tranche rend inutile, sans toucher à aucun test. En cas de conflit entre ces deux buts, la clarté l’emporte, même si le code s’allonge. « Déjà minimal et clair, rien à reprendre » est un résultat valable ;
+2. `implementer` réduit et clarifie ce code selon les [règles de lisibilité](#les-regles-de-lisibilite), y compris le code existant que la tranche rend inutile, sans toucher à aucun test. En cas de conflit entre ces deux buts, la clarté l’emporte, même si le code s’allonge. « Déjà minimal et clair, rien à reprendre » est un résultat valable ;
 3. les contrôles sont relancés. Au moindre rouge, la version du premier commit est rétablie en entier et la passe abandonnée.
 
 Il n’y a ni passe ni premier commit pour un `SPIKE`, une tranche qui ne touche aucun fichier de code (tests, Markdown, JSON, binaires et fichiers générés ne comptent pas), la correction d’un point de relecture, ou quand `implementer` n’a rien eu à écrire.
