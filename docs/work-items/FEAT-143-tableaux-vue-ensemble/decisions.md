@@ -177,3 +177,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - L'emplacement s'écrit « (lu dans origin/…) » après la branche, et rien pour l'arbre courant. Écarté : garder « ici », parce qu'il se répéterait sans rien apprendre.
 - Les couleurs sont des variables CSS par état, dans le module du tableau ; texte à 4,5 de contraste au moins. Écarté : un thème sombre, parce que la page n'en a pas.
 - Conséquence : l'en-tête « Lot » vient du vocabulaire des documents, comme l'exige le test d'architecture.
+
+## 2026-12-27 (Claude) : aspect du tableau, tranche 3
+- Contexte : dans un navigateur, « EPIC-73 » se coupait à son trait d'union et les puces des causes étaient décalées.
+- Écarté : interdire la coupure dans toute la colonne, parce que plusieurs parents doivent pouvoir aller à la ligne entre eux.
+- Conséquence : chaque identifiant est insécable, et les listes du tableau ont un retrait court. Vérification du surapprentissage : aucun point.
