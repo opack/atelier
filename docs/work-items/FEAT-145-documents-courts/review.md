@@ -90,3 +90,22 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Informations :
   - Un changement de TDD s'écrit dans l'amendement, au plan et dans `decisions.md` : l'ADR 0063 l'impose, exception admise par l'ADR 0070.
   - Le site décrit encore l'ancien contenu : tranche 4.
+
+## Revue 2 : tranche 3 : 2026-12-27
+- Commit revu : 146d376
+- Base : 7eb6f0a (`slice_base`)
+- Corrections depuis la revue 1 : 4c469a5, 5c18d9a, fa133e4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. La raison consignée pour laisser les REF hors de la règle de RD7 est fausse : un REF a toujours un plan | decisions.md:111 | |
+
+- Informations :
+  - Les corrections ajoutent 11 mots aux skills : à remesurer pour le bilan.
+  - Trois documents dépassent leur seuil (spec, plan, decisions) : à raccourcir ou à justifier au bilan.
