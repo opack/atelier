@@ -37,3 +37,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : FEAT-62, FIX-142, FEAT-82, EPIC-131 et FEAT-69 étaient sur `main`, les trois premiers dans les fichiers du chantier.
 - Écarté : fusionner à la clôture, parce que les tests et le code seraient écrits contre une page et un modèle périmés.
 - Conséquence : fusion sans conflit, contrôles verts ; la version de départ est 0.50.
+
+## 2026-12-27 : ADR 0067 rejetée par Opack
