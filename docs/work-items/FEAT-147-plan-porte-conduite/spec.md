@@ -3,7 +3,7 @@ id: FEAT-147
 type: FEAT
 title: Le plan porte la conduite du chantier : plan obligatoire, TDD et supervision par tranche
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/gifted-edison-wd9dvg
 created_at: 2026-12-27
