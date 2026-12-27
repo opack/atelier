@@ -9,7 +9,8 @@ import { followUpReference } from './relations.mjs'
 
 // The text takes the largest part of the width; the state keeps enough of it for the names of branches, so
 // that the height of a row comes from its text.
-export const FOLLOW_UPS_STYLE = 'th[data-column=text]{width:45%}th[data-column=state]{width:25%}'
+// The state rule is tied to the text column, which only this table has: the work items also have a state one.
+export const FOLLOW_UPS_STYLE = 'th[data-column=text]{width:45%}th[data-column=text]~th[data-column=state]{width:25%}'
 
 // Below this number, the follow-ups of one work item are told apart in the rank of a reference.
 const FOLLOW_UP_SPAN = 1000
