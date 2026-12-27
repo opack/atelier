@@ -19,3 +19,8 @@
 - Contexte : la revue 1 (RD1, RD3) relève deux textes hors de la liste de la spec : `/atelier:init` disait qu'atelier ne crée aucune branche sans convention, et `/atelier:sign` rappelait les règles de push sans l'accord.
 - Écarté : les laisser à une suite, parce que c'est ce chantier qui les rend faux ou incomplets.
 - Conséquence : une phrase changée dans chaque skill, sans autre changement de comportement.
+
+## 2026-12-27 : le `CLAUDE.md` d'atelier donne d'avance l'accord de pousser la branche d'un chantier
+- Contexte : `/atelier:new` accepte un accord écrit dans le `CLAUDE.md` du projet, mais celui d'atelier n'en portait pas ; la question serait revenue à chaque chantier ouvert en session cloud. La ligne prévue par FEAT-144 ne couvre que la branche `atelier`.
+- Écarté : la faire proposer par `/atelier:init` dans ce chantier, parce que c'est une décision à part, à laisser en suite au bilan.
+- Conséquence : l'autorisation vaut pour toutes les skills sur ce dépôt, `/atelier:use` et `/atelier:move` compris ; `main`, le push forcé et la suppression d'une branche distante en sont exclus.
