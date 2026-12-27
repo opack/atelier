@@ -14,7 +14,7 @@ Cette page réunit les versions qui demandent une action à la mise à jour, la 
 | Sortie | Avant | À partir de 0.51 |
 |---|---|---|
 | `schemaVersion` de `atelier overview --json` | 2 | 3 |
-| `ready` et `blocked` | brouillons et chantiers signés sans plan | chantiers signés sans plan |
+| `ready` et `blocked` | brouillons et FEAT et REF signés sans plan | FEAT et REF signés sans plan |
 | `drafts` | absent | brouillons, chacun avec ses `causes` |
 | `wip.count` | chantiers signés pas clos | chantiers commencés pas clos |
 
