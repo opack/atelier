@@ -13,8 +13,8 @@ rel_parent: EPIC-73
 rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
 slice_tdd: yes
-tests_reviewed_at: 2026-12-27
-tests_commit: 4dd6e26
+tests_reviewed_at: 
+tests_commit: 
 slice: 7
 overfit_checked_at: 
 slice_base: b1587fb67e57d0f22004f7fdd58d7d17677d8de0
@@ -185,3 +185,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
 - 2026-12-27 : tests regelés : 3f2ba75
 - 2026-12-27 : tests rouverts (gel quitté : b1587fb67e57d0f22004f7fdd58d7d17677d8de0) (Claude) : U14, utilitaire visibleText des tests de la page, qui sépare un lien de sa ponctuation (prévu au plan pour la tranche 7)
 - 2026-12-27 : tests regelés : 4dd6e26
+- 2026-12-27 : tests rouverts (gel quitté : 4dd6e26) (Claude) : U15, un test figé ouvre la page sur l'ancre #FEAT-32, que la spec (§6) interdit : identifiants d'éléments préfixés par atelier-
