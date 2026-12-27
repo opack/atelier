@@ -307,3 +307,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD7, régression due à U12 : corrigé (b1587fb). À 1400 px, la colonne État des chantiers repasse de 338 à 99 px et le tableau de 3079 à 2385 px de haut ; celui des suites ne change pas.
 - Écarté : une seconde revue, parce que la correction tient en une ligne de CSS et qu'elle est mesurée. Écarté aussi : un test, parce qu'une largeur ne se voit que dans un navigateur.
 - Conséquence : RD7 sera relu à la revue du chantier. Après tout changement d'aspect, regarder les deux tableaux.
+
+## 2026-12-27 (Claude) : utilitaire `visibleText` à adapter en tranche 7 (U14)
+- Contexte : il remplace chaque balise par une espace ; un lien posé dans une phrase s'y lirait « ( FEAT-86 ) ».
+- Conséquence : il lit un lien sans ajouter d'espace. Aucune assertion ne change.
+- Écarté : retoucher les textes attendus par les tests, parce que le lecteur voit toujours la même phrase.
+
+## 2026-12-27 (Claude) : liens, tranche 7
+- Contexte : la spec fixe où sont les liens et ce qui se passe quand on les suit ; ces détails restaient ouverts.
+- **Ancres** : chaque ligne porte sa référence comme `id` (`FEAT-86`, `TEC-1/F2`) ; un lien est `<a href="#FEAT-86">`.
+- **Reconnaissance** : en capitales, types de `WORK_ITEM_TYPES`, dans le modèle et dont la ligne est rendue. Ni lettre, ni chiffre, ni `-`, `_` ou `/` ne touche l'identifiant, ni un point suivi d'une lettre : `feat/FEAT-86-slug`, `FEAT-86/spec.md` et `FEAT-86.md` restent du texte ; `[FEAT-86]`, `(FEAT-86)` et « FEAT-86. » donnent un lien.
+- **Où** : tout texte et toute cellule de la page, titres et avertissements compris. Sans lien : colonnes Identifiant et Suite (la ligne elle-même), noms de branches, listes de filtre, en-tête de la page et graphe (FEAT-117 le reprend).
+- **Référence de suite** : un seul lien sur `TEC-1/F2`, vers sa ligne, sinon vers celle de TEC-1, sinon du texte.
+- **Suivre un lien** : si la ligne est masquée, filtres et recherche de son tableau sont vidés, et les clos montrés si la cible en est un ; le tri reste. Si elle est déjà visible, rien ne change dans le tableau. L'autre tableau ne change jamais. Puis la ligne est amenée à l'écran et surlignée, à chaque clic, même répété sur la même cible.
+- **Adresse** : même effet à l'ouverture de la page avec une ancre et au retour en arrière. Une ancre inconnue ne fait rien.
+- Écarté : le surlignage par `:target` en CSS, parce qu'un second lien vers la même ligne ne la surlignerait plus. Écarté aussi : remettre le tri à zéro, que la spec ne demande pas.
+- Conséquence : le document de test gagne ce que suivre un lien demande (adresse, ancre, défilement).
