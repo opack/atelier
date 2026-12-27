@@ -25,6 +25,7 @@ import { requireActiveWorkItem } from './identifiers.mjs'
 import { workItemIndex, needsIndex } from './relations.mjs'
 import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
 import { withoutVersionBumps } from './version-bump.mjs'
@@ -117,6 +118,7 @@ export function commandSetReviewed() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  requireWorkItemVocabulary(projectRoot, config, workItem)
   const commitFormat = resolveTemplate(config, 'commitFormat')
   if (commitFormat.error) {
     console.error(commitFormat.error)

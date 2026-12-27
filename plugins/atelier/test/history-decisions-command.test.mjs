@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { git, headOf, template, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
+import { setProjectLanguage } from './helpers-language.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the signatures and the verdicts,
 // read in the documents at the first commit that carries them.
@@ -167,6 +168,30 @@ describe('verdicts of the history', () => {
     })
     assert.deepEqual(kindsOf(history, 'FEAT-1'), [['verdict', hash], ['signature', signed]], 'décisions de la plus récente à la plus ancienne')
     assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] bilan'])
+  })
+
+  it('chantiers de langues mêlées : verdict montré dans chaque langue, quelle que soit celle du projet et même si une ancienne version de la spec est illisible ; langue inconnue : signature sans verdict [FEAT-62 AC-4, AC-9]', () => {
+    const directory = historyRepository()
+    const specOf = (id, header = {}, files = {}) => writeWorkItem(directory, { id, relations: { signed_by: 'Ada', signed_at: SIGNED_AT, ...header }, files })
+    const headers = { 'FEAT-1': {}, 'FEAT-2': { language: 'en' }, 'FEAT-3': { language: 'de' }, 'FEAT-4': { language: 'en' }, 'FEAT-5': { slice: 'chantier' } }
+    for (const [id, header] of Object.entries(headers)) specOf(id, id === 'FEAT-4' ? { language: 'EN' } : header)
+    commitAt(directory, 'docs: signatures', { at: beforeNow(20) })
+    specOf('FEAT-4', headers['FEAT-4'])
+    commitAt(directory, 'docs: langue corrigée', { at: beforeNow(15) })
+    const files = reportWith({ verdict: '- Verdict : ok', date: '- Date : 2026-12-10' })
+    for (const [id, header] of Object.entries(headers)) specOf(id, header, files)
+    commitAt(directory, 'docs: verdicts', { at: beforeNow(10) })
+    specOf('FEAT-5', { slice: 'work-item' }, files)
+    commitAt(directory, 'docs: slice corrigé', { at: beforeNow(5) })
+
+    const both = [['verdict', '2026-12-10'], ['signature', SIGNED_AT]]
+    const expected = { 'FEAT-1': both, 'FEAT-2': both, 'FEAT-3': [['signature', SIGNED_AT]], 'FEAT-4': both, 'FEAT-5': both }
+    for (const language of [undefined, 'en', 'de']) {
+      setProjectLanguage(directory, language)
+      const { history } = historyOf(directory)
+      const shown = Object.keys(headers).map((id) => [id, decisionsOf(history, id).map(({ kind, date }) => [kind, date])])
+      assert.deepEqual(Object.fromEntries(shown), expected, `langue du projet : ${language}`)
+    }
   })
 })
 

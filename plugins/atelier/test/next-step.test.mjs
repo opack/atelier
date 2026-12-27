@@ -140,7 +140,7 @@ describe('next step of a sliced chantier', () => {
   })
 
   it('en revue du chantier, demande la revue de l’ensemble, puis la clôture [FEAT-7 AC-24]', () => {
-    const workItem = slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
+    const workItem = slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
     assert.match(nextStep(workItem, 'none'), /^Revue du chantier : faire relire l.ensemble : \/atelier:review/)
     assert.match(nextStep(workItem, 'current'), /\/atelier:close/)
   })
@@ -202,8 +202,8 @@ describe('next step once the implementation is committed', () => {
       ['revue stale', singleWithoutTdd, 'stale'],
       ['revue current sliced', slicedWithoutTdd, 'current'],
       ['revue stale sliced', slicedWithoutTdd, 'stale'],
-      ['tranche chantier', slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'none'],
-      ['tranche chantier revue current', slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'current'],
+      ['tranche chantier', slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'none'],
+      ['tranche chantier revue current', slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'current'],
     ]
     for (const [label, workItem, review] of cases) {
       assert.equal(nextStep(workItem, review, [], true), nextStep(workItem, review, [], false), label)

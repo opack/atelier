@@ -49,8 +49,8 @@ export function commandList(argumentList) {
   const byId = new Map(versions.map((version) => [version.id, version]))
   const { selected, hiddenClosed } = selectWorkItems(versions.map((version) => listEntry(version)), options)
   const items = selected.map((entry) => {
-    const { location, path } = byId.get(entry.id)
-    return listItem(entry, steps.get(entry.id), { location, path })
+    const { location, path, unreadable } = byId.get(entry.id)
+    return listItem(entry, steps.get(entry.id), { location, path, unreadable })
   })
   console.log(options.json ? JSON.stringify(items, null, 2) : formatList(items, { hiddenClosed }))
   const pointer = options.json ? null : duplicatesPointer(duplicateProblems(index, { currentBranch: branch, companion }))

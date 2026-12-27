@@ -12,7 +12,7 @@ signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: 
 tests_commit: c69c7a0
-slice: chantier
+slice: work-item
 slice_base: 0808a367e791a063526fb56ee495ab7fa3a63270
 tests_reviewed_at: 2026-12-15
 overfit_checked_at: 

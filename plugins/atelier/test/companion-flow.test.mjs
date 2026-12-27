@@ -184,7 +184,7 @@ describe('a whole TDD work item through the CLI, in a companion as in an atelier
     assert.equal(at('tests 1').testDrivenPhase, 'implementing')
     assert.equal(at('reopen 1').testDrivenPhase, 'writing-tests')
     assert.equal(String(at('review 1').slice), '2')
-    assert.equal(String(at('review 2').slice), 'chantier')
+    assert.equal(String(at('review 2').slice), 'work-item')
     assert.equal(at('review chantier').reviewState, 'current')
     assert.equal(at('close').status, 'done')
   })

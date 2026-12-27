@@ -10,7 +10,7 @@ signed_at: 2026-11-29
 rel_parent: EPIC-17
 rel_depends_on: TEC-39
 slice_tdd: 
-slice: chantier
+slice: work-item
 slice_base: f480283b34290bddf37392a615881a2ad8ab5005
 tests_commit: 
 last_slice: 3

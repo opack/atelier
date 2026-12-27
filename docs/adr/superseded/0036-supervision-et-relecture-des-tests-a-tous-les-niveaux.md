@@ -3,6 +3,7 @@
 - Date : 2026-12-13
 - Chantiers d'origine : FEAT-109
 - Remplace : 0019
+- Remplacée par : 0064
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
 - Remplace : NNNN (numéro d'un ADR, jamais une règle sans ADR : celle-ci se cite dans le Contexte) -->

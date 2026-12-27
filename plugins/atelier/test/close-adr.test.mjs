@@ -216,7 +216,7 @@ describe('atelier close-check : conclusion sur les seuls ADR (OD24)', () => {
     const workItemDirectory = workItemDirectoryOf(directory, 'FEAT-20')
     const review = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Point', '`src/a.mjs`', 'corrigé (abc1234)']] }])
     commitFiles(directory, { 'src/a.mjs': 'code\n', [join(workItemDirectory, 'review.md').slice(directory.length + 1).replace(/\\/g, '/')]: review }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     mkdirSync(join(workItemDirectory, 'adr'), { recursive: true })
     for (const [name, text] of Object.entries(files)) writeFileSync(join(workItemDirectory, 'adr', name), text)
     return directory
@@ -249,7 +249,7 @@ describe('atelier close-check : ADR en double, renvoi à la recette', () => {
     const workItemDirectory = workItemDirectoryOf(directory, 'FEAT-20')
     const review = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Point', '`src/a.mjs`', 'corrigé (abc1234)']] }])
     commitFiles(directory, { 'src/a.mjs': 'code\n', 'docs/adr/0014-prise.md': adrText('0014'), [join(workItemDirectory, 'review.md').slice(directory.length + 1).replace(/\\/g, '/')]: review }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     mkdirSync(join(workItemDirectory, 'adr'), { recursive: true })
     writeFileSync(join(workItemDirectory, 'adr', '0014-proposee.md'), adrText('0014'))
     const { status, output } = atelierRun(directory, 'close-check')

@@ -14,7 +14,8 @@ import { VOCABULARY } from './vocabulary.mjs'
 // `block` is true the agent keeps working on `message`; otherwise `message`, if any, is for the user.
 // `state` ({ lastGreen, lastAnyGreen, lastBlock, lastMessage, reportedStuck, reportedUnsigned, reportedAdr,
 // partialGreen }) is persisted between calls.
-// `context` = { config, workItem, bypass, changedFiles (uncommitted), changedPathsWithSources
+// `context` = { config, workItem, unreadable (what to say of an unreadable active work item, else
+// undefined), bypass, changedFiles (uncommitted), changedPathsWithSources
 // (uncommitted, a rename or copy giving its source and its destination; default []),
 // adrRoot (root of the companion that holds the ADRs, null in a project), adrTree (identifies the tree of the ADRs, the companion's in a companion; default tree),
 // changedTests (frozen tests modified since tests_commit), tree (identifies the working tree
@@ -23,6 +24,13 @@ import { VOCABULARY } from './vocabulary.mjs'
 // green at any level), runChecks(plan, changed) (plan = [{ check, command, level }]; returns the
 // first failure as { check, command, output }, or null) }.
 export function decideStop(context) {
+  const decision = stopDecision(context)
+  // The spec to correct is named whatever is decided, without being part of the state.
+  if (!context.unreadable) return decision
+  return { ...decision, message: [decision.message, context.unreadable].filter(Boolean).join('\n\n') }
+}
+
+function stopDecision(context) {
   const { config, workItem, bypass, changedFiles, changedTests, tree, runChecks } = context
   const state = { ...context.state }
   const signed = workItem?.spec?.data?.status === 'signed'

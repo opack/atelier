@@ -12,7 +12,7 @@ rel_parent: EPIC-55
 rel_depends_on: TEC-72
 rel_origin: TEC-23/F1
 slice_tdd: 
-slice: chantier
+slice: work-item
 last_slice: 3
 slice_base: 33b0d0dcbe93ceec6e9acdc521cc01f2c72187f1
 tests_commit: 

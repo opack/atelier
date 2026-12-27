@@ -82,7 +82,7 @@ describe('postponed points during a slice review', () => {
 
 describe('postponed points when no slice review will follow', () => {
   const workItemReview = {
-    header: { slice: 'chantier', last_slice: '3' },
+    header: { slice: 'work-item', last_slice: '3' },
     sections: [discussed('tranche 1', ['RD1. Vers la 2', 'reporté (tranche 2)'], ['RD2. Vers la 9', 'reporté (tranche 9)']), discussed('chantier')],
   }
 

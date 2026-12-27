@@ -27,7 +27,7 @@ Question si manquant : quel bénéfice concret, et pour quand ? -->
 
 ## 4. Preuve de non-régression
 <!-- Tests existants qui couvrent la zone ; tests de caractérisation à ajouter AVANT de toucher au code ; vérifications manuelles restantes.
-Un test de caractérisation d'un comportement gardé est durable et reste ; un test qui fige les valeurs exactes d'avant le REF est une preuve ponctuelle, retirée avant la revue de la dernière tranche qui livre du code : la nommer au plan, ou ici sans plan.
+Un test de caractérisation d'un comportement gardé est durable et reste ; un test qui fige les valeurs exactes d'avant le REF est une preuve ponctuelle, retirée avant la revue de la dernière tranche qui livre du code : la nommer au plan, ou sans plan dans « Preuves ponctuelles ».
 Question si manquant : les tests actuels détecteraient-ils une régression ici ? -->
 
 ## 5. Stratégie
@@ -40,6 +40,10 @@ Question si manquant : peut-on découper pour que chaque étape soit fusionnable
 ## 7. Critère de fin
 <!-- Quand s'arrête-t-on ? Qu'est-ce qui est volontairement laissé en l'état ?
 Format : - AC-1 : Étant donné …, quand …, alors … -->
+
+## Preuves ponctuelles
+<!-- Lue seulement sans plan (un plan à section « Tranches » la remplace). Même format qu'au plan, sans les tranches ; « Aucune. » s'il n'y en a pas. Une preuve nomme un test, jamais un groupe (describe).
+- <ce qu'elle prouve> : `fichier › nom` -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->

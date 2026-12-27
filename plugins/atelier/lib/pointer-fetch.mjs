@@ -32,7 +32,7 @@ export function unfoundRefusal(id, official, fetched) {
   return `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche). Branches où ${id} existe : ${official.holders.join(', ')}. Depuis l’une d’elles, lance « /atelier:move ${id} ».${cause}${note}`
 }
 
-// The cause that kept the remote from being fetched, as the warning of a command that goes on (the `move` remedy):
+// The cause that kept the remote from being fetched, as the warning of a command that goes on (the `move` remedy, `overview`):
 // null when there is none (fetch done, no remote, or the second read found nothing).
 export function fetchWarning(fetched) {
   return fetchNote(fetched).trim() || null

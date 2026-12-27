@@ -10,6 +10,7 @@
 | **Chantier** | Unité de travail identifiée (`FEAT-412`), de la spec au bilan. Chaque chantier a un seul dossier, une seule branche et une seule PR. |
 | **Compagnon** (dépôt) | Dépôt git à part, un par dépôt du projet, qui porte la configuration, les chantiers et les décisions d’atelier d’un dépôt où l’on ne peut rien ajouter. Retrouvé par le registre. Voir [Le dépôt compagnon](../projet/compagnon). |
 | **Débrayage** | Levée tracée du blocage avant signature, réservée à l’urgence de production. |
+| **Dossier de décisions** | Ce que l’IA a tranché à la place de l’utilisateur sur un chantier, calculé par `atelier decisions` et présenté, en supervision `minimal`, avant la validation de la revue du chantier. Voir [Le dossier de décisions](../fondations/supervision#le-dossier-de-decisions). |
 | **Gel des tests** | En TDD, moment où les tests commités deviennent non modifiables par l’agent (`tests_commit`). |
 | **Journal de décisions** | `decisions.md` : une entrée datée par décision prise pendant le chantier. |
 | **Regel** | Nouveau gel des tests après une réouverture, tracé dans la spec. |
@@ -24,7 +25,7 @@
 | **Spike** | Exploration bornée dans le temps ; code jetable, retiré avant la clôture (le code n’est jamais fusionné, le chantier l’est) ; le livrable est une réponse. |
 | **Suite** | Travail ou vérification laissé à faire par un chantier clos, `F1`, `F2`… dans la section « Suites » de son bilan ; citée `FIX-22/F1` depuis un autre chantier ([nomenclature](./nomenclature)). Ouverte ; en cours quand un chantier non abandonné la cite dans `rel_origin` ; fermée quand ce chantier est `done` dans la branche courante, ou par un sous-élément « faite » ou « écartée » daté, écrit à la main ou par `/atelier:follow-ups` (« écarte FIX-22/F1 : raison ») ; `atelier follow-ups` liste celles qui restent. |
 | **Surapprentissage** | Implémentation qui fait passer les tests sans résoudre le problème (valeurs codées en dur, cas particuliers). |
-| **TDD** | Développement piloté par les tests : tests écrits, échoués et commités avant l’implémentation. Décidé chantier par chantier. |
+| **TDD** | Développement piloté par les tests : tests écrits, échoués et commités avant l’implémentation. Décidé par l’utilisateur pour le chantier, puis déclaré tranche par tranche au plan (en `minimal`, par l’IA). |
 | **Test de caractérisation** | Test qui fige le comportement actuel d’un code avant de le restructurer. Il est durable ; un test qui fige les valeurs exactes d’avant un `REF` est une preuve ponctuelle. |
 | **Test de chantier** | Test qui ne sert qu’à valider le chantier qui l’écrit (migration, renommage, forme retirée, valeurs d’avant un `REF`). Il se réécrit en invariant positif durable ou, à défaut, devient une preuve ponctuelle. |
 | **Test de non-régression** | Test qui reproduit un bug : rouge avant la correction, vert après. |

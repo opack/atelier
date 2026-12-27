@@ -17,7 +17,8 @@ function sliceSegment(workItem) {
 }
 
 function phaseSegment(workItem) {
-  const { status, type, testDrivenPhase, slice, files } = workItem
+  const { status, type, testDrivenPhase, slice, files, unreadable } = workItem
+  if (unreadable) return 'illisible'
   if (testDrivenPhase === null || testDrivenPhase === undefined) return 'pas de spec'
   if (status === 'done') return 'clos'
   if (status === 'abandoned') return 'abandonné'

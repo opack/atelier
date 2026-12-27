@@ -12,7 +12,7 @@ import { ensureAtelierDirectory } from './companion.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { codeCommitsWithFilesSince } from './slices.mjs'
-import { configFileLabel } from './spec.mjs'
+import { configFileLabel } from './language.mjs'
 
 // ---------- Problems of the `version` key ----------
 

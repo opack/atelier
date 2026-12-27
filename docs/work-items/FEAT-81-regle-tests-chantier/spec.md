@@ -14,7 +14,7 @@ rel_depends_on: TEC-76, FEAT-79
 spec_reviewed_at: 2026-12-23
 slice_tdd: 
 adrs_reviewed: 0058
-slice: chantier
+slice: work-item
 slice_base: e8a2f63d79647b65eb270922678c1a7a23352966
 tests_commit: 
 tests_reviewed_at: 

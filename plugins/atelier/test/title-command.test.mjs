@@ -8,6 +8,7 @@ import {
   temporaryDirectory, workItemDirectoryOf, writeWorkItem,
 } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, configDirectory, writeRegistry } from './helpers-companion.mjs'
+import { epicPlanIn } from './helpers-language.mjs'
 
 // `atelier title`: the title of the active work item, rendered with the format of the option or of the argument.
 
@@ -87,7 +88,7 @@ describe('title of the active work item', () => {
   })
 
   it('en revue du chantier, {slice} et {slices} sont vides et {progress} vaut review [FEAT-107 AC-3]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', extra: { last_slice: '3' } })
     assert.equal(titleOk(directory, {}, 'slice={slice};slices={slices};progress={progress}'), 'slice=;slices=;progress=review')
   })
 
@@ -245,10 +246,40 @@ describe('title: lot of a child in the plan of its EPIC', () => {
     assert.equal(titleOk(directory, {}, '{lot}'), '2')
   })
 
+  it('{lot} se lit dans le plan d’un EPIC anglais, le chantier étant en français [FEAT-62 AC-9]', () => {
+    const { directory } = atSliceTwo({ header: { rel_parent: 'EPIC-55' } })
+    writeWorkItem(directory, { id: 'EPIC-55', relations: { branch: '', language: 'en' }, files: { 'plan.md': epicPlanIn('en', ['FEAT-6', 'FEAT-20']) } })
+    commitSpec(directory)
+    assert.equal(titleOk(directory, {}, '{lot}'), '2')
+  })
+
   it('{lot} est vide quand l’EPIC parent n’a pas de plan [FEAT-107 AC-3]', () => {
     const { directory } = atSliceTwo({ header: { rel_parent: 'EPIC-55' } })
     writeWorkItem(directory, { id: 'EPIC-55', relations: { branch: '' } })
     commitSpec(directory)
     assert.equal(titleOk(directory, {}, 'epic={epic};lot={lot}'), 'epic=55;lot=')
+  })
+})
+
+describe('title of a work item that cannot be read', () => {
+  const PLACEHOLDERS = 'id={id};title={title};epic={epic};lot={lot};slice={slice};slices={slices}'
+
+  // FEAT-20 in slice 2 of 3, cited by the first lot of EPIC-55, the spec of one of them (`id`) having the header `values`.
+  function childWith(id, values) {
+    const directory = childOfLots(['FEAT-20'])
+    setHeader(directory, id, values)
+    return directory
+  }
+
+  it('un chantier actif illisible garde son identifiant, son titre et son EPIC, sans tranche [FEAT-62 AC-4, AC-13]', () => {
+    for (const values of [{ language: 'de' }, { slice: 'chantier' }]) {
+      const label = JSON.stringify(values)
+      assert.equal(titleOk(childWith('FEAT-20', values), {}, PLACEHOLDERS), 'id=FEAT-20;title=Essai FEAT-20;epic=55;lot=1;slice=;slices=', label)
+    }
+  })
+
+  it('un EPIC parent illisible laisse {lot} vide, le reste du titre se lit [FEAT-62 AC-4]', () => {
+    const directory = childWith('EPIC-55', { language: 'de' })
+    assert.equal(titleOk(directory, {}, PLACEHOLDERS), 'id=FEAT-20;title=Essai FEAT-20;epic=55;lot=;slice=2;slices=3')
   })
 })
