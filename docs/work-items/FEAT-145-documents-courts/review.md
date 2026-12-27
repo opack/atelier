@@ -169,3 +169,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Mots des skills et des agents : 57 238, contre 57 161 avant la tranche 2.
   - Recopies à retirer de `plan.md` à la clôture : texte du message, paragraphes « Bilan » et « Clôture », conduite sur « Rien à commiter ».
 - Bilan de la revue : AC-1 à AC-9 couverts, tranches cohérentes entre elles, aucun écart non consigné.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
