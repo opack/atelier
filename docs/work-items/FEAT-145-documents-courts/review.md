@@ -48,3 +48,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Un point reporté vers un chantier déjà ouvert n'est cité que dans `review.md` : conforme à la spec (SD9, un point reporté ne figure pas au verdict).
   - Mots des skills et des agents : 57 168 après la tranche, contre 57 161 avant.
 - Bilan de la revue : aucun verdict commité avant l'accord, aucune règle perdue ; deux corrections directes faites.
+
+## Revue 2 : tranche 2 : 2026-12-27
+- Commit revu : 7eb6f0a
+- Base : 04c7c8f (`slice_base`)
+- Corrections depuis la revue 1 : c7e6815
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Les mots des skills sont à remesurer à la fin du chantier : c7e6815 en ajoute 16.
+- Bilan de la revue : RD1 et RD2 réglés, sans régression.
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
