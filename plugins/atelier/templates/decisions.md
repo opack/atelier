@@ -9,5 +9,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : ce qui a posé la question
 - Écarté : option, parce que raison
 - Conséquence : ce que ça implique pour la suite
-- Portée : projet, ADR NNNN (seulement si la décision s'impose aux chantiers suivants)
+- Portée : projet, ADR NNNN (seulement si la décision s'impose aux chantiers suivants ; sans « Écarté » ni « Conséquence », que porte l'ADR)
 -->

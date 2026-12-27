@@ -9,5 +9,5 @@ An entry written by the AI without the user's agreement, at any supervision leve
 - Context : what raised the question
 - Discarded : option, because reason
 - Consequence : what it implies from now on
-- Scope : project, ADR NNNN (only if the decision binds later work items)
+- Scope : project, ADR NNNN (only if the decision binds later work items; without “Discarded” or “Consequence”, which the ADR holds)
 -->
