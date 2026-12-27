@@ -39,3 +39,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : fusion sans conflit, contrôles verts ; la version de départ est 0.50.
 
 ## 2026-12-27 : ADR 0067 rejetée par Opack
+
+## 2026-12-27 : `started_at` abandonné, FEAT-143 livré avant FEAT-147
+- Contexte : FEAT-147 rend le plan obligatoire pour tous les types ; le plan suffit alors à dire qu'un chantier est commencé.
+- Écarté : livrer FEAT-147 en préalable, parce que c'est la règle prévue qui simplifie ce chantier, pas l'ordre de livraison, et que FEAT-147 est encore en brouillon.
+- Écarté : garder `started_at` pour la seule durée de la conception, parce que son coût (commande, garde, trois skills, un commit par chantier) dépasse ce gain.
+- Conséquence : la décision du 2026-12-24 sur la date écrite par la CLI est annulée. D'ici FEAT-147, un FIX, TEC ou SPIKE signé reste « En cours ».
+
+## 2026-12-27 (Claude) : plan refait en huit tranches, sans `atelier start` ni module d'état
+- Contexte : sans `started_at`, la tranche 1 du premier plan n'a plus d'objet ; aucune tranche n'était commencée, elles sont donc renumérotées.
+- Écarté : le module `lib/work-item-state.mjs`, parce que la commande de début était son troisième appelant ; l'état se calcule dans `lib/ready.mjs`.
+- Conséquence : remplace les entrées du 2026-12-27 sur les neuf tranches et sur `atelier start` ; le reste de la conception ne change pas.
+
+## 2026-12-27 (Claude) : défaut de `check-plan` noté pour les suites du bilan, pas corrigé ici
+- Contexte : `specCriteria` (`lib/slices.mjs`) lit les critères dans toute la spec, amendements compris ; une ligne « - AC-20 et AC-23 supprimés » a donc fait réclamer un critère retiré.
+- Écarté : le corriger dans ce chantier, parce qu'il est étranger à la vue d'ensemble.
+- Conséquence : à inscrire dans les suites du bilan ; d'ici là, ne jamais commencer une ligne d'amendement par un identifiant de critère.
