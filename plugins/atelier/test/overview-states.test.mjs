@@ -126,7 +126,7 @@ describe('state of the work items of atelier overview --json', () => {
 })
 
 describe('state of the work items without a reference branch', () => {
-  it('un chantier done est done ; un signé pas commencé, EPIC compris, est signed ; aucune cause montrée, brouillon compris [FEAT-143 AC-2]', () => {
+  it('un chantier done est done ; un signé pas commencé à base inconnue, EPIC compris, est signed ; aucune cause montrée, brouillon compris [FEAT-143 AC-2]', () => {
     const directory = makeRepository('trunk')
     const waiting = { rel_depends_on: 'TEC-99' }
     writeWorkItem(directory, { id: 'FEAT-1', status: 'done' })
@@ -144,6 +144,30 @@ describe('state of the work items without a reference branch', () => {
       'FEAT-1': 'done', 'FEAT-2': 'signed', 'FEAT-3': 'signed', 'EPIC-4': 'signed', 'FEAT-5': 'in-progress', 'TEC-6': 'draft',
     })
     assert.deepEqual(valuesOf(model, 'causes', ids), Object.fromEntries(ids.map((id) => [id, []])))
+  })
+
+  it('l’enfant signé pas commencé d’un EPIC à branche d’intégration est prêt ou bloqué, avec sa cause, comme dans atelier list --ready [FEAT-143 AC-2]', () => {
+    const directory = makeRepository('trunk')
+    const parent = { rel_parent: 'EPIC-1' }
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'FEAT-2', relations: parent })
+    writeWorkItem(directory, { id: 'FEAT-3', relations: { ...parent, rel_depends_on: 'FEAT-4' } })
+    writeWorkItem(directory, { id: 'FEAT-4', files: PLAN })
+    commitAll(directory)
+    git(directory, 'branch', '-q', 'epic/EPIC-1-x')
+
+    const causes = [{ cause: 'not-done', dependency: 'FEAT-4', status: 'signed' }]
+    const listed = run(directory, 'list', '--ready', '--json')
+    assert.equal(listed.status, 0, listed.output)
+    const { ready, blocked } = JSON.parse(listed.stdout)
+    assert.deepEqual(ready.map((workItem) => workItem.id), ['FEAT-2'])
+    assert.deepEqual(blocked.map((workItem) => [workItem.id, workItem.causes]), [['FEAT-3', causes]])
+
+    const { model } = overviewOf(directory)
+    const children = ['FEAT-2', 'FEAT-3']
+    assert.equal(model.referenceBranch, null)
+    assert.deepEqual(valuesOf(model, 'state', children), { 'FEAT-2': 'ready', 'FEAT-3': 'blocked' })
+    assert.deepEqual(valuesOf(model, 'causes', children), { 'FEAT-2': [], 'FEAT-3': causes })
   })
 })
 
