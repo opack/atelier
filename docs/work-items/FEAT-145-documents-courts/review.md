@@ -109,3 +109,5 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Informations :
   - Les corrections ajoutent 11 mots aux skills : à remesurer pour le bilan.
   - Trois documents dépassent leur seuil (spec, plan, decisions) : à raccourcir ou à justifier au bilan.
+- Bilan de la revue : RD3 à RD7 réglés ; la correction de RD8, six lignes de commentaire, n'a pas été relue par un tiers.
+- Validée par : utilisateur (sans troisième revue pour la correction de RD8)
