@@ -38,7 +38,7 @@ Une information de chantier n’est écrite que dans un document ; les autres y 
 | Choix, raisons, options écartées, écarts au plan | `decisions.md` ; pour une décision de portée projet, l’ADR porte le détail |
 | Points de la revue de code, traitement et motif | `review.md` |
 | Points des autres relectures, quand ils changent quelque chose | `spec.md` ou `decisions.md` |
-| Résultat par critère, écarts à la spec, code principal, dette, suites, verdict | `report.md` |
+| Résumé, résultat par critère, écarts à la spec, code principal, dette, suites, verdict ; cause réelle d’un `FIX`, réponse d’un `SPIKE` | `report.md` |
 
 Un renvoi se comprend seul, en une ligne : l’identifiant ou l’endroit, ce dont il s’agit et, s’il y a lieu, ce qui a été décidé (« SDn accepté : le seuil avertit sans bloquer », jamais « SDn accepté »). Un identifiant qui suit une phrase déjà complète n’est pas un renvoi : il en marque l’origine. Ce qu’un ADR ou un format lu par atelier exige ailleurs s’y écrit sous la forme exigée, sans plus, comme une [preuve ponctuelle](../cycle/cloture#preuves-ponctuelles-au-bilan) au bilan.
 

@@ -58,7 +58,7 @@ Ces arrêts sont ceux de la commande `/atelier:close`. `atelier close-check` ne 
 
 ### Commit avant le verdict
 
-Avant de demander le verdict, `/atelier:close` commite le bilan avec les autres documents du chantier, lignes « Verdict », « Validé par » et « Date » vides (vidées si une clôture précédente les a remplies). Les [avertissements de longueur](../reference/commandes#longueur-des-documents) arrivent ainsi à temps : chaque document signalé perd ses recopies ou reçoit sa ligne de justification, puis est commité de nouveau. L’utilisateur relit ensuite le bilan.
+Avant de demander le verdict, `/atelier:close` commite le bilan avec les autres documents du chantier, lignes « Verdict », « Validé par » et « Date » vides (vidées si une clôture précédente les a remplies). Les [avertissements de longueur](../reference/commandes#longueur-des-documents) arrivent ainsi à temps : chaque document signalé perd ses recopies ou se justifie d’une ligne au bilan (toujours, pour une spec signée), puis les documents modifiés sont commités de nouveau, une fois. L’utilisateur relit ensuite le bilan.
 
 ## 3. Verdict
 
