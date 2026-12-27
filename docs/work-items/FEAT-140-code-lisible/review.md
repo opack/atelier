@@ -50,3 +50,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Mots ajoutés par la tranche au commit revu, pour le bilan (EPIC-131) : 620.
 - Bilan de la revue : AC-1, AC-2, AC-3, AC-5 et AC-11 couverts pour la part de la tranche. RD3 et RD4 corrigés par une phrase chacun, sans seconde revue, au choix de l'utilisateur.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 3 : 2026-12-27
+- Commit revu : 36a617d760d4b460a4dd6ba60e3f1e0e0527b1ab
+- Base : slice_base b8e16f2acb709f64c998b1b32373b4e0d5adea54
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. L'essai de l'AC-7 attend un `RD` sur `skipCheck` là où `reviewer` peut rendre une information | docs/work-items/FEAT-140-code-lisible/plan.md | corrigé (01d938a) |
+| RD6. `test-reviewer` ne classe ni un test figé hors périmètre ni un utilitaire de test existant | plugins/atelier/agents/test-reviewer.md:52 | corrigé (f14cedd) |
+
+- Informations :
+  - La puce de `reviewer.md` sur `docs/code-references/` est rangée dans « Tests du projet et tests de chantier », dont elle ne relève pas : sans effet.
+  - En compagnon, cette puce viserait aussi un dossier du même nom chez le client : cas improbable, aucun texte ajouté.
+  - L'essai de l'AC-7 n'exerce ni `test-writer` ni `test-reviewer` : leurs règles de lisibilité ne sont vérifiées que par revue.
+  - Mots ajoutés par la tranche au commit revu, pour le bilan (EPIC-131) : 659.
+- Bilan de la revue : AC-1, AC-2, AC-3, AC-4 et AC-11 couverts pour la part de la tranche. RD5 et RD6 corrigés par l'option A, sans seconde revue, au choix de l'utilisateur.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)

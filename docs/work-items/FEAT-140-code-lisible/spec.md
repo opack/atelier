@@ -15,9 +15,9 @@ slice_tdd: no
 adrs_reviewed: 0069
 tests_reviewed_at: 
 tests_commit: 
-slice: 3
+slice: 4
 overfit_checked_at: 
-slice_base: b8e16f2acb709f64c998b1b32373b4e0d5adea54
+slice_base: 01d938ac69eb9afe7af30b745b5dd2d1036f3aa5
 ---
 
 # FEAT-140 Code lisible : fichiers de référence et relecture de la clarté
