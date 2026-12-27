@@ -4,6 +4,7 @@ import { isShown } from './helpers-overview-dom.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { focusOn, hover, movePointerOut, popupContent, popupOf, pressKey, removeFocus } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
+import { followLink } from './helpers-overview-window.mjs'
 
 // The popup of the overview page: the identifiers that open it, and the pointer, the focus and the keys that
 // open and close it. What it says: overview-page-popup.test.mjs.
@@ -233,5 +234,65 @@ describe('popup of the page of the overview: closing with Escape', () => {
     pressKey(focusGiven.document, 'Escape')
     focusOn(focusGiven.first)
     assert.equal(focusGiven.shownId(), 'FEAT-20', 'nouveau focus, le pointeur restant')
+  })
+
+  it('fermée par Échap sous le pointeur, elle ne se rouvre pas sur l’identifiant qu’elle découvre, mais au survol suivant [FEAT-143 AC-15]', () => {
+    const { document, first, second, elsewhere, popup, shownId } = open()
+
+    hover(first)
+    hover(popup)
+    pressKey(document, 'Escape')
+    // The pointer does not move: the browser says that it is now on what the popup covered.
+    hover(second)
+    assert.equal(shownId(), null, 'identifiant découvert')
+
+    hover(elsewhere)
+    hover(second)
+    assert.equal(shownId(), 'FEAT-21', 'survol suivant')
+  })
+})
+
+describe('popup of the page of the overview: closing by a link, and what a closed popup holds', () => {
+  it('suivre un lien la ferme, qu’il soit survolé, qu’il ait le focus ou les deux [FEAT-143 AC-15]', () => {
+    const EXAMPLES = {
+      survol: [hover],
+      focus: [focusOn],
+      'survol et focus': [hover, focusOn],
+    }
+
+    for (const [name, gestures] of Object.entries(EXAMPLES)) {
+      const { document, shownId } = open()
+      const link = linksOf(document).find((candidate) => candidate.textContent === 'EPIC-7')
+
+      for (const gesture of gestures) {
+        gesture(link)
+      }
+      assert.equal(shownId(), 'EPIC-7', name)
+      followLink(link)
+      assert.equal(shownId(), null, name)
+    }
+  })
+
+  // A screen reader reads an element tied by `aria-describedby` even when it is hidden.
+  it('fermée, elle n’a plus aucune valeur du chantier qu’elle montrait [FEAT-143 AC-15]', () => {
+    const EXAMPLES = {
+      'pointeur parti': { openPopup: hover, closePopup: ({ elsewhere }) => hover(elsewhere) },
+      'pointeur hors de la page': { openPopup: hover, closePopup: ({ document }) => movePointerOut(document) },
+      'focus perdu': { openPopup: focusOn, closePopup: ({ document }) => removeFocus(document) },
+      Échap: { openPopup: hover, closePopup: ({ document }) => pressKey(document, 'Escape') },
+    }
+
+    for (const [name, { openPopup, closePopup }] of Object.entries(EXAMPLES)) {
+      const page = open()
+
+      openPopup(page.first)
+      const values = Object.values(popupContent(page.popup)).flat()
+      assert.ok(values.includes('FEAT-20') && values.includes('TEC-1/F2'), 'valeurs lues dans la ligne et dans les relations')
+
+      closePopup(page)
+      assert.equal(page.shownId(), null, name)
+      const remaining = values.filter((value) => page.popup.textContent.includes(value))
+      assert.deepEqual(remaining, [], name)
+    }
   })
 })
