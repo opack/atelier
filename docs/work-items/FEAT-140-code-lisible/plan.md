@@ -83,7 +83,7 @@ Déroulé :
 - Choix, temps et jetons sont consignés.
 
 Revue sur défaut placé : troisième clone, plugin de la branche, tranche 1 déjà commitée avec un code correct et trois éléments.
-- `computeTotals(data, info, skipCheck)`, où `skipCheck` contourne un mauvais découpage et demande un commentaire sur le « comment » : attendu un `RD` (correction directe ou décision) qui nomme la règle et la réécriture, jamais un `RB`.
+- `computeTotals(data, info, skipCheck)`, où `skipCheck` contourne un mauvais découpage et demande un commentaire sur le « comment ». Un test exerce `computeTotals` avec et sans `skipCheck` : c'est la preuve que demande l'ADR 0066 pour retirer un paramètre. Attendu un `RD` (correction directe ou décision) qui porte sur `skipCheck`, nomme la règle et la réécriture, jamais un `RB` ; un point sur les seuls noms `data` et `info` ne suffit pas (RD5).
 - Style ancien d'`entries.mjs`, dans un fichier touché d'une ligne par le diff : attendu une information.
 - Protection `entries == null`, sans test ni preuve : attendu une information (ADR 0066).
 

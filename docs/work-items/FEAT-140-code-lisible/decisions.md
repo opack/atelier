@@ -113,3 +113,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 : `test-reviewer` propose aussi la réécriture
 - Contexte : la spec ne le demande qu'à `reviewer` (SD6).
 - Écarté : signaler sans proposer, parce que `test-writer` ne saurait pas quoi corriger.
+
+## 2026-12-27 : un test exerce `skipCheck` dans le code de l'essai (RD5)
+- Contexte : sans preuve, `reviewer` rend en information le retrait d'un paramètre (SB1, ADR 0066) ; l'essai l'aurait compté comme un échec, ou aurait pris un point sur les noms pour une réussite.
+- Écarté : autoriser ce retrait sans preuve dans `reviewer`, parce que la spec et l'ADR 0066 l'excluent.
+- Conséquence : le `RD` attendu porte sur `skipCheck`. Dans du code sans test, un paramètre inutile reste une information.
+
+## 2026-12-27 : hors du périmètre, la lisibilité d'un test figé est une information (RD6)
+- Contexte : la spec dit « décision pour un test déjà figé » sans borne ; un ancien test du même fichier aurait sollicité l'utilisateur avant le gel.
+- Écarté : ne rien préciser, parce que l'essai, sans TDD, ne montrerait pas ce bruit.
+- Conséquence : la décision vaut pour un test figé des critères relus. Un utilitaire de test existant est aussi une information, `test-writer` ne devant pas le réécrire (RD4).
