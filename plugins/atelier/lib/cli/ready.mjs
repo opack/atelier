@@ -84,7 +84,9 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
     warnings.push({ code: 'no-reference-branch' })
     console.error(`Attention : la branche de référence est introuvable (${defaultBranchUnknownDetail(projectRoot)}) : les chantiers qui en dépendent ne sont pas jugés.`)
   }
-  const report = readyReport(index, { currentBranch: branch, baseOf, config, warnings })
+  // A companion delivers nothing to a reference branch of the project (ADR 0017).
+  const delivery = config.mode === 'companion' ? null : reference ?? null
+  const report = readyReport(index, { currentBranch: branch, baseOf, referenceBranch: delivery, config, warnings })
   for (const warning of report.warnings) {
     if (warning.code === 'base-fallback') {
       console.error(baseFallbackMessage(warning))

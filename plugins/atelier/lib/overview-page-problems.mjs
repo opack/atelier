@@ -8,7 +8,7 @@ import { PROBLEMS_SHARED_TEXTS, formatBypass, formatDuplicate, problemsWarningMe
 export const PROBLEMS_PAGE_TEXTS = {
   none: PROBLEMS_SHARED_TEXTS.none,
   duplicates: 'Doublons',
-  stale: (days) => `Chantiers commencés (à l’arrêt au-delà de ${days} jours sans commit)`,
+  stale: (days) => `Chantiers signés (à l’arrêt au-delà de ${days} jours sans commit)`,
   bypasses: 'Débrayages',
   epicPlans: EPIC_PLAN_TEXTS.title,
   notFound: PROBLEMS_SHARED_TEXTS.notFound,

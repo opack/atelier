@@ -242,6 +242,10 @@ Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis
 
 Le plan d’un EPIC se lit et s’écrit dans l’arbre courant : `atelier epic-lot` ne voit pas ce que les autres branches y ont inscrit. Deux enfants ouverts en parallèle peuvent donc prendre le même lot, ou un même enfant prendre deux lots sur deux branches. Le conflit n’apparaît qu’à la fusion du plan, que l’utilisateur résout alors à la main. La liste d’`atelier epic-lot` signale les enfants « absent du plan, connu sur : » suivi des branches : ils ont peut-être déjà pris un lot sur leur branche.
 
+### Le travail commencé
+
+Un FEAT ou un REF est commencé quand son `plan.md` existe. Pendant sa conception, et tant que son plan n’est pas poussé, `atelier list --ready` le dit encore prêt aux autres clones, qui peuvent le prendre aussi.
+
 ### L’identifiant non réservé
 
 Un numéro donné sans réservation (code 3) reste en attente dans le clone : voir [Travailler hors ligne](../fondations/chantier#travailler-hors-ligne). Limites connues :

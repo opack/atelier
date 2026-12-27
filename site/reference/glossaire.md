@@ -8,6 +8,7 @@
 | **Bilan** | `report.md` : synthèse écrite à la clôture (livré vs spécifié, choix, code principal, pistes écartées, dette assumée, suites, verdict). Sert d’historique. |
 | **Commit revu** | Commit sur lequel porte la revue (`reviewed_commit`). La clôture vérifie qu’aucun code n’a changé depuis. |
 | **Chantier** | Unité de travail identifiée (`FEAT-412`), de la spec au bilan. Chaque chantier a un seul dossier, une seule branche et une seule PR. |
+| **Commencé** (chantier) | Chantier signé qui n’attend plus son plan : `plan.md` existe, ou son type n’en exige pas (FIX, TEC, SPIKE). Compte dans les [travaux en cours](./configuration) (`wipLimit`). |
 | **Compagnon** (dépôt) | Dépôt git à part, un par dépôt du projet, qui porte la configuration, les chantiers et les décisions d’atelier d’un dépôt où l’on ne peut rien ajouter. Retrouvé par le registre. Voir [Le dépôt compagnon](../projet/compagnon). |
 | **Débrayage** | Levée tracée du blocage avant signature, réservée à l’urgence de production. |
 | **Dossier de décisions** | Ce que l’IA a tranché à la place de l’utilisateur sur un chantier, calculé par `atelier decisions` et présenté, en supervision `minimal`, avant la validation de la revue du chantier. Voir [Le dossier de décisions](../fondations/supervision#le-dossier-de-decisions). |

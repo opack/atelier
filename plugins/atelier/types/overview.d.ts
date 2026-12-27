@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 2
+  schemaVersion: 3
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
@@ -63,6 +63,8 @@ export type OverviewRelation = {
 export type ReadySection = {
   ready: ReadyItem[]
   blocked: BlockedItem[]
+  // Work items not signed, apart from the ready and the blocked ones (`causes` empty without cause).
+  drafts: BlockedItem[]
   wip: WipState
   warnings: ReadyWarning[]
 }
