@@ -40,20 +40,25 @@ const MODEL = modelOf({
   problems: { ...modelOf().problems, bypasses: [bypass] },
 })
 
-// The page opened at the anchor `hash`, with its two tables; `follow` clicks the link that reads `text` in
-// `container`, by default the inconsistency that cites every row.
+// The page opened at the anchor `hash`, with its two tables; `linkTo` gives the link that reads `text` in
+// `container`, by default the inconsistency that cites every row, and `follow` clicks it.
 function open(hash = '') {
   const document = openPage(MODEL, { hash })
   const citingItem = [...document.querySelectorAll('li')].find((item) => item.textContent.includes(reason))
 
-  function follow(text, container = citingItem) {
+  function linkTo(text, container = citingItem) {
     const link = [...container.querySelectorAll('a')].find((candidate) => candidate.textContent === text)
     assert.ok(link, `aucun lien « ${text} »`)
+    return link
+  }
+
+  function follow(text, container = citingItem) {
+    const link = linkTo(text, container)
     takeEffects(document)
     followLink(link)
   }
 
-  return { document, workItems: tableReader(document, 'Identifiant'), followUps: tableReader(document, 'Suite'), follow }
+  return { document, workItems: tableReader(document, 'Identifiant'), followUps: tableReader(document, 'Suite'), linkTo, follow }
 }
 
 // The names of the rows that hold `elements`, each one once.
@@ -239,7 +244,8 @@ describe('page of the overview: the same link again, and the address of the page
 
   it('ouvrir la page avec l’ancre d’un chantier clos ou d’une suite mène à sa ligne [FEAT-143 AC-14]', () => {
     for (const id of ['FEAT-32', 'FEAT-31/F1']) {
-      const { document, workItems } = open(`#${id}`)
+      const anchor = open().linkTo(id).getAttribute('href')
+      const { document, workItems } = open(anchor)
 
       assertReached(document, id)
       assert.deepEqual(workItems.shownIds(), id === 'FEAT-32' ? ALL_IDS : SHOWN_AT_OPENING)
@@ -261,7 +267,7 @@ describe('page of the overview: the same link again, and the address of the page
   it('une ancre inconnue, ou qui n’est pas celle d’une ligne, ne change rien, et les liens marchent ensuite [FEAT-143 AC-14]', () => {
     const atOpening = open().workItems.display()
 
-    for (const hash of ['#FEAT-999', '#atelier-overview']) {
+    for (const hash of ['#atelier-FEAT-999', '#atelier-overview']) {
       const { document, workItems, follow } = open(hash)
       assert.deepEqual(rowsOf(takeEffects(document).highlighted), [], hash)
       assert.deepEqual(workItems.display(), atOpening, hash)

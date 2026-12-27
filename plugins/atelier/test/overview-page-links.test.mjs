@@ -206,6 +206,7 @@ describe('page of the overview: places of the links', () => {
       }
 
       assert.deepEqual(ids.filter((id, index) => ids.indexOf(id) !== index), [])
+      assert.deepEqual(ids.filter((id) => !id.startsWith('atelier-')), [], 'id sans le préfixe « atelier- »')
     }
   })
 
