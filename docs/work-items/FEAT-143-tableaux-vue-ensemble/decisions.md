@@ -155,3 +155,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Chaque ligne porte la classe `state-<code>`, les codes étant ceux du modèle.
 - Écarté : garder une section à part pour les travaux en cours, parce que la spec les place au-dessus du tableau.
 - Conséquence : sans JavaScript, les clos sont montrés sans repli ; ils ne sont masqués par défaut qu'en tranche 5.
+
+## 2026-12-27 (Claude) : étape attendue par les tests de FIX-142 (U6)
+- Contexte : `overview-fetch.test.mjs` exige l'étape « à planifier » dans la ligne d'un FEAT signé sans plan ; AC-5 vide l'avancement d'un chantier prêt.
+- Écarté : donner un plan à ce chantier, parce que le test sur le modèle attend l'étape `plan` ; ne rien faire, parce que la tranche ne pourrait pas être verte.
+- Conséquence : la ligne est reconnue à son état « Prêt » ; les deux tests sont renommés « avec son état et sa branche », leur intention est gardée.
+- Complément (U7) : trois tests de FIX-142 AC-2 passent par la même assertion ; sans remote choisi, la base est inconnue et l'état est « Signé ». L'état attendu devient un paramètre, plutôt que de ne plus vérifier que la branche.
+
+## 2026-12-27 (Claude) : chantier livré montré signé dans les tests de la page (U5)
+- Contexte : un chantier `delivered` peut avoir `status: signed` et `closed: false` (FIX-116 aujourd'hui).
+- Écarté : des modèles de test sans `state`, qui laisseraient passer une page fondée sur `status` ou `closed`.
+- Conséquence : les modèles des tests de la page portent `state`, et un test montre ce chantier « Livré », rangé avec les livrés.
+
+## 2026-12-27 (Claude) : relecture des tests de la tranche 3
+- D1, travaux en cours et avertissements d'une page sans chantier : test ajouté. Écarté : ne rien montrer au-dessus d'un tableau absent, parce qu'un réglage invalide ne se verrait plus dans un projet neuf.
+- D2, règle de style par état : elle doit contenir une couleur (fond ou texte), sans teinte fixée. Écarté : comparer les couleurs entre états, parce que le test dépendrait de l'écriture du CSS ; les nuances se jugent à la revue.
+- Conséquence : deux renforcements avant le gel ; les cas peu probables cités par le relecteur ne sont pas testés.
