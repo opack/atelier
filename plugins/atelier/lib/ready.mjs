@@ -1,6 +1,7 @@
-// Ready and blocked work items (`atelier list --ready`): which signed work items not started can
-// start, why the others cannot, and the drafts with what they wait for. The base of each candidate
-// (the branch where its dependencies must be done) is given by the caller as data, `baseOf`.
+// State of each work item, and from it the ready and blocked work items (`atelier list --ready`):
+// which signed work items not started can start, why the others cannot, and the drafts with what
+// they wait for. The base of each candidate (the branch where its dependencies must be done) is given
+// by the caller as data, `baseOf`.
 // Pure functions: no access to the disk, git or the environment.
 
 import { FIXED_NAMES } from './common.mjs'
@@ -86,19 +87,57 @@ function epicRank(index, { id, parent }, ranks) {
   return Infinity
 }
 
-// Report of the work items not started and of the work in progress: { ready, blocked, drafts, wip,
-// warnings }, EPIC excluded.
+// Whether a signed work item has started. An unreadable one is not judged: it has started when it has
+// a plan. An EPIC has started once it has a child (`parents`: the identifiers named as parent), its
+// plan does not count. Another one has started once it no longer waits for its plan.
+function hasStarted(version, step, parents) {
+  if (step === 'unreadable') {
+    return version.files.includes(FIXED_NAMES.plan)
+  }
+  if (version.data.type === 'EPIC') {
+    return parents.has(version.id)
+  }
+  return step !== 'plan'
+}
+
+// { state, causes } of a work item. `delivered`: done in the reference branch, which prevails on the
+// shown version. `causesOf()` gives the blocking causes, or null when the base is unknown; it is asked
+// only for a draft and for a signed work item not started.
+function stateOf({ status, step, delivered, started, causesOf }) {
+  if (delivered) {
+    return { state: 'delivered', causes: [] }
+  }
+  if (CLOSED_STATUSES.includes(status)) {
+    return { state: status, causes: [] }
+  }
+  if (status !== 'signed') {
+    return { state: 'draft', causes: causesOf() ?? [] }
+  }
+  if (started) {
+    return { state: 'in-progress', causes: [] }
+  }
+  // An unreadable work item is not judged.
+  const causes = step === 'unreadable' ? null : causesOf()
+  if (!causes) {
+    return { state: 'signed', causes: [] }
+  }
+  return { state: causes.length ? 'blocked' : 'ready', causes }
+}
+
+// The states of all the work items, and the report of those not started and of the work in progress:
+// { states, report }. `states`: Map id → { state, causes }, EPIC included. `report`: { ready, blocked,
+// drafts, wip, warnings }, EPIC excluded.
 // - `index`: index of the known work items (buildWorkItemIndex) and `currentBranch`;
 // - `baseOf({ id, parent })` (parent: the one that fixes the base, or null): { ref } (a branch of
 //   the index, or `currentBranch` for its committed version), { unavailable: { branch, reason } },
-//   or null when the base is unknown (a signed candidate is then judged neither ready nor blocked,
+//   or null when the base is unknown (a signed candidate is then `signed`, neither ready nor blocked,
 //   a draft has no cause);
 // - `referenceBranch`: the branch of a project (a ref as for `baseOf`) where a `done` work item is
 //   delivered, whatever its shown version says; null when unknown, and for a companion;
 // - `config`: the raw `wipLimit` and `epicPriority` of the project (validated here, an invalid value is
 //   ignored and gives a warning);
 // - `warnings`: those already collected by the caller, completed and passed on to the report.
-export function readyReport(index, { currentBranch, baseOf, referenceBranch = null, config = {}, warnings = [] }) {
+export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = null, config = {}, warnings = [] }) {
   const shown = shownVersions(index, currentBranch)
   const byId = new Map(shown.map((version) => [version.id, version]))
   const wipLimit = validWipLimit(config.wipLimit, warnings)
@@ -115,45 +154,50 @@ export function readyReport(index, { currentBranch, baseOf, referenceBranch = nu
   const causesOn = (id, base) => base.unavailable
     ? [{ cause: 'base-unavailable', branch: base.unavailable.branch, reason: base.unavailable.reason }]
     : knownLinks(index, id, 'dependsOn').map((dependency) => causeOf(dependency, projectedOn(base.ref), byId, currentBranch)).filter(Boolean)
+  const parents = new Set(shown.flatMap((version) => parentsOf(index, version.id, listEntry(version).parent)))
+  const states = new Map()
   let count = 0
   const ready = []
   const blocked = []
   const drafts = []
   for (const version of shown) {
     const { id, type, title, status, parent: own } = listEntry(version)
-    if (type === 'EPIC' || CLOSED_STATUSES.includes(status) || delivered(id)) {
-      continue
-    }
     const { step } = steps.get(id)
-    const signed = status === 'signed'
-    // Started: a signed work item that no longer waits for its plan. An unreadable one is not judged:
-    // it is started when it has a plan, and only signed without it.
-    if (signed && step !== 'plan') {
-      if (step !== 'unreadable' || version.files.includes(FIXED_NAMES.plan)) {
-        count++
-      }
+    const causesOf = () => {
+      const base = baseOf({ id, parent: parentsOf(index, id, own)[0] ?? null })
+      return base ? causesOn(id, base) : null
+    }
+    const { state, causes } = stateOf({ status, step, delivered: delivered(id), started: hasStarted(version, step, parents), causesOf })
+    states.set(id, { state, causes })
+    if (type === 'EPIC') {
       continue
     }
     const item = { id, type, title, status, step, location: version.location, parent: own }
-    const base = baseOf({ id, parent: parentsOf(index, id, own)[0] ?? null })
-    const causes = base ? causesOn(id, base) : null
-    if (!signed) {
-      drafts.push({ ...item, causes: causes ?? [] })
-    } else if (causes?.length) {
+    if (state === 'in-progress') {
+      count++
+    } else if (state === 'draft') {
+      drafts.push({ ...item, causes })
+    } else if (state === 'blocked') {
       blocked.push({ ...item, causes })
-    } else if (causes) {
+    } else if (state === 'ready') {
       ready.push(item)
     }
   }
   const rankOf = (item) => epicRank(index, item, epicRanks)
   const sorted = (items) => items.sort((a, b) => rankOf(a) - rankOf(b) || byNumber(a, b))
-  return {
+  const report = {
     ready: sorted(ready),
     blocked: sorted(blocked),
     drafts: sorted(drafts),
     wip: { limit: wipLimit, count, reached: wipLimit !== null && count >= wipLimit },
     warnings,
   }
+  return { states, report }
+}
+
+// The report alone (same arguments as readyAnalysis).
+export function readyReport(index, options) {
+  return readyAnalysis(index, options).report
 }
 
 // ---------- Output ----------

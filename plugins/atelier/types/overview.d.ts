@@ -24,6 +24,13 @@ export type OverviewWorkItem = {
   title: string
   status: string
   step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'unreadable'
+  // `delivered`: done in the reference branch of a project. `done`: done in the shown version, its
+  // delivery not established. `signed`: signed and not started, its base unknown.
+  state: 'draft' | 'ready' | 'blocked' | 'signed' | 'in-progress' | 'done' | 'delivered' | 'abandoned'
+  // Why it cannot start: for a draft and a signed work item not started, EPIC included; else empty.
+  causes: BlockingCause[]
+  // Order of the lot that cites it in the plan of its parent EPIC, or null.
+  lot: number | null
   // With the step 'unreadable' only.
   unreadable?: OverviewUnreadable
   slice: OverviewSlice | null
