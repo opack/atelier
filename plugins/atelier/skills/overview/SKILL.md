@@ -10,7 +10,7 @@ Lance `atelier overview --open` et rends à l'utilisateur le chemin de la page q
 
 La commande récupère d'abord le remote elle-même, sans élaguer : ne lance aucun `git fetch` avant elle. Si la récupération n'aboutit pas, la page est écrite quand même et son en-tête dit qu'elle est peut-être incomplète ; la cause est sur la sortie d'erreur.
 
-La page montre, en tête, la section « Chantiers » : un seul tableau, une ligne par chantier avec son état (compteurs, tri, filtres et recherche ; les clos, livrés et abandonnés sont masqués à l'ouverture, sauf ceux en attente de livraison), et au-dessus les travaux en cours et les avertissements du calcul des prêts. Dans toute la page, les identifiants de chantiers et de suites mènent à leur ligne, même masquée.
+La page montre, en tête, la section « Chantiers » : un seul tableau, une ligne par chantier avec son état (compteurs, tri, filtres et recherche ; les clos, livrés et abandonnés sont masqués à l'ouverture, sauf ceux en attente de livraison), et au-dessus les travaux en cours et les avertissements du calcul des prêts. Les identifiants de chantiers et de suites cités dans la page mènent à leur ligne, même masquée, hors graphe des relations et noms de branches.
 
 La page montre ensuite, entre « Chantiers » et « Relations », la section « Suites ouvertes » : un tableau (tri, filtres par chantier d'origine, EPIC et état, recherche) des suites ouvertes et en cours des bilans des chantiers clos, jugées dans la branche de référence (pas dans l'arbre courant, contrairement à `/atelier:follow-ups`). Sans branche de référence, elle est marquée « non disponible ». Le modèle (`atelier overview --json`) les porte dans sa section `followUps`.
 
