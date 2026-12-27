@@ -187,3 +187,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
 - 2026-12-27 : tests regelés : 4dd6e26
 - 2026-12-27 : tests rouverts (gel quitté : 4dd6e26) (Claude) : U15, un test figé ouvre la page sur l'ancre #FEAT-32, que la spec (§6) interdit : identifiants d'éléments préfixés par atelier-
 - 2026-12-27 : tests regelés : 6f73d78
+- 2026-12-27 : tests rouverts (gel quitté : da079a2c1b9d8789a7e4e2774e0aa4d8386fe41a) (Claude) : RD9, le document de test offre des API que ni le script de la page ni les tests n'utilisent
