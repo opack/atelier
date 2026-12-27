@@ -14,7 +14,7 @@ Une seule règle d'état vit dans `lib/`, et la page ne fait que montrer ce qu'e
 - `lib/overview.mjs`, `lib/cli/overview.mjs`, `types/overview.d.ts` : `state`, `lot`, `causes`, `drafts`, `schemaVersion` 3.
 - `lib/problems-epic-plans.mjs` : aides à exporter pour le lot.
 - `lib/overview-page.mjs`, `lib/overview-page-texts.mjs`, `lib/overview-page-problems.mjs`, `lib/overview-page-history.mjs` : assemblage, textes, liens, titre « Chantiers signés ».
-- `lib/overview-page-work-items.mjs`, `lib/overview-page-follow-ups.mjs` (nouveaux) : les deux tableaux.
+- `lib/overview-page-work-items.mjs`, `lib/overview-page-follow-ups.mjs` (nouveaux) : les deux tableaux ; `lib/overview-page-work-items-filters.mjs` (nouveau) : compteurs et barre de filtres.
 - `lib/overview-table-script.mjs` (nouveau) : tri, filtre, recherche, remise à zéro, `normalize`.
 - `lib/common.mjs`, `lib/list.mjs`, `lib/review-points.mjs` : `normalize` déplacé.
 - Skills `list`, `overview`, `follow-ups`.

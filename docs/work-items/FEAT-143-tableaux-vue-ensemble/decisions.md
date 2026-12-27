@@ -253,3 +253,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - La recherche lit la cellule Branche en entier, mention « (lu dans …) » comprise. Écarté : un attribut qui répéterait la branche.
 - Le nombre de lignes montrées est aussi écrit sans JavaScript (toutes).
 - Essai dans Chromium sur 141 chantiers : ouverture, recherche (50 ms), tri, compteur, rechargement, page sans JavaScript, aucune erreur. Deux défauts d'aspect à corriger : la flèche de tri passe à la ligne, un compteur à zéro a l'air cliquable.
+
+## 2026-12-27 (Claude) : refactorisation et surapprentissage de la tranche 5
+- Les colonnes tiennent dans une seule liste (`COLUMNS`). La place de la flèche de tri est réservée dans chaque en-tête ; un compteur à zéro se reconnaît à `data-count="0"`, pas à `:disabled`, pour que les compteurs gardent leur couleur sans JavaScript.
+- OD3, corrigé : Causes et Branche triaient les numéros comme du texte (FEAT-100 avant FEAT-86) ; les nombres d'un texte se comparent maintenant comme des nombres.
+- U10, corrigé : l'étape « à planifier » manquait dans l'ordre d'Avancement ; un EPIC en cours sans plan n'était en tête que par accident.
+- Écarté : rouvrir les tests pour OD3, parce que la tranche 6 teste le même tri (F2 avant F10). Son test y ajoute le cas FEAT-86 et FEAT-100.
+- Conséquence pour la tranche 6 : `startTable` exige aujourd'hui tous les contrôles, dont « Montrer les clos », que le tableau des suites n'aura peut-être pas ; le rendre facultatif, sinon l'amorce s'arrête et ne marque plus les chantiers à l'arrêt.
