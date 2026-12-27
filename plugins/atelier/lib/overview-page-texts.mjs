@@ -9,6 +9,9 @@ import { VOCABULARY } from './vocabulary.mjs'
 // A setting value as the CLI writes it (a string between quotes, anything else as JSON); a string stays as written.
 const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringify(value))
 
+// Label of the button, also quoted by the text of an empty result.
+const SHOW_CLOSED = 'Montrer les clos'
+
 // Every text shown by the page (to translate as one block; the sections « Incohérences » and « Historique » are
 // `problems` and `history`, kept in overview-page-problems.mjs and overview-page-history.mjs). A function takes the datum it speaks of.
 export const TEXTS = {
@@ -102,11 +105,11 @@ export const TEXTS = {
     type: 'Type',
     all: 'Tous',
     search: 'Recherche',
-    showClosed: 'Montrer les clos',
+    showClosed: SHOW_CLOSED,
     reset: 'Réinitialiser',
     shown: 'Affichés :',
     outOf: (total) => `sur ${total}`,
-    noResult: 'Aucun chantier ne correspond.',
+    noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : essayer « ${SHOW_CLOSED} ».`,
   },
   awaitingDelivery: 'Clos (en attente de livraison)',
   shownIn: (location) => `(lu dans ${location})`,
