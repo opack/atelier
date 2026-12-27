@@ -210,3 +210,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Les textes se trient par `localeCompare` avec `sensitivity: 'base'`, selon la langue du navigateur.
 - Écarté : passer `normalize` à `sortRows`, parce que l'interface n'a pas besoin d'un argument de plus.
 - Conséquence : un tri est `{ column, direction }`, où `direction` est la valeur d'`aria-sort`.
+
+## 2026-12-27 (Claude) : RD5 reporté à la tranche 5
+- Contexte : le code est juste, mais aucun test ne protège la recherche par numéro (« 143 » ne doit pas retenir FEAT-86).
+- Écarté : rouvrir les tests de la tranche 4, parce que cela referait relire les tests et le surapprentissage pour six lignes.
+- Conséquence : le test s'écrit avec ceux de la tranche 5, qui doit traiter RD5.
