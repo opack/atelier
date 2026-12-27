@@ -118,3 +118,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : premier passage de `spec-critic` en mode ADR, deux bloquants (AB1, AB2) et cinq points à discuter.
 - Écarté : ne corriger que les bloquants, parce qu'un ADR accepté ne se retouche plus.
 - Conséquence : le 0071 dit les règles du 0063 qui changent (AB2), les ADR remplacés avec lui (AD11), ce qu'est un plan accepté (AD12), une conduite limitée aux garanties et aux accords (AD13) et le TDD inchangé à la revue du chantier (AD15) ; le niveau de cette revue et le niveau souhaité passent au 0073 (AD14).
+
+## 2026-12-27 : ADR 0071 acceptée par Opack

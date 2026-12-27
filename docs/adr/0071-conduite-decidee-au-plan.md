@@ -1,6 +1,6 @@
 # 0071. La conduite d’un chantier se décide dans son plan, tranche par tranche, jamais dans sa spec
 
-- Date :
+- Date : 2026-12-27
 - Chantiers d'origine : FEAT-147
 - Remplace : 0063
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
