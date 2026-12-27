@@ -14,7 +14,7 @@ rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
 slice_tdd: yes
 tests_reviewed_at: 2026-12-27
-tests_commit: 
+tests_commit: 5f8455d
 slice: 3
 overfit_checked_at: 
 slice_base: 9521d582db0b025ac96eea0514eb46187dd4c659
@@ -180,3 +180,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
 - 2026-12-27 : AC-2 limité aux chantiers dont la branche de base est inconnue, parce que sa lettre contredisait le §2 et AC-21 pour l'enfant d'un EPIC à branche d'intégration.
 - 2026-12-27 : tests regelés : 3980b54
 - 2026-12-27 : tests rouverts (gel quitté : 9521d582db0b025ac96eea0514eb46187dd4c659) (Claude) : U4, tests de la page qui décrivent les anciens tableaux, remplacés par AC-4
+- 2026-12-27 : tests regelés : 5f8455d
