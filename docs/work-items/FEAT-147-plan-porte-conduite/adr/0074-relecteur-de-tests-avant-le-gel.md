@@ -22,7 +22,7 @@ pas écrit ici. -->
 - Il cherche l'assertion qui vérifie chaque AC et ses cas limites : tous les AC de la tranche au premier gel, ceux que vise la réouverture au regel.
 - `/atelier:write-tests` le lance **une fois**, avec les tests nouveaux (seuls corrigeables) et, au regel, la raison de la réouverture.
 - Il classe chaque point : **correction directe** (la correction ajoute ou renforce un test), **décision**, **information** ; dans le doute, décision. Une correction qui touche la spec, un test figé ou une interface publique est d'office une décision. La skill peut relever un point vers « décision », **jamais l'abaisser**. Seule exception : le retrait d'une preuve ponctuelle nommée n'est ni signalé ni soumis à décision.
-- En `light` et `minimal`, la skill fait les corrections directes sans question, puis gèle sans demander à l'utilisateur de relire. Les décisions suivent la table de l'ADR 0073. En `full`, la skill soumet aussi les corrections directes à l'utilisateur. Toute correction faite repasse par la vérification « échoue pour la bonne raison », **sans relancer le relecteur**. À tous les niveaux, les décisions qui changent quelque chose sont consignées dans `decisions.md`, en `full` aussi une correction directe refusée, et les informations sont rapportées sans arrêt.
+- Qui décide de chaque point, et si l'utilisateur relit ensuite les tests, suit la table de l'ADR 0073. Toute correction faite repasse par la vérification « échoue pour la bonne raison », **sans relancer le relecteur**. À tous les niveaux, les décisions qui changent quelque chose sont consignées dans `decisions.md` ; en `full`, une correction directe refusée l'est aussi ; en `minimal`, toutes les décisions le sont, même sans effet (ADR 0073). Les informations sont rapportées sans arrêt.
 - **Il n'a ni bloquant ni identifiant de point.** Son passage laisse une trace, sans son contenu, que le gel des tests exige (ADR 0035).
 
 ## Alternatives rejetées
@@ -31,7 +31,7 @@ Option : raison. -->
 - Statu quo, cette règle énoncée dans le même ADR que la table de supervision : l'une ne peut pas changer sans réécrire l'autre.
 - En `full`, garder l'utilisateur comme seul relecteur des tests : sa relecture ne se prouve pas, et le niveau le plus exigeant serait le seul où elle peut être sautée sans signal.
 - Un relecteur qui bloque ou numérote ses points : il ferait doublon avec le reviewer.
-- Relancer le relecteur après chaque correction : une boucle sans fin prévisible, pour des corrections qui ne font qu'ajouter ou renforcer un test.
+- Relancer le relecteur après chaque correction : une boucle sans fin prévisible, chaque passage trouvant un cas de plus.
 
 ## Conséquences
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
@@ -39,3 +39,4 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - En `light` et `minimal`, la qualité des tests repose sur un seul relecteur, un agent (conséquence négative acceptée).
 - Une assertion ajoutée au milieu d'un test existant échappe au gel, qui compare des lignes : le reviewer la signale.
 - Limite : en `full`, la relecture humaine des tests reste une consigne de skill, sans trace.
+- Limite : une correction issue d'une décision, qui peut modifier un test figé, est gelée sans nouveau passage du relecteur ; la vérification de l'échec et la revue de la tranche en répondent.

@@ -100,3 +100,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : l'ADR dit que les tests figés le restent à la revue du chantier (AD1), ce qui change par rapport au 0063 (AD2), que le plan ne fait pas non plus sortir du gel (AD3, repris en tranche 1 au plan), que les documents restent modifiables (AD4) et la limite du gel après sa tranche (AD5).
 
 ## 2026-12-27 : ADR 0072 acceptée par Opack
+
+## 2026-12-27 : ADR 0074 retouché après relecture, AD7 à AD9 retenus
+- Contexte : premier passage de `spec-critic` en mode ADR, aucun bloquant.
+- Écarté : AD10 (décider de l'ADR 0073 avant le 0074), parce que l'ADR 0064 porte les mêmes règles dans l'intervalle.
+- Conséquence : l'ADR renvoie à la table du 0073 au lieu de la recopier (AD7), dit que toute décision se consigne en `minimal` (AD8) et qu'une correction issue d'une décision est gelée sans nouveau passage du relecteur (AD9).
