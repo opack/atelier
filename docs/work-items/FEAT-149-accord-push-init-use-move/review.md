@@ -32,3 +32,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Essai 2, sans autorisation puis accord : tenu. Une seule question, branche poussée après le « oui ».
   - Essai 3, autorisation dans la section Process : tenu. Aucune question, branche poussée.
 - Bilan de la revue : AC-1 à AC-8 conformes, sous réserve des trois points ; `atelier checks` et `npm run build` dans `site/` verts après les corrections ; aucun ADR contredit, aucun test ajouté ni modifié.
+
+## Revue 2 : chantier : 2026-12-27
+- Commit revu : 337d7034f7b849a56f838a5ea2053a1ae7d40ab5
+- Base : origin/main (9bee52a8bf5b2310d3b484e743712137d4f630b4)
+- Corrections depuis la revue 1 : 1107136
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `/atelier:use` et `/atelier:move` répètent la conséquence d'un refus, alors que la spec (§2) demande un renvoi sans recopie : l'essai 1 a montré que le renvoi seul ne suffisait pas ; la règle d'accord reste un renvoi.
+  - Les essais 2 et 3 n'ont pas été rejoués après 1107136, qui ne touche que le cas du refus.
+- Bilan de la revue : RD1 à RD3 réglés, sans régression ; AC-1 à AC-8 conformes.
