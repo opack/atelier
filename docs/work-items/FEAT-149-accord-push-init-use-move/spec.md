@@ -11,6 +11,8 @@ signed_by: Opack
 signed_at: 2026-12-27
 rel_origin: FIX-116/F2, FIX-116/F3
 spec_reviewed_at: 2026-12-27
+reviewed_commit: 179652ac9f622670b8cd2462dc3f2804ab1c453e
+slice: 1
 ---
 
 # FEAT-149 Accord de push proposé par /atelier:init, respecté par /atelier:use et /atelier:move
