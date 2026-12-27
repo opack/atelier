@@ -14,7 +14,7 @@ rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
 slice_tdd: yes
 tests_reviewed_at: 2026-12-27
-tests_commit: 
+tests_commit: a1b16c5
 slice: 8
 overfit_checked_at: 
 slice_base: da079a2c1b9d8789a7e4e2774e0aa4d8386fe41a
@@ -190,3 +190,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
 - 2026-12-27 : tests rouverts (gel quitté : da079a2c1b9d8789a7e4e2774e0aa4d8386fe41a) (Claude) : RD9, le document de test offre des API que ni le script de la page ni les tests n'utilisent
 - 2026-12-27 : tests regelés : b097edf
 - 2026-12-27 : tests rouverts (gel quitté : b097edf) (Claude) : OD6, trois règles de la popup (AC-15) sans test
+- 2026-12-27 : tests regelés : a1b16c5
