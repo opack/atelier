@@ -182,3 +182,20 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : dans un navigateur, « EPIC-73 » se coupait à son trait d'union et les puces des causes étaient décalées.
 - Écarté : interdire la coupure dans toute la colonne, parce que plusieurs parents doivent pouvoir aller à la ligne entre eux.
 - Conséquence : chaque identifiant est insécable, et les listes du tableau ont un retrait court. Vérification du surapprentissage : aucun point.
+
+## 2026-12-27 (Claude) : interface du module de tri et de recherche, tranche 4
+- Contexte : la page ne l'appelle qu'en tranche 5 ; les tests de la tranche 4 ont besoin de ses fonctions, qui tiennent chacune seule (ADR 0034).
+- `lib/overview-table-script.mjs` exporte :
+  - `normalize(text)`, déplacée de `lib/common.mjs` sans changement ;
+  - `matchesWords(text, query, normalize)` : vrai quand chaque mot tapé commence un mot du texte ; toujours vrai sans mot tapé ;
+  - `nextSort(sort, column)` : tri suivant au clic d'un en-tête (croissant, décroissant, `null` pour l'ordre par défaut) ; une autre colonne repart en croissant ;
+  - `sortRows(rows, sort)` : nouvelle liste ; une ligne est `{ position, values }`, `position` étant son rang par défaut et `values` ses valeurs de tri par colonne (nombre, texte, ou `null` si la cellule est vide). Les vides restent à la fin dans les deux sens ; à égalité, l'ordre par défaut.
+- Les textes se comparent sans tenir compte de la casse ni des accents. Les numéros sont déjà des nombres : les rangs se calculent à la génération, en tranche 5.
+- Écarté : comparer les identifiants dans la page, parce que la règle de la CLI y serait recopiée (SD10) ; écrire ici le filtre par liste, parce que son critère (AC-9) est en tranche 5.
+- Conséquence : la tranche 4 livre le tri et la recherche ; le filtre par état, EPIC et type s'ajoute au module en tranche 5.
+
+## 2026-12-27 (Claude) : contrôle des modules embarqués (AC-18, suite FEAT-89/F2)
+- Contexte : seul `overview-script.mjs` est contrôlé aujourd'hui.
+- Un module embarqué se reconnaît à son nom, `lib/*-script.mjs` ; le test vérifie que la page n'en embarque aucun autre, que chacun n'a aucun import, et que chaque fonction exportée, reconstruite depuis son texte dans un contexte sans API de node, rend le même résultat que l'originale sur un exemple.
+- Écarté : une liste de modules tenue à la main, parce qu'un nouveau module y serait oublié.
+- Conséquence : une fonction exportée sans exemple fait échouer le test.
