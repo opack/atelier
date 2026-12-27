@@ -31,3 +31,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Avec des brouillons seuls, la page dit « Aucun chantier non commencé » jusqu'à la tranche 3 (decisions.md).
   - L'annonce « 0.51 » demande une clôture en `minor`.
 - Bilan de la revue : AC-21 couvert pour la part de la tranche 1 ; deux corrections directes et une exception.
+
+## Revue 2 : tranche 1 : 2026-12-27
+- Commit revu : 0433348116b8a3ce7ccd7f439a1c8f1be3854839
+- Base : fe03b95c491fc6da3814dee7c563a8bb59e754e4 (origin/main)
+- Corrections depuis la revue 1 : 955ba70, cdcaed8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `lib/problems.mjs:70` : `signedById` n'est lu nulle part ; cette variable morte date de FEAT-89.
+- Bilan de la revue : RD1 et RD2 réglés, RD3 au motif exact ; rien ne s'oppose à la validation.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
