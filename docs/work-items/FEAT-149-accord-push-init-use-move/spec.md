@@ -2,13 +2,13 @@
 id: FEAT-149
 type: FEAT
 title: Accord de push proposé par /atelier:init, respecté par /atelier:use et /atelier:move
-status: draft
+status: signed
 tdd: no
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-149-accord-push-init-use-move
 created_at: 2026-12-27
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-27
 rel_origin: FIX-116/F2, FIX-116/F3
 spec_reviewed_at: 2026-12-27
 ---
