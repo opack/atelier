@@ -25,17 +25,17 @@ function workItemOf(id, fields = {}) {
   }
 }
 
-// A model of the contract (schemaVersion 2); `fields` replaces the defaults.
+// A model of the contract (schemaVersion 3); `fields` replaces the defaults.
 function modelOf(fields = {}) {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     generatedAt: '2026-12-08T18:30:00.000Z',
     mode: 'project',
     referenceBranch: 'origin/main',
     fetch: { outcome: 'done' },
     workItems: [],
     relations: [],
-    ready: { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
+    ready: { ready: [], blocked: [], drafts: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
     followUps: [],
     problems: { duplicates: [], stale: [], bypasses: [], epicPlans: [], staleDays: 14, warnings: [] },
     history: { since: '2026-11-08T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCount: 0, workItems: [], unattachedBypasses: [] },

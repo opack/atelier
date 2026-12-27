@@ -338,6 +338,24 @@ function commitOnDay(directory, day, subject = `chore: ${day}`) {
 
 export { commitOnDay }
 
+// The drafts of a ready report (`atelier list --ready --json`), in their order.
+function draftsOf(report) {
+  assert.ok(Array.isArray(report.drafts), `groupe drafts absent du rapport : ${JSON.stringify(report)}`)
+  return report.drafts
+}
+
+// Those that no cause holds back, and those that have causes.
+export const draftsWithoutCause = (report) => draftsOf(report).filter((draft) => draft.causes.length === 0)
+export const draftsWithCauses = (report) => draftsOf(report).filter((draft) => draft.causes.length > 0)
+
+// The causes of the draft `id` of a ready report (fails when it has none).
+export function causesOf(report, id) {
+  const waiting = draftsWithCauses(report)
+  const draft = waiting.find((item) => item.id === id)
+  assert.ok(draft, `${id} absent des brouillons avec une cause : ${JSON.stringify(waiting.map((item) => item.id))}`)
+  return draft.causes
+}
+
 
 export { readSource, WORD }
 

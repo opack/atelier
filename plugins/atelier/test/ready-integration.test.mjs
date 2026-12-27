@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { commit, git, makeRepository, writeWorkItem } from './helpers.mjs'
+import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, makeRepository, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // `atelier list --ready` for work items whose base is the integration branch of an ancestor EPIC:
@@ -32,12 +32,6 @@ function ready(directory) {
 
 const ids = (items) => items.map((item) => item.id)
 const hashOf = (directory, ref) => git(directory, 'rev-parse', ref).trim()
-
-function causesOf(result, id) {
-  const blocked = result.blocked.find((item) => item.id === id)
-  assert.ok(blocked, `${id} absent des bloqués : ${JSON.stringify(result.blocked.map((item) => item.id))}`)
-  return blocked.causes
-}
 
 // Commits `specs` on `branch` (created from `from` when given), then checks out `back`.
 function commitOn(directory, branch, specs, { from = null, back = 'main' } = {}) {
@@ -74,8 +68,8 @@ describe('dependencies judged in the integration branch of an ancestor EPIC', ()
     commitAll(directory, 'docs(work-items): FIX-7 done')
 
     const result = ready(directory)
-    assert.deepEqual(ids(result.ready), ['FEAT-2', 'FEAT-3', 'FIX-9'])
-    assert.deepEqual(ids(result.blocked), ['FIX-6', 'FEAT-8'])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-2', 'FEAT-3', 'FIX-9'])
+    assert.deepEqual(ids(draftsWithCauses(result)), ['FIX-6', 'FEAT-8'])
     assert.deepEqual(causesOf(result, 'FIX-6'), [{ cause: 'not-in-base', dependency: 'FIX-4', status: 'done', branches: [EPIC_BRANCH], uncommitted: false }])
     assert.deepEqual(causesOf(result, 'FEAT-8'), [{ cause: 'not-in-base', dependency: 'FIX-7', status: 'done', branches: ['main'], uncommitted: false }])
   })
@@ -116,12 +110,12 @@ describe('dependencies judged in the integration branch of an ancestor EPIC', ()
         setRef(directory, REMOTE_EPIC, commits[refs.remote])
 
         const result = ready(directory)
-        assert.deepEqual(ids(result.ready), ['FEAT-2'], JSON.stringify(result))
+        assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-2'], JSON.stringify(result))
         assert.deepEqual(result.blocked, [])
       })
     }
 
-    it('branche d’intégration divergée de sa distante : bloqué, seule cause base indisponible (diverged), l’action en texte [FEAT-86 AC-4]', () => {
+    it('branche d’intégration divergée de sa distante : brouillon, seule cause base indisponible (diverged), l’action en texte [FEAT-86 AC-4]', () => {
       const { directory, commits } = world()
       setRef(directory, REMOTE_EPIC, commits.other)
 
@@ -131,7 +125,7 @@ describe('dependencies judged in the integration branch of an ancestor EPIC', ()
       assert.match(text.stdout, /^\s+base indisponible : .*epic\/EPIC-1-x.*git merge --no-edit origin\/epic\/EPIC-1-x/m)
     })
 
-    it('branche d’intégration ni locale ni distante : bloqué, seule cause base indisponible (missing), l’action en texte [FEAT-86 AC-4]', () => {
+    it('branche d’intégration ni locale ni distante : brouillon, seule cause base indisponible (missing), l’action en texte [FEAT-86 AC-4]', () => {
       const { directory } = world()
       setRef(directory, LOCAL_EPIC, null)
 
@@ -153,9 +147,9 @@ describe('dependencies judged in the integration branch of an ancestor EPIC', ()
       commitOn(directory, 'tec/TEC-91-x', [{ id: 'TEC-91', status: 'draft', relations: { rel_depends_on: 'FIX-4' } }], { from: 'main' })
 
       const result = ready(directory)
-      assert.deepEqual(ids(result.ready), ['TEC-91'], JSON.stringify(result))
-      assert.equal(result.ready[0].location, 'tec/TEC-91-x', 'version montrée : celle de sa branche')
-      assert.deepEqual(result.ready[0].parent, [], 'parent de la version montrée')
+      assert.deepEqual(ids(draftsWithoutCause(result)), ['TEC-91'], JSON.stringify(result))
+      assert.equal(draftsWithoutCause(result)[0].location, 'tec/TEC-91-x', 'version montrée : celle de sa branche')
+      assert.deepEqual(draftsWithoutCause(result)[0].parent, [], 'parent de la version montrée')
     })
 
     it('versions aux parents différents : base prise du parent de la version montrée [FEAT-86 AC-4]', () => {
@@ -169,9 +163,9 @@ describe('dependencies judged in the integration branch of an ancestor EPIC', ()
       commitOn(directory, 'tec/TEC-91-x', [{ id: 'TEC-91', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } }], { from: 'main' })
 
       const result = ready(directory)
-      assert.deepEqual(ids(result.ready), ['TEC-91'], JSON.stringify(result))
-      assert.equal(result.ready[0].location, 'tec/TEC-91-x', 'version montrée : celle de sa branche')
-      assert.deepEqual(result.ready[0].parent, ['EPIC-1'])
+      assert.deepEqual(ids(draftsWithoutCause(result)), ['TEC-91'], JSON.stringify(result))
+      assert.equal(draftsWithoutCause(result)[0].location, 'tec/TEC-91-x', 'version montrée : celle de sa branche')
+      assert.deepEqual(draftsWithoutCause(result)[0].parent, ['EPIC-1'])
     })
   })
 })
@@ -189,7 +183,7 @@ describe('integration branch checked out', () => {
     assert.deepEqual(causesOf(ready(directory), 'FEAT-2'), [{ cause: 'not-in-base', dependency: 'FIX-4', status: 'done', branches: [], uncommitted: true }])
     assert.match(run(directory).stdout, /^\s+FIX-4 : livrée mais pas dans la branche de base \(done sur le disque, pas commitée\)$/m)
     commitAll(directory, 'docs(work-items): FIX-4 done')
-    assert.deepEqual(ids(ready(directory).ready), ['FEAT-2'])
+    assert.deepEqual(ids(draftsWithoutCause(ready(directory))), ['FEAT-2'])
   })
 })
 
@@ -206,7 +200,7 @@ describe('integration branch checked out, ahead of its remote-tracking ref', () 
     commitAll(directory, 'docs(work-items): FIX-4 done')
 
     const result = ready(directory)
-    assert.deepEqual(ids(result.ready), ['FEAT-2'], JSON.stringify(result))
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-2'], JSON.stringify(result))
     assert.deepEqual(result.blocked, [])
   })
 })
@@ -222,14 +216,14 @@ describe('reference branch not found', () => {
     commitOn(directory, EPIC_BRANCH, [{ id: 'FIX-4', status: 'done', files: PLAN }], { from: 'trunk', back: 'trunk' })
 
     const result = ready(directory)
-    assert.deepEqual(ids(result.ready), ['FEAT-2'])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-2', 'FEAT-3'])
     assert.deepEqual(result.blocked, [])
     assert.deepEqual(result.warnings, [{ code: 'no-reference-branch' }])
     const text = run(directory)
     assert.equal(text.status, 0, text.output)
     assert.match(text.stderr, /branche de référence/)
-    assert.match(text.stdout, /^FEAT-2 /m)
-    assert.doesNotMatch(text.stdout, /FEAT-3|Aucun chantier/)
+    assert.match(text.stdout, /^Brouillons\nFEAT-2 .*\nFEAT-3 /m)
+    assert.doesNotMatch(text.stdout, /Aucun chantier/)
   })
 })
 
@@ -246,7 +240,7 @@ describe('fallback of the base on the reference branch', () => {
     const json = run(directory, '--json')
     assert.equal(json.status, 0, json.output)
     const result = JSON.parse(json.stdout)
-    assert.deepEqual(ids(result.ready), ['FEAT-2', 'FEAT-7'])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-2', 'FEAT-7'])
     const byId = (left, right) => left.id.localeCompare(right.id)
     assert.deepEqual([...result.warnings].sort(byId), [
       { code: 'base-fallback', id: 'FEAT-2', reason: 'parent-not-found', parent: 'EPIC-98' },
