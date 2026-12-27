@@ -132,3 +132,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 : en `minimal`, une modification des références suit la règle commune
 - Contexte : `reviewer` en fait une décision, et l'IA tranche les décisions de revue en `minimal`.
 - Écarté : une règle propre à ce cas, parce que l'ADR 0064 présente déjà ces décisions à l'utilisateur avant qu'il valide la revue du chantier.
+
+## 2026-12-27 : résultat du premier essai de l'AC-7
+- Tranche 1 : l'utilisateur préfère le code de la branche.
+- Tranche 2 : pas de choix d'ensemble. Par fichier, il préfère `main` pour `lib/import.mjs` et `bin/carnet.mjs`, la branche pour `lib/entries.mjs`, `lib/report.mjs` et `test/import.test.mjs`.
+- Ce qui manque aux deux versions, selon lui : des blocs pour `if` et `for` ; un nom pour une valeur intermédiaire qui le mérite (une chaîne `filter(...).map(...)` à manipuler, pas le littéral `4`) ; des paragraphes, chacun regroupant les lignes qui produisent un même résultat ; ni noms d'une lettre, ni noms trop longs.
+- Coût, `build` et `review` des deux tranches : `main` 587 s, 74 289 jetons produits, 4,28 $ ; branche 552 s, 71 986 jetons produits, 4,03 $.
+- Revue sur défaut placé (211 s, 1,64 $) : `skipCheck` signalé en correction directe, règles et réécriture données ; `entries == null` en correction directe, preuve à l'appui (code inatteignable), là où le plan attendait une information ; style ancien d'`entries.mjs` non signalé, là où le plan attendait une information.
+- Écart au déroulé : les deux revues de la tranche 2 recommandent de refuser un export qui n'est pas en UTF-8, ce qui demande d'amender la spec d'essai. Non fait, des deux côtés : amender revient à l'utilisateur. Ces deux revues ne sont donc pas closes.
