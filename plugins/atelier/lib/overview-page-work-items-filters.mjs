@@ -4,8 +4,7 @@
 // disabled and the filter bar is hidden.
 
 import { WORK_ITEM_TYPES } from './common.mjs'
-import { compareWorkItemIds } from './identifiers.mjs'
-import { filterBarHtml } from './overview-page-table.mjs'
+import { filterBarHtml, identifierChoices } from './overview-page-table.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 
 export const FILTERS_STYLE = [
@@ -35,15 +34,15 @@ export function countersHtml(workItems, e) {
 }
 
 export function workItemsFilterBar(workItems, e) {
-  const epics = [...new Set(workItems.flatMap((item) => item.parent))].sort(compareWorkItemIds)
+  const epics = identifierChoices(workItems.flatMap((item) => item.parent))
   const types = WORK_ITEM_TYPES.filter((type) => workItems.some((item) => item.type === type))
 
   const lists = [
-    { key: 'state', label: TEXTS.filters.state, choices: Object.entries(TEXTS.states) },
-    { key: 'epic', label: TEXTS.filters.epic, choices: epics.map((epic) => [epic, epic]) },
-    { key: 'type', label: TEXTS.filters.type, choices: types.map((type) => [type, type]) },
+    { key: 'state', label: TEXTS.workItems.columns.state, choices: Object.entries(TEXTS.states) },
+    { key: 'epic', label: TEXTS.workItems.columns.epic, choices: epics },
+    { key: 'type', label: TEXTS.workItems.typeFilter, choices: types.map((type) => [type, type]) },
   ]
-  const showClosed = `<button type="button" data-show-closed aria-pressed="false">${e(TEXTS.filters.showClosed)}</button>`
+  const showClosed = `<button type="button" data-show-closed aria-pressed="false">${e(TEXTS.workItems.showClosed)}</button>`
 
   return filterBarHtml({ lists, buttons: [showClosed] }, e)
 }

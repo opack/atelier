@@ -2,13 +2,14 @@
 // `escape` is given by the page, which avoids an import cycle. Every datum of the model goes through it.
 // The `data-` attributes are read by `startTable` (overview-table-script.mjs).
 
-import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
-import { bulletList, filterBarHtml, identifier, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { workItemNumber } from './identifiers.mjs'
+import { bulletList, filterBarHtml, identifier, identifierChoices, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { followUpReference } from './relations.mjs'
 
-// The text takes most of the width: the other columns stay narrow.
-export const FOLLOW_UPS_STYLE = 'th[data-column=text]{width:55%}'
+// The text takes the largest part of the width; the state keeps enough of it for the names of branches, so
+// that the height of a row comes from its text.
+export const FOLLOW_UPS_STYLE = 'th[data-column=text]{width:45%}th[data-column=state]{width:25%}'
 
 // Below this number, the follow-ups of one work item are told apart in the rank of a reference.
 const FOLLOW_UP_SPAN = 1000
@@ -38,8 +39,7 @@ function referenceRank(id) {
 
 // The state and, for a follow-up in progress, the work items that treat it with their branches.
 function stateCell(followUp, e) {
-  const citers = followUp.state === 'in-progress' ? followUp.by : []
-  const items = citers.map((citer) => {
+  const items = followUp.by.map((citer) => {
     const branches = citer.branches.length ? citer.branches.join(', ') : TEXTS.followUps.referenceBranchOnly
     return TEXTS.followUps.citer(identifier(citer.id, e), e(branches))
   })
@@ -66,11 +66,10 @@ function row(followUp, e) {
 // The lists of the filter bar: the origins and the EPICs present, by number, and the states.
 function filterLists(followUps) {
   const titles = TEXTS.followUps.columns
-  const byNumber = (ids) => [...new Set(ids)].sort(compareWorkItemIds).map((id) => [id, id])
 
   return [
-    { key: 'origin', label: titles.origin, choices: byNumber(followUps.map((followUp) => followUp.origin)) },
-    { key: 'epic', label: titles.epic, choices: byNumber(followUps.flatMap((followUp) => followUp.epics)) },
+    { key: 'origin', label: titles.origin, choices: identifierChoices(followUps.map((followUp) => followUp.origin)) },
+    { key: 'epic', label: titles.epic, choices: identifierChoices(followUps.flatMap((followUp) => followUp.epics)) },
     { key: 'state', label: titles.state, choices: Object.entries(TEXTS.followUps.states) },
   ]
 }

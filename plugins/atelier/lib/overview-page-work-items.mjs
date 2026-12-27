@@ -6,8 +6,8 @@
 
 import { workItemNumber } from './identifiers.mjs'
 import { byNumber } from './list.mjs'
-import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { bulletList, identifier, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { countersHtml, FILTERS_STYLE, workItemsFilterBar } from './overview-page-work-items-filters.mjs'
 
 // Row and pill colors of each state, then the rules applying them: ready and blocked stand out, the
@@ -31,7 +31,7 @@ const GROUPS = ['in-progress', 'ready', 'blocked', 'signed', 'draft', 'open-epic
 // within a step, the slice number (below `SLICE_SPAN`).
 const STEP_ORDER = ['plan', 'tests', 'build', 'work-item-review', 'reviewed', 'epic-children', 'epic-close', 'epic-abandon', 'unreadable']
 const SLICE_SPAN = 1000
-// The columns of the table, in order (see `tableHtml`); their titles are `TEXTS.columns`.
+// The columns of the table, in order (see `tableHtml`); their titles are `TEXTS.workItems.columns`.
 const COLUMNS = [
   { key: 'id', cell: (item, e) => ({ html: identifier(item.id, e), sortValue: workItemNumber(item.id), searched: true }) },
   { key: 'title', cell: (item, e) => ({ html: e(item.title), searched: true }) },
@@ -122,12 +122,12 @@ function row(item, e) {
 // The table with, above it, its counters and filters.
 function table(model, e) {
   if (!model.workItems.length) {
-    return `<p>${e(TEXTS.noWorkItems)}</p>`
+    return `<p>${e(TEXTS.workItems.none)}</p>`
   }
   const rows = inDefaultOrder(model.workItems, model.ready).map((item) => row(item, e))
   const controls = countersHtml(model.workItems, e) + workItemsFilterBar(model.workItems, e)
 
-  return tableHtml({ columns: COLUMNS, titles: TEXTS.columns, rows, controls, noResult: TEXTS.filters.noResult }, e)
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, noResult: TEXTS.workItems.noResult }, e)
 }
 
 // Warnings and work in progress of the ready section, or why it is unavailable.

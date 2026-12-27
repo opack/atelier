@@ -175,13 +175,13 @@ export function renderOverviewPage(model) {
   const drawn = {
     workItems: workItemsSection,
     relations: relationsSection,
-    followUps: (model) => followUpsSection(model, e),
+    followUps: followUpsSection,
     problems: problemsSection,
     history: historySection,
   }
   const sections = SECTIONS.map((section) => {
     const entry = model.unavailable.find((candidate) => candidate.section === section)
-    return entry ? unavailableSection(entry) : drawn[section](model)
+    return entry ? unavailableSection(entry) : drawn[section](model, e)
   })
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>

@@ -3,7 +3,7 @@
 // `startTable` (overview-table-script.mjs), which activates the controls: without it, the headers are
 // disabled and the filter bar is hidden.
 
-import { workItemNumber } from './identifiers.mjs'
+import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 
 export const TABLE_STYLE = [
@@ -36,6 +36,11 @@ export function identifiersCell(ids, e) {
   const html = ids.map((id) => identifier(id, e)).join(', ')
 
   return { html, sortValue: first ? workItemNumber(first) : null }
+}
+
+// The choices of a filter list made of identifiers: each one once, sorted by number.
+export function identifierChoices(ids) {
+  return [...new Set(ids)].sort(compareWorkItemIds).map((id) => [id, id])
 }
 
 // `sortValue`: the rank by which a cell is sorted when its text does not give its order; null when empty.
