@@ -97,3 +97,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - CI non consultée par le relecteur ; les mêmes contrôles sont verts en local.
 - Bilan de la revue : AC-3, AC-4, AC-6, AC-7 et AC-8 couverts, la consignation de l'AC-7 restant à faire au bilan. RD2 réglé. Fusion de `main` relue : les deux apports sont gardés. RB1, RD7 et RD8 corrigés, sans seconde revue, au choix de l'utilisateur.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-27
+- Commit revu : 1bb9c260195b51198f7ba7d624eda07316342d6e
+- Base : origin/main, d3bc8bd149e771dbe59b4a40dab33142bbcda490
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. La page sur la supervision donne l'ancienne définition d'une correction directe du relecteur de tests | site/fondations/supervision.md:129 | corrigé (ebb2c4f) |
+| RD10. Le site ne dit pas que le code encore peu clair figure au résumé de la tranche | site/cycle/implementation.md:86 | corrigé (ebb2c4f) |
+| RD11. Trois passages des documents du chantier recopient un autre document (ADR 0070) | decisions.md, plan.md | corrigé (07b340c) |
+
+- Informations :
+  - Les sept règles vivent en cinq endroits (quatre agents et `site/cycle/implementation.md`), sans contrôle : à citer en dette assumée.
+  - Les documents du chantier dépassent les seuils de longueur de FEAT-145 : à justifier au bilan.
+  - CI à constater à l'ouverture de la PR (AC-6, AC-8).
+- Bilan de la revue : AC-1 à AC-11 couverts, la consignation de l'AC-7 restant à faire au bilan. Seconde fusion de `main` relue : rien de perdu, aucune contradiction. RD9 à RD11 corrigés, sans seconde revue, au choix de l'utilisateur.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
