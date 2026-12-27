@@ -28,3 +28,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `codeReferencesDirectory` n'est pas encore décrit dans `site/reference/commandes.md` : prévu en tranche 4.
 - Bilan de la revue : AC-9 et AC-10 couverts, aucun code à corriger. RD2 vient d'une information du relecteur, que l'utilisateur a choisi de traiter.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-27
+- Commit revu : b0aa07feca89ee254cabafe5ce301c9c297d0fe7
+- Base : slice_base 744a56a02060569f36f69224832555fdebc0879a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. `build` ne relaie pas ce qu'`implementer` signale comme encore peu clair après une correction | plugins/atelier/skills/build/SKILL.md:129 | corrigé (b8e16f2) |
+| RD4. `test-writer` ne dit pas que les règles laissent en place les utilitaires de test existants | plugins/atelier/agents/test-writer.md:35 | corrigé (b8e16f2) |
+
+- Informations :
+  - La réécriture de forme que demande un point de clarté est dite deux fois dans `implementer.md` : le plan le demande.
+  - `test-reviewer` reçoit déjà le chemin des références, sans que son texte en parle : prévu en tranche 3.
+  - Mots ajoutés par la tranche au commit revu, pour le bilan (EPIC-131) : 620.
+- Bilan de la revue : AC-1, AC-2, AC-3, AC-5 et AC-11 couverts pour la part de la tranche. RD3 et RD4 corrigés par une phrase chacun, sans seconde revue, au choix de l'utilisateur.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
