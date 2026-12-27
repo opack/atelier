@@ -73,3 +73,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Le lot d'un EPIC à branche d'intégration n'est exercé que par les tests : aucun EPIC de ce dépôt n'a cette option.
 - Bilan de la revue : AC-1, AC-2, AC-3, AC-20 et AC-21 couverts ; états et lots vérifiés sur une copie de ce dépôt.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 3 : 2026-12-27
+- Commit revu : 8685187f07daef2025772c7cf2aba7a3cabef511
+- Base : 9521d582db0b025ac96eea0514eb46187dd4c659
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - « Calcul des prêts non disponible » n'est produit par aucun modèle aujourd'hui ; le contrat le permet et un test le couvre.
+  - `TEXTS.steps` garde les libellés `draft`, `plan`, `done` et `abandoned`, que le tableau n'affiche plus ; un test en exige un par code d'étape.
+  - L'échappement de la mention « illisible » n'est protégé que par `overview-language.test.mjs` ; à relire en tranche 7.
+  - Contrastes calculés : 6,16 au plus bas.
+- Bilan de la revue : AC-4, AC-5 et AC-6 couverts ; page vérifiée sur les 141 chantiers de ce dépôt.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
