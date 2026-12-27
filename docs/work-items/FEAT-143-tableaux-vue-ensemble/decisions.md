@@ -246,3 +246,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D6, une règle CSS peut annuler `hidden` : la feuille de style doit porter `[hidden]{display:none !important}`, et un test l'exige.
 - Écarté : ne le contrôler que dans un navigateur à la revue, parce qu'une régression des tranches 6 à 8 passerait inaperçue.
 - Conséquence : l'ordre des compteurs et de la liste « État » est celui de la liste des états (brouillon, prêt, bloqué, signé, en cours, clos, livré, abandonné), à regarder à la revue.
+
+## 2026-12-27 (Claude) : choix de l'implémentation, tranche 5
+- Le tri par État suit l'ordre des groupes (en cours, prêt, bloqué, signé, brouillon, clos, livré, abandonné), comme la spec §2 et le test ; « l'ordre des états » de l'entrée « tri, filtres et compteurs dans la page » était faux pour le tri. Il ne vaut que pour les compteurs et la liste « État ».
+- Compteurs et barre de filtres ont leur module, `overview-page-work-items-filters.mjs`. Écarté : tout garder dans `overview-page-work-items.mjs`, qui mêlerait deux sujets.
+- La recherche lit la cellule Branche en entier, mention « (lu dans …) » comprise. Écarté : un attribut qui répéterait la branche.
+- Le nombre de lignes montrées est aussi écrit sans JavaScript (toutes).
+- Essai dans Chromium sur 141 chantiers : ouverture, recherche (50 ms), tri, compteur, rechargement, page sans JavaScript, aucune erreur. Deux défauts d'aspect à corriger : la flèche de tri passe à la ligne, un compteur à zéro a l'air cliquable.
