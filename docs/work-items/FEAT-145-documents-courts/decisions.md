@@ -92,3 +92,16 @@ for (const name of [FIXED_NAMES.spec, FIXED_NAMES.plan, FIXED_NAMES.decisions, F
 | Écarts d'un EPIC | `decisions.md` | `close` §2 |
 
 Mots des skills et des agents avant la tranche 2 : 57 161 (AC-6 d'EPIC-131).
+
+## 2026-12-27 (Claude) : autres consignes, choix de la tranche 3
+- Contexte : AC-5, relevé des consignes qui font écrire une information deux fois ou citer un identifiant nu.
+- Écarté : répéter dans la partie `minimal` de `review` la règle du motif court, déjà au §3, à cause des mots des skills (EPIC-131).
+- Conséquence : 57 227 mots de skills et d'agents, contre 57 184 avant la tranche. Agents inchangés : aucun n'écrit de document de chantier.
+
+| Information | Document | Consigne modifiée |
+|---|---|---|
+| Approche retenue | `plan.md` | templates `plan` et `plan-epic`, `plan` §5 |
+| Options écartées, raisons | `decisions.md` | mêmes consignes |
+| Point de relecture cité | spec ou `decisions.md` | `sign` §2, `adr` §3, `amend` §1, `build` §2, templates de spec et `decisions` |
+| Motif d'un traitement | `review.md` | template `review`, `review` §3 |
+| Détail d'une décision de portée projet | l'ADR | template `decisions`, `plan` §5 |
