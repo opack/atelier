@@ -4,6 +4,8 @@ import { describe, it } from 'node:test'
 import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { modelOf, pageScripts } from './helpers-overview-page.mjs'
+import { workItemOf } from './helpers-overview-page.mjs'
+import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { readSource } from './helpers.mjs'
 
 // Rules of the JavaScript embedded in the overview page (ADR 0034): it comes from the modules
@@ -53,6 +55,39 @@ const EXAMPLES = {
         .map((values, position) => ({ position, values }))
       const sorts = ['lot', 'title'].flatMap((column) => [nextSort(null, column), nextSort(nextSort(null, column), column)])
       return [null, ...sorts].map((sort) => sortRows(rows, sort))
+    },
+    isRowShown: (isRowShown, helpers) => {
+      const open = { filterValues: { state: ['ready'], epic: ['EPIC-1', 'EPIC-2'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', closed: false }
+      const closed = { filterValues: { state: ['delivered'], epic: [], type: ['FIX'] }, searchedText: 'FIX-2 Revue', closed: true }
+      const noFilter = { filters: { state: '', epic: '', type: '' }, query: '', closedShown: false }
+      const displays = [
+        noFilter,
+        { ...noFilter, closedShown: true },
+        { ...noFilter, query: 'revue' },
+        ...[{ state: 'delivered' }, { epic: 'EPIC-2' }, { type: 'FIX' }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
+      ]
+      return displays.map((display) => [open, closed].map((row) => isRowShown(row, display, helpers)))
+    },
+    startTable: (startTable, helpers) => {
+      const workItems = [workItemOf('FEAT-20', { parent: ['EPIC-1'], lot: 2 }), workItemOf('FEAT-9'), workItemOf('FIX-23', { status: 'done' })]
+      const document = openPage(modelOf({ workItems }), { withScript: false })
+      startTable(document.querySelector('[data-table]'), helpers)
+
+      const table = tableReader(document, 'Identifiant')
+      const actions = [
+        () => table.sortBy('Lot'),
+        () => table.sortBy('Lot'),
+        () => table.press('Montrer les clos'),
+        () => table.clickCounter('Livré'),
+        () => table.clickCounter('Livré'),
+        () => table.choose('EPIC', 'EPIC-1'),
+        () => table.search('zzz'),
+        () => table.reset(),
+      ]
+      return actions.map((act) => {
+        act()
+        return { ids: table.shownIds(), result: table.result(), sorts: table.sorts(), pressed: table.pressedCounters() }
+      })
     },
   },
 }

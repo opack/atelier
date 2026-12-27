@@ -134,6 +134,14 @@ describe('search of words in a row', () => {
     ])
   })
 
+  it('un numéro cherché ne retient que les lignes qui le portent [FEAT-143 AC-11]', () => {
+    assertSearch([
+      { query: '143', text: 'FEAT-143 Tableaux exploitables', found: true },
+      { query: '143', text: 'FEAT-86 Suites ouvertes', found: false },
+      { query: 'FEAT-143', text: 'FEAT-86 Suites ouvertes', found: false },
+    ])
+  })
+
   it('la ponctuation de la recherche sépare ses mots et ne se cherche pas [FEAT-143 AC-11]', () => {
     assertSearch([
       { query: 'FEAT-143', text: 'FEAT-143 Tableaux exploitables', found: true },

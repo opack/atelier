@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict'
+import vm from 'node:vm'
+import { renderOverviewPage } from '../lib/overview-page.mjs'
+import { chooseOption, chosenOption, click, documentOf, isShown, shownText, typeText } from './helpers-overview-dom.mjs'
+import { pageScripts } from './helpers-overview-page.mjs'
+
+// A table of the overview page as its reader uses it: what is shown, and the counters, the headers, the
+// lists and the search found by their texts.
+
+// The document of the page of `model`, its script run with the document alone, unless `withScript` is false.
+export function openPage(model, { withScript = true } = {}) {
+  const html = renderOverviewPage(model)
+  const document = documentOf(html)
+
+  for (const code of withScript ? pageScripts(html) : []) {
+    vm.runInNewContext(code, { document })
+  }
+  return document
+}
+
+const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
+
+// The label of `control`: its <label>, around it or tied by `for`, else its `aria-label`.
+function labelOf(control, section) {
+  const label = control.closest('label') ?? section.querySelector(`label[for="${control.getAttribute('id')}"]`)
+  const text = label ? textOf(label).replace(textOf(control), '') : control.getAttribute('aria-label') ?? ''
+  return text.replace(/\s*:\s*$/, '').trim()
+}
+
+function only(elements, name) {
+  assert.equal(elements.length, 1, `${name} : 1 attendu, ${elements.length} trouvé(s)`)
+  return elements[0]
+}
+
+// The table whose first header reads `firstColumn`, with the counters and the filters of its section.
+export function tableReader(document, firstColumn) {
+  const tables = [...document.querySelectorAll('table')]
+  const table = only(tables.filter((candidate) => textOf(candidate.querySelector('th') ?? candidate) === firstColumn), `tableau « ${firstColumn} »`)
+  const section = table.closest('section')
+
+  const headers = new Map([...table.querySelectorAll('thead th')].map((header) => [textOf(header), header]))
+  const buttonsOutsideTable = () => [...section.querySelectorAll('button')].filter((button) => !button.closest('table'))
+  // A counter is shown and reads the label of its state and a number, in any order.
+  const counters = () => buttonsOutsideTable()
+    .filter((button) => isShown(button) && /\d/.test(textOf(button)))
+    .map((button) => ({ button, label: textOf(button).replace(/[\d\s:()]+/g, ' ').trim(), count: Number(/\d+/.exec(textOf(button))[0]) }))
+
+  const list = (label) => only([...section.querySelectorAll('select')].filter((select) => labelOf(select, section) === label), `liste « ${label} »`)
+  const searchField = () => only([...section.querySelectorAll('input')], 'champ de recherche')
+  const counter = (label) => only(counters().filter((candidate) => candidate.label === label), `compteur « ${label} »`)
+  const button = (text) => only(buttonsOutsideTable().filter((candidate) => textOf(candidate) === text), `bouton « ${text} »`)
+  // Its text is free: the only button that is neither a counter nor « Montrer les clos ».
+  const resetButton = () => only(buttonsOutsideTable().filter((candidate) => !/\d|Montrer les clos/.test(textOf(candidate))), 'bouton de remise à zéro')
+
+  const sortButton = (column) => only([...headers.get(column).querySelectorAll('button')], `bouton de tri « ${column} »`)
+  const liveRegion = () => only([...section.querySelectorAll('[aria-live]')].filter(isShown), 'zone aria-live montrée')
+
+  // The rows that fill every column (not a message), in the order of the page.
+  const cellsOfShownRows = () => [...table.querySelectorAll('tbody tr')]
+    .filter(isShown)
+    .map((row) => [...row.querySelectorAll('td')])
+    .filter((cells) => cells.length === headers.size)
+
+  return {
+    section,
+    headers,
+    counters,
+    counter,
+    button,
+    resetButton,
+    sortButton,
+    list,
+    searchField,
+
+    shownIds: () => cellsOfShownRows().map((cells) => textOf(cells[0])),
+    // The numbers of the live region: the rows shown, and the total.
+    result: () => (textOf(liveRegion()).match(/\d+/g) ?? []).map(Number),
+    saysNoResult: () => /\baucun/i.test(shownText(section)),
+    sorts: () => [...headers.values()].map((header) => header.getAttribute('aria-sort')),
+    pressedCounters: () => counters().filter((candidate) => candidate.button.getAttribute('aria-pressed') === 'true').map(({ label }) => label),
+    choices: (label) => [...list(label).querySelectorAll('option')].map(textOf),
+    chosen: (label) => textOf(chosenOption(list(label))),
+    label: (control) => labelOf(control, section),
+
+    sortBy: (column) => click(sortButton(column)),
+    clickCounter: (label) => click(counter(label).button),
+    press: (text) => click(button(text)),
+    reset: () => click(resetButton()),
+    choose: (label, option) => chooseOption(list(label), option),
+    // Back to the first option, which filters nothing.
+    release: (label) => chooseOption(list(label), textOf(list(label).querySelector('option'))),
+    search: (text) => typeText(searchField(), text),
+  }
+}
+
+export const openWorkItems = (model) => tableReader(openPage(model), 'Identifiant')
