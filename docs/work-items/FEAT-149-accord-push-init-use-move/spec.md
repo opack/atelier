@@ -3,7 +3,7 @@ id: FEAT-149
 type: FEAT
 title: Accord de push proposé par /atelier:init, respecté par /atelier:use et /atelier:move
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: no
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-149-accord-push-init-use-move
 created_at: 2026-12-27
