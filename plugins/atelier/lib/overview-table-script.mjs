@@ -1,5 +1,6 @@
-// Sort and search of the tables of the overview page, also used by the CLI. No import: the page embeds
-// these functions as text (String(fn)), so each one stands alone, without free variables.
+// Sort, search and filters of the tables of the overview page; `normalize` is also used by the CLI. No
+// import: the page embeds these functions as text (String(fn)), so each one stands alone, without free
+// variables.
 
 // `text` as it is compared: without accents, case or surrounding spaces.
 export function normalize(text) {
@@ -53,4 +54,148 @@ export function sortRows(rows, sort) {
   }
 
   return [...rows].sort(sort ? byColumn : byPosition)
+}
+
+// Whether a row { filterValues, searchedText, closed } is shown by `display` { filters, query, closedShown }.
+// `filterValues` gives the list of values of the row by filter; a filter whose value is '' filters nothing.
+// A closed row is hidden unless the closed ones are shown, a state is chosen or words are searched.
+// `helpers`: { matchesWords, normalize }, the functions above.
+export function isRowShown(row, display, helpers) {
+  const { filters, query, closedShown } = display
+
+  const searchesWords = /[\p{L}\p{N}]/u.test(query)
+  const hiddenAsClosed = row.closed && !closedShown && !filters.state && !searchesWords
+  if (hiddenAsClosed) {
+    return false
+  }
+
+  const passesFilters = Object.entries(filters).every(([key, value]) => value === '' || row.filterValues[key].includes(value))
+  return passesFilters && helpers.matchesWords(row.searchedText, query, helpers.normalize)
+}
+
+// Brings to life the table inside `element` (`[data-table]`): sort by the headers `[data-column]`, lists
+// `[data-filter]`, search `[data-search]`, counters `[data-counter]` (named after a filter), and the buttons
+// `[data-show-closed]` and `[data-reset]`. The filter bar `[data-filters]` and the buttons, inactive without
+// this script, are activated. `helpers`: the functions exported by this module.
+export function startTable(element, helpers) {
+  const headers = [...element.querySelectorAll('[data-column]')]
+  const selects = [...element.querySelectorAll('[data-filter]')]
+  const counters = [...element.querySelectorAll('[data-counter]')]
+  const searchField = element.querySelector('[data-search]')
+  const closedButton = element.querySelector('[data-show-closed]')
+  const resetButton = element.querySelector('[data-reset]')
+  const shownCount = element.querySelector('[data-shown]')
+  const noResult = element.querySelector('[data-no-result]')
+
+  let sort = null
+  let closedShown = false
+
+  // What a cell is sorted by: its rank when it has one, else its text; null when it is empty.
+  function sortValue(cell) {
+    const rank = cell.getAttribute('data-sort-value')
+    if (rank !== null) {
+      return rank === '' ? null : Number(rank)
+    }
+    const text = cell.textContent.trim()
+    return text === '' ? null : text
+  }
+
+  function readRow(rowElement, position) {
+    const cells = [...rowElement.querySelectorAll('td')]
+    const values = {}
+    headers.forEach((header, index) => {
+      values[header.getAttribute('data-column')] = sortValue(cells[index])
+    })
+
+    const filterValues = {}
+    for (const select of selects) {
+      const key = select.getAttribute('data-filter')
+      filterValues[key] = (rowElement.getAttribute('data-filter-' + key) ?? '').split(' ').filter(Boolean)
+    }
+
+    const searchedCells = cells.filter((cell) => cell.hasAttribute('data-searched'))
+    const searchedText = searchedCells.map((cell) => cell.textContent).join(' ')
+
+    return { element: rowElement, position, values, filterValues, searchedText, closed: rowElement.hasAttribute('data-closed') }
+  }
+
+  const rows = [...element.querySelectorAll('[data-row]')].map(readRow)
+
+  function showRows() {
+    const filters = {}
+    for (const select of selects) {
+      filters[select.getAttribute('data-filter')] = select.value
+    }
+    const display = { filters, query: searchField.value, closedShown }
+
+    let count = 0
+    for (const row of rows) {
+      const shown = helpers.isRowShown(row, display, helpers)
+      row.element.hidden = !shown
+      count += shown ? 1 : 0
+    }
+    shownCount.textContent = String(count)
+    noResult.hidden = count > 0
+
+    for (const counter of counters) {
+      const pressed = filters[counter.getAttribute('data-counter')] === counter.value
+      counter.setAttribute('aria-pressed', String(pressed))
+    }
+    closedButton.setAttribute('aria-pressed', String(closedShown))
+  }
+
+  function sortBy(nextOne) {
+    sort = nextOne
+    for (const row of helpers.sortRows(rows, sort)) {
+      row.element.parentNode.appendChild(row.element)
+    }
+
+    for (const header of headers) {
+      const sorted = sort?.column === header.getAttribute('data-column')
+      header.setAttribute('aria-sort', sorted ? sort.direction : 'none')
+    }
+  }
+
+  function reset() {
+    for (const select of selects) {
+      select.value = ''
+    }
+    searchField.value = ''
+    closedShown = false
+    sortBy(null)
+    showRows()
+  }
+
+  // A counter chooses its state in the list of the same name, or releases it when it is already chosen.
+  function toggleCounter(counter) {
+    const key = counter.getAttribute('data-counter')
+    const select = selects.find((candidate) => candidate.getAttribute('data-filter') === key)
+    select.value = select.value === counter.value ? '' : counter.value
+    showRows()
+  }
+
+  function toggleClosed() {
+    closedShown = !closedShown
+    showRows()
+  }
+
+  for (const header of headers) {
+    const button = header.querySelector('button')
+    button.addEventListener('click', () => sortBy(helpers.nextSort(sort, header.getAttribute('data-column'))))
+    button.disabled = false
+  }
+  for (const counter of counters) {
+    counter.addEventListener('click', () => toggleCounter(counter))
+    counter.disabled = counter.getAttribute('data-count') === '0'
+  }
+  for (const select of selects) {
+    select.addEventListener('change', showRows)
+  }
+  searchField.addEventListener('input', showRows)
+  closedButton.addEventListener('click', toggleClosed)
+  resetButton.addEventListener('click', reset)
+
+  element.querySelector('[data-filters]').hidden = false
+  // The browser may have kept the values of the lists and of the search.
+  showRows()
 }

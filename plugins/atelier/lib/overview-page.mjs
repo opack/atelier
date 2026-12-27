@@ -1,10 +1,12 @@
 // Page of the overview (FEAT-87): renders an overview model as one self-contained HTML document.
 // Pure: no reading of git, of the disk or of the environment. Every displayed text comes from
 // `TEXTS` (overview-page-texts.mjs); every datum of the model goes through `escapeHtml`; the model itself is embedded by
-// `embedJson`. One executable script (the module of `overview-script.mjs`, ADR 0034), no external resource.
+// `embedJson`. One executable script (the modules `overview-script.mjs` and `overview-table-script.mjs`,
+// ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
 import * as script from './overview-script.mjs'
+import * as tableScript from './overview-table-script.mjs'
 import { historyBody } from './overview-page-history.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
@@ -165,14 +167,18 @@ function header(model) {
   return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p>${NOT_FETCHED.includes(model.fetch.outcome) ? `<p><strong>${e(TEXTS.notFetched)}</strong></p>` : ''}</header>`
 }
 
-const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}'
+const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
 
-// The one executable script: the functions of `overview-script.mjs` as written there, then the code that
-// judges the age at the display date and marks the halted items by `textContent` (no datum of the model in it).
+// The one executable script: the functions of the embedded modules as written there, then the code that
+// starts the tables, judges the age at the display date and marks the halted items by `textContent` (no
+// datum of the model in it).
 function pageScript() {
-  const functions = Object.values(script).map((fn) => String(fn)).join('\n')
+  const functions = [script, tableScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
   const run = `
 (function () {
+  var tableHelpers = { ${Object.keys(tableScript).join(', ')} }
+  document.querySelectorAll('[data-table]').forEach(function (element) { startTable(element, tableHelpers) })
+
   var node = document.getElementById('atelier-overview')
   if (!node) { return }
   var problems = JSON.parse(node.textContent).problems

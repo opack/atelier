@@ -1,10 +1,14 @@
 // Section « Chantiers » of the page of the overview (FEAT-143): the single table of the work items and,
 // above it, the work in progress and the warnings of the ready section. Pure: `escape` and `reasonText`
 // (the text of a code of unavailability) are given by the page, which avoids an import cycle. Every
-// datum of the model goes through `escape`. No rule of state here: the model gives it.
+// datum of the model goes through `escape`. No rule of state here: the model gives it. The `data-`
+// attributes are read by `startTable` (overview-table-script.mjs).
+
+import { workItemNumber } from './identifiers.mjs'
 
 import { byNumber } from './list.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
+import { countersHtml, filterBarHtml, FILTERS_STYLE, noResultHtml, resultHtml } from './overview-page-work-items-filters.mjs'
 
 // Row and pill colors of each state, then the rules applying them: ready and blocked stand out, the
 // closed ones are grey.
@@ -19,11 +23,22 @@ export const WORK_ITEMS_STYLE = [
   '.pill{display:inline-block;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit);white-space:nowrap}',
   '.identifier{white-space:nowrap}',
   'td ul{margin:0;padding-left:1rem}',
+  // The buttons of the headers look like their text; the arrow of the sort follows aria-sort.
+  'th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}',
+  'th button:disabled{color:inherit;cursor:default}',
+  'th[aria-sort=ascending] button::after,th[aria-sort=descending] button::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
+  'th[aria-sort=ascending] button::after{border-bottom:.45em solid}',
+  'th[aria-sort=descending] button::after{border-top:.45em solid}',
+  FILTERS_STYLE,
 ].join('')
 
 const CLOSED_STATES = ['done', 'delivered', 'abandoned']
 // Groups of the default order: one per state, and the open EPICs between the drafts and the closed ones.
 const GROUPS = ['in-progress', 'ready', 'blocked', 'signed', 'draft', 'open-epic', ...CLOSED_STATES]
+// Order of the progress column: the steps of a work item, those of an EPIC, then the unreadable ones;
+// within a step, the slice number (below `SLICE_SPAN`).
+const STEP_ORDER = ['tests', 'build', 'work-item-review', 'reviewed', 'epic-children', 'epic-close', 'epic-abandon', 'unreadable']
+const SLICE_SPAN = 1000
 
 function groupRank(item) {
   const openEpic = item.type === 'EPIC' && !CLOSED_STATES.includes(item.state)
@@ -61,6 +76,20 @@ function progressText(item) {
   return [stepLabel(item.step), slice].filter(Boolean).join(', ')
 }
 
+function progressRank(item) {
+  if (!progressText(item)) {
+    return null
+  }
+  const step = item.unreadable ? 'unreadable' : item.step
+
+  return STEP_ORDER.indexOf(step) * SLICE_SPAN + (item.slice?.current ?? 0)
+}
+
+// Closed for the table: hidden by default. A work item that awaits its delivery is not.
+function isClosed(item) {
+  return CLOSED_STATES.includes(item.state) && !(item.state === 'done' && item.awaitingDelivery)
+}
+
 function branchText({ branch, location }) {
   const shownIn = location ? TEXTS.shownIn(location) : ''
 
@@ -74,9 +103,10 @@ function sentence(dictionary, code, datum) {
   return typeof text === 'function' ? text(datum) : text
 }
 
-// The `<ul>` of `texts`, escaped here; nothing without one.
+// The `<ul>` of `texts`, escaped here; nothing without one. The space keeps their words apart in the
+// searched text.
 function bulletList(texts, e) {
-  return texts.length ? `<ul>${texts.map((text) => `<li>${e(text)}</li>`).join('')}</ul>` : ''
+  return texts.length ? `<ul>${texts.map((text) => `<li>${e(text)}</li>`).join(' ')}</ul>` : ''
 }
 
 // An identifier never breaks at its hyphen in a narrow column.
@@ -84,29 +114,51 @@ function identifier(id, e) {
   return `<span class="identifier">${e(id)}</span>`
 }
 
-function row(item, e) {
-  const causes = item.causes.map((cause) => sentence(TEXTS.causes, cause.cause, cause))
-  const cells = [
-    identifier(item.id, e),
-    e(item.title),
-    item.parent.map((id) => identifier(id, e)).join(', '),
-    e(item.lot ?? ''),
-    `<span class="pill">${e(stateText(item))}</span>`,
-    e(progressText(item)),
-    bulletList(causes, e),
-    e(branchText(item)),
-  ]
-  return `<tr class="state-${e(item.state)}">${cells.map((html) => `<td>${html}</td>`).join('')}</tr>`
+// `sortValue`: the rank by which a cell is sorted when its text does not give its order; null when empty.
+function cell({ html, sortValue, searched = false }) {
+  const sortAttribute = sortValue === undefined ? '' : ` data-sort-value="${sortValue ?? ''}"`
+  const searchedAttribute = searched ? ' data-searched' : ''
+
+  return `<td${sortAttribute}${searchedAttribute}>${html}</td>`
 }
 
+function row(item, e) {
+  const causes = item.causes.map((cause) => sentence(TEXTS.causes, cause.cause, cause))
+  const [firstParent] = item.parent
+  const cells = [
+    { html: identifier(item.id, e), sortValue: workItemNumber(item.id), searched: true },
+    { html: e(item.title), searched: true },
+    { html: item.parent.map((id) => identifier(id, e)).join(', '), sortValue: firstParent ? workItemNumber(firstParent) : null, searched: true },
+    { html: e(item.lot ?? ''), sortValue: item.lot },
+    { html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) },
+    { html: e(progressText(item)), sortValue: progressRank(item) },
+    { html: bulletList(causes, e), searched: true },
+    { html: e(branchText(item)), searched: true },
+  ]
+  const filterValues = `data-filter-state="${e(item.state)}" data-filter-epic="${e(item.parent.join(' '))}" data-filter-type="${e(item.type)}"`
+  const closed = isClosed(item) ? ' data-closed' : ''
+
+  return `<tr class="state-${e(item.state)}" data-row ${filterValues}${closed}>${cells.map(cell).join('')}</tr>`
+}
+
+// The header of a column: its sort button, inactive until the script runs.
+function header(key, position, e) {
+  return `<th scope="col" aria-sort="none" data-column="${key}"><button type="button" disabled>${e(TEXTS.columns[position])}</button></th>`
+}
+
+// The keys of the columns, in the order of `TEXTS.columns` and of the cells of `row`.
+const COLUMN_KEYS = ['id', 'title', 'epic', 'lot', 'state', 'progress', 'causes', 'branch']
+
+// The table with, above it, its counters and filters.
 function table(model, e) {
   if (!model.workItems.length) {
     return `<p>${e(TEXTS.noWorkItems)}</p>`
   }
-  const heads = TEXTS.columns.map((head) => `<th scope="col">${e(head)}</th>`)
+  const heads = COLUMN_KEYS.map((key, position) => header(key, position, e))
   const rows = inDefaultOrder(model.workItems, model.ready).map((item) => row(item, e))
+  const controls = countersHtml(model.workItems, e) + filterBarHtml(model.workItems, e) + resultHtml(rows.length, e)
 
-  return `<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+  return `<div data-table>${controls}<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>${noResultHtml(e)}</div>`
 }
 
 // Warnings and work in progress of the ready section, or why it is unavailable.
