@@ -120,3 +120,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : le 0071 dit les règles du 0063 qui changent (AB2), les ADR remplacés avec lui (AD11), ce qu'est un plan accepté (AD12), une conduite limitée aux garanties et aux accords (AD13) et le TDD inchangé à la revue du chantier (AD15) ; le niveau de cette revue et le niveau souhaité passent au 0073 (AD14).
 
 ## 2026-12-27 : ADR 0071 acceptée par Opack
+
+## 2026-12-27 : ADR 0076, 0073 et 0075 retouchés après relecture, AB3 à AB5 et AD16 à AD23 retenus
+- Contexte : premier passage de `spec-critic` en mode ADR sur chacun, points renumérotés à la suite : 0076 (AB3, AD16, AD17), 0073 (AB4, AD18 à AD21), 0075 (AB5, AD22, AD23).
+- Écarté : ne corriger que les bloquants, parce qu'un ADR accepté ne se retouche plus.
+- Conséquence, 0076 : un champ qu'un autre ADR fige le reste, dont `language` (AB3) ; raison des champs figés (AD16) ; écarts avec le 0012 annoncés (AD17).
+- Conséquence, 0073 : règles du 0064 rétablies sur la configuration invalide et `status --json` (AB4) ; attribution à l'IA à tout niveau (AD18) ; une tranche ajoutée suit le niveau en cours, tout autre niveau revient à l'humain (AD19) ; changement possible à la revue du chantier (AD20) ; changements et ajouts annoncés (AD21).
+- Conséquence, 0075 : le retrait du code d'un SPIKE ne périme pas sa revue, règle de FIX-54 (AB5) ; utilité de cette revue (AD22) ; chantiers d'origine rétablis (AD23).
