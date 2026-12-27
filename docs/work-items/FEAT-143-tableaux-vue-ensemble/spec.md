@@ -176,3 +176,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
   - AC-20 et AC-23 supprimés, sans renuméroter ; AC-1 et AC-5 : « sans plan » remplace « sans trace de travail » ; AC-21 : plus de FIX prêt.
   - Reporté à FEAT-147, sans rien changer à la page : un FIX, TEC ou SPIKE signé sans plan est jugé prêt ou bloqué. D'ici là, il reste « En cours » dès sa signature, comme aujourd'hui.
 - 2026-12-27 : nouvel AC-20, le passage de « Prêt » à « En cours » par le plan, en projet comme en compagnon, parce que l'amendement précédent a retiré avec `started_at` le seul critère qui vérifiait « commencé » en compagnon, et que `atelier check-plan` lit encore l'identifiant AC-20 en tête d'une de ses lignes.
+- 2026-12-27 : tests rouverts (gel quitté : 0433348116b8a3ce7ccd7f439a1c8f1be3854839) (Claude) : U3, clés state, lot et causes attendues par AC-1 et AC-3 dans WORK_ITEM_KEYS
