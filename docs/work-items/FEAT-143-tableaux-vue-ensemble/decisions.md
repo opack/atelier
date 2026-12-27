@@ -370,3 +370,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D2, RD9 : `classList.contains`, `currentTarget`, `button` et `altKey` du clic et `window.document`, sans usage, sont retirés aussi. Le reste, prévu pour placer la popup, se juge à la revue. Écarté : une réouverture de plus après le code.
 - « À l'origine de » nomme un chantier une seule fois, même s'il reprend plusieurs suites du même.
 - Test ajouté : focus perdu après Échap, le pointeur restant sur un identifiant.
+
+## 2026-12-27 (Claude) : choix de l'implémentation, tranche 8
+- Placement : à droite de l'identifiant, collée ; sans place, dessous, ou dessus en bas de la fenêtre. Écarté : toujours dessous, parce qu'elle couvrirait les identifiants suivants de la colonne.
+- Taille : 28rem de large et 45 % de la hauteur de la fenêtre au plus, avec défilement. Au clavier, le reste d'une popup plus haute ne se fait pas défiler : laissé tel quel, aucun chantier du dépôt n'atteint cette hauteur.
+- Fermée par Échap sous le pointeur, elle ne se rouvre pas sur l'identifiant qu'elle découvre.
+- Suivre un lien la ferme, comme Échap. Écarté : la laisser ouverte loin de son identifiant.
+- Délai d'apparition de 150 ms, en CSS.
+- U18, popup fermée : elle se vide, parce qu'un lecteur d'écran annonce le contenu d'un élément relié même masqué, donc celui d'un autre chantier.
+- La page passe de 635 à 686 Ko, pour les attributs `aria-describedby`.
