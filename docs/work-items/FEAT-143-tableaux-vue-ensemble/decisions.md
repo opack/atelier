@@ -354,3 +354,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD8, documentation des liens inexacte : corrigé (da079a2).
 - RD9, API inutilisées du document de test : reporté à la tranche 8. Écarté : les retirer maintenant, parce qu'il faudrait une troisième réouverture des tests et que la popup rouvre ce document.
 - Écarté : une seconde revue, parce que seule de la documentation a changé depuis.
+
+## 2026-12-27 (Claude) : popup, tranche 8
+- Contexte : la spec fixe le contenu et la fermeture de la popup ; ces détails restaient ouverts.
+- **Un seul élément**, `atelier-popup`, de rôle `tooltip`, écrit masqué dans la page avec ses libellés et rempli par le script en `textContent` ; une ligne vide est masquée. Écarté : créer les éléments en JavaScript, parce que les libellés resteraient à recopier dans le script.
+- **Déclencheurs** : les identifiants de la colonne Identifiant et tous les liens vers une ligne, tous reliés par `aria-describedby`. Une référence de suite (`TEC-1/F2`) montre son chantier d'origine. Sans popup : la colonne Suite, les noms de branches, le graphe et un chantier sans ligne dans la page.
+- **Contenu** : identifiant, titre, EPIC, lot, état, avancement et causes lus dans la ligne du chantier, sous les titres des colonnes ; relations lues dans le modèle embarqué, sous « dépend de », « attendu par », « a pour origine », « à l'origine de », « remplace », « remplacé par ». Le parent n'y figure pas : la ligne EPIC le dit. Une origine qui est une suite s'écrit `TEC-1/F2`.
+- **Ouverture** : l'identifiant survolé, sinon celui qui a le focus. Échap ferme jusqu'au prochain survol ou focus. Le pointeur peut passer sur la popup sans la fermer. Écarté : la fermer dès que le pointeur quitte l'identifiant, ce qui empêcherait de lire un texte agrandi (WCAG 1.4.13).
+- **Sans minuteur** : un éventuel délai d'apparition se fait en CSS.
+- **Code** : `lib/overview-popup-script.mjs`, embarqué (ADR 0034), qui exporte `relationsOf(relations, id)` et `startPopup(document, relations, helpers)`.
+- RD9 : traité ici, tests rouverts pour retirer du document de test ce que le script n'emploie pas.
