@@ -20,7 +20,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD1. Copies de référence ajoutées dans le diff, à confirmer par l'utilisateur | docs/code-references/README.md, identifiers.mjs, list-open.mjs | exception acceptée (Opack confirme avoir posé et commité ces trois fichiers, commit 9d5f7a8) |
-| RD2. La section « Structure » de `CLAUDE.md` ne cite pas `docs/code-references/` | CLAUDE.md | reporté (tranche 4) |
+| RD2. La section « Structure » de `CLAUDE.md` ne cite pas `docs/code-references/` | CLAUDE.md | corrigé (5d11e39), reporté de la tranche 1 |
 
 - Informations :
   - Fusion à venir de `main` (FEAT-62) : conflit dans `decideWrite` de `lib/write-guard.mjs`. Garder le refus des références et `inAtelierRoot` ; reprendre de `main` `const { supersedes } = writingVocabulary(workItem).adr.fields` et `shownDocumentPath(config, relativePath)`. Fusion prévue avant la revue du chantier.
@@ -72,4 +72,28 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - L'essai de l'AC-7 n'exerce ni `test-writer` ni `test-reviewer` : leurs règles de lisibilité ne sont vérifiées que par revue.
   - Mots ajoutés par la tranche au commit revu, pour le bilan (EPIC-131) : 659.
 - Bilan de la revue : AC-1, AC-2, AC-3, AC-4 et AC-11 couverts pour la part de la tranche. RD5 et RD6 corrigés par l'option A, sans seconde revue, au choix de l'utilisateur.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 4 : 2026-12-27
+- Commit revu : 5d11e39377dc59cb9860c6686eae9e68c49eec63
+- Base : slice_base 01d938ac69eb9afe7af30b745b5dd2d1036f3aa5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Gras hors des emplacements admis par l'ADR 0049 | site/cycle/implementation.md:52 | corrigé (5cb2d05) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. `limites.md` ne dit pas qu'en `minimal` l'IA tranche une modification des références | site/reference/limites.md:31 | corrigé (5cb2d05) |
+| RD8. Le plan parle encore de « cinq règles » | docs/work-items/FEAT-140-code-lisible/plan.md:13 | corrigé (46c44b7) |
+
+- Informations :
+  - La revue sur défaut placé a tourné avant l'ajout des règles 6 et 7 dans `reviewer`, et n'a pas été rejouée : l'amendement ne le demande pas ; à dire au bilan.
+  - Le style ancien d'`entries.mjs` n'y a pas été signalé : la règle « défaut antérieur = information » n'est vérifiée que par lecture.
+  - Le bilan doit porter les choix et les coûts de l'AC-7, les revues d'essai non closes, la limite « un essai, une personne » et la suite sur le linter.
+  - Mots des skills et des agents, pour le bilan (EPIC-131) : 57 464 sur `main`, 59 146 au commit revu, soit 1 682 de plus.
+  - CI non consultée par le relecteur ; les mêmes contrôles sont verts en local.
+- Bilan de la revue : AC-3, AC-4, AC-6, AC-7 et AC-8 couverts, la consignation de l'AC-7 restant à faire au bilan. RD2 réglé. Fusion de `main` relue : les deux apports sont gardés. RB1, RD7 et RD8 corrigés, sans seconde revue, au choix de l'utilisateur.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
