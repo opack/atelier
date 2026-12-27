@@ -1,6 +1,6 @@
 # 0076. Une spec signée ne change que par un amendement daté, avec un nouvel accord de l’utilisateur
 
-- Date :
+- Date : 2026-12-27
 - Chantiers d'origine : TEC-1, TEC-3, FEAT-147
 - Remplace : 0012
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :

@@ -127,3 +127,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence, 0076 : un champ qu'un autre ADR fige le reste, dont `language` (AB3) ; raison des champs figés (AD16) ; écarts avec le 0012 annoncés (AD17).
 - Conséquence, 0073 : règles du 0064 rétablies sur la configuration invalide et `status --json` (AB4) ; attribution à l'IA à tout niveau (AD18) ; une tranche ajoutée suit le niveau en cours, tout autre niveau revient à l'humain (AD19) ; changement possible à la revue du chantier (AD20) ; changements et ajouts annoncés (AD21).
 - Conséquence, 0075 : le retrait du code d'un SPIKE ne périme pas sa revue, règle de FIX-54 (AB5) ; utilité de cette revue (AD22) ; chantiers d'origine rétablis (AD23).
+
+## 2026-12-27 : ADR 0076 acceptée par Opack
