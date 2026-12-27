@@ -289,3 +289,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D1, origine rattachée à plusieurs EPIC : elle se montre, se trie et se filtre comme dans le tableau des chantiers (tous montrés, tri par le premier, filtre sur chacun).
 - Écarté : un test, parce qu'aucun chantier du dépôt n'a deux EPIC et que la même règle est déjà testée pour les chantiers.
 - Conséquence : à relire à la revue ; aucune autre correction avant le gel.
+
+## 2026-12-27 (Claude) : choix de l'implémentation, tranche 6
+- Ce que les deux tableaux partagent (cellules, en-têtes, filtres, recherche, style) est dans `overview-page-table.mjs`. Écarté : le recopier, parce qu'une correction devrait alors se faire deux fois.
+- Une suite en cours montre « en cours » puis « FEAT-40 (branches) », sans « citée par ». Écarté : garder ce texte, propre à l'ancienne liste.
+- Rang de Suite : numéro de chantier × 1000 + numéro de suite ; rang de Close le : la date en nombre, vide si elle manque.
+- Essai dans Chromium sur 161 suites : aucune erreur, filtres et tri de 20 à 80 ms, l'autre tableau ne bouge pas. À reprendre : colonne État trop étroite, « Affichés » mal accordé.
