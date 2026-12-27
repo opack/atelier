@@ -135,6 +135,8 @@ export function decideWrite(context) {
   // How the messages cite the configuration: the companion's, absolute, with a companion.
   const configName = companionMode && config.atelierRoot ? configFile(config.atelierRoot) : '.claude/atelier.json'
   const inCompanion = companionMode && root === 'atelier'
+  // Without a companion, the project is its own atelier root.
+  const inAtelierRoot = !companionMode || inCompanion
   const matches = (patterns) => matchesAny(relativePath, patterns, config.ignoreCase)
   if (matches(config.sensitivePaths)) {
     return { allowed: false, reason: `atelier : « ${relativePath} » est un fichier sensible, jamais modifié par l’agent.` }
@@ -145,16 +147,16 @@ export function decideWrite(context) {
     return { allowed: false, reason: stateFileReason(relativePath) }
   }
   // Before the free paths and the bypass, which would let it through.
-  if ((!companionMode || inCompanion) && matches([`${FIXED_NAMES.codeReferencesDir}/**`])) {
+  if (inAtelierRoot && matches([`${FIXED_NAMES.codeReferencesDir}/**`])) {
     return { allowed: false, reason: `atelier : « ${relativePath} » est un fichier de référence : l’utilisateur seul écrit ce dossier. Si un changement est nécessaire, propose-le-lui.` }
   }
-  if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
+  if (inAtelierRoot && isProtectedAdrPath(relativePath, config)) {
     return {
       allowed: false,
       reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (selon la ${ADR_CREATION_RECIPE}) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
     }
   }
-  if ((!companionMode || inCompanion) && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
+  if (inAtelierRoot && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
     const refusal = specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec ?? null, committedSpecError ?? null)
     if (refusal) {
       return { allowed: false, reason: refusal }
