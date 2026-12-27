@@ -137,6 +137,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Tranche 1 : l'utilisateur préfère le code de la branche.
 - Tranche 2 : pas de choix d'ensemble. Par fichier, il préfère `main` pour `lib/import.mjs` et `bin/carnet.mjs`, la branche pour `lib/entries.mjs`, `lib/report.mjs` et `test/import.test.mjs`.
 - Ce qui manque aux deux versions, selon lui : des blocs pour `if` et `for` ; un nom pour une valeur intermédiaire qui le mérite (une chaîne `filter(...).map(...)` à manipuler, pas le littéral `4`) ; des paragraphes, chacun regroupant les lignes qui produisent un même résultat ; ni noms d'une lettre, ni noms trop longs.
-- Coût, `build` et `review` des deux tranches : `main` 587 s, 74 289 jetons produits, 4,28 $ ; branche 552 s, 71 986 jetons produits, 4,03 $.
-- Revue sur défaut placé (211 s, 1,64 $) : `skipCheck` signalé en correction directe, règles et réécriture données ; `entries == null` en correction directe, preuve à l'appui (code inatteignable), là où le plan attendait une information ; style ancien d'`entries.mjs` non signalé, là où le plan attendait une information.
+- Coût, `build` et `review` des deux tranches : `main` 587 s, 74 289 jetons produits ; branche 552 s, 71 986 jetons produits.
+- Revue sur défaut placé (211 s, 27 733 jetons produits) : `skipCheck` signalé en correction directe, règles et réécriture données ; `entries == null` en correction directe, preuve à l'appui (code inatteignable), là où le plan attendait une information ; style ancien d'`entries.mjs` non signalé, là où le plan attendait une information.
 - Écart au déroulé : les deux revues de la tranche 2 recommandent de refuser un export qui n'est pas en UTF-8, ce qui demande d'amender la spec d'essai. Non fait, des deux côtés : amender revient à l'utilisateur. Ces deux revues ne sont donc pas closes.
+
+## 2026-12-27 : les accolades relèvent du linter, pas des règles de lisibilité
+- Contexte : l'utilisateur veut des blocs partout ; les fichiers de référence en mettent, et les deux versions de l'essai ne les ont pas imités.
+- Écarté : une règle dans les agents, parce que le plugin sert à tous les langages ; une ligne dans le `README.md` des références, parce qu'un linter vérifie une règle mécanique à coup sûr.
+- Conséquence : les règles gardent ce qui demande du jugement. Ce dépôt n'a pas de linter : en ajouter un est un autre sujet, à porter aux suites du bilan. Dans le nouvel essai, l'absence d'accolades ne départage pas les versions.
