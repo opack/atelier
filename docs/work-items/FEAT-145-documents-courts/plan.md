@@ -14,7 +14,7 @@ Un module pur `lib/document-length.mjs` compte les mots d'un document et porte l
 - `plugins/atelier/test/commit-docs-length.test.mjs` (nouveau) : `commit-docs.test.mjs` est à 397 lignes sur 400. Les tests lisent `WORD_LIMITS`, sans figer de valeur.
 - `plugins/atelier/templates/` et `templates/en/` : `report` (tranche 2) ; `plan`, `plan-epic`, `decisions`, `review` et les six specs (tranche 3).
 - `plugins/atelier/skills/` : `close` (tranche 2) ; `plan`, `review`, `sign`, `amend`, `build`, `adr` (tranche 3). Agents : aucun changement.
-- `site/` : `reference/commandes.md` (seule page avec les seuils), `cycle/cloture.md`, `fondations/trace.md`, `reference/glossaire.md`, `guide/pourquoi.md`, `cycle/amendement.md`, `agent/revue.md`.
+- `site/` : `reference/commandes.md` (seule page avec les seuils), `cycle/cloture.md`, `fondations/trace.md`, `reference/glossaire.md`, `guide/pourquoi.md`, `cycle/amendement.md`, `agent/revue.md`, `reference/nomenclature.md`.
 
 **Message** (sortie d'erreur, code 0), une ligne par document puis une seule ligne de conduite :
 

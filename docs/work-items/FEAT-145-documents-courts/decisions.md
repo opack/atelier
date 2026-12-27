@@ -111,7 +111,7 @@ Mots des skills et des agents avant la tranche 2 : 57 161 (AC-6 d'EPIC-131).
 - Écarté : le faire pour les FEAT seulement, premier choix de RD7, parce que FEAT-147 donne un plan à tous les types ; garder les deux listes, qui divergent dès que le plan change.
 - Conséquence : une spec ne cite un fichier que s'il borne le périmètre. Jusqu'à la livraison de FEAT-147, un FIX ou un TEC mené sans plan n'a pas cette liste.
 
-## 2026-12-27 (Claude) : deux pages du site hors du plan
-- Contexte : `cycle/amendement.md` et `agent/revue.md` disaient qu'un identifiant nu suffit dans un document.
+## 2026-12-27 (Claude) : trois pages du site hors du plan
+- Contexte : `cycle/amendement.md`, `agent/revue.md` et `reference/nomenclature.md` (RD9) disaient qu'un identifiant nu suffit dans un document.
 - Écarté : les laisser, parce que l'AC-9 vise toute page rendue fausse.
 - Conséquence : `plan.md` à jour. « Fondations > Trace » porte seule la répartition ; elle ne dit pas encore que tout type a un plan, ce que livrera FEAT-147.

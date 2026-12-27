@@ -111,3 +111,22 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Trois documents dépassent leur seuil (spec, plan, decisions) : à raccourcir ou à justifier au bilan.
 - Bilan de la revue : RD3 à RD7 réglés ; la correction de RD8, six lignes de commentaire, n'a pas été relue par un tiers.
 - Validée par : utilisateur (sans troisième revue pour la correction de RD8)
+
+## Revue 1 : tranche 4 : 2026-12-27
+- Commit revu : 7f605a5
+- Base : b773aa8 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. La nomenclature dit encore qu'un identifiant « se cite seul » | site/reference/nomenclature.md:11 | corrigé (4f4fb84) |
+| RD10. Le tableau de répartition oublie la cause réelle d'un FIX et la réponse d'un SPIKE | site/fondations/trace.md:41 | corrigé (4f4fb84) |
+| RD11. La page de clôture laisse croire que la justification s'écrit dans le document trop long | site/cycle/cloture.md:61 | corrigé (4f4fb84) |
+
+- Informations :
+  - La page de clôture ne décrit pas le bilan propre à un EPIC : déjà vrai avant ce lot.
