@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES, parseFrontMatter } from '../common.mjs'
 import { isWithin } from '../companion.mjs'
 import { buildCommitSubject, resolveTemplate } from '../conventions.mjs'
+import { lengthWarnings, WORD_LIMITS } from '../document-length.mjs'
 import { parentsOf, parseRelations } from '../relations.mjs'
 import { pushPlan } from '../remote.mjs'
 import { remoteOfBranch, remotesOf } from './remote.mjs'
@@ -60,6 +61,19 @@ function parentPlanPath(projectRoot, config, id, directory) {
   return parentDirectory ? join(parentDirectory, FIXED_NAMES.plan) : null
 }
 
+// Warns about the documents of the folder of the work item named among `paths` and longer than their limit,
+// changed or not; a deleted one is left out. Never fails the command.
+function warnLongDocuments(directory, paths) {
+  const named = new Set(paths.map(canonicalPath))
+  const documents = Object.keys(WORD_LIMITS)
+    .map((name) => ({ name, path: join(directory, name) }))
+    .filter(({ path }) => named.has(canonicalPath(path)) && existsSync(path))
+    .map(({ name, path }) => ({ name, text: readFileSync(path, 'utf8') }))
+  const specPath = join(directory, FIXED_NAMES.spec)
+  const specData = existsSync(specPath) ? parseFrontMatter(readFileSync(specPath, 'utf8')).data : {}
+  for (const line of lengthWarnings(documents, specData)) console.warn(line)
+}
+
 export function commandCommitDocs([id, description, ...files]) {
   if (!id || !description || files.length === 0) fail(USAGE)
   const projectRoot = findProjectRoot()
@@ -104,5 +118,6 @@ export function commandCommitDocs([id, description, ...files]) {
     fail(`Commit impossible dans ${atelierRoot} : ${output}`)
   }
   console.log(`Commit : ${subject.value}`)
+  warnLongDocuments(directory, paths)
   if (companion) pushCompanion(atelierRoot)
 }
