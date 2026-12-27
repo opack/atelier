@@ -72,7 +72,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **Tranche unique** : son TDD et son niveau s'écrivent dans l'en-tête comme pour toute tranche ; `checkPlanValues` le fait déjà pour le TDD.
 - **Vocabulaire** : segment « Supervision » et entrées de `decisions.md`, dans chaque langue (`lib/vocabulary.mjs`) ; valeurs en anglais (ADR 0057).
 - **Skills et agents** : `new` (plus de question TDD ni de supervision), `sign` (plus d'annonce de niveau), `plan`, `write-tests`, `build`, `review`, `amend`, `close`, `autopilot` ; agents qui citent « la spec, sans plan ». Templates de spec et de plan, `fr` et `en`, dont la section « Preuves ponctuelles » de `spec-ref` et `spec-tec`, lue seulement sans plan (SD8).
-- **ADR** : trois à remplacer, en réénonçant leurs autres règles : le 0063 par le 0071 (conduite décidée au plan, plan obligatoire et sans plan allégé, SD7), le 0064 par le 0073 (niveaux et table qui décide), le 0045 par le 0075 (`SPIKE` sans TDD exempté de revue, SB2). Deux isolent une règle qu'ils portaient déjà : le 0072 (phase TDD appliquée par les hooks) et le 0074 (relecteur de tests). Le 0012 reste en vigueur : sa mention de `tdd` devient sans objet, ce que dit le 0071 (SB1). Le 0063 écartait de confier à l'IA le TDD du chantier en `minimal` : l'utilisateur revient sur ce choix. EPIC-68 dit que le niveau est un champ de la spec figé à la signature : à amender avant la clôture.
+- **ADR** : quatre à remplacer, en réénonçant leurs autres règles : le 0063 par le 0071 (conduite décidée au plan, plan obligatoire et sans plan allégé, SD7), le 0064 par le 0073 (niveaux et table qui décide), le 0045 par le 0075 (`SPIKE` sans TDD exempté de revue, SB2), le 0012 par le 0076 (`tdd` figé dans la spec signée, AB1). Deux isolent une règle qu'ils portaient déjà : le 0072 (phase TDD appliquée par les hooks) et le 0074 (relecteur de tests). Le 0063 écartait de confier à l'IA le TDD du chantier en `minimal` : l'utilisateur revient sur ce choix. EPIC-68 dit que le niveau est un champ de la spec figé à la signature : à amender avant la clôture.
 - **Ce dépôt** : le plugin actif est celui de `main` (ADR 0008), ce chantier se mène donc à l'ancien format, avec `tdd` et `supervision` dans sa spec. Les chantiers ouverts sont à reprendre après la fusion.
 - **FEAT-134** (brouillon) change la forme des tranches et s'appuie sur FEAT-132 : à reprendre après celui-ci.
 
@@ -120,13 +120,13 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 
 **Documentation** (vérifiée par la revue)
 - [ ] AC-21 : Étant donné le site, quand on le lit, alors le schéma et les pages du cycle décrivent un parcours unique, la page de la supervision s'ouvre sur « Quand intervient l'utilisateur » puis sur le choix du niveau, et aucune page modifiée par le chantier ne décrit une règle par ce qu'elle était avant, hors la page des mises à jour ; celle-ci annonce la rupture et la marche à suivre pour les chantiers ouverts.
-- [ ] AC-22 : Étant donné les ADR 0071 à 0075, dont trois remplacent les 0045, 0063 et 0064, quand le chantier se clôt, alors ils sont acceptés par l'utilisateur, aucun ADR en vigueur ne les contredit (une clause devenue sans objet, que l'un d'eux déclare telle, n'est pas une contradiction), et EPIC-68 est amendé.
+- [ ] AC-22 : Étant donné les ADR 0071 à 0076, dont quatre remplacent les 0012, 0045, 0063 et 0064, quand le chantier se clôt, alors ils sont acceptés par l'utilisateur, aucun ADR en vigueur ne les contredit (une clause devenue sans objet, que l'un d'eux déclare telle, n'est pas une contradiction), et EPIC-68 est amendé.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
 
-- Sécurité / autorisation : signature, amendement, ADR et clôture restent un « oui » explicite de l'utilisateur (ADR 0012, 0013) ; « seul l'utilisateur change un niveau » est une consigne de skill, pas une barrière (ADR 0004), et chaque changement laisse une trace.
+- Sécurité / autorisation : signature, amendement, ADR et clôture restent un « oui » explicite de l'utilisateur (ADR 0076, 0013) ; « seul l'utilisateur change un niveau » est une consigne de skill, pas une barrière (ADR 0004), et chaque changement laisse une trace.
 - Performance : aucun appel git ajouté à `atelier status`, aux hooks ni au bandeau.
 - Accessibilité : le schéma du cycle garde un titre et une description textuelle à jour ; tableaux du site au gabarit existant.
 - Données personnelles : N/A, aucune donnée nouvelle.
@@ -144,3 +144,4 @@ Dépôts git de fixture : chantier de chaque type signé sans plan ; chantier à
   - refus de `set-reviewed` à l'entrée de la revue du chantier (AC-23), `check-plan` pendant cette revue (AC-24) ;
   - défaut du projet invalide qui ne bloque ni `check-spec` ni `sign` (AC-13), niveau en vigueur invalide que `set-supervision` remplace (AC-10) ;
   - raison de ne pas contrôler un chantier clos (§2), liste des ADR 0071 à 0075, le 0012 restant en vigueur (§3, AC-22).
+- 2026-12-27 : liste des ADR 0071 à 0076, dont quatre remplacements, le 0012 étant remplacé par le 0076 (§3, §6, AC-22), parce que la relecture de l'ADR 0071 a montré que le 0012 interdit de retirer `tdd` d'une spec signée, ce que demande AC-14 (AB1).
