@@ -1,6 +1,6 @@
 # 0075. Une revue se prouve par l’historique git ; seuls une montée de version déclarée et le retrait du code d’un SPIKE ne la périment pas
 
-- Date :
+- Date : 2026-12-27
 - Chantiers d'origine : TEC-3, FIX-28, FEAT-21, FIX-54, FEAT-114, FEAT-147
 - Remplace : 0045
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :

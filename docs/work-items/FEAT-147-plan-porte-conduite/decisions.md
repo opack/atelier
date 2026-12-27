@@ -131,3 +131,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 : ADR 0076 acceptée par Opack
 
 ## 2026-12-27 : ADR 0073 acceptée par Opack
+
+## 2026-12-27 : ADR 0075 acceptée par Opack
