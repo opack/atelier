@@ -2,7 +2,7 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
-## Mise à jour vers 0.51
+## Mise à jour vers 0.54
 
 `atelier list --ready` ne range plus les brouillons parmi les chantiers [prêts ou bloqués](./commandes), et les travaux en cours ne comptent plus que les chantiers commencés. Rupture :
 
@@ -11,7 +11,7 @@ Cette page réunit les versions qui demandent une action à la mise à jour, la 
 - **livré ailleurs** : dans un projet, un chantier `done` dans la branche de référence n’est plus listé ni compté, même si l’arbre courant le montre encore signé ;
 - **modèle de la vue d’ensemble** : les scripts qui lisent `atelier overview --json` ou `atelier list --ready --json` sont à adapter.
 
-| Sortie | Avant | À partir de 0.51 |
+| Sortie | Avant | À partir de 0.54 |
 |---|---|---|
 | `schemaVersion` de `atelier overview --json` | 2 | 3 |
 | `ready` et `blocked` | brouillons et FEAT et REF signés sans plan | FEAT et REF signés sans plan |
