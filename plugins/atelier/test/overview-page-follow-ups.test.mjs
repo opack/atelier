@@ -9,7 +9,7 @@ import { modelOf, readyItemOf, visibleText, workItemOf } from './helpers-overvie
 const TITLE = 'Suites ouvertes'
 
 // A ready section with a ready work item: the page has every section filled.
-const FILLED_READY = { ready: [readyItemOf('FEAT-50')], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] }
+const FILLED_READY = { ready: [readyItemOf('FEAT-50')], blocked: [], drafts: [], wip: { limit: null, count: 0, reached: false }, warnings: [] }
 
 // Three follow-ups: one open, one in progress cited on branches, one in progress cited in the
 // reference branch only, the last with an unknown closing date.
@@ -26,7 +26,7 @@ const FOLLOW_UPS = [
   { id: 'TEC-30/F3', origin: 'TEC-30', text: 'mesurer la suite', state: 'in-progress', closedAt: '', by: [{ id: 'FEAT-11', branches: [] }] },
 ]
 
-const pageOf = (fields) => renderOverviewPage(modelOf({ ready: FILLED_READY, workItems: [workItemOf('FEAT-20')], ...fields }))
+const pageOf = (fields) => renderOverviewPage(modelOf({ ready: FILLED_READY, workItems: [workItemOf('FEAT-20'), workItemOf('FEAT-50', { step: 'plan', state: 'ready' })], ...fields }))
 
 // The `<h2>` texts of `html`, in order.
 const headings = (html) => [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((match) => visibleText(match[1]))
@@ -74,7 +74,7 @@ function itemText(html, id) {
 }
 
 describe('page of the overview: section « Suites ouvertes »', () => {
-  it('après « Prêts et bloqués » et avant « Relations », avec ou sans suites, disponible ou non [FEAT-88 AC-8]', () => {
+  it('après « Chantiers » et avant « Relations », avec ou sans suites, disponible ou non [FEAT-88 AC-8]', () => {
     const relations = {
       workItems: [workItemOf('FEAT-20', { dependsOn: ['FEAT-21'] }), workItemOf('FEAT-21')],
       relations: [{ source: 'FEAT-20', relation: 'depends-on', target: 'FEAT-21', targetKnown: true }],
@@ -86,10 +86,10 @@ describe('page of the overview: section « Suites ouvertes »', () => {
     ]
     for (const html of pages) {
       const order = headings(html).map((heading) => (heading.startsWith(TITLE) ? TITLE : heading))
-      const ready = order.indexOf('Prêts et bloqués')
-      assert.ok(ready >= 0, `section des prêts absente : ${order.join(' | ')}`)
-      assert.deepEqual(order.filter((heading) => ['Prêts et bloqués', TITLE, 'Relations'].includes(heading)), ['Prêts et bloqués', TITLE, 'Relations'], order.join(' | '))
-      assert.equal(order[ready + 1], TITLE, order.join(' | '))
+      const workItems = order.indexOf('Chantiers')
+      assert.ok(workItems >= 0, `section des chantiers absente : ${order.join(' | ')}`)
+      assert.deepEqual(order.filter((heading) => ['Chantiers', TITLE, 'Relations'].includes(heading)), ['Chantiers', TITLE, 'Relations'], order.join(' | '))
+      assert.equal(order[workItems + 1], TITLE, order.join(' | '))
     }
   })
 

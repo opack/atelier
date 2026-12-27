@@ -3,6 +3,14 @@ import assert from 'node:assert/strict'
 // Shared by the tests of the page of the overview (FEAT-87): models given without a repository, and
 // readings of the HTML (visible text, rows, folded blocks, embedded model).
 
+// The state of a work item of the model when its test does not give one: the usual state of its status.
+function usualState({ status = 'signed', awaitingDelivery = false }) {
+  if (status === 'done') {
+    return awaitingDelivery ? 'done' : 'delivered'
+  }
+  return status === 'signed' ? 'in-progress' : status
+}
+
 // A work item of the model with every key of the contract; `fields` replaces the defaults.
 function workItemOf(id, fields = {}) {
   return {
@@ -11,6 +19,9 @@ function workItemOf(id, fields = {}) {
     title: `Titre de ${id}`,
     status: 'signed',
     step: 'build',
+    state: usualState(fields),
+    causes: [],
+    lot: null,
     slice: null,
     branch: null,
     location: null,
@@ -94,6 +105,43 @@ function rowText(html, id) {
   const rows = rowsNaming(html, id)
   assert.equal(rows.length, 1, `une ligne attendue pour ${id}, ${rows.length} trouvée(s)`)
   return visibleText(rows[0])
+}
+
+const cellTexts = (rowHtml) => [...rowHtml.matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((match) => visibleText(match[2]))
+const classesOf = (rowHtml) => (rowHtml.match(/^<tr\b[^>]*\bclass=["']([^"']*)["']/i)?.[1] ?? '').split(/\s+/).filter(Boolean)
+
+// The table of the work items of `html`: { columns, rows: [{ id, classes, cells }], textAbove }, in the
+// order of the page. It is the single table whose first column is « Identifiant » (fails otherwise).
+// `cells`: visible text by column. A row that does not fill every column (a message) is left out.
+// `textAbove`: visible text of its section before the table.
+export function workItemsTable(html) {
+  const tables = [...html.matchAll(/<table\b[\s\S]*?<\/table>/gi)]
+    .map((match) => ({ start: match.index, rowsHtml: match[0].match(/<tr\b[\s\S]*?<\/tr>/gi) ?? [] }))
+    .map(({ start, rowsHtml }) => ({ start, columns: cellTexts(rowsHtml[0] ?? ''), bodyRowsHtml: rowsHtml.slice(1) }))
+    .filter(({ columns }) => columns[0] === 'Identifiant')
+  assert.equal(tables.length, 1, `un seul tableau de chantiers attendu, ${tables.length} trouvé(s)`)
+
+  const [{ start, columns, bodyRowsHtml }] = tables
+  const rows = bodyRowsHtml
+    .map((rowHtml) => ({ classes: classesOf(rowHtml), texts: cellTexts(rowHtml) }))
+    .filter(({ texts }) => texts.length === columns.length)
+    .map(({ classes, texts }) => ({
+      id: texts[0],
+      classes,
+      cells: Object.fromEntries(columns.map((column, position) => [column, texts[position]])),
+    }))
+  const textAbove = visibleText(html.slice(html.lastIndexOf('<section', start), start))
+
+  return { columns, rows, textAbove }
+}
+
+// The visible text of the column `column` in the single row of `id` in the table of the work items.
+export function workItemCell(html, id, column) {
+  const { columns, rows } = workItemsTable(html)
+  assert.ok(columns.includes(column), `colonne « ${column} » absente : ${columns.join(' | ')}`)
+  const found = rows.filter((row) => row.id === id)
+  assert.equal(found.length, 1, `une ligne attendue pour ${id}, ${found.length} trouvée(s)`)
+  return found[0].cells[column]
 }
 
 // The content of `<script type="application/json" id="atelier-overview">`, as written in the page.
