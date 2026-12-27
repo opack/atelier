@@ -11,6 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-27
 rel_parent: EPIC-131
 spec_reviewed_at: 2026-12-26
+slice_tdd: yes
 ---
 
 # FEAT-145 Documents de chantier courts
