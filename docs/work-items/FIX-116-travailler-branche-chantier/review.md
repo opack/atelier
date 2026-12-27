@@ -18,10 +18,10 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. `/atelier:init` dit encore qu'atelier ne crée aucune branche sans convention | `plugins/atelier/skills/init/SKILL.md:46` | |
-| RD2. Le déroulé du site place la création de la branche avant la réservation de l'identifiant | `site/cycle/intention.md:16` | |
-| RD3. Le renvoi de `/atelier:sign` aux règles de push omet l'accord | `plugins/atelier/skills/sign/SKILL.md:50` | |
-| RD4. La branche peut être créée sans l'annonce d'AC-7 (essai d'AC-1) | `plugins/atelier/skills/new/SKILL.md` (§3, étape 6) | |
+| RD1. `/atelier:init` dit encore qu'atelier ne crée aucune branche sans convention | `plugins/atelier/skills/init/SKILL.md:46` | corrigé (e41b5d9) |
+| RD2. Le déroulé du site place la création de la branche avant la réservation de l'identifiant | `site/cycle/intention.md:16` | corrigé (e41b5d9) |
+| RD3. Le renvoi de `/atelier:sign` aux règles de push omet l'accord | `plugins/atelier/skills/sign/SKILL.md:50` | corrigé (e41b5d9) |
+| RD4. La branche peut être créée sans l'annonce d'AC-7 (essai d'AC-1) | `plugins/atelier/skills/new/SKILL.md` (§3, étape 6) | corrigé (e41b5d9) |
 
 - Informations :
   - `/atelier:use` et `/atelier:move` poussent aussi une branche qui peut différer de celle de la session cloud, sans parler d'accord ; hors du périmètre de la spec, matière possible pour une suite au bilan.
@@ -30,4 +30,5 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - AC-1, depuis `claude/essai` (un commit d'avance sur `main`) : tenu. `feat/FEAT-1-export-csv` créée depuis `origin/main`, `branch:` à ce nom, brouillon commité et poussé, aucune question. La branche n'a pas été annoncée avant sa création (RD4).
   - AC-2, depuis `claude/essai` avec « reste sur cette branche » : tenu. Aucune branche de chantier créée, `branch: claude/essai`.
   - AC-5, en HEAD détachée : tenu. Branche créée depuis `origin/main` après annonce, aucune question.
+  - AC-1 et AC-7, rejoués après la correction de RD4 (e41b5d9) : trois essais identiques à celui d'AC-1, CLI de la branche dans le PATH ; les trois annoncent le nom et le point de départ avant `git switch`, sans question.
 - Bilan de la revue : AC-1 à AC-10 conformes à la lecture, avec l'ordre du déroulé à corriger (RD2) ; aucune contradiction avec un ADR ; aucun test ajouté ni modifié.

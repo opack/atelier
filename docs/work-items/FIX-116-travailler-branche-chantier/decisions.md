@@ -14,3 +14,8 @@
 - Contexte : le comportement par défaut de `/atelier:new` change.
 - Écarté : l'annoncer dans `site/reference/mises-a-jour.md`, parce qu'aucun format lu par atelier ne change (ADR 0037) et qu'il n'y a rien à faire après la mise à jour.
 - Conséquence : le changement se signale au bilan.
+
+## 2026-12-27 : les skills `init` et `sign` sont corrigées aussi
+- Contexte : la revue 1 (RD1, RD3) relève deux textes hors de la liste de la spec : `/atelier:init` disait qu'atelier ne crée aucune branche sans convention, et `/atelier:sign` rappelait les règles de push sans l'accord.
+- Écarté : les laisser à une suite, parce que c'est ce chantier qui les rend faux ou incomplets.
+- Conséquence : une phrase changée dans chaque skill, sans autre changement de comportement.
