@@ -48,7 +48,7 @@ Un test figé peu lisible le reste : juge-le avant le gel.
 4. Aucun paramètre, option ni valeur rendue d'un utilitaire qui ne sert qu'à contourner un mauvais découpage.
 5. Aucune protection contre un cas qui ne peut pas arriver.
 
-Signale un test dont la lecture ne dit pas ce qu'il vérifie, avec la règle ou la référence en cause et la réécriture proposée : correction directe pour un test nouveau, reformulé sans changer ses assertions ; décision pour un test figé ou d'un fichier « à relire en entier ».
+Signale un test dont la lecture ne dit pas ce qu'il vérifie, avec la règle ou la référence en cause et la réécriture proposée : correction directe pour un test nouveau, reformulé sans changer ses assertions ; décision pour un test figé ou d'un fichier « à relire en entier ». Un test figé hors du périmètre, ou un utilitaire de test existant, est une information.
 
 ## Classer chaque point
 
