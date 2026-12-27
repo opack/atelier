@@ -137,3 +137,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - À 420 px de large, le tableau déborde et la page défile horizontalement. Firefox n'a pas été essayé.
 - Bilan de la revue : AC-7, 8, 9, 10, 17 et 22 couverts pour leur part de la tranche ; page essayée dans Chromium, clavier compris ; contraste des compteurs 6,33 au plus bas ; 9 mutations essayées, 6 vues par les tests, 3 sans test et sans gravité.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 6 : 2026-12-27
+- Commit revu : c50351d03bbc593f3391966a4529a648c94377aa
+- Base : b8e514784e529ce9f3d52d9023dffe1bd06f44bf
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. La largeur de la colonne État des suites s'applique aussi au tableau des chantiers, 30 % plus haut | lib/overview-page-follow-ups.mjs:12 | corrigé (b1587fb) |
+
+- Informations :
+  - Le contenu du tableau des chantiers n'a pas changé, hors « Lignes affichées : ».
+  - Les tests adaptés (U11) protègent toujours ce qu'ils protégeaient, plus strictement pour l'ordre et le nombre.
+  - Une origine rattachée à plusieurs EPIC n'est couverte par aucun test (D1, choix consigné).
+  - Le repli d'un état inconnu n'est pas testé ; il existait avant la tranche.
+- Bilan de la revue : AC-12 et AC-19 couverts ; page essayée dans Chromium sur 161 suites, clavier et sans JavaScript compris ; la sélection du relecteur pour « lenteur des tests » donne les mêmes quatre suites que la skill ; 18 mutations essayées, 14 vues par les tests, 4 sans gravité.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)

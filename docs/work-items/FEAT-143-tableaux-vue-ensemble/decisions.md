@@ -302,3 +302,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD4, condition sur l'état avant de lire `by`, sans effet : corrigé (42e06c2). Le modèle rend toujours `by` vide pour une suite ouverte.
 - AC-19, deux essais de `/atelier:follow-ups` sur ce dépôt : « lenteur des tests » retient EPIC-55/F1, TEC-75/F3, FEAT-65/F2 et FEAT-74/F4, dont aucune n'écrit « lenteur » ; « messages d'erreur peu clairs », sujet absent de la skill, en retient six, avec une raison quand le lien n'est pas évident.
 - Conséquence : un seul passage du surapprentissage ; la revue relit la correction.
+
+## 2026-12-27 (Claude) : revue de la tranche 6
+- RD7, régression due à U12 : corrigé (b1587fb). À 1400 px, la colonne État des chantiers repasse de 338 à 99 px et le tableau de 3079 à 2385 px de haut ; celui des suites ne change pas.
+- Écarté : une seconde revue, parce que la correction tient en une ligne de CSS et qu'elle est mesurée. Écarté aussi : un test, parce qu'une largeur ne se voit que dans un navigateur.
+- Conséquence : RD7 sera relu à la revue du chantier. Après tout changement d'aspect, regarder les deux tableaux.
