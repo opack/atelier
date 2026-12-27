@@ -199,3 +199,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Un module embarqué se reconnaît à son nom, `lib/*-script.mjs` ; le test vérifie que la page n'en embarque aucun autre, que chacun n'a aucun import, et que chaque fonction exportée, reconstruite depuis son texte dans un contexte sans API de node, rend le même résultat que l'originale sur un exemple.
 - Écarté : une liste de modules tenue à la main, parce qu'un nouveau module y serait oublié.
 - Conséquence : une fonction exportée sans exemple fait échouer le test.
+
+## 2026-12-27 (Claude) : relecture des tests de la tranche 4
+- D1, égalités après un tri précédent : test renforcé ; l'ordre par défaut doit départager, pas la seule stabilité du tri.
+- D2, AC-8 rattaché aussi à la tranche 5 : la tranche 4 trie des nombres donnés par les tests, la tranche 5 les calcule (identifiants, lots, états, avancement) et ses tests le vérifieront sur la page générée.
+- Écarté : avancer le calcul des rangs en tranche 4, parce qu'il appartient au rendu ; ne rien faire, parce qu'un rang alphabétique passerait tous les tests.
+- Conséquence : `plan.md` change, tranche 5.
