@@ -179,3 +179,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
 - 2026-12-27 : tests rouverts (gel quitté : 0433348116b8a3ce7ccd7f439a1c8f1be3854839) (Claude) : U3, clés state, lot et causes attendues par AC-1 et AC-3 dans WORK_ITEM_KEYS
 - 2026-12-27 : AC-2 limité aux chantiers dont la branche de base est inconnue, parce que sa lettre contredisait le §2 et AC-21 pour l'enfant d'un EPIC à branche d'intégration.
 - 2026-12-27 : tests regelés : 3980b54
+- 2026-12-27 : tests rouverts (gel quitté : 9521d582db0b025ac96eea0514eb46187dd4c659) (Claude) : U4, tests de la page qui décrivent les anciens tableaux, remplacés par AC-4
