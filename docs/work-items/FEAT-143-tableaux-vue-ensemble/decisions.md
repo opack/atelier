@@ -295,3 +295,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Une suite en cours montre « en cours » puis « FEAT-40 (branches) », sans « citée par ». Écarté : garder ce texte, propre à l'ancienne liste.
 - Rang de Suite : numéro de chantier × 1000 + numéro de suite ; rang de Close le : la date en nombre, vide si elle manque.
 - Essai dans Chromium sur 161 suites : aucune erreur, filtres et tri de 20 à 80 ms, l'autre tableau ne bouge pas. À reprendre : colonne État trop étroite, « Affichés » mal accordé.
+
+## 2026-12-27 (Claude) : aspect et surapprentissage, tranche 6
+- U12, colonne État trop étroite : Texte 45 %, État 25 % ; un nom de branche tient sur deux lignes au lieu de cinq. Écarté : l'interdire de se couper, parce que la plus longue branche fixerait la largeur.
+- U13, « Affichés » mal accordé avec des suites : « Lignes affichées : N sur M » dans les deux tableaux.
+- OD4, condition sur l'état avant de lire `by`, sans effet : corrigé (42e06c2). Le modèle rend toujours `by` vide pour une suite ouverte.
+- AC-19, deux essais de `/atelier:follow-ups` sur ce dépôt : « lenteur des tests » retient EPIC-55/F1, TEC-75/F3, FEAT-65/F2 et FEAT-74/F4, dont aucune n'écrit « lenteur » ; « messages d'erreur peu clairs », sujet absent de la skill, en retient six, avec une raison quand le lien n'est pas évident.
+- Conséquence : un seul passage du surapprentissage ; la revue relit la correction.
