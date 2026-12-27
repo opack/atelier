@@ -41,4 +41,4 @@ Questions if missing: is the cause or the symptom being fixed? Does already corr
 <!-- Out of scope, temporary workaround, user communication, other places where this pattern exists. Optional. -->
 
 ## Amendments
-<!-- After signature: one dated entry per change to the spec. -->
+<!-- After signature: one dated entry per change to the spec. A review point is cited there in one line that stands on its own: “SDn accepted: the threshold warns without blocking”. -->

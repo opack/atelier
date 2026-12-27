@@ -46,4 +46,4 @@ Questions if missing: who can read / write what, and where is authorization chec
 <!-- Datasets, accounts, cases to reproduce. Optional. -->
 
 ## Amendments
-<!-- After signature: one dated entry per change to the spec (date, what, why). -->
+<!-- After signature: one dated entry per change to the spec (date, what, why). A review point is cited there in one line that stands on its own: “SDn accepted: the threshold warns without blocking”. -->

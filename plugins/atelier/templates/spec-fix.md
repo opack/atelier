@@ -40,4 +40,4 @@ Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données dé
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
 
 ## Amendements
-<!-- Après signature : une entrée datée par modification de la spec. -->
+<!-- Après signature : une entrée datée par modification de la spec. Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->

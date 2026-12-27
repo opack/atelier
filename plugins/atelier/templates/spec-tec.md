@@ -42,4 +42,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - <ce qu'elle prouve> : `fichier › nom` -->
 
 ## Amendements
-<!-- Après signature : une entrée datée par modification de la spec. -->
+<!-- Après signature : une entrée datée par modification de la spec. Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->

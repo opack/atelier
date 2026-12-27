@@ -79,7 +79,7 @@ Une correction qui demande d'**amender la spec** arrête pour l'utilisateur, ave
 
 **Test de chantier non nommé** (`RD`) : il ne devient pas une preuve ; voir la fin de « Écart au plan », ci-dessous.
 
-Le traitement consigné commence par le mot-clé entre parenthèses :
+Le traitement consigné commence par le mot-clé entre parenthèses, avec un motif court ; le raisonnement d'un choix entré dans `decisions.md` y reste, `review.md` y renvoie en une ligne.
 - **correction du code** (`corrigé`, avec le commit) ; dans une revue d'ensemble, jamais sur la branche de l'EPIC (la garde d'écriture le refuse) : par un **enfant correctif** (`FIX` ou `REF`, `rel_parent` vers l'EPIC, ouvert par `/atelier:new`) fusionné dans la branche d'intégration, puis une nouvelle revue d'ensemble, consigné `corrigé (<ID de l'enfant>, fusion <commit>)` ; sinon en lançant `/atelier:build`, qui la confie à `atelier:implementer` (résumé ; accord de l'utilisateur, sauf pour une correction directe en `light` et toute correction en `minimal` ; commit dont la description commence par le point : `RB2 <description>` ; en compagnon, la description va au dépôt du client : elle décrit le comportement et ne cite aucun identifiant du compagnon, point de revue compris) ;
 - **test manquant ou faux** (`test ajouté`) : `/atelier:write-tests <raison>` (en TDD, il rouvre les tests figés) ; dans une revue d'ensemble, par un enfant correctif comme une correction du code ;
 - **spec fausse ou incomplète** (`spec amendée`) : `/atelier:amend` ;

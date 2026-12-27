@@ -45,4 +45,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
 
 ## Amendements
-<!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+<!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->
