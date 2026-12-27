@@ -4,6 +4,7 @@
 // `startTable` (overview-table-script.mjs).
 
 import { workItemNumber } from './identifiers.mjs'
+import { rowAnchor } from './overview-page-links.mjs'
 import { bulletList, filterBarHtml, identifier, identifierChoices, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { followUpReference } from './relations.mjs'
@@ -61,7 +62,7 @@ function closedAtCell({ closedAt }, { e }) {
 
 function row(followUp, writers) {
   const { e } = writers
-  const attributes = `id="${e(followUp.id)}" data-row data-filter-origin="${e(followUp.origin)}" data-filter-epic="${e(followUp.epics.join(' '))}" data-filter-state="${e(followUp.state)}"`
+  const attributes = `id="${e(rowAnchor(followUp.id))}" data-row data-filter-origin="${e(followUp.origin)}" data-filter-epic="${e(followUp.epics.join(' '))}" data-filter-state="${e(followUp.state)}"`
 
   return rowHtml(followUp, COLUMNS, attributes, writers)
 }

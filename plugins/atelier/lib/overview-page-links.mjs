@@ -1,11 +1,16 @@
 // The links of the page of the overview (FEAT-143): the identifiers of a text that lead to a row of its
-// tables. Pure: `escape` is given by the page.
+// tables, and the anchors of those rows. Pure: `escape` is given by the page.
 
 import { WORK_ITEM_TYPES } from './common.mjs'
 
 // An identifier, alone or with its follow-up (`TEC-1/F2`), and not a part of a longer word, of a file name
 // or of a branch name. The first group is the work item.
 const IDENTIFIER = new RegExp(`(?<![\\p{L}\\p{N}_/-])((?:${WORK_ITEM_TYPES.join('|')})-\\d+)(?:/F\\d+)?(?![\\p{L}\\p{N}_/-]|\\.\\p{L})`, 'gu')
+
+// The id of the row of `reference` (work item or follow-up), prefixed as every id of the page.
+export function rowAnchor(reference) {
+  return `atelier-${reference}`
+}
 
 // The function that writes a text of the model as `escape` does, then links its identifiers to the rows
 // that the page draws. A reference of follow-up without its row leads to its work item. For the content of
@@ -18,7 +23,7 @@ export function linkWriter(model, escape) {
   function linked(found, workItemId) {
     const target = [found, workItemId].find((candidate) => rows.has(candidate))
 
-    return target ? `<a href="#${target}">${found}</a>` : found
+    return target ? `<a href="#${rowAnchor(target)}">${found}</a>` : found
   }
 
   return (text) => escape(text).replace(IDENTIFIER, linked)

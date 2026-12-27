@@ -7,6 +7,7 @@
 
 import { workItemNumber } from './identifiers.mjs'
 import { byNumber } from './list.mjs'
+import { rowAnchor } from './overview-page-links.mjs'
 import { bulletList, identifier, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { countersHtml, FILTERS_STYLE, workItemsFilterBar } from './overview-page-work-items-filters.mjs'
@@ -118,7 +119,7 @@ function row(item, writers) {
   const filterValues = `data-filter-state="${e(item.state)}" data-filter-epic="${e(item.parent.join(' '))}" data-filter-type="${e(item.type)}"`
   const closed = isClosed(item) ? ' data-closed' : ''
 
-  return rowHtml(item, COLUMNS, `id="${e(item.id)}" class="state-${e(item.state)}" data-row ${filterValues}${closed}`, writers)
+  return rowHtml(item, COLUMNS, `id="${e(rowAnchor(item.id))}" class="state-${e(item.state)}" data-row ${filterValues}${closed}`, writers)
 }
 
 // The table with, above it, its counters and filters.

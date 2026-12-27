@@ -224,15 +224,11 @@ export function startTable(element, helpers) {
   }
 
   // A link to another address is followed by the browser, then by `hashchange`. A link to the current one
-  // sends no such event: a click on it is followed here, instead of by the browser.
+  // sends no such event: a click on it is followed here.
   function followLinkToSameAddress(event) {
     const link = event.target.closest('a')
     const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey
-    if (!link || opensElsewhere || link.hash !== view.location.hash) {
-      return
-    }
-    if (rowsByHash.has(link.hash)) {
-      event.preventDefault()
+    if (link && !opensElsewhere && link.hash === view.location.hash) {
       reachRow(link.hash)
     }
   }
