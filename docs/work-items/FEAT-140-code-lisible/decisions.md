@@ -100,3 +100,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 : les règles de lisibilité ont leur section dans chaque agent
 - Écarté : les répéter dans l'écriture, la passe et la correction, parce que trois copies divergent.
 - Conséquence : la passe et la correction renvoient à cette section.
+
+## 2026-12-27 : la clarté se juge à la revue de chaque tranche
+- Écarté : la juger aussi à la revue du chantier et de l'EPIC, parce que la spec vise le code de chaque tranche et que ces revues ne relisent pas ligne à ligne.
+- Conséquence : une correction faite pendant la revue du chantier n'a pas de jugement de clarté ; un chantier à tranche unique en a un.
+
+## 2026-12-27 : découper ou renommer n'est pas une remarque de minimalisme
+- Contexte : dans `reviewer`, « Code supprimable » demande une preuve par un test pour toute réécriture.
+- Écarté : ne rien préciser, parce qu'un point de clarté sans test serait déclassé en information.
+- Conséquence : seul le retrait ou la fusion d'un cas, d'une protection, d'un paramètre ou d'une valeur rendue demande une preuve.
+
+## 2026-12-27 : `test-reviewer` propose aussi la réécriture
+- Contexte : la spec ne le demande qu'à `reviewer` (SD6).
+- Écarté : signaler sans proposer, parce que `test-writer` ne saurait pas quoi corriger.
