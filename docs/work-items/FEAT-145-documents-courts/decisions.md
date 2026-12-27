@@ -106,7 +106,7 @@ Mots des skills et des agents avant la tranche 2 : 57 161 (AC-6 d'EPIC-131).
 | Motif d'un traitement | `review.md` | template `review`, `review` §3 |
 | Détail d'une décision de portée projet | l'ADR | template `decisions`, `plan` §5 |
 
-## 2026-12-27 : la liste des fichiers d'un FEAT va au plan
-- Contexte : RD7, les templates de spec et de plan demandaient tous deux les fichiers touchés.
-- Écarté : le faire pour tous les types, parce que FIX, REF et TEC se mènent souvent sans plan ; garder les deux listes, qui divergent dès que le plan change.
-- Conséquence : la spec d'un FEAT ne cite un fichier que s'il borne le périmètre.
+## 2026-12-27 : la liste des fichiers touchés va au plan, pour tous les types
+- Contexte : RD7 puis RD8, les templates de spec et de plan demandaient tous deux les fichiers touchés.
+- Écarté : le faire pour les FEAT seulement, premier choix de RD7, parce que FEAT-147 donne un plan à tous les types ; garder les deux listes, qui divergent dès que le plan change.
+- Conséquence : une spec ne cite un fichier que s'il borne le périmètre. Jusqu'à la livraison de FEAT-147, un FIX ou un TEC mené sans plan n'a pas cette liste.

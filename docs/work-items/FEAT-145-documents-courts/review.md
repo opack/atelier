@@ -104,7 +104,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD8. La raison consignée pour laisser les REF hors de la règle de RD7 est fausse : un REF a toujours un plan | decisions.md:111 | |
+| RD8. La raison consignée pour laisser les REF hors de la règle de RD7 est fausse : un REF a toujours un plan | decisions.md:111 | corrigé (9371ff8) : règle étendue à tous les types, la raison ne vaut plus |
 
 - Informations :
   - Les corrections ajoutent 11 mots aux skills : à remesurer pour le bilan.
