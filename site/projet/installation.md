@@ -41,7 +41,7 @@ En cloud, l’imbrication des sous-agents est souvent coupée : l’autopilot m�
 
 Une session cloud peut aussi interdire de pousser une autre branche que la sienne sans accord. `/atelier:new`, qui [crée la branche du chantier](../cycle/intention#avec-atelier), demande alors l’accord de la pousser une fois la spec commitée ; `/atelier:use`, `/atelier:move` et `/atelier:plan` le demandent aussi avant de pousser une telle branche. Pour le donner d’avance, `/atelier:init` propose d’inscrire une autorisation permanente dans la section Process du `CLAUDE.md` ; elle ne vaut pas avec un [dépôt compagnon](./compagnon). L’accord peut aussi se donner dans la demande.
 
-En cas de refus, rien n’est poussé : hors compagnon, ce qui n’est commité qu’en local disparaît avec le conteneur.
+En cas de refus, la branche n’est pas poussée : ce qui n’y est commité qu’en local disparaît avec le conteneur. Avec un compagnon, les documents sont poussés dans le compagnon ; seule la branche du projet n’est pas publiée.
 
 ## Régler son nom
 
