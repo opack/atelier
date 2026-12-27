@@ -105,3 +105,8 @@ Mots des skills et des agents avant la tranche 2 : 57 161 (AC-6 d'EPIC-131).
 | Point de relecture cité | spec ou `decisions.md` | `sign` §2, `adr` §3, `amend` §1, `build` §2, templates de spec et `decisions` |
 | Motif d'un traitement | `review.md` | template `review`, `review` §3 |
 | Détail d'une décision de portée projet | l'ADR | template `decisions`, `plan` §5 |
+
+## 2026-12-27 : la liste des fichiers d'un FEAT va au plan
+- Contexte : RD7, les templates de spec et de plan demandaient tous deux les fichiers touchés.
+- Écarté : le faire pour tous les types, parce que FIX, REF et TEC se mènent souvent sans plan ; garder les deux listes, qui divergent dès que le plan change.
+- Conséquence : la spec d'un FEAT ne cite un fichier que s'il borne le périmètre.

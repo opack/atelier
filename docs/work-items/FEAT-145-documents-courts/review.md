@@ -85,7 +85,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | RD4. Le modèle d'entrée de `decisions.md` contredit la règle de l'ADR écrite au-dessus | templates/decisions.md:12, templates/en/decisions.md | corrigé (4c469a5) |
 | RD5. `review` fait encore écrire des identifiants nus en `minimal` | skills/review/SKILL.md:65 | corrigé (4c469a5) |
 | RD6. Le plan ne cite pas la skill `adr`, modifiée par la tranche | plan.md:16 | corrigé (5c18d9a) |
-| RD7. Les templates de spec demandent les fichiers touchés, que la spec attribue à `plan.md` | templates/spec-feat.md:25 | |
+| RD7. Les templates de spec demandent les fichiers touchés, que la spec attribue à `plan.md` | templates/spec-feat.md:25 | corrigé (fa133e4) |
 
 - Informations :
   - Un changement de TDD s'écrit dans l'amendement, au plan et dans `decisions.md` : l'ADR 0063 l'impose, exception admise par l'ADR 0070.
