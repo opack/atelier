@@ -77,3 +77,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `test-reviewer` relève que « utilisateur » et « seul » cherchés séparément acceptent un message sans rapport, comme celui du refus « tests d'abord » (« seulement »).
 - Écarté : laisser le test tel quel, parce que seule la revue verrait un message vague.
 - Conséquence : le message de la garde dit « l'utilisateur seul » ou « seul l'utilisateur ».
+
+## 2026-12-26 : un dossier de références est « vide » s'il n'a aucune entrée
+- Contexte : `atelier status --json` rend `null` pour un dossier vide (AC-9), sans dire ce qu'il en est d'un dossier qui ne contient qu'un sous-dossier ou un fichier caché.
+- Écarté : chercher un fichier dans les sous-dossiers, parce que c'est plus de code pour un cas improbable.
+- Conséquence : un tel dossier rend son chemin ; l'agent n'y trouve rien à imiter et applique les règles seules.
