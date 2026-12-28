@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { isShown } from './helpers-overview-dom.mjs'
+import { isShown, isShownInSection } from './helpers-overview-dom.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { focusOn, hover, movePointerOut, popupContent, popupOf, pressKey, removeFocus } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
@@ -61,10 +61,10 @@ describe('popup of the page of the overview: the identifiers that open it', () =
 
     for (const model of EXAMPLES) {
       const document = openPage(model)
-      const links = linksOf(document).filter(isShown)
+      const links = linksOf(document).filter(isShownInSection)
       const texts = links.map((link) => link.textContent)
       const sections = new Set(links.map((link) => link.closest('section')))
-      assert.equal(sections.size, 5 - model.unavailable.length, 'sections avec des liens')
+      assert.equal(sections.size, 4 - model.unavailable.length, 'sections avec des liens')
       assert.ok(texts.includes('TEC-1') && texts.includes('TEC-1/F2'), 'liens vers un chantier clos et vers une suite')
 
       for (const link of links) {

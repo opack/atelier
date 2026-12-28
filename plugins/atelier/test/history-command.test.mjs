@@ -6,7 +6,7 @@ import { git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { NOW, attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
 import { historyCallsOf } from './helpers-history.mjs'
 import { historyPageOf } from './helpers-history.mjs'
-import { sectionTitled, visibleText } from './helpers-overview-page.mjs'
+import { elementWith, sectionTitled, visibleText } from './helpers-overview-page.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the window, the commits read and
 // their attachment to a work item by the identifier of their subject.
@@ -262,9 +262,9 @@ describe('atelier overview --html, history section', () => {
     commitAt(directory, 'docs(work-items): [FEAT-1] commit', { ...inWindow, ...addresses, author: 'Jean <jean@x.fr>' })
     commitAt(directory, 'chore: réparation\n\nAtelier-Bypass: panne', { ...inWindow, ...addresses, author: 'paul.b@y.example' })
     const html = historyPageOf(directory)
-    const section = visibleText(sectionTitled(html, 'Historique'))
-    for (const author of ['Jean jean', 'paul.b']) {
-      assert.ok(section.includes(author), `auteur « ${author} » absent : ${section}`)
+    const panel = elementWith(html, 'id="atelier-history"')
+    for (const [author, place] of [['Jean jean', panel], ['paul.b', sectionTitled(html, 'Incohérences')]]) {
+      assert.ok(visibleText(place).includes(author), `auteur « ${author} » absent : ${visibleText(place)}`)
     }
     assert.doesNotMatch(html, /@(x\.fr|y\.example|prive\.example)/)
   })

@@ -5,8 +5,11 @@ import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { modelOf, pageScripts } from './helpers-overview-page.mjs'
 import { workItemOf } from './helpers-overview-page.mjs'
+import { activityOf, commitOf, historyModelOf, historyReader } from './helpers-overview-history.mjs'
 import { focusOn, hover, popupContent, popupOf, pressKey } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
+import { tabsReader } from './helpers-overview-tabs.mjs'
+import { goBack } from './helpers-overview-window.mjs'
 import { readSource } from './helpers.mjs'
 
 // Rules of the JavaScript embedded in the overview page (ADR 0034): it comes from the modules
@@ -30,6 +33,28 @@ const RELATIONS = [
   { source: 'FIX-23', relation: 'replaces', target: 'FEAT-9', targetKnown: true },
 ]
 const EXAMPLES = {
+  'overview-history-script.mjs': {
+    startHistoryPanel: (startHistoryPanel) => {
+      const ids = ['FEAT-20', 'FIX-23']
+      const activities = ids.map((id) => activityOf(id, { commits: [commitOf(DAYS.first)] }))
+      const model = historyModelOf({ workItems: activities }, { workItems: ids.map((id) => workItemOf(id)) })
+      const document = openPage(model, { withScript: false })
+      startHistoryPanel(document)
+
+      const history = historyReader(document)
+      const actions = [
+        () => history.pressButtonOf('FEAT-20'),
+        () => history.pressButtonOf('FIX-23'),
+        () => pressKey(document, 'Escape'),
+        () => history.pressButtonOf('FEAT-20'),
+        () => history.close(),
+      ]
+      return actions.map((act) => {
+        act()
+        return { ids: history.shownIds(), focused: document.activeElement.textContent }
+      })
+    },
+  },
   'overview-popup-script.mjs': {
     relationsOf: (relationsOf) => ['FEAT-20', 'FEAT-9', 'FIX-23', 'TEC-1'].map((id) => relationsOf(RELATIONS, id)),
     startPopup: (startPopup, helpers) => {
@@ -119,6 +144,24 @@ const EXAMPLES = {
       return actions.map((act) => {
         act()
         return { ids: table.shownIds(), result: table.result(), sorts: table.sorts(), pressed: table.pressedCounters() }
+      })
+    },
+  },
+  'overview-tabs-script.mjs': {
+    startTabs: (startTabs) => {
+      const document = openPage(modelOf(), { withScript: false })
+      startTabs(document)
+
+      const tabs = tabsReader(document)
+      const actions = [
+        () => tabs.open('Relations'),
+        () => pressKey(document, 'ArrowRight'),
+        () => tabs.open('Incohérences'),
+        () => goBack(document),
+      ]
+      return actions.map((act) => {
+        act()
+        return { shown: tabs.shownSections(), selected: tabs.selectedTabs(), focused: tabs.focusedTab() }
       })
     },
   },

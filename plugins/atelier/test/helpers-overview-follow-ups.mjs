@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
+import { openTabOf } from './helpers-overview-window.mjs'
 
 // Shared by the tests of the table of the open follow-ups: the page given to them, and what its reader sees.
 
@@ -42,7 +43,13 @@ const followUpsInStates = (states) => states.map((state, index) => {
   return state === 'open' ? followUp : { ...followUp, state, by: [{ id: 'FEAT-40', state, branches: [] }] }
 })
 
-const followUpsOf = (document) => tableReader(document, 'Suite')
+// The table of the follow-ups of `document`, its tab open.
+function followUpsOf(document) {
+  const table = tableReader(document, 'Suite')
+  openTabOf(table.section)
+  return table
+}
+
 const openFollowUps = () => followUpsOf(openPage(MODEL))
 
 // Fails unless `table` shows the rows `ids`, and their number out of the total.

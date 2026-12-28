@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { isShown, shownText } from './helpers-overview-dom.mjs'
+import { activityOf, commitOf, historyModelOf } from './helpers-overview-history.mjs'
+import { modelOf, workItemOf } from './helpers-overview-page.mjs'
+import { focusOn, pressKey } from './helpers-overview-popup.mjs'
+import { openPage, tableReader } from './helpers-overview-table.mjs'
+import { tabsReader } from './helpers-overview-tabs.mjs'
+import { goBack, takeEffects } from './helpers-overview-window.mjs'
+
+// The tabs of the page of the overview: one section shown at a time, chosen with the mouse, the keyboard or the
+// address of the page. A link that opens the tab of a row: overview-page-follow-link.test.mjs. The bar that
+// stays visible at the top of the window is checked in a browser.
+
+const NAMES = ['Chantiers', 'Suites ouvertes', 'Incohérences', 'Relations']
+const MODEL = modelOf({ workItems: [workItemOf('FEAT-20')] })
+
+function open(options) {
+  const document = openPage(MODEL, options)
+  return { document, tabs: tabsReader(document) }
+}
+
+// Fails unless the section `name` is the only one shown, and its tab the only one selected.
+function assertOpened(tabs, name, message = name) {
+  assert.deepEqual(tabs.shownSections(), [name], `sections montrées (${message})`)
+  assert.deepEqual(tabs.selectedTabs(), [name], `onglets sélectionnés (${message})`)
+}
+
+describe('page of the overview: choosing a tab', () => {
+  it('quatre onglets, « Chantiers » ouvert quand l’adresse n’en désigne aucun [FEAT-151 AC-1]', () => {
+    for (const hash of ['', '#atelier-FEAT-999']) {
+      const { tabs } = open({ hash })
+
+      assert.deepEqual(tabs.names, NAMES)
+      assertOpened(tabs, 'Chantiers', `adresse « ${hash} »`)
+    }
+  })
+
+  it('à la souris, chaque onglet ne montre que sa section, dont il amène le haut à l’écran [FEAT-151 AC-1]', () => {
+    const { document, tabs } = open()
+
+    for (const name of ['Relations', 'Incohérences', 'Suites ouvertes', 'Chantiers']) {
+      takeEffects(document)
+      tabs.open(name)
+      assertOpened(tabs, name)
+      assert.ok(takeEffects(document).scrolled.at(-1) === tabs.sectionOf(name), `section « ${name} » pas amenée à l’écran`)
+    }
+  })
+
+  it('au clavier, les flèches passent d’un onglet à l’autre en boucle, Début et Fin vont au premier et au dernier ; l’onglet ouvert a le focus et la page ne défile pas [FEAT-151 AC-1]', () => {
+    const { document, tabs } = open()
+    const STEPS = [
+      ['ArrowRight', 'Suites ouvertes'],
+      ['ArrowRight', 'Incohérences'],
+      ['ArrowLeft', 'Suites ouvertes'],
+      ['End', 'Relations'],
+      ['ArrowRight', 'Chantiers'],
+      ['ArrowLeft', 'Relations'],
+      ['Home', 'Chantiers'],
+    ]
+
+    focusOn(tabs.tab('Chantiers'))
+    for (const [key, name] of STEPS) {
+      const pageScrolls = pressKey(document, key)
+      assertOpened(tabs, name, `${key} vers ${name}`)
+      assert.equal(tabs.focusedTab(), name, `focus après ${key}`)
+      assert.equal(pageScrolls, false, `défilement par ${key}`)
+    }
+  })
+
+  it('Espace ouvre l’onglet qui a le focus, sans faire défiler la page [FEAT-151 AC-1]', () => {
+    const { document, tabs } = open()
+
+    // A screen reader gives the focus to a tab that the Tab key does not reach.
+    tabs.tab('Incohérences').focus()
+    const pageScrolls = pressKey(document, ' ')
+    assertOpened(tabs, 'Incohérences')
+    assert.equal(tabs.focusedTab(), 'Incohérences')
+    assert.equal(pageScrolls, false)
+  })
+
+  it('chaque onglet est annoncé comme tel et relié à sa section ; la touche Tab n’atteint que celui qui est ouvert [FEAT-151 AC-1]', () => {
+    const { tabs } = open()
+
+    for (const name of NAMES) {
+      const tab = tabs.tab(name)
+      const section = tabs.sectionOf(name)
+      assert.equal(tab.getAttribute('role'), 'tab', name)
+      assert.ok(tab.closest('[role="tablist"]'), `onglet « ${name} » hors d’une liste d’onglets`)
+      assert.equal(tab.getAttribute('aria-controls'), section.getAttribute('id'), name)
+      assert.equal(section.getAttribute('role'), 'tabpanel', name)
+
+      tabs.open(name)
+      assert.deepEqual(tabs.tabsReachedByKey(), [name])
+    }
+  })
+})
+
+describe('page of the overview: the tab kept by the address', () => {
+  it('recharger la page rouvre l’onglet choisi [FEAT-151 AC-4]', () => {
+    for (const name of NAMES) {
+      const { document, tabs } = open()
+      tabs.open(name)
+
+      const reloaded = open({ hash: document.defaultView.location.hash })
+      assertOpened(reloaded.tabs, name)
+    }
+  })
+
+  it('recharger la page rouvre l’onglet choisi au clavier [FEAT-151 AC-4]', () => {
+    const STEPS = [
+      ['Chantiers', 'ArrowRight', 'Suites ouvertes'],
+      ['Chantiers', 'End', 'Relations'],
+      ['Incohérences', ' ', 'Incohérences'],
+    ]
+
+    for (const [focusedName, key, openedName] of STEPS) {
+      const { document, tabs } = open()
+      tabs.tab(focusedName).focus()
+      pressKey(document, key)
+
+      const reloaded = open({ hash: document.defaultView.location.hash })
+      assertOpened(reloaded.tabs, openedName, `touche « ${key} »`)
+    }
+  })
+
+  it('le retour en arrière rouvre l’onglet précédent [FEAT-151 AC-4]', () => {
+    const { document, tabs } = open()
+
+    tabs.open('Incohérences')
+    tabs.open('Relations')
+    goBack(document)
+    assertOpened(tabs, 'Incohérences', 'premier retour')
+    goBack(document)
+    assertOpened(tabs, 'Chantiers', 'retour à l’ouverture')
+  })
+})
+
+describe('page of the overview: tabs of unavailable sections', () => {
+  it('une section non disponible garde son onglet, qui montre la raison [FEAT-151 AC-5]', () => {
+    const SECTIONS = { workItems: 'Chantiers', followUps: 'Suites ouvertes', problems: 'Incohérences', relations: 'Relations' }
+
+    for (const [section, name] of Object.entries(SECTIONS)) {
+      const tabs = tabsReader(openPage({ ...MODEL, unavailable: [{ section, reason: 'refs-unreadable' }] }))
+      assert.deepEqual(tabs.names, NAMES)
+
+      tabs.open(name)
+      assertOpened(tabs, name)
+      assert.match(shownText(tabs.sectionOf(name)), /non disponible.*refs-unreadable/)
+    }
+  })
+
+  it('une partie non disponible que la page ne connaît pas reste dite, quel que soit l’onglet ouvert [FEAT-151 AC-5]', () => {
+    const document = openPage({ ...MODEL, unavailable: [{ section: 'deliveries', reason: 'refs-unreadable' }] })
+    const tabs = tabsReader(document)
+
+    for (const name of NAMES) {
+      tabs.open(name)
+      assert.match(shownText(document.querySelector('main')), /deliveries.*refs-unreadable/, name)
+    }
+  })
+})
+
+describe('page of the overview: sections without the script', () => {
+  it('les quatre sections sont montrées à la suite et chaque lien du bandeau, qui n’est pas annoncé comme un onglet, mène à la sienne [FEAT-151 AC-22]', () => {
+    const { document, tabs } = open({ withScript: false })
+    assert.deepEqual(tabs.names, NAMES)
+    assert.deepEqual(tabs.shownSections(), NAMES)
+    assert.equal(document.querySelectorAll('[role="tablist"], [role="tab"], [role="tabpanel"]').length, 0)
+
+    for (const name of NAMES) {
+      takeEffects(document)
+      tabs.open(name)
+      const { scrolled } = takeEffects(document)
+      assert.ok(scrolled.length === 1 && scrolled[0] === tabs.sectionOf(name), `lien « ${name} »`)
+      assert.ok(shownText(tabs.sectionOf(name)).startsWith(name), `titre de la section « ${name} »`)
+    }
+  })
+
+  it('la colonne « Historique » n’est montrée que par le script, et le panneau est masqué à l’ouverture avec ou sans lui [FEAT-151 AC-22]', () => {
+    const ids = ['FEAT-20', 'FEAT-21']
+    const activity = activityOf('FEAT-20', { commits: [commitOf('2026-12-02T10:00:00.000Z')] })
+    const model = historyModelOf({ workItems: [activity] }, { workItems: ids.map((id) => workItemOf(id)) })
+
+    for (const withScript of [false, true]) {
+      const document = openPage(model, { withScript })
+      const table = tableReader(document, 'Identifiant')
+      const column = [table.headers.get('Historique'), ...ids.map((id) => table.cell(id, 'Historique'))]
+
+      assert.deepEqual(column.map(isShown), column.map(() => withScript), `script : ${withScript}`)
+      assert.equal(isShown(document.getElementById('atelier-history')), false, `panneau, script : ${withScript}`)
+    }
+  })
+})

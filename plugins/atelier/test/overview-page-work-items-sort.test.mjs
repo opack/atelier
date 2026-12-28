@@ -6,7 +6,7 @@ import { openPage, openWorkItems, tableReader } from './helpers-overview-table.m
 // Sort of the table of the work items by its headers: the script of the page is run on the generated
 // page, then the headers are clicked as a reader does.
 
-const COLUMNS = ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Avancement', 'Causes', 'Branche']
+const COLUMNS = ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Avancement', 'Causes', 'Branche', 'Historique']
 const CLOSED = { status: 'done', step: 'done', closed: true }
 const UNREADABLE = { step: 'unreadable', unreadable: { file: 'docs/work-items/FEAT-1-x/spec.md', key: 'language', value: 'de' } }
 

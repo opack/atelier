@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { emit, isShown, pageOf, shownTexts, underPointer } from './helpers-overview-dom.mjs'
+import { isShown, shownTexts, underPointer } from './helpers-overview-dom.mjs'
+import { emit, isReachedByTab, moveFocus, NO_MODIFIER_KEY, pageOf, sendMove } from './helpers-overview-nodes.mjs'
+import { openTabOf } from './helpers-overview-window.mjs'
 
 // The popup of the identifiers of the overview page as its reader uses it: the pointer, the focus and the keys
 // that open and close it, and what it shows. It is found by the `aria-describedby` of an identifier.
@@ -8,33 +10,15 @@ import { emit, isShown, pageOf, shownTexts, underPointer } from './helpers-overv
 
 const pageOfDocument = (document) => pageOf(document.querySelector('html'))
 
-// Sends `left` from `previous` and `entered` from `next` (null: outside the page), each one naming the other.
-function sendMove({ previous, next, left, entered }) {
-  if (previous === next) {
-    return
-  }
-  if (previous) {
-    emit(previous, left, { relatedTarget: next })
-  }
-  if (next) {
-    emit(next, entered, { relatedTarget: previous })
-  }
-}
-
 function movePointer(page, target) {
   const previous = page.pointed
   page.pointed = target
   sendMove({ previous, next: target, left: 'mouseout', entered: 'mouseover' })
 }
 
-function moveFocus(page, target) {
-  const previous = page.focused
-  page.focused = target
-  sendMove({ previous, next: target, left: 'focusout', entered: 'focusin' })
-}
-
-// Moves the pointer onto `element`, from where it was.
+// Moves the pointer onto `element`, its tab open, from where it was.
 export function hover(element) {
+  openTabOf(element)
   assert.ok(isShown(element), `élément masqué, impossible à survoler : ${element.textContent}`)
   movePointer(pageOf(element), underPointer(element))
 }
@@ -44,11 +28,10 @@ export function movePointerOut(document) {
   movePointer(pageOfDocument(document), null)
 }
 
-// Gives the focus to `element`, a link or an element that the Tab key reaches.
+// Gives the focus to `element`, its tab open, with the Tab key.
 export function focusOn(element) {
-  const isLink = element.localName === 'a' && element.hasAttribute('href')
-  const isReached = isLink || element.getAttribute('tabindex') === '0'
-  assert.ok(isShown(element) && isReached, `élément qui ne reçoit pas le focus : ${element.textContent}`)
+  openTabOf(element)
+  assert.ok(isReachedByTab(element), `élément qui ne reçoit pas le focus : ${element.textContent}`)
   moveFocus(pageOf(element), element)
 }
 
@@ -57,10 +40,11 @@ export function removeFocus(document) {
   moveFocus(pageOfDocument(document), null)
 }
 
-// Presses the key `key`, on what has the focus.
+// Presses the key `key`, on what has the focus. Returns whether the browser then does what it does by itself
+// for this key, such as scrolling the page.
 export function pressKey(document, key) {
   const target = pageOfDocument(document).focused ?? document.querySelector('body')
-  emit(target, 'keydown', { key })
+  return emit(target, 'keydown', { ...NO_MODIFIER_KEY, key })
 }
 
 // ---------- What the popup shows ----------

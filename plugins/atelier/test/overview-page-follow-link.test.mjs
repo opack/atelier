@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 import { isShown } from './helpers-overview-dom.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { openPage, rowNameOf, tableReader } from './helpers-overview-table.mjs'
+import { tabsReader } from './helpers-overview-tabs.mjs'
 import { followLink, goBack, takeEffects } from './helpers-overview-window.mjs'
 
 // Following a link of the page of the overview to a row, hidden or not: what its table then shows, and the row
@@ -260,6 +261,8 @@ describe('page of the overview: the same link again, and the address of the page
     follow('FIX-21')
     workItems.search('lenteur')
     takeEffects(document)
+    // The link followed is in another tab: the first step back returns to that tab, the second to the row.
+    goBack(document)
     goBack(document)
     assertReached(document, 'FEAT-22')
     assert.deepEqual(workItems.shownIds(), SHOWN_AT_OPENING)
@@ -276,5 +279,50 @@ describe('page of the overview: the same link again, and the address of the page
       follow('FEAT-32')
       assertReached(document, 'FEAT-32', hash)
     }
+  })
+})
+
+describe('page of the overview: following a link to a row of another tab', () => {
+  // Fails unless the tab `name` is the only one selected, and its section the only one shown.
+  function assertTabOpened(document, name) {
+    const tabs = tabsReader(document)
+    assert.deepEqual([tabs.selectedTabs(), tabs.shownSections()], [[name], [name]])
+  }
+
+  it('l’onglet de la ligne s’ouvre d’abord : la ligne, même masquée par un filtre, est amenée à l’écran et surlignée [FEAT-151 AC-3]', () => {
+    const EXAMPLES = [
+      { id: 'FEAT-22', tab: 'Chantiers', hide: ({ workItems }) => workItems.search('lenteur') },
+      { id: 'FEAT-31/F1', tab: 'Suites ouvertes', hide: ({ followUps }) => followUps.search('zone') },
+    ]
+
+    for (const { id, tab, hide } of EXAMPLES) {
+      const page = open()
+
+      hide(page)
+      tabsReader(page.document).open('Incohérences')
+      page.follow(id)
+      assertReached(page.document, id)
+      assertTabOpened(page.document, tab)
+    }
+  })
+
+  it('la page ouverte à l’adresse d’une ligne ouvre son onglet et montre la ligne, même close [FEAT-151 AC-3]', () => {
+    for (const [id, tab] of [['FEAT-32', 'Chantiers'], ['FEAT-31/F1', 'Suites ouvertes']]) {
+      const { document } = open(`#atelier-${id}`)
+
+      assertReached(document, id)
+      assertTabOpened(document, tab)
+    }
+  })
+
+  it('un second clic sur un lien de l’onglet de la ligne, l’adresse étant la même, l’amène et la surligne de nouveau [FEAT-151 AC-3]', () => {
+    const { document, workItems, follow } = open()
+    const citingCell = workItems.cell('FEAT-20', 'EPIC')
+
+    follow('EPIC-2', citingCell)
+    workItems.search('lenteur')
+    follow('EPIC-2', citingCell)
+    assertReached(document, 'EPIC-2')
+    assert.deepEqual(workItems.shownIds(), SHOWN_AT_OPENING)
   })
 })

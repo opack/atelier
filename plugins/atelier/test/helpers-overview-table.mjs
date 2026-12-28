@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
-import { chooseOption, chosenOption, click, documentOf, isShown, shownText, shownTexts, typeText } from './helpers-overview-dom.mjs'
+import { chooseOption, chosenOption, click, documentOf, isShownInSection, shownText, shownTexts, typeText } from './helpers-overview-dom.mjs'
 import { pageScripts } from './helpers-overview-page.mjs'
-import { openWindow, scrollToAnchor } from './helpers-overview-window.mjs'
+import { openTabOf, openWindow, scrollToAnchor } from './helpers-overview-window.mjs'
 
 // A table of the overview page as its reader uses it: what is shown, and the counters, the sort buttons, the
 // lists, the fields and the search found by their texts; and the links of the page, by the row they lead to.
+// A gesture opens the tab of the table first; a reading says what the table shows once its tab is open.
 
 // The document of the page of `model`, opened at the anchor `hash`, its script run with the window and the
 // document alone, unless `withScript` is false.
@@ -24,8 +25,9 @@ export function openPage(model, { withScript = true, hash = '' } = {}) {
 
 const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
 
-// The title of a column: the first text of its header, which its sort buttons may follow.
-const titleOf = (header) => shownTexts(header)[0]
+// The title of a column: the first text of its header, which its sort buttons may follow. A header hidden
+// without the script has no such button.
+const titleOf = (header) => shownTexts(header)[0] ?? textOf(header)
 const isPressed = (button) => button.getAttribute('aria-pressed') === 'true'
 
 // The name of the row that holds `element`: the text of its first cell, or null outside the rows of a table.
@@ -66,7 +68,7 @@ export function tableReader(document, firstColumn) {
   const buttonsOutsideTable = () => [...section.querySelectorAll('button')].filter((button) => !button.closest('table'))
   // A counter is shown and reads the label of its state and a number, in any order.
   const counters = () => buttonsOutsideTable()
-    .filter((button) => isShown(button) && /\d/.test(textOf(button)))
+    .filter((button) => isShownInSection(button) && /\d/.test(textOf(button)))
     .map((button) => ({ button, label: textOf(button).replace(/[\d\s:()]+/g, ' ').trim(), count: Number(/\d+/.exec(textOf(button))[0]) }))
 
   const list = (label) => only([...section.querySelectorAll('select')].filter((select) => labelOf(select, section) === label), `liste « ${label} »`)
@@ -78,19 +80,28 @@ export function tableReader(document, firstColumn) {
   // Its text is free: the only button that is neither a counter nor « Montrer les clos ».
   const resetButton = () => only(buttonsOutsideTable().filter((candidate) => !/\d|Montrer les clos/.test(textOf(candidate))), 'bouton de remise à zéro')
 
-  const sortButtons = (column) => [...headers.get(column).querySelectorAll('button')]
+  function assertColumn(column) {
+    assert.ok(headers.has(column), `colonne « ${column} » absente : ${[...headers.keys()].join(' | ')}`)
+  }
+
+  function sortButtons(column) {
+    assertColumn(column)
+    return [...headers.get(column).querySelectorAll('button')]
+  }
+
   // `key`: the text of the button; the title of the column when it has only one.
   const sortButton = (column, key = column) => only(sortButtons(column).filter((candidate) => textOf(candidate) === key), `bouton de tri « ${key} » de « ${column} »`)
-  const liveRegion = () => only([...section.querySelectorAll('[aria-live]')].filter(isShown), 'zone aria-live montrée')
+  const liveRegion = () => only([...section.querySelectorAll('[aria-live]')].filter(isShownInSection), 'zone aria-live montrée')
 
   // The rows that fill every column (not a message), in the order of the page.
   const cellsOfShownRows = () => [...table.querySelectorAll('tbody tr')]
-    .filter(isShown)
+    .filter(isShownInSection)
     .map((row) => [...row.querySelectorAll('td')])
     .filter((cells) => cells.length === headers.size)
 
   // The cell of the column `column` in the row whose first cell reads `id`, shown or not.
   function cell(id, column) {
+    assertColumn(column)
     const row = only([...table.querySelectorAll('tbody tr')].filter((candidate) => rowNameOf(candidate) === id), `ligne « ${id} »`)
     return row.querySelectorAll('td')[[...headers.keys()].indexOf(column)]
   }
@@ -106,6 +117,12 @@ export function tableReader(document, firstColumn) {
     const suggestionList = section.ownerDocument.getElementById(suggestionField(label).getAttribute('list'))
     assert.equal(suggestionList?.localName, 'datalist', `suggestions du champ « ${label} »`)
     return [...suggestionList.querySelectorAll('option')].map((option) => [option.value, textOf(option)])
+  }
+
+  // `act` as the reader does it: once the tab of the table is open.
+  const gesture = (act) => (...values) => {
+    openTabOf(section)
+    act(...values)
   }
 
   return {
@@ -126,7 +143,7 @@ export function tableReader(document, firstColumn) {
     cell,
     // The numbers of the live region: the rows shown, and the total.
     result: () => (textOf(liveRegion()).match(/\d+/g) ?? []).map(Number),
-    saysNoResult: () => /\baucun/i.test(shownText(section)),
+    saysNoResult: () => /\baucun/i.test(shownText(table.closest('[data-table]'))),
     sorts: () => [...headers.values()].map((header) => header.getAttribute('aria-sort')),
     // The sort buttons announced as active: [column, key].
     activeSorts: () => [...headers.keys()].flatMap((column) => sortButtons(column).filter(isPressed).map((active) => [column, textOf(active)])),
@@ -144,15 +161,15 @@ export function tableReader(document, firstColumn) {
       pressedButtons: [...section.querySelectorAll('[aria-pressed="true"]')].map(textOf),
     }),
 
-    sortBy: (column, key) => click(sortButton(column, key)),
-    clickCounter: (label) => click(counter(label).button),
-    press: (text) => click(button(text)),
-    reset: () => click(resetButton()),
-    choose: (label, option) => chooseOption(list(label), option),
+    sortBy: gesture((column, key) => click(sortButton(column, key))),
+    clickCounter: gesture((label) => click(counter(label).button)),
+    press: gesture((text) => click(button(text))),
+    reset: gesture(() => click(resetButton())),
+    choose: gesture((label, option) => chooseOption(list(label), option)),
     // Back to the first option, which filters nothing.
-    release: (label) => chooseOption(list(label), textOf(list(label).querySelector('option'))),
-    typeIn: (label, text) => typeText(suggestionField(label), text),
-    search: (text) => typeText(searchField(), text),
+    release: gesture((label) => chooseOption(list(label), textOf(list(label).querySelector('option')))),
+    typeIn: gesture((label, text) => typeText(suggestionField(label), text)),
+    search: gesture((text) => typeText(searchField(), text)),
   }
 }
 

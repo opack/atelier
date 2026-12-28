@@ -1,92 +1,75 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
-import { foldedBlocks, modelOf, sectionTitled, unfolded, visibleText, workItemOf } from './helpers-overview-page.mjs'
+import { shownText } from './helpers-overview-dom.mjs'
+import { activityOf, assertInOrder, bypassOf, commitOf, historyModelOf, mergeOf, signatureOf, verdictOf } from './helpers-overview-history.mjs'
+import { elementWith, foldedBlocks, sectionTitled, unfolded, visibleText, workItemOf, workItemsTable } from './helpers-overview-page.mjs'
+import { openPage } from './helpers-overview-table.mjs'
 
-// The section « Historique » of the page of the overview (FEAT-90): rendered from a given model
-// (`history` of the contract), without a repository.
+// The history in the page of the overview (FEAT-90): its window above the table of the work items, the block of
+// each work item, and what has no work item, at the end of « Incohérences ». Rendered from a given model
+// (`history` of the contract), without a repository. The column and the panel that show a block:
+// overview-page-history-panel.test.mjs.
 
-const TITLE = 'Historique'
-const UNATTACHED = 'Sans chantier'
+const PROBLEMS = 'Incohérences'
+const UNATTACHED = 'Sans chantier (30 derniers jours)'
 
-let commitCount = 0
-// A commit of the contract, committed at `committedAt`; `fields` replaces the defaults.
-const commitOf = (committedAt, fields = {}) => ({ repository: 'project', hash: String(++commitCount).padStart(40, 'a'), committedAt, author: 'Zoé', subject: 'chore: sujet', ...fields })
-const signatureOf = (date, commit, fields = {}) => ({ kind: 'signature', date, dateFromCommit: false, signedBy: 'Opack', commit, ...fields })
-const verdictOf = (date, commit, fields = {}) => ({ kind: 'verdict', date, dateFromCommit: false, verdict: 'livré conforme', commit, ...fields })
-// A merge, or a closure with `kind`: always dated by its commit, `dateFromCommit` false.
-const mergeOf = (commit, kind = 'merge') => ({ kind, date: commit.committedAt, dateFromCommit: false, commit })
-const bypassOf = (commit, ...reasons) => ({ commit, reasons })
-// A work item of `history.workItems`; `fields` replaces the empty defaults.
-const activityOf = (id, fields = {}) => ({ id, decisions: [], bypasses: [], commits: [], ...fields })
+const pageOf = (fields, modelFields) => renderOverviewPage(historyModelOf(fields, modelFields))
 
-// The page of a model whose `history` has `fields` in place of the defaults (30 days before 2026-12-08 18:30 UTC, no action).
-const pageOf = (fields = {}, modelFields = {}) => {
-  const { history } = modelOf()
-  return renderOverviewPage(modelOf({ workItems: [workItemOf('FEAT-20')], history: { ...history, ...fields }, ...modelFields }))
+// The work items that have a block, in order, and the block of one of them.
+const blockIds = (html) => [...html.matchAll(/ data-history-of="([^"]*)"/g)].map(([, id]) => id)
+const blockOf = (html, id) => elementWith(html, `data-history-of="${id}"`)
+
+// The titles of the parts of « Incohérences », in order.
+const problemTitles = (html) => [...sectionTitled(html, PROBLEMS).matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi)].map(([, title]) => visibleText(title))
+
+// What the end of « Incohérences » shows, without unfolding, under the title of what has no work item.
+function unattachedText(html) {
+  const text = visibleText(unfolded(sectionTitled(html, PROBLEMS)))
+  const [, ...afterTitle] = text.split(UNATTACHED)
+  assert.equal(afterTitle.length, 1, `« ${UNATTACHED} » attendu une fois : ${text}`)
+  return afterTitle[0]
 }
-const sectionOf = (fields, modelFields) => sectionTitled(pageOf(fields, modelFields), TITLE)
 
-// The blocks of the section, in order: [{ heading (visible text of its <h3>), body (HTML up to the next <h3>) }].
-const blocksOf = (section) => section.split(/(?=<h3\b)/i).slice(1).map((block) => {
-  const [whole, heading] = block.match(/^<h3\b[^>]*>([\s\S]*?)<\/h3>/i)
-  return { heading: visibleText(heading), body: block.slice(whole.length) }
-})
-
-// The body of the single block whose heading starts with `start` (an identifier or « Sans chantier »).
-function blockOf(section, start) {
-  const blocks = blocksOf(section)
-  const found = blocks.filter(({ heading }) => heading.split(/[\s:]/)[0] === start || heading === start)
-  assert.equal(found.length, 1, `un bloc attendu pour ${start} : ${blocks.map(({ heading }) => heading).join(' | ')}`)
-  return found[0].body
-}
+// What the page says above the table of the work items, without unfolding.
+const textAboveTable = (html) => workItemsTable(unfolded(html)).textAbove
 
 // What the block of FEAT-20 shows without unfolding, when `decision` is its only action.
-const decisionText = (decision) => visibleText(unfolded(blockOf(sectionOf({ workItems: [activityOf('FEAT-20', { decisions: [decision] })] }), 'FEAT-20')))
-
-// Fails unless the texts of `expected` are all in `text`, in this order.
-function assertInOrder(text, expected) {
-  const positions = expected.map((part) => text.toLowerCase().indexOf(part.toLowerCase()))
-  expected.forEach((part, index) => assert.ok(positions[index] >= 0, `« ${part} » absent : ${text}`))
-  assert.deepEqual(positions, [...positions].sort((a, b) => a - b), `ordre attendu ${expected.join(' > ')} : ${text}`)
-}
+const decisionText = (decision) => visibleText(unfolded(blockOf(pageOf({ workItems: [activityOf('FEAT-20', { decisions: [decision] })] }), 'FEAT-20')))
 
 const occurrences = (text, part) => text.split(part).length - 1
 
-describe('section « Historique » of the page: place, window and counts', () => {
-  it('la section vient entre « Incohérences » et « Relations » et affiche les bornes de la fenêtre [FEAT-90 AC-16]', () => {
+describe('history of the page: window and counts', () => {
+  it('aucune section n’est consacrée à l’historique, dont les bornes se lisent au-dessus du tableau des chantiers [FEAT-90 AC-16]', () => {
     const html = pageOf()
     const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((match) => visibleText(match[1]))
-    const place = headings.indexOf(TITLE)
-    assert.deepEqual(headings.slice(place - 1, place + 2), ['Incohérences', TITLE, 'Relations'], headings.join(' | '))
-    assertInOrder(visibleText(sectionTitled(html, TITLE)), ['2026-11-08', '2026-12-08'])
+    const place = headings.indexOf(PROBLEMS)
+    assert.deepEqual(headings.slice(place), [PROBLEMS, 'Relations'], headings.join(' | '))
+    assertInOrder(textAboveTable(html), ['2026-11-08', '2026-12-08'])
   })
 
-  it('sans aucune action, la section le dit, sans bloc ni nombre de commits non rattachés [FEAT-90 AC-16]', () => {
-    const section = sectionOf()
-    assert.match(visibleText(section), /aucune action/i)
-    assert.deepEqual(blocksOf(section), [])
-    assert.doesNotMatch(visibleText(section), /non rattaché/i)
-    const active = sectionOf({ workItems: [activityOf('FEAT-20', { commits: [commitOf('2026-12-02T10:00:00.000Z')] })] })
-    assert.doesNotMatch(visibleText(active), /aucune action/i)
-    assert.equal(blocksOf(active).length, 1, 'pas de bloc « Sans chantier » vide')
-    const isolated = sectionOf({ unattachedBypasses: [bypassOf(commitOf('2026-12-02T10:00:00.000Z'), 'essai')] })
-    assert.doesNotMatch(visibleText(isolated), /aucune action/i)
-    assert.match(visibleText(unfolded(blockOf(isolated, UNATTACHED))), /essai/)
+  it('sans aucune action, ni bloc ni nombre de commits non rattachés [FEAT-90 AC-16]', () => {
+    const inactive = pageOf()
+    assert.deepEqual([blockIds(inactive), problemTitles(inactive)], [[], []])
+    assert.doesNotMatch(visibleText(inactive), /non rattaché/i)
+    const active = pageOf({ workItems: [activityOf('FEAT-20', { commits: [commitOf('2026-12-02T10:00:00.000Z')] })] })
+    assert.deepEqual([blockIds(active), problemTitles(active)], [['FEAT-20'], []], 'pas de bloc « Sans chantier » vide')
+    const isolated = pageOf({ unattachedBypasses: [bypassOf(commitOf('2026-12-02T10:00:00.000Z'), 'essai')] })
+    assert.match(unattachedText(isolated), /essai/)
   })
 
   it('le nombre de commits non rattachés, visible sans déplier, même quand rien d’autre n’est montré ; omis s’il est nul [FEAT-90 AC-16]', () => {
     const workItems = [activityOf('FEAT-20', { commits: [commitOf('2026-12-02T10:00:00.000Z')] })]
     for (const shown of [{ workItems }, {}]) {
-      assert.match(visibleText(unfolded(sectionOf({ ...shown, unattachedCount: 12 }))), /\b12 commits non rattachés/)
+      assert.match(unattachedText(pageOf({ ...shown, unattachedCount: 12 })), /\b12 commits non rattachés/)
     }
-    assert.doesNotMatch(visibleText(sectionOf({ workItems, unattachedCount: 0 })), /non rattaché/i)
+    assert.doesNotMatch(visibleText(pageOf({ workItems, unattachedCount: 0 })), /non rattaché/i)
   })
 })
 
-describe('section « Historique » of the page: blocks', () => {
-  it('un bloc par chantier, titré par son identifiant et son titre, du plus récemment actif au plus ancien par date de commit ; « Sans chantier » en dernier, même plus récent [FEAT-90 AC-16]', () => {
-    const section = sectionOf({
+describe('history of the page: blocks', () => {
+  it('un bloc par chantier, titré par son identifiant et son titre, du plus récemment actif au plus ancien par date de commit ; ce qui est sans chantier, hors de ces blocs, même plus récent [FEAT-90 AC-16]', () => {
+    const html = pageOf({
       workItems: [
         // The most recent commit, but the oldest decision.
         activityOf('FIX-9', { decisions: [signatureOf('2026-11-20', commitOf('2026-11-20T10:00:00.000Z'))], commits: [commitOf('2026-12-07T10:00:00.000Z')] }),
@@ -95,20 +78,21 @@ describe('section « Historique » of the page: blocks', () => {
       ],
       unattachedBypasses: [bypassOf(commitOf('2026-12-08T10:00:00.000Z', { author: 'Yann' }), 'réparation du serveur')],
     }, { workItems: ['EPIC-1', 'FEAT-20', 'FIX-9'].map((id) => workItemOf(id)) })
-    const headings = blocksOf(section).map(({ heading }) => heading)
-    assert.equal(headings.length, 4, headings.join(' | '))
-    for (const [index, id] of ['FIX-9', 'FEAT-20', 'EPIC-1'].entries()) {
-      assert.ok(headings[index].startsWith(id) && headings[index].includes(`Titre de ${id}`), `${id} et son titre attendus en position ${index + 1} : ${headings.join(' | ')}`)
+    assert.deepEqual(blockIds(html), ['FIX-9', 'FEAT-20', 'EPIC-1'])
+    for (const id of blockIds(html)) {
+      const text = visibleText(blockOf(html, id))
+      assert.ok(text.startsWith(id) && text.includes(`Titre de ${id}`), `${id} et son titre attendus en tête de leur bloc : ${text}`)
+      assert.ok(!text.includes('réparation du serveur'), text)
     }
-    assert.equal(headings[3], UNATTACHED, headings.join(' | '))
-    const unattached = visibleText(unfolded(blockOf(section, UNATTACHED)))
+    assert.deepEqual(problemTitles(html), [UNATTACHED])
+    const unattached = unattachedText(html)
     for (const expected of ['réparation du serveur', '2026-12-08', 'Yann']) {
       assert.ok(unattached.includes(expected), `« ${expected} » absent : ${unattached}`)
     }
   })
 
   it('décisions et débrayages visibles et mêlés, du plus récent au plus ancien par date de commit, quelle que soit la date de la décision ; un débrayage montre toutes ses raisons, sa date et son auteur [FEAT-90 AC-16]', () => {
-    const text = visibleText(unfolded(blockOf(sectionOf({
+    const text = visibleText(unfolded(blockOf(pageOf({
       workItems: [activityOf('FEAT-20', {
         decisions: [verdictOf('2026-11-28', commitOf('2026-12-07T10:00:00.000Z')), signatureOf('2026-11-25', commitOf('2026-12-04T10:00:00.000Z'))],
         bypasses: [bypassOf(commitOf('2026-12-06T10:00:00.000Z', { author: 'Yann' }), 'réparation urgente', 'service arrêté'), bypassOf(commitOf('2026-12-02T10:00:00.000Z'), 'essai client')],
@@ -124,7 +108,7 @@ describe('section « Historique » of the page: blocks', () => {
   it('les autres commits dans un bloc replié dont le titre donne leur nombre, chacun avec son sujet, son auteur et sa date ; pas de repli sans autre commit [FEAT-90 AC-16]', () => {
     const commits = ['2026-12-07', '2026-12-06', '2026-12-05'].map((day, index) => commitOf(`${day}T10:00:00.000Z`, { author: `Auteur${index}`, subject: `feat(x): étape ${index}` }))
     const decisions = [signatureOf('2026-12-04', commitOf('2026-12-04T10:00:00.000Z'))]
-    const block = blockOf(sectionOf({ workItems: [activityOf('FEAT-20', { decisions, commits })] }), 'FEAT-20')
+    const block = blockOf(pageOf({ workItems: [activityOf('FEAT-20', { decisions, commits })] }), 'FEAT-20')
     const folded = foldedBlocks(block)
     assert.equal(folded.length, 1, 'un seul repli attendu')
     assert.doesNotMatch(folded[0], /<details\b[^>]*\bopen\b/i, 'replié par défaut')
@@ -136,16 +120,16 @@ describe('section « Historique » of the page: blocks', () => {
     }
     assert.match(visibleText(unfolded(block)), /Opack/)
     assert.doesNotMatch(visibleText(unfolded(block)), /étape/)
-    assert.deepEqual(foldedBlocks(blockOf(sectionOf({ workItems: [activityOf('FEAT-20', { decisions })] }), 'FEAT-20')), [])
+    assert.deepEqual(foldedBlocks(blockOf(pageOf({ workItems: [activityOf('FEAT-20', { decisions })] }), 'FEAT-20')), [])
   })
 })
 
-describe('section « Historique » of the page: decisions', () => {
+describe('history of the page: decisions', () => {
   it('les décisions d’un même commit dans l’ordre fusion, verdict, signature ; clôture en tête dans un compagnon, sans le mot fusion [FEAT-90 AC-16]', () => {
     for (const [mode, kind, word] of [['project', 'merge', 'fusion'], ['companion', 'closure', 'clôture']]) {
       const commit = commitOf('2026-12-05T10:00:00.000Z', { repository: mode })
       const workItems = [activityOf('FEAT-20', { decisions: [mergeOf(commit, kind), verdictOf('2026-12-04', commit), signatureOf('2026-12-01', commit)] })]
-      const text = visibleText(unfolded(blockOf(sectionOf({ workItems }, { mode }), 'FEAT-20')))
+      const text = visibleText(unfolded(blockOf(pageOf({ workItems }, { mode }), 'FEAT-20')))
       assertInOrder(text, [word, 'verdict', 'signature'])
       if (kind === 'closure') {
         assert.doesNotMatch(text, /fusion/i)
@@ -191,25 +175,76 @@ describe('section « Historique » of the page: decisions', () => {
   })
 })
 
-describe('section « Historique » of the page: incomplete history, merges not available', () => {
+describe('history of the page: incomplete history, merges not available', () => {
   const workItems = [activityOf('FEAT-20', { decisions: [signatureOf('2026-12-02', commitOf('2026-12-02T10:00:00.000Z'))] })]
 
-  it('historique incomplet : la section le dit, avec ou sans action ; complet, elle n’en parle pas [FEAT-90 AC-13]', () => {
+  it('historique incomplet : la page le dit au-dessus du tableau des chantiers, avec ou sans action ; complet, elle n’en parle pas [FEAT-90 AC-13]', () => {
     for (const shown of [{ workItems }, {}]) {
-      assert.match(visibleText(unfolded(sectionOf({ ...shown, incomplete: true }))), /incomplet/i)
-      assert.doesNotMatch(visibleText(sectionOf({ ...shown, incomplete: false })), /incomplet/i)
+      assert.match(textAboveTable(pageOf({ ...shown, incomplete: true })), /incomplet/i)
+      assert.doesNotMatch(visibleText(pageOf({ ...shown, incomplete: false })), /incomplet/i)
     }
   })
 
-  it('sans branche de référence, les fusions sont dites non disponibles avec la raison en toutes lettres, et le reste de la section est montré [FEAT-90 AC-14]', () => {
-    const textOf = (shown) => visibleText(unfolded(sectionOf({ ...shown, mergesUnavailable: 'no-reference-branch' }, { referenceBranch: null })))
+  it('sans branche de référence, les fusions sont dites non disponibles avec la raison en toutes lettres, au-dessus du tableau des chantiers, et le reste de l’historique est là [FEAT-90 AC-14]', () => {
+    const withoutMerges = (shown) => pageOf({ ...shown, mergesUnavailable: 'no-reference-branch' }, { referenceBranch: null })
     for (const shown of [{ workItems }, {}]) {
-      const text = textOf(shown)
+      const text = textAboveTable(withoutMerges(shown))
       assert.match(text, /fusions?\b.*non disponible/i)
       assert.match(text, /branche de référence introuvable/i)
       assert.doesNotMatch(text, /no-reference-branch/)
     }
-    assert.match(textOf({ workItems }), /Opack/)
-    assert.doesNotMatch(visibleText(sectionOf({ workItems })), /non disponible/i)
+    assert.match(visibleText(unfolded(blockOf(withoutMerges({ workItems }), 'FEAT-20'))), /Opack/)
+    assert.doesNotMatch(visibleText(pageOf({ workItems })), /non disponible/i)
+  })
+
+  it('la période et ses mentions se lisent au-dessus du tableau sans rien ouvrir ; historique complet, la période seule [FEAT-151 AC-9]', () => {
+    const INCOMPLETE = /historique incomplet/i
+    const NO_MERGES = /fusions non disponibles/i
+    const EXAMPLES = [
+      { fields: {}, mentions: [] },
+      { fields: { incomplete: true }, mentions: [INCOMPLETE] },
+      { fields: { mergesUnavailable: 'no-reference-branch' }, mentions: [NO_MERGES] },
+      { fields: { incomplete: true, mergesUnavailable: 'no-reference-branch' }, mentions: [INCOMPLETE, NO_MERGES] },
+    ]
+
+    for (const { fields, mentions } of EXAMPLES) {
+      const table = openPage(historyModelOf(fields)).querySelector('[data-table]')
+      const [aboveTable] = shownText(table.closest('section')).split(shownText(table))
+
+      assertInOrder(aboveTable, ['2026-11-08', '2026-12-08'])
+      assert.deepEqual([INCOMPLETE, NO_MERGES].filter((mention) => mention.test(aboveTable)), mentions, aboveTable)
+    }
+    assert.equal(textAboveTable(pageOf()), textAboveTable(pageOf({ workItems })), 'texte différent avec et sans action')
+  })
+})
+
+describe('history of the page: what has no work item', () => {
+  const unattachedBypasses = [bypassOf(commitOf('2026-12-02T10:00:00.000Z', { author: 'Yann' }), 'réparation du serveur')]
+  const DUPLICATE = { kind: 'branch', id: 'FIX-42', branches: ['fix/FIX-42-old', 'fix/FIX-42-new'] }
+  const withDuplicate = { problems: { ...historyModelOf().problems, duplicates: [DUPLICATE] } }
+
+  it('débrayages, puis nombre de commits, se lisent à la fin d’« Incohérences », sous leur titre, sans compter comme une incohérence [FEAT-151 AC-8]', () => {
+    const EXAMPLES = [
+      { fields: { unattachedBypasses, unattachedCount: 12 }, expected: ['réparation du serveur', '12 commits'] },
+      { fields: { unattachedBypasses }, expected: ['réparation du serveur'] },
+      { fields: { unattachedCount: 12 }, expected: ['12 commits'] },
+    ]
+
+    for (const { fields, expected } of EXAMPLES) {
+      const alone = pageOf(fields)
+      assert.deepEqual(problemTitles(alone), [UNATTACHED])
+      assertInOrder(visibleText(sectionTitled(alone, PROBLEMS)), ['Aucune incohérence', UNATTACHED, ...expected])
+
+      const besideDuplicate = pageOf(fields, withDuplicate)
+      assert.deepEqual(problemTitles(besideDuplicate), ['Doublons', UNATTACHED])
+      assertInOrder(unattachedText(besideDuplicate), expected)
+    }
+  })
+
+  it('sans débrayage ni commit sans chantier, leur titre est absent [FEAT-151 AC-8]', () => {
+    const workItems = [activityOf('FEAT-20', { commits: [commitOf('2026-12-02T10:00:00.000Z')] })]
+
+    assert.deepEqual(problemTitles(pageOf({ workItems })), [])
+    assert.deepEqual(problemTitles(pageOf({ workItems }, withDuplicate)), ['Doublons'])
   })
 })

@@ -173,6 +173,22 @@ function sectionTitled(html, title) {
   return sections[0]
 }
 
+// The single element of `html` whose start tag has `attribute` (`name="value"`), whole.
+export function elementWith(html, attribute) {
+  const startTags = [...html.matchAll(/<([a-z][\w-]*)\b[^>]*>/gi)].filter(([startTag]) => startTag.includes(` ${attribute}`))
+  assert.equal(startTags.length, 1, `un élément ${attribute} attendu, ${startTags.length} trouvé(s)`)
+
+  const [{ index: start, 1: tag }] = startTags
+  let depth = 0
+  for (const { index, 0: sameTag } of html.slice(start).matchAll(new RegExp(`</?${tag}\\b[^>]*>`, 'gi'))) {
+    depth += sameTag.startsWith('</') ? -1 : 1
+    if (depth === 0) {
+      return html.slice(start, start + index + sameTag.length)
+    }
+  }
+  assert.fail(`élément ${attribute} non refermé`)
+}
+
 // The `<svg>` elements of `html`, whole.
 function svgsOf(html) {
   return html.match(/<svg\b[\s\S]*?<\/svg>/gi) ?? []

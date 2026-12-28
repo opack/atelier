@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { embedJson, escapeHtml, renderOverviewPage } from '../lib/overview-page.mjs'
 import { decodeEntities, embeddedModel, modelOf, readyItemOf, visibleText, workItemOf } from './helpers-overview-page.mjs'
-import { sectionTitled, svgsOf } from './helpers-overview-page.mjs'
+import { elementWith, sectionTitled, svgsOf } from './helpers-overview-page.mjs'
 
 // Escaping in the page of the overview (FEAT-87 slice 2): every datum of the model goes through one
 // HTML escaping utility (text and attributes), the embedded model through one JSON escaping utility.
@@ -365,13 +365,17 @@ function trappedHistoryModel() {
 }
 
 describe('page of the overview with a trapped history', () => {
-  it('chantier, titre, sujet, auteur, signataire, verdict et raisons piégés échappés dans la section et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-90 AC-17]', () => {
+  it('chantier, titre, sujet, auteur, signataire, verdict et raisons piégés échappés dans le panneau, dans « Incohérences » et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-90 AC-17]', () => {
     const model = trappedHistoryModel()
     const html = renderOverviewPage(model)
     assertEscaped(html, model)
-    const text = visibleText(sectionTitled(html, 'Historique'))
-    for (const label of ['FEAT-20', 'titre', 'verdict-rendu', 'signataire', 'raison-1', 'raison-2', 'auteur-débrayage', 'sujet-ordinaire', 'auteur-ordinaire', 'raison-isolée', 'auteur-isolé']) {
-      assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    const panelText = visibleText(elementWith(html, 'id="atelier-history"'))
+    for (const label of ['FEAT-20', 'titre', 'verdict-rendu', 'signataire', 'raison-1', 'raison-2', 'auteur-débrayage', 'sujet-ordinaire', 'auteur-ordinaire']) {
+      assert.ok(panelText.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    }
+    const problemsText = visibleText(sectionTitled(html, 'Incohérences'))
+    for (const label of ['raison-isolée', 'auteur-isolé']) {
+      assert.ok(problemsText.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
     }
   })
 })
