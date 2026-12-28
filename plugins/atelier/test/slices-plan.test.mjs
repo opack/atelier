@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { sliceTddReasons } from '../lib/decisions-slices.mjs'
 import { planSliceCount, planSlices } from '../lib/slices.mjs'
 import { planForm } from '../lib/slices-plan.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
@@ -126,6 +127,57 @@ describe('reading the slices of the plan', () => {
       assert.notEqual(rewritten, PLAN, label)
       assertRead(rewritten, { slices: SLICES, reviewAgents: REVIEW_AGENTS }, { label })
     }
+  })
+
+  it('lit le titre « Revue du chantier » sans tenir compte de la casse [FEAT-134 AC-2]', () => {
+    for (const title of ['REVUE DU CHANTIER', 'revue du chantier']) {
+      assertRead(PLAN.replace('Revue du chantier', title), { slices: SLICES, reviewAgents: REVIEW_AGENTS }, { label: title })
+    }
+  })
+
+  it('ignore un commentaire HTML au milieu d’une ligne du tableau, « Détail » compris [FEAT-134 AC-1]', () => {
+    const annotated = PLAN
+      .replace('AC-1, AC-27', 'AC-1, <!-- AC-9, --> AC-27')
+      .replace('| non    | relu à l’écran |', '| non <!-- ou oui --> | relu à l’écran <!-- à confirmer --> |')
+
+    assertRead(annotated, { slices: SLICES, reviewAgents: REVIEW_AGENTS })
+    assert.equal(sliceTddReasons(annotated).get(2).reason, 'relu à l’écran')
+  })
+
+  it('ignore une ligne du tableau mise en commentaire et lit les suivantes [FEAT-134 AC-1]', () => {
+    const [analysis, ...otherSlices] = SLICES
+    const { implementer, 'overfit-checker': overfitChecker } = analysis.agents
+    const slices = [{ ...analysis, agents: { implementer, 'overfit-checker': overfitChecker } }, ...otherSlices]
+
+    const reviewerRow = PLAN.split('\n').find((line) => line.startsWith('| Agent `reviewer`'))
+    const comments = {
+      'commentaire sur une ligne': `<!-- ${reviewerRow} -->`,
+      'commentaire sur plusieurs lignes': `<!--\n${reviewerRow}\n-->`,
+    }
+    for (const [label, comment] of Object.entries(comments)) {
+      assertRead(PLAN.replace(reviewerRow, comment), { slices, reviewAgents: REVIEW_AGENTS }, { label })
+    }
+  })
+
+  it('prend pour du texte libre un tableau placé après un texte sous le titre [FEAT-134 AC-1]', () => {
+    const title = '### 3. Journal de l’essai'
+    const unconfigured = { number: 3, criteria: [], tdd: null, noCode: false, agents: {} }
+
+    const plan = PLAN.replace(title, `${title}\n\nTexte libre avant le tableau.`)
+    assertRead(plan, { slices: [...SLICES.slice(0, 2), unconfigured], reviewAgents: REVIEW_AGENTS })
+  })
+
+  it('prend pour du texte libre un second tableau, séparé du premier par une seule ligne vide [FEAT-134 AC-1]', () => {
+    const textBetweenTables = 'Texte libre, AC-8 évoqué en passant.\n\n1. une étape\n2. une autre\n\n'
+    const plan = PLAN.replace(textBetweenTables, '')
+
+    assert.notEqual(plan, PLAN)
+    assertRead(plan, { slices: SLICES, reviewAgents: REVIEW_AGENTS })
+  })
+
+  it('lit une seule fois un AC répété [FEAT-134 AC-1]', () => {
+    const repeated = PLAN.replace('AC-1, AC-27', 'AC-1, AC-27, AC-1')
+    assertRead(repeated, { slices: SLICES, reviewAgents: REVIEW_AGENTS })
   })
 
   const numberCriteriaAndTdd = SLICES.map(({ number, criteria, tdd }) => ({ number, criteria, tdd }))
