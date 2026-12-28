@@ -119,3 +119,24 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Autorisé : changer la seule valeur ou le seul geste contredit par AC-10 à AC-12 et AC-17 à AC-20, adapter les utilitaires, déplacer à l'identique pour scinder, sans retirer un cas encore vrai ni affaiblir une assertion.
 - Écarté : garder les anciens boutons ou colonnes pour laisser ces tests verts, parce que la spec les remplace.
 - Conséquence : la liste des assertions changées est inscrite ici après la relecture.
+
+## 2026-12-28 (Claude) : D1, D2 et la fonction du champ d'origine (tests de la tranche 2)
+- D1 : U3 s'étend à `overview-escape.test.mjs`, qui attend la branche du chantier citeur dans le texte visible ; elle en sort (AC-17), son échappement dans le modèle embarqué reste vérifié. Écarté : ne rien faire, ce test et AC-17 étant incompatibles.
+- D2 : le dessin de la flèche du tri (AC-10) se vérifie dans un navigateur à la revue ; les tests vérifient `aria-pressed` et `aria-sort`. Écarté : tester la feuille de style, qui figerait l'écriture des sélecteurs.
+- U4 : la règle du champ d'origine est une fonction exportée d'`overview-table-script.mjs`, `matchesIdentifier(id, title, query, helpers)`, `helpers` valant `{ matchesWords, normalize }` ; « tec-1 » vaut « TEC-1 ». Écarté : la glisser dans `isRowShown`, moins lisible.
+
+## 2026-12-28 (Claude) : TD2, l'égalité dans Chantier d'origine suit l'ordre par défaut
+- Contexte : relecture des tests ; AC-10 veut FEAT-9/F2 avant FEAT-9/F10, un test sur un modèle fabriqué attend l'inverse.
+- Retenu : garder le test ; `openFollowUps` range déjà F2 avant F10 dans une même origine, donc AC-10 est tenu sur toute page réelle.
+- Écarté : un départage de plus, parce qu'il serait sans effet et changerait un test figé de FEAT-143 ; amender la spec, dont le comportement est respecté.
+- Conséquence : à regarder dans un navigateur à la revue : la flèche sur le seul bouton actif (AC-10), la date à la ligne (AC-18), la couleur d'« Ouverte » (AC-17), avec AC-21.
+
+## 2026-12-28 (Claude) : assertions existantes changées en tranche 2 (liste d'U3)
+- Contexte : aucun cas n'est retiré, aucune assertion n'est affaiblie (relu par `test-reviewer`) ; `overview-page-follow-ups-table` est scindé en `-sort` et `-filters`, à l'identique.
+- Branches des chantiers citeurs, attendues puis interdites : `overview-page-follow-ups`, `overview-page-follow-ups-table` ; retirées du texte visible dans `overview-escape` (D1).
+- Colonne « Close le » devenue « clos le » et bouton « Clos le » de Chantier d'origine : `-table`, `-sort`.
+- Bouton « N° » au lieu du titre : `-table`, `-sort`, `-filters`, `overview-page-work-items-sort`.
+- Liste des origines devenue champ : `-table`, `-filters`, `overview-page-follow-link` (la liste masquante y est maintenant EPIC, et le champ s'ajoute).
+- Majuscules des relations : `overview-page-popup`, et l'utilitaire de `overview-page-popup-opening`.
+- `state` ajouté aux `by` des modèles : `overview-page-follow-link`, `overview-page-links`, `overview-page-popup-opening`, `overview-escape`.
+- Écarté : des tests neufs à côté des anciens, qui échoueraient toujours.
