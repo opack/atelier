@@ -41,11 +41,11 @@ const COLUMNS = [
   { key: 'epic', cell: (item, { link }) => ({ ...identifiersCell(item.parent, link), tieValue: item.lot, searched: true }), centered: true },
   { key: 'lot', cell: (item, { e }) => ({ html: e(item.lot ?? ''), sortValue: item.lot }), centered: true },
   { key: 'state', cell: (item, { e }) => ({ html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) }), centered: true },
+  // Without the script, the history cannot be opened: the column stays hidden.
+  { key: 'history', cell: historyCell, attributes: ' data-history-column hidden' },
   { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
   { key: 'causes', cell: causesCell },
   { key: 'branch', cell: (item, { e }) => ({ html: e(branchText(item)), searched: true }) },
-  // Without the script, the history cannot be opened: the column stays hidden.
-  { key: 'history', cell: historyCell, attributes: ' data-history-column hidden' },
 ]
 
 // Without a link: its identifier takes the focus, to open the popup.

@@ -34,18 +34,12 @@ export const HISTORY_PAGE_TEXTS = {
 // The id of the panel, controlled by the buttons of the column « Historique ».
 export const HISTORY_PANEL_ID = 'atelier-history'
 
-const PANEL_WIDTH = 'min(30rem,90vw)'
-
 export const HISTORY_STYLE = [
   // Beside the page, under the bar of the tabs; a long block scrolls on its own, under the closing button.
   `#${HISTORY_PANEL_ID}{position:fixed;top:var(--tabs-height);right:0;bottom:0;z-index:1;display:flex;flex-direction:column}`,
-  `#${HISTORY_PANEL_ID}{box-sizing:border-box;width:${PANEL_WIDTH};padding:.75rem 1rem;background:#fff;border-left:1px solid #555;box-shadow:0 0 8px #0004;overflow-wrap:anywhere}`,
+  `#${HISTORY_PANEL_ID}{box-sizing:border-box;width:min(30rem,90vw);padding:.75rem 1rem;background:#fff;border-left:1px solid #555;box-shadow:0 0 8px #0004;overflow-wrap:anywhere}`,
   `#${HISTORY_PANEL_ID}>button{align-self:flex-end}`,
   `#${HISTORY_PANEL_ID}>div{overflow-y:auto}`,
-  // While it is open, the page can scroll sideways past it, without reflowing: `startHistoryPanel` brings the
-  // button pressed beside the panel, so that the others of its column stay within reach.
-  `body:has(#${HISTORY_PANEL_ID}:not([hidden]))::after{content:"";position:absolute;top:0;left:100%;width:${PANEL_WIDTH};height:1px}`,
-  `[data-history]{scroll-margin:var(--tabs-height) calc(${PANEL_WIDTH} + 1rem) 0 0}`,
 ].join('')
 
 // The day of an ISO 8601 date in UTC (as `committedAt`), or of a day already written as such.

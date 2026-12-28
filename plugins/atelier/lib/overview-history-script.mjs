@@ -28,8 +28,6 @@ export function startHistoryPanel(document) {
       button.setAttribute('aria-expanded', 'true')
       panel.setAttribute('aria-labelledby', 'atelier-history-' + id)
       panel.focus()
-      // The panel may lie over the column of the buttons.
-      button.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
   }
 
