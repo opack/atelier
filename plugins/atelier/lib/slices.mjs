@@ -5,9 +5,10 @@ import { posix } from 'node:path'
 
 import { escapeRegExp, FIXED_NAMES, matchesAny, parseFrontMatter } from './common.mjs'
 import { followUpClosingId, resolveTemplate } from './conventions.mjs'
-import { criterionIds, listedCriteria } from './criteria.mjs'
+import { listedCriteria } from './criteria.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
 import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
+import { planForm } from './slices-plan.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
@@ -39,25 +40,14 @@ export function headerProblemMessage(origin, { key, value }) {
 
 // ---------- Slices ----------
 
-// What is read with a vocabulary in a plan and in the amendments of a spec:
-// - `slicesHeading`: the heading of the slices section of a plan;
-// - `segmentSeparator`: the separator of the segments of a slice entry;
-// - `coverageSegment`, `tddSegment`: the prefixes of its segments; spaces inside the coverage label match
-//   any whitespace run; no `\b` after the TDD keyword, which may end with an accented letter;
-// - `noCodeSegment`: the no-code segment closing a slice entry;
+// What is read with a vocabulary in the amendments of a spec:
 // - `reopeningEntry`: the start of an amendment entry recording a reopening or a refreeze of the tests;
 // - `unattendedEntry`: the entries that do not make a slice resumed: a refreeze, and a reopening marked
 //   as decided by the AI.
 // The space before a colon is optional when reading.
 const termsOf = perVocabulary((vocabulary) => {
-  const { plan, amendmentEntries: entries } = vocabulary
-  const separators = plan.segmentSeparators.map(escapeRegExp).join('|')
+  const { amendmentEntries: entries } = vocabulary
   return {
-    slicesHeading: new RegExp(`^##\\s+${escapeRegExp(vocabulary.slices)}\\s*$`),
-    segmentSeparator: new RegExp(`\\s+(?:${separators})\\s+`),
-    coverageSegment: new RegExp(`^${escapeRegExp(plan.coverage).replace(/ +/g, '\\s+')}\\s*:`, 'i'),
-    tddSegment: new RegExp(`^${escapeRegExp(plan.tdd)}\\s*:\\s*(${escapeRegExp(plan.yes)}|${escapeRegExp(plan.no)})(?![\\p{L}\\p{M}\\p{N}_])`, 'iu'),
-    noCodeSegment: new RegExp(`\\s(?:${separators})\\s+${escapeRegExp(plan.noCode).replace(/ +/g, '\\s+')}\\s*$`, 'i'),
     reopeningEntry: new RegExp(`^(${escapeRegExp(entries.reopened)}|${escapeRegExp(entries.refrozen)})`),
     unattendedEntry: new RegExp(
       `^(${escapeRegExp(entries.refrozen)}\\s?: |${escapeRegExp(entries.reopened)} \\(${escapeRegExp(entries.leftFreeze)}\\s?: [^)]*\\) \\(${escapeRegExp(entries.aiMarker)}\\)\\s?: )`,
@@ -65,64 +55,21 @@ const termsOf = perVocabulary((vocabulary) => {
   }
 })
 
-// The line that opens the slices section of a plan.
-export const slicesHeadingOf = (vocabulary = VOCABULARY) => termsOf(vocabulary).slicesHeading
-
-// Entries of a plan: the first-level numbered lines of its slices section (HTML comments
-// and indented sub-lists ignored), in order, as { number, text }.
-function sliceEntries(planText, vocabulary) {
-  const { slicesHeading } = termsOf(vocabulary)
-  const lines = (planText ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n')
-  const start = lines.findIndex((line) => slicesHeading.test(line))
-  if (start < 0) {
-    return []
-  }
-  const entries = []
-  for (const line of lines.slice(start + 1)) {
-    if (/^#{1,2}\s/.test(line)) {
-      break
-    }
-    const match = /^(\d+)\.\s(.*)$/.exec(line)
-    if (match) {
-      entries.push({ number: Number(match[1]), text: match[2] })
-    }
-  }
-  return entries
-}
-
-// Slices of a plan: the first-level numbered entries of its slices section (HTML comments and
-// indented sub-lists ignored), in order. Each slice gives its number, the AC listed in its coverage
-// segment (any suffix after an identifier ignored) and its declared TDD: 'yes' | 'no', or null when
-// the entry does not declare one.
+// Slices of a plan (see planForm), in order: their number, the AC they cover and their declared TDD:
+// 'yes' | 'no', or null when not declared.
 export function planSlices(planText, vocabulary = VOCABULARY) {
-  return sliceEntries(planText, vocabulary).map(({ number, text }) => ({ number, ...sliceAttributes(text, vocabulary) }))
+  return planForm(planText, vocabulary).slices.map(({ number, criteria, tdd }) => ({ number, criteria, tdd }))
 }
 
-// Whether the entry of slice `number` ends with the no-code segment (any segment separator of the
-// vocabulary, case ignored): the slice delivers documents of the work item's folder only. Words in
-// the title do not count, the segment must close the line.
+// Whether the plan declares slice `number` without code: the slice delivers documents of the work
+// item's folder only.
 export function sliceDeclaredNoCode(planText, number, vocabulary = VOCABULARY) {
   return noCodeSlices(planText, vocabulary).includes(number)
 }
 
-// Slice numbers declared without code deliverable, in plan order.
+// Slice numbers declared without code, in plan order.
 export function noCodeSlices(planText, vocabulary = VOCABULARY) {
-  const { noCodeSegment } = termsOf(vocabulary)
-  return sliceEntries(planText, vocabulary).filter((entry) => noCodeSegment.test(` ${entry.text}`)).map((entry) => entry.number)
-}
-
-// Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
-// identifiers normalised to upper case, any text after the TDD keyword ignored.
-function sliceAttributes(text, vocabulary) {
-  const { segmentSeparator, coverageSegment, tddSegment } = termsOf(vocabulary)
-  const segments = text.split(segmentSeparator)
-  const coverage = segments.find((segment) => coverageSegment.test(segment.trim()))
-  const criteria = [...new Set(criterionIds(coverage))]
-  const declared = segments
-    .map((segment) => tddSegment.exec(segment.trim()))
-    .find(Boolean)
-  const tdd = declared ? (declared[1].toLowerCase() === vocabulary.plan.yes.toLowerCase() ? 'yes' : 'no') : null
-  return { criteria, tdd }
+  return planForm(planText, vocabulary).slices.filter((slice) => slice.noCode).map((slice) => slice.number)
 }
 
 // Acceptance criteria of a spec body: the `AC-n` identifiers at the head of a list item
@@ -161,11 +108,12 @@ export function planProblems(workItem) {
   const vocabulary = workItemVocabulary(workItem?.spec?.data ?? {})
   const { plan } = vocabulary
   const [tddYes, tddNo] = [`${plan.tdd} : ${plan.yes}`, `${plan.tdd} : ${plan.no}`]
+  const noCodeDeclaration = `${plan.deliverable} : ${plan.noCode}`
   const slices = planSlices(workItem?.plan, vocabulary)
   const specIds = specCriteria(workItem?.spec?.body)
   const problems = []
   if (!slices.length) {
-    problems.push(`Aucune tranche : la section « ## ${vocabulary.slices} » du plan doit numéroter ses tranches (1., 2., …).`)
+    problems.push(`Aucune tranche : la section « ## ${vocabulary.slices} » du plan doit avoir une sous-section « ### N. <titre> » par tranche.`)
   }
   const numbers = [...new Set(slices.map((slice) => slice.number))].sort((a, b) => a - b)
   const missing = numbers.length ? Array.from({ length: numbers.at(-1) }, (_, index) => index + 1).filter((number) => !numbers.includes(number)) : []
@@ -180,7 +128,7 @@ export function planProblems(workItem) {
     }
     seen.add(number)
     if (tdd === 'yes' && noCode.includes(number)) {
-      problems.push(`Tranche ${number} : « ${tddYes} » incompatible avec « ${plan.noCode} » ; une tranche sans code se déclare « ${tddNo} ».`)
+      problems.push(`Tranche ${number} : « ${tddYes} » incompatible avec « ${noCodeDeclaration} » ; une tranche sans code se déclare « ${tddNo} ».`)
     }
     if (tdd === null) {
       problems.push(`Tranche ${number} : TDD non déclaré (« ${tddYes} » ou « ${tddNo} »).`)
@@ -193,7 +141,7 @@ export function planProblems(workItem) {
   }
   const covered = new Set(slices.flatMap((slice) => slice.criteria))
   for (const id of specIds.filter((criterion) => !covered.has(criterion))) {
-    problems.push(`${id} : couvert par aucune tranche (segment à écrire : « ${plan.coverage} : ${id} »).`)
+    problems.push(`${id} : couvert par aucune tranche (champ à compléter : « ${plan.coverage} »).`)
   }
   return problems
 }

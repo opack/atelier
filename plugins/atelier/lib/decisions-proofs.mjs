@@ -7,7 +7,7 @@
 import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
 import { FINAL_TAG } from './criteria.mjs'
 import { CATEGORY, isMarked, journalEntries, unmarkedProblem } from './decisions-entries.mjs'
-import { slicesHeadingOf } from './slices.mjs'
+import { slicesHeadingOf } from './slices-plan.mjs'
 import { perVocabulary, VOCABULARY } from './vocabulary.mjs'
 
 const proofsHeadingOf = perVocabulary((vocabulary) => new RegExp(`^##\\s+${escapeRegExp(vocabulary.oneOffProofs)}\\s*$`))
