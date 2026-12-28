@@ -128,3 +128,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Portée : projet, ADR 0079
 
 ## 2026-12-28 : ADR 0079 acceptée par Opack
+
+## 2026-12-28 (Claude) : sans preuve cherchée, la livraison vaut `null` et le chantier reste « Clos »
+- Contexte : c'est le cas de tout chantier à livrer jusqu'à la tranche 3, qui cherche les preuves.
+- Écarté : `unverifiable`, parce que rien n'a été tenté et qu'aucune cause du contrat ne le dit.
+
+## 2026-12-28 (Claude) : les textes des cinq causes d'une livraison non vérifiable sont écrits dès la tranche 2
+- Contexte : un test figé (`[FEAT-87 AC-5]`) exige un texte pour toute cause déclarée dans le contrat.
+- Écarté : attendre la tranche 5, qui affiche ces causes, parce que ce test échouerait d'ici là.
+
+## 2026-12-28 (Claude) : surapprentissage de la tranche 2
+- Contexte : passage d'`overfit-checker`, sans bloquant ni décision ; un seul point, OD1.
+- OD1 : test ajouté (Claude, l'attente de livraison en compagnon ne doit pas dépendre de la branche de référence du compagnon).
