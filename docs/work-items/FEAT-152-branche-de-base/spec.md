@@ -26,6 +26,8 @@ atelier ne connaît qu'une branche de base par dépôt : celle de `<remote>/HEAD
 
 Un défaut proche touche les EPIC livrés d'un bloc. La base de leurs enfants est un nom recalculé, `epic/<dossier de l'EPIC>`, et non le `branch:` de l'EPIC. Ces deux valeurs divergent dès que `/atelier:move` déplace l'EPIC ou que le projet nomme ses branches autrement (FEAT-52/F2).
 
+Aucun projet réel n'utilise encore ces organisations : l'utilisateur demande que le système soit prêt pour le premier (SD12, voir `decisions.md`).
+
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
@@ -43,31 +45,31 @@ Trois réglages, tous facultatifs. Sans eux, un projet garde le comportement act
 3. `branchBase` du projet ;
 4. la branche par défaut de git (ADR 0028).
 
-Cette base unique donne le point de départ, la base de revue, la cible de PR et la branche où la livraison du chantier est jugée.
+Cette base donne le point de départ, la base de revue, la cible de PR et la branche où la livraison du chantier est jugée. Une exception, inchangée : l'enfant d'un EPIC `whole` n'est livré que lorsque l'EPIC rejoint sa propre base (SD2).
 
-**EPIC livré d'un bloc (`whole`)** : c'est l'actuel EPIC à branche d'intégration, avec sa revue d'ensemble et ses commits de fusion. Seuls changent le nom du réglage et l'origine de la base des enfants, lue dans le `branch` de l'EPIC. Rien n'est recopié chez l'enfant : il suit l'EPIC si celui-ci est déplacé.
+**EPIC livré d'un bloc (`whole`)** : c'est l'actuel EPIC à branche d'intégration, avec sa revue d'ensemble et ses commits de fusion. Seuls changent l'origine de la base des enfants, lue dans le `branch` de l'EPIC, et le nom du réglage : à côté de `branch_base`, `integration_branch` se lirait comme un nom de branche (SD1). Rien n'est recopié chez l'enfant : il suit l'EPIC si celui-ci est déplacé.
 
-**Branches protégées** : la branche par défaut de git, `branchBase` et tout `branch_base` déclaré par un chantier connu. atelier n'y mène aucun chantier et n'y pousse jamais. La branche d'un EPIC n'en fait pas partie : l'EPIC y est mené.
+**Branches protégées** : la branche par défaut de git, `branchBase`, et tout `branch_base` déclaré par un chantier connu, sauf s'il désigne la branche d'un chantier ouvert (SD4). atelier n'y mène aucun chantier, n'y pousse jamais, même depuis une branche locale d'un autre nom qui la suit (SB5), et ne les propose pas à la suppression. La branche d'un EPIC n'en fait pas partie : l'EPIC y est mené.
 
-**Erreurs, jamais de repli** : une base déclarée mais introuvable est signalée. atelier ne la remplace pas par la règle suivante.
+**Base introuvable, jamais de repli** : la base se cherche dans les refs connues du clone. Si elle manque, atelier le signale avec le `git fetch` à lancer et ne prend pas la règle suivante. Rien n'est signalé pour un chantier clos, dont la branche de base a pu être supprimée (SD3).
 
-**Rupture** : `integration_branch` n'est plus lu. Les specs de ce dépôt qui le portent sont corrigées dans ce chantier : `no` ou vide devient `epic_delivery: by_lot`, `yes` devient `whole`. Signer cette spec vaut accord pour cette retouche mécanique des specs signées ou closes, chacune avec une entrée datée dans « Amendements ».
+**Rupture** : `integration_branch` devient une clé d'en-tête inconnue, refusée comme toute autre. Le site et le bilan disent par quoi la remplacer (SB3). Les dix specs de ce dépôt qui la portent (`no` ou vide) passent à `epic_delivery: by_lot`, chacune avec une entrée datée dans « Amendements ». La garde refusant cette édition, un script ponctuel l'applique, et le diff complet est présenté à l'utilisateur, qui l'accepte avant le commit (SB4).
 
 Hors périmètre :
 - branches d'environnement (`staging`, `preprod`) : elles relèvent du déploiement ; atelier ne suit pas les promotions ;
 - report d'un correctif d'une version à l'autre, et signalement d'un report oublié ;
 - chantier basé sur la branche d'un autre chantier qui n'est pas son EPIC (branches empilées) ;
-- modification des specs qui n'existent que sur d'autres branches (EPIC-85 et EPIC-94, en brouillon) : le bilan les cite.
+- modification des specs qui n'existent que sur d'autres branches (EPIC-85 et EPIC-94, en brouillon) : le bilan les cite ;
+- historique et suites d'un hotfix dans la vue d'ensemble : elle les lit dans la base du projet, donc après report (SD5) ;
+- suites voisines (SD14) : base du plan d'un EPIC imbriqué (FEAT-89/F1), prise en compte de `move` par `branches`, `list` et `overview` (FEAT-119/F6), récupération du remote avant la recherche des EPIC (FIX-142/F1).
 
 ## 3. Points techniques identifiés
 <!-- Contraintes, dépendances ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Optionnel. -->
 - La « branche par défaut » du code joue aujourd'hui deux rôles à séparer : base (`defaultBaseRef`, `referenceBranchRef`) et branche interdite de push (`pushPlan`, `decideMove`, `use --here`).
-- `branchBase` et `branch_base` se lisent comme la branche par défaut : sur le remote de l'ADR 0028, jamais sur une branche locale quand un remote existe.
-- Le `branch` d'un EPIC se lit dans sa version officielle (ADR 0050) : la copie de l'EPIC sur la branche d'un enfant peut être antérieure à un déplacement. Le nombre d'appels git reste borné (ADR 0041).
+- `branchBase` et `branch_base` se lisent sur le remote de la branche par défaut (`origin`, sinon l'unique remote), sans tenir compte du suivi local, et jamais sur une branche locale quand un remote existe (SD8).
+- Le `branch` d'un EPIC `whole` se lit dans sa version officielle (ADR 0050), car la copie présente sur la branche d'un enfant peut être antérieure à un déplacement. Seules les commandes de décision paient ce calcul (`base`, revue, clôture) ; `status`, le bandeau et la vue d'ensemble s'en tiennent aux versions déjà lues. Les skills prennent donc la base et la cible de PR dans `atelier base --json` (SB1).
 - En compagnon, `branchBase` désigne une branche du dépôt du projet, jamais du compagnon.
-- `.claude/atelier.json` est versionné : une branche de version créée avant ce réglage ne le porte pas. À documenter.
-- ADR à réviser, à proposer pendant la conception : 0028 (désignation de la branche par défaut), 0041 (branche de base et de référence), 0029 (preuve de livraison) et 0012 (il nomme `integration_branch` parmi les champs figés).
-- Suites voisines à garder en vue sans les traiter ici : FEAT-89/F1, FEAT-119/F6, FIX-142/F1.
+- ADR à remplacer, proposés pendant la conception et acceptés avant la clôture : 0012 (champs figés, renommage d'un champ figé lors d'une rupture), 0028 (remote d'une base déclarée), 0029 (preuve de livraison dans la base du chantier), 0041 (base et référence), 0045 (fusion de la base du chantier) et 0050 (coût de la lecture de la branche officielle de l'EPIC).
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
@@ -80,7 +82,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 **Base du projet**
 - [ ] AC-1 : Étant donné `branchBase: "dev"` et un clone sans `<remote>/HEAD` où `<remote>/main` et `<remote>/dev` existent, quand on lance `atelier base --json --no-parent`, alors `base.ref` vaut `<remote>/dev`.
 - [ ] AC-2 : Étant donné un projet sans aucun des trois réglages, quand on lit la base d'un chantier, alors elle est celle que désigne l'ADR 0028, comme avant ce chantier.
-- [ ] AC-3 : Étant donné un `branchBase` absent du remote ou qui n'est pas un nom de branche valide, quand une commande a besoin de la base, alors elle signale la clé et sa valeur, et n'utilise aucune autre branche à la place ; `atelier status` montre le même problème.
+- [ ] AC-3 : Étant donné un `branchBase` absent des refs connues ou qui n'est pas un nom de branche valide, quand une commande a besoin de la base, alors elle signale la clé et sa valeur, donne le `git fetch` à lancer dans le premier cas, et n'utilise aucune autre branche à la place ; `atelier status` montre le même problème.
 - [ ] AC-4 : Étant donné un projet en compagnon dont la configuration porte `branchBase`, quand on lit la base, alors la branche est cherchée dans le dépôt du projet et la lecture des documents du compagnon ne change pas.
 
 **Base d'un chantier**
@@ -88,31 +90,40 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-6 : Étant donné un EPIC `by_lot` en `branch_base: release/1.x`, quand son enfant ne déclare pas de base, alors celle de l'enfant est `release/1.x` ; s'il en déclare une, la sienne l'emporte.
 - [ ] AC-7 : Étant donné des EPIC imbriqués, quand un chantier ne déclare pas de base, alors l'ancêtre le plus proche qui en fixe une l'emporte.
 - [ ] AC-8 : Étant donné un chantier dont un EPIC ancêtre est en `whole` et qui déclare un `branch_base`, quand on lance `atelier check-spec` ou la signature, alors la spec est refusée avec la raison.
-- [ ] AC-9 : Étant donné un `branch_base` introuvable, ou égal à la branche d'un chantier connu, quand on lance `atelier check-spec` ou la signature, alors la spec est refusée avec la raison ; dans le second cas, le message renvoie à `rel_parent` si ce chantier est un EPIC.
-- [ ] AC-10 : Étant donné une spec signée, quand l'agent modifie `branch_base` ou `epic_delivery`, alors la garde refuse, comme pour `integration_branch` aujourd'hui.
+- [ ] AC-9 : Étant donné un `branch_base` introuvable, ou égal à la branche d'un chantier ouvert, quand on lance `atelier check-spec` ou la signature, alors la spec est refusée avec la raison ; dans le second cas, le message renvoie à `rel_parent` si ce chantier est un EPIC.
+- [ ] AC-10 : Étant donné une spec signée, quand l'agent modifie `epic_delivery`, alors la garde refuse, comme pour `integration_branch` aujourd'hui ; quand il modifie `branch_base`, alors elle l'accepte seulement avec une entrée d'amendement (SD7).
 - [ ] AC-11 : Étant donné un chantier à ouvrir avec une base demandée par l'utilisateur, quand `/atelier:new` crée sa branche, alors elle part de cette base et la spec porte `branch_base` ; sans demande, aucune question n'est posée et le champ reste vide (skill vérifiée en revue, valeur rendue par la CLI vérifiée par un test).
 
 **EPIC livré d'un bloc**
 - [ ] AC-12 : Étant donné un EPIC en `whole` dont le `branch` n'est pas `epic/<dossier>`, quand on lit la base de son enfant, alors c'est le `branch` de l'EPIC.
-- [ ] AC-13 : Étant donné un EPIC en `whole` déplacé par `atelier move`, quand on lit la base d'un enfant déjà ouvert, dont la branche porte encore l'ancienne copie de l'EPIC, alors c'est la nouvelle branche de l'EPIC.
-- [ ] AC-14 : Étant donné un EPIC en `whole` sans `branch`, quand on lit la base de son enfant, alors la base est signalée indisponible, sans repli.
+- [ ] AC-13 : Étant donné un EPIC en `whole` déplacé par `atelier move`, quand on lance `atelier base --json` pour un enfant déjà ouvert, dont la branche porte encore l'ancienne copie de l'EPIC, alors c'est la nouvelle branche de l'EPIC.
+- [ ] AC-14 : Étant donné un EPIC en `whole` dont le `branch` est vide, ou dont la branche officielle est ambiguë, divergente ou introuvable, quand on lit la base de son enfant, alors la base est signalée indisponible avec la raison, sans repli ; pour un EPIC clos, son `branch` déclaré est pris.
 - [ ] AC-15 : Étant donné un EPIC en `whole`, quand on le mène de l'ouverture à la clôture, alors la revue d'ensemble, le contrôle des revues des enfants et `check-merge` s'appliquent comme avec `integration_branch: yes` aujourd'hui.
 - [ ] AC-16 : Étant donné `epic_delivery` sur un chantier qui n'est pas un EPIC, ou d'une autre valeur que `whole`, `by_lot` ou vide, quand on lance `atelier check-spec`, alors la spec est refusée avec la raison.
 
 **Branches protégées**
-- [ ] AC-17 : Étant donné `branchBase: "dev"` et un chantier en `branch_base: release/1.x`, quand la branche courante est `main`, `dev` ou `release/1.x`, alors `atelier remote --json` ne rend aucun push, et `atelier move` comme `atelier use --here` refusent d'y mener un chantier.
-- [ ] AC-18 : Étant donné un EPIC en `whole`, quand sa branche est la branche courante, alors `atelier remote --json` rend son push.
+- [ ] AC-17 : Étant donné `branchBase: "dev"` et un chantier en `branch_base: release/1.x`, quand la branche courante est `main`, `dev` ou `release/1.x`, ou une branche locale qui suit l'une d'elles, alors `atelier remote --json` ne rend aucun push vers elles, et `atelier move`, `atelier use` avec ou sans `--here` et `atelier close-follow-up` refusent d'agir sur ces trois branches.
+- [ ] AC-18 : Étant donné un EPIC en `whole`, quand sa branche est la branche courante, alors `atelier remote --json` rend son push, même si un autre chantier la déclare par erreur en `branch_base`.
+- [ ] AC-26 : Étant donné une branche locale protégée dont le contenu est entièrement dans la base du projet, quand on lance `atelier branches`, alors elle est gardée.
+- [ ] AC-27 : Étant donné un clone où la branche par défaut de git est inconnue et où `branchBase` est lisible, quand la branche courante est celle d'un chantier, alors `atelier remote --json` rend son push (SD9).
 
 **Livraison et vue d'ensemble**
 - [ ] AC-19 : Étant donné un chantier en `branch_base: release/1.x`, clos et fusionné dans `release/1.x` seulement, quand on lance `atelier list --ready` et `atelier overview --json`, alors il compte comme livré et non comme travail en cours.
 - [ ] AC-20 : Étant donné ce même chantier, quand on lance `atelier branches`, alors sa branche est supprimable si son contenu est prouvé dans `release/1.x`, et gardée sinon.
 - [ ] AC-21 : Étant donné un chantier basé sur `dev` qui dépend d'un chantier livré dans `release/1.x` seulement, quand on lance `atelier list --ready`, alors il est bloqué par cette dépendance.
-- [ ] AC-22 : Étant donné un chantier déjà revu en `branch_base: release/1.x`, quand on y fusionne `release/1.x` sans conflit sur du code, alors sa revue reste à jour.
+- [ ] AC-22 : Étant donné un chantier déjà revu, quand on y fusionne sa base (`branch_base` ou `branchBase`) sans conflit sur du code, alors sa revue reste à jour ; quand on y fusionne une autre branche, y compris la branche par défaut de git, alors le code apporté compte comme celui du chantier et périme la revue (SB2).
+- [ ] AC-28 : Étant donné un enfant clos et fusionné dans la branche de son EPIC `whole` encore ouvert, quand on lance `atelier overview --json` et `atelier branches`, alors il n'est pas compté comme livré et sa branche est gardée.
+- [ ] AC-29 : Étant donné un chantier clos dont le `branch_base` n'existe plus, quand on lance `atelier overview --json` et `atelier list --problems`, alors aucune base introuvable n'est signalée pour lui.
 
 **Rupture et documentation**
-- [ ] AC-23 : Étant donné une spec qui porte `integration_branch`, quelle que soit sa valeur, quand atelier la lit pour la vérifier ou calculer une base, alors il la signale en nommant le fichier, la clé et son remplaçant.
+- [ ] AC-23 : Étant donné une spec qui porte une clé d'en-tête inconnue, dont `integration_branch`, quand on lance `atelier check-spec`, alors elle est refusée en nommant le fichier et la clé ; si cette spec est celle d'un EPIC, la base de ses enfants est indisponible, et les autres chantiers restent lus.
 - [ ] AC-24 : Étant donné la branche de ce chantier à sa clôture, quand on cherche `integration_branch` dans les en-têtes de `docs/work-items/`, alors aucun ne le porte (recherche faite en revue).
-- [ ] AC-25 : Étant donné le site, quand on le construit, alors il décrit les trois réglages, les usages avec `dev`, un hotfix et des branches de version, la place de `staging`, le cas des branches créées avant le réglage, et la rupture dans « Mise à jour vers X.Y » (construction en CI, contenu en revue).
+- [ ] AC-25 : Étant donné le site, quand on le construit, alors il décrit les trois réglages, les usages avec `dev`, un hotfix et des branches de version, la place de `staging`, et la rupture dans « Mise à jour vers X.Y » (construction en CI, contenu en revue). Il donne aussi ces limites :
+  - une branche de version sans `branchBase` dans sa configuration fausse `list --ready`, `overview` et `branches` lancés depuis elle, tant que la clé n'y est pas reportée (SD11) ;
+  - un EPIC dont un enfant est livré sur une autre base ne se clôt qu'après report (SD6) ;
+  - l'historique et les suites d'un hotfix n'apparaissent qu'après report (SD5) ;
+  - les filtres de branches de la CI sont à adapter aux bases et à la branche de l'EPIC, ce que `CLAUDE.md` rappelle pour ce dépôt (SD13).
+- [ ] AC-30 : Étant donné une skill qui met à jour une branche de chantier ou d'EPIC, quand elle y fusionne une branche, alors c'est la base du chantier, jamais la branche par défaut de git en tant que telle (vérifié en revue, SD10).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
