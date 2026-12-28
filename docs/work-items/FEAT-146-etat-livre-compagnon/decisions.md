@@ -124,4 +124,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 : atelier ne dépend que de git, jamais d'un hébergeur
 - Contexte : l'utilisateur veut qu'atelier marche aussi avec GitLab et Bitbucket ; l'ADR 0078 ne pose la règle que pour la livraison.
 - Écarté : une simple convention de `CLAUDE.md`, parce que c'est un principe d'architecture, avec ses options écartées et ses coûts ; `CLAUDE.md` y renverra en une ligne (tranche 6).
+- Conséquence : texte précisé avant son acceptation (AD15 à AD20) : titre resserré, l'agent peut créer une PR à la demande de l'utilisateur.
 - Portée : projet, ADR 0079
