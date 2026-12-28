@@ -12,7 +12,7 @@ import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, unreadableStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { hasTrace, reviewTraces } from '../review-traces.mjs'
-import { needsPlan, sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
+import { needsPlan, sliceCriteria, sliceLabel } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -137,7 +137,7 @@ export function activeState(projectRoot, config, indexNeeded) {
   return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable }
 }
 
-// Reads the state of the project and of its active work item: { summary, workItem }. `summary` is the
+// Reads the state of the project and of its active work item: { summary }. `summary` is the
 // JSON status; it is `{ installed: false }` without atelier here, and carries `companionProblem` when the
 // companion cannot be used. `options`: the options of the status command (`--json` adds what only it shows).
 // Shared by status and autopilot: one reading of the state.
@@ -145,10 +145,10 @@ export function readStatus(options) {
   const projectRoot = findProjectRoot()
   const { config, roots } = resolveConfig(projectRoot, { withIgnored: options.includes('--json') })
   if (roots.problem) {
-    return { summary: companionProblemSummary(projectRoot, roots, options), workItem: null }
+    return { summary: companionProblemSummary(projectRoot, roots, options) }
   }
   if (!config) {
-    return { summary: { installed: false }, workItem: null }
+    return { summary: { installed: false } }
   }
   const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable } = activeState(projectRoot, config, needsIndex)
   const languageProblem = configLanguageProblem(projectRoot, config)
@@ -207,11 +207,11 @@ export function readStatus(options) {
     nextStep: next.step,
     nextCommand: next.command,
   }
-  return { summary, workItem }
+  return { summary }
 }
 
 export function commandStatus(options) {
-  const { summary, workItem } = readStatus(options)
+  const { summary } = readStatus(options)
   if (!summary.installed) {
     console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify(summary))
     return
@@ -230,15 +230,10 @@ export function commandStatus(options) {
     console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
     return
   }
-  console.log(formatStatus(summary, sliceModelOf(summary, workItem)))
+  console.log(formatStatus(summary))
 }
 
-function sliceModelOf(summary, workItem) {
-  return summary.workItem?.unreadable ? null : sliceState(workItem).model
-}
-
-// `sliceModel`: slice model of the work item (see sliceState), to tell a single-slice work item from the others.
-function formatStatus(summary, sliceModel) {
+function formatStatus(summary) {
   const lines = [`Branche : ${summary.branch ?? '(aucune)'}`]
   if (summary.workItem) {
     const { id, title, type, status, files, specProblems, supervisionProblem } = summary.workItem
@@ -262,13 +257,13 @@ function formatStatus(summary, sliceModel) {
       'writing-tests': 'tests d’abord — aucune implémentation tant que les tests ne sont pas commités',
       implementing: 'implémentation — tests figés, ne pas les modifier',
     }
-    const { slice, sliceCount } = summary.workItem
-    const { sliceTdd } = summary.workItem
+    const { slice, sliceCount, sliceTdd } = summary.workItem
     if (sliceTdd) {
       const tddLabel = `${VOCABULARY.plan.tdd} : ${sliceTdd === 'yes' ? VOCABULARY.plan.yes : VOCABULARY.plan.no}`
       if (typeof slice === 'number') {
         lines.push(`${sliceLabel(slice, sliceCount)} : ${tddLabel}`)
-      } else if (sliceModel === 'single') {
+      } else if (slice === null) {
+        // A single slice: at the review of the whole work item, `slice` is not null.
         lines.push(tddLabel)
       }
     }
@@ -341,7 +336,7 @@ export function hookSessionStart() {
     nextStep: next.step,
   }
   const statusText = summary.workItem
-    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceModelOf(summary, workItem))
+    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } })
     : formatStatus(summary)
   const lines = [...notices, 'Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d\'abord, bilan).']
   if (roots.mode === 'companion') {

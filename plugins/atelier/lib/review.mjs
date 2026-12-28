@@ -8,7 +8,7 @@ import { workItemVocabulary } from './language.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { noLaterSectionRefusal, reviewSectionRefusal } from './review-sections.mjs'
 import { ERASED_TEST_TRACES, reviewTraceRefusal } from './review-traces.mjs'
-import { planSlices, sliceState, strictestPlannedLevel, WORK_ITEM_REVIEW } from './slices.mjs'
+import { needsPlan, planSlices, sliceState, strictestPlannedLevel, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Review ----------
@@ -100,6 +100,9 @@ function nextConductRefusal(workItem) {
 export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false, declaredNoCode = false, laterSection = null }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
+  }
+  if (needsPlan(workItem)) {
+    return `le plan de ${workItem.id} n’est pas accepté : aucune revue ne s’enregistre avant. Conçois-le avec /atelier:plan.`
   }
   if (uncommittedCode.length) {
     return `du code n’est pas commité (${uncommittedCode.join(', ')}). La revue porte sur un commit : commite d’abord.`

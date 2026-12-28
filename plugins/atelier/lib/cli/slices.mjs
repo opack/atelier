@@ -7,7 +7,7 @@ import { epicPlanProblems } from '../epic-lots.mjs'
 import { isEpicHeader } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { checkPlanValues, commitsWithFilesOfLog, conductGaps, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites, WORK_ITEM_REVIEW } from '../slices.mjs'
-import { declaredSliceTdd } from '../tdd.mjs'
+import { effectiveTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName, findWorkItemDirectory, requireActiveWorkItem } from './identifiers.mjs'
@@ -17,11 +17,11 @@ import { updateSpec } from './spec.mjs'
 
 // ---------- Code of the work item and of the slice ----------
 
-// Current slice and number of slices, both null for a work item with a single slice, and the TDD declared for
-// the slice (`slice_tdd`: 'yes' | 'no', or null).
+// Current slice and number of slices, both null for a work item with a single slice, and the TDD
+// declared for the slice (`slice_tdd`: 'yes' | 'no', or null).
 export function slicePosition(workItem) {
   const { slice, sliceCount } = sliceState(workItem)
-  return { slice, sliceCount, sliceTdd: declaredSliceTdd(workItem?.spec?.data.slice_tdd) }
+  return { slice, sliceCount, sliceTdd: effectiveTdd(workItem) }
 }
 
 // Files changed by the work item since `from` (see codeLogArguments in lib/common.mjs): the commits

@@ -5,7 +5,7 @@ import { hasIntegrationBranch } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { hasTrace, reviewTraceRefusal } from './review-traces.mjs'
 import { needsPlan, sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
-import { declaredSliceTdd, effectiveTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
+import { effectiveTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Next step ----------
 
@@ -108,7 +108,7 @@ export function codeCommittedMatters(workItem, review) {
 
 // Whether the current numbered slice of a work item with several slices is declared without TDD.
 function sliceWithoutTdd(workItem) {
-  return numberedSlice(workItem) !== null && declaredSliceTdd(workItem.spec.data.slice_tdd) === 'no'
+  return numberedSlice(workItem) !== null && effectiveTdd(workItem) === 'no'
 }
 
 // Next step of the current phase (tests, build, review, close), for a slice or the work item.

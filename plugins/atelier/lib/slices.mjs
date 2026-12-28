@@ -267,10 +267,10 @@ export function sliceLabel(slice, sliceCount) {
 // level is the strictest of the plan.
 function plannedConduct(workItem) {
   const data = workItem?.spec?.data ?? {}
-  const { slice } = sliceState(workItem)
   if ((data.type ?? '').toUpperCase() === 'EPIC') {
     return null
   }
+  const { slice } = sliceState(workItem)
   const slices = planSlices(workItem?.plan, workItemVocabulary(data))
   if (slice === WORK_ITEM_REVIEW) {
     return { slice, tdd: null, supervision: strictestPlannedLevel(slices) }

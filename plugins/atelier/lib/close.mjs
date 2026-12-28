@@ -49,7 +49,7 @@ export function isSpikeWorkItemReviewed(workItem) {
     return false
   }
   const { model, slice } = sliceState(workItem)
-  return model === 'single' || (model === 'sliced' && slice === WORK_ITEM_REVIEW)
+  return model === 'single' || slice === WORK_ITEM_REVIEW
 }
 
 // Files left out when a SPIKE is given back to its base after the review of the work item (see

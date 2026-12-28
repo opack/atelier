@@ -9,15 +9,10 @@ import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // ---------- Test-driven phases ----------
 
-// TDD that applies to the current slice: `slice_tdd`, written by the atelier command from the plan;
-// null when it is not written.
+// TDD that applies to the current slice: `slice_tdd`, written by the atelier command from the plan,
+// read without case: 'yes' | 'no', or null when it is not written or unknown.
 export function effectiveTdd(workItem) {
-  return declaredSliceTdd(workItem?.spec?.data?.slice_tdd)
-}
-
-// A slice TDD value read without case: 'yes' | 'no', or null when empty or unknown.
-export function declaredSliceTdd(value) {
-  const normalized = String(value ?? '').trim().toLowerCase()
+  const normalized = String(workItem?.spec?.data?.slice_tdd ?? '').trim().toLowerCase()
   return ['yes', 'no'].includes(normalized) ? normalized : null
 }
 
@@ -64,12 +59,13 @@ export function testDrivenPhase(workItem) {
     return 'implementing'
   }
   const { slice } = sliceState(workItem)
-  const reopened = () => workItem?.facts?.refreezing ?? reopeningPending(workItem)
+  const hasPendingReopening = () => workItem?.facts?.refreezing ?? reopeningPending(workItem)
   if (slice === WORK_ITEM_REVIEW) {
-    return reopened() ? 'writing-tests' : 'none'
+    return hasPendingReopening() ? 'writing-tests' : 'none'
   }
   const tdd = effectiveTdd(workItem)
-  return tdd === 'yes' || (tdd === null && reopened()) ? 'writing-tests' : 'none'
+  const writingTests = tdd === 'yes' || (tdd === null && hasPendingReopening())
+  return writingTests ? 'writing-tests' : 'none'
 }
 
 // Fixed labels of the entries written by the atelier command. `ai`: a reopening decided by the AI
@@ -280,10 +276,9 @@ export function setTddRefusal(workItem, value) {
   return null
 }
 
-// What `atelier set-tdd <value> <reason>` writes on `date`: the `slice_tdd` of the current numbered slice
-// of a work item with several slices once signed, otherwise the `tdd` of the work item (with the
-// `slice_tdd` of its single slice). The
-// amendment entry is null for a spec that is not signed.
+// What `atelier set-tdd <value> <reason>` writes on `date`: the `slice_tdd` of the current numbered
+// slice of a work item with several slices once signed, otherwise the `tdd` of the work item (with
+// the `slice_tdd` of its single slice). The amendment entry is null for a spec that is not signed.
 export function setTddUpdate(workItem, value, date, reason = '') {
   const signed = workItem.spec.data.status === 'signed'
   const slice = signed ? numberedSlice(workItem) : null
@@ -293,8 +288,9 @@ export function setTddUpdate(workItem, value, date, reason = '') {
   if (slice !== null) {
     return { values: { slice_tdd: value }, entry: `${date} : ${entries.sliceTdd} ${slice} : ${change}${suffix}` }
   }
-  // The single slice of a signed work item follows its `slice_tdd`, as any slice written outside a numbered one.
-  const singleSlice = signed && sliceState(workItem).model === 'single'
-  const sliceTdd = singleSlice || String(workItem.spec.data.slice_tdd ?? '').trim() ? { slice_tdd: value } : {}
+  // `slice_tdd` follows: always for the single slice of a signed work item, else once written.
+  const signedSingleSlice = signed && sliceState(workItem).model === 'single'
+  const sliceTddWritten = String(workItem.spec.data.slice_tdd ?? '').trim() !== ''
+  const sliceTdd = signedSingleSlice || sliceTddWritten ? { slice_tdd: value } : {}
   return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : ${entries.tdd} ${change}${suffix}` : null }
 }
