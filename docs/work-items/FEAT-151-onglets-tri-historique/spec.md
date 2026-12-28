@@ -14,8 +14,8 @@ rel_origin: FEAT-143
 spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0077
-tests_reviewed_at: 2026-12-28
-tests_commit: 8595afc
+tests_reviewed_at: 
+tests_commit: 
 slice: 3
 overfit_checked_at: 
 slice_base: 7c49eefb4dc081f9bb7e34e3ad540ab81cc39028
@@ -155,3 +155,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
 - 2026-12-28 : tests regelés : 19ed8fb
 - 2026-12-28 : tests rouverts (gel quitté : 7c49eefb4dc081f9bb7e34e3ad540ab81cc39028) (Claude) : U5, AC-1 à AC-9 et AC-22 remplacent la section « Historique » par une colonne et un panneau, et les sections à la suite par des onglets, affirmées par des tests existants
 - 2026-12-28 : tests regelés : 8595afc
+- 2026-12-28 : tests rouverts (gel quitté : 8595afc) (Claude) : U6, AC-6 : la colonne « Historique » se place après « État », pour rester visible à côté du panneau

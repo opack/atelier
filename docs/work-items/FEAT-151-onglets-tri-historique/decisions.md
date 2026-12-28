@@ -193,3 +193,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - « Historique » entre dans les colonnes : `overview-page-work-items`, `overview-page-work-items-sort`.
 - Historique lu dans le panneau et dans « Incohérences » : `overview-page-links` (avec TD4), `overview-escape`, `history-command`.
 - Quatre sections au lieu de cinq, liens vérifiés onglet par onglet : `overview-page-popup-opening` (D1) ; deux retours au lieu d'un : `overview-page-follow-link` (D2).
+
+## 2026-12-28 (Claude) : U6, la colonne « Historique » suit « État » au lieu d'être la dernière
+- Contexte : vu dans Chromium, le panneau couvrait la dernière colonne ; pour la garder visible, `implementer` faisait défiler la page de côté, ce qui sort Identifiant et Titre de l'écran : on ne voit plus de quel chantier on lit l'historique.
+- Retenu : la colonne après « État » ; mesurée à gauche du panneau de 1280 à 1920 px de large. Le défilement horizontal ajouté est retiré.
+- Autorisé dans les tests figés : la seule place d'« Historique » dans la liste des colonnes d'`overview-page-work-items` et d'`overview-page-work-items-sort`.
+- Écarté : garder la dernière place et le défilement ; rétrécir la page, qui déplace la ligne pressée d'environ 1 600 px.
+- Conséquence : sous 1280 px, le panneau peut couvrir la colonne ; le fermer la rend.
+
+## 2026-12-28 (Claude) : choix d'implémentation de la tranche 3
+- Contexte : décisions rendues par `implementer`.
+- Bandeau en `position: fixed`, de hauteur connue (`--tabs-height`), dont dépendent le panneau et les marges de défilement ; écarté : `sticky`, qui glisse avec un défilement horizontal (tableau plus large que la fenêtre).
+- Le focus va à l'onglet que l'adresse désigne, retour en arrière compris ; une section n'est amenée à l'écran que si l'onglet change.
+- Chaque section est nommée par son onglet (`aria-labelledby`).
+- « Historique » n'est plus une partie que la page dit non disponible : `overview.mjs` ne produit pas ce cas.
+- Limite connue : la popup d'un lien du panneau se décale de lui si la page défile pendant qu'elle est ouverte.
