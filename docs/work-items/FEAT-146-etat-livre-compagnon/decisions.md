@@ -80,3 +80,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-28 : la tranche des skills, des templates et du site se fait sans TDD
 - Écarté : le TDD du chantier, parce que ces textes n'ont pas d'entrée et de sortie à vérifier ; la spec prévoit un essai à la revue.
+
+## 2026-12-28 (Claude) : `atelier record-pr` accepte un chantier sans rien à livrer
+- Contexte : AC-6 ne refuse un SPIKE ou un EPIC sans branche d'intégration que pour la commande de livraison.
+- Écarté : les refuser aussi pour le lien, parce que la spec ne le demande pas et que le lien n'est alors jamais lu.
+
+## 2026-12-28 (Claude) : un chantier introuvable reprend le message d'`atelier path`
+- Écarté : un message propre aux deux commandes, parce que la cause est la même.
+- Conséquence : pour un chantier présent sur une autre branche seulement, le message dit « bascule dessus pour l'ouvrir ».
