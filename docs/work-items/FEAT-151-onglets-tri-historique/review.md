@@ -30,3 +30,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `overview-page-follow-ups-table.test.mjs` compte 396 lignes : à scinder en tranche 2.
 - Bilan de la revue : aucun bloquant, code et tests sans correction ; deux phrases de documentation corrigées dans les termes du relecteur, donc sans relance.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-28
+- Commit revu : ce1769961a4e5db4dbdcc692cb943b6fc6861ecb
+- Base : 00dc50b4eaceb04bfb1ead4617dc0f6e03bf12b4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. `headerHtml` retarde un calcul par une fonction appelée une seule fois | `plugins/atelier/lib/overview-page-table.mjs` | corrigé (33c6150) |
+| RD5. Un commentaire oublie le champ « Chantier d'origine » | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (33c6150) |
+
+- Informations :
+  - Titres centrés « EPIC », « Lot » et « État » décalés de quelques pixels par la place réservée à la flèche.
+  - Deux boutons « N° » et deux « ID » dans le tableau des suites : seul l'en-tête les distingue au lecteur d'écran.
+  - À plusieurs chantiers, la pastille de chacun passe à la ligne, colonne étroite.
+  - Vérifiés dans Chromium : AC-21, la flèche (AC-10), la date à la ligne (AC-18), la couleur d'« Ouverte » (AC-17).
+- Bilan de la revue : aucun bloquant ; deux retouches de lisibilité faites dans les termes du relecteur, sans effet sur la page, donc sans relance.
