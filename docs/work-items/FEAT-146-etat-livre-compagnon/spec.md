@@ -47,7 +47,7 @@ Tout ce qui suit ne vaut qu'en compagnon. En projet, rien n'est ajouté à la sp
 
 **Preuve par git.** Le code d'un chantier est livré si fusionner son commit revu (`reviewed_commit`) dans la branche de référence du projet n'y changerait rien. La fusion est simulée : ni branche, ni index, ni fichier du client n'est touché. La règle :
 - compare le contenu, pas l'historique : elle vaut après une fusion simple, un squash ou un rebase, quels que soient le nom de la branche et le message ;
-- s'applique aussi aux états passés de la branche de référence : un code livré puis retouché ou annulé par le client reste livré ;
+- s'applique aussi aux états passés de la branche de référence, postérieurs au départ du chantier : un code livré puis retouché ou annulé par le client reste livré ;
 - exige tout le code revu : une fusion partielle, ou faite avant la fin du chantier, ne le livre pas (SB1).
 
 La branche de référence est la branche par défaut du projet, sur le remote que désigne l'ADR 0028. Un code fusionné dans une autre branche n'est livré qu'une fois arrivé dans celle-ci, comme en projet (remplace SD8).
@@ -83,7 +83,7 @@ Hors périmètre :
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 - **En-tête** : `delivered_at` rejoint `COMMAND_SPEC_FIELDS` (`lib/write-guard.mjs`, ADR 0003).
 - **CLI** (ADR 0026) : `atelier record-delivery <ID>…` écrit `delivered_at` ; elle vise un chantier par son identifiant, puisqu'un chantier clos n'est jamais actif. La skill commite ensuite par `atelier commit-docs`, qui pousse le compagnon. `atelier record-pr` et `pr_url`, codés dans la tranche 1 et jamais publiés, sont retirés avec leurs tests.
-- **Preuve par git** : dans `lib/cli/`, lancée par `atelier overview` avant le calcul du modèle ; la règle, pure, dans `lib/delivery.mjs`. Simulation par `git merge-tree --write-tree`, qui demande git 2.38 : la version requise par atelier (2.36 aujourd'hui) monte, sans repli. Elle n'ajoute que des objets git sans référence. États passés : les commits de la branche de référence qui touchent les fichiers du chantier.
+- **Preuve par git** : dans `lib/cli/`, lancée par `atelier overview` avant le calcul du modèle ; la règle, pure, dans `lib/delivery.mjs`. Simulations groupées par `git merge-tree --stdin`, qui demande git 2.39 : la version requise par atelier (2.36 aujourd'hui) monte, sans repli. Elle n'ajoute que des objets git sans référence. États passés : les commits de la branche de référence qui touchent les fichiers du chantier.
 - **Commit revu absent** : `git fetch` par son hash, sans créer de référence. Essai du 2026-12-28 sur un clone neuf de ce dépôt : 99 commits revus sur 100 absents (squash, branches supprimées), tous rendus par GitHub en 2,4 s. Non essayé chez un autre hébergeur : un refus donne « non vérifiable ». Un seul hash inconnu fait échouer une demande groupée : les autres commits ne doivent pas en pâtir.
 - **ADR 0068** (accepté) : il fait de la PR une source de livraison. Un nouvel ADR le remplace.
 - **Modèle** (`lib/overview.mjs`, `types/overview.d.ts`, ADR 0024) : une clé par chantier porte la livraison (source, date, résultat de la preuve en code, cause). `awaitingDelivery`, toujours faux en compagnon aujourd'hui, y prend un sens : `schemaVersion` augmente.
@@ -112,7 +112,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-11 : Étant donné une livraison prouvée et une autre non prouvée, quand `/atelier:overview` est lancée, alors la skill donne la page, signale la seconde, propose en une ligne d'enregistrer la livraison de la première et n'écrit rien sans un oui (vérifié par un essai à la revue).
 - [ ] AC-13 : Étant donné un chantier dont seule une partie du code revu a été fusionnée, et deux chantiers menés l'un après l'autre sur la même branche, fusionnée après le premier et avant le second, quand le modèle est calculé, alors leurs `state` sont, dans cet ordre, `done`, `delivered`, `done`.
 - [ ] AC-14 : Étant donné, en compagnon, une livraison prouvée pas enregistrée, une non prouvée et une non vérifiable, quand `atelier overview --html` est lancée, alors sa sortie donne le chemin de la page puis nomme chaque chantier avec son cas ; sans rien à signaler, ou en projet, elle ne donne que le chemin.
-- [ ] AC-15 : Étant donné un chantier clos dont le code a été fusionné en squash puis retouché, sur les mêmes lignes, ou annulé dans la branche de référence, quand le modèle est calculé, alors il est `delivered`.
+- [ ] AC-15 : Étant donné un chantier clos dont le code a été fusionné en squash puis retouché, sur les mêmes lignes, ou annulé dans la branche de référence, quand le modèle est calculé, alors il est `delivered` ; un chantier pas encore fusionné, qui refait à l'identique un code annulé avant son départ, est `done`.
 - [ ] AC-17 : Étant donné un clone sans le commit revu d'un chantier livré, que le remote a encore, quand `atelier overview` est lancée, alors le commit est récupéré et le chantier est `delivered`, même si le commit d'un autre chantier est introuvable ; aucune référence git n'est créée pour lui.
 - [ ] AC-18 : Étant donné un chantier clos dont la livraison n'est pas prouvée, quand `/atelier:delivered <ID>` est lancée, alors `delivered_at` est commité et poussé dans le compagnon, et le dépôt du client n'a ni commit ni fichier suivi de plus (vérifié par un essai à la revue).
 
@@ -123,7 +123,7 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - Performance : réseau seulement pour les commits revus absents ; délai global de 10 s au plus ajouté à l'ouverture de la page, le reste des chantiers étant alors « non vérifiable »
 - Accessibilité : résultat de la preuve toujours écrit, jamais porté par la seule couleur
 - Données personnelles : aucune
-- Compatibilité : git 2.38 requis ; `schemaVersion` augmentée ; version mineure au moins, annoncée dans `site/reference/mises-a-jour.md`
+- Compatibilité : git 2.39 requis ; `schemaVersion` augmentée ; version mineure au moins, annoncée dans `site/reference/mises-a-jour.md`
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
@@ -132,3 +132,4 @@ Dépôts git temporaires avec un remote local, fusionnés par commit de fusion, 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-28 : la livraison se prouve par git seul (fusionner le commit revu dans la branche de référence n'y ajouterait rien) au lieu de se lire dans la PR avec `gh` ; `pr_url` et sa commande sont retirés, la déclaration à la main reste ; git 2.38 devient requis ; AC-7, AC-12 et AC-16 supprimés, AC-17 et AC-18 ajoutés, AC-1 à AC-5, AC-8, AC-9, AC-11 et AC-13 à AC-15 modifiés. Pourquoi : `gh` ne lit que GitHub, demande un outil connecté et ne répond pas dans une session cloud ; git vaut pour tout hébergeur, sans réglage.
+- 2026-12-28 : git 2.39 requis au lieu de 2.38, et seuls comptent les états de la branche de référence postérieurs au départ du chantier (AC-15 complété). Pourquoi : `git merge-tree --stdin` (git 2.39) simule toutes les fusions en un appel, ce que demande la règle de coût de l'ADR 0041 ; un chantier qui refait un code annulé passerait sinon pour livré avant sa fusion.
