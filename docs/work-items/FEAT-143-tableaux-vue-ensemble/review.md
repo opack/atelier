@@ -235,3 +235,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `overview --html` : 897 ms avant, 911 ms après ; `list --ready` : 273 et 286 ms ; page de 466 à 691 Ko (82 à 99 Ko compressée).
   - Toutes lignes montrées : tri de 8 à 26 ms, recherche 5 ms.
 - Bilan de la revue : AC-1 à AC-18 et AC-20 à AC-22 ont chacun un test ; AC-19 repose sur les essais de la tranche 6. Commande, modèle et page concordent sur les 141 chantiers ; gestes combinés vérifiés dans Chromium, clavier compris.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
