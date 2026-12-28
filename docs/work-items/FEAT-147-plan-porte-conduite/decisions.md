@@ -139,3 +139,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : écrire le TDD du plan dans tous les cas, sauf « non » quand les tests de la tranche sont figés, ou rouverts et pas regelés (ADR 0072).
 - Écarté : ne rien écrire après une revue enregistrée, une condition de plus pour un cas quasi inexistant et un écart à AC-24 ; garder la condition actuelle, parce qu'une tranche aux tests figés resterait sans TDD écrit et perdrait son gel une fois retiré le repli sur le `tdd` du chantier.
 - Conséquence : un « oui » écrit après une revue faite sans tests figés fait réclamer ces tests à la clôture ; le plan doit alors dire « non ». Ligne du plan corrigée, test ajouté.
+
+## 2026-12-28 : tranche 1, relecture des tests, C1 à C4 et D1 à D3 retenus
+- Contexte : passage de `test-reviewer` avant le premier gel, quatre renforcements (C1 à C4) et trois décisions (D1 à D3).
+- D1 : l'assertion de `plan.test.mjs` qui exigeait que `check-plan` n'écrive rien pour un `SPIKE` sans TDD est retirée ; écarté : l'inverser dès la tranche 1, parce que l'entrée du `SPIKE` dans le cycle est l'objet de la tranche 2, qui ajoute le test positif.
+- D2 : AC-24 sera amendé pour dire qu'un TDD « non » n'est pas écrit quand il ferait sortir du gel ; écarté : un message de `check-plan` pour ce cas, du code pour un cas quasi inexistant.
+- D3 : pendant la revue du chantier, `check-plan` affiche l'écart entre le niveau en vigueur et le plus strict du plan, et propose `set-supervision`, jamais `set-tdd` (ADR 0071) ; écarté : ne rien afficher, parce qu'un ancien niveau resterait en silence après une reconception.
+- Conséquence : tests complétés avant le gel, amendement de la spec à faire par l'utilisateur avant le gel.
