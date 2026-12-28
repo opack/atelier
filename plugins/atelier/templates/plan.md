@@ -13,7 +13,7 @@ Une tranche garde son numéro ; on ne retire du plan que des tranches à venir.
 Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site, version) se déclare « TDD : non » ; « TDD : oui » exige au moins un AC.
 Chaque tranche déclare sa supervision : « full », « light » ou « minimal », suivie au besoin d'une raison entre parenthèses.
 1. <tranche> — AC couverts : AC-1, AC-2 — TDD : oui|non — Supervision : full|light|minimal
-En supervision minimal, une tranche sans TDD d'un chantier « tdd: yes » porte sa raison : « TDD : non (raison) ».
+Une tranche qui livre du code sans TDD porte sa raison : « TDD : non (raison) ».
 Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR proposé…) se termine par « — sans livrable de code » (forcément « TDD : non ») :
 2. <tranche> — AC couverts : AC-3 — TDD : non — Supervision : full — sans livrable de code -->
 
