@@ -2,6 +2,22 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
+## Mise à jour vers 0.55
+
+`atelier list --ready` ne range plus les brouillons parmi les chantiers [prêts ou bloqués](./commandes), et les travaux en cours ne comptent plus que les chantiers commencés. Rupture :
+
+- **brouillons à part** : ils se lisent dans un groupe « Brouillons », et dans la clé `drafts` du JSON ;
+- **travaux en cours** : un FEAT ou un REF signé sans plan n’est plus compté. Une limite `wipLimit` réglée d’après l’ancien compte est à revoir ;
+- **livré ailleurs** : dans un projet, un chantier `done` dans la branche de référence n’est plus listé ni compté, même si l’arbre courant le montre encore signé ;
+- **modèle de la vue d’ensemble** : les scripts qui lisent `atelier overview --json` ou `atelier list --ready --json` sont à adapter.
+
+| Sortie | Avant | À partir de 0.55 |
+|---|---|---|
+| `schemaVersion` de `atelier overview --json` | 2 | 3 |
+| `ready` et `blocked` | brouillons et FEAT et REF signés sans plan | FEAT et REF signés sans plan |
+| `drafts` | absent | brouillons, chacun avec ses `causes` |
+| `wip.count` | chantiers signés pas clos | chantiers commencés pas clos |
+
 ## Mise à jour vers 0.49
 
 La [langue des documents](./configuration#langue-des-documents) devient réglable, et des formats lus par atelier changent. Il n’y a ni migration ni lecture de l’ancien format. Rupture :

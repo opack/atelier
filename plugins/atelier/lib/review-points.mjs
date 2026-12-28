@@ -1,7 +1,8 @@
 // Review points of review.md: reading the point tables, checking their treatments, next identifiers.
 // Pure functions: no access to the disk, git or the environment.
 
-import { escapeRegExp, normalize, visibleLines } from './common.mjs'
+import { escapeRegExp, visibleLines } from './common.mjs'
+import { normalize } from './overview-table-script.mjs'
 import { VOCABULARIES, VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // ---------- Review points ----------

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { TEXTS } from '../lib/overview-page.mjs'
 import { git, makeRepository, temporaryDirectory } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 import { overviewOf, run } from './helpers-overview.mjs'
@@ -44,10 +43,10 @@ function assertFetchedWorkItem(model) {
   assert.deepEqual({ step, branch, location }, { step: 'plan', branch: 'feat/FEAT-1-x', location: 'origin/feat/FEAT-1-x' })
 }
 
-// Checks that the page `html` shows FEAT-1 with its step and its branch.
-function assertShownWorkItem(html) {
+// Checks that the page `html` shows FEAT-1 with `state` and its branch.
+function assertShownWorkItem(html, state = 'Prêt') {
   const rows = rowsNaming(html, 'FEAT-1').map(visibleText)
-  assert.ok(rows.some((row) => row.includes(TEXTS.steps.plan) && row.includes('feat/FEAT-1-x')), `FEAT-1 absent de la page : ${rows.join(' / ')}`)
+  assert.ok(rows.some((row) => row.includes(state) && row.includes('feat/FEAT-1-x')), `FEAT-1 « ${state} » absent de la page : ${rows.join(' / ')}`)
 }
 
 // A clone that knows feat/FEAT-1-x, with FEAT-1, and whose remote can no longer be reached (`injoignable.git`).
@@ -75,13 +74,13 @@ describe('atelier overview: work item on a branch of the remote not yet fetched'
     assert.deepEqual(model.fetch, { outcome: 'done' })
   })
 
-  it('--html : le chantier figure dans la page, avec son étape et sa branche [FIX-142 AC-1]', () => {
+  it('--html : le chantier figure dans la page, avec son état et sa branche [FIX-142 AC-1]', () => {
     const { html, model } = pageOf(cloneBehind(), '--html')
     assertFetchedWorkItem(model)
     assertShownWorkItem(html)
   })
 
-  it('--open : le chantier figure dans la page, avec son étape et sa branche [FIX-142 AC-1]', linuxOnly, () => {
+  it('--open : le chantier figure dans la page, avec son état et sa branche [FIX-142 AC-1]', linuxOnly, () => {
     const { html, model } = pageOf(cloneBehind(), '--open')
     assertFetchedWorkItem(model)
     assertShownWorkItem(html)
@@ -99,8 +98,9 @@ describe('atelier overview: work item on a branch of the remote not yet fetched'
 })
 
 // Checks a page written without the refs of the remote: the known work item, the warning in the header, the outcome.
+// Without a chosen remote the base is unknown: the work item cannot be judged ready, it stays signed.
 function assertWarnedPage({ html, model }, outcome) {
-  assertShownWorkItem(html)
+  assertShownWorkItem(html, outcome === 'remote-unchosen' ? 'Signé' : 'Prêt')
   assert.match(headerText(html), NOT_FETCHED_WARNING)
   assert.deepEqual(model.fetch, { outcome })
 }
@@ -140,9 +140,9 @@ describe('atelier overview: page written although the remote is not fetched', ()
 })
 
 describe('atelier overview --json: a fetch that fails', () => {
-  it('remote injoignable : JSON valide, schemaVersion 2, fetch.outcome failed sans le message de git, qui va sur la sortie d’erreur [FIX-142 AC-3]', () => {
+  it('remote injoignable : JSON valide, schemaVersion 3, fetch.outcome failed sans le message de git, qui va sur la sortie d’erreur [FIX-142 AC-3]', () => {
     const { model, result } = overviewOf(unreachableRemote())
-    assert.equal(model.schemaVersion, 2)
+    assert.equal(model.schemaVersion, 3)
     assert.deepEqual(model.fetch, { outcome: 'failed' })
     assert.doesNotMatch(result.stdout, /injoignable/)
     assert.match(result.stderr, /injoignable\.git/)

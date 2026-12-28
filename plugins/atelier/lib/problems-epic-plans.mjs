@@ -9,7 +9,7 @@ import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 
 // Facts of the version of the work item `id` in the tree of `ref` (a branch of the index, or
 // `currentBranch` for its committed version), or null.
-function factsAt(index, id, ref, currentBranch) {
+export function factsAt(index, id, ref, currentBranch) {
   if (ref === currentBranch) {
     return index.heads?.get(id)?.facts ?? null
   }
@@ -96,12 +96,14 @@ export function epicChildProblems(index, { currentBranch, planRefOf }) {
   return problems.sort(byEpicThenWorkItem)
 }
 
-// The function giving, for an EPIC id, the ref where its plan is read (see epicChildProblems): for an
-// EPIC with an integration branch, the ref `integrationRefOf(name)` chooses for `epic/<directory>`
-// (ADR 0041; { ref } or anything else when unavailable, then null: not checked, never the reference
-// branch); for the others the reference branch (`referenceBranch`, null when unknown); in a companion,
-// the current branch. Never the branch a plain EPIC names in `branch:`, nor the one an EPIC with an
-// integration branch declares. `integrationRefOf` is called only for an EPIC with an integration branch.
+// The function giving, for an EPIC id, the ref where its plan is read (see epicChildProblems):
+// - in a companion, the current branch;
+// - for an EPIC not closed with an integration branch, the ref `integrationRefOf(name)` chooses for
+//   `epic/<directory>` (ADR 0041): { ref }, or anything else when unavailable, then null (not read,
+//   never the reference branch);
+// - for the others, closed ones included, the reference branch (`referenceBranch`, null when unknown).
+// Never the branch a plain EPIC names in `branch:`, nor the one an EPIC with an integration branch
+// declares. `integrationRefOf` is called only for an EPIC not closed with an integration branch.
 export function epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf }) {
   const integration = integrationEpics(index, currentBranch, companion)
   return (epicId) => {
@@ -112,12 +114,12 @@ export function epicPlanRefs(index, { currentBranch, companion, referenceBranch,
   }
 }
 
-// The EPICs with an integration branch, judged as workItemBase judges the parents of the children
-// (the header of the current tree, otherwise of the first branch, not the version shown): Map of the
-// id to the name of the integration branch. Empty in a companion.
+// The EPICs not closed that have an integration branch, the option being judged as workItemBase
+// judges the parents of the children (the header of the current tree, otherwise of the first branch,
+// not the version shown): Map of the id to the name of the integration branch. Empty in a companion.
 function integrationEpics(index, currentBranch, companion) {
   return new Map(shownVersions(index, currentBranch)
-    .filter(({ id }) => !companion && hasIntegrationBranchHere(index, id))
+    .filter(({ id, data }) => !companion && isOpenEpic(data) && hasIntegrationBranchHere(index, id))
     .map(({ id }) => [id, integrationBranchName(index.get(id)?.directory)]))
 }
 

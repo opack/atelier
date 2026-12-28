@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { commit, git, writeWorkItem } from './helpers.mjs'
+import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // `atelier list --ready` in a project followed by a companion: work items and configuration read in
@@ -43,9 +43,9 @@ describe('atelier list --ready in a companion', () => {
     const run = inClient(project, configDir, 'list', '--ready', '--json')
     assert.equal(run.status, 0, run.output)
     const result = JSON.parse(run.stdout)
-    assert.deepEqual(result.ready.map((item) => item.id), ['FEAT-3'])
-    assert.deepEqual(result.blocked.map((item) => item.id), ['FEAT-4'])
-    assert.deepEqual(result.blocked[0].causes, [{ cause: 'not-in-base', dependency: 'FIX-11', status: 'done', branches: [], uncommitted: true }])
+    assert.deepEqual(draftsWithoutCause(result).map((item) => item.id), ['FEAT-3'])
+    assert.deepEqual(draftsWithCauses(result).map((item) => item.id), ['FEAT-4'])
+    assert.deepEqual(causesOf(result, 'FEAT-4'), [{ cause: 'not-in-base', dependency: 'FIX-11', status: 'done', branches: [], uncommitted: true }])
     assert.deepEqual(result.wip, { limit: 2, count: 1, reached: false })
     assert.ok(![...result.ready, ...result.blocked].some((item) => item.id === 'FEAT-9'), 'le leurre du client n’est pas un chantier')
 

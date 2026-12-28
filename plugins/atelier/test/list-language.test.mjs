@@ -57,11 +57,11 @@ describe('atelier list on work items of unknown language', () => {
     assertLine(stdout, [/^FEAT-11 /, /Tranche 1\/3/])
   })
 
-  it('--ready les signale sur la sortie d’erreur, ne les propose pas et juge les autres [FEAT-62 AC-4]', () => {
+  it('--ready les signale sur la sortie d’erreur, n’en propose aucun comme prêt et laisse les brouillons, lisibles ou non, parmi les brouillons [FEAT-62 AC-4]', () => {
     const { status, stdout, stderr } = atelierRun(directory, 'list', '--ready', '--json')
     assert.equal(status, 0, stderr)
-    const { ready, blocked } = JSON.parse(stdout)
-    assert.deepEqual([ready, blocked].map((items) => items.map((item) => item.id)), [['TEC-13', 'TEC-14'], []])
+    const { ready, blocked, drafts } = JSON.parse(stdout)
+    assert.deepEqual([ready, blocked, drafts].map((items) => items?.map((item) => item.id)), [[], [], ['TEC-13', 'TEC-14', 'FEAT-31', 'TEC-35']])
     assertLine(stderr, [/docs\/work-items\/FEAT-30-x\/spec\.md/, /language/, /["«]\s*de\s*["»]/])
     assertLine(stderr, [/docs\/work-items\/FEAT-31-x\/spec\.md/, /language/])
   })
