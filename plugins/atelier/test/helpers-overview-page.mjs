@@ -109,6 +109,9 @@ function rowText(html, id) {
   return visibleText(rows[0])
 }
 
+// The title of each header of a row: its first text, which its sort buttons may follow.
+const headerTitles = (rowHtml) => [...rowHtml.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)]
+  .map(([, header]) => header.split(/<[^>]*>/).map(visibleText).find((text) => text !== '') ?? '')
 const cellTexts = (rowHtml) => [...rowHtml.matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((match) => visibleText(match[2]))
 const classesOf = (rowHtml) => (rowHtml.match(/^<tr\b[^>]*\bclass=["']([^"']*)["']/i)?.[1] ?? '').split(/\s+/).filter(Boolean)
 
@@ -119,7 +122,7 @@ const classesOf = (rowHtml) => (rowHtml.match(/^<tr\b[^>]*\bclass=["']([^"']*)["
 export function workItemsTable(html) {
   const tables = [...html.matchAll(/<table\b[\s\S]*?<\/table>/gi)]
     .map((match) => ({ start: match.index, rowsHtml: match[0].match(/<tr\b[\s\S]*?<\/tr>/gi) ?? [] }))
-    .map(({ start, rowsHtml }) => ({ start, columns: cellTexts(rowsHtml[0] ?? ''), bodyRowsHtml: rowsHtml.slice(1) }))
+    .map(({ start, rowsHtml }) => ({ start, columns: headerTitles(rowsHtml[0] ?? ''), bodyRowsHtml: rowsHtml.slice(1) }))
     .filter(({ columns }) => columns[0] === 'Identifiant')
   assert.equal(tables.length, 1, `un seul tableau de chantiers attendu, ${tables.length} trouvé(s)`)
 

@@ -44,7 +44,7 @@ const WORK_ITEMS = [
 ]
 const FOLLOW_UPS = [
   followUpOf('FIX-5/F1', 'comparer avec FEAT-86 et TEC-1/F2'),
-  followUpOf('TEC-1/F2', 'mesurer', [{ id: 'FEAT-20', branches: ['FEAT-86'] }, { id: 'FEAT-900', branches: [] }]),
+  followUpOf('TEC-1/F2', 'mesurer', [{ id: 'FEAT-20', state: 'blocked', branches: ['FEAT-86'] }, { id: 'FEAT-900', state: 'in-progress', branches: [] }]),
 ]
 
 // A page with links everywhere: tables, warnings, inconsistencies, history and relations.

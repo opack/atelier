@@ -103,16 +103,16 @@ describe('page of the overview: section « Suites ouvertes »', () => {
     assert.doesNotMatch(section, /\bopen\b|\b(null|undefined|NaN)\b|\[object Object\]/)
   })
 
-  it('une suite en cours nomme chaque chantier qui la cite avec ses branches, ou « branche de référence » quand elles sont vides ; une suite ouverte n’en nomme aucun [FEAT-88 AC-8]', () => {
+  it('une suite en cours nomme chaque chantier qui la cite, sans ses branches ; une suite ouverte n’en nomme aucun [FEAT-88 AC-8]', () => {
     const html = pageOf({ followUps: FOLLOW_UPS })
     const cited = itemText(html, 'FIX-10/F2')
-    for (const expected of ['FEAT-14', 'feat/FEAT-14-x', 'origin/feat/FEAT-14-x', 'FEAT-15', 'feat/FEAT-15-y']) {
+    for (const expected of ['FEAT-14', 'FEAT-15']) {
       assert.ok(cited.includes(expected), `« ${expected} » absent de la suite en cours : ${cited}`)
     }
-    assert.ok(!cited.includes('branche de référence'), cited)
+    assert.doesNotMatch(cited, /feat\/|branche de référence/)
     const inReference = itemText(html, 'TEC-30/F3')
     assert.ok(inReference.includes('FEAT-11'), inReference)
-    assert.ok(inReference.includes('branche de référence'), inReference)
+    assert.ok(!inReference.includes('branche de référence'), inReference)
     const open = itemText(html, 'REF-20/F1')
     assert.ok(!open.includes('branche de référence'), open)
     assert.doesNotMatch(open, /\b(FEAT-1[145])\b/)

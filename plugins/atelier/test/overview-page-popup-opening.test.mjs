@@ -33,7 +33,7 @@ const MODEL = modelOf({
     { source: 'FEAT-20', relation: 'depends-on', target: 'FEAT-21', targetKnown: true },
     { source: 'FEAT-20', relation: 'origin', target: 'TEC-1', followUp: 'F2', targetKnown: true },
   ],
-  followUps: [{ id: 'TEC-1/F2', origin: 'TEC-1', text: CITATION, state: 'in-progress', closedAt: '2026-11-20', by: [{ id: 'FEAT-20', branches: ['FEAT-21'] }] }],
+  followUps: [{ id: 'TEC-1/F2', origin: 'TEC-1', text: CITATION, state: 'in-progress', closedAt: '2026-11-20', by: [{ id: 'FEAT-20', state: 'in-progress', branches: ['FEAT-21'] }] }],
   problems: { ...modelOf().problems, bypasses: [bypass] },
   history: { ...modelOf().history, workItems: [{ id: 'FEAT-20', decisions: [], bypasses: [], commits: [commit] }] },
 })

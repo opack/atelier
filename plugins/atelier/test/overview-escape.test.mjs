@@ -247,7 +247,7 @@ describe('page of the overview with every string of the model trapped', () => {
 // trapped; `state` stays a code of the contract.
 const TRAPPED_FOLLOW_UPS = [
   { id: trapped('FIX-10/F1'), origin: trapped('FIX-10'), text: trapped('suite'), state: 'open', closedAt: trapped('date'), by: [] },
-  { id: trapped('FIX-10/F2'), origin: trapped('FIX-10'), text: trapped('en cours'), state: 'in-progress', closedAt: '', by: [{ id: trapped('citeur'), branches: [trapped('branche-citeur')] }, { id: trapped('référence'), branches: [] }] },
+  { id: trapped('FIX-10/F2'), origin: trapped('FIX-10'), text: trapped('en cours'), state: 'in-progress', closedAt: '', by: [{ id: trapped('citeur'), state: 'in-progress', branches: [trapped('branche-citeur')] }, { id: trapped('référence'), state: 'in-progress', branches: [] }] },
 ]
 
 describe('page of the overview with trapped follow-ups', () => {
@@ -256,7 +256,7 @@ describe('page of the overview with trapped follow-ups', () => {
     const html = renderOverviewPage(model)
     assertEscaped(html, model)
     const text = visibleText(html)
-    for (const label of ['FIX-10/F1', 'suite', 'date', 'FIX-10/F2', 'en cours', 'citeur', 'branche-citeur', 'référence']) {
+    for (const label of ['FIX-10/F1', 'suite', 'date', 'FIX-10/F2', 'en cours', 'citeur', 'référence']) {
       assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
     }
   })

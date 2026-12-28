@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
-import { chooseOption, chosenOption, click, documentOf, isShown, shownText, typeText } from './helpers-overview-dom.mjs'
+import { chooseOption, chosenOption, click, documentOf, isShown, shownText, shownTexts, typeText } from './helpers-overview-dom.mjs'
 import { pageScripts } from './helpers-overview-page.mjs'
 import { openWindow, scrollToAnchor } from './helpers-overview-window.mjs'
 
-// A table of the overview page as its reader uses it: what is shown, and the counters, the headers, the
-// lists and the search found by their texts; and the links of the page, by the row they lead to.
+// A table of the overview page as its reader uses it: what is shown, and the counters, the sort buttons, the
+// lists, the fields and the search found by their texts; and the links of the page, by the row they lead to.
 
 // The document of the page of `model`, opened at the anchor `hash`, its script run with the window and the
 // document alone, unless `withScript` is false.
@@ -23,6 +23,10 @@ export function openPage(model, { withScript = true, hash = '' } = {}) {
 }
 
 const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
+
+// The title of a column: the first text of its header, which its sort buttons may follow.
+const titleOf = (header) => shownTexts(header)[0]
+const isPressed = (button) => button.getAttribute('aria-pressed') === 'true'
 
 // The name of the row that holds `element`: the text of its first cell, or null outside the rows of a table.
 export function rowNameOf(element) {
@@ -43,7 +47,7 @@ export function linksIn(element) {
 // The label of `control`: its <label>, around it or tied by `for`, else its `aria-label`.
 function labelOf(control, section) {
   const label = control.closest('label') ?? section.querySelector(`label[for="${control.getAttribute('id')}"]`)
-  const text = label ? textOf(label).replace(textOf(control), '') : control.getAttribute('aria-label') ?? ''
+  const text = label ? shownText(label) : control.getAttribute('aria-label') ?? ''
   return text.replace(/\s*:\s*$/, '').trim()
 }
 
@@ -55,10 +59,10 @@ function only(elements, name) {
 // The table whose first header reads `firstColumn`, with the counters and the filters of its section.
 export function tableReader(document, firstColumn) {
   const tables = [...document.querySelectorAll('table')]
-  const table = only(tables.filter((candidate) => textOf(candidate.querySelector('th') ?? candidate) === firstColumn), `tableau « ${firstColumn} »`)
+  const table = only(tables.filter((candidate) => titleOf(candidate.querySelector('th') ?? candidate) === firstColumn), `tableau « ${firstColumn} »`)
   const section = table.closest('section')
 
-  const headers = new Map([...table.querySelectorAll('thead th')].map((header) => [textOf(header), header]))
+  const headers = new Map([...table.querySelectorAll('thead th')].map((header) => [titleOf(header), header]))
   const buttonsOutsideTable = () => [...section.querySelectorAll('button')].filter((button) => !button.closest('table'))
   // A counter is shown and reads the label of its state and a number, in any order.
   const counters = () => buttonsOutsideTable()
@@ -66,13 +70,17 @@ export function tableReader(document, firstColumn) {
     .map((button) => ({ button, label: textOf(button).replace(/[\d\s:()]+/g, ' ').trim(), count: Number(/\d+/.exec(textOf(button))[0]) }))
 
   const list = (label) => only([...section.querySelectorAll('select')].filter((select) => labelOf(select, section) === label), `liste « ${label} »`)
-  const searchField = () => only([...section.querySelectorAll('input')], 'champ de recherche')
+  const inputs = () => [...section.querySelectorAll('input')]
+  const searchField = () => only(inputs().filter((input) => !input.hasAttribute('list')), 'champ de recherche')
+  const suggestionField = (label) => only(inputs().filter((input) => input.hasAttribute('list') && labelOf(input, section) === label), `champ à suggestions « ${label} »`)
   const counter = (label) => only(counters().filter((candidate) => candidate.label === label), `compteur « ${label} »`)
   const button = (text) => only(buttonsOutsideTable().filter((candidate) => textOf(candidate) === text), `bouton « ${text} »`)
   // Its text is free: the only button that is neither a counter nor « Montrer les clos ».
   const resetButton = () => only(buttonsOutsideTable().filter((candidate) => !/\d|Montrer les clos/.test(textOf(candidate))), 'bouton de remise à zéro')
 
-  const sortButton = (column) => only([...headers.get(column).querySelectorAll('button')], `bouton de tri « ${column} »`)
+  const sortButtons = (column) => [...headers.get(column).querySelectorAll('button')]
+  // `key`: the text of the button; the title of the column when it has only one.
+  const sortButton = (column, key = column) => only(sortButtons(column).filter((candidate) => textOf(candidate) === key), `bouton de tri « ${key} » de « ${column} »`)
   const liveRegion = () => only([...section.querySelectorAll('[aria-live]')].filter(isShown), 'zone aria-live montrée')
 
   // The rows that fill every column (not a message), in the order of the page.
@@ -93,6 +101,13 @@ export function tableReader(document, firstColumn) {
     return Object.fromEntries([...headers.keys()].map((column, index) => [column, shownText(cells[index])]))
   }
 
+  // The suggestions of the field `label`, in order: [value, text].
+  function suggestions(label) {
+    const suggestionList = section.ownerDocument.getElementById(suggestionField(label).getAttribute('list'))
+    assert.equal(suggestionList?.localName, 'datalist', `suggestions du champ « ${label} »`)
+    return [...suggestionList.querySelectorAll('option')].map((option) => [option.value, textOf(option)])
+  }
+
   return {
     section,
     headers,
@@ -100,9 +115,11 @@ export function tableReader(document, firstColumn) {
     counter,
     button,
     resetButton,
-    sortButton,
+    sortButtons,
     list,
     searchField,
+    suggestionField,
+    suggestions,
 
     shownIds: () => cellsOfShownRows().map((cells) => textOf(cells[0])),
     cellsOf,
@@ -111,6 +128,8 @@ export function tableReader(document, firstColumn) {
     result: () => (textOf(liveRegion()).match(/\d+/g) ?? []).map(Number),
     saysNoResult: () => /\baucun/i.test(shownText(section)),
     sorts: () => [...headers.values()].map((header) => header.getAttribute('aria-sort')),
+    // The sort buttons announced as active: [column, key].
+    activeSorts: () => [...headers.keys()].flatMap((column) => sortButtons(column).filter(isPressed).map((active) => [column, textOf(active)])),
     pressedCounters: () => counters().filter((candidate) => candidate.button.getAttribute('aria-pressed') === 'true').map(({ label }) => label),
     choices: (label) => [...list(label).querySelectorAll('option')].map(textOf),
     chosen: (label) => textOf(chosenOption(list(label))),
@@ -121,17 +140,18 @@ export function tableReader(document, firstColumn) {
       result: textOf(liveRegion()),
       sorts: [...headers.values()].map((header) => header.getAttribute('aria-sort')),
       choices: [...section.querySelectorAll('select')].map((select) => textOf(chosenOption(select))),
-      searched: searchField().value,
+      typed: inputs().map((input) => input.value),
       pressedButtons: [...section.querySelectorAll('[aria-pressed="true"]')].map(textOf),
     }),
 
-    sortBy: (column) => click(sortButton(column)),
+    sortBy: (column, key) => click(sortButton(column, key)),
     clickCounter: (label) => click(counter(label).button),
     press: (text) => click(button(text)),
     reset: () => click(resetButton()),
     choose: (label, option) => chooseOption(list(label), option),
     // Back to the first option, which filters nothing.
     release: (label) => chooseOption(list(label), textOf(list(label).querySelector('option'))),
+    typeIn: (label, text) => typeText(suggestionField(label), text),
     search: (text) => typeText(searchField(), text),
   }
 }

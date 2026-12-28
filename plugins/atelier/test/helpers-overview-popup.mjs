@@ -66,7 +66,7 @@ export function pressKey(document, key) {
 // ---------- What the popup shows ----------
 
 const COLUMN_LABELS = ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Avancement', 'Causes']
-const RELATION_LABELS = ['dépend de', 'attendu par', 'a pour origine', 'à l’origine de', 'remplace', 'remplacé par']
+const RELATION_LABELS = ['Dépend de', 'Attendu par', 'A pour origine', 'À l’origine de', 'Remplace', 'Remplacé par']
 const LABELS = [...COLUMN_LABELS, ...RELATION_LABELS]
 
 // The popup that describes `identifier`.

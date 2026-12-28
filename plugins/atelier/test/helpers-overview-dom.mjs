@@ -305,7 +305,7 @@ export function isShown(element) {
   return element.closest('[hidden]') === null
 }
 
-// The text that `node` shows, without the choices of the lists, its spaces collapsed. As in a browser, a link
+// The text that `node` shows, without the choices of lists and suggestions, its spaces collapsed. As in a browser, a link
 // or a span adds no space to the text around it.
 export function shownText(node) {
   function textOf(current) {
@@ -313,7 +313,7 @@ export function shownText(node) {
       return current.textContent
     }
     const { tag, nodes } = current[INTERNAL]
-    if (current.hidden || tag === 'select') {
+    if (current.hidden || ['select', 'datalist'].includes(tag)) {
       return ' '
     }
     const text = nodes.map(textOf).join('')

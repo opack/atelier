@@ -72,6 +72,11 @@ const EXAMPLES = {
   'overview-table-script.mjs': {
     normalize: (normalize) => normalize(' Référence '),
     matchesWords: (matchesWords, { normalize }) => ['revue shell', 'plan', ''].map((query) => matchesWords('Shells et revues', query, normalize)),
+    matchesIdentifier: (matchesIdentifier, helpers) => {
+      const origins = [['TEC-1', 'Durée des contrôles'], ['TEC-101', 'Mesure de la page']]
+      const queries = ['TEC-1', 'tec-1', '101', 'mesure', '']
+      return queries.map((query) => origins.map(([id, title]) => matchesIdentifier(id, title, query, helpers)))
+    },
     nextSort: (nextSort) => {
       const ascending = nextSort(null, 'lot')
       const descending = nextSort(ascending, 'lot')

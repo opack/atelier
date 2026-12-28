@@ -26,7 +26,7 @@ const WORK_ITEMS = [
 const FOLLOW_UPS = [
   followUpOf('FEAT-32/F10', 'Zone de recherche'),
   followUpOf('FEAT-31/F1', 'Durée des contrôles'),
-  followUpOf('FEAT-32/F2', 'Aide', [{ id: 'FEAT-20', branches: [] }]),
+  followUpOf('FEAT-32/F2', 'Aide', [{ id: 'FEAT-20', state: 'in-progress', branches: [] }]),
 ]
 const ALL_IDS = WORK_ITEMS.map((item) => item.id)
 const SHOWN_AT_OPENING = ['FEAT-20', 'FIX-21', 'FEAT-22', 'EPIC-2', 'FEAT-30']
@@ -207,9 +207,10 @@ describe('page of the overview: what following a link leaves as it is', () => {
 })
 
 describe('page of the overview: following a link to a follow-up', () => {
-  it('vers une suite masquée par une liste ou par la recherche : filtres et recherche sont vidés, toutes les suites montrées [FEAT-143 AC-14]', () => {
+  it('vers une suite masquée par une liste, par le champ d’origine ou par la recherche : filtres et recherche sont vidés, toutes les suites montrées [FEAT-143 AC-14]', () => {
     const EXAMPLES = {
-      liste: (table) => table.choose('Chantier d’origine', 'FEAT-32'),
+      liste: (table) => table.choose('EPIC', 'EPIC-2'),
+      'champ d’origine': (table) => table.typeIn('Chantier d’origine', 'FEAT-32'),
       recherche: (table) => table.search('zone'),
     }
 
