@@ -10,7 +10,7 @@ import { INTEGRATION_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
-import { headerProblem, headerProblemMessage, sliceProblem } from './slices.mjs'
+import { headerProblem, headerProblemMessage, needsPlan, sliceProblem } from './slices.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -236,6 +236,12 @@ export function decideWrite(context) {
   // An unknown `slice` would be read as a slice; an unknown language only fails when something is read.
   if (sliceProblem(workItem.spec.data)) {
     return { allowed: false, reason: unreadableRefusal(workItem.spec.data, specPath) }
+  }
+  if (needsPlan(workItem)) {
+    return {
+      allowed: false,
+      reason: `atelier : le plan de ${workItem.id} n’est pas accepté : ni code ni test avant « atelier check-plan ». Conçois-le avec /atelier:plan.`,
+    }
   }
   let phase
   try {

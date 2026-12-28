@@ -1,7 +1,7 @@
 // Slices of a work item: their count in the plan and the slice in progress.
 // Pure functions: no access to the disk, git or the environment.
 
-import { escapeRegExp, parseFrontMatter } from './common.mjs'
+import { escapeRegExp, parseFrontMatter, FIXED_NAMES } from './common.mjs'
 import { criterionIds, listedCriteria } from './criteria.mjs'
 import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
 import { ENTRY_START, parseAmendments, strictestLevel, SUPERVISION_LEVELS } from './spec.mjs'
@@ -154,16 +154,13 @@ function specCriteria(body) {
 
 // Acceptance criteria of the slice in progress: those plan.md gives to the current slice (none when
 // the plan no longer has it), all those of the spec for a work item with a single slice and for the
-// review of the whole work item. Null without a spec, for an EPIC and for a SPIKE without TDD.
+// review of the whole work item. Null without a spec and for an EPIC.
 export function sliceCriteria(workItem) {
   const data = workItem?.spec?.data
   if (!data || (data.type ?? '').toUpperCase() === 'EPIC') {
     return null
   }
   const { model, slice } = sliceState(workItem)
-  if (model === 'none') {
-    return null
-  }
   if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
     return planSlices(workItem.plan, workItemVocabulary(data)).find((entry) => entry.number === slice)?.criteria ?? []
   }
@@ -238,32 +235,22 @@ export function reopeningPending(workItem) {
   return recorded.at(-1) === vocabulary.amendmentEntries.reopened
 }
 
-// A SPIKE whose spec header does not set `tdd: yes`: outside the slice cycle. `type` is case-insensitive.
-export function isSpikeWithoutTdd({ type, tdd } = {}) {
-  return String(type ?? '').toUpperCase() === 'SPIKE' && tdd !== 'yes'
-}
-
 // A work item may carry `facts` ({ sliceCount, refreezing }, see versionFacts in
 // work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount)
 // and testDrivenPhase (refreezing) read them; the other rules still need the texts.
 // Where the work item stands in its slices. `model`:
-// 'none'   : SPIKE without TDD, outside the slice cycle;
 // 'single' : a single slice (no plan, or a plan with at most one slice; a work item without `slice` is in slice 1);
 // 'sliced' : several slices; `slice` is the current one (a number, or WORK_ITEM_REVIEW for the
 //            review of the whole work item) and `sliceCount` the number of slices of the plan.
 // `slice` and `sliceCount` are null unless the model is 'sliced'.
 export function sliceState(workItem) {
   const data = workItem?.spec?.data ?? {}
-  const flat = (model) => ({ model, slice: null, sliceCount: null })
-  if (isSpikeWithoutTdd(data)) {
-    return flat('none')
-  }
   const written = String(data.slice ?? '').trim()
   const slice = written === WORK_ITEM_REVIEW ? WORK_ITEM_REVIEW : Number(written || 1)
   // The language is read only with a plan to read: a spec without one may declare an unknown language.
   const sliceCount = workItem?.facts?.sliceCount ?? (workItem?.plan ? planSliceCount(workItem.plan, workItemVocabulary(data)) : 0)
   if (sliceCount <= 1 && slice === 1) {
-    return flat('single')
+    return { model: 'single', slice: null, sliceCount: null }
   }
   return { model: 'sliced', slice, sliceCount }
 }
@@ -276,12 +263,12 @@ export function sliceLabel(slice, sliceCount) {
 // ---------- Conduct of the current slice ----------
 
 // What the plan declares for the slice in progress, as { slice, tdd, supervision }, null for each value
-// it does not declare; null for an EPIC and for a SPIKE without TDD. At the review of the whole work
-// item, which has no TDD, the level is the strictest of the plan.
+// it does not declare; null for an EPIC. At the review of the whole work item, which has no TDD, the
+// level is the strictest of the plan.
 function plannedConduct(workItem) {
   const data = workItem?.spec?.data ?? {}
-  const { model, slice } = sliceState(workItem)
-  if (model === 'none' || (data.type ?? '').toUpperCase() === 'EPIC') {
+  const { slice } = sliceState(workItem)
+  if ((data.type ?? '').toUpperCase() === 'EPIC') {
     return null
   }
   const slices = planSlices(workItem?.plan, workItemVocabulary(data))
@@ -295,6 +282,15 @@ function plannedConduct(workItem) {
 
 // The value in force in the header for `key` ('tdd' | 'supervision'), '' when missing.
 const valueInForce = (workItem, key) => String(workItem?.spec?.data?.[`slice_${key}`] ?? '').trim()
+
+// Whether a signed work item still lacks its plan: until `atelier check-plan` has accepted it, which the
+// level in force in the header proves, or, for an EPIC, which has none, until plan.md exists.
+export function needsPlan(workItem) {
+  if (String(workItem.spec.data.type ?? '').toUpperCase() === 'EPIC') {
+    return !workItem.files.includes(FIXED_NAMES.plan)
+  }
+  return !valueInForce(workItem, 'supervision')
+}
 
 // Spec header values written by `atelier check-plan` on a plan without problems: the planned TDD and
 // level of the slice in progress that are missing from the header (afterwards, the plan no longer

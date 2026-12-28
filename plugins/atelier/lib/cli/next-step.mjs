@@ -12,7 +12,7 @@ import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, unreadableStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { hasTrace, reviewTraces } from '../review-traces.mjs'
-import { sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
+import { needsPlan, sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -185,6 +185,7 @@ export function readStatus(options) {
           ...(unreadable && { unreadable }),
           testDrivenPhase: workItem.spec && !unreadable ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
+          ...(workItem.spec && { needsPlan: needsPlan(workItem) }),
           ...shownSlicePosition(workItem, unreadable),
           sliceCriteria: unreadable ? null : sliceCriteria(workItem),
           resumedSlice: options.includes('--json') && !unreadable ? resumedSliceFact(projectRoot, config, workItem) : null,
@@ -233,7 +234,7 @@ export function commandStatus(options) {
 }
 
 function sliceModelOf(summary, workItem) {
-  return summary.workItem?.unreadable ? 'none' : sliceState(workItem).model
+  return summary.workItem?.unreadable ? null : sliceState(workItem).model
 }
 
 // `sliceModel`: slice model of the work item (see sliceState), to tell a single-slice work item from the others.

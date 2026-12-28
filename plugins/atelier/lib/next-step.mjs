@@ -1,12 +1,10 @@
 // Next step of the process for the active work item, shown by status and the session start hook.
 // Pure functions: no access to the disk, git or the environment.
 
-import { FIXED_NAMES } from './common.mjs'
-import { isReviewExempt } from './close.mjs'
 import { hasIntegrationBranch } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { hasTrace, reviewTraceRefusal } from './review-traces.mjs'
-import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
+import { needsPlan, sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { declaredSliceTdd, effectiveTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Next step ----------
@@ -26,12 +24,6 @@ export const STEP_COMMANDS = {
 
 // A next step: its label and the step command it proposes (null when it is not a step command).
 const action = (step, command = null) => ({ step, command })
-
-// Whether a signed work item of this type still lacks its plan: FEAT, REF and EPIC are designed
-// before being built.
-export function needsPlan(type, files) {
-  return ['FEAT', 'REF', 'EPIC'].includes(String(type ?? '').toUpperCase()) && !files.includes(FIXED_NAMES.plan)
-}
 
 // `review` is the state of the review ('none', 'current' or 'stale'), computed by the command.
 // `children` are the direct children of an EPIC, as { id, closed } (see describeRelation).
@@ -65,7 +57,7 @@ export function nextAction(workItem, review = 'none', children = [], codeCommitt
       ? `Compléter la spec puis la signer : ${STEP_COMMANDS.sign}`
       : `Compléter la spec, la faire relire par spec-critic puis la signer : ${STEP_COMMANDS.sign}`, STEP_COMMANDS.sign)
   }
-  if (needsPlan(type, workItem.files)) {
+  if (needsPlan(workItem)) {
     return action(`${type === 'EPIC' ? 'Concevoir le découpage en chantiers' : 'Concevoir'} : ${STEP_COMMANDS.plan}`, STEP_COMMANDS.plan)
   }
   if (type === 'EPIC') {
@@ -137,11 +129,6 @@ function phaseStep(workItem, review = 'none', implemented = false) {
   // In TDD, the slice (not the review of the whole work item) needs the overfit-checker pass before its review,
   // under the same rule as set-reviewed (effective TDD of the slice).
   const overfitMissing = reviewTraceRefusal(workItem, effectiveTdd(workItem) === 'yes') !== null
-  if (isReviewExempt(workItem)) {
-    return implemented
-      ? action(`Implémentation commitée : clôturer : ${STEP_COMMANDS.close} ${resume}`, STEP_COMMANDS.close)
-      : action(`${build} ; ensuite clôturer : ${STEP_COMMANDS.close}`, STEP_COMMANDS.build)
-  }
   if (review === 'current') {
     return action(`Revue à jour : clôturer (bilan, verdict) : ${STEP_COMMANDS.close}`, STEP_COMMANDS.close)
   }

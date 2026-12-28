@@ -17,7 +17,7 @@ import { updateSpec } from './spec.mjs'
 
 // ---------- Code of the work item and of the slice ----------
 
-// Current slice and number of slices, both null outside the slice cycle, and the TDD declared for
+// Current slice and number of slices, both null for a work item with a single slice, and the TDD declared for
 // the slice (`slice_tdd`: 'yes' | 'no', or null).
 export function slicePosition(workItem) {
   const { slice, sliceCount } = sliceState(workItem)

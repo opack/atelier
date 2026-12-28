@@ -4,9 +4,8 @@
 
 import { WORK_ITEM_TYPES, normalize, specStatus } from './common.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
-import { needsPlan } from './next-step.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
-import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
+import { needsPlan, sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // Re-exported because the frozen tests of slice 1 import it from here; defined in
@@ -46,14 +45,14 @@ function stepOf(version, versions) {
   if (status !== 'signed') {
     return { step: 'draft', stepLabel: NOT_STARTED_LABELS.draft }
   }
-  if (needsPlan(type, files)) {
+  const facts = { sliceCount: version.sliceCount, refreezing: version.refreezing }
+  const workItem = { id: version.id, spec: { data }, files, facts }
+  if (needsPlan(workItem)) {
     return { step: 'plan', stepLabel: NOT_STARTED_LABELS.plan }
   }
   if (type === 'EPIC') {
     return epicStep(version, versions)
   }
-  const facts = { sliceCount: version.sliceCount, refreezing: version.refreezing }
-  const workItem = { id: version.id, spec: { data }, facts }
   const { model, slice, sliceCount } = sliceState(workItem)
   const prefix = model === 'sliced' && slice !== WORK_ITEM_REVIEW ? `${sliceLabel(slice, sliceCount)} : ` : ''
   if (testDrivenPhase(workItem) === 'writing-tests') {

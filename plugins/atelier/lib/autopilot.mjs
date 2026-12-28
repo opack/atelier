@@ -3,7 +3,6 @@
 
 import { FIXED_NAMES } from './common.mjs'
 import { STEP_COMMANDS } from './next-step.mjs'
-import { isSpikeWithoutTdd } from './slices.mjs'
 
 // The only step commands the autopilot runs. Everything else (sign, close, adr, amend, new, init...)
 // is the user's: a closed list, never derived.
@@ -70,7 +69,7 @@ export function stepMode(rawDepth) {
 // work item).
 // `proposedAdrs` (returned): the numbers of the proposed ADRs, sorted and unique, for a run as for a stop, unlike
 // `facts.proposedAdrs` which holds file names; empty without a readable work item. It is not in the fingerprint.
-// Order of the stops: not-installed, companion, no-work-item, unreadable, no-spec, closed, epic, spike-without-tdd,
+// Order of the stops: not-installed, companion, no-work-item, unreadable, no-spec, closed, epic,
 // supervision-invalid, adr-to-accept, no-progress (replaces a run only), reserved-command.
 // A proposed ADR stops only when the next command is the closing one: a step still runs before that.
 export function autopilotDecision(facts, after) {
@@ -101,10 +100,6 @@ export function autopilotDecision(facts, after) {
   const type = String(workItem.type ?? '').toUpperCase()
   if (type === 'EPIC') {
     return stop(null, 'epic', `${workItem.id} est un EPIC : l’autopilot ne mène pas les EPIC, mène ses chantiers un par un.`)
-  }
-  // `workItem.tdd` is the `tdd` of the spec header, not the effective TDD of the current slice.
-  if (isSpikeWithoutTdd({ type, tdd: workItem.tdd })) {
-    return stop(null, 'spike-without-tdd', `${workItem.id} est un SPIKE sans TDD : l’autopilot ne le mène pas.`)
   }
   if (workItem.supervisionProblem) {
     return stop(null, 'supervision-invalid', `Supervision illisible : ${workItem.supervisionProblem} Corrige-la avant de relancer l’autopilot.`)

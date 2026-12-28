@@ -3,7 +3,6 @@
 // itself with ' · ' for the Markdown footer, so that separator is written both here and in the
 // `hooks/band.mjs` mod (accepted deviation from ADR 0002, see the spec).
 
-import { needsPlan } from './next-step.mjs'
 import { sliceLabel, WORK_ITEM_REVIEW } from './slices.mjs'
 import { supervisionLabel } from './spec.mjs'
 
@@ -17,13 +16,13 @@ function sliceSegment(workItem) {
 }
 
 function phaseSegment(workItem) {
-  const { status, type, testDrivenPhase, slice, files, unreadable } = workItem
+  const { status, type, testDrivenPhase, slice, needsPlan, unreadable } = workItem
   if (unreadable) return 'illisible'
   if (testDrivenPhase === null || testDrivenPhase === undefined) return 'pas de spec'
   if (status === 'done') return 'clos'
   if (status === 'abandoned') return 'abandonné'
   if (status !== 'signed') return 'brouillon'
-  if (needsPlan(type, files ?? [])) return 'à planifier'
+  if (needsPlan) return 'à planifier'
   if (String(type).toUpperCase() === 'EPIC') return 'signé'
   if (slice === WORK_ITEM_REVIEW) return null
   if (testDrivenPhase === 'writing-tests') return 'tests d’abord'

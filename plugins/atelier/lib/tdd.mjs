@@ -9,11 +9,10 @@ import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // ---------- Test-driven phases ----------
 
-// TDD that applies to the current slice: `slice_tdd` (written by the atelier command from the
-// plan) when set, otherwise the `tdd` of the work item.
+// TDD that applies to the current slice: `slice_tdd`, written by the atelier command from the plan;
+// null when it is not written.
 export function effectiveTdd(workItem) {
-  const data = workItem?.spec?.data ?? {}
-  return declaredSliceTdd(data.slice_tdd) ?? data.tdd
+  return declaredSliceTdd(workItem?.spec?.data?.slice_tdd)
 }
 
 // A slice TDD value read without case: 'yes' | 'no', or null when empty or unknown.
@@ -53,28 +52,24 @@ export function freezeWithoutTestMessage(vocabulary = VOCABULARY) {
   return `Le dernier commit ne contient aucun fichier de test. Commite les tests (et seulement les tests) avant de les figer. Une tranche qui n’a rien à tester se déclare « ${vocabulary.plan.tdd} : ${vocabulary.plan.no} » au plan ; en cours de tranche : atelier set-tdd no <raison>.`
 }
 
-// 'none'          : no « tests first » for the current slice: the work item or the slice does not
-//                   follow TDD (ADR 0063), or the review of the whole work item.
+// 'none'          : no « tests first » for the current slice: the slice does not follow TDD
+//                   (ADR 0063), or the review of the whole work item.
 // 'writing-tests' : TDD, tests are being written; implementation code is forbidden.
 // 'implementing'  : tests are committed and frozen; only implementation code may change.
-// Tests frozen under TDD (of the work item or of the slice, or during the review of the whole
-// work item) stay frozen whatever the plan says; a work item switched to `tdd: no` after the
-// freeze, without slice TDD, has no frozen tests.
-// During the review of the whole work item, tests are only written after a reopening, still
-// pending.
+// Frozen tests stay frozen whatever the TDD says, and reopened tests stay to be refrozen when the
+// TDD of the slice is not written (ADR 0072). During the review of the whole work item, tests are
+// only written after a reopening, still pending.
 export function testDrivenPhase(workItem) {
-  const { model, slice } = sliceState(workItem)
-  if (model === 'none') {
-    return 'none'
-  }
-  const data = workItem?.spec?.data ?? {}
-  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(workItem) === 'yes' || slice === WORK_ITEM_REVIEW)) {
+  if (workItem?.spec?.data?.tests_commit) {
     return 'implementing'
   }
+  const { slice } = sliceState(workItem)
+  const reopened = () => workItem?.facts?.refreezing ?? reopeningPending(workItem)
   if (slice === WORK_ITEM_REVIEW) {
-    return (workItem.facts?.refreezing ?? reopeningPending(workItem)) ? 'writing-tests' : 'none'
+    return reopened() ? 'writing-tests' : 'none'
   }
-  return effectiveTdd(workItem) === 'yes' ? 'writing-tests' : 'none'
+  const tdd = effectiveTdd(workItem)
+  return tdd === 'yes' || (tdd === null && reopened()) ? 'writing-tests' : 'none'
 }
 
 // Fixed labels of the entries written by the atelier command. `ai`: a reopening decided by the AI
@@ -126,9 +121,9 @@ export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
     return `${withoutTdd.charAt(0).toUpperCase()}${withoutTdd.slice(1)}`
   }
   const { slice } = sliceState(workItem)
-  const tddFrozen = slice === WORK_ITEM_REVIEW ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(workItem) !== 'none'
-  if (!tddFrozen) {
-    return `${workItem?.id ?? 'Ce chantier'} ne suit pas le TDD (tdd: ${data.tdd || '?'}) : il n’a pas de tests figés à rouvrir. Ajoute ou modifie les tests avec le code (/atelier:build).`
+  const followsTdd = testDrivenPhase(workItem) !== 'none' || (slice === WORK_ITEM_REVIEW && frozenBefore)
+  if (!followsTdd) {
+    return `${workItem?.id ?? 'Ce chantier'} ne suit pas le TDD : il n’a pas de tests figés à rouvrir. Ajoute ou modifie les tests avec le code (/atelier:build).`
   }
   if (!data.tests_commit) {
     // « Tests d'abord » of a slice N > 1 or the review of the whole work item: the tests of the
@@ -259,10 +254,9 @@ export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestF
 }
 
 // Spec header values written by `atelier freeze-tests` at `commit`: the first freeze of a
-// work item of the slice cycle also writes `slice: 1`.
+// work item also writes `slice: 1`.
 export function freezeTestsValues(workItem, commit) {
-  const { model } = sliceState(workItem)
-  const firstOfCycle = model !== 'none' && !String(workItem.spec.data.slice ?? '').trim()
+  const firstOfCycle = !String(workItem.spec.data.slice ?? '').trim()
   return { tests_commit: commit, ...(firstOfCycle ? { slice: '1' } : {}) }
 }
 
@@ -286,8 +280,9 @@ export function setTddRefusal(workItem, value) {
   return null
 }
 
-// What `atelier set-tdd <value> <reason>` writes on `date`: the `tdd` of the work item, or the
-// `slice_tdd` of the current numbered slice of a work item with several slices once signed. The
+// What `atelier set-tdd <value> <reason>` writes on `date`: the `slice_tdd` of the current numbered slice
+// of a work item with several slices once signed, otherwise the `tdd` of the work item (with the
+// `slice_tdd` of its single slice). The
 // amendment entry is null for a spec that is not signed.
 export function setTddUpdate(workItem, value, date, reason = '') {
   const signed = workItem.spec.data.status === 'signed'
@@ -298,7 +293,8 @@ export function setTddUpdate(workItem, value, date, reason = '') {
   if (slice !== null) {
     return { values: { slice_tdd: value }, entry: `${date} : ${entries.sliceTdd} ${slice} : ${change}${suffix}` }
   }
-  // A slice TDD written outside a numbered slice (a plan with a single slice) follows the work item.
-  const sliceTdd = String(workItem.spec.data.slice_tdd ?? '').trim() ? { slice_tdd: value } : {}
+  // The single slice of a signed work item follows its `slice_tdd`, as any slice written outside a numbered one.
+  const singleSlice = signed && sliceState(workItem).model === 'single'
+  const sliceTdd = singleSlice || String(workItem.spec.data.slice_tdd ?? '').trim() ? { slice_tdd: value } : {}
   return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : ${entries.tdd} ${change}${suffix}` : null }
 }
