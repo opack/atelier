@@ -65,7 +65,7 @@ export function latestActionDate({ decisions, bypasses, commits }) {
   const actionCommits = [...decisions.map(({ commit }) => commit), ...bypasses.map(({ commit }) => commit), ...commits]
   const dates = actionCommits.map(({ committedAt }) => committedAt)
 
-  return dates.sort((a, b) => Date.parse(b) - Date.parse(a))[0]
+  return dates.sort().at(-1)
 }
 
 // The block of a work item, hidden until the panel shows it: decisions and bypasses mixed, by commit date,

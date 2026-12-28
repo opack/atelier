@@ -25,9 +25,8 @@ export const TABLE_STYLE = [
   '.centered .sort-keys{justify-content:center}',
   '.sort-keys button{border:1px solid #888;border-radius:.25rem;padding:0 .25rem}',
   '.sort-keys button::after{margin-left:.2em}',
-  // The row that a link leads to stays clear of the edge of the window, and is highlighted for a while:
-  // `startTable` gives it the class. The highlight fades out, at once when the reader asks for less motion.
-  'tbody tr{scroll-margin-top:var(--tabs-height)}',
+  // The row that a link leads to is highlighted for a while: `startTable` gives it the class. The highlight
+  // fades out, at once when the reader asks for less motion.
   '.reached{animation:atelier-reached 1.5s}',
   '@keyframes atelier-reached{0%,60%{background:#ffd54a}}',
   '@media (prefers-reduced-motion:reduce){.reached{animation-timing-function:step-end}}',
