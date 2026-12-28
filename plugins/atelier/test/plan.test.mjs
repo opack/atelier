@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { planSlices, planSliceCount } from '../lib/slices.mjs'
 import { checkPlanValues, planProblems } from '../lib/slices.mjs'
-import { atelierRun, workItemDirectoryOf, commitFiles, makeSlicedRepository, setHeader, specData, specText } from './helpers.mjs'
+import { atelierRun, workItemDirectoryOf, commitFiles, makeSlicedRepository, setHeader, slicesSection, specData, specText } from './helpers.mjs'
 
 // Plan of AC-1: one slice per way of writing it (TDD declared, tolerant spelling, undeclared),
 // plus an HTML comment, indented sub-lists and a later numbered section that must be ignored.
@@ -68,12 +68,9 @@ const specBody = `# FIX-40
 - [ ] AC-3 : troisième critère
 `
 
-const slices = (...lines) => `# Plan : FIX-40\n\n## Tranches\n${lines.join('\n')}\n\n## Risques\n- aucun\n`
-const goodPlan = slices(
-  '1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui',
-  '2. Commande — AC couverts : AC-3 — TDD:oui',
-  '3. Site — AC couverts : aucun — TDD : non',
-)
+const planWith = (...slices) => `# Plan : FIX-40\n\n${slicesSection(slices)}\n## Risques\n- aucun\n`
+const goodPlanWith = ({ firstTdd }) => planWith({ criteria: ['AC-1', 'AC-2'], tdd: firstTdd }, { criteria: ['AC-3'] }, { tdd: 'no' })
+const goodPlan = goodPlanWith({ firstTdd: 'yes' })
 
 describe('plan problems (check-plan)', () => {
   it('un plan correct ne produit aucun problème [FIX-20 AC-11]', () => {
@@ -81,11 +78,7 @@ describe('plan problems (check-plan)', () => {
   })
 
   it('signale une tranche sans TDD déclaré, une tranche TDD sans AC, un AC non couvert, un AC cité absent de la spec [FIX-20 AC-11]', () => {
-    const plan = slices(
-      '1. Lecture — AC couverts : AC-1',
-      '2. Commande — AC couverts : aucun — TDD : oui',
-      '3. Export — AC couverts : AC-2, AC-7 — TDD : oui',
-    )
+    const plan = planWith({ criteria: ['AC-1'], tdd: null }, { criteria: [], tdd: 'yes' }, { criteria: ['AC-2', 'AC-7'] })
     const problems = planProblems(workItemOf({ body: specBody, plan }))
     assert.equal(problems.length, 4, problems.join('\n'))
     assert.ok(problems.some((problem) => /tranche 1/i.test(problem) && /TDD/.test(problem)), 'TDD non déclaré')
@@ -95,21 +88,19 @@ describe('plan problems (check-plan)', () => {
   })
 
   it('signale deux tranches de même numéro [FIX-20 AC-11]', () => {
-    const plan = slices(
-      '1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui',
-      '1. Commande — AC couverts : AC-3 — TDD : oui',
-    )
+    const plan = planWith({ number: 1, criteria: ['AC-1', 'AC-2'] }, { number: 1, criteria: ['AC-3'] })
     const problems = planProblems(workItemOf({ body: specBody, plan }))
     assert.equal(problems.length, 1, problems.join('\n'))
     assert.match(problems[0], /tranche 1/i)
   })
 
   it('lit le plan avec tolérance : tiret demi-cadratin, texte après oui/non, AC en minuscules [FIX-20 AC-11]', () => {
-    const plan = slices(
+    const plan = [
+      '## Tranches',
       '1. Lecture – AC couverts : ac-1, AC-2 – TDD : oui (logique pure).',
       '2. Commande — AC couverts:AC-3 — TDD:OUI',
-      '3. Site — AC couverts : aucun — tdd : non, rien à tester',
-    )
+      '3. Site — AC couverts : aucun — tdd : non, rien à tester', '',
+    ].join('\n')
     assert.deepEqual(planSlices(plan), [
       { number: 1, criteria: ['AC-1', 'AC-2'], tdd: 'yes' },
       { number: 2, criteria: ['AC-3'], tdd: 'yes' },
@@ -119,7 +110,7 @@ describe('plan problems (check-plan)', () => {
   })
 
   it('un EPIC n’est pas contrôlé [FIX-20 AC-11]', () => {
-    assert.deepEqual(planProblems(workItemOf({ type: 'EPIC', tdd: 'no', body: specBody, plan: slices('1. Lot — AC couverts : AC-8') })), [])
+    assert.deepEqual(planProblems(workItemOf({ type: 'EPIC', tdd: 'no', body: specBody, plan: planWith({ criteria: ['AC-8'], tdd: null }) })), [])
   })
 })
 
@@ -128,8 +119,8 @@ describe('values written by check-plan', () => {
 
   it('écrit slice_tdd d’après la tranche 1, même dans un plan à une seule tranche [FIX-20 AC-12]', () => {
     assert.deepEqual(values({}), { slice_tdd: 'yes' })
-    assert.deepEqual(values({}, slices('1. Site — AC couverts : AC-1, AC-2, AC-3 — TDD : non')), { slice_tdd: 'no' })
-    assert.deepEqual(values({ slice: '1' }, slices('1. Tout — AC couverts : AC-1, AC-2, AC-3 — TDD : oui')), { slice_tdd: 'yes' })
+    assert.deepEqual(values({}, planWith({ criteria: ['AC-1', 'AC-2', 'AC-3'], tdd: 'no' })), { slice_tdd: 'no' })
+    assert.deepEqual(values({ slice: '1' }, planWith({ criteria: ['AC-1', 'AC-2', 'AC-3'] })), { slice_tdd: 'yes' })
   })
 
   it('n’écrit rien une fois des tests figés, une revue enregistrée ou slice_tdd renseigné [FIX-20 AC-12]', () => {
@@ -154,7 +145,7 @@ describe('values written by check-plan', () => {
     assert.equal(specData(directory, 'FIX-40').slice_tdd, 'no', 'relancer check-plan ne touche plus slice_tdd')
 
     const planPath = `${workItemDirectoryOf(directory, 'FIX-40')}/plan.md`.slice(directory.length + 1)
-    commitFiles(directory, { [planPath]: slices('1. Lecture — AC couverts : AC-1') }, 'docs: plan')
+    commitFiles(directory, { [planPath]: planWith({ criteria: ['AC-1'], tdd: null }) }, 'docs: plan')
     const broken = atelierRun(directory, 'check-plan')
     assert.equal(broken.status, 2, broken.output)
     assert.match(broken.output, /AC-3/)
@@ -177,9 +168,9 @@ describe('check-plan: what it does not write, what it reports, how it reads crit
   it('signale un plan sans tranche et une numérotation trouée [FIX-20 AC-11]', () => {
     const empty = planProblems(workItemOf({ body: specBody, plan: '# Plan\n\n## Tranches\nÀ venir.\n' }))
     assert.ok(empty.some((problem) => /aucune tranche/i.test(problem)), empty.join('\n'))
-    const gap = planProblems(workItemOf({ body: specBody, plan: slices(
-      '1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui',
-      '3. Commande — AC couverts : AC-3 — TDD : oui',
+    const gap = planProblems(workItemOf({ body: specBody, plan: planWith(
+      { number: 1, criteria: ['AC-1', 'AC-2'] },
+      { number: 3, criteria: ['AC-3'] },
     ) }))
     assert.equal(gap.length, 1, gap.join('\n'))
     assert.match(gap[0], /tranche 2/i)
@@ -203,7 +194,7 @@ describe('check-plan: what it does not write, what it reports, how it reads crit
   })
 
   it('atelier check-plan sur un autre fichier que le plan du chantier : contrôle sans écrire slice_tdd [FIX-20 AC-12]', () => {
-    const directory = makeSlicedRepository({ id: 'FIX-40', plan: goodPlan.replace('TDD : oui', 'TDD : non') })
+    const directory = makeSlicedRepository({ id: 'FIX-40', plan: goodPlanWith({ firstTdd: 'no' }) })
     const workItemDirectory = workItemDirectoryOf(directory, 'FIX-40').slice(directory.length + 1)
     commitFiles(directory, {
       [`${workItemDirectory}/spec.md`]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody }),

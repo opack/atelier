@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import * as slices from '../lib/slices.mjs'
-import { atelierOk, commitFiles, makeSlicedRepository, planOf, setHeader, specFileText } from './helpers.mjs'
+import { atelierOk, commitFiles, makeSlicedRepository, planOf, setHeader, slicesSection, specFileText } from './helpers.mjs'
 
 // `workItem.sliceCriteria` of `atelier status --json`: the acceptance criteria of the slice in
 // progress, read from plan.md, or all those of the spec when the review covers the whole work item.
@@ -10,12 +10,7 @@ const ALL = ['AC-1', 'AC-2', 'AC-3', 'AC-4']
 const criteriaSection = `\n## Critères\n${ALL.map((id) => `- [ ] ${id} : comportement attendu, distinct de AC-9.`).join('\n')}\n`
 
 // AC-4 is covered by no slice, slice 3 covers none.
-const plan = [
-  '# Plan : FEAT-20', '', '## Tranches',
-  '1. Lecture — AC couverts : AC-1 — TDD : oui',
-  '2. Écriture — AC couverts : AC-2, AC-3 — TDD : oui',
-  '3. Site — TDD : non', '',
-].join('\n')
+const plan = `# Plan : FEAT-20\n\n${slicesSection([{ criteria: ['AC-1'] }, { criteria: ['AC-2', 'AC-3'] }, { tdd: 'no' }])}`
 
 // Work item `id` whose spec lists the criteria of ALL.
 function repositoryWithCriteria({ id = 'FEAT-20', ...options }) {

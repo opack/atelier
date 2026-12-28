@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { atelierOk, atelierRun, commitFiles, git, headOf, makeRepository, makeSlicedRepository } from './helpers.mjs'
-import { commitDocuments, decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf, reviewOf } from './helpers-decisions.mjs'
+import { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, referencesOf, reviewOf } from './helpers-decisions.mjs'
 
 // `atelier decisions [--json]` (FEAT-82): what the AI decided in the user's place, with its order, its
 // text, its empty state and its refusals (exit code 1 without an active work item, 2 for an EPIC or an
@@ -12,7 +12,7 @@ const PROOF = 'preuve ponctuelle `test/old.test.mjs › ancien nom absent`'
 // Decisions of the first and fourth categories; the document of the fourth is committed last.
 function repositoryWithDecisions() {
   const directory = decisionsRepository({
-    drafted: { 'plan.md': `# Plan : FEAT-20\n\n## Tranches\n1. Tout — AC couverts : AC-1 — TDD : oui\n\n## Preuves ponctuelles\n- L’ancien nom a disparu : \`test/old.test.mjs › ancien nom absent\` — écrite en tranche 1, retirée en tranche 1\n` },
+    drafted: { 'plan.md': `${planOfSlices([inTdd])}\n## Preuves ponctuelles\n- L’ancien nom a disparu : \`test/old.test.mjs › ancien nom absent\` — écrite en tranche 1, retirée en tranche 1\n` },
   })
   const review = commitDocuments(directory, 3, {
     'review.md': reviewOf({

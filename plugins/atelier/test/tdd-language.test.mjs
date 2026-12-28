@@ -2,17 +2,13 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { isRefreeze, lastPendingReopening, refreezeTestsEntry, reopenTestsEntry, reopeningStartOf, setTddUpdate } from '../lib/tdd.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, git, setHeader, slicedWorkItem, specData, specFileText } from './helpers.mjs'
+import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, git, setHeader, slicedWorkItem, slicesSection, specData, specFileText } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
 const ENGLISH_PLAN = `# Plan : FEAT-20
 
-## Slices
-1. One — ACs covered : AC-1 — TDD : yes
-2. Two — ACs covered : AC-2 — TDD : yes
-3. Three — ACs covered : AC-3 — TDD : yes
-`
+${slicesSection([{ criteria: ['AC-1'] }, { criteria: ['AC-2'] }, { criteria: ['AC-3'] }], { language: 'en' })}`
 const DATE = '2026-12-10'
 
 // The ways of writing the space before a colon, applied to a text written with an ordinary space.

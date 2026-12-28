@@ -5,7 +5,7 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { nextStep } from '../lib/next-step.mjs'
 import { reviewCodeFiles } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
-import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview } from './helpers.mjs'
 
 describe('close decision', () => {
   const reviewed = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -149,7 +149,7 @@ describe('closing an EPIC', () => {
 
 describe('close of a sliced chantier', () => {
   // Code committed, then the review recorded by hand at that commit (spec committed after it).
-  function reviewedWorkItem({ plan = threeSlices, header = {}, tdd = 'no', id = 'FEAT-20' } = {}) {
+  function reviewedWorkItem({ tdd = 'no', plan = planOf([1, 2, 3], { tdd }), header = {}, id = 'FEAT-20' } = {}) {
     const directory = makeSlicedRepository({ plan, tdd, id })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
     setHeader(directory, id, { ...header, reviewed_commit: headOf(directory) })
@@ -173,7 +173,7 @@ describe('close of a sliced chantier', () => {
   })
 
   it('refuse la clôture quand le plan compte une tranche après last_slice [FEAT-7 AC-22]', () => {
-    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4]), header: { slice: 'work-item', last_slice: '3' } })
+    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4], { tdd: 'no' }), header: { slice: 'work-item', last_slice: '3' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /tranche 4 du plan non revue/i)

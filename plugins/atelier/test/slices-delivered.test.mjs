@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, commitFiles, git, headOf, makeSlicedRepository, makeWorkItemsRepository, planOf, pointTo, setHeader, specFileText, threeSlices, writeReview, writeWorkItem } from './helpers.mjs'
+import { atelierOk, atelierRun, commitFiles, git, headOf, makeSlicedRepository, makeWorkItemsRepository, planOf, pointTo, setHeader, slicesSection, specFileText, threeSlices, writeReview, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, GIT_ENV, statusOf, writeRegistry } from './helpers-companion.mjs'
 import { withoutAtelierWrites } from '../lib/slices.mjs'
 
@@ -101,7 +101,7 @@ describe('files delivered by a slice', () => {
     assert.equal(status(sliceTwo).workItem.codeCommitted, false, 'tranche 2, dossier du chantier seul')
     commitFiles(sliceTwo, { 'README.md': '# Projet\n' }, 'docs: readme')
 
-    const single = makeSlicedRepository({ id: 'FEAT-20', tdd: 'no', plan: planOf([1]) })
+    const single = makeSlicedRepository({ id: 'FEAT-20', tdd: 'no', plan: planOf([1], { tdd: 'no' }) })
     commitFiles(single, { [`${ownFolder}/notes.md`]: 'notes\n' }, 'docs: notes')
     assert.equal(status(single).workItem.codeCommitted, false, 'tranche unique, dossier du chantier seul')
     commitFiles(single, { 'README.md': '# Projet\n' }, 'docs: readme')
@@ -153,11 +153,11 @@ function childBranch(item) {
 }
 
 const singleSlice = () => childBranch({ id: 'FIX-20' })
-const firstSlice = () => childBranch({ id: 'FEAT-20', files: { 'plan.md': threeSlices } })
+const firstSlice = () => childBranch({ id: 'FEAT-20', files: { 'plan.md': planOf([1, 2, 3], { tdd: 'no' }) } })
 
 // FEAT-20 in slice 2 of 3; the code of slice 1 and `config`, added to the configuration, are committed
 // before slice_base.
-function secondSlice({ tdd = 'no', plan = threeSlices, config = {} } = {}) {
+function secondSlice({ tdd = 'no', plan = planOf([1, 2, 3], { tdd }), config = {} } = {}) {
   const directory = childBranch({ id: 'FEAT-20', tdd, files: { 'plan.md': plan } })
   commitFiles(directory, {
     'src/one.mjs': 'export const one = 1\n',
@@ -246,8 +246,8 @@ describe('closing of a follow-up of another work item in a slice', () => {
   })
 
   it('set-reviewed dit vide la tranche déclarée sans livrable de code qui ne porte que la fermeture d’une suite [FIX-130 AC-2]', () => {
-    const entry = '2. Tranche 2 — AC couverts : AC-2'
-    const plan = threeSlices.replace(entry, `${entry} — TDD : non — sans livrable de code`)
+    const slices = [1, 2, 3].map((number) => ({ criteria: [`AC-${number}`], tdd: 'no', noCode: number === 2 }))
+    const plan = `# Plan : FEAT-20\n\n${slicesSection(slices)}`
     const output = assertRefusedAsEmpty(closeFollowUp(secondSlice({ plan })), 2)
     assert.match(output, /déclarée « sans livrable de code »/)
   })
@@ -335,7 +335,7 @@ describe('files delivered by a slice in companion mode', () => {
     const companion = companionRepository([])
     writeWorkItem(companion, { id: 'FEAT-9', status: 'done', files: { 'report.md': reportWith() } })
     writeWorkItem(companion, { id: 'EPIC-5', files: { 'plan.md': epicPlanWith('FEAT-20') } })
-    writeWorkItem(companion, { id: 'FEAT-20', relations: { rel_parent: 'EPIC-5', slice: 2, slice_base: headOf(project), slice_tdd: 'no' }, files: { 'plan.md': threeSlices } })
+    writeWorkItem(companion, { id: 'FEAT-20', relations: { rel_parent: 'EPIC-5', slice: 2, slice_base: headOf(project), slice_tdd: 'no' }, files: { 'plan.md': planOf([1, 2, 3], { tdd: 'no' }) } })
     commitFiles(companion, {}, 'docs(work-items): [FEAT-20] spec')
     writeRegistry(configDir, { 'github.com/client/app': companion })
     pointTo(project, 'FEAT-20')

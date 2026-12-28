@@ -10,6 +10,7 @@ import { workItemIdFromText } from '../lib/identifiers.mjs'
 import { decideWrite } from '../lib/write-guard.mjs'
 import { main as cliMain } from '../lib/cli.mjs'
 import { atelierBinaryRun, refusedCommands, runInProcess } from './helpers-cli.mjs'
+import { slicesSection } from './helpers-plan.mjs'
 import { readSource, WORD } from './helpers-source.mjs'
 import { copyOfTemplate } from './helpers-templates.mjs'
 
@@ -184,15 +185,18 @@ function assertLine(output, patterns, label = patterns.join(' + ')) {
 const epicPlan = { 'plan.md': '# Plan : EPIC-5\n\n## Lots\n- FEAT-6, FEAT-7\n' }
 
 // A plan whose « Tranches » section has first-level entries numbered `numbers` (sub-lists and
-// comments around, and a numbered list in another section, which must be ignored).
-function planOf(numbers) {
-  const entries = numbers.map((number) => `${number}. Tranche ${number} — AC couverts : AC-${number}\n   1. sous-étape`).join('\n')
-  return `# Plan : FEAT-20\n\n## Approche\nTexte.\n\n## Tranches\n<!-- 1. <tranche> — AC couverts : AC-1\n2. exemple -->\n${entries}\n\n## Risques et points d'attention\n1. pas une tranche\n2. toujours pas\n3. non\n4. non\n5. non\n`
+// comments around, and a numbered list in another section, which must be ignored), all of them with
+// the TDD `tdd` ('yes' or 'no').
+function planOf(numbers, { tdd = 'yes' } = {}) {
+  const slices = numbers.map((number) => ({ number, criteria: [`AC-${number}`], tdd, text: '1. sous-étape' }))
+  const section = slicesSection(slices, { intro: '<!-- 1. <tranche> — AC couverts : AC-1\n2. exemple -->' })
+  return `# Plan : FEAT-20\n\n## Approche\nTexte.\n\n${section}\n## Risques et points d'attention\n1. pas une tranche\n2. toujours pas\n3. non\n4. non\n5. non\n`
 }
 const threeSlices = planOf([1, 2, 3])
 
-// Pure work item object, as readWorkItem returns it (plan text in `plan`).
-function slicedWorkItem(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'yes' } = {}) {
+// Pure work item object, as readWorkItem returns it (plan text in `plan`). Here and below, a plan of
+// three slices by default, with the TDD of the work item.
+function slicedWorkItem(data = {}, { type = 'FEAT', tdd = 'yes', plan = planOf([1, 2, 3], { tdd }) } = {}) {
   return {
     id: `${type}-20`,
     directory: `/p/docs/work-items/${type}-20-x`,
@@ -203,7 +207,7 @@ function slicedWorkItem(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'y
 }
 
 // A repository on branch `<type>/<id>-x` with the signed work item (and its plan) committed.
-function makeSlicedRepository({ id = 'FEAT-20', tdd = 'yes', plan = threeSlices, header = {} } = {}) {
+function makeSlicedRepository({ id = 'FEAT-20', tdd = 'yes', plan = planOf([1, 2, 3], { tdd }), header = {} } = {}) {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', `${id.split('-')[0].toLowerCase()}/${id}-x`)
   writeWorkItem(directory, { id, tdd, relations: header, files: plan === null ? {} : { 'plan.md': plan } })
@@ -266,7 +270,7 @@ function atSliceTwo(options = {}) {
 }
 
 // Slice `slice` (a number or `'work-item'`) in implementation: tests frozen (TDD), code committed.
-function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }) {
+function implementedSlice({ slice, tdd = 'yes', plan = planOf([1, 2, 3], { tdd }), extra = {} }) {
   const directory = makeSlicedRepository({ plan, tdd })
   commitFiles(directory, { 'src/before.mjs': 'export const before = 1\n' }, 'feat: before')
   const base = headOf(directory)
@@ -357,7 +361,7 @@ export function causesOf(report, id) {
 }
 
 
-export { readSource, WORD }
+export { readSource, slicesSection, WORD }
 
 // Every .mjs file under `directory`, recursively (architecture tests).
 function mjsFiles(directory) {

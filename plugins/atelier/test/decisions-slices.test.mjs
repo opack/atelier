@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { sliceRecords } from '../lib/decisions-slices.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { assertLine, atelierOk, commitFiles, git, headOf, setHeader } from './helpers.mjs'
-import { commitDocuments, decisionsOf, decisionsRepository, entryOf, referencesOf, reviewOf, writeDocuments } from './helpers-decisions.mjs'
+import { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, planOfSlices, referencesOf, reviewOf, withoutTdd, writeDocuments } from './helpers-decisions.mjs'
 
 // The slices without TDD that change code, third category of `atelier decisions` (FEAT-82). A slice runs
 // from its `slice_base` to that of the next one, both read in the history of spec.md with the TDD it
@@ -21,8 +21,6 @@ import { commitDocuments, decisionsOf, decisionsRepository, entryOf, referencesO
 const ID = 'FEAT-20'
 const UNKNOWN_COMMIT = '0123456789abcdef0123456789abcdef01234567'
 const GROUPED = 'TDD écarté à la signature'
-
-const planWith = (...tdd) => `# Plan : ${ID}\n\n## Tranches\n${tdd.map((value, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${value}\n`).join('')}`
 
 // Work item signed with its plan, in slice 1: as after `atelier check-plan`, the header has the TDD of the slice, not its number.
 function slicedRepository({ plan, tdd = 'yes', sliceTdd = 'yes' }) {
@@ -48,7 +46,7 @@ const problemsOf = (directory, reference) => entryOf(decisionsOf(directory), ref
 describe('atelier decisions: the slices without TDD of a work item in TDD', () => {
   it('seule la tranche sans TDD qui modifie du code figure, avec la raison du plan [FEAT-82 AC-7]', () => {
     const { directory, planned } = slicedRepository({
-      plan: planWith('oui', 'non (textes, vérifiés par la revue)', 'non (script de mesure, vérifié à la main)', 'non (documentation)'),
+      plan: planOfSlices([inTdd, withoutTdd('textes, vérifiés par la revue'), withoutTdd('script de mesure, vérifié à la main'), withoutTdd('documentation')]),
     })
     commitCode(directory, 'one')
     startSlice(directory, 2, 'no')
@@ -67,12 +65,12 @@ describe('atelier decisions: the slices without TDD of a work item in TDD', () =
   })
 
   it('elles sortent après les bloquants et avant le reste, chacune avec le commit de sa ligne du plan [FEAT-82 AC-4]', () => {
-    const { directory, planned } = slicedRepository({ plan: planWith('oui', 'non (script jetable)', 'non (réglage)') })
+    const { directory, planned } = slicedRepository({ plan: planOfSlices([inTdd, withoutTdd('script jetable'), withoutTdd('réglage')]) })
     startSlice(directory, 2, 'no')
     commitCode(directory, 'two')
     startSlice(directory, 3, 'no')
     commitCode(directory, 'three')
-    const rewritten = commitDocuments(directory, 5, { 'plan.md': planWith('oui', 'non (script jetable)', 'non (réglage sans logique)') })
+    const rewritten = commitDocuments(directory, 5, { 'plan.md': planOfSlices([inTdd, withoutTdd('script jetable'), withoutTdd('réglage sans logique')]) })
     commitDocuments(directory, 6, { 'review.md': reviewOf({ blocking: [['RB1. Fuite', 'écarté (Claude, faux positif)']], discuss: [['RD1. Nom', 'écarté (Claude, lisible)']] }) })
     const decisions = decisionsOf(directory)
     assert.deepEqual(decisions.entries.map((entry) => entry.category), [1, 3, 3, 4])
@@ -86,7 +84,7 @@ describe('atelier decisions: the slices without TDD of a work item in TDD', () =
   })
 
   it('la première tranche, sans numéro dans l’en-tête, et la tranche en cours figurent ; une tranche à venir non [FEAT-82 AC-7]', () => {
-    const { directory } = slicedRepository({ plan: planWith('non (réglage)', 'non (script)', 'non (mesure)'), sliceTdd: 'no' })
+    const { directory } = slicedRepository({ plan: planOfSlices([withoutTdd('réglage'), withoutTdd('script'), withoutTdd('mesure')]), sliceTdd: 'no' })
     commitCode(directory, 'one')
     assert.deepEqual(referencesOf(decisionsOf(directory), 3), ['tranche 1'])
     startSlice(directory, 2, 'no')
@@ -95,13 +93,13 @@ describe('atelier decisions: the slices without TDD of a work item in TDD', () =
   })
 
   it('la tranche unique d’un plan figure dès qu’elle modifie du code [FEAT-82 AC-7]', () => {
-    const { directory } = slicedRepository({ plan: planWith('non (script)'), sliceTdd: 'no' })
+    const { directory } = slicedRepository({ plan: planOfSlices([withoutTdd('script')]), sliceTdd: 'no' })
     commitCode(directory, 'one')
     assert.deepEqual(referencesOf(decisionsOf(directory), 3), ['tranche 1'])
   })
 
   it('le code reçu par une fusion de la branche par défaut n’est pas celui de la tranche [FEAT-82 AC-7]', () => {
-    const { directory } = slicedRepository({ plan: planWith('oui', 'non (documentation)', 'non (script)') })
+    const { directory } = slicedRepository({ plan: planOfSlices([inTdd, withoutTdd('documentation'), withoutTdd('script')]) })
     const branch = git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()
     startSlice(directory, 2, 'no')
     commitGuide(directory, 'two')
@@ -115,7 +113,7 @@ describe('atelier decisions: the slices without TDD of a work item in TDD', () =
   })
 
   it('le TDD suivi à la fin de la tranche décide, pas celui que le plan annonce [FEAT-82 AC-5, AC-7]', () => {
-    const { directory } = slicedRepository({ plan: planWith('oui', 'non (script)', 'oui') })
+    const { directory } = slicedRepository({ plan: planOfSlices([inTdd, withoutTdd('script'), inTdd]) })
     startSlice(directory, 2, 'no')
     setHeader(directory, ID, { slice_tdd: 'yes' })
     commitCode(directory, 'two')
@@ -130,7 +128,7 @@ describe('atelier decisions: the slices without TDD of a work item in TDD', () =
 
 describe('atelier decisions: a slice without TDD with a defect', () => {
   it('une tranche dont le plan ne donne pas la raison est signalée [FEAT-82 AC-5]', () => {
-    const { directory, planned } = slicedRepository({ plan: planWith('oui', 'non') })
+    const { directory, planned } = slicedRepository({ plan: planOfSlices([inTdd, withoutTdd()]) })
     startSlice(directory, 2, 'no')
     commitCode(directory, 'two')
     assert.match(problemsOf(directory, 'tranche 2'), /raison/)
@@ -139,10 +137,10 @@ describe('atelier decisions: a slice without TDD with a defect', () => {
   })
 
   it('une tranche dont la ligne du plan est modifiée sans commit est signalée [FEAT-82 AC-5]', () => {
-    const { directory } = slicedRepository({ plan: planWith('oui', 'non') })
+    const { directory } = slicedRepository({ plan: planOfSlices([inTdd, withoutTdd()]) })
     startSlice(directory, 2, 'no')
     commitCode(directory, 'two')
-    writeDocuments(directory, { 'plan.md': planWith('oui', 'non (script)') })
+    writeDocuments(directory, { 'plan.md': planOfSlices([inTdd, withoutTdd('script')]) })
     const entry = entryOf(decisionsOf(directory), 'tranche 2')
     assert.equal(entry.commit, null)
     assert.match(entry.problems.join('\n'), /pas encore commitée/)
@@ -152,7 +150,7 @@ describe('atelier decisions: a slice without TDD with a defect', () => {
     const unknown = () => UNKNOWN_COMMIT
     const cases = [['début absent du dépôt', unknown, undefined], ['fin absente du dépôt', undefined, unknown], ['début hors de l’historique de HEAD', commitOutsideHistory, undefined], ['fin hors de l’historique de HEAD', undefined, commitOutsideHistory]]
     for (const [label, start, end] of cases) {
-      const { directory, planned } = slicedRepository({ plan: planWith('oui', 'non (documentation)', 'oui') })
+      const { directory, planned } = slicedRepository({ plan: planOfSlices([inTdd, withoutTdd('documentation'), inTdd]) })
       startSlice(directory, 2, 'no', start?.(directory))
       commitGuide(directory, 'two')
       startSlice(directory, 3, 'yes', end?.(directory))
@@ -166,12 +164,12 @@ describe('atelier decisions: a slice without TDD with a defect', () => {
   })
 
   it('une tranche retirée du plan après avoir modifié du code figure, signalée [FEAT-82 AC-5]', () => {
-    const { directory } = slicedRepository({ plan: planWith('oui', 'oui', 'non (script)') })
+    const { directory } = slicedRepository({ plan: planOfSlices([inTdd, inTdd, withoutTdd('script')]) })
     startSlice(directory, 2, 'yes')
     startSlice(directory, 3, 'no')
     commitCode(directory, 'three')
     startSlice(directory, 'work-item')
-    commitDocuments(directory, 5, { 'plan.md': planWith('oui', 'oui') })
+    commitDocuments(directory, 5, { 'plan.md': planOfSlices([inTdd, inTdd]) })
     const entry = entryOf(decisionsOf(directory), 'tranche 3')
     assert.equal(entry.commit, null)
     const problems = entry.problems.join('\n')
@@ -181,10 +179,10 @@ describe('atelier decisions: a slice without TDD with a defect', () => {
 })
 
 describe('atelier decisions: a work item signed without TDD', () => {
-  const signedWithoutTdd = (...tdd) => slicedRepository({ plan: planWith(...tdd), tdd: 'no', sliceTdd: 'no' })
+  const signedWithoutTdd = (sliceCount) => slicedRepository({ plan: planOfSlices(Array(sliceCount).fill(withoutTdd())), tdd: 'no', sliceTdd: 'no' })
 
   it('les tranches qui modifient du code tiennent sur une seule ligne, au commit de la signature, sans raison exigée du plan [FEAT-82 AC-7]', () => {
-    const { directory, signed } = signedWithoutTdd('non', 'non', 'non')
+    const { directory, signed } = signedWithoutTdd(3)
     commitGuide(directory, 'one')
     startSlice(directory, 2, 'no')
     commitCode(directory, 'two')
@@ -198,7 +196,7 @@ describe('atelier decisions: a work item signed without TDD', () => {
   })
 
   it('une tranche dont un commit est introuvable est sur la ligne, qui la nomme dans son défaut [FEAT-82 AC-5]', () => {
-    const { directory } = signedWithoutTdd('non', 'non', 'non', 'non')
+    const { directory } = signedWithoutTdd(4)
     startSlice(directory, 2, 'no', UNKNOWN_COMMIT)
     commitGuide(directory, 'two')
     startSlice(directory, 3, 'no')

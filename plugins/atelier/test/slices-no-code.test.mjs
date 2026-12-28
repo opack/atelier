@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { atelierOk, atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, pointTo, setHeader, specFileText, writeWorkItem } from './helpers.mjs'
-import { writeReview } from './helpers.mjs'
+import { slicesSection, writeReview } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // A slice that the plan declares without code deliverable (« — sans livrable de code » at the end of
@@ -12,23 +12,13 @@ import { clientWithDecoys, companionRepository, configDirectory, inClient, write
 const ownFolder = 'docs/work-items/FEAT-20-x'
 const emptySlice = /tranche vide/i
 const reviewPattern = /Implémentation commitée : faire relire : \/atelier:review/
-const noCode = ' — sans livrable de code'
 
-// A plan of three slices without TDD; `second` is the end of the entry of slice 2, `third` that of slice 3.
-function planWith({ second = noCode, third = '' } = {}) {
-  return [
-    '# Plan : FEAT-20',
-    '',
-    '## Tranches',
-    '<!-- 1. <tranche> — AC couverts : AC-1 — TDD : oui|non -->',
-    '1. Code — AC couverts : AC-1 — TDD : non',
-    `2. Journal de l’essai — AC couverts : AC-2 — TDD : non${second}`,
-    `3. Site — AC couverts : AC-3 — TDD : non${third}`,
-    '',
-    '## Risques et points d’attention',
-    '- aucun',
-    '',
-  ].join('\n')
+// A plan of three slices without TDD, of which slice `noCodeSlice` (none when null) is declared without code deliverable.
+function planWith({ noCodeSlice = 2, secondTitle = 'Journal de l’essai' } = {}) {
+  const slices = ['Code', secondTitle, 'Site'].map((title, index) => ({
+    title, criteria: [`AC-${index + 1}`], tdd: 'no', noCode: index + 1 === noCodeSlice,
+  }))
+  return `# Plan : FEAT-20\n\n${slicesSection(slices)}\n## Risques et points d’attention\n- aucun\n`
 }
 
 // FEAT-20 (without TDD) in slice 2, slice 1's code committed before slice_base.
@@ -111,8 +101,8 @@ describe('slice declared without code deliverable: set-reviewed', () => {
   it('la déclaration se lit en fin de ligne de tranche, casse et tiret ignorés, plan en CRLF compris [TEC-64 AC-11]', () => {
     const spellings = {
       'tiret cadratin': planWith(),
-      'tiret demi-cadratin, majuscules': planWith({ second: ' – Sans Livrable De Code' }),
-      'capitales, CRLF': planWith({ second: ' — SANS LIVRABLE DE CODE' }).replace(/\n/g, '\r\n'),
+      'tiret demi-cadratin, majuscules': planWith().replace(' — sans livrable de code', ' – Sans Livrable De Code'),
+      'capitales, CRLF': planWith().replace(' — sans livrable de code', ' — SANS LIVRABLE DE CODE').replace(/\n/g, '\r\n'),
     }
     for (const [label, plan] of Object.entries(spellings)) {
       const directory = atSliceTwo(plan)
@@ -125,9 +115,9 @@ describe('slice declared without code deliverable: set-reviewed', () => {
 describe('slice not declared without code deliverable: set-reviewed', () => {
   it('une tranche non déclarée qui ne livre qu’un document de son dossier garde le refus « tranche vide » [TEC-64 AC-11]', () => {
     const plans = {
-      'aucune déclaration': planWith({ second: '' }),
-      'tranche suivante déclarée, pas la tranche en cours': planWith({ second: '', third: noCode }),
-      'mots dans le titre, pas en segment de fin': planWith({ second: '' }).replace('Journal de l’essai', 'Journal sans livrable de code'),
+      'aucune déclaration': planWith({ noCodeSlice: null }),
+      'tranche suivante déclarée, pas la tranche en cours': planWith({ noCodeSlice: 3 }),
+      'mots dans le titre, pas en segment de fin': planWith({ noCodeSlice: null, secondTitle: 'Journal sans livrable de code' }),
     }
     for (const [label, plan] of Object.entries(plans)) {
       const directory = atSliceTwo(plan)
@@ -137,7 +127,7 @@ describe('slice not declared without code deliverable: set-reviewed', () => {
   })
 
   it('une tranche non déclarée qui livre du code passe toujours [TEC-64 AC-11]', () => {
-    const directory = atSliceTwo(planWith({ second: '' }))
+    const directory = atSliceTwo(planWith({ noCodeSlice: null }))
     commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat: two')
     assertAccepted(directory, 'code livré')
   })
@@ -159,7 +149,7 @@ describe('slice declared without code deliverable: status', () => {
   })
 
   it('dans une tranche non déclarée, un document du dossier ne fait pas proposer la revue [TEC-64 AC-11]', () => {
-    const directory = atSliceTwo(planWith({ second: '' }))
+    const directory = atSliceTwo(planWith({ noCodeSlice: null }))
     commitFiles(directory, { [`${ownFolder}/decisions.md`]: '# Décisions\n' }, 'docs(work-items): [FEAT-20] decisions')
     const summary = status(directory)
     assert.equal(summary.workItem.codeCommitted, false)
@@ -173,10 +163,10 @@ describe('slice declared without code deliverable: check-plan', () => {
     const directory = makeSlicedRepository({ id: 'TEC-20', tdd: 'no', plan })
     return atelierRun(directory, 'check-plan')
   }
-  const tecPlan = (tdd) => `# Plan : TEC-20\n\n## Tranches\n1. Code — AC couverts : AC-1 — TDD : non\n2. Journal — AC couverts : AC-1 — TDD : ${tdd} — sans livrable de code\n`
+  const tecPlan = (tdd) => `# Plan : TEC-20\n\n${slicesSection([{ criteria: ['AC-1'], tdd: 'no' }, { criteria: ['AC-1'], tdd, noCode: true }])}`
 
   it('check-plan refuse une tranche déclarée sans livrable de code et « TDD : oui » [TEC-64 AC-11]', () => {
-    const result = checkPlan(tecPlan('oui'))
+    const result = checkPlan(tecPlan('yes'))
     assert.equal(result.status, 2, result.output)
     const line = result.output.split(/\r?\n/).find((candidate) => /sans livrable de code/i.test(candidate))
     assert.ok(line, result.output)
@@ -185,7 +175,7 @@ describe('slice declared without code deliverable: check-plan', () => {
   })
 
   it('check-plan accepte une tranche déclarée sans livrable de code et « TDD : non » [TEC-64 AC-11]', () => {
-    const result = checkPlan(tecPlan('non'))
+    const result = checkPlan(tecPlan('no'))
     assert.equal(result.status, 0, result.output)
   })
 })

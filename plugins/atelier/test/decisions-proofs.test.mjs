@@ -3,7 +3,7 @@ import { appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierOk, commitFiles, commitSpec, headOf, setHeader, specData, workItemDirectoryOf } from './helpers.mjs'
-import { decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf } from './helpers-decisions.mjs'
+import { decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, referencesOf, withoutTdd } from './helpers-decisions.mjs'
 
 // The one-off proofs (« preuves ponctuelles ») read by `atelier decisions` (FEAT-82): named in the section
 // `## Preuves ponctuelles` of the plan, or of the spec without a plan, one item per proof holding `fichier › nom` in
@@ -38,7 +38,7 @@ const item = (proof, proves = 'L’ancien nom a disparu') => `- ${proves} : \`${
 // The comment of templates/plan.md, whose example is not a proof.
 const COMMENT = "<!-- Tests qui ne valident que ce chantier (migration, renommage, forme retirée, valeurs d'avant un REF) et qui ne se réécrivent pas en invariant durable : retirés de la suite avant la revue de la dernière tranche qui livre du code. « Aucune. » s'il n'y en a pas.\n- <ce qu'elle prouve> : `fichier › nom` — écrite en tranche N, retirée en tranche M -->\n"
 const sectionOf = (...items) => `\n## Preuves ponctuelles\n${COMMENT}${items.join('') || 'Aucune.\n'}`
-const planOf = (...items) => `# Plan : ${ID}\n\n## Tranches\n${['oui', 'non (réglage)', 'non (script)'].map((tdd, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${tdd}\n`).join('')}${sectionOf(...items)}\n## Risques et points d'attention\n- aucun\n`
+const planOf = (...items) => `${planOfSlices([inTdd, withoutTdd('réglage'), withoutTdd('script')])}${sectionOf(...items)}\n## Risques et points d'attention\n- aucun\n`
 
 // The entry of decisions.md by which the AI names a proof, and the trace written before its removal, without a marker.
 const named = (proof) => journalEntry(`preuve ponctuelle \`${proof}\``, ['Écarté : la garder, parce que propre au chantier'], { marker: true })

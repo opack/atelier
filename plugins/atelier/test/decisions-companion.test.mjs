@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { temporaryDirectory } from './helpers.mjs'
 import { commitFiles, commitSpec, git, headOf, pointTo, setHeader, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
-import { commitDocuments, entryOf, journalEntry, journalOf, reviewOf } from './helpers-decisions.mjs'
+import { commitDocuments, entryOf, inTdd, journalEntry, journalOf, planOfSlices, reviewOf, withoutTdd } from './helpers-decisions.mjs'
 
 // `atelier decisions` in a project followed by a companion (FEAT-82): the documents and the commits that wrote the
 // decisions are those of the companion; the freezes, the bounds of the slices and their files, those of the project.
@@ -35,7 +35,7 @@ describe('atelier decisions in companion mode', () => {
 
     writeWorkItem(companion, {
       id: ID, tdd: 'yes', relations: { supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' },
-      files: { 'plan.md': `# Plan : ${ID}\n\n## Tranches\n${['oui', 'non (réglage)', 'non (texte)'].map((tdd, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${tdd}\n`).join('')}` },
+      files: { 'plan.md': planOfSlices([inTdd, withoutTdd('réglage'), withoutTdd('texte')]) },
     })
     commitSpec(companion)
     const planned = headOf(companion)

@@ -3,7 +3,7 @@ import { appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierOk, commitFiles, commitSpec, headOf, setHeader, workItemDirectoryOf } from './helpers.mjs'
-import { commitDocuments, decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, reviewOf } from './helpers-decisions.mjs'
+import { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, reviewOf, withoutTdd } from './helpers-decisions.mjs'
 
 // The entries of `atelier decisions` the user contests (FEAT-82): a point of review.md whose title is
 // `Contestation de <reference> : …`, the reference being that of the entry as the command gives it. The contested
@@ -20,7 +20,7 @@ const REOPENED = 'gel quitté : 0123456'
 function repositoryWithEntries() {
   const directory = decisionsRepository({
     signed: false,
-    drafted: { 'plan.md': `# Plan : ${ID}\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : oui\n2. Deux — AC couverts : AC-1 — TDD : non (script)\n` },
+    drafted: { 'plan.md': planOfSlices([inTdd, withoutTdd('script')]) },
   })
   setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'yes' })
   // A freeze out of the history: the reopening is always shown.
@@ -70,7 +70,7 @@ describe('atelier decisions: a contested entry', () => {
   it('la revue du chantier et les tranches groupées d’un chantier signé sans TDD se contestent aussi par leur référence [FEAT-82 AC-13]', () => {
     const directory = decisionsRepository({
       signed: false,
-      drafted: { 'plan.md': `# Plan : ${ID}\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : non\n2. Deux — AC couverts : AC-1 — TDD : non\n` },
+      drafted: { 'plan.md': planOfSlices([withoutTdd(), withoutTdd()]) },
     })
     setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', tdd: 'no', slice_tdd: 'no' })
     commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n', 'test/one.test.mjs': 'ligne a\nligne b\n' }, 'feat: one')

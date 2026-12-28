@@ -218,7 +218,7 @@ describe('status and session start once the implementation is committed', () => 
 
   // REF-20 without TDD, slice 2/2 started after slice 1's code, only the spec committed since.
   function refAtSliceTwo() {
-    const directory = makeSlicedRepository({ id: 'REF-20', tdd: 'no', plan: planOf([1, 2]) })
+    const directory = makeSlicedRepository({ id: 'REF-20', tdd: 'no', plan: planOf([1, 2], { tdd: 'no' }) })
     commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n' }, 'refactor: one')
     setHeader(directory, 'REF-20', { slice: '2', slice_base: headOf(directory) })
     return directory
