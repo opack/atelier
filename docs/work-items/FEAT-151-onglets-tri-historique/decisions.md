@@ -1,0 +1,37 @@
+# Décisions : FEAT-151 Onglets, tri et historique par chantier dans la vue d'ensemble
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ».
+Une décision qui s'impose aux chantiers suivants (portée projet) devient un ADR proposé, créé au moment de la décision (pas à la clôture) par la recette de `/atelier:plan` §5 étape 4 (`atelier adr new <slug> '<titre>'`, qui réserve le numéro) ; l'entrée porte la ligne `- Portée : projet, ADR NNNN`, et l'utilisateur l'accepte ou le rejette par `/atelier:adr NNNN` avant la clôture. L'ADR porte le détail : l'entrée y renvoie en une ligne, sans recopier options ni conséquences.
+Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de supervision, porte `(Claude)` après la date : `## AAAA-MM-JJ (Claude) : …` ; une entrée sans ce marqueur porte un accord humain.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+- Portée : projet, ADR NNNN (seulement si la décision s'impose aux chantiers suivants ; sans « Écarté » ni « Conséquence », que porte l'ADR)
+-->
+
+## 2026-12-28 (Claude) : la reprise d'une suite se juge dans la version montrée, y compris pour la fermer à la main
+- Contexte : AC-15 et SB1 (abandon du chantier qui reprend une suite) contredisent l'ADR 0041, qui juge dans l'arbre courant ce qui agit depuis la branche.
+- Portée : projet, ADR 0077
+
+## 2026-12-28 (Claude) : l'onglet ouvert se déduit de l'adresse, par des liens vers les sections
+- Contexte : AC-3, AC-4 et AC-22 demandent l'ouverture par une ligne, le rechargement et une page lisible sans JavaScript.
+- Écarté : des boutons et `replaceState`, parce qu'il faudrait deux HTML et un état à synchroniser.
+- Conséquence : chaque onglet ouvert ajoute une entrée à l'historique du navigateur ; changer d'onglet ramène le haut de la section sous le bandeau.
+
+## 2026-12-28 (Claude) : le panneau « Historique » est un élément unique, avec ses blocs écrits d'avance
+- Contexte : panneau non modal, où Échap ferme d'abord la popup (SD5, vie du panneau).
+- Écarté : `popover`, qui se ferme au clic extérieur et gère Échap sans tenir compte de la popup ; `<dialog>.show()`, qui ne gère pas Échap.
+- Conséquence : aucun contenu n'est créé en JavaScript, l'échappement reste celui de la génération.
+
+## 2026-12-28 (Claude) : une saisie de la forme d'un identifiant se compare exactement
+- Contexte : AC-20, « TEC-1 » ne montre pas les suites de TEC-101.
+- Écarté : la règle de mots quand cet identifiant n'a pas de suite, parce que TEC-101 remonterait.
+- Conséquence : « TEC-1 » ne montre rien si TEC-1 n'a pas de suite ouverte.
+
+## 2026-12-28 (Claude) : `atelier follow-ups` échoue dans un dépôt sans aucun commit
+- Contexte : `readyOfIndex`, dont elle a maintenant besoin, y sort en code 1.
+- Écarté : un repli sans états, parce qu'un tel dépôt n'a aucun chantier clos, donc aucune suite.
+- Conséquence : le message d'erreur actuel de `readyOfIndex` suffit.
