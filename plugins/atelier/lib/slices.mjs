@@ -125,8 +125,9 @@ function sliceAttributes(text, vocabulary) {
   return { criteria, tdd, supervision: declaredLevel(segments, supervisionSegment) }
 }
 
-// A level, exactly as written in SUPERVISION_LEVELS, with an optional reason in parentheses.
-const LEVEL_WITH_REASON = new RegExp(`^(${SUPERVISION_LEVELS.join('|')})(?:\\s*\\(.*\\))?$`)
+// A level, exactly as written in SUPERVISION_LEVELS, alone or followed by a reason in parentheses. The
+// closing one is not required: a dash inside the reason ends the segment before it.
+const LEVEL_WITH_REASON = new RegExp(`^(${SUPERVISION_LEVELS.join('|')})(?:\\s*\\(.*)?$`)
 
 // The level of the only supervision segment of an entry; null without one, with several or with another value.
 function declaredLevel(segments, supervisionSegment) {
@@ -171,8 +172,8 @@ export function sliceCriteria(workItem) {
 
 // Problems of the plan of a work item, read in its language, checked by `atelier check-plan` before
 // the plan is committed: no slice, a gap in the numbering, a slice number used twice, a slice
-// without declared TDD or supervision, a TDD slice without criteria, a criterion of the spec covered by no slice,
-// a criterion cited but absent from the spec. An EPIC is not checked: its lots have no TDD.
+// without declared TDD or supervision, a TDD slice without criteria, a criterion of the spec covered by
+// no slice, a criterion cited but absent from the spec. An EPIC is not checked: its lots have no TDD.
 export function planProblems(workItem) {
   if ((workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
     return []

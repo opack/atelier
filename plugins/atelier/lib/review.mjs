@@ -163,12 +163,12 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
     if (slice < sliceCount) {
       // The plan declares the conduct of the next slice (see nextConductRefusal).
       const { tdd, supervision } = slices.find((entry) => entry.number === slice + 1)
-      const next = tdd === 'yes'
+      const nextStep = tdd === 'yes'
         ? 'écrire ses tests : /atelier:write-tests'
         : 'l’implémenter (sans TDD pour cette tranche) : /atelier:build'
       return {
         values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: tdd, slice_supervision: supervision, ...ERASED_TEST_TRACES },
-        message: `Tranche ${slice} validée. Tranche ${slice + 1}/${sliceCount} : ${next}. ${commitHint(slice)}`,
+        message: `Tranche ${slice} validée. Tranche ${slice + 1}/${sliceCount} : ${nextStep}. ${commitHint(slice)}`,
       }
     }
     return {

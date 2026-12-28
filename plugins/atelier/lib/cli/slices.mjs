@@ -167,26 +167,33 @@ export function commandCheckPlan([planPath]) {
 }
 
 // Shown texts, in French whatever the language of the documents.
-const shownTdd = (value) => ({ yes: VOCABULARY.plan.yes, no: VOCABULARY.plan.no })[value] ?? value
 const shownScope = (slice) => (slice === WORK_ITEM_REVIEW ? 'la revue du chantier' : `la tranche ${slice}`)
+
+// How each value of the conduct of a slice (header field `slice_<key>`) is named, shown and aligned.
+const CONDUCT = {
+  tdd: {
+    label: VOCABULARY.plan.tdd,
+    shown: (value) => ({ yes: VOCABULARY.plan.yes, no: VOCABULARY.plan.no })[value] ?? value,
+    command: 'set-tdd',
+  },
+  supervision: { label: 'supervision', shown: (value) => value, command: 'set-supervision' },
+}
 
 // What `check-plan` says of the values it has written, nothing without one.
 function writtenConduct(workItem, values) {
-  if (!Object.keys(values).length) {
+  const fields = Object.keys(values)
+  if (!fields.length) {
     return []
   }
   const scope = shownScope(sliceState(workItem).slice ?? 1)
-  const written = [
-    ...(values.slice_tdd ? [`TDD de ${scope} : ${shownTdd(values.slice_tdd)}`] : []),
-    ...(values.slice_supervision ? [`supervision de ${scope} : ${values.slice_supervision}`] : []),
-  ]
-  return [`Écrit dans la spec (${Object.keys(values).join(', ')}) : ${written.join(', ')}. Commite la spec avec le plan.`]
+  const written = Object.entries(CONDUCT)
+    .filter(([key]) => values[`slice_${key}`])
+    .map(([key, { label, shown }]) => `${label} de ${scope} : ${shown(values[`slice_${key}`])}`)
+  return [`Écrit dans la spec (${fields.join(', ')}) : ${written.join(', ')}. Commite la spec avec le plan.`]
 }
 
 // One gap between a value in force and the plan (see conductGaps), with the command that aligns it.
 function gapLine({ key, slice, inForce, planned }) {
-  const [label, shownInForce, shownPlanned, command] = key === 'tdd'
-    ? [VOCABULARY.plan.tdd, shownTdd(inForce), shownTdd(planned), 'set-tdd']
-    : ['supervision', inForce, planned, 'set-supervision']
-  return `Écart au plan pour ${shownScope(slice)} : ${label} en vigueur « ${shownInForce} », le plan donne « ${shownPlanned} » ; pour l’aligner : atelier ${command} ${planned} <raison>.`
+  const { label, shown, command } = CONDUCT[key]
+  return `Écart au plan pour ${shownScope(slice)} : ${label} en vigueur « ${shown(inForce)} », le plan donne « ${shown(planned)} » ; pour l’aligner : atelier ${command} ${planned} <raison>.`
 }
