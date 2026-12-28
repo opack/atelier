@@ -11,6 +11,8 @@ signed_by: Opack
 signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
 slice_tdd: no
+reviewed_commit: 79b6ed7dcabc4a890c3ce45dd9f6af250fd79c4c
+slice: 1
 ---
 
 # FEAT-150 Savoir s'arrêter : relectures bornées et objectifs en ratio

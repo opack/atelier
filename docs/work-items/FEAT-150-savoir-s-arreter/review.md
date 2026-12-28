@@ -48,3 +48,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `site/fondations/supervision.md:106` dit encore « ou à l'IA en `minimal` » sans « hors spec et ADR » ; la page liée donne la règle exacte.
   - `site/reference/glossaire.md:22` définit encore la revue sans la limite de passages ; la section « Relance » la donne.
 - Bilan de la revue : RD1 à RD4 réglés, aucune régression, aucun point nouveau.
+- Validée par : utilisateur (chantier à tranche unique : validé par l’utilisateur)
