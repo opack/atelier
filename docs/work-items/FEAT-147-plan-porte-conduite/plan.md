@@ -19,8 +19,8 @@ Le plugin actif est celui de `main` (ADR 0008) : ce plan suit l'ancien format, s
 Chemins sous `plugins/atelier/` sauf mention contraire.
 
 - Logique (`lib/`) : `slices`, `tdd`, `spec`, `next-step`, `band`, `list`, `write-guard`, `review`, `review-points-validation`, `close`, `autopilot`, `decisions*`, `agent-settings`, `pointer-move`, `vocabulary`.
-- `lib/supervision.mjs` (nouveau, pur) : niveaux, plus strict, libellés, niveau souhaité, règles de `set-supervision`. `lib/cli/supervision.mjs` (nouveau) : la commande.
-- `lib/slices-plan.mjs` (nouveau) : contrôle du plan, si `lib/slices.mjs` dépasse 400 lignes.
+- `lib/supervision.mjs` (nouveau, pur, à partir de la tranche 3) : niveaux, plus strict, libellés, niveau souhaité, règles de `set-supervision`. En tranche 1, niveaux et plus strict restent dans `lib/spec.mjs`. `lib/cli/supervision.mjs` (nouveau) : la commande.
+- `lib/slices-delivered.mjs` (nouveau) : ce que livre une tranche, sorti de `lib/slices.mjs` pour rester sous 400 lignes.
 - Entrées et sorties (`lib/cli/`) : `slices`, `tdd`, `spec`, `next-step`, `review`, `review-points`, `close`, `autopilot`, `decisions`, `agent-settings`, `adr`, `pointer-move` ; table des commandes `lib/cli.mjs`.
 - Contrat : `types/index.d.ts`.
 - Textes : templates de spec et de plan (`fr` et `en`) ; skills `new`, `sign`, `plan`, `write-tests`, `build`, `review`, `amend`, `close`, `autopilot` ; agents `planner`, `implementer`, `test-writer`, `test-reviewer`, `reviewer`.

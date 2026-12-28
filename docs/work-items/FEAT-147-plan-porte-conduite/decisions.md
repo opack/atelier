@@ -146,3 +146,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D2 : AC-24 sera amendé pour dire qu'un TDD « non » n'est pas écrit quand il ferait sortir du gel ; écarté : un message de `check-plan` pour ce cas, du code pour un cas quasi inexistant.
 - D3 : pendant la revue du chantier, `check-plan` affiche l'écart entre le niveau en vigueur et le plus strict du plan, et propose `set-supervision`, jamais `set-tdd` (ADR 0071) ; écarté : ne rien afficher, parce qu'un ancien niveau resterait en silence après une reconception.
 - Conséquence : tests complétés avant le gel, amendement de la spec à faire par l'utilisateur avant le gel.
+
+## 2026-12-28 (Claude) : tranche 1, écarts au plan et choix d'implémentation
+- Contexte : décisions rendues par `implementer`, à valider avec la tranche.
+- Scission de `lib/slices.mjs` : ce que livre une tranche part dans `lib/slices-delivered.mjs`, réexporté par `slices.mjs`. Écarté : `lib/slices-plan.mjs`, prévu au plan, parce que `architecture-vocabulary-calls.test.mjs` exige que les fonctions de lecture du plan restent définies dans `slices.mjs`.
+- Niveaux de supervision : ils restent dans `lib/spec.mjs`, avec `strictestLevel`. Écarté : créer `lib/supervision.mjs` dès cette tranche, parce que l'ancienne résolution, importée de `spec.mjs` par ses tests, n'est retirée qu'en tranche 3.
+- Réouverture en attente : une seule fonction, `reopeningPending`, dans `slices.mjs`. Écarté : la garder dans `tdd.mjs`, qui créerait un cycle d'imports.
+- Dossier de décisions : la raison d'un « TDD : non (…) » s'arrête avant le segment « Supervision ». Écarté : attendre la tranche 4, parce que le segment apparaît dès celle-ci. Aucun test ne le couvre encore.
+- Raison d'un niveau : un tiret long ou demi-cadratin entouré d'espaces y est refusé, comme séparateur de segments. Écarté : un découpage qui tient compte des parenthèses, qui changerait la lecture des autres segments.
