@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-27
 slice_tdd: yes
 adrs_reviewed: 0072, 0074, 0071, 0076, 0073, 0075
 tests_reviewed_at: 2026-12-28
-tests_commit: 
+tests_commit: 4964d51
 slice: 3
 overfit_checked_at: 
 slice_base: 51dfb6803fd146304c135ccb5662591d9f8aaa4c
@@ -154,3 +154,4 @@ Dépôts git de fixture : chantier de chaque type signé sans plan ; chantier à
 - 2026-12-28 : tests rouverts (gel quitté : b4d8c7f7e8c37eee601970c640b2611c861012a2) : tranche 2 : tests existants que AC-1 à AC-3 contredisent (plan facultatif, SPIKE sans TDD hors du cycle, repli sur le TDD du chantier), et leurs données de départ
 - 2026-12-28 : tests regelés : 5159b5e
 - 2026-12-28 : tests rouverts (gel quitté : 51dfb6803fd146304c135ccb5662591d9f8aaa4c) : tranche 3 : tests existants qui décrivent l’ancienne résolution de la supervision (spec, puis projet, puis full), contredits par AC-5, AC-8 et AC-15, et doublons des nouveaux tests
+- 2026-12-28 : tests regelés : 4964d51

@@ -202,3 +202,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D7 : `supervisionDefaultProblem` vit dans `workItem`, à côté de `supervisionProblem`. Écarté : la racine de `status --json`, qui le signalerait même sans chantier actif.
 - D8 : un défaut du projet invalide n'est signalé que par le texte de `status` et du démarrage de session quand la tranche a un niveau valide. Écarté : l'avertir aussi dans le bandeau et `review-ids`, alors qu'il ne change rien à la tranche (ADR 0073).
 - D9 : jusqu'à la tranche 5, `atelier sign` écrit lui-même le défaut du projet, sinon `full`. Écarté : garder `resolveSupervision` pour lui seul ; avancer son changement, hors de la tranche.
+- C1, C2 (relecture de `test-reviewer`), corrigés : les tests donnent à l'ancien champ `supervision` de la spec une autre valeur que le niveau en vigueur ; le texte de `status` est vérifié quand les deux réglages sont invalides.
+- D10 : groupe de `review-points-validation.test.mjs` renommé `unrecognized titles`, il ne teste plus la configuration.
