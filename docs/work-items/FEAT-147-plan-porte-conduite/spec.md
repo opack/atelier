@@ -151,3 +151,4 @@ Dépôts git de fixture : chantier de chaque type signé sans plan ; chantier à
   - raison de ne pas contrôler un chantier clos (§2), liste des ADR 0071 à 0075, le 0012 restant en vigueur (§3, AC-22).
 - 2026-12-27 : liste des ADR 0071 à 0076, dont quatre remplacements, le 0012 étant remplacé par le 0076 (§3, §6, AC-22), parce que la relecture de l'ADR 0071 a montré que le 0012 interdit de retirer `tdd` d'une spec signée, ce que demande AC-14 (AB1).
 - 2026-12-28 : `check-plan` n'écrit pas un TDD « non » quand les tests de la tranche sont figés, ou rouverts et pas encore regelés (§2, AC-24), parce qu'il ferait sortir du gel (ADR 0072).
+- 2026-12-28 : tests rouverts (gel quitté : b4d8c7f7e8c37eee601970c640b2611c861012a2) : tranche 2 : tests existants que AC-1 à AC-3 contredisent (plan facultatif, SPIKE sans TDD hors du cycle, repli sur le TDD du chantier), et leurs données de départ

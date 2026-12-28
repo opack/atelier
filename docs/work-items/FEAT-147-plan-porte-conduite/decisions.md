@@ -161,3 +161,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD1, écarté : la raison d'un « TDD : non (…) » s'arrête avant « Supervision », sans test ; le code est juste.
 - OD3, écarté : `set-reviewed` passe à la revue du chantier si le plan n'a plus de tranche lisible ; `check-plan` le signale, et FEAT-134 prévoit que `set-reviewed` refuse un plan illisible.
 - Écarté : rouvrir les tests figés pour OD1 et OD2, parce que FEAT-134 les ferait réécrire.
+
+## 2026-12-28 : tranche 2, tests existants adaptés au cycle unique
+- Contexte : une quarantaine de tests figés décrivent l'ancien comportement (`SPIKE` sans TDD hors du cycle et exempté de revue, `FIX` et `TEC` sans plan, repli sur le TDD du chantier) ou s'appuient dessus, contre AC-1 à AC-3.
+- Décision : une seule réouverture ; les assertions que la spec contredit changent ou partent, les autres tests ne changent que de données de départ (plan accepté, revue enregistrée).
+- Écarté : décider les assertions une par une, un aller-retour de plus sans autre issue possible ; laisser les tests, qui resteraient rouges.
+- Conséquence : un enfant `SPIKE` clos sans revue bloque la clôture d'un EPIC à branche d'intégration ; le dépôt n'en a aucun.
+
+## 2026-12-28 : tranche 2, un champ `needsPlan` dans `atelier status --json`
+- Contexte : le bandeau ne reçoit que le type et les fichiers du chantier, pas l'acceptation du plan.
+- Décision : `workItem.needsPlan` vaut `true` tant que le plan reste à faire, déclaré dans `types/index.d.ts` ; absent, le plan compte comme accepté.
+- Écarté : le déduire du niveau en vigueur, qui anticipe la tranche 3 et fait reprendre toutes les données de test du bandeau.
+
+## 2026-12-28 : `check-plan` sur une spec en brouillon, rien de prévu
+- Contexte : lancé avant la signature, il écrit le niveau, et le plan compte comme accepté dès la signature.
+- Écarté : ne rien écrire, ou refuser, sur un brouillon, parce que `/atelier:plan` s'arrête déjà sans signature et que le cas est trop improbable.
