@@ -17,6 +17,7 @@ adrs_reviewed: 0072, 0074, 0071, 0076, 0073, 0075
 tests_reviewed_at: 2026-12-28
 tests_commit: b203d5e
 slice: 1
+overfit_checked_at: 2026-12-28
 ---
 
 # FEAT-147 Le plan porte la conduite du chantier : plan obligatoire, TDD et supervision par tranche
