@@ -70,3 +70,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD2, portée floue : le choix ne vaut que pour sa tranche ou la revue du chantier, et pas pour le sous-agent de l'enchaîneur.
 - AD3, raison de « jamais aux deux endroits » perdue avec l'ADR 0032 : alternative écartée reprise.
 - AD4, trois formulations inexactes : reprises.
+
+## 2026-12-28 : ADR 0062 acceptée par Opack

@@ -1,6 +1,6 @@
 # 0062. Un réglage de l'utilisateur vit dans les options du plugin, un réglage du projet dans .claude/atelier.json, et le plan d'un chantier peut remplacer les modèles et efforts de l'utilisateur
 
-- Date :
+- Date : 2026-12-28
 - Chantiers d'origine : FEAT-134
 - Remplace : 0032
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
