@@ -133,3 +133,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-27 : ADR 0073 acceptée par Opack
 
 ## 2026-12-27 : ADR 0075 acceptée par Opack
+
+## 2026-12-28 : `check-plan` écrit tout TDD manquant, sauf un « non » qui ferait sortir du gel
+- Contexte : AC-24 demande d'écrire ce qui manque à la tranche en cours, le plan demandait de garder la condition de `checkPlanValues`, qui n'écrit rien dès que des tests sont figés ou rouverts, ou qu'une revue est enregistrée. Le cas ne se présente que pour un chantier repris de l'ancien format.
+- Décision : écrire le TDD du plan dans tous les cas, sauf « non » quand les tests de la tranche sont figés, ou rouverts et pas regelés (ADR 0072).
+- Écarté : ne rien écrire après une revue enregistrée, une condition de plus pour un cas quasi inexistant et un écart à AC-24 ; garder la condition actuelle, parce qu'une tranche aux tests figés resterait sans TDD écrit et perdrait son gel une fois retiré le repli sur le `tdd` du chantier.
+- Conséquence : un « oui » écrit après une revue faite sans tests figés fait réclamer ces tests à la clôture ; le plan doit alors dire « non ». Ligne du plan corrigée, test ajouté.
