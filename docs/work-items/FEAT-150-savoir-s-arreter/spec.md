@@ -4,7 +4,7 @@ type: FEAT
 title: Savoir s'arrêter : relectures bornées et objectifs en ratio
 status: draft
 tdd: no
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: minimal # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-150-savoir-s-arreter
 created_at: 2026-12-28
 signed_by:
