@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 3
+  schemaVersion: 4
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
@@ -111,18 +111,21 @@ export type ReadyWarning =
   | { code: 'invalid-epic-priority'; value: unknown }
   | { code: 'unknown-epic'; id: string }
 
-// An open or in-progress follow-up of a done work item's report, as `atelier follow-ups --json`.
+// A follow-up not closed of a done work item's report, as `atelier follow-ups --json`. `state`: `open`
+// when no work item resumes it, else that of the most advanced one of `by`.
 export type OverviewFollowUp = {
   id: string
   origin: string
   text: string
-  state: 'open' | 'in-progress'
+  state: 'open' | 'draft' | 'signed' | 'blocked' | 'ready' | 'in-progress' | 'done' | 'delivered'
   closedAt: string
   by: OverviewFollowUpCiter[]
 }
 
 export type OverviewFollowUpCiter = {
   id: string
+  // As the `state` of its work item; an abandoned one resumes nothing.
+  state: 'draft' | 'signed' | 'blocked' | 'ready' | 'in-progress' | 'done' | 'delivered'
   branches: string[]
 }
 

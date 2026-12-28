@@ -1,5 +1,5 @@
 // Model of the overview (`atelier overview --json`, contract in types/overview.d.ts, ADR 0024): the
-// work items (with their state and lot), their relations, the ready section, the open follow-ups
+// work items (with their state and lot), their relations, the ready section, the follow-ups not closed
 // (judged in the reference branch), the inconsistencies and the history, as data in codes (no
 // displayed text).
 // Pure functions: no access to the disk, git or the environment.
@@ -13,7 +13,7 @@ import { problemsSection, staleDaysOf } from './problems.mjs'
 import { epicPlanRefs, factsAt } from './problems-epic-plans.mjs'
 import { sliceState } from './slices.mjs'
 
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 // Relations of the model, in the order of the output.
 const RELATION_KINDS = [['parent', 'parent'], ['dependsOn', 'depends-on'], ['origin', 'origin'], ['replaces', 'replaces']]
@@ -122,13 +122,13 @@ export function followUpReports(index, { referenceBranch, currentBranch }) {
     .map(({ id, directory }) => ({ id, directory }))
 }
 
-// Open and in-progress follow-ups, judged in the index projected on the reference branch as
-// `atelier follow-ups` judges them in the current tree. `reports`: id → text of the report.
-function followUpsOf(reference, reports) {
+// Follow-ups not closed, judged in the index projected on the reference branch as `atelier follow-ups`
+// judges them in the current tree. `reports`: id → text of the report; `states` (readyAnalysis).
+function followUpsOf(reference, reports, states) {
   const origins = [...reference.values()]
     .filter((entry) => statusHere(entry) === 'done' && reports.has(entry.id) && !entry.hereFacts?.unreadable)
     .map((entry) => ({ id: entry.id, doneAt: String(entry.here.done_at ?? ''), reportText: reports.get(entry.id), vocabulary: workItemVocabulary(entry.here) }))
-  return openFollowUps(origins, followUpCiters(reference)).map(followUpJson)
+  return openFollowUps(origins, followUpCiters(reference, states)).map(followUpJson)
 }
 
 // The model: `index` (buildWorkItemIndex), `versions` (shownVersions of it), `ready` (the ready report)
@@ -156,7 +156,7 @@ export function overviewModel({ index, versions, ready, states = new Map(), refe
     workItems,
     relations: relationsOf(workItems, index),
     ready,
-    followUps: reference ? followUpsOf(reference, reports) : [],
+    followUps: reference ? followUpsOf(reference, reports, states) : [],
     problems: problemsSection(index, { currentBranch, companion, generatedAt, ...problemsInput }),
     history: historySection({ generatedAt, knownIds: index, ...historyInput }),
     unavailable: reference ? [] : [{ section: 'followUps', reason: 'no-reference-branch' }],

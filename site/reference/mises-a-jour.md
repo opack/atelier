@@ -2,6 +2,20 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
+## Mise à jour vers 0.56
+
+L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui du chantier qui la reprend. Rupture :
+
+- **`in-progress` change de sens** : il ne désigne plus toute suite citée, mais celle dont le chantier le plus avancé est en cours. Une suite reprise par un brouillon est `draft` ;
+- **JSON des suites** : les scripts qui lisent `atelier follow-ups --json` (sans numéro de version) ou `atelier overview --json` sont à adapter ;
+- **fermeture à la main** : `atelier close-follow-up` accepte désormais une suite que seuls des chantiers abandonnés reprenaient, et son refus donne l’état du chantier.
+
+| Sortie | Avant | À partir de 0.56 |
+|---|---|---|
+| `schemaVersion` de `atelier overview --json` | 3 | 4 |
+| `state` d’une suite, dans les deux JSON | `open` ou `in-progress` | `open`, `draft`, `signed`, `blocked`, `ready`, `in-progress`, `done` ou `delivered` |
+| `by`, dans les deux JSON | `id`, `branches` | `id`, `state`, `branches` |
+
 ## Mise à jour vers 0.55
 
 `atelier list --ready` ne range plus les brouillons parmi les chantiers [prêts ou bloqués](./commandes), et les travaux en cours ne comptent plus que les chantiers commencés. Rupture :

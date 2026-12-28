@@ -40,7 +40,7 @@ function referenceRank(id) {
   return workItemNumber(workItemId) * FOLLOW_UP_SPAN + Number(followUpId.slice(1))
 }
 
-// The state and, for a follow-up in progress, the work items that treat it with their branches.
+// The state and, for a resumed follow-up, the work items that resume it with their branches.
 function stateCell(followUp, { e, link }) {
   const items = followUp.by.map((citer) => {
     const branches = citer.branches.length ? citer.branches.join(', ') : TEXTS.followUps.referenceBranchOnly
@@ -67,14 +67,16 @@ function row(followUp, writers) {
   return rowHtml(followUp, COLUMNS, attributes, writers)
 }
 
-// The lists of the filter bar: the origins and the EPICs present, by number, and the states.
+// The lists of the filter bar: the origins and the EPICs present, by number, and the states present.
 function filterLists(followUps) {
   const titles = TEXTS.followUps.columns
+  const presentStates = new Set(followUps.map((followUp) => followUp.state))
+  const states = Object.entries(TEXTS.followUps.states).filter(([state]) => presentStates.has(state))
 
   return [
     { key: 'origin', label: titles.origin, choices: identifierChoices(followUps.map((followUp) => followUp.origin)) },
     { key: 'epic', label: titles.epic, choices: identifierChoices(followUps.flatMap((followUp) => followUp.epics)) },
-    { key: 'state', label: titles.state, choices: Object.entries(TEXTS.followUps.states) },
+    { key: 'state', label: titles.state, choices: states },
   ]
 }
 

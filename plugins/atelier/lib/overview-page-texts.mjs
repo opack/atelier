@@ -12,6 +12,21 @@ const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringi
 // Label of the button, also quoted by the text of an empty result.
 const SHOW_CLOSED = 'Montrer les clos'
 
+// The states of a work item.
+const STATES = {
+  draft: 'Brouillon',
+  ready: 'Prêt',
+  blocked: 'Bloqué',
+  signed: 'Signé',
+  'in-progress': 'En cours',
+  done: 'Clos',
+  delivered: 'Livré',
+  abandoned: 'Abandonné',
+}
+
+// Those of a follow-up resumed by a work item: an abandoned one resumes nothing.
+const { abandoned, ...RESUMED_STATES } = STATES
+
 // Every text shown by the page (to translate as one block; the sections « Incohérences » and « Historique » are
 // `problems` and `history`, kept in overview-page-problems.mjs and overview-page-history.mjs). A function takes the datum it speaks of.
 export const TEXTS = {
@@ -36,16 +51,7 @@ export const TEXTS = {
     'epic-abandon': 'enfants clos, aucun livré : à abandonner',
     unreadable: 'illisible',
   },
-  states: {
-    draft: 'Brouillon',
-    ready: 'Prêt',
-    blocked: 'Bloqué',
-    signed: 'Signé',
-    'in-progress': 'En cours',
-    done: 'Clos',
-    delivered: 'Livré',
-    abandoned: 'Abandonné',
-  },
+  states: STATES,
   unreadableStep: (label, key, value) => `${label} (${key} : « ${value} »)`,
   fallbackReasons: {
     'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
@@ -149,7 +155,7 @@ export const TEXTS = {
       closedAt: 'Close le',
     },
     // In the order of the sort and of the list of the states.
-    states: { open: 'ouverte', 'in-progress': 'en cours' },
+    states: { open: 'Ouverte', ...RESUMED_STATES },
     citer: (id, branches) => `${id} (${branches})`,
     referenceBranchOnly: 'branche de référence',
     dateUnknown: 'date inconnue',

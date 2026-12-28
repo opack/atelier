@@ -213,10 +213,11 @@ export function followUpReferencesOf(entry) {
   return versions(entry).flatMap((data) => parseRelations(data).origin.map(followUpReference).filter(Boolean))
 }
 
-// Work items citing at least one follow-up: [{ ...describeRelation(index, id), references }].
-export function followUpCiters(index) {
+// Work items citing at least one follow-up: [{ ...describeRelation(index, id), state, references }].
+// `states` (readyAnalysis): id → { state }; a work item it does not know has an undefined `state`.
+export function followUpCiters(index, states) {
   return [...index.values()]
-    .map((entry) => ({ ...describeRelation(index, entry.id), references: followUpReferencesOf(entry) }))
+    .map((entry) => ({ ...describeRelation(index, entry.id), state: states.get(entry.id)?.state, references: followUpReferencesOf(entry) }))
     .filter((citer) => citer.references.length)
 }
 
