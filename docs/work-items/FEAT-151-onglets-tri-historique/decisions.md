@@ -86,3 +86,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `overview-follow-ups` et `overview-follow-ups-command` : états et `by` de FEAT-88 AC-2, AC-4 et AC-7 (`done` ou `ready` au lieu de `in-progress`).
 - `overview-page-follow-ups` et `overview-page-follow-ups-table` : « ouverte » et « en cours » prennent la majuscule des libellés de la page.
 - Écarté : des tests neufs à côté des anciens, parce que les anciens échoueraient toujours.
+
+## 2026-12-28 (Claude) : choix d'implémentation de la tranche 1
+- Contexte : décisions rendues par `implementer`, acceptées.
+- Fermeture mal formée : « sans effet sur la suite » ; écarté : « la suite reste <état> », incorrect avec « brouillon » ou « prêt ».
+- Mots d'état de la CLI : les libellés de `TEXTS` (page) en minuscules ; écarté : un second dictionnaire, qui divergerait.
+- Skills `overview` et `close`, `site/reference/glossaire.md` et le présent renvoi à l'ADR 0077 dans la skill `plan` et `lib/` : hors de la liste du plan, mis à jour parce que « en cours » et l'ADR 0041 y devenaient faux.
+- Conséquence : l'annonce dit 0.56, donc la clôture doit monter une version mineure (`/atelier:close minor`).
+
+## 2026-12-28 (Claude) : OD1 écarté, « ici » à côté d'un état lu sur une autre branche
+- Contexte : un chantier signé dans l'arbre courant et commencé sur sa branche s'affiche « (en cours), ici » : l'état est juste, le lieu trompe.
+- Écarté : citer la branche de la version montrée, parce que cela change `branches` dans les deux JSON et des tests figés pour un cas rare, sans perte ni fermeture à tort.
+- Conséquence : limite connue ; `/atelier:list` donne la bonne branche.
