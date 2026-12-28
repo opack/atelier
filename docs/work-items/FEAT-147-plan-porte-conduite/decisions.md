@@ -151,6 +151,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : décisions rendues par `implementer`, à valider avec la tranche.
 - Scission de `lib/slices.mjs` : ce que livre une tranche part dans `lib/slices-delivered.mjs`, réexporté par `slices.mjs`. Écarté : `lib/slices-plan.mjs`, prévu au plan, parce que `architecture-vocabulary-calls.test.mjs` exige que les fonctions de lecture du plan restent définies dans `slices.mjs`.
 - Niveaux de supervision : ils restent dans `lib/spec.mjs`, avec `strictestLevel`. Écarté : créer `lib/supervision.mjs` dès cette tranche, parce que l'ancienne résolution, importée de `spec.mjs` par ses tests, n'est retirée qu'en tranche 3.
-- Réouverture en attente : une seule fonction, `reopeningPending`, dans `slices.mjs`. Écarté : la garder dans `tdd.mjs`, qui créerait un cycle d'imports.
+- Réouverture en attente : `reopeningPending` passe dans `slices.mjs`, `lastPendingReopening` reste dans `tdd.mjs` et porte la même règle. Écarté : les réunir, parce que `architecture-vocabulary-calls.test.mjs` exige la seconde dans `tdd.mjs` et que l'import inverse créerait un cycle.
 - Dossier de décisions : la raison d'un « TDD : non (…) » s'arrête avant le segment « Supervision ». Écarté : attendre la tranche 4, parce que le segment apparaît dès celle-ci. Aucun test ne le couvre encore.
-- Raison d'un niveau : un tiret long ou demi-cadratin entouré d'espaces y est refusé, comme séparateur de segments. Écarté : un découpage qui tient compte des parenthèses, qui changerait la lecture des autres segments.
+- Raison d'un niveau : la ligne est découpée sur les tirets longs, y compris entre parenthèses ; voir OD2 ci-dessous. Écarté : un découpage qui tient compte des parenthèses, qui changerait la lecture des autres segments.
+
+## 2026-12-28 : tranche 1, points de surapprentissage OD1 à OD3
+- Contexte : un passage d'`overfit-checker`, aucun bloquant. FEAT-134 remplacera la ligne de tranche par un tableau « Champ, Valeur, Détail » : les trois points n'ont d'effet que d'ici là.
+- OD2, corrigé : la raison d'un niveau peut contenir un tiret long (AC-4) ; la parenthèse fermante n'est plus exigée, donc une parenthèse oubliée passe. Sans test : vérifié par un script jetable.
+- OD1, écarté : la raison d'un « TDD : non (…) » s'arrête avant « Supervision », sans test ; le code est juste.
+- OD3, écarté : `set-reviewed` passe à la revue du chantier si le plan n'a plus de tranche lisible ; `check-plan` le signale, et FEAT-134 prévoit que `set-reviewed` refuse un plan illisible.
+- Écarté : rouvrir les tests figés pour OD1 et OD2, parce que FEAT-134 les ferait réécrire.
