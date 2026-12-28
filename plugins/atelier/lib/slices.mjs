@@ -8,7 +8,7 @@ import { followUpClosingId, resolveTemplate } from './conventions.mjs'
 import { listedCriteria } from './criteria.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
 import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
-import { planForm } from './slices-plan.mjs'
+import { noSliceProblem, planForm, tddDeclaration } from './slices-plan.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
@@ -98,40 +98,31 @@ export function sliceCriteria(workItem) {
 }
 
 // Problems of the plan of a work item, read in its language, checked by `atelier check-plan` before
-// the plan is committed: no slice, a gap in the numbering, a slice number used twice, a slice
-// without declared TDD, a TDD slice without criteria, a criterion of the spec covered by no slice,
-// a criterion cited but absent from the spec. An EPIC is not checked: its lots have no TDD.
+// the plan is committed: those of its form (see planForm), no slice, a TDD slice without criteria
+// or without code, a criterion of the spec covered by no slice, a criterion cited but absent from
+// the spec, and the choices that would never apply. An EPIC is not checked: its lots have no TDD.
 export function planProblems(workItem) {
-  if ((workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
+  const data = workItem?.spec?.data ?? {}
+  if ((data.type ?? '').toUpperCase() === 'EPIC') {
     return []
   }
-  const vocabulary = workItemVocabulary(workItem?.spec?.data ?? {})
+  const vocabulary = workItemVocabulary(data)
   const { plan } = vocabulary
-  const [tddYes, tddNo] = [`${plan.tdd} : ${plan.yes}`, `${plan.tdd} : ${plan.no}`]
+  const [tddYes, tddNo] = [tddDeclaration(vocabulary, 'yes'), tddDeclaration(vocabulary, 'no')]
   const noCodeDeclaration = `${plan.deliverable} : ${plan.noCode}`
-  const { slices } = planForm(workItem?.plan, vocabulary)
+  const form = planForm(workItem?.plan, vocabulary)
+  const { slices } = form
   const specIds = specCriteria(workItem?.spec?.body)
-  const problems = []
-  if (!slices.length) {
-    problems.push(`Aucune tranche : la section « ## ${vocabulary.slices} » du plan doit avoir une sous-section « ### N. <titre> » par tranche.`)
+  const problems = [...form.problems]
+  // A plan without the slices section has a readable form: it still lacks its slices.
+  if (!form.hasSlicesSection) {
+    problems.push(noSliceProblem(vocabulary))
   }
-  const numbers = [...new Set(slices.map((slice) => slice.number))].sort((a, b) => a - b)
-  const missing = numbers.length ? Array.from({ length: numbers.at(-1) }, (_, index) => index + 1).filter((number) => !numbers.includes(number)) : []
-  if (missing.length) {
-    problems.push(`Numérotation des tranches trouée : ${missing.map((number) => `tranche ${number}`).join(', ')} absente(s) du plan.`)
-  }
-  const seen = new Set()
   for (const { number, criteria, tdd, noCode } of slices) {
-    if (seen.has(number)) {
-      problems.push(`Tranche ${number} : numéro en double dans le plan.`)
-    }
-    seen.add(number)
     if (tdd === 'yes' && noCode) {
       problems.push(`Tranche ${number} : « ${tddYes} » incompatible avec « ${noCodeDeclaration} » ; une tranche sans code se déclare « ${tddNo} ».`)
     }
-    if (tdd === null) {
-      problems.push(`Tranche ${number} : TDD non déclaré (« ${tddYes} » ou « ${tddNo} »).`)
-    } else if (tdd === 'yes' && !criteria.length) {
+    if (tdd === 'yes' && !criteria.length) {
       problems.push(`Tranche ${number} : « ${tddYes} » sans AC couvert ; une tranche qui n’a rien à tester se déclare « ${tddNo} ».`)
     }
     for (const id of criteria.filter((criterion) => !specIds.includes(criterion))) {
@@ -141,6 +132,26 @@ export function planProblems(workItem) {
   const covered = new Set(slices.flatMap((slice) => slice.criteria))
   for (const id of specIds.filter((criterion) => !covered.has(criterion))) {
     problems.push(`${id} : couvert par aucune tranche (champ à compléter : « ${plan.coverage} »).`)
+  }
+  return [...problems, ...unusedChoiceProblems(form, data, vocabulary)]
+}
+
+// Choices of subagents that could never apply: a review of the work item apart from that of its only
+// slice, and any choice in a SPIKE without TDD, whose slice in progress atelier does not know.
+function unusedChoiceProblems({ slices, workItemReview }, data, vocabulary) {
+  const { agent, workItemReview: reviewTitle } = vocabulary.plan
+  const problems = []
+  if (workItemReview.declared && slices.length === 1) {
+    problems.push(`${reviewTitle} : le plan a une seule tranche, dont la revue est celle du chantier ; retire la sous-section.`)
+  }
+  if (isSpikeWithoutTdd(data)) {
+    const configured = [
+      ...slices.map((slice) => [`Tranche ${slice.number}`, slice.agents]),
+      [reviewTitle, workItemReview.agents],
+    ].filter(([, agents]) => Object.keys(agents).length)
+    for (const [label] of configured) {
+      problems.push(`${label} : champ « ${agent} » refusé dans un SPIKE sans TDD, dont atelier ne connaît pas la tranche en cours.`)
+    }
   }
   return problems
 }

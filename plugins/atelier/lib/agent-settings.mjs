@@ -17,6 +17,9 @@ export const AGENT_DEFAULTS = {
   'test-writer': { model: 'opus', effort: 'high' },
 }
 
+// Agents whose model and effort a plan may set, for a slice or for the review of the work item.
+export const PLAN_AGENTS = ['implementer', 'overfit-checker', 'reviewer', 'test-writer', 'test-reviewer']
+
 // Agents whose command takes other arguments (the slice of a SPIKE for build).
 const AGENTS_WITH_REST = new Set(['implementer'])
 
