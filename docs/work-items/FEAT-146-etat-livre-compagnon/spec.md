@@ -14,6 +14,7 @@ rel_depends_on: FEAT-143
 spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068
 slice_tdd: yes
+tests_reviewed_at: 2026-12-28
 ---
 
 # FEAT-146 État « Livré » d'un chantier en mode compagnon
