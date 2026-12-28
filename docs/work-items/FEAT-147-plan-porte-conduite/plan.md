@@ -41,6 +41,7 @@ Chemins sous `plugins/atelier/` sauf mention contraire.
 Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou écrite par `lib/`, et toute clé d'un template de spec, est dans la liste des clés connues.
 
 ## Risques et points d'attention
+- Tranche 3 : écrire aussi le test d'OD7 (`set-reviewed` refuse sans plan accepté, livré en tranche 2 sans test).
 - Spec à amender avant la tranche 1 : points a à g, i et j de la conception (fait) ; liste des ADR après le remplacement du 0012 (voir `decisions.md`).
 - À relire ligne à ligne : `decideWrite` et ses champs réservés, `setReviewedUpdate`, `setReviewedRefusal`, `testDrivenPhase`, `checkPlanValues`, `reviewValidation`.
 - Tranche 1, fixtures : elles gardent leurs options `tdd` et `supervision` mais écrivent aussi les champs de tranche. Aucune réouverture n'est exigée à ce moment ; dès la tranche 2, modifier un test existant en demande une.
