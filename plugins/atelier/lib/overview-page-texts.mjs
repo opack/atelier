@@ -57,6 +57,13 @@ export const TEXTS = {
     missing: (branch) => `base indisponible : la branche d’intégration ${branch} est introuvable ; récupère-la (git fetch) ou pousse-la`,
   },
   causes: {
+    // Why git cannot verify a delivery.
+    'commit-not-found': 'commit revu introuvable',
+    'no-reference-branch': 'branche de référence inconnue',
+    'incomplete-history': 'historique incomplet',
+    timeout: 'délai dépassé',
+    'git-failed': 'échec de git',
+    // Why a work item cannot start.
     'not-found': (cause) => `${cause.dependency} : introuvable`,
     abandoned: (cause) => `${cause.dependency} : abandonnée`,
     'not-done': (cause) => `${cause.dependency} : pas livrée (statut : ${cause.status})`,

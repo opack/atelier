@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 3
+  schemaVersion: 4
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
@@ -24,8 +24,9 @@ export type OverviewWorkItem = {
   title: string
   status: string
   step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'unreadable'
-  // `delivered`: done in the reference branch of a project. `done`: done in the shown version, its
-  // delivery not established. `signed`: signed and not started, not
+  // `delivered`: done in the reference branch of a project; in a companion, done in the shown version
+  // and its `delivery` recorded, proven or with nothing to deliver. `done`: done in the shown version,
+  // its delivery not established. `signed`: signed and not started, not
   // judged: its base is unknown, or it is unreadable.
   state: 'draft' | 'ready' | 'blocked' | 'signed' | 'in-progress' | 'done' | 'delivered' | 'abandoned'
   // Why it cannot start: for a draft and a signed work item not started, EPIC included; else empty.
@@ -38,14 +39,26 @@ export type OverviewWorkItem = {
   branch: string | null
   location: string | null
   closed: boolean
-  // Done in the shown version but not in the reference branch (false without a reference branch).
+  // Done in the shown version but not delivered: in a project, not done in the reference branch (false
+  // without a reference branch); in a companion, its `delivery` not established.
   awaitingDelivery: boolean
+  // In a companion, for a work item done in the shown version; else null, as when no proof was sought.
+  delivery: OverviewDelivery | null
   parent: string[]
   dependsOn: string[]
   origin: string[]
   replaces: string[]
   createdAt: string | null
 }
+
+// Delivery to the client, in a companion. `recorded`: written in the spec, `at` being that day.
+// `proven` and `not-proven`: whether git proves that the reviewed code is in the reference branch of the
+// project; `unverifiable`: git cannot answer, `cause` saying why. `nothing-to-deliver`: a SPIKE, or an
+// EPIC without an integration branch.
+export type OverviewDelivery =
+  | { code: 'recorded'; at: string }
+  | { code: 'proven' | 'not-proven' | 'nothing-to-deliver' }
+  | { code: 'unverifiable'; cause: 'commit-not-found' | 'no-reference-branch' | 'incomplete-history' | 'timeout' | 'git-failed' }
 
 // Why the documents of a work item cannot be read: the header value of its spec that atelier does not
 // know. `file`: the spec, from the root of the repository of the documents.
