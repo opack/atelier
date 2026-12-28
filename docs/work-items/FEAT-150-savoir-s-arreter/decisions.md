@@ -25,3 +25,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-28 (Claude) : la clé vit dans `DEFAULT_CONFIG`
 - Écarté : un défaut dans `review-points.mjs`, parce qu'il faudrait distinguer l'absence de la clé d'un `null` déclaré, et que le test qui exige la documentation de chaque clé ne la verrait pas.
+
+## 2026-12-28 (Claude) : décisions d'implémentation
+- `test-reviewer` dit où se lit l'usage réel (`CLAUDE.md`, `README`), parce que sa consigne ne le disait nulle part. Écarté : le laisser implicite, il jugerait l'improbable sans source.
+- Site : « Cas improbable » est une sous-section de `cycle/revue.md`, vers laquelle les autres pages renvoient. Écarté : répéter les exceptions sur chaque page (ADR 0070).
