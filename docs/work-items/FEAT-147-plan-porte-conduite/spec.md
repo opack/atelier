@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-27
 slice_tdd: yes
 adrs_reviewed: 0072, 0074, 0071, 0076, 0073, 0075
 tests_reviewed_at: 2026-12-28
-tests_commit: 
+tests_commit: 5159b5e
 slice: 2
 overfit_checked_at: 
 slice_base: b4d8c7f7e8c37eee601970c640b2611c861012a2
@@ -152,3 +152,4 @@ Dépôts git de fixture : chantier de chaque type signé sans plan ; chantier à
 - 2026-12-27 : liste des ADR 0071 à 0076, dont quatre remplacements, le 0012 étant remplacé par le 0076 (§3, §6, AC-22), parce que la relecture de l'ADR 0071 a montré que le 0012 interdit de retirer `tdd` d'une spec signée, ce que demande AC-14 (AB1).
 - 2026-12-28 : `check-plan` n'écrit pas un TDD « non » quand les tests de la tranche sont figés, ou rouverts et pas encore regelés (§2, AC-24), parce qu'il ferait sortir du gel (ADR 0072).
 - 2026-12-28 : tests rouverts (gel quitté : b4d8c7f7e8c37eee601970c640b2611c861012a2) : tranche 2 : tests existants que AC-1 à AC-3 contredisent (plan facultatif, SPIKE sans TDD hors du cycle, repli sur le TDD du chantier), et leurs données de départ
+- 2026-12-28 : tests regelés : 5159b5e

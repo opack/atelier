@@ -176,3 +176,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 : `check-plan` sur une spec en brouillon, rien de prévu
 - Contexte : lancé avant la signature, il écrit le niveau, et le plan compte comme accepté dès la signature.
 - Écarté : ne rien écrire, ou refuser, sur un brouillon, parce que `/atelier:plan` s'arrête déjà sans signature et que le cas est trop improbable.
+
+## 2026-12-28 : tranche 2, retouches après la relecture des tests
+- C1 : un test dit ce que vaut `sliceCriteria` pour un `SPIKE` sans TDD (les AC de la tranche en cours) ; sans lui, garder `null` passerait.
+- D4 : `tdd-language.test.mjs`, réouverture en revue du chantier : un gel est ajouté à l'historique de départ. Écarté : garder la lecture du `tdd` du chantier dans `reopenTestsRefusal`, contraire au plan.
+- D5 : `ready.test.mjs`, deux chantiers en cours reçoivent un plan accepté. Écarté : changer le résultat attendu, qui ne suivrait plus l'exemple de FEAT-86.
