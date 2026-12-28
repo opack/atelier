@@ -38,6 +38,7 @@ Un domaine « livraison » : la règle, pure, dans `lib/delivery.mjs`, les comma
 5. Montrer le résultat : page, lignes de `--html` et `--open` — AC couverts : AC-9, AC-14 — TDD : oui
 6. Skills et site — AC couverts : AC-11, AC-18 — TDD : non
    - AC-11, AC-18 : essai à la revue, sous Windows.
+   - `CLAUDE.md`, conventions : une ligne qui renvoie à l'ADR 0079, s'il est accepté.
 
 ## Preuves ponctuelles
 <!-- Tests qui ne valident que ce chantier. -->

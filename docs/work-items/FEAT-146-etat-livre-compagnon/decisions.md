@@ -120,3 +120,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `gh` n'est plus dans la conception. Un SPIKE signé sans plan est `in-progress` aujourd'hui ; FEAT-147, qui rend le plan obligatoire pour tous les types, changera cet état.
 - Écarté : attendre `in-progress` dans le test d'AC-1, parce qu'il casserait à la fusion de FEAT-147.
 - Conséquence : assertion et faux `gh` retirés du test d'AC-5 ; le chantier « rien à livrer, pas clos » du test d'AC-1 est un SPIKE en brouillon.
+
+## 2026-12-28 : atelier ne dépend que de git, jamais d'un hébergeur
+- Contexte : l'utilisateur veut qu'atelier marche aussi avec GitLab et Bitbucket ; l'ADR 0078 ne pose la règle que pour la livraison.
+- Écarté : une simple convention de `CLAUDE.md`, parce que c'est un principe d'architecture, avec ses options écartées et ses coûts ; `CLAUDE.md` y renverra en une ligne (tranche 6).
+- Portée : projet, ADR 0079
