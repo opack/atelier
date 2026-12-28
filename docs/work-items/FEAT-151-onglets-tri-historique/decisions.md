@@ -15,6 +15,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 (Claude) : la reprise d'une suite se juge dans la version montrée, y compris pour la fermer à la main
 - Contexte : AC-15 et SB1 (abandon du chantier qui reprend une suite) contredisent l'ADR 0041, qui juge dans l'arbre courant ce qui agit depuis la branche.
 - Portée : projet, ADR 0077
+- Relecture de l'ADR, corrections acceptées par l'utilisateur : AB1 (l'état d'une suite est celui de la vue d'ensemble, pas de la seule version montrée), AD1 (dire que la fermeture à la main change), AD2 (le titre cite les liens), AD4 (dépôt sans remote, selon l'ADR 0028), AD6 (limite d'une branche en retard, dite sans code).
 
 ## 2026-12-28 (Claude) : l'onglet ouvert se déduit de l'adresse, par des liens vers les sections
 - Contexte : AC-3, AC-4 et AC-22 demandent l'ouverture par une ligne, le rechargement et une page lisible sans JavaScript.
@@ -40,3 +41,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : l'utilisateur trouve sept tranches trop nombreuses pour un chantier surtout fait de HTML ; aucune n'est commencée.
 - Écarté : sept tranches, parce que six ne touchent que la page et multiplient les cycles de tests et de revue ; une ou deux, parce que la règle d'état change aussi la CLI et se relit mieux seule.
 - Conséquence : les tranches 2 et 3 sont plus longues à relire ; approche, critères et TDD ne changent pas.
+
+## 2026-12-28 : ADR 0077 acceptée par Opack
