@@ -98,3 +98,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : un chantier signé dans l'arbre courant et commencé sur sa branche s'affiche « (en cours), ici » : l'état est juste, le lieu trompe.
 - Écarté : citer la branche de la version montrée, parce que cela change `branches` dans les deux JSON et des tests figés pour un cas rare, sans perte ni fermeture à tort.
 - Conséquence : limite connue ; `/atelier:list` donne la bonne branche.
+
+## 2026-12-28 (Claude) : version de l'annonce et récupération de `main`
+- Contexte : RD1, `main` est passé en 0.56.0 (FEAT-150) après la création de la branche ; la rupture sortira donc en 0.57, et non en 0.56 comme écrit plus haut.
+- Écarté : fusionner `main` maintenant, qui mêlerait ses changements aux revues des tranches ; il ne touche aucun fichier de la vue d'ensemble.
+- Conséquence : fusionner `main` avant la revue du chantier, vérifier le numéro à la clôture (`/atelier:close minor`). RD1 et RD2 (documentation) n'ont pas été relus par une seconde revue.

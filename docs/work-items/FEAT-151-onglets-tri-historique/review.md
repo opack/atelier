@@ -1,0 +1,31 @@
+# Revue : FEAT-151 Onglets, tri et historique par chantier dans la vue d'ensemble
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche, et revue d'un chantier à tranche unique : `## Revue 1 : chantier : …`) ou « ensemble » (revue d'ensemble d'un EPIC à branche d'intégration) ; `atelier set-reviewed` exige une section de la portée en cours et refuse un titre `## Revue …` sans portée lisible. Commit revu : le `head` d'`atelier status --json`. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Un traitement que l'IA décide en supervision minimal porte `Claude` en tête de parenthèse : `écarté (Claude, pourquoi)`, `exception acceptée (Claude, pourquoi)`, `reporté (Claude, tranche N, pourquoi)` (la tranche juste après `Claude` ; hors report à une tranche, aucune « tranche N » dans le motif). Le motif est court : quand le choix a son entrée dans `decisions.md`, le raisonnement y reste et la cellule y renvoie en une ligne. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors.
+Informations : remarques du relecteur sans rien à trancher, sans identifiant ; elles s'écrivent en texte libre sous les tableaux, jamais dans un tableau.
+Validation : à la validation d'une portée, sa dernière revue reçoit `- Validée par : IA (<raison>)` ou `- Validée par : utilisateur (<raison>)`, la raison étant le `validationReason` d'`atelier review-ids --json`. -->
+
+## Revue 1 : tranche 1 : 2026-12-28
+- Commit revu : ef3be35bce6fccdf08e097df23996233f17b6f83
+- Base : origin/main (37509c7c149510b184000312ed86308377c6f92b)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. L'annonce de la rupture vise la version 0.56, déjà publiée par FEAT-150 | `site/reference/mises-a-jour.md:5` | corrigé (ddd12b7) |
+| RD2. La référence d'`atelier overview` décrit l'ancienne règle d'état des suites (et `schemaVersion` 3) | `site/reference/commandes.md:44` | corrigé (ddd12b7) |
+| RD3. Commit f894812 au nom d'EPIC-73 et non de FEAT-151 | commit f894812 | exception acceptée (Claude, il nomme le document amendé, et le réécrire demanderait un push forcé) |
+
+- Informations :
+  - `citerText` : la variable `here` vaut « , ici » ou une chaîne vide ; le commentaire suffit.
+  - Renommer un libellé d'état de la page change aussi la CLI (choix du journal).
+  - Commentaires de tests figés dépassés : « open and in-progress » (`follow-ups-command`), ADR 0041 (`next-step-fork`, `problems-epic-plans-base`).
+  - `overview-page-follow-ups-table.test.mjs` compte 396 lignes : à scinder en tranche 2.
+- Bilan de la revue : aucun bloquant, code et tests sans correction ; deux phrases de documentation corrigées dans les termes du relecteur, donc sans relance.
