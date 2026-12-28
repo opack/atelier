@@ -40,7 +40,7 @@ export function commandAutopilot(options) {
       process.exit(2)
     }
   }
-  const { summary } = readStatus(['--json'])
+  const summary = readStatus(['--json'])
   const directory = summary.workItem?.directory
   const facts = {
     ...summary,

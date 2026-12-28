@@ -137,18 +137,18 @@ export function activeState(projectRoot, config, indexNeeded) {
   return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable }
 }
 
-// Reads the state of the project and of its active work item: { summary }. `summary` is the
-// JSON status; it is `{ installed: false }` without atelier here, and carries `companionProblem` when the
-// companion cannot be used. `options`: the options of the status command (`--json` adds what only it shows).
+// Reads the state of the project and of its active work item, as the JSON status: it is
+// `{ installed: false }` without atelier here, and carries `companionProblem` when the companion cannot
+// be used. `options`: the options of the status command (`--json` adds what only it shows).
 // Shared by status and autopilot: one reading of the state.
 export function readStatus(options) {
   const projectRoot = findProjectRoot()
   const { config, roots } = resolveConfig(projectRoot, { withIgnored: options.includes('--json') })
   if (roots.problem) {
-    return { summary: companionProblemSummary(projectRoot, roots, options) }
+    return companionProblemSummary(projectRoot, roots, options)
   }
   if (!config) {
-    return { summary: { installed: false } }
+    return { installed: false }
   }
   const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable } = activeState(projectRoot, config, needsIndex)
   const languageProblem = configLanguageProblem(projectRoot, config)
@@ -207,11 +207,11 @@ export function readStatus(options) {
     nextStep: next.step,
     nextCommand: next.command,
   }
-  return { summary }
+  return summary
 }
 
 export function commandStatus(options) {
-  const { summary } = readStatus(options)
+  const summary = readStatus(options)
   if (!summary.installed) {
     console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify(summary))
     return
