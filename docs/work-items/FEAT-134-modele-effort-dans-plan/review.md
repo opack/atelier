@@ -19,7 +19,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Commentaire ou bloc de code non refermé : les tranches qui suivent disparaissent sans que `check-plan` le dise | `plugins/atelier/lib/slices-plan.mjs:58`, `plugins/atelier/lib/slices.mjs:104` | reporté (tranche 2), avec les autres refus de `check-plan`, après un amendement de la définition du plan illisible (spec, §2) |
+| RD1. Commentaire ou bloc de code non refermé : les tranches qui suivent disparaissent sans que `check-plan` le dise | `plugins/atelier/lib/slices-plan.mjs:58`, `plugins/atelier/lib/slices.mjs:104` | corrigé (0072cd4), reporté de la tranche 1, après l'amendement de la définition du plan illisible (spec, §2) |
 
 - Informations :
   - Lignes vides et champs répétés écartés par `fieldsOf` : à contrôler avant cette perte en tranche 2 (AC-4).
@@ -31,3 +31,30 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `lib/common.mjs` compte 399 lignes : scission au prochain ajout.
 - Bilan de la revue : aucun bloquant, une décision ; AC-1, AC-2, AC-6 et AC-22 couverts.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-28
+- Commit revu : 32bf6c97db43dc59ac3f06da7957d7353a5080f4
+- Base : 33b065d2de603c16a1a83feeefceab91ad493ac9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. Une ligne « TDD » à valeur fautive est aussi annoncée « TDD non déclaré » | `plugins/atelier/lib/slices-plan.mjs:103` | corrigé (9eb34c5) |
+| RD3. Une seconde « Revue du chantier » ou une seconde section « Tranches » est perdue sans message | `plugins/atelier/lib/slices-plan.mjs:63`, `plugins/atelier/lib/slices-plan.mjs:189` | exception acceptée (utilisateur, cas improbable, voir decisions.md) |
+
+- Informations :
+  - Une valeur ou un tableau fautif entraîne des messages dérivés, comme « AC-x : couvert par aucune tranche » : redondants, mais vrais.
+  - Le message d'une ligne à deux cellules évoque un « | » en trop, indice qui ne vaut que pour une cellule de trop.
+  - Une ligne « Agent » placée après une ligne vide sort du tableau et n'est pas lue (AC-1).
+  - Un titre de niveau 3 indenté ou sans espace après les dièses est lu comme du texte libre.
+  - Un numéro de tranche démesuré lève « Invalid array length ».
+  - Un tableau sans ligne de séparation est accepté.
+  - La phrase « valeurs admises » est écrite à deux endroits de `slices-plan.mjs`.
+  - `slices-language.test.mjs` importe `helpers.mjs` en deux lignes, à cause du gel des lignes de la tranche 1.
+  - La skill `plan` décrit l'ancienne forme jusqu'à la tranche 6 (AC-17).
+- Bilan de la revue : aucun bloquant, RD1 réglé ; AC-3, AC-4 et AC-5 couverts.

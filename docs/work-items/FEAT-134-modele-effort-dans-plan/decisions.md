@@ -105,3 +105,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-28 : surapprentissage de la tranche 2, OD4 écarté
 - OD4, `check-plan` accepte une « tranche 0 », jamais menée, et une tranche sans titre : limite gardée, parce qu'aucun plan du dépôt n'en a et que le template commence à 1. Écarté : resserrer la lecture du titre, au prix d'une réouverture des tests.
+
+## 2026-12-28 : revue de la tranche 2, RD3 laissé tel quel
+- RD3, une seconde sous-section « Revue du chantier » remplace la première et une seconde section « Tranches » n'est pas lue, sans message : limite gardée, parce que le cas est improbable et que la commande annonce le modèle qu'elle retient. Écarté : refuser ces doubles, au prix d'un amendement (§2, AC-3).
