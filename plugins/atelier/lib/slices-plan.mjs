@@ -46,7 +46,7 @@ export const slicesHeadingOf = (vocabulary = VOCABULARY) => termsOf(vocabulary).
 // - hasSlicesSection: whether the plan has the slices section;
 // - problems: messages on the form alone, the criteria of the spec aside: an unclosed comment or
 //   code block anywhere and, in the slices section, no slice, a faulty subsection, table, field or
-//   value, a slice without declared TDD, a gap in the numbering, a number used twice.
+//   value, a slice without a TDD line, a gap in the numbering, a number used twice.
 export function planForm(planText, vocabulary = VOCABULARY) {
   const terms = termsOf(vocabulary)
   const sectionLines = slicesLines(planText, terms)
@@ -83,7 +83,8 @@ export function noSliceProblem(vocabulary = VOCABULARY) {
 // « TDD : oui », as written in messages.
 export const tddDeclaration = ({ plan }, answer) => `${plan.tdd} : ${plan[answer]}`
 
-// Problems of the slices taken together: none read, the numbering, the undeclared TDD.
+// Problems of the slices taken together: none read, the numbering, a slice without a TDD line (a
+// refused value is already told by the table).
 function sliceListProblems(slices, vocabulary) {
   if (!slices.length) {
     return [noSliceProblem(vocabulary)]
@@ -95,12 +96,12 @@ function sliceListProblems(slices, vocabulary) {
     problems.push(`Numérotation des tranches trouée : ${missing.map((number) => `tranche ${number}`).join(', ')} absente(s) du plan.`)
   }
   const seen = new Set()
-  for (const { number, tdd } of slices) {
+  for (const { number, tddRow } of slices) {
     if (seen.has(number)) {
       problems.push(`Tranche ${number} : numéro en double dans le plan.`)
     }
     seen.add(number)
-    if (tdd === null) {
+    if (!tddRow) {
       problems.push(`Tranche ${number} : TDD non déclaré (« ${tddDeclaration(vocabulary, 'yes')} » ou « ${tddDeclaration(vocabulary, 'no')} »).`)
     }
   }
