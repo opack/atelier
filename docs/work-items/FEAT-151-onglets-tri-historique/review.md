@@ -52,3 +52,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - À plusieurs chantiers, la pastille de chacun passe à la ligne, colonne étroite.
   - Vérifiés dans Chromium : AC-21, la flèche (AC-10), la date à la ligne (AC-18), la couleur d'« Ouverte » (AC-17).
 - Bilan de la revue : aucun bloquant ; deux retouches de lisibilité faites dans les termes du relecteur, sans effet sur la page, donc sans relance.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
