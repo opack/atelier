@@ -14,8 +14,8 @@ rel_depends_on: FEAT-143
 spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068, 0078, 0079
 slice_tdd: yes
-tests_reviewed_at: 2026-12-28
-tests_commit: 80f3fbf
+tests_reviewed_at: 
+tests_commit: 
 slice: 2
 overfit_checked_at: 
 slice_base: 1c454a98bafde6c58b48251dc179e420db17b86a
@@ -135,3 +135,4 @@ Dépôts git temporaires avec un remote local, fusionnés par commit de fusion, 
 - 2026-12-28 : git 2.39 requis au lieu de 2.38, et seuls comptent les états de la branche de référence postérieurs au départ du chantier (AC-15 complété). Pourquoi : `git merge-tree --stdin` (git 2.39) simule toutes les fusions en un appel, ce que demande la règle de coût de l'ADR 0041 ; un chantier qui refait un code annulé passerait sinon pour livré avant sa fusion.
 - 2026-12-28 : tests rouverts (gel quitté : 1c454a98bafde6c58b48251dc179e420db17b86a) : spec amendée le 2026-12-28 (AC-7 supprimé) : retrait de pr_url et record-pr, livraison portée dans le modèle (schemaVersion 4)
 - 2026-12-28 : tests regelés : 80f3fbf
+- 2026-12-28 : tests rouverts (gel quitté : 80f3fbf) (Claude) : OD1 (AC-1) : ajouter un test qui fixe l’attente de livraison en compagnon quand la branche de référence est inconnue
