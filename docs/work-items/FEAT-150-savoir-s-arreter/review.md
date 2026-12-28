@@ -28,3 +28,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `site/cycle/revue.md:165` et `site/cycle/implementation.md:105` ne rappellent pas la limite ; la section « Relance » la donne.
   - `common.mjs` est à 399 lignes : le prochain ajout imposera une scission.
 - Bilan de la revue : AC-1 à AC-7 atteints, aucun bloquant ; quatre corrections de texte.
+
+## Revue 2 : chantier : 2026-12-28
+- Commit revu : 9eeab1d1b87ca9c40b1b00623c5337227cf273b6
+- Base : origin/main (7a7ef381041d8c1b22d19b1b79d1f8a6c4679e62)
+- Corrections depuis la revue 1 : 8d2dbec
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `site/fondations/supervision.md:106` dit encore « ou à l'IA en `minimal` » sans « hors spec et ADR » ; la page liée donne la règle exacte.
+  - `site/reference/glossaire.md:22` définit encore la revue sans la limite de passages ; la section « Relance » la donne.
+- Bilan de la revue : RD1 à RD4 réglés, aucune régression, aucun point nouveau.
