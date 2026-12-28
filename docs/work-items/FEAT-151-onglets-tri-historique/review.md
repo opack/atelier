@@ -29,3 +29,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Commentaires de tests figés dépassés : « open and in-progress » (`follow-ups-command`), ADR 0041 (`next-step-fork`, `problems-epic-plans-base`).
   - `overview-page-follow-ups-table.test.mjs` compte 396 lignes : à scinder en tranche 2.
 - Bilan de la revue : aucun bloquant, code et tests sans correction ; deux phrases de documentation corrigées dans les termes du relecteur, donc sans relance.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)

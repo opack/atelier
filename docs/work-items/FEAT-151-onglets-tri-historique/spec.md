@@ -14,10 +14,11 @@ rel_origin: FEAT-143
 spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0077
-tests_reviewed_at: 2026-12-28
-tests_commit: 2594f8a
-slice: 1
-overfit_checked_at: 2026-12-28
+tests_reviewed_at: 
+tests_commit: 
+slice: 2
+overfit_checked_at: 
+slice_base: 00dc50b4eaceb04bfb1ead4617dc0f6e03bf12b4
 ---
 
 # FEAT-151 Onglets, tri et historique par chantier dans la vue d'ensemble
