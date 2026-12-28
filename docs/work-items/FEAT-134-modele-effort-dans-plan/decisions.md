@@ -97,3 +97,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 : tranche 2, deux écritures du plan acceptées
 - Bloc de code entre le titre et le tableau : ignoré, comme un commentaire au même endroit (AC-1). Écarté : le refuser au titre de « juste sous son titre » (AC-3), parce que rien n'est perdu à la lecture.
 - Effort écrit avant le modèle (`high` / `fable`) : accepté. Écarté : n'admettre que l'ordre de la spec, parce que les deux listes n'ont aucun mot en commun et que ce refus n'éviterait aucune erreur.
+
+## 2026-12-28 : tranche 2, ce qui rend un plan illisible
+- `planForm(…).problems` ne porte que la forme au sens du §2 ; les tranches 3 et 4 le liront seul. Les refus d'AC-5 et « TDD : oui » sans AC ou sur une tranche sans code restent propres à `check-plan`. Écarté : tout y mettre, parce que le §2 ne les cite pas et que les tranches se lisent quand même.
+- Un plan sans section « Tranches » n'a pas de problème de forme ; `check-plan` seul dit « Aucune tranche ». Écarté : le signaler dans la forme, parce que le plan d'un compagnon fait des seuls liens test ↔ critère deviendrait illisible.
+- Seule la ligne sous l'en-tête est une ligne de séparation. Écarté : les sauter partout, parce qu'une ligne vide `| | | |` passerait sans être signalée.
+
+## 2026-12-28 : surapprentissage de la tranche 2, OD4 écarté
+- OD4, `check-plan` accepte une « tranche 0 », jamais menée, et une tranche sans titre : limite gardée, parce qu'aucun plan du dépôt n'en a et que le template commence à 1. Écarté : resserrer la lecture du titre, au prix d'une réouverture des tests.
