@@ -2,7 +2,7 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
-## Mise à jour vers 0.56
+## Mise à jour vers 0.57
 
 L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui du chantier qui la reprend. Rupture :
 
@@ -10,7 +10,7 @@ L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui
 - **JSON des suites** : les scripts qui lisent `atelier follow-ups --json` (sans numéro de version) ou `atelier overview --json` sont à adapter ;
 - **fermeture à la main** : `atelier close-follow-up` accepte désormais une suite que seuls des chantiers abandonnés reprenaient, et son refus donne l’état du chantier.
 
-| Sortie | Avant | À partir de 0.56 |
+| Sortie | Avant | À partir de 0.57 |
 |---|---|---|
 | `schemaVersion` de `atelier overview --json` | 3 | 4 |
 | `state` d’une suite, dans les deux JSON | `open` ou `in-progress` | `open`, `draft`, `signed`, `blocked`, `ready`, `in-progress`, `done` ou `delivered` |
