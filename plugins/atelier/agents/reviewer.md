@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Revue indépendante du code d'un chantier atelier (/atelier:review) — revue d'une tranche ligne à ligne, revue transversale du chantier, ou revue d'ensemble d'un EPIC à branche d'intégration — conformité à la spec, sécurité, performance, accessibilité, maintenabilité, évolutivité, pièges du code généré. Relancée après chaque correction, jusqu'à ce que chaque point ait un traitement. Ne modifie rien.
+description: Revue indépendante du code d'un chantier atelier (/atelier:review) — revue d'une tranche ligne à ligne, revue transversale du chantier, ou revue d'ensemble d'un EPIC à branche d'intégration — conformité à la spec, sécurité, performance, accessibilité, maintenabilité, évolutivité, pièges du code généré. Relancée après des corrections, dans la limite de passages du projet. Ne modifie rien.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high

@@ -125,7 +125,7 @@ La revue de l’agent précède celle de l’utilisateur, elle ne la remplace pa
 
 ### Cas improbable
 
-Quand le scénario d’un point n’arrive pas dans l’usage réel du projet, le relecteur en fait un point à discuter ordinaire, avec son identifiant et son bilan, au verdict « ne pas corriger » : il ne recommande ni code, ni test, ni chantier, car un besoin supposé ne justifie pas un ajout. L’utilisateur, ou l’IA en `minimal`, garde le choix. La recherche ne change pas, seul le verdict change. La règle vaut pour `reviewer`, `overfit-checker`, `spec-critic` et `test-reviewer`, qui classe ce point en décision.
+Quand le scénario d’un point n’arrive pas dans l’usage réel du projet, le relecteur en fait un point à discuter ordinaire, avec son identifiant et son bilan, au verdict « ne pas corriger » : il ne recommande ni code, ni test, ni chantier, car un besoin supposé ne justifie pas un ajout. L’utilisateur, ou l’IA en `minimal` hors spec et ADR, garde le choix. La recherche ne change pas, seul le verdict change. La règle vaut pour `reviewer`, `overfit-checker`, `spec-critic` et `test-reviewer`, qui classe ce point en décision.
 
 Le point garde le verdict et la gravité que son bilan justifie quand :
 
