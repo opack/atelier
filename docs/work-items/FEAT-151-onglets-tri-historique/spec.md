@@ -17,7 +17,7 @@ adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-28
 tests_commit: 19ed8fb
 slice: 2
-overfit_checked_at: 
+overfit_checked_at: 2026-12-28
 slice_base: 00dc50b4eaceb04bfb1ead4617dc0f6e03bf12b4
 ---
 
