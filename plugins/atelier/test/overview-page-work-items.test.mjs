@@ -103,12 +103,12 @@ describe('page of the overview: table of the work items', () => {
     assert.deepEqual(idsShown(html), inDefaultOrder.map((item) => item.id))
   })
 
-  it('les colonnes Identifiant, Titre, EPIC, Lot, État, Avancement, Causes, Branche et Historique, remplies par le modèle ; EPIC, lot et causes vides quand il n’en donne pas [FEAT-143 AC-4]', () => {
+  it('les colonnes Identifiant, Titre, EPIC, Lot, État, Historique, Avancement, Causes et Branche, remplies par le modèle ; EPIC, lot et causes vides quand il n’en donne pas [FEAT-143 AC-4]', () => {
     const child = inState('blocked', 'FEAT-20', { title: 'Un enfant', parent: ['EPIC-1'], lot: 10, branch: 'feat/FEAT-20-x' })
     const html = pageOf([child, workItemOf('FEAT-21')])
     const { columns, rows } = workItemsTable(html)
 
-    assert.deepEqual(columns, ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Avancement', 'Causes', 'Branche', 'Historique'])
+    assert.deepEqual(columns, ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Historique', 'Avancement', 'Causes', 'Branche'])
     const [alone, withParent] = rows
     assert.deepEqual(withParent.cells, {
       Identifiant: 'FEAT-20',
