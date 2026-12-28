@@ -13,9 +13,10 @@ rel_depends_on: FEAT-81, FEAT-99, FEAT-125, FEAT-82
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0062
-tests_reviewed_at: 2026-12-28
-tests_commit: 0d0c011
+tests_reviewed_at: 
+tests_commit: 
 slice: 1
+overfit_checked_at: 
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan
@@ -158,3 +159,4 @@ Plans de fixture : trois tranches avec et sans choix, revue du chantier réglée
   - Affichage inchangé d'un chantier clos limité à l'étape et au texte, et refus de `decisions` (§2, AC-9), parce que l'ancienne forme n'est plus lue.
   - Cas de lecture précisés : nombre de cellules, suffixe après un AC (AC-4), casse (AC-2), en-tête de spec illisible (AC-7).
   - Faits du §3 mis à jour : fichiers concernés, nombre de tests, FEAT-82 clos.
+- 2026-12-28 : tests rouverts (gel quitté : 0d0c011) : OD1, comportements du lecteur du plan sans test (AC-1, AC-2) ; OD2, ligne de tableau commentée qui fait perdre les suivantes (AC-1)

@@ -76,3 +76,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 : tests de la tranche 1, deux choix à leur relecture
 - Skill `plan` et agent `planner` : leurs seules citations de « sans livrable de code » passent à « sans code » dès la tranche 1, au lieu de la 6, parce qu'un test exige qu'ils citent le terme lu par le code. Écarté : retirer ce test, parce que plus rien ne lierait ces textes au code.
 - Casse de l'en-tête du tableau ignorée comme le reste (AC-2). Écarté : l'exiger exacte, parce que ce serait une exception de plus à retenir.
+
+## 2026-12-28 (Claude) : tranche 1, choix de lecture du plan
+- En-tête du tableau pris sur sa première ligne, sans contrôle. Écarté : le contrôler dès maintenant, parce que ce refus est l'AC-3 (tranche 2).
+- Commentaire HTML ignoré aussi au milieu d'une ligne, « Détail » compris (AC-1). Écarté : n'ignorer que les blocs en début de ligne.
+- « Détail » lu comme raison seulement sous « TDD : non ». Écarté : le reprendre aussi sous « oui », où il justifierait autre chose.
+
+## 2026-12-28 : surapprentissage de la tranche 1, OD1 et OD2 corrigés, OD3 écarté
+- OD1, quatre comportements du lecteur sans test (casse du titre « Revue du chantier », commentaire en milieu de ligne, tableau du texte libre, AC répété) : tests ajoutés, parce que les tranches 2 à 5 retouchent ce lecteur.
+- OD2, une ligne de tableau commentée fait perdre les suivantes : elle est ignorée et la lecture continue. Écarté : la refuser dans `check-plan`, parce que ce serait une règle absente de la spec ; le dire seulement dans le template, parce que la perte resterait silencieuse.
+- OD3, un commentaire ouvert en milieu de ligne et fermé plus bas n'est pas ignoré : limite gardée, parce que le cas est improbable et demanderait une seconde règle de commentaire.
