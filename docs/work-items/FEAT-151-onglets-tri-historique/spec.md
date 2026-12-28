@@ -151,3 +151,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->
+- 2026-12-28 : tests rouverts (gel quitté : 00dc50b4eaceb04bfb1ead4617dc0f6e03bf12b4) (Claude) : U3, AC-10 à AC-12 et AC-17 à AC-20 changent les en-têtes de tri, l'état des suites, la colonne « Close le », le filtre d'origine et les libellés de la popup, affirmés par des tests existants
