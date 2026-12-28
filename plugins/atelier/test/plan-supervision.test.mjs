@@ -128,6 +128,43 @@ describe('level of the review of the whole work item', () => {
   })
 })
 
+describe('conduct in force given by atelier status --json', () => {
+  // The slice in progress with its TDD and its level, as `atelier status --json` gives them.
+  function shownConduct(directory) {
+    const { slice, sliceTdd, supervision, supervisionProblem } = JSON.parse(atelierOk(directory, 'status', '--json')).workItem
+    assert.equal(supervisionProblem, null)
+    return { slice, tdd: sliceTdd, supervision }
+  }
+
+  it('dès le plan accepté, donne le TDD et le niveau que le plan déclare pour la tranche 1 ou la tranche unique, pas le défaut du projet [FEAT-147 AC-5]', () => {
+    const cases = [
+      [threeLevels, { slice: 1, tdd: 'yes', supervision: 'full' }],
+      [singleSlice('TDD : non (textes) — Supervision : minimal (textes seuls)'), { slice: null, tdd: 'no', supervision: 'minimal' }],
+    ]
+    for (const [plan, expected] of cases) {
+      const directory = repositoryWith(plan, planNotAccepted)
+      commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', supervision: 'light' }) }, 'chore: config')
+      atelierOk(directory, 'check-plan')
+      assert.deepEqual(shownConduct(directory), expected, plan)
+    }
+  })
+
+  it('une fois la tranche 1 validée, donne le TDD et le niveau que le plan déclare pour la tranche 2 [FEAT-147 AC-5]', () => {
+    const { directory } = tracedSlice({ slice: 1, plan: threeLevels })
+    writeReview(directory, ID, ['tranche 1'])
+    atelierOk(directory, 'set-reviewed')
+    assert.deepEqual(shownConduct(directory), { slice: 2, tdd: 'no', supervision: 'light' })
+  })
+
+  it('une fois la dernière tranche validée, donne le niveau le plus strict du plan, pas celui de cette tranche [FEAT-147 AC-6]', () => {
+    const { directory } = tracedSlice({ slice: 3, plan: planOfLevels('minimal', 'light', 'minimal'), extra: { slice_supervision: 'minimal' } })
+    writeReview(directory, ID, ['tranche 3'])
+    atelierOk(directory, 'set-reviewed')
+    const { slice, supervision } = shownConduct(directory)
+    assert.deepEqual({ slice, supervision }, { slice: 'work-item', supervision: 'light' })
+  })
+})
+
 describe('atelier set-reviewed on a plan that does not declare the conduct to come', () => {
   // The review of slice `slice` ready to be recorded, with `plan`.
   function reviewReady(slice, plan) {

@@ -4,12 +4,9 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseFrontMatter } from '../lib/common.mjs'
-import { checkSpec, resolveSupervision } from '../lib/spec.mjs'
+import { checkSpec } from '../lib/spec.mjs'
 import { assertLine, atelierRun, makeWorkItemsRepository, specData, specText, temporaryDirectory } from './helpers.mjs'
 
-const CONFIG_LABEL = '.claude/atelier.json'
-const configWith = (supervision) => ({ ...DEFAULT_CONFIG, supervision })
-const resolve = (header, config = DEFAULT_CONFIG) => resolveSupervision({ type: 'TEC', ...header }, config, CONFIG_LABEL)
 const ALLOWED = [/full/, /light/, /minimal/]
 // Configuration values that are not a level: wrong case, unknown, not text.
 const INVALID_CONFIG_VALUES = ['Light', 'max', 1, null, ['full']]
@@ -27,55 +24,6 @@ function checkSpecWith(spec, config = {}) {
   writeFileSync(path, specText({ status: 'draft', ...spec }))
   return atelierRun(directory, 'check-spec', path)
 }
-
-describe('supervision level resolution', () => {
-  it('le champ de la spec, sinon la configuration, sinon full [FEAT-74 AC-1]', () => {
-    assert.deepEqual(resolve({ supervision: 'minimal' }, configWith('full')), { supervision: 'minimal', problem: null })
-    assert.deepEqual(resolve({}, configWith('minimal')), { supervision: 'minimal', problem: null })
-    assert.deepEqual(resolve({}), { supervision: 'full', problem: null })
-    assert.deepEqual(resolve({ supervision: '' }, configWith('minimal')), { supervision: 'minimal', problem: null }, 'champ vide : défaut du projet')
-  })
-
-  it('une valeur de spec hors des trois niveaux est un problème, sans repli [FEAT-74 AC-2]', () => {
-    for (const value of ['Light', 'max']) {
-      const { supervision, problem } = resolve({ supervision: value }, configWith('full'))
-      assert.equal(supervision, null, value)
-      ALLOWED.forEach((allowed) => assert.match(problem, allowed, value))
-    }
-  })
-
-  it('une valeur de configuration invalide est un problème qui nomme le fichier, sans repli ; "" vaut non déclaré [FEAT-74 AC-3]', () => {
-    for (const value of INVALID_CONFIG_VALUES) {
-      const { supervision, problem } = resolve({}, configWith(value))
-      assert.equal(supervision, null, JSON.stringify(value))
-      assert.ok(problem.includes(CONFIG_LABEL), JSON.stringify(value))
-      ALLOWED.forEach((allowed) => assert.match(problem, allowed, JSON.stringify(value)))
-    }
-    assert.deepEqual(resolve({}, configWith('')), { supervision: 'full', problem: null })
-  })
-
-  it('une spec valide garde son niveau malgré une configuration invalide, dont le problème est signalé [FEAT-74 AC-3]', () => {
-    const { supervision, problem } = resolve({ supervision: 'full' }, configWith('max'))
-    assert.equal(supervision, 'full')
-    assert.ok(problem.includes(CONFIG_LABEL))
-  })
-
-  it('spec et configuration invalides : les deux problèmes, spec puis configuration [FEAT-74 AC-3]', () => {
-    const specProblem = resolve({ supervision: 'Light' }).problem
-    const configProblem = resolve({}, configWith(1)).problem
-    const { supervision, problem } = resolve({ supervision: 'Light' }, configWith(1))
-    assert.equal(supervision, null)
-    assert.ok(problem.includes(specProblem) && problem.includes(configProblem), problem)
-    assert.ok(problem.indexOf(specProblem) < problem.indexOf(configProblem), problem)
-  })
-
-  it('un EPIC n’a pas de niveau, même déclaré par le projet ; une configuration invalide reste son problème [FEAT-74 AC-4]', () => {
-    assert.deepEqual(resolve({ type: 'EPIC' }, configWith('full')), { supervision: null, problem: null })
-    const { supervision, problem } = resolve({ type: 'EPIC' }, configWith('max'))
-    assert.equal(supervision, null)
-    assert.equal(problem, resolve({}, configWith('max')).problem)
-  })
-})
 
 describe('supervision checked before signature', () => {
   it('checkSpec signale une valeur invalide de la spec en nommant les valeurs admises [FEAT-74 AC-2]', () => {

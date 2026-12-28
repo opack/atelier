@@ -7,7 +7,7 @@ import { headOf, setHeader } from './helpers.mjs'
 
 // `atelier review-ids --json` (FEAT-77): next to `next` and `open`, unchanged, the validation of the
 // review under way: scope, reviewCount, waiting, validation ('ai', 'user' or null), validationReason.
-// The supervision is the one `atelier status` resolves (spec, then configuration, then full).
+// The supervision is the level in force of the slice (`slice_supervision`).
 
 const DATE = '2026-12-09'
 const REVIEW_PATH = 'docs/work-items/FEAT-20-x/review.md'
@@ -50,23 +50,6 @@ describe('atelier review-ids --json and the validation', () => {
     assert.ok(ids.validationReason?.trim())
   })
 
-  it('sans niveau déclaré (full par défaut), l’utilisateur valide ; en minimal, l’IA valide une revue sans point en attente [FEAT-77 AC-2]', () => {
-    assert.equal(reviewIds(repositoryWith({ slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))).validation, 'user')
-    assert.equal(reviewIds(repositoryWith({ supervision: 'minimal', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))).validation, 'ai')
-  })
-
-  it('le niveau vient de la configuration quand la spec n’en déclare pas ; une configuration invalide donne une validation vide et son problème [FEAT-77 AC-2]', () => {
-    for (const [value, expected] of [['light', 'ai'], ['max', null]]) {
-      const directory = repositoryWith({ slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))
-      writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', supervision: value }))
-      const ids = reviewIds(directory)
-      assert.equal(ids.validation, expected, value)
-      if (expected === null) {
-        assert.ok(ids.validationReason?.includes('.claude/atelier.json'), ids.validationReason)
-      }
-    }
-  })
-
   it('une supervision invalide dans la spec : validation vide, le problème est donné [FEAT-77 AC-2]', () => {
     const ids = reviewIds(repositoryWith({ supervision: 'max', slice: '2' }, sliceTwoReview('corrigé (bbb2222)')))
     assert.equal(ids.validation, null)
@@ -99,13 +82,33 @@ describe('atelier review-ids --json and the validation', () => {
   })
 })
 
+describe('atelier review-ids --json and the level of the slice', () => {
+  it('l’utilisateur valide une tranche en full, l’IA une tranche en light ou minimal, quels que soient les autres tranches et le défaut du projet [FEAT-147 AC-8]', () => {
+    const planOfLevels = (levels) => `# Plan : FEAT-20\n\n## Tranches\n${levels.map((level, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-${index + 1} — TDD : oui — Supervision : ${level}\n`).join('')}`
+    const reviewText = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD1. Un', '`a.mjs`', 'corrigé (bbb2222)'], ['RD2. Deux', '`b.mjs`', 'test ajouté (ccc3333)']] }])
+    for (const [level, others, projectDefault, expected] of [
+      ['full', 'minimal', 'minimal', 'user'],
+      ['light', 'full', 'full', 'ai'],
+      ['minimal', 'full', 'full', 'ai'],
+    ]) {
+      const directory = makeSlicedRepository({ plan: planOfLevels([others, level, others]), header: { slice: '2', slice_supervision: level, supervision: others } })
+      commitFiles(directory, {
+        [REVIEW_PATH]: reviewText,
+        '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', supervision: projectDefault }),
+      }, 'docs(work-items): [FEAT-20] review')
+      const { validation, waiting } = reviewIds(directory)
+      assert.deepEqual({ validation, waiting }, { validation: expected, waiting: [] }, `tranche en ${level}, les autres en ${others}`)
+    }
+  })
+})
+
 describe('atelier review-ids --json with a valid spec and an invalid configuration', () => {
-  it('la spec garde son niveau : l’IA valide en light, et le problème de configuration est cité [FEAT-77 AC-2]', () => {
+  it('la spec garde son niveau : l’IA valide en light, et le problème de configuration n’est pas cité [FEAT-77 AC-2]', () => {
     const directory = repositoryWith({ supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))
     writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', supervision: 'max' }))
     const ids = reviewIds(directory)
     assert.equal(ids.validation, 'ai')
-    assert.ok(ids.validationReason?.includes('.claude/atelier.json'), ids.validationReason)
+    assert.ok(!ids.validationReason.includes('atelier.json'), ids.validationReason)
   })
 })
 

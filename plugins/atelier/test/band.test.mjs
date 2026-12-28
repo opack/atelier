@@ -216,10 +216,6 @@ describe('supervision segment of the band', () => {
     assert.deepEqual(supervisionSegments({ supervision: null, supervisionProblem: 'problème' }), [{ text: SUPERVISION_LABELS?.invalid, tone: 'warning' }])
   })
 
-  it('garde le nom du niveau, en avertissement, quand seule la configuration a un problème [FEAT-74 AC-3]', () => {
-    assert.deepEqual(supervisionSegments({ supervision: 'minimal', supervisionProblem: 'problème' }), [{ text: SUPERVISION_LABELS?.minimal, tone: 'warning' }])
-  })
-
   it('n’affiche rien pour un EPIC, même avec un problème de configuration, ni pour un chantier sans spec [FEAT-74 AC-4, AC-5]', () => {
     const epic = { type: 'EPIC', status: 'signed', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null }
     assert.deepEqual(supervisionSegments({ ...epic, supervisionProblem: null }), [])
