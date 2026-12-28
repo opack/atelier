@@ -77,3 +77,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Sans JavaScript, la période citée est celle d'une colonne masquée (`limites.md` le dit).
 - Bilan de la revue : aucun bloquant ; une phrase de documentation et deux commentaires repris dans les termes du relecteur, donc sans relance.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-28
+- Commit revu : cfd595386007ca2fcbdcee51ac6b1dccf8e59116
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Un chantier connu mais absent du tableau aurait un bloc dans le panneau sans bouton pour l'ouvrir (lu dans le code, aucun cas sur ce dépôt).
+  - `overview-page-work-items.test.mjs` compte 396 lignes : à scinder au prochain ajout.
+  - AC-2 et AC-21 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : aucun point ; les 23 critères sont couverts, `atelier follow-ups` et la page donnent les mêmes 169 suites, la fusion de `main` n'a rien à relire.
