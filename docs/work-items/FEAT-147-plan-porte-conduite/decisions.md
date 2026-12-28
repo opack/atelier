@@ -196,3 +196,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD7, corrigé : `set-reviewed` refuse sans plan accepté ; un chantier de l'ancien format pouvait sinon se clore sans plan ni test figé. Un EPIC sans `plan.md` est refusé de même.
 - OD7, test : écrit avec ceux de la tranche 3, pour ne pas rouvrir les tests ; d'ici là, vérifié par un script jetable.
 - Écarté (OD7) : refuser aussi dans `close-check`, qui bloquerait un chantier déjà relu sous l'ancien format ; ne rien faire.
+
+## 2026-12-28 : tranche 3, tests existants et place du défaut du projet
+- D6 : une seule réouverture pour les tests qui décrivent l'ancienne résolution (spec, puis projet, puis `full`) : 16 retirés, 6 adaptés, 4 doublons des nouveaux tests retirés. Écarté : garder les doublons, à reprendre en tranche 5 ; préparer dès maintenant les données de la tranche 5, qui demandera une réouverture de toute façon.
+- D7 : `supervisionDefaultProblem` vit dans `workItem`, à côté de `supervisionProblem`. Écarté : la racine de `status --json`, qui le signalerait même sans chantier actif.
+- D8 : un défaut du projet invalide n'est signalé que par le texte de `status` et du démarrage de session quand la tranche a un niveau valide. Écarté : l'avertir aussi dans le bandeau et `review-ids`, alors qu'il ne change rien à la tranche (ADR 0073).
+- D9 : jusqu'à la tranche 5, `atelier sign` écrit lui-même le défaut du projet, sinon `full`. Écarté : garder `resolveSupervision` pour lui seul ; avancer son changement, hors de la tranche.

@@ -153,3 +153,4 @@ Dépôts git de fixture : chantier de chaque type signé sans plan ; chantier à
 - 2026-12-28 : `check-plan` n'écrit pas un TDD « non » quand les tests de la tranche sont figés, ou rouverts et pas encore regelés (§2, AC-24), parce qu'il ferait sortir du gel (ADR 0072).
 - 2026-12-28 : tests rouverts (gel quitté : b4d8c7f7e8c37eee601970c640b2611c861012a2) : tranche 2 : tests existants que AC-1 à AC-3 contredisent (plan facultatif, SPIKE sans TDD hors du cycle, repli sur le TDD du chantier), et leurs données de départ
 - 2026-12-28 : tests regelés : 5159b5e
+- 2026-12-28 : tests rouverts (gel quitté : 51dfb6803fd146304c135ccb5662591d9f8aaa4c) : tranche 3 : tests existants qui décrivent l’ancienne résolution de la supervision (spec, puis projet, puis full), contredits par AC-5, AC-8 et AC-15, et doublons des nouveaux tests
