@@ -59,3 +59,30 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Autorisé : changer la seule valeur contredite par AC-13 à AC-17 (état, `by`, `schemaVersion`, texte français de l'état, états fournis aux modèles, choix du filtre), sans retirer un cas ni affaiblir une assertion.
 - Écarté : les retirer et tout réécrire, parce que leurs autres cas restent vrais.
 - Conséquence : la liste des assertions changées est inscrite ici après la relecture.
+
+## 2026-12-28 (Claude) : D1, le test du contrat des suites reçoit l'état de son citeur
+- Contexte : `overview-contract.test.mjs`, « chaque clé d'une suite et de ses citeurs est déclarée dans son type », construit un modèle sans `states` ; un citeur sans état ne reprend plus rien.
+- Écarté : attendre `open`, parce que `by` serait vide et ses clés ne seraient plus vérifiées.
+- Conséquence : seul le modèle change ; le test vérifie aussi que `state` est déclaré dans `types/overview.d.ts`.
+
+## 2026-12-28 (Claude) : U2, plusieurs chantiers se séparent par un point-virgule
+- Contexte : la forme retenue contient déjà une virgule (« FEAT-52 (en cours), ici »).
+- Retenu : « reprise par FEAT-52 (en cours), ici ; FEAT-60 (brouillon), sur feat/FEAT-60-x », dans la liste comme dans le refus.
+- Écarté : la virgule, parce qu'elle se confond avec celle qui précède la branche.
+- Conséquence : le test du refus vérifie le séparateur exact.
+
+## 2026-12-28 (Claude) : TD1, pas de lieu pour un chantier clos ou livré sans autre branche
+- Contexte : relecture des tests ; quand l'état est « clos » ou « livré » et `branches` vide, le chantier est clos ailleurs, sinon la suite serait fermée ; « ici » serait faux.
+- Retenu : « reprise par FEAT-61 (livré) », sans lieu, dans la liste comme dans le refus.
+- Écarté : garder « ici », parce que rien dans la liste ne corrige cette lecture.
+- Conséquence : « ici » ne sert que pour les états qui précèdent la clôture ; deux attentes de tests nouveaux changent.
+
+## 2026-12-28 (Claude) : assertions existantes changées en tranche 1 (liste d'U1)
+- Contexte : U1 demande la liste ; aucun cas n'est retiré, aucune assertion n'est affaiblie (relu par `test-reviewer`).
+- `schemaVersion` 3 → 4 : `history-command`, `overview-command`, `overview-contract`, `overview-fetch`, `overview-follow-ups`, `overview-follow-ups-command`, `problems-command`, et le modèle de `helpers-overview-page.mjs`.
+- `follow-ups` : `by` gagne `state` ; un chantier `done` sur une autre branche donne `done` au lieu de `in-progress`.
+- `follow-ups-command` : REF-29/F1 et FIX-22/F3 passent de `in-progress` à `ready`, « en cours » à « prêt ».
+- `follow-ups-close` : « FEAT-52 (ici) » devient « FEAT-52 (en cours), ici », séparateur « ; ».
+- `overview-follow-ups` et `overview-follow-ups-command` : états et `by` de FEAT-88 AC-2, AC-4 et AC-7 (`done` ou `ready` au lieu de `in-progress`).
+- `overview-page-follow-ups` et `overview-page-follow-ups-table` : « ouverte » et « en cours » prennent la majuscule des libellés de la page.
+- Écarté : des tests neufs à côté des anciens, parce que les anciens échoueraient toujours.
