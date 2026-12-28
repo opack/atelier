@@ -254,3 +254,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 
 - Informations : Aucune.
 - Bilan de la revue : RD12 à RD14 réglés ; RD15 réglé, avec RD16 pour effet de bord ; la fusion de FEAT-140 ne contredit rien.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)

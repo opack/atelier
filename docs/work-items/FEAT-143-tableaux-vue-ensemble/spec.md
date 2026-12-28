@@ -19,7 +19,7 @@ slice: work-item
 overfit_checked_at: 
 slice_base: f5a4d069255d5a2938fe22868bdfc091ec7bb9d4
 last_slice: 8
-reviewed_commit: 5d02bb3379d935a25764df33facd794feca176a6
+reviewed_commit: a8e9550290cf839ad7d21b7032a05ba35e3fb56d
 ---
 
 # FEAT-143 Tableaux exploitables dans la vue d'ensemble
