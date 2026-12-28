@@ -98,6 +98,9 @@ export function hideCode(text) {
 export const SUPERVISION_LEVELS = ['full', 'light', 'minimal']
 export const DEFAULT_SUPERVISION = 'full'
 
+// The strictest of `levels` (SUPERVISION_LEVELS goes from the strictest to the loosest), null without any.
+export const strictestLevel = (levels) => SUPERVISION_LEVELS.find((level) => levels.includes(level)) ?? null
+
 const ALLOWED_LEVELS = `valeurs admises : ${SUPERVISION_LEVELS.join(', ')}`
 
 // An empty or absent value means "not declared".

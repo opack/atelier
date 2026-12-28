@@ -1,15 +1,13 @@
 // Slices of a work item: their count in the plan and the slice in progress.
 // Pure functions: no access to the disk, git or the environment.
 
-import { posix } from 'node:path'
-
-import { escapeRegExp, FIXED_NAMES, matchesAny, parseFrontMatter } from './common.mjs'
-import { followUpClosingId, resolveTemplate } from './conventions.mjs'
+import { escapeRegExp, parseFrontMatter } from './common.mjs'
 import { criterionIds, listedCriteria } from './criteria.mjs'
-import { workItemIdFromDirectoryName } from './identifiers.mjs'
 import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
-import { ENTRY_START, parseAmendments } from './spec.mjs'
+import { ENTRY_START, parseAmendments, strictestLevel, SUPERVISION_LEVELS } from './spec.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
+
+export { commitsWithFilesOfLog, deliveredFiles, sliceDocumentFiles, withoutAtelierWrites } from './slices-delivered.mjs'
 
 // The `slice` header value of the review of the whole work item, after its last slice; also the
 // code of its scope. The same in every language.
@@ -42,8 +40,9 @@ export function headerProblemMessage(origin, { key, value }) {
 // What is read with a vocabulary in a plan and in the amendments of a spec:
 // - `slicesHeading`: the heading of the slices section of a plan;
 // - `segmentSeparator`: the separator of the segments of a slice entry;
-// - `coverageSegment`, `tddSegment`: the prefixes of its segments; spaces inside the coverage label match
-//   any whitespace run; no `\b` after the TDD keyword, which may end with an accented letter;
+// - `coverageSegment`, `tddSegment`, `supervisionSegment`: the prefixes of its segments; spaces inside the
+//   coverage label match any whitespace run; no `\b` after the TDD keyword, which may end with an
+//   accented letter;
 // - `noCodeSegment`: the no-code segment closing a slice entry;
 // - `reopeningEntry`: the start of an amendment entry recording a reopening or a refreeze of the tests;
 // - `unattendedEntry`: the entries that do not make a slice resumed: a refreeze, and a reopening marked
@@ -57,6 +56,7 @@ const termsOf = perVocabulary((vocabulary) => {
     segmentSeparator: new RegExp(`\\s+(?:${separators})\\s+`),
     coverageSegment: new RegExp(`^${escapeRegExp(plan.coverage).replace(/ +/g, '\\s+')}\\s*:`, 'i'),
     tddSegment: new RegExp(`^${escapeRegExp(plan.tdd)}\\s*:\\s*(${escapeRegExp(plan.yes)}|${escapeRegExp(plan.no)})(?![\\p{L}\\p{M}\\p{N}_])`, 'iu'),
+    supervisionSegment: new RegExp(`^${escapeRegExp(plan.supervision)}\\s*:\\s*(.*)$`, 'i'),
     noCodeSegment: new RegExp(`\\s(?:${separators})\\s+${escapeRegExp(plan.noCode).replace(/ +/g, '\\s+')}\\s*$`, 'i'),
     reopeningEntry: new RegExp(`^(${escapeRegExp(entries.reopened)}|${escapeRegExp(entries.refrozen)})`),
     unattendedEntry: new RegExp(
@@ -92,8 +92,8 @@ function sliceEntries(planText, vocabulary) {
 
 // Slices of a plan: the first-level numbered entries of its slices section (HTML comments and
 // indented sub-lists ignored), in order. Each slice gives its number, the AC listed in its coverage
-// segment (any suffix after an identifier ignored) and its declared TDD: 'yes' | 'no', or null when
-// the entry does not declare one.
+// segment (any suffix after an identifier ignored), its declared TDD ('yes' | 'no') and its declared
+// supervision level; null for the TDD or the level the entry does not declare.
 export function planSlices(planText, vocabulary = VOCABULARY) {
   return sliceEntries(planText, vocabulary).map(({ number, text }) => ({ number, ...sliceAttributes(text, vocabulary) }))
 }
@@ -111,10 +111,10 @@ export function noCodeSlices(planText, vocabulary = VOCABULARY) {
   return sliceEntries(planText, vocabulary).filter((entry) => noCodeSegment.test(` ${entry.text}`)).map((entry) => entry.number)
 }
 
-// Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
+// Criteria, TDD and supervision of one slice entry, read from its « — » (or « – ») separated segments:
 // identifiers normalised to upper case, any text after the TDD keyword ignored.
 function sliceAttributes(text, vocabulary) {
-  const { segmentSeparator, coverageSegment, tddSegment } = termsOf(vocabulary)
+  const { segmentSeparator, coverageSegment, tddSegment, supervisionSegment } = termsOf(vocabulary)
   const segments = text.split(segmentSeparator)
   const coverage = segments.find((segment) => coverageSegment.test(segment.trim()))
   const criteria = [...new Set(criterionIds(coverage))]
@@ -122,7 +122,26 @@ function sliceAttributes(text, vocabulary) {
     .map((segment) => tddSegment.exec(segment.trim()))
     .find(Boolean)
   const tdd = declared ? (declared[1].toLowerCase() === vocabulary.plan.yes.toLowerCase() ? 'yes' : 'no') : null
-  return { criteria, tdd }
+  return { criteria, tdd, supervision: declaredLevel(segments, supervisionSegment) }
+}
+
+// A level, exactly as written in SUPERVISION_LEVELS, with an optional reason in parentheses.
+const LEVEL_WITH_REASON = new RegExp(`^(${SUPERVISION_LEVELS.join('|')})(?:\\s*\\(.*\\))?$`)
+
+// The level of the only supervision segment of an entry; null without one, with several or with another value.
+function declaredLevel(segments, supervisionSegment) {
+  const values = segments
+    .map((segment) => supervisionSegment.exec(segment.trim())?.[1])
+    .filter((value) => value !== undefined)
+  if (values.length !== 1) {
+    return null
+  }
+  return LEVEL_WITH_REASON.exec(values[0])?.[1] ?? null
+}
+
+// The strictest of the levels declared by `slices` (see planSlices), null without any.
+export function strictestPlannedLevel(slices) {
+  return strictestLevel(slices.map((slice) => slice.supervision))
 }
 
 // Acceptance criteria of a spec body: the `AC-n` identifiers at the head of a list item
@@ -152,7 +171,7 @@ export function sliceCriteria(workItem) {
 
 // Problems of the plan of a work item, read in its language, checked by `atelier check-plan` before
 // the plan is committed: no slice, a gap in the numbering, a slice number used twice, a slice
-// without declared TDD, a TDD slice without criteria, a criterion of the spec covered by no slice,
+// without declared TDD or supervision, a TDD slice without criteria, a criterion of the spec covered by no slice,
 // a criterion cited but absent from the spec. An EPIC is not checked: its lots have no TDD.
 export function planProblems(workItem) {
   if ((workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
@@ -174,7 +193,8 @@ export function planProblems(workItem) {
   }
   const noCode = noCodeSlices(workItem?.plan, vocabulary)
   const seen = new Set()
-  for (const { number, criteria, tdd } of slices) {
+  const admittedLevels = SUPERVISION_LEVELS.map((level) => `« ${plan.supervision} : ${level} »`).join(', ')
+  for (const { number, criteria, tdd, supervision } of slices) {
     if (seen.has(number)) {
       problems.push(`Tranche ${number} : numéro en double dans le plan.`)
     }
@@ -187,6 +207,9 @@ export function planProblems(workItem) {
     } else if (tdd === 'yes' && !criteria.length) {
       problems.push(`Tranche ${number} : « ${tddYes} » sans AC couvert ; une tranche qui n’a rien à tester se déclare « ${tddNo} ».`)
     }
+    if (supervision === null) {
+      problems.push(`Tranche ${number} : supervision non déclarée, répétée ou invalide (un seul segment parmi ${admittedLevels}, suivi au besoin d’une raison entre parenthèses).`)
+    }
     for (const id of criteria.filter((criterion) => !specIds.includes(criterion))) {
       problems.push(`${id} : cité par la tranche ${number}, absent de la spec.`)
     }
@@ -198,38 +221,20 @@ export function planProblems(workItem) {
   return problems
 }
 
-// Spec header values written by `atelier check-plan` on a plan without problems: the TDD of
-// slice 1 into `slice_tdd`, only for a work item in the slice cycle (not an EPIC, not a SPIKE
-// without TDD), while slice 1 has neither frozen tests (current, reopened or refrozen) nor a
-// review, and only if `slice_tdd` is still empty (afterwards, the plan no longer changes it).
-export function checkPlanValues(workItem) {
-  const data = workItem?.spec?.data ?? {}
-  if ((data.type ?? '').toUpperCase() === 'EPIC') {
-    return {}
-  }
-  const written = String(data.slice ?? '').trim()
-  if (String(data.slice_tdd ?? '').trim() || data.tests_commit || data.reviewed_commit || (written && written !== '1')) {
-    return {}
-  }
-  // A reopening or a refreeze means tests were frozen (a reopening empties tests_commit).
-  if (hasReopeningEntry(workItem) || sliceState(workItem).model === 'none') {
-    return {}
-  }
-  const tdd = planSlices(workItem?.plan, workItemVocabulary(data)).find((slice) => slice.number === 1)?.tdd
-  return tdd ? { slice_tdd: tdd } : {}
-}
-
-// Whether the amendments of the spec record a reopening or a refreeze of the tests.
-export function hasReopeningEntry(workItem) {
-  const vocabulary = workItemVocabulary(workItem?.spec?.data ?? {})
-  const { reopeningEntry } = termsOf(vocabulary)
-  return parseAmendments(workItem?.spec?.body ?? '', vocabulary).entries
-    .some((entry) => reopeningEntry.test(entry.replace(ENTRY_START, '')))
-}
-
 // Number of slices of a plan: the highest slice number read by planSlices; 0 without slices.
 export function planSliceCount(planText, vocabulary = VOCABULARY) {
   return planSlices(planText, vocabulary).reduce((count, slice) => Math.max(count, slice.number), 0)
+}
+
+// Whether a reopening of the tests is pending: the last reopening or refreeze entry of the amendments
+// is a reopening. The spec is read in its language.
+export function reopeningPending(workItem) {
+  const vocabulary = workItemVocabulary(workItem?.spec?.data ?? {})
+  const { reopeningEntry } = termsOf(vocabulary)
+  const recorded = parseAmendments(workItem?.spec?.body ?? '', vocabulary).entries
+    .map((entry) => reopeningEntry.exec(entry.replace(ENTRY_START, ''))?.[1])
+    .filter(Boolean)
+  return recorded.at(-1) === vocabulary.amendmentEntries.reopened
 }
 
 // A SPIKE whose spec header does not set `tdd: yes`: outside the slice cycle. `type` is case-insensitive.
@@ -267,58 +272,57 @@ export function sliceLabel(slice, sliceCount) {
   return slice > sliceCount ? `Tranche ${slice} (absente du plan)` : `Tranche ${slice}/${sliceCount}`
 }
 
-// Files of each commit of `commits` ({ subject, files }) without what atelier itself writes in the
-// folder of another work item (FIX-130), which no slice delivers: the report of the work item whose
-// follow-up the commit closes (see followUpClosingId; a refused `commitFormat` recognises none), and
-// the plans of the parent EPIC (`parentPlans`, relative to the project root), whatever the commit.
-// Nothing is removed in companion mode (`workItemFolder` null): those documents are not in the code
-// repository.
-export function withoutAtelierWrites(commits, { workItemFolder, parentPlans, config }) {
-  if (workItemFolder === null) {
-    return commits.map(({ files }) => files)
+// ---------- Conduct of the current slice ----------
+
+// What the plan declares for the slice in progress, as { slice, tdd, supervision }, null for each value
+// it does not declare; null for an EPIC and for a SPIKE without TDD. At the review of the whole work
+// item, which has no TDD, the level is the strictest of the plan.
+function plannedConduct(workItem) {
+  const data = workItem?.spec?.data ?? {}
+  const { model, slice } = sliceState(workItem)
+  if (model === 'none' || (data.type ?? '').toUpperCase() === 'EPIC') {
+    return null
   }
-  const { template, error } = resolveTemplate(config, 'commitFormat')
-  const fold = (path) => (config.ignoreCase ? path.toLowerCase() : path)
-  const workItemsFolder = fold(posix.dirname(workItemFolder))
-  const isReportOf = (file, id) => fold(posix.basename(file)) === fold(FIXED_NAMES.report)
-    && fold(posix.dirname(posix.dirname(file))) === workItemsFolder
-    && workItemIdFromDirectoryName(posix.basename(posix.dirname(file))) === id.toUpperCase()
-  return commits.map(({ subject, files }) => {
-    const closed = error ? null : followUpClosingId(template, subject)
-    return files.filter((file) => (
-      !matchesAny(file, parentPlans, config.ignoreCase) && !(closed && isReportOf(file, closed))
-    ))
-  })
+  const slices = planSlices(workItem?.plan, workItemVocabulary(data))
+  if (slice === WORK_ITEM_REVIEW) {
+    return { slice, tdd: null, supervision: strictestPlannedLevel(slices) }
+  }
+  const number = slice ?? 1
+  const entry = slices.find((candidate) => candidate.number === number)
+  return { slice: number, tdd: entry?.tdd ?? null, supervision: entry?.supervision ?? null }
 }
 
-// Files delivered by a slice among `files` (committed since its start, see withoutAtelierWrites): all
-// of them except those of the active work item's own folder (`workItemFolder`, relative to the project
-// root, no trailing slash) and `.atelier/**`; in a slice in TDD (`testDriven`), test files
-// (`config.testPaths`) do not count either, they are committed and frozen before the implementation.
-// A sibling folder sharing the prefix of the work item's folder is not part of it.
-export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
-  // No folder of the work item in the code repository (companion mode): only `.atelier/` is excluded.
-  const excluded = workItemFolder === null ? ['.atelier/**'] : [`${workItemFolder}/**`, '.atelier/**']
-  return [...new Set(files.filter((file) => (
-    !matchesAny(file, excluded, config.ignoreCase)
-    && !(testDriven && matchesAny(file, config.testPaths, config.ignoreCase))
-  )))]
+// The value in force in the header for `key` ('tdd' | 'supervision'), '' when missing.
+const valueInForce = (workItem, key) => String(workItem?.spec?.data?.[`slice_${key}`] ?? '').trim()
+
+// Spec header values written by `atelier check-plan` on a plan without problems: the planned TDD and
+// level of the slice in progress that are missing from the header (afterwards, the plan no longer
+// changes them). A TDD « no » that would leave frozen or reopened tests behind is not written (ADR 0072).
+export function checkPlanValues(workItem) {
+  const planned = plannedConduct(workItem)
+  if (!planned) {
+    return {}
+  }
+  const values = {}
+  const leavesFreeze = planned.tdd === 'no' && (Boolean(workItem.spec?.data.tests_commit) || reopeningPending(workItem))
+  if (planned.tdd && !leavesFreeze && !valueInForce(workItem, 'tdd')) {
+    values.slice_tdd = planned.tdd
+  }
+  if (planned.supervision && !valueInForce(workItem, 'supervision')) {
+    values.slice_supervision = planned.supervision
+  }
+  return values
 }
 
-// Files of the work item's own folder (`workItemFolder`) that a slice declared without code
-// deliverable delivers, from `commits` (one list of files per commit): all of them except spec.md
-// and review.md, taken only from commits that touch neither spec.md nor review.md (the
-// review commit of the previous slice, made after the start of the slice, does not count).
-export function sliceDocumentFiles(commits, { workItemFolder, config }) {
-  if (workItemFolder === null) {
+// The values in force that differ from the plan, as { key, slice, inForce, planned }.
+export function conductGaps(workItem) {
+  const planned = plannedConduct(workItem)
+  if (!planned) {
     return []
   }
-  const own = [`${workItemFolder}/**`]
-  const reviewDocuments = [`${workItemFolder}/${FIXED_NAMES.spec}`, `${workItemFolder}/${FIXED_NAMES.review}`]
-  const files = commits
-    .filter((files) => !files.some((file) => matchesAny(file, reviewDocuments, config.ignoreCase)))
-    .flat()
-  return [...new Set(files.filter((file) => matchesAny(file, own, config.ignoreCase) && !matchesAny(file, reviewDocuments, config.ignoreCase)))]
+  return ['tdd', 'supervision']
+    .map((key) => ({ key, slice: planned.slice, inForce: valueInForce(workItem, key), planned: planned[key] }))
+    .filter((gap) => gap.inForce && gap.planned && gap.inForce !== gap.planned)
 }
 
 // Whether the current slice is declared without code deliverable in the plan of the working copy.
@@ -326,25 +330,6 @@ export function sliceDocumentFiles(commits, { workItemFolder, config }) {
 export function sliceIsDeclaredNoCode(config, workItem) {
   const { model, slice } = sliceState(workItem)
   return config.mode !== 'companion' && model === 'sliced' && slice !== WORK_ITEM_REVIEW && sliceDeclaredNoCode(workItem.plan, slice, workItemVocabulary(workItem.spec.data))
-}
-
-// Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsWithFilesSince, never part of a path.
-const COMMIT_MARK = '\x01'
-
-// Commits from the output of a `git log -z --name-only --format=%x01%H%x09%P%x09%s`: { hash, parents,
-// subject, files } each.
-export function commitsWithFilesOfLog(output) {
-  const commits = []
-  for (const token of output.split('\0')) {
-    const value = token.replace(/^\n+/, '')
-    if (value.startsWith(COMMIT_MARK)) {
-      const [hash, parents, ...subject] = value.slice(COMMIT_MARK.length).split('\t')
-      commits.push({ hash, parents: parents.split(' ').filter(Boolean), subject: subject.join('\t'), files: [] })
-    } else if (value && commits.length) {
-      commits.at(-1).files.push(value)
-    }
-  }
-  return commits
 }
 
 // ---------- Resumed slice ----------

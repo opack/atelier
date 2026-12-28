@@ -61,11 +61,12 @@ export function slicesBeforeHistory(headers, planText, vocabulary = VOCABULARY) 
     .map(({ number }) => ({ number, unknown: true, lost: [] }))
 }
 
-// « — TDD : non (reason) » of a slice entry.
-const planReasonOf = perVocabulary(({ plan }) => new RegExp(
-  `\\s(?:${plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+${escapeRegExp(plan.tdd)}\\s*:\\s*${escapeRegExp(plan.no)}\\s*\\((.*)\\)`,
-  'i',
-))
+// « — TDD : non (reason) » of a slice entry; the reason does not run into the supervision segment.
+const planReasonOf = perVocabulary(({ plan }) => {
+  const separator = `\\s(?:${plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+`
+  const reason = `(?:(?!${separator}${escapeRegExp(plan.supervision)}\\s*:).)*`
+  return new RegExp(`${separator}${escapeRegExp(plan.tdd)}\\s*:\\s*${escapeRegExp(plan.no)}\\s*\\((${reason})\\)`, 'i')
+})
 
 // The entry of each slice of a plan, by number: its `line` (from 1) and the reason it gives for
 // doing without TDD ('' without one).

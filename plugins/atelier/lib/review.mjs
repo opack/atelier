@@ -8,8 +8,8 @@ import { workItemVocabulary } from './language.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { noLaterSectionRefusal, reviewSectionRefusal } from './review-sections.mjs'
 import { ERASED_TEST_TRACES, reviewTraceRefusal } from './review-traces.mjs'
-import { planSlices, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
-import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
+import { planSlices, sliceState, strictestPlannedLevel, WORK_ITEM_REVIEW } from './slices.mjs'
+import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Review ----------
 
@@ -59,6 +59,29 @@ export function reviewState(facts) {
     return 'none'
   }
   return reviewProblems(facts).length ? 'stale' : 'current'
+}
+
+// Why the plan does not allow to move on from a validated slice review, or null: the next slice must
+// declare a TDD and a level; entering the review of the whole work item, whose level is the strictest
+// of the plan, every slice must declare a level.
+function nextConductRefusal(workItem) {
+  const { model, slice, sliceCount } = sliceState(workItem)
+  if (model !== 'sliced' || slice === WORK_ITEM_REVIEW) {
+    return null
+  }
+  const slices = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data))
+  if (slice < sliceCount) {
+    const next = slices.find((entry) => entry.number === slice + 1)
+    if (next?.tdd && next.supervision) {
+      return null
+    }
+    return `le plan ne déclare pas un TDD et une supervision valides pour la tranche ${slice + 1}. Corrige le plan, puis relance atelier check-plan.`
+  }
+  const faulty = slices.filter((entry) => !entry.supervision).map((entry) => `tranche ${entry.number}`)
+  if (!faulty.length) {
+    return null
+  }
+  return `le plan ne déclare pas une supervision valide pour la ${faulty.join(', la ')}. Corrige le plan, puis relance atelier check-plan.`
 }
 
 // Why `atelier set-reviewed` is refused, or null. `context` = { workItem, uncommittedCode (code
@@ -117,7 +140,7 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   if (pointProblems.length) {
     return `${FIXED_NAMES.review} a des points sans traitement ou mal formés :\n${pointProblems.map((problem) => `- ${problem}`).join('\n')}`
   }
-  return null
+  return nextConductRefusal(workItem)
 }
 
 // What `atelier set-reviewed` writes at `head` (full hash), and what it says. A validated slice
@@ -136,19 +159,20 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
     return `Commite la spec et ${FIXED_NAMES.review} : ${built.value ?? description}`
   }
   if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
+    const slices = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data))
     if (slice < sliceCount) {
-      // The TDD declared by the plan for the next slice applies; undeclared, the work item's.
-      const sliceTdd = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data)).find((entry) => entry.number === slice + 1)?.tdd ?? ''
-      const next = (declaredSliceTdd(sliceTdd) ?? workItem.spec.data.tdd) === 'yes'
+      // The plan declares the conduct of the next slice (see nextConductRefusal).
+      const { tdd, supervision } = slices.find((entry) => entry.number === slice + 1)
+      const next = tdd === 'yes'
         ? 'écrire ses tests : /atelier:write-tests'
-        : `l’implémenter${sliceTdd === 'no' ? ' (sans TDD pour cette tranche)' : ''} : /atelier:build`
+        : 'l’implémenter (sans TDD pour cette tranche) : /atelier:build'
       return {
-        values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: sliceTdd, ...ERASED_TEST_TRACES },
+        values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: tdd, slice_supervision: supervision, ...ERASED_TEST_TRACES },
         message: `Tranche ${slice} validée. Tranche ${slice + 1}/${sliceCount} : ${next}. ${commitHint(slice)}`,
       }
     }
     return {
-      values: { slice: WORK_ITEM_REVIEW, last_slice: String(slice), slice_base: head, slice_tdd: '', ...ERASED_TEST_TRACES },
+      values: { slice: WORK_ITEM_REVIEW, last_slice: String(slice), slice_base: head, slice_tdd: '', slice_supervision: strictestPlannedLevel(slices) ?? '', ...ERASED_TEST_TRACES },
       message: `Tranche ${slice} validée, c’était la dernière. Revue du chantier : faire relire l’ensemble : /atelier:review. ${commitHint(slice)}`,
     }
   }

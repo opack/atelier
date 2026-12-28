@@ -6,7 +6,7 @@ import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toPro
 import { epicPlanProblems } from '../epic-lots.mjs'
 import { isEpicHeader } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
-import { checkPlanValues, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites } from '../slices.mjs'
+import { checkPlanValues, commitsWithFilesOfLog, conductGaps, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites, WORK_ITEM_REVIEW } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
@@ -127,8 +127,9 @@ function sliceStartCommit(atelierRoot, config, data, relativePath) {
 
 // Checks the plan of the active work item (or the plan at `planPath`) against its spec before the
 // plan is committed. Exit code: 0 without problems, 2 with problems, 1 when the plan is missing.
-// On a plan without problems, writes the TDD of slice 1 into the spec (see checkPlanValues);
-// the plan of an EPIC is checked on its « Lots » table (see epicPlanProblems), nothing is written.
+// On a plan without problems, writes into the spec the missing TDD and level of the current slice (see
+// checkPlanValues) and shows where the values in force differ from the plan.
+// The plan of an EPIC is checked on its « Lots » table (see epicPlanProblems), nothing is written.
 export function commandCheckPlan([planPath]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
@@ -147,22 +148,45 @@ export function commandCheckPlan([planPath]) {
     console.error(`Le plan de ${workItem.id} a des problèmes :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)
   }
-  // The lots of an EPIC have no TDD: nothing to write.
+  // The lots of an EPIC have no TDD nor level: nothing to write.
   if (isEpic) {
     console.log('Plan sans problème.')
     return
   }
-  // Only the work item's own plan decides the TDD of slice 1: another file is checked, nothing more.
+  // Only the work item's own plan decides the conduct of the slice: another file is checked, nothing more.
   if (path !== resolve(ownPlan)) {
-    console.log(`Plan sans problème. Ce fichier n’est pas le ${FIXED_NAMES.plan} du chantier : slice_tdd n’est pas écrit.`)
+    console.log(`Plan sans problème. Ce fichier n’est pas le ${FIXED_NAMES.plan} du chantier : rien n’est écrit dans la spec.`)
     return
   }
   const values = checkPlanValues(withPlan)
-  if (values.slice_tdd) {
+  const gaps = conductGaps(withPlan)
+  if (Object.keys(values).length) {
     updateSpec(projectRoot, config, values)
-    // Shown text, in French whatever the language of the documents.
-    console.log(`Plan sans problème. TDD de la tranche 1 : ${values.slice_tdd === 'yes' ? VOCABULARY.plan.yes : VOCABULARY.plan.no} (slice_tdd écrit dans la spec). Commite la spec avec le plan.`)
-    return
   }
-  console.log('Plan sans problème.')
+  console.log(['Plan sans problème.', ...writtenConduct(withPlan, values), ...gaps.map(gapLine)].join('\n'))
+}
+
+// Shown texts, in French whatever the language of the documents.
+const shownTdd = (value) => ({ yes: VOCABULARY.plan.yes, no: VOCABULARY.plan.no })[value] ?? value
+const shownScope = (slice) => (slice === WORK_ITEM_REVIEW ? 'la revue du chantier' : `la tranche ${slice}`)
+
+// What `check-plan` says of the values it has written, nothing without one.
+function writtenConduct(workItem, values) {
+  if (!Object.keys(values).length) {
+    return []
+  }
+  const scope = shownScope(sliceState(workItem).slice ?? 1)
+  const written = [
+    ...(values.slice_tdd ? [`TDD de ${scope} : ${shownTdd(values.slice_tdd)}`] : []),
+    ...(values.slice_supervision ? [`supervision de ${scope} : ${values.slice_supervision}`] : []),
+  ]
+  return [`Écrit dans la spec (${Object.keys(values).join(', ')}) : ${written.join(', ')}. Commite la spec avec le plan.`]
+}
+
+// One gap between a value in force and the plan (see conductGaps), with the command that aligns it.
+function gapLine({ key, slice, inForce, planned }) {
+  const [label, shownInForce, shownPlanned, command] = key === 'tdd'
+    ? [VOCABULARY.plan.tdd, shownTdd(inForce), shownTdd(planned), 'set-tdd']
+    : ['supervision', inForce, planned, 'set-supervision']
+  return `Écart au plan pour ${shownScope(slice)} : ${label} en vigueur « ${shownInForce} », le plan donne « ${shownPlanned} » ; pour l’aligner : atelier ${command} ${planned} <raison>.`
 }

@@ -3,8 +3,8 @@
 
 import { escapeRegExp, specStatus } from './common.mjs'
 import { workItemVocabulary } from './language.mjs'
-import { sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
-import { ENTRY_START_OPTIONAL_DASH, parseAmendments } from './spec.mjs'
+import { reopeningPending, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
+import { ENTRY_START_OPTIONAL_DASH } from './spec.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // ---------- Test-driven phases ----------
@@ -26,13 +26,6 @@ export function declaredSliceTdd(value) {
 export function numberedSlice(workItem) {
   const { model, slice } = sliceState(workItem)
   return model === 'sliced' && typeof slice === 'number' ? slice : null
-}
-
-// Whether a reopening of the tests is pending: the last reopening entry of the spec is not followed
-// by a refreeze entry. The spec is read in its language.
-function reopeningPending(workItem) {
-  const vocabulary = workItemVocabulary(workItem?.spec?.data ?? {})
-  return isRefreeze(parseAmendments(workItem?.spec?.body ?? '', vocabulary).entries, vocabulary)
 }
 
 // Refusal of freeze-tests and reopen-tests in a slice without TDD (phase « none » in a numbered

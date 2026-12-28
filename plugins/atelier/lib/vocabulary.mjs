@@ -99,12 +99,13 @@ const FRENCH = {
     none: '—',
   },
   plan: {
-    // Separators of the segments of a slice entry (criteria, TDD), surrounded by spaces.
+    // Separators of the segments of a slice entry (criteria, TDD, supervision), surrounded by spaces.
     segmentSeparators: ['—', '–'],
     coverage: 'AC couverts',
     tdd: 'TDD',
     yes: 'oui',
     no: 'non',
+    supervision: 'Supervision',
     noCode: 'sans livrable de code',
   },
   review: {
@@ -278,6 +279,7 @@ const ENGLISH = {
     tdd: 'TDD',
     yes: 'yes',
     no: 'no',
+    supervision: 'Supervision',
     noCode: 'no code deliverable',
   },
   review: {
