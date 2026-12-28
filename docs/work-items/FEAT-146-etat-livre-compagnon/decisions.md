@@ -95,3 +95,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : une commande réglable par projet, parce que chaque outil rend un format et des mots différents.
 - Conséquence : la spec est amendée ; `pr_url` et `atelier record-pr`, codés dans la tranche 1 et jamais publiés, sont retirés. Remplace les entrées sur la recherche des PR, leur état et `atelier record-pr`.
 - Portée : projet, ADR 0078
+
+## 2026-12-28 : les fusions se simulent en un appel, avec git 2.39
+- Contexte : l'ADR 0041 demande un nombre d'appels git indépendant du nombre de chantiers.
+- Écarté : un processus par simulation avec git 2.38, parce qu'il faudrait remplacer l'ADR 0041 et que Windows lance les processus lentement.
+- Portée : projet, ADR 0078
+
+## 2026-12-28 : seuls comptent les états postérieurs au départ du chantier
+- Contexte : un chantier qui refait à l'identique un code annulé passerait pour livré avant sa fusion.
+- Conséquence : essai de l'algorithme sur ce dépôt, documents et fichiers de version exclus : 89 chantiers prouvés sur 96, chaque preuve tombant sur leur propre commit de fusion. Le premier état candidat a suffi pour les 89 (96 simulations en 0,3 s, contre 35 s pour tous les états).
+- Portée : projet, ADR 0078
+
+## 2026-12-28 : plan refait en six tranches, retrait du lien de PR en tranche 2
+- Contexte : la spec amendée supprime AC-7, que la tranche 1 couvrait.
+- Écarté : une tranche à part pour le retrait, parce qu'elle n'aurait aucun test nouveau.
+- Conséquence : l'utilisateur accepte la modification des assertions figées que liste `plan.md`.

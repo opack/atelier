@@ -24,9 +24,9 @@ Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'appliq
 pas écrit ici. -->
 Dans un compagnon, la livraison d'un chantier qui a du code à fusionner chez le client doit être un fait distinct de son statut, connu par deux sources seulement :
 - une date d'enregistrement de la livraison dans l'en-tête de sa spec, écrite par la seule CLI et sur l'accord de l'utilisateur ; elle fait foi ;
-- à défaut, une preuve tirée du dépôt du client par git seul : fusionner le commit revu du chantier dans la branche de référence n'en changerait pas le contenu, dans son état présent ou dans un de ses états passés.
+- à défaut, une preuve tirée du dépôt du client par git seul : fusionner le commit revu du chantier dans la branche de référence n'en changerait pas le contenu, dans son état présent ou dans un de ses états passés postérieurs au départ du chantier.
 
-Cette preuve doit porter sur le contenu de tout le code revu, jamais sur le nom d'une branche, le message d'un commit ou l'état d'une PR. La branche de référence est la branche par défaut du projet, désignée par l'ADR 0028. La recherche de la preuve ne doit rien écrire dans les documents, ni créer ou déplacer une référence, ni toucher aux fichiers du client ; elle peut récupérer du remote les objets qui lui manquent. Son résultat est une observation, pas un état enregistré du chantier (ADR 0003).
+Cette preuve doit porter sur le contenu de tout le code revu, jamais sur le nom d'une branche, le message d'un commit ou l'état d'une PR. La branche de référence est la branche par défaut du projet, désignée par l'ADR 0028. La recherche de la preuve ne doit rien écrire dans les documents, ni créer ou déplacer une référence, ni toucher aux fichiers du client ; elle peut récupérer du remote les objets qui lui manquent. Son résultat est une observation, pas un état enregistré du chantier (ADR 0003). Elle doit suivre la règle de coût de l'ADR 0041 : le nombre d'appels git ne dépend pas du nombre de chantiers.
 
 L'absence de preuve ne doit jamais être présentée comme une preuve de non-livraison, et une preuve impossible à chercher doit se distinguer d'une preuve cherchée et non trouvée. Aucune des deux ne doit bloquer une commande ni faire dire « livré » : le chantier reste « clos ».
 
@@ -42,6 +42,7 @@ Option : raison. -->
 - Une commande réglable par projet, où l'on insère le commit : chaque outil rend un format et des mots différents, à traduire par l'utilisateur, et l'outil reste à installer.
 - Chercher le commit revu dans l'historique de la branche de référence : il n'y figure jamais après un squash ou un rebase.
 - Comparer les fichiers du chantier à l'état présent de la branche de référence : une retouche ultérieure du client ferait repasser un chantier livré à « clos ».
+- Accepter tout état passé de la branche de référence, même antérieur au chantier : un chantier qui refait un code annulé passerait pour livré avant sa fusion.
 - Un statut `delivered` après `done` : il changerait le sens de « clos » dans toutes les commandes, pour une information qui n'existe qu'en compagnon.
 - Écrire la livraison dès qu'elle est prouvée : consulter une page modifierait, commiterait et pousserait des documents sans que l'utilisateur l'ait demandé.
 - Lever les dépendances à la livraison : un chantier attendrait le rythme de l'équipe du client (ADR 0017).
