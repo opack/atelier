@@ -85,7 +85,7 @@ Hors périmètre :
 <!-- Contraintes, dépendances ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Optionnel. -->
 - État des suites : `followUpState` (`lib/follow-ups.mjs`) reçoit l'état des chantiers, que `readyOfIndex` calcule déjà pour la page ; `atelier follow-ups` l'appelle aussi. Chaque chantier de `by` porte son `state` ; ses `branches` restent dans le JSON et la sortie texte.
 - Rupture : `in-progress` change de sens et `state` prend d'autres valeurs. `schemaVersion` passe de 3 à 4 (ADR 0024), annonce dans `site/reference/mises-a-jour.md`, version mineure au moins (ADR 0037).
-- EPIC-73 à amender : son AC-10 décrit l'état « ouverte, ou en cours » et la branche de chaque chantier citeur.
+- L'AC-10 d'EPIC-73 est amendé en ce sens le 2026-12-28.
 - Le reste de la page vient de données déjà dans le modèle (lots, dates de l'historique).
 - JavaScript de page dans des modules de `lib/` sans import, embarqués fonction par fonction (ADR 0034).
 - Les rangs de tri restent calculés à la génération et posés en attributs `data-`.
