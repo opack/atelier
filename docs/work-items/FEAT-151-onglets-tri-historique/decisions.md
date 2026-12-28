@@ -140,3 +140,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Majuscules des relations : `overview-page-popup`, et l'utilitaire de `overview-page-popup-opening`.
 - `state` ajouté aux `by` des modèles : `overview-page-follow-link`, `overview-page-links`, `overview-page-popup-opening`, `overview-escape`.
 - Écarté : des tests neufs à côté des anciens, qui échoueraient toujours.
+
+## 2026-12-28 (Claude) : choix d'implémentation de la tranche 2
+- Contexte : décisions rendues par `implementer`, et regard sur la page de ce dépôt dans Chromium.
+- Départage par lot : un attribut `data-tie-value`, lu sans suivre le sens du tri ; écarté : un rang composé, qui s'inverserait.
+- Majuscules des relations : posées au rendu de la popup ; écarté : dans `TEXTS`, où « Remplace » serait un terme du vocabulaire en dur.
+- Compteurs enfoncés : style limité aux compteurs et à la barre de filtres ; écarté : exclure les en-têtes un à un.
+- Champ d'origine : sans `autocomplete="off"`, qui risque de couper les suggestions dans Firefox (non vérifié ici) ; un champ sans nom n'a pas d'historique de saisie à craindre.
+- Vu dans Chromium : flèche sur le seul bouton actif (AC-10), date à la ligne (AC-18), pastille « Ouverte » (AC-17), colonnes centrées (AC-21), majuscules (AC-19).
+
+## 2026-12-28 (Claude) : OD2 écarté, un mot comme « utf-8 » est pris pour un identifiant
+- Contexte : le champ « Chantier d'origine » compare exactement toute saisie de la forme « lettres-chiffres » ; « utf-8 » ne trouverait pas un titre qui le contient.
+- Écarté : limiter aux types de chantier, parce que la liste serait en double dans le script, sans cas réel aujourd'hui.
+- Conséquence : limite connue ; « utf 8 » ou un autre mot trouve la suite.
