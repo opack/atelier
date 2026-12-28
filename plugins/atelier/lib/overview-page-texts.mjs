@@ -4,9 +4,13 @@
 import { HISTORY_PAGE_TEXTS } from './overview-page-history.mjs'
 import { PROBLEMS_PAGE_TEXTS } from './overview-page-problems.mjs'
 import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // A setting value as the CLI writes it (a string between quotes, anything else as JSON); a string stays as written.
 const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringify(value))
+
+// Label of the button, also quoted by the text of an empty result.
+const SHOW_CLOSED = 'Montrer les clos'
 
 // Every text shown by the page (to translate as one block; the sections « Incohérences » and « Historique » are
 // `problems` and `history`, kept in overview-page-problems.mjs and overview-page-history.mjs). A function takes the datum it speaks of.
@@ -31,6 +35,16 @@ export const TEXTS = {
     'epic-close': 'enfants clos : à clôturer',
     'epic-abandon': 'enfants clos, aucun livré : à abandonner',
     unreadable: 'illisible',
+  },
+  states: {
+    draft: 'Brouillon',
+    ready: 'Prêt',
+    blocked: 'Bloqué',
+    signed: 'Signé',
+    'in-progress': 'En cours',
+    done: 'Clos',
+    delivered: 'Livré',
+    abandoned: 'Abandonné',
   },
   unreadableStep: (label, key, value) => `${label} (${key} : « ${value} »)`,
   fallbackReasons: {
@@ -73,41 +87,75 @@ export const TEXTS = {
   },
   relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },
   followUp: (followUp) => `suite ${followUp}`,
+  // The relations of the popup of an identifier, in both directions, in the order shown.
+  popupRelations: {
+    dependsOn: 'dépend de',
+    awaitedBy: 'attendu par',
+    origin: 'a pour origine',
+    originOf: 'à l’origine de',
+    replaces: 'remplace',
+    replacedBy: 'remplacé par',
+  },
   noRelations: 'Aucune relation à montrer',
   graphTitle: 'Graphe des relations entre chantiers',
   graphNotFound: 'introuvable',
   graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
   problems: PROBLEMS_PAGE_TEXTS,
   history: HISTORY_PAGE_TEXTS,
-  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', problems: 'Incohérences', history: 'Historique', relations: 'Relations' },
+  sections: { workItems: 'Chantiers', followUps: 'Suites ouvertes', problems: 'Incohérences', history: 'Historique', relations: 'Relations' },
   // Reasons of unavailability by code; an unknown code is shown as written.
   unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
   unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
   sectionUnavailable: (reason) => `Section non disponible : ${reason}`,
-  openTitle: 'Ouverts',
-  noWorkItems: 'Aucun chantier',
-  noOpenWorkItems: 'Aucun chantier ouvert',
-  closedSummary: (count, awaiting) => `Clos : ${count}${awaiting ? `, dont ${awaiting} en attente de livraison` : ''}`,
+  // What the bars of the two tables share.
+  filters: {
+    all: 'Tous',
+    search: 'Recherche',
+    reset: 'Réinitialiser',
+    shown: 'Lignes affichées :',
+    outOf: (total) => `sur ${total}`,
+  },
+  // The table of the work items.
+  workItems: {
+    none: 'Aucun chantier',
+    columns: {
+      id: 'Identifiant',
+      title: 'Titre',
+      epic: 'EPIC',
+      lot: VOCABULARY.epicPlan.columns.lot,
+      state: 'État',
+      progress: 'Avancement',
+      causes: 'Causes',
+      branch: 'Branche',
+    },
+    typeFilter: 'Type',
+    showClosed: SHOW_CLOSED,
+    noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : essayer « ${SHOW_CLOSED} ».`,
+  },
   awaitingDelivery: 'Clos (en attente de livraison)',
-  here: 'ici',
-  slice: (current, count) => `${current}/${count}${current > count ? ' (absente du plan)' : ''}`,
-  columns: { id: 'Identifiant', type: 'Type', title: 'Titre', status: 'Statut de la spec', step: 'Étape', slice: 'Tranche', branch: 'Branche', location: 'Emplacement', delivery: 'Livraison', parent: 'Parent', causes: 'Causes' },
-  readyTitle: 'Prêts',
-  blockedTitle: 'Bloqués',
-  noReady: 'Aucun chantier prêt',
-  noBlocked: 'Aucun chantier bloqué',
-  noneToJudge: 'Aucun chantier non commencé',
-  noneJudged: 'Aucun chantier jugé : branche de référence introuvable.',
-  noFollowUps: 'Aucune suite ouverte.',
-  followUpStates: { open: 'ouverte', 'in-progress': 'en cours' },
-  followUpClosedAt: (date) => `origine close le ${date}`,
-  followUpDateUnknown: 'date inconnue',
-  followUpItem: (id, text, state, date) => `${id} : ${text} (${state} ; ${date})`,
-  followUpsTitle: (count) => `${TEXTS.sections.followUps} (${count})`,
-  followUpCitedBy: (citers) => `citée par ${citers}`,
-  followUpCiter: (id, branches) => `${id} (${branches})`,
-  referenceBranchOnly: 'branche de référence',
-  wip: (count, limit, reached) => `Travaux en cours : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
+  shownIn: (location) => `(lu dans ${location})`,
+  slice: (current, count) => `tranche ${current}/${count}${current > count ? ' (absente du plan)' : ''}`,
+  readyUnavailable: (reason) => `Calcul des prêts non disponible : ${reason}`,
+  // The table of the follow-ups.
+  followUps: {
+    title: (count) => `${TEXTS.sections.followUps} (${count})`,
+    none: 'Aucune suite ouverte.',
+    columns: {
+      id: 'Suite',
+      origin: 'Chantier d’origine',
+      epic: 'EPIC',
+      text: 'Texte',
+      state: 'État',
+      closedAt: 'Close le',
+    },
+    // In the order of the sort and of the list of the states.
+    states: { open: 'ouverte', 'in-progress': 'en cours' },
+    citer: (id, branches) => `${id} (${branches})`,
+    referenceBranchOnly: 'branche de référence',
+    dateUnknown: 'date inconnue',
+    noResult: 'Aucune suite ne correspond.',
+  },
+  wip: (count, limit, reached) => `Travaux en cours (hors EPIC) : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
 }
 
 // Text of `code` in a dictionary of `TEXTS`: an own entry only, never one of the prototype.

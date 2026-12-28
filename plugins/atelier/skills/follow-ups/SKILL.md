@@ -21,7 +21,11 @@ Puis lance `atelier follow-ups --json` **sans `2>&1`** : sortie d'erreur et sort
 
 ## 2. Filtrer selon la demande
 
-Filtre toi-même le tableau selon la demande : un sujet (mot présent dans le texte de la suite), un chantier d'origine (`FIX-22`), un état (ouverte ou en cours). Sans demande, montre tout. Une demande de fermeture ne se filtre pas : elle se traite au §4. Une demande que ces filtres ne savent pas traduire (par auteur, par date…) : dis ce qui ne se filtre pas, et ne l'approche pas par un autre critère.
+Filtre toi-même le tableau selon la demande : un sujet, un chantier d'origine (`FIX-22`), un état (ouverte ou en cours). Sans demande, montre tout.
+
+Un sujet se comprend par son sens, pas seulement par ses mots : lis le texte de chaque suite, retiens celles qui en traitent même en d'autres termes (« la lenteur des tests » retient une suite sur leur durée d'exécution) et écarte celles qui n'en partagent qu'un mot. Quand le lien n'est pas évident, dis en quelques mots pourquoi la suite est retenue.
+
+Une demande de fermeture ne se filtre pas : elle se traite au §4. Une demande que ces filtres ne savent pas traduire (par auteur, par date…) : dis ce qui ne se filtre pas, et ne l'approche pas par un autre critère.
 
 ## 3. Présenter
 

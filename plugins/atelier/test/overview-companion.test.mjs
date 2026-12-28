@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 import { git } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, excludeFileOf, inClient, writeRegistry } from './helpers-companion.mjs'
 import { embeddedModel } from './helpers-overview-page.mjs'
+import { commitFiles, writeWorkItem } from './helpers.mjs'
 
 // `atelier overview` in a project followed by a companion (FEAT-87 slice 4): work items and
 // configuration read in the companion, the page written in the `.atelier/` of the project repository,
@@ -61,5 +62,28 @@ describe('atelier overview in a companion, without the exclusion of .atelier/', 
     assert.equal(html.status, 0, html.output)
     assert.ok(existsSync(join(project, '.atelier', 'overview.html')), `page absente du dépôt du projet\n${html.output}`)
     assert.deepEqual({ companion: status(companion), project: status(project) }, before)
+  })
+})
+
+describe('state of the work items of atelier overview in a companion', () => {
+  // The states of the model, as { id: state }.
+  function statesOf(project, configDir) {
+    const result = inClient(project, configDir, 'overview', '--json')
+    assert.equal(result.status, 0, result.output)
+    return Object.fromEntries(JSON.parse(result.stdout).workItems.map(({ id, state }) => [id, state]))
+  }
+
+  it('un chantier done dans la branche courante du compagnon est done, jamais delivered [FEAT-143 AC-2]', () => {
+    const { companion, project, configDir } = world()
+    writeWorkItem(companion, { id: 'FEAT-1', status: 'done' })
+    commitFiles(companion, {}, 'docs(work-items): [FEAT-1] done')
+    assert.deepEqual(statesOf(project, configDir), { 'FEAT-1': 'done', 'FEAT-2': 'ready' })
+  })
+
+  it('un FEAT signé passe de ready à in-progress quand son plan est commité dans le compagnon [FEAT-143 AC-20]', () => {
+    const { companion, project, configDir } = world()
+    assert.deepEqual(statesOf(project, configDir), { 'FEAT-1': 'ready', 'FEAT-2': 'ready' })
+    commitFiles(companion, { 'docs/work-items/FEAT-1-x/plan.md': '# Plan\n' }, 'docs(work-items): [FEAT-1] plan')
+    assert.deepEqual(statesOf(project, configDir), { 'FEAT-1': 'in-progress', 'FEAT-2': 'ready' })
   })
 })

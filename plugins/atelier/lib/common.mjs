@@ -159,14 +159,6 @@ export function setFrontMatterValues(text, values) {
 
 // ---------- Text ----------
 
-export function normalize(text) {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim()
-}
-
 // A date written YYYY-MM-DD that exists in the calendar.
 export function isRealDate(date) {
   const parsed = new Date(`${date}T00:00:00Z`)

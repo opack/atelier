@@ -73,7 +73,7 @@ export async function commandOverview(argumentList) {
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   // One construction of the index, shared by all the sections.
   const { index, refs, fullRefs, branchRefs, symrefs } = readWorkItemIndex(projectRoot, config, branch)
-  const { report, referenceBranch, integrationOf } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const { report, states, referenceBranch, integrationOf } = readyOfIndex(projectRoot, config, branch, index, refs)
   const versions = shownVersions(index, branch)
   // In a companion, the index reads the refs of the companion: those of the project, and its own default
   // branch, attach the bypasses of the history.
@@ -85,6 +85,7 @@ export async function commandOverview(argumentList) {
     index,
     versions,
     ready: report,
+    states,
     referenceBranch,
     fetch: fetched,
     reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),

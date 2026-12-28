@@ -60,7 +60,7 @@ describe('work items with an unknown slice value', () => {
 
     const ready = atelierRun(directory, 'list', '--ready', '--json')
     assert.equal(ready.status, 0, ready.output)
-    assert.deepEqual(JSON.parse(ready.stdout).ready.map(({ id }) => id), ['TEC-15'])
+    assert.deepEqual(JSON.parse(ready.stdout).drafts?.map(({ id }) => id), ['TEC-15'])
     assertLine(ready.stderr, namesCause('FEAT-20', 'chantier'), 'list --ready')
   })
 })
