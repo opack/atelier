@@ -204,3 +204,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D9 : jusqu'à la tranche 5, `atelier sign` écrit lui-même le défaut du projet, sinon `full`. Écarté : garder `resolveSupervision` pour lui seul ; avancer son changement, hors de la tranche.
 - C1, C2 (relecture de `test-reviewer`), corrigés : les tests donnent à l'ancien champ `supervision` de la spec une autre valeur que le niveau en vigueur ; le texte de `status` est vérifié quand les deux réglages sont invalides.
 - D10 : groupe de `review-points-validation.test.mjs` renommé `unrecognized titles`, il ne teste plus la configuration.
+
+## 2026-12-28 (Claude) : tranche 3, choix d'implémentation
+- Contexte : décisions rendues par `implementer`, à valider avec la tranche.
+- `lib/supervision.mjs` est créé dès cette tranche, avec le code de supervision de `lib/spec.mjs` déplacé à l'identique. Écarté : le laisser dans `spec.mjs`, qui restait sous 400 lignes, mais mêlait deux domaines.
+- `lib/spec.mjs` réexporte `SUPERVISION_LABELS`, que deux fichiers de tests figés y lisent. Écarté : rouvrir ces tests pour un import.
+- Le message d'un niveau en vigueur illisible renvoie à `atelier set-supervision`, livrée en tranche 4. Écarté : demander de corriger l'en-tête à la main, ce que la garde refuse.
+- L'autopilot lit « plan à faire » dans `needsPlan` : un brouillon au défaut du projet invalide s'arrête donc sur ce défaut.
+- `supervisionDefaultProblem` n'est pas dans le contrat du bandeau (`types/index.d.ts`), qui ne le lit pas (D8).
