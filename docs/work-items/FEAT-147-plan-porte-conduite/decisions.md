@@ -181,3 +181,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - C1 : un test dit ce que vaut `sliceCriteria` pour un `SPIKE` sans TDD (les AC de la tranche en cours) ; sans lui, garder `null` passerait.
 - D4 : `tdd-language.test.mjs`, réouverture en revue du chantier : un gel est ajouté à l'historique de départ. Écarté : garder la lecture du `tdd` du chantier dans `reopenTestsRefusal`, contraire au plan.
 - D5 : `ready.test.mjs`, deux chantiers en cours reçoivent un plan accepté. Écarté : changer le résultat attendu, qui ne suivrait plus l'exemple de FEAT-86.
+
+## 2026-12-28 (Claude) : tranche 2, choix d'implémentation
+- Contexte : décisions rendues par `implementer`, à valider avec la tranche.
+- `needsPlan` vit dans `lib/slices.mjs`. Écarté : la laisser dans `lib/next-step.mjs`, que la garde aurait dû importer en entier.
+- Un `tests_commit` rempli suffit à garder les tests figés, quel que soit `slice_tdd`. Écarté : lever le gel sur `slice_tdd: no`, contraire à l'ADR 0072.
+- Des tests rouverts gardent la phase d'écriture si `slice_tdd` est vide ; avec `no`, la phase reste `none`, comme le plan le déclare.
+- `isReviewExempt` reste, pour le seul EPIC sans branche d'intégration.
+- `set-tdd` écrit déjà `slice_tdd` pour une tranche unique signée, sans quoi il n'aurait plus d'effet. Conséquence : d'ici la tranche 4 (AC-11), `set-tdd no` n'est pas refusé sur une tranche unique aux tests figés, qui restent figés.
