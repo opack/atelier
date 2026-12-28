@@ -208,3 +208,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Chaque section est nommée par son onglet (`aria-labelledby`).
 - « Historique » n'est plus une partie que la page dit non disponible : `overview.mjs` ne produit pas ce cas.
 - Limite connue : la popup d'un lien du panneau se décale de lui si la page défile pendant qu'elle est ouverte.
+
+## 2026-12-28 (Claude) : points de surapprentissage de la tranche 3 (OD3 à OD5)
+- OD3 corrigé, un élément focalisé au clavier pouvait être caché sous le bandeau : un seul `scroll-padding-top` sur `:root` ; écarté : des `scroll-margin-top` par élément, qui en oubliaient.
+- OD4, le focus rendu à l'onglet n'était protégé par aucun test : test ajouté (clic, retour en arrière, flèche vers l'onglet déjà ouvert).
+- OD5 corrigé, `latestActionDate` s'écrit en une ligne : les dates sont toutes en ISO 8601 UTC.
