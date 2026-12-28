@@ -133,7 +133,7 @@ describe('fermer une suite : refus', () => {
 
   it('ne refuse pas une suite ouverte, même citée par un chantier abandonné [FEAT-67 AC-5]', () => {
     assert.equal(closeRefusal(open, []), null)
-    assert.equal(closeRefusal(open, [{ id: 'FEAT-53', status: 'abandoned', branches: [], doneAt: '' }]), null)
+    assert.equal(closeRefusal(open, [{ id: 'FEAT-53', status: 'abandoned', state: 'abandoned', branches: [], doneAt: '' }]), null)
   })
 
   it('refuse une suite déjà fermée par une ligne de fermeture, avec son genre et sa date [FEAT-67 AC-5]', () => {
@@ -143,22 +143,37 @@ describe('fermer une suite : refus', () => {
   })
 
   it('refuse une suite fermée par un chantier done, avec ce chantier et son done_at [FEAT-67 AC-5]', () => {
-    const message = closeRefusal(open, [{ id: 'TEC-51', status: 'done', branches: [], doneAt: '2026-11-25' }])
+    const message = closeRefusal(open, [{ id: 'TEC-51', status: 'done', state: 'delivered', branches: [], doneAt: '2026-11-25' }])
     assert.match(message, /TEC-51/)
     assert.match(message, /2026-11-25/)
   })
 
   it('refuse une suite en cours, avec ses chantiers, leurs branches (« ici » pour l’arbre courant) et l’issue [FEAT-67 AC-5]', () => {
-    const one = closeRefusal(open, [{ id: 'FEAT-52', status: 'signed', branches: [], doneAt: '' }])
-    assert.match(one, /FEAT-52 \(ici\)/)
+    const one = closeRefusal(open, [{ id: 'FEAT-52', status: 'signed', state: 'in-progress', branches: [], doneAt: '' }])
+    assert.match(one, /FEAT-52 \(en cours\), ici/)
     assert.match(one, /\bce chantier\b/)
     assert.match(one, /rel_origin/)
     const two = closeRefusal(open, [
-      { id: 'FEAT-52', status: 'signed', branches: [], doneAt: '' },
-      { id: 'FEAT-60', status: 'draft', branches: ['feat/FEAT-60-x'], doneAt: '' },
+      { id: 'FEAT-52', status: 'signed', state: 'in-progress', branches: [], doneAt: '' },
+      { id: 'FEAT-60', status: 'draft', state: 'draft', branches: ['feat/FEAT-60-x'], doneAt: '' },
     ])
-    assert.match(two, /FEAT-52 \(ici\), FEAT-60 \(feat\/FEAT-60-x\)/)
+    assert.match(two, /FEAT-52 \(en cours\), ici ; FEAT-60 \(brouillon\), sur feat\/FEAT-60-x/)
     assert.match(two, /\bces chantiers\b/)
     assert.match(two, /rel_origin/)
+  })
+
+  it('refuse une suite reprise par un chantier clos ou livré ailleurs : elle se fermera à la fusion ou à la mise à jour, sans conseil d’abandon [FEAT-151 AC-15]', () => {
+    const EXAMPLES = [
+      { citer: { id: 'FEAT-60', status: null, state: 'done', branches: ['feat/FEAT-60-x'], doneAt: '' }, named: /FEAT-60 \(clos\), sur feat\/FEAT-60-x/ },
+      { citer: { id: 'FEAT-61', status: 'signed', state: 'delivered', branches: [], doneAt: '' }, named: /FEAT-61 \(livré\)/ },
+    ]
+
+    for (const { citer, named } of EXAMPLES) {
+      const message = closeRefusal(open, [citer])
+      assert.match(message, named)
+      assert.doesNotMatch(message, /, ici\b/)
+      assert.match(message, /fusion|mise à jour/i)
+      assert.doesNotMatch(message, /abandon|rel_origin/i)
+    }
   })
 })

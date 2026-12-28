@@ -13,7 +13,7 @@ const LISTS = ['Chantier d’origine', 'EPIC', 'État']
 const DONE = { status: 'done', step: 'done', closed: true }
 
 const openFollowUp = (id, text, closedAt) => ({ id, origin: id.split('/')[0], text, state: 'open', closedAt, by: [] })
-const followUpInProgress = (id, text, closedAt, by) => ({ ...openFollowUp(id, text, closedAt), state: 'in-progress', by })
+const followUpInProgress = (id, text, closedAt, by) => ({ ...openFollowUp(id, text, closedAt), state: 'in-progress', by: by.map((citer) => ({ ...citer, state: 'in-progress' })) })
 
 // In an order that no column gives. SPIKE-30 is absent from the work items of the model.
 const FOLLOW_UPS = [
@@ -40,6 +40,12 @@ const WORK_ITEMS = [
   workItemOf('FIX-22', { ...DONE, parent: ['EPIC-12'] }),
 ]
 const MODEL = modelOf({ workItems: WORK_ITEMS, followUps: FOLLOW_UPS })
+
+// Follow-ups FIX-1/F1, FIX-2/F1… in the states `states`, each worked on by FEAT-40 unless it is open.
+const followUpsInStates = (states) => states.map((state, index) => {
+  const followUp = openFollowUp(`FIX-${index + 1}/F1`, 'texte', '2026-11-20')
+  return state === 'open' ? followUp : { ...followUp, state, by: [{ id: 'FEAT-40', state, branches: [] }] }
+})
 
 const followUpsOf = (document) => tableReader(document, 'Suite')
 const workItemsOf = (document) => tableReader(document, 'Identifiant')
@@ -90,12 +96,32 @@ describe('page of the overview: content of the table of the follow-ups', () => {
     const table = openFollowUps()
     const stateOf = (id) => table.cellsOf(id)['État']
 
-    assert.equal(stateOf('FEAT-9/F1'), 'ouverte')
-    assert.match(stateOf('FIX-22/F2'), /^en cours\b.*FEAT-41\b.*feat\/FEAT-41-aide/)
+    assert.equal(stateOf('FEAT-9/F1'), 'Ouverte')
+    assert.match(stateOf('FIX-22/F2'), /^En cours\b.*FEAT-41\b.*feat\/FEAT-41-aide/)
     assert.match(
       stateOf('TEC-1/F2'),
-      /^en cours\b.*FEAT-40\b.*feat\/FEAT-40-mesure\b.*origin\/feat\/FEAT-40-mesure\b.*FEAT-41\b.*branche de référence/,
+      /^En cours\b.*FEAT-40\b.*feat\/FEAT-40-mesure\b.*origin\/feat\/FEAT-40-mesure\b.*FEAT-41\b.*branche de référence/,
     )
+  })
+
+  it('l’état d’une suite reprise porte le libellé de celui du chantier, « Ouverte » pour celle que personne ne reprend [FEAT-151 AC-17]', () => {
+    const LABELS = {
+      open: 'Ouverte',
+      draft: 'Brouillon',
+      signed: 'Signé',
+      blocked: 'Bloqué',
+      ready: 'Prêt',
+      'in-progress': 'En cours',
+      done: 'Clos',
+      delivered: 'Livré',
+    }
+    const followUps = followUpsInStates(Object.keys(LABELS))
+    const table = followUpsOf(openPage(modelOf({ followUps })))
+
+    for (const { id, state } of followUps) {
+      // Not `\b`, which does not see the end of a word after « é ».
+      assert.match(table.cellsOf(id)['État'], new RegExp(`^${LABELS[state]}( |$)`), state)
+    }
   })
 
   it('toutes les suites sont montrées à l’ouverture, sans compteur ni bouton « Montrer les clos » [FEAT-143 AC-12]', () => {
@@ -178,18 +204,26 @@ describe('page of the overview: filters of the follow-ups', () => {
 
     assert.deepEqual(choicesOf('Chantier d’origine'), ['TEC-1', 'FEAT-9', 'FEAT-14', 'FIX-22', 'SPIKE-30'])
     assert.deepEqual(choicesOf('EPIC'), ['EPIC-5', 'EPIC-12'])
-    assert.deepEqual(choicesOf('État').sort(), ['en cours', 'ouverte'])
+    assert.deepEqual(choicesOf('État').sort(), ['En cours', 'Ouverte'])
 
-    table.choose('État', 'en cours')
+    table.choose('État', 'En cours')
     assertShown(table, ['TEC-1/F2', 'FIX-22/F2'])
     table.release('État')
     assertShown(table, ALL_IDS)
   })
 
+  it('la liste des états ne propose que ceux du tableau, chacun une fois [FEAT-151 AC-17]', () => {
+    const table = followUpsOf(openPage(modelOf({ followUps: followUpsInStates(['draft', 'ready', 'draft']) })))
+    assert.deepEqual(table.choices('État').slice(1).sort(), ['Brouillon', 'Prêt'])
+
+    table.choose('État', 'Brouillon')
+    assert.deepEqual(table.shownIds(), ['FIX-1/F1', 'FIX-3/F1'])
+  })
+
   it('origine, EPIC, état et recherche se cumulent, avec le nombre de lignes sur le total [FEAT-143 AC-12]', () => {
     const byOrigin = (table) => table.choose('Chantier d’origine', 'FIX-22')
     const byEpic = (table) => table.choose('EPIC', 'EPIC-12')
-    const byState = (table) => table.choose('État', 'ouverte')
+    const byState = (table) => table.choose('État', 'Ouverte')
     const byWords = (table) => table.search('recherche')
     // Each filter of a group is left out in turn: every one of them counts.
     const EXAMPLES = [
@@ -253,7 +287,7 @@ describe('page of the overview: filters of the follow-ups', () => {
     const atOpening = displayOf(table)
 
     table.sortBy('Suite')
-    table.choose('État', 'ouverte')
+    table.choose('État', 'Ouverte')
     assertShown(table, ['FEAT-9/F1', 'FEAT-14/F1', 'FIX-22/F3', 'FIX-22/F10', 'SPIKE-30/F1'])
     table.choose('Chantier d’origine', 'FIX-22')
     table.choose('EPIC', 'EPIC-12')

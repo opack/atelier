@@ -23,9 +23,12 @@ const FOLLOW_UPS = [
     text: 'alléger les assistants',
     state: 'in-progress',
     closedAt: '2026-11-20',
-    by: [{ id: 'FEAT-14', branches: ['feat/FEAT-14-x', 'origin/feat/FEAT-14-x'] }, { id: 'FEAT-15', branches: ['feat/FEAT-15-y'] }],
+    by: [
+      { id: 'FEAT-14', state: 'in-progress', branches: ['feat/FEAT-14-x', 'origin/feat/FEAT-14-x'] },
+      { id: 'FEAT-15', state: 'in-progress', branches: ['feat/FEAT-15-y'] },
+    ],
   },
-  { id: 'TEC-30/F3', origin: 'TEC-30', text: 'mesurer la suite', state: 'in-progress', closedAt: '', by: [{ id: 'FEAT-11', branches: [] }] },
+  { id: 'TEC-30/F3', origin: 'TEC-30', text: 'mesurer la suite', state: 'in-progress', closedAt: '', by: [{ id: 'FEAT-11', state: 'in-progress', branches: [] }] },
 ]
 
 const pageOf = (fields) => renderOverviewPage(modelOf({ ready: FILLED_READY, workItems: [workItemOf('FEAT-20'), workItemOf('FEAT-50', { step: 'plan', state: 'ready' })], ...fields }))
@@ -79,15 +82,15 @@ describe('page of the overview: section « Suites ouvertes »', () => {
   it('chaque suite montre sa référence, son texte, son état en toutes lettres et la date de clôture de son origine, « date inconnue » quand elle est vide [FEAT-88 AC-8]', () => {
     const html = pageOf({ followUps: FOLLOW_UPS })
     const open = itemText(html, 'REF-20/F1')
-    for (const expected of ['REF-20/F1', 'isoler les dépôts jetables', 'ouverte', '2026-11-10']) {
+    for (const expected of ['REF-20/F1', 'isoler les dépôts jetables', 'Ouverte', '2026-11-10']) {
       assert.ok(open.includes(expected), `« ${expected} » absent de la suite ouverte : ${open}`)
     }
-    assert.ok(!open.includes('en cours'), open)
+    assert.ok(!open.includes('En cours'), open)
     const inProgress = itemText(html, 'FIX-10/F2')
-    for (const expected of ['FIX-10/F2', 'alléger les assistants', 'en cours', '2026-11-20']) {
+    for (const expected of ['FIX-10/F2', 'alléger les assistants', 'En cours', '2026-11-20']) {
       assert.ok(inProgress.includes(expected), `« ${expected} » absent de la suite en cours : ${inProgress}`)
     }
-    assert.ok(!/\bouverte\b/.test(inProgress), inProgress)
+    assert.ok(!/\bOuverte\b/.test(inProgress), inProgress)
     const unknownDate = itemText(html, 'TEC-30/F3')
     assert.ok(unknownDate.includes('date inconnue'), unknownDate)
     for (const text of [open, inProgress]) {
