@@ -17,6 +17,7 @@ slice_tdd: yes
 tests_reviewed_at: 2026-12-28
 tests_commit: b067b3c
 slice: 1
+overfit_checked_at: 2026-12-28
 ---
 
 # FEAT-146 État « Livré » d'un chantier en mode compagnon
