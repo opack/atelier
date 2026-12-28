@@ -3,9 +3,10 @@
 // (escaping, then linking the identifiers) and `reasonText` (the text of a code of unavailability) are
 // given by the page, which avoids an import cycle; every datum of the model goes through `e` or `link`.
 // No rule of state here: the model gives it. The `data-` attributes are read by `startTable`
-// (overview-table-script.mjs).
+// (overview-table-script.mjs) and `startHistoryPanel` (overview-history-script.mjs).
 
 import { byNumber } from './list.mjs'
+import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, lastActionAt } from './overview-page-history.mjs'
 import { rowAnchor } from './overview-page-links.mjs'
 import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
 import { bulletList, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
@@ -43,6 +44,8 @@ const COLUMNS = [
   { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
   { key: 'causes', cell: causesCell },
   { key: 'branch', cell: (item, { e }) => ({ html: e(branchText(item)), searched: true }) },
+  // Without the script, the history cannot be opened: the column stays hidden.
+  { key: 'history', cell: historyCell, attributes: ' data-history-column hidden' },
 ]
 
 // Without a link: its identifier takes the focus, to open the popup.
@@ -129,13 +132,31 @@ function row(item, writers) {
   return rowHtml(item, COLUMNS, `id="${e(rowAnchor(item.id))}" class="state-${e(item.state)}" data-row ${filterValues}${closed}`, writers)
 }
 
+// The button that opens the history of the work item, dated by its last action; nothing without one.
+function historyCell({ id, lastActionAt }, { e }) {
+  if (!lastActionAt) {
+    return { html: '', sortValue: null }
+  }
+  const day = dayOf(lastActionAt)
+  const attributes = `data-history="${e(id)}" aria-controls="${HISTORY_PANEL_ID}" aria-expanded="false" aria-label="${e(HISTORY_PAGE_TEXTS.openButton(id, day))}"`
+
+  return { html: `<button type="button" class="date" ${attributes}>${e(day)}</button>`, sortValue: Date.parse(lastActionAt) }
+}
+
+// The work items of the model, each with the date of its last action in the window, when it has one.
+function withLastAction({ workItems, history }) {
+  const datesById = new Map(history.workItems.map((activity) => [activity.id, lastActionAt(activity)]))
+
+  return workItems.map((item) => ({ ...item, lastActionAt: datesById.get(item.id) }))
+}
+
 // The table with, above it, its counters and filters.
 function table(model, writers) {
   const { e } = writers
   if (!model.workItems.length) {
     return `<p>${e(TEXTS.workItems.none)}</p>`
   }
-  const rows = inDefaultOrder(model.workItems, model.ready).map((item) => row(item, writers))
+  const rows = inDefaultOrder(withLastAction(model), model.ready).map((item) => row(item, writers))
   const controls = countersHtml(model.workItems, e) + workItemsFilterBar(model.workItems, e)
 
   return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, noResult: TEXTS.workItems.noResult }, e)

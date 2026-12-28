@@ -5,11 +5,13 @@
 // `embedJson`. One executable script (the modules `lib/*-script.mjs`, ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
+import * as historyScript from './overview-history-script.mjs'
 import * as popupScript from './overview-popup-script.mjs'
 import * as script from './overview-script.mjs'
 import * as tableScript from './overview-table-script.mjs'
-import { FOLLOW_UPS_STYLE, followUpsSection } from './overview-page-follow-ups.mjs'
-import { historyBody } from './overview-page-history.mjs'
+import * as tabsScript from './overview-tabs-script.mjs'
+import { FOLLOW_UPS_STYLE, followUpsContent } from './overview-page-follow-ups.mjs'
+import { HISTORY_STYLE, historyPanelHtml, historyWindowHtml, unattachedHistoryHtml } from './overview-page-history.mjs'
 import { linkWriter } from './overview-page-links.mjs'
 import { POPUP_STYLE, popupHtml } from './overview-page-popup.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
@@ -41,16 +43,14 @@ function utcDate(iso) {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`
 }
 
-function workItemsSection(model, writers) {
-  return `<section><h2>${e(TEXTS.sections.workItems)}</h2>${workItemsBody(model, { ...writers, reasonText: unavailableReason })}</section>`
+function workItemsContent(model, writers) {
+  const dated = { ...writers, utcDate, reasonText: unavailableReason }
+
+  return `<h2>${e(TEXTS.sections.workItems)}</h2>${historyWindowHtml(model, dated)}${workItemsBody(model, dated)}`
 }
 
-function problemsSection(model, writers) {
-  return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, writers)}</section>`
-}
-
-function historySection(model, writers) {
-  return `<section><h2>${e(TEXTS.sections.history)}</h2>${historyBody(model, { ...writers, utcDate, reasonText: unavailableReason })}</section>`
+function problemsContent(model, writers) {
+  return `<h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, writers)}${unattachedHistoryHtml(model, writers)}`
 }
 
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
@@ -114,25 +114,46 @@ function graphSvg(layout, model) {
   return `<svg xmlns="http://www.w3.org/2000/svg" id="${GRAPH_ID}" role="img" aria-describedby="${RELATIONS_ID}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${e(TEXTS.graphTitle)}</title><defs><marker id="${ARROW_ID}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker></defs>${lines.join('')}${nodes.join('')}${legend.join('')}</svg>`
 }
 
-function relationsSection(model, { link }) {
+function relationsContent(model, { link }) {
   const heading = `<h2>${e(TEXTS.sections.relations)}</h2>`
   const layout = graphLayout(model)
   if (!layout.edges.length) {
-    return `<section>${heading}<p>${e(TEXTS.noRelations)}</p></section>`
+    return `${heading}<p>${e(TEXTS.noRelations)}</p>`
   }
   const missing = new Set(layout.nodes.filter((node) => !node.known).map((node) => node.id))
-  return `<section>${heading}<ul id="${RELATIONS_ID}">${layout.edges.map((relation) => relationLine(relation, missing, link)).join('')}</ul>${graphSvg(layout, model)}<p>${e(TEXTS.graphListWins)}</p></section>`
+  return `${heading}<ul id="${RELATIONS_ID}">${layout.edges.map((relation) => relationLine(relation, missing, link)).join('')}</ul>${graphSvg(layout, model)}<p>${e(TEXTS.graphListWins)}</p>`
 }
 
-// Sections drawn by the page, in order; an unavailable one is drawn in its own place.
-const SECTIONS = ['workItems', 'followUps', 'problems', 'history', 'relations']
+// Sections drawn by the page, in order, each one opened by its tab; an unavailable one is drawn in its own
+// place. `anchor` ends the ids of the section and of its tab.
+const SECTIONS = [
+  { key: 'workItems', anchor: 'work-items', content: workItemsContent },
+  { key: 'followUps', anchor: 'follow-ups', content: followUpsContent },
+  { key: 'problems', anchor: 'problems', content: problemsContent },
+  { key: 'relations', anchor: 'relations', content: relationsContent },
+]
 // Parts of the model that may be unavailable and that a section says in its own place.
-const KNOWN_PARTS = [...SECTIONS, 'ready']
+const KNOWN_PARTS = [...SECTIONS.map(({ key }) => key), 'ready']
+
+const sectionId = (anchor) => `atelier-section-${anchor}`
 
 const unavailableReason = (reason) => textOf(TEXTS.unavailableReasons, reason) ?? reason
 
-function unavailableSection(entry) {
-  return `<section><h2>${e(TEXTS.sections[entry.section])}</h2><p>${e(TEXTS.sectionUnavailable(unavailableReason(entry.reason)))}</p></section>`
+function unavailableContent({ section, reason }) {
+  return `<h2>${e(TEXTS.sections[section])}</h2><p>${e(TEXTS.sectionUnavailable(unavailableReason(reason)))}</p>`
+}
+
+function sectionHtml({ key, anchor, content }, model, writers) {
+  const entry = model.unavailable.find((candidate) => candidate.section === key)
+
+  return `<section id="${sectionId(anchor)}">${entry ? unavailableContent(entry) : content(model, writers)}</section>`
+}
+
+// The bar of the tabs: links to the sections, which `startTabs` turns into tabs.
+function tabsBar() {
+  const links = SECTIONS.map(({ key, anchor }) => `<a id="atelier-tab-${anchor}" href="#${sectionId(anchor)}">${e(TEXTS.sections[key])}</a>`)
+
+  return `<nav data-tabs aria-label="${e(TEXTS.tabs)}">${links.join('')}</nav>`
 }
 
 // Entries the page does not know: listed after the sections.
@@ -152,17 +173,34 @@ function header(model) {
   return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p>${NOT_FETCHED.includes(model.fetch.outcome) ? `<p><strong>${e(TEXTS.notFetched)}</strong></p>` : ''}</header>`
 }
 
-const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
+// The bar of the tabs, of a known height, stays at the top of the window, however the page scrolls; what is brought to the screen or
+// laid beside the page stays under it. The open tab is bold and underlined, not only colored.
+const TABS_STYLE = [
+  ':root{--tabs-height:3rem}',
+  'body{padding-top:var(--tabs-height)}',
+  '[data-tabs]{position:fixed;top:0;left:0;right:0;z-index:2;box-sizing:border-box;height:var(--tabs-height);display:flex;gap:.25rem;align-items:center;overflow-x:auto;padding:0 1.5rem;background:#fff;border-bottom:1px solid #888;white-space:nowrap}',
+  '[data-tabs] a{color:inherit;padding:.25rem .75rem;border:1px solid transparent}',
+  '[data-tabs] a[aria-selected=true]{font-weight:bold;text-decoration:none;border-color:#888;box-shadow:inset 0 -3px #222}',
+  '[data-tabs] a:focus-visible{outline:2px solid #0b57d0;outline-offset:-2px}',
+  'section{scroll-margin-top:var(--tabs-height)}',
+].join('')
+
+const STYLE = 'body{font-family:system-ui,sans-serif;margin:0 1.5rem 1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
 
 // The one executable script: the functions of the embedded modules as written there, then the code that
-// starts the tables and the popup, judges the age at the display date and marks the halted items by
+// starts the panel of the history, the tabs, the tables and the popup, judges the age at the display date and
+// marks the halted items by
 // `textContent` (no datum of the model in it).
 function pageScript() {
   // The object that gives to a function of the page the functions that `module` exports.
   const helpersOf = (module) => `{ ${Object.keys(module).join(', ')} }`
-  const functions = [script, tableScript, popupScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
+  const functions = [script, tableScript, popupScript, historyScript, tabsScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
   const run = `
 (function () {
+  // Before the popup: Escape closes the panel only when the popup is not open.
+  startHistoryPanel(document)
+  // Before the tables: a row that a link leads to is brought to the screen once its section is shown.
+  startTabs(document)
   var tableHelpers = ${helpersOf(tableScript)}
   document.querySelectorAll('[data-table]').forEach(function (element) { startTable(element, tableHelpers) })
 
@@ -180,23 +218,15 @@ function pageScript() {
 
 // The page of `model` (contract of types/overview.d.ts), as one HTML document.
 export function renderOverviewPage(model) {
-  const drawn = {
-    workItems: workItemsSection,
-    relations: relationsSection,
-    followUps: followUpsSection,
-    problems: problemsSection,
-    history: historySection,
-  }
   const writers = { e, link: linkWriter(model, e) }
-  const sections = SECTIONS.map((section) => {
-    const entry = model.unavailable.find((candidate) => candidate.section === section)
-    return entry ? unavailableSection(entry) : drawn[section](model, writers)
-  })
+  const sections = SECTIONS.map((section) => sectionHtml(section, model, writers))
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>
-<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}${POPUP_STYLE}</style></head>
+<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABS_STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}${HISTORY_STYLE}${POPUP_STYLE}</style></head>
 <body>
+${tabsBar()}
 <main>${header(model)}${sections.join('')}</main>
+${historyPanelHtml(model, writers)}
 ${popupHtml(e)}
 <script type="application/json" id="atelier-overview">${embedJson(model)}</script>
 <script>${pageScript()}</script>

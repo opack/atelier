@@ -27,7 +27,7 @@ export const TABLE_STYLE = [
   '.sort-keys button::after{margin-left:.2em}',
   // The row that a link leads to stays clear of the edge of the window, and is highlighted for a while:
   // `startTable` gives it the class. The highlight fades out, at once when the reader asks for less motion.
-  'tbody tr{scroll-margin-top:3rem}',
+  'tbody tr{scroll-margin-top:var(--tabs-height)}',
   '.reached{animation:atelier-reached 1.5s}',
   '@keyframes atelier-reached{0%,60%{background:#ffd54a}}',
   '@media (prefers-reduced-motion:reduce){.reached{animation-timing-function:step-end}}',
@@ -73,23 +73,24 @@ export function identifierChoices(ids) {
   return [...new Set(ids)].sort(compareWorkItemIds).map((id) => [id, id])
 }
 
-const classAttribute = (centered) => (centered ? ' class="centered"' : '')
+// What the header and the cells of a column share; `attributes`: its own, already written.
+const columnAttributes = ({ centered, attributes = '' }) => (centered ? ' class="centered"' : '') + attributes
 
 // `sortValue`: the rank by which a cell is sorted when its text does not give its order, null when empty;
 // `sortValues`: those ranks by key, for a column with several keys. `tieValue`: the rank that orders equal
 // cells, ascending whatever the direction.
-function cellHtml({ html, sortValue, sortValues, tieValue, searched = false }, centered) {
+function cellHtml({ html, sortValue, sortValues, tieValue, searched = false }, column) {
   const ranks = sortValues ?? (sortValue === undefined ? {} : { value: sortValue })
   const sortAttributes = Object.entries(ranks).map(([key, rank]) => ` data-sort-${key}="${rank ?? ''}"`).join('')
   const tieAttribute = tieValue === undefined ? '' : ` data-tie-value="${tieValue ?? ''}"`
   const searchedAttribute = searched ? ' data-searched' : ''
 
-  return `<td${classAttribute(centered)}${sortAttributes}${tieAttribute}${searchedAttribute}>${html}</td>`
+  return `<td${columnAttributes(column)}${sortAttributes}${tieAttribute}${searchedAttribute}>${html}</td>`
 }
 
 // The row of `item`, one cell by column; `attributes`: those of the row, already escaped.
 export function rowHtml(item, columns, attributes, writers) {
-  const cells = columns.map((column) => cellHtml(column.cell(item, writers), column.centered))
+  const cells = columns.map((column) => cellHtml(column.cell(item, writers), column))
 
   return `<tr ${attributes}>${cells.join('')}</tr>`
 }
@@ -107,10 +108,11 @@ function sortKeysHtml(title, sortKeys, e) {
 }
 
 // The header of a column: its title as its sort button, or followed by the buttons of its `sortKeys`.
-function headerHtml({ key, sortKeys, centered }, title, e) {
+function headerHtml(column, title, e) {
+  const { key, sortKeys } = column
   const content = sortKeys ? sortKeysHtml(title, sortKeys, e) : sortButtonHtml('value', title, e)
 
-  return `<th scope="col"${classAttribute(centered)} aria-sort="none" data-column="${key}">${content}</th>`
+  return `<th scope="col"${columnAttributes(column)} aria-sort="none" data-column="${key}">${content}</th>`
 }
 
 // The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
@@ -119,7 +121,7 @@ function resultHtml(total, e) {
 }
 
 // A table with, above it, its controls and the number of rows shown. `columns`: in order,
-// { key, cell, sortKeys?, centered? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort it, `cell`
+// { key, cell, sortKeys?, centered?, attributes? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort it, `cell`
 // giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key.
 export function tableHtml({ columns, titles, rows, controls, noResult }, e) {
   const heads = columns.map((column) => headerHtml(column, titles[column.key], e))

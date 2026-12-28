@@ -18,7 +18,7 @@ export const POPUP_STYLE = [
   // The focus outline of an identifier without a link stays inside its box, which the popup does not cover.
   '.identifier[tabindex]{padding:0 4px;margin:0 -4px}',
   '.identifier[tabindex]:focus-visible{outline:2px solid #0b57d0;outline-offset:-2px}',
-  `#${POPUP_ID}{position:absolute;z-index:1;box-sizing:border-box;width:max-content;max-width:min(28rem,90vw);max-height:45vh;overflow-y:auto}`,
+  `#${POPUP_ID}{position:absolute;z-index:3;box-sizing:border-box;width:max-content;max-width:min(28rem,90vw);max-height:45vh;overflow-y:auto}`,
   `#${POPUP_ID}{padding:.5rem .75rem;background:#fff;color:#1a1a1a;border:1px solid #555;border-radius:.3rem;box-shadow:0 2px 8px #0004;overflow-wrap:anywhere}`,
   `#${POPUP_ID}{animation:atelier-popup-in 0s .15s backwards}`,
   '@keyframes atelier-popup-in{from{opacity:0}}',

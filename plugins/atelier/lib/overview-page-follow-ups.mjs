@@ -114,10 +114,10 @@ function table(model, writers) {
   return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, noResult: TEXTS.followUps.noResult }, e)
 }
 
-// The whole section: its heading gives the number of follow-ups.
-export function followUpsSection(model, { e, link }) {
+// The content of the section: its heading gives the number of follow-ups.
+export function followUpsContent(model, { e, link }) {
   const count = model.followUps.length
   const body = count ? table(model, { e, link }) : `<p>${e(TEXTS.followUps.none)}</p>`
 
-  return `<section><h2>${e(TEXTS.followUps.title(count))}</h2>${body}</section>`
+  return `<h2>${e(TEXTS.followUps.title(count))}</h2>${body}`
 }

@@ -278,7 +278,7 @@ Dans le JSON de `atelier list --problems` (et la clé `problems` de `atelier ove
 
 ### L’historique de la vue d’ensemble
 
-La section « Historique » d’`atelier overview` est reconstruite depuis git et les documents, tels que la copie de travail les connaît :
+L’historique de la page d’`atelier overview` (colonne « Historique » et « Sans chantier ») est reconstruit depuis git et les documents, tels que la copie de travail les connaît :
 
 - **Clone superficiel** (cas par défaut des sessions cloud) : les commits antérieurs à la limite manquent, et des décisions de la période peuvent manquer avec eux. Une décision dont le premier commit connu est à la limite n’est montrée à aucun commit : rien ne prouve qu’elle y a été prise. La page porte la mention « Historique incomplet ». `git fetch --unshallow` récupère les commits manquants.
 - **Débrayage attribué à tort dans un clone superficiel** : un débrayage de la branche par défaut, sans identifiant dans son sujet ni décision, peut être rattaché à un chantier, quand cette branche a avancé de plus que la profondeur du clone.
@@ -288,6 +288,8 @@ La section « Historique » d’`atelier overview` est reconstruite depuis git e
 - **Dossier des chantiers déplacé** : les documents se lisent aux chemins actuels. Le commit du déplacement passe pour le premier de chaque décision antérieure.
 - **Adresses** : atelier ne lit aucune adresse de git, et réduit une adresse de forme courante trouvée dans un nom d’auteur à sa partie avant « @ ». Une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle. Le sujet d’un commit, la raison d’un débrayage, le signataire et le verdict sont montrés tels qu’écrits.
 - **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
+- **Chantiers masqués** : l’historique d’un chantier clos, livré ou abandonné se lit avec « Montrer les clos ».
+- **Sans JavaScript** : la colonne « Historique » n’est pas montrée, seuls la période et « Sans chantier » se lisent.
 
 ### Les arguments sous PowerShell et cmd
 

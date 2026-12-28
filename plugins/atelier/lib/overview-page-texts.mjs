@@ -1,5 +1,5 @@
-// Texts of the page of the overview (FEAT-87). Pure: the texts of the sections « Incohérences » and « Historique »
-// are kept with their sections.
+// Texts of the page of the overview (FEAT-87). Pure: the texts of the section « Incohérences » and of the history
+// are kept with them.
 
 import { HISTORY_PAGE_TEXTS } from './overview-page-history.mjs'
 import { PROBLEMS_PAGE_TEXTS } from './overview-page-problems.mjs'
@@ -27,7 +27,7 @@ const STATES = {
 // Those of a follow-up resumed by a work item: an abandoned one resumes nothing.
 const { abandoned, ...RESUMED_STATES } = STATES
 
-// Every text shown by the page (to translate as one block; the sections « Incohérences » and « Historique » are
+// Every text shown by the page (to translate as one block; the section « Incohérences » and the history are
 // `problems` and `history`, kept in overview-page-problems.mjs and overview-page-history.mjs). A function takes the datum it speaks of.
 export const TEXTS = {
   title: 'Vue d’ensemble',
@@ -108,7 +108,8 @@ export const TEXTS = {
   graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
   problems: PROBLEMS_PAGE_TEXTS,
   history: HISTORY_PAGE_TEXTS,
-  sections: { workItems: 'Chantiers', followUps: 'Suites ouvertes', problems: 'Incohérences', history: 'Historique', relations: 'Relations' },
+  sections: { workItems: 'Chantiers', followUps: 'Suites ouvertes', problems: 'Incohérences', relations: 'Relations' },
+  tabs: 'Sections de la page',
   // Reasons of unavailability by code; an unknown code is shown as written.
   unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
   unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
@@ -135,6 +136,7 @@ export const TEXTS = {
       progress: 'Avancement',
       causes: 'Causes',
       branch: 'Branche',
+      history: 'Historique',
     },
     typeFilter: 'Type',
     showClosed: SHOW_CLOSED,
