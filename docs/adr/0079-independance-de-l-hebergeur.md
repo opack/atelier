@@ -1,6 +1,6 @@
 # 0079. Atelier ne parle à un dépôt distant que par git, jamais par un hébergeur ni ses outils
 
-- Date :
+- Date : 2026-12-28
 - Chantiers d'origine : FEAT-146
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)

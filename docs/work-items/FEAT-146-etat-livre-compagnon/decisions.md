@@ -126,3 +126,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : une simple convention de `CLAUDE.md`, parce que c'est un principe d'architecture, avec ses options écartées et ses coûts ; `CLAUDE.md` y renverra en une ligne (tranche 6).
 - Conséquence : texte précisé avant son acceptation (AD15 à AD20) : titre resserré, l'agent peut créer une PR à la demande de l'utilisateur.
 - Portée : projet, ADR 0079
+
+## 2026-12-28 : ADR 0079 acceptée par Opack
