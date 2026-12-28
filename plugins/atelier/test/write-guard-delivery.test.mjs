@@ -3,11 +3,9 @@ import { describe, it } from 'node:test'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { decide } from './helpers.mjs'
 
-// The delivery fields of the spec header: written by `atelier record-pr` and `atelier record-delivery`,
-// never by the edit tools.
+// The delivery field of the spec header: written by `atelier record-delivery`, never by the edit tools.
 
 const VALUES = {
-  pr_url: ['https://github.com/client/app/pull/7', 'https://github.com/client/app/pull/8'],
   delivered_at: ['2026-12-20', '2026-12-21'],
 }
 

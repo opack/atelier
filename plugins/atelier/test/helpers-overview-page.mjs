@@ -27,6 +27,7 @@ function workItemOf(id, fields = {}) {
     location: null,
     closed: false,
     awaitingDelivery: false,
+    delivery: null,
     parent: [],
     dependsOn: [],
     origin: [],
@@ -36,10 +37,10 @@ function workItemOf(id, fields = {}) {
   }
 }
 
-// A model of the contract (schemaVersion 3); `fields` replaces the defaults.
+// A model of the contract (schemaVersion 4); `fields` replaces the defaults.
 function modelOf(fields = {}) {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     generatedAt: '2026-12-08T18:30:00.000Z',
     mode: 'project',
     referenceBranch: 'origin/main',

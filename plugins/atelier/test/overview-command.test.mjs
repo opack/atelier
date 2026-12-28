@@ -7,7 +7,7 @@ import { commitAll, overviewOf, overviewWorld, run } from './helpers-overview.mj
 // repository. The keys and the codes are the contract (ADR 0024).
 
 const TOP_LEVEL_KEYS = ['fetch', 'followUps', 'generatedAt', 'history', 'mode', 'problems', 'ready', 'referenceBranch', 'relations', 'schemaVersion', 'unavailable', 'workItems']
-const WORK_ITEM_KEYS = ['awaitingDelivery', 'branch', 'causes', 'closed', 'createdAt', 'dependsOn', 'id', 'location', 'lot', 'origin', 'parent', 'replaces', 'slice', 'state', 'status', 'step', 'title', 'type']
+const WORK_ITEM_KEYS = ['awaitingDelivery', 'branch', 'causes', 'closed', 'createdAt', 'delivery', 'dependsOn', 'id', 'location', 'lot', 'origin', 'parent', 'replaces', 'slice', 'state', 'status', 'step', 'title', 'type']
 
 // `atelier list --all --json`, parsed (exit code 0 checked).
 function listedAll(directory) {
@@ -29,10 +29,10 @@ describe('atelier overview --json', () => {
     return found
   }
 
-  it('sort en code 0 un JSON aux clés de premier niveau du contrat, schemaVersion 3, date ISO, mode projet, branche de référence résolue [FEAT-87 AC-1]', () => {
+  it('sort en code 0 un JSON aux clés de premier niveau du contrat, schemaVersion 4, date ISO, mode projet, branche de référence résolue [FEAT-87 AC-1]', () => {
     const model = modelOf()
     assert.deepEqual(Object.keys(model).sort(), TOP_LEVEL_KEYS)
-    assert.equal(model.schemaVersion, 3)
+    assert.equal(model.schemaVersion, 4)
     assert.match(model.generatedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/)
     const age = Date.now() - Date.parse(model.generatedAt)
     assert.ok(age >= 0 && age < 10 * 60 * 1000, `generatedAt n’est pas l’heure de la génération : ${model.generatedAt}`)

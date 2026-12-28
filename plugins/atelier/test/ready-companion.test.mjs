@@ -51,4 +51,19 @@ describe('atelier list --ready in a companion', () => {
 
     assert.deepEqual({ companion: status(companion), project: status(project) }, before)
   })
+
+  it('une dépendance done mais pas livrée chez le client est levée [FEAT-146 AC-10]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([], { branchFormat: null })
+    writeWorkItem(companion, { id: 'FIX-10', status: 'done', relations: { reviewed_commit: 'a'.repeat(40) } })
+    writeWorkItem(companion, { id: 'FEAT-3', relations: { rel_depends_on: 'FIX-10' } })
+    commitAll(companion)
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+
+    const run = inClient(clientWithDecoys(), configDir, 'list', '--ready', '--json')
+    assert.equal(run.status, 0, run.output)
+    const { ready, blocked } = JSON.parse(run.stdout)
+    assert.deepEqual(ready.map((item) => item.id), ['FEAT-3'])
+    assert.deepEqual(blocked, [])
+  })
 })
