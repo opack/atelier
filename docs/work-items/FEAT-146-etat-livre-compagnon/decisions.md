@@ -68,3 +68,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : le remplacement à la main du lien d'une PR fusionnée par celui d'une PR ouverte peut ramener un chantier pas enregistré à « Clos » (AD8) ; à écrire dans les limites du site.
 
 ## 2026-12-27 : ADR 0068 acceptée par Opack
+
+## 2026-12-28 : les PR se cherchent par `gh pr list --search`
+- Contexte : essai de l'utilisateur sous Windows avec le hash complet : une PR fusionnée et une PR fermée sans fusion sont retrouvées, avec leur état.
+- Écarté : `gh api search/issues`, parce qu'il est limité à 30 appels par minute, demande de fournir le dépôt et ne rend pas l'état « fusionnée » directement.
+- Conséquence : une PR fusionnée qui cite le hash complet d'un autre chantier pourrait compter à tort. Cas pas essayé et rare : une limite sur le site, pas de code. Sur ce dépôt, trois PR qui citent un hash court ne remontent pas à la recherche du hash complet.
+
+## 2026-12-28 : seul un chantier clos s'enregistre comme livré
+- Écarté : accepter un brouillon ou un chantier abandonné, parce que la livraison complète `done` (ADR 0068) et ne le remplace pas.
+
+## 2026-12-28 : la tranche des skills, des templates et du site se fait sans TDD
+- Écarté : le TDD du chantier, parce que ces textes n'ont pas d'entrée et de sortie à vérifier ; la spec prévoit un essai à la revue.
