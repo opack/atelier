@@ -74,8 +74,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : `gh api search/issues`, parce qu'il est limité à 30 appels par minute, demande de fournir le dépôt et ne rend pas l'état « fusionnée » directement.
 - Conséquence : une PR fusionnée qui cite le hash complet d'un autre chantier pourrait compter à tort. Cas pas essayé et rare : une limite sur le site, pas de code. Sur ce dépôt, trois PR qui citent un hash court ne remontent pas à la recherche du hash complet.
 
-## 2026-12-28 : seul un chantier clos s'enregistre comme livré
-- Écarté : accepter un brouillon ou un chantier abandonné, parce que la livraison complète `done` (ADR 0068) et ne le remplace pas.
+## 2026-12-28 : `atelier record-pr` refuse un brouillon et un chantier abandonné
+- Contexte : AC-7 ne parle que d'un chantier signé ou `done`.
+- Écarté : accepter tous les statuts, parce qu'un brouillon n'a pas encore de code et que le lien d'un chantier abandonné n'est jamais lu.
 
 ## 2026-12-28 : la tranche des skills, des templates et du site se fait sans TDD
 - Écarté : le TDD du chantier, parce que ces textes n'ont pas d'entrée et de sortie à vérifier ; la spec prévoit un essai à la revue.
