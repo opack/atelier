@@ -10,7 +10,7 @@ Chemins relatifs à `plugins/atelier/`, sauf le site.
 - `lib/slices-plan.mjs` (nouveau) : lecteur du plan ; n'importe pas `slices.mjs`, qui en dérive ses lectures.
 - `lib/common-tables.mjs` (nouveau) : lecture de tableau, reprise de `epic-lots.mjs` et partagée avec lui.
 - `lib/agent-settings.mjs` : `PLAN_AGENTS` (les cinq sous-agents réglables) et la source `plan`.
-- `lib/` : `slices`, `epic-lots`, `vocabulary`, `decisions-slices`, `work-item-facts`, `list`, `overview`, `overview-page-texts`, `overview-page-work-items`, `next-step`, `review`.
+- `lib/` : `common`, `slices`, `epic-lots`, `vocabulary`, `decisions-slices`, `decisions-proofs`, `work-item-facts`, `list`, `overview`, `overview-page-texts`, `overview-page-work-items`, `next-step`, `review`.
 - `lib/cli/` : `language`, `next-step`, `stop-hook`, `title`, `agent-settings`, `tdd`, `review`, `close`, `slices`, `decisions`, et les modules des autres commandes d'AC-7.
 - `types/overview.d.ts` : nouveau code d'étape `plan-unreadable`, `schemaVersion` inchangé.
 - `templates/plan.md`, `templates/en/plan.md`.
