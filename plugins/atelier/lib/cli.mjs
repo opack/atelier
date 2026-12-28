@@ -15,6 +15,7 @@ import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandDecisions } from './cli/decisions.mjs'
+import { commandRecordDelivery, commandRecordPr } from './cli/delivery.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
 import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
 import { commandEpicLot } from './cli/epic-lots.mjs'
@@ -76,6 +77,8 @@ export const commands = {
   'set-tdd': commandSetTdd,
   'set-reviewed': commandSetReviewed,
   'record-review': commandRecordReview,
+  'record-delivery': commandRecordDelivery,
+  'record-pr': commandRecordPr,
   'close-check': commandCloseCheck,
   'tests-changed': commandTestsChanged,
   'review-ids': commandReviewIds,
