@@ -10,7 +10,7 @@ import { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, plan
 // followed (`slice_tdd`); « code » is what reviewCodeFiles keeps of the files it really changed, tests included.
 // Contract of the JSON: see helpers-decisions.mjs, and for the entries of category 3:
 //   work item signed `tdd: yes`: one entry per slice, `reference` « tranche N », `reason` holding the one the
-//     plan gives (`TDD : non (raison)`), `commit` that of its line of the plan (`null` for a slice no
+//     plan gives (« Détail » of the « TDD » row of the slice), `commit` that of this row (`null` for a slice no
 //     longer in the plan, whose defect is « retirée du plan », never « pas encore commitée »).
 //   work item signed `tdd: no`: one entry for all, `reference` « TDD écarté à la signature : tranches 2, 3 »,
 //     `commit` that of the `signed_at` line; the plan owes no reason.
@@ -127,6 +127,23 @@ describe('atelier decisions: the slices without TDD of a work item in TDD', () =
 })
 
 describe('atelier decisions: a slice without TDD with a defect', () => {
+  it('le « Détail » de la ligne TDD est donné tel quel comme raison ; sans « Détail », la raison est signalée absente [FEAT-134 AC-22]', () => {
+    const detail = 'Textes (site, doc) : relus en `revue` — sans logique, AC-1 compris'
+    // The « Détail » of another row is never taken for the reason.
+    const unexplainedSlice = { ...withoutTdd(), agents: { implementer: { model: 'fable', detail: 'cœur de la règle' } } }
+    const { directory } = slicedRepository({ plan: planOfSlices([inTdd, withoutTdd(detail), unexplainedSlice]) })
+    startSlice(directory, 2, 'no')
+    commitCode(directory, 'two')
+    startSlice(directory, 3, 'no')
+    commitCode(directory, 'three')
+    const decisions = decisionsOf(directory)
+    const [explained, unexplained] = ['tranche 2', 'tranche 3'].map((reference) => entryOf(decisions, reference))
+    assert.equal(explained.reason, detail)
+    assert.deepEqual(explained.problems, [])
+    assert.equal(unexplained.reason, '')
+    assertLine(unexplained.problems.join('\n'), [/raison/, /« Détail »/])
+  })
+
   it('une tranche dont le plan ne donne pas la raison est signalée [FEAT-82 AC-5]', () => {
     const { directory, planned } = slicedRepository({ plan: planOfSlices([inTdd, withoutTdd()]) })
     startSlice(directory, 2, 'no')

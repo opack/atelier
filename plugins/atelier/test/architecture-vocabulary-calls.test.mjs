@@ -129,6 +129,7 @@ describe('vocabulaire donné à chaque appel dans lib/', () => {
 
   it('les fonctions qui reçoivent le texte d’un plan ou les entrées de réouverture et de regel prennent un vocabulaire, que la règle exige à chaque appel [FEAT-62 AC-15]', () => {
     const readers = {
+      'slices-plan.mjs': ['planForm'],
       'slices.mjs': ['planSlices', 'planSliceCount', 'sliceDeclaredNoCode', 'noCodeSlices'],
       'tdd.mjs': ['reopenTestsEntry', 'refreezeTestsEntry', 'isRefreeze', 'lastPendingReopening', 'reopeningStartOf'],
       'new-tests.mjs': ['testsStartOf'],

@@ -249,7 +249,7 @@ describe('closing of a follow-up of another work item in a slice', () => {
     const slices = [1, 2, 3].map((number) => ({ criteria: [`AC-${number}`], tdd: 'no', noCode: number === 2 }))
     const plan = `# Plan : FEAT-20\n\n${slicesSection(slices)}`
     const output = assertRefusedAsEmpty(closeFollowUp(secondSlice({ plan })), 2)
-    assert.match(output, /déclarée « sans livrable de code »/)
+    assert.match(output, /déclarée « Livrable : sans code »/)
   })
 
   it('une fermeture annulée par git revert ne compte pas, son annulation non plus [FIX-130 AC-4]', () => {

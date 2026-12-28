@@ -76,7 +76,7 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
   })
 })
 
-// Plan of three slices: the second with the TDD `second` (no declaration when null), the others in TDD.
+// Plan of three slices: the second with the TDD `second` ('yes' or 'no'), the others in TDD.
 function planWithSecond(second) {
   return `# Plan : FEAT-20\n\n${slicesSection([{ criteria: ['AC-1'] }, { tdd: second }, { criteria: ['AC-3'] }])}`
 }
@@ -98,9 +98,6 @@ describe('slice TDD across transitions and commands', () => {
     const withTdd = reviewed('yes')
     assert.equal(withTdd.values.slice_tdd, 'yes')
     assert.match(withTdd.message, /\/atelier:write-tests/)
-    const undeclared = reviewed(null)
-    assert.equal(undeclared.values.slice_tdd, '')
-    assert.match(undeclared.message, /\/atelier:write-tests/)
   })
 
   it('en tranche sans TDD, la prochaine étape le dit et renvoie vers /atelier:build puis la revue [FIX-20 AC-6]', () => {

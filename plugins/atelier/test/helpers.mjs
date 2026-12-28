@@ -184,13 +184,12 @@ function assertLine(output, patterns, label = patterns.join(' + ')) {
 
 const epicPlan = { 'plan.md': '# Plan : EPIC-5\n\n## Lots\n- FEAT-6, FEAT-7\n' }
 
-// A plan whose « Tranches » section has first-level entries numbered `numbers` (sub-lists and
-// comments around, and a numbered list in another section, which must be ignored), all of them with
-// the TDD `tdd` ('yes' or 'no').
+// A plan whose « Tranches » section has slices numbered `numbers` (a comment, free text and the numbered
+// titles of another section around, which must be ignored), all of them with the TDD `tdd` ('yes' or 'no').
 function planOf(numbers, { tdd = 'yes' } = {}) {
-  const slices = numbers.map((number) => ({ number, criteria: [`AC-${number}`], tdd, text: '1. sous-étape' }))
-  const section = slicesSection(slices, { intro: '<!-- 1. <tranche> — AC couverts : AC-1\n2. exemple -->' })
-  return `# Plan : FEAT-20\n\n## Approche\nTexte.\n\n${section}\n## Risques et points d'attention\n1. pas une tranche\n2. toujours pas\n3. non\n4. non\n5. non\n`
+  const slices = numbers.map((number) => ({ number, criteria: [`AC-${number}`], tdd, text: '1. une étape\n2. une autre' }))
+  const section = slicesSection(slices, { intro: '<!-- ### 1. <tranche>\n### 9. exemple -->' })
+  return `# Plan : FEAT-20\n\n## Approche\nTexte.\n\n${section}\n## Risques et points d'attention\n### 8. pas une tranche\n1. un risque\n`
 }
 const threeSlices = planOf([1, 2, 3])
 

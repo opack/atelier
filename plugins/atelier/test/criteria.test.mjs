@@ -43,7 +43,7 @@ describe('section obligatoire de critères dans check-spec', () => {
 })
 
 describe('couverture d’une tranche du plan', () => {
-  it('le segment « AC couverts » donne les critères de la tranche [TEC-37 AC-3]', () => {
+  it('le champ « AC couverts » donne les critères de la tranche [TEC-37 AC-3]', () => {
     assert.deepEqual(planSlices(planOf({ criteria: ['AC-1', 'AC-2'] })), [
       { number: 1, criteria: ['AC-1', 'AC-2'], tdd: 'yes' },
     ])

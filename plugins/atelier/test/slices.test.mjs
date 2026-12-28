@@ -11,7 +11,7 @@ import { commit, makeRepository, pointTo, workItemDirectoryOf, writeWorkItem } f
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, GIT_ENV, writeRegistry } from './helpers-companion.mjs'
 
 describe('plan and current slice', () => {
-  it('compte les entrées numérotées de premier niveau de « Tranches » (sous-listes, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
+  it('compte les sous-sections numérotées de « Tranches » (texte libre, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
     assert.equal(planSliceCount(threeSlices), 3)
     assert.equal(planSliceCount(threeSlices.replace(/\n/g, '\r\n')), 3, 'plan en CRLF')
   })

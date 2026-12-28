@@ -4,8 +4,8 @@ import { atelierOk, atelierRun, commit, commitFiles, git, headOf, makeSlicedRepo
 import { slicesSection, writeReview } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
-// A slice that the plan declares without code deliverable (« — sans livrable de code » at the end of
-// its entry): outside a companion, `set-reviewed` accepts it once a document of the work item's
+// A slice that the plan declares without code deliverable (« Livrable : sans code » in its table of
+// configuration): outside a companion, `set-reviewed` accepts it once a document of the work item's
 // folder other than spec.md and review.md was committed since the start of the slice, and `status`
 // proposes its review. An undeclared slice keeps the « tranche vide » refusal of FIX-48.
 
@@ -80,10 +80,10 @@ describe('slice declared without code deliverable: set-reviewed', () => {
     }
   })
 
-  it('le refus d’une tranche déclarée vide nomme la déclaration « sans livrable de code » [TEC-64 AC-11]', () => {
+  it('le refus d’une tranche déclarée vide nomme la déclaration « Livrable : sans code » [TEC-64 AC-11]', () => {
     const directory = atSliceTwo()
     commitFiles(directory, { [`${ownFolder}/review.md`]: '# Revue\n' }, 'docs(work-items): [FEAT-20] review')
-    assert.match(assertRefusedAsEmpty(directory, 'revue seule'), /sans livrable de code/i)
+    assert.match(assertRefusedAsEmpty(directory, 'revue seule'), /Livrable : sans code/)
   })
 
   it('un document du dossier du chantier apporté par une fusion de la branche par défaut ne compte pas [TEC-64 AC-11]', () => {
@@ -98,11 +98,10 @@ describe('slice declared without code deliverable: set-reviewed', () => {
     assertAccepted(directory, 'document commité après la fusion')
   })
 
-  it('la déclaration se lit en fin de ligne de tranche, casse et tiret ignorés, plan en CRLF compris [TEC-64 AC-11]', () => {
+  it('la déclaration se lit dans le tableau de la tranche, casse ignorée, plan en CRLF compris [TEC-64 AC-11]', () => {
     const spellings = {
-      'tiret cadratin': planWith(),
-      'tiret demi-cadratin, majuscules': planWith().replace(' — sans livrable de code', ' – Sans Livrable De Code'),
-      'capitales, CRLF': planWith().replace(' — sans livrable de code', ' — SANS LIVRABLE DE CODE').replace(/\n/g, '\r\n'),
+      'telle que l’écrit le template': planWith(),
+      'capitales, CRLF': planWith().replace('| Livrable | sans code |', '| LIVRABLE | SANS CODE |').replace(/\n/g, '\r\n'),
     }
     for (const [label, plan] of Object.entries(spellings)) {
       const directory = atSliceTwo(plan)
@@ -117,7 +116,7 @@ describe('slice not declared without code deliverable: set-reviewed', () => {
     const plans = {
       'aucune déclaration': planWith({ noCodeSlice: null }),
       'tranche suivante déclarée, pas la tranche en cours': planWith({ noCodeSlice: 3 }),
-      'mots dans le titre, pas en segment de fin': planWith({ noCodeSlice: null, secondTitle: 'Journal sans livrable de code' }),
+      'mots dans le titre, pas dans le tableau': planWith({ noCodeSlice: null, secondTitle: 'Journal, Livrable : sans code' }),
     }
     for (const [label, plan] of Object.entries(plans)) {
       const directory = atSliceTwo(plan)
@@ -168,7 +167,7 @@ describe('slice declared without code deliverable: check-plan', () => {
   it('check-plan refuse une tranche déclarée sans livrable de code et « TDD : oui » [TEC-64 AC-11]', () => {
     const result = checkPlan(tecPlan('yes'))
     assert.equal(result.status, 2, result.output)
-    const line = result.output.split(/\r?\n/).find((candidate) => /sans livrable de code/i.test(candidate))
+    const line = result.output.split(/\r?\n/).find((candidate) => /Livrable : sans code/.test(candidate))
     assert.ok(line, result.output)
     assert.match(line, /Tranche 2/)
     assert.match(line, /TDD : oui/)
@@ -239,7 +238,7 @@ describe('slice declared without code deliverable: review commit of the previous
 })
 
 describe('slice declared without code deliverable: companion refusal', () => {
-  it('en compagnon, le refus d’une tranche déclarée ne cite pas la déclaration « sans livrable de code » [TEC-64 AC-11]', () => {
+  it('en compagnon, le refus d’une tranche déclarée ne cite pas la déclaration « Livrable : sans code » [TEC-64 AC-11]', () => {
     const configDir = configDirectory()
     const project = clientWithDecoys()
     git(project, 'switch', '-q', '-c', 'feature/login')
@@ -260,6 +259,6 @@ describe('slice declared without code deliverable: companion refusal', () => {
     const result = inClient(project, configDir, 'set-reviewed')
     assert.equal(result.status, 2, result.output)
     assert.match(result.output, emptySlice)
-    assert.doesNotMatch(result.output, /sans livrable de code/i)
+    assert.doesNotMatch(result.output, /sans code/i)
   })
 })
