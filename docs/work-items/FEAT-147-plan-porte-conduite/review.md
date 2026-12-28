@@ -28,3 +28,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Depuis OD2, le texte qui suit la parenthèse d'un niveau n'est pas contrôlé : « full (raison) ou light » est lu `full`.
 - Bilan de la revue : aucun bloquant ; RD1 corrigé, sans seconde revue (choix de l'utilisateur, deux lignes de texte).
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-28
+- Commit revu : 78c8b4806c90d82f9fb3c1e213e087d8d06a462a
+- Base : b4d8c7f7e8c37eee601970c640b2611c861012a2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. `readStatus` rend un objet à une seule clé depuis OD4 | `plugins/atelier/lib/cli/next-step.mjs:140`, `plugins/atelier/lib/cli/autopilot.mjs:43` | corrigé (51dfb68) |
+
+- Informations :
+  - `workItem.needsPlan` vaut aussi `true` pour un brouillon et pour un chantier clos sans niveau écrit ; un futur lecteur devra regarder le statut d'abord, comme le bandeau.
+  - Un `slice_tdd` illisible est lu comme absent (phase `none`) ; seule la CLI écrit ce champ, et `check-plan` affiche l'écart.
+  - Le type `BandWorkItem` ne sert que de documentation.
+  - `lib/tdd.mjs` cite encore l'ADR 0063 et des skills décrivent un `SPIKE` hors du cycle : tranches 7 et 8.
+- Bilan de la revue : aucun bloquant ; RD2 corrigé, sans seconde revue (choix de l'utilisateur, 7 lignes couvertes par des tests).
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
