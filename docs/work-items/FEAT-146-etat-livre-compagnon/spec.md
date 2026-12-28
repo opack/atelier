@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068, 0078
 slice_tdd: yes
 tests_reviewed_at: 2026-12-28
-tests_commit: 
+tests_commit: 80f3fbf
 slice: 2
 overfit_checked_at: 
 slice_base: 1c454a98bafde6c58b48251dc179e420db17b86a
@@ -134,3 +134,4 @@ Dépôts git temporaires avec un remote local, fusionnés par commit de fusion, 
 - 2026-12-28 : la livraison se prouve par git seul (fusionner le commit revu dans la branche de référence n'y ajouterait rien) au lieu de se lire dans la PR avec `gh` ; `pr_url` et sa commande sont retirés, la déclaration à la main reste ; git 2.38 devient requis ; AC-7, AC-12 et AC-16 supprimés, AC-17 et AC-18 ajoutés, AC-1 à AC-5, AC-8, AC-9, AC-11 et AC-13 à AC-15 modifiés. Pourquoi : `gh` ne lit que GitHub, demande un outil connecté et ne répond pas dans une session cloud ; git vaut pour tout hébergeur, sans réglage.
 - 2026-12-28 : git 2.39 requis au lieu de 2.38, et seuls comptent les états de la branche de référence postérieurs au départ du chantier (AC-15 complété). Pourquoi : `git merge-tree --stdin` (git 2.39) simule toutes les fusions en un appel, ce que demande la règle de coût de l'ADR 0041 ; un chantier qui refait un code annulé passerait sinon pour livré avant sa fusion.
 - 2026-12-28 : tests rouverts (gel quitté : 1c454a98bafde6c58b48251dc179e420db17b86a) : spec amendée le 2026-12-28 (AC-7 supprimé) : retrait de pr_url et record-pr, livraison portée dans le modèle (schemaVersion 4)
+- 2026-12-28 : tests regelés : 80f3fbf

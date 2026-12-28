@@ -115,3 +115,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : « postérieurs au départ du chantier » (spec) se lit « que le commit revu ne contient pas déjà » (AD9). Un clone superficiel, fréquent dans une session cloud, laisse les chantiers anciens « non vérifiables » : à écrire dans les limites du site, avec la branche partagée et la déclaration que rien ne vérifie (AD10 à AD12).
 
 ## 2026-12-28 : ADR 0078 acceptée par Opack
+
+## 2026-12-28 : les tests ne parlent plus de `gh`, et ne dépendent pas de l'état d'un SPIKE signé
+- Contexte : `gh` n'est plus dans la conception. Un SPIKE signé sans plan est `in-progress` aujourd'hui ; FEAT-147, qui rend le plan obligatoire pour tous les types, changera cet état.
+- Écarté : attendre `in-progress` dans le test d'AC-1, parce qu'il casserait à la fusion de FEAT-147.
+- Conséquence : assertion et faux `gh` retirés du test d'AC-5 ; le chantier « rien à livrer, pas clos » du test d'AC-1 est un SPIKE en brouillon.
