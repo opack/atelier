@@ -145,12 +145,14 @@ function unusedChoiceProblems({ slices, workItemReview }, data, vocabulary) {
     problems.push(`${reviewTitle} : le plan a une seule tranche, dont la revue est celle du chantier ; retire la sous-section.`)
   }
   if (isSpikeWithoutTdd(data)) {
-    const configured = [
+    const choicesBySubsection = [
       ...slices.map((slice) => [`Tranche ${slice.number}`, slice.agents]),
       [reviewTitle, workItemReview.agents],
-    ].filter(([, agents]) => Object.keys(agents).length)
-    for (const [label] of configured) {
-      problems.push(`${label} : champ « ${agent} » refusé dans un SPIKE sans TDD, dont atelier ne connaît pas la tranche en cours.`)
+    ]
+    for (const [label, agents] of choicesBySubsection) {
+      if (Object.keys(agents).length) {
+        problems.push(`${label} : champ « ${agent} » refusé dans un SPIKE sans TDD, dont atelier ne connaît pas la tranche en cours.`)
+      }
     }
   }
   return problems

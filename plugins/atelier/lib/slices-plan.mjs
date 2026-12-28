@@ -223,12 +223,11 @@ function tableUnder(body) {
 // header cells as compared, and each row as { name, key, value, detail, cellCount, line }, `name`
 // being the field as written and `key` as compared.
 function tableOf(body) {
-  const [header, ...others] = tableUnder(body)
+  const [header, ...linesUnderHeader] = tableUnder(body)
   if (!header) {
     return null
   }
-  const under = others[0]?.text.trim() ?? ''
-  const rows = SEPARATOR_ROW.test(under) && under.includes('-') ? others.slice(1) : others
+  const rows = isSeparator(linesUnderHeader[0]) ? linesUnderHeader.slice(1) : linesUnderHeader
   return {
     header: cellTexts(header.text).map((cell) => comparable(cell)),
     rows: rows.map(({ text, line }) => {
@@ -237,6 +236,12 @@ function tableOf(body) {
       return { name, key: comparable(name), value, detail, cellCount: cells.length, line }
     }),
   }
+}
+
+// The « |---| » line under a header; a row of empty cells is not one.
+function isSeparator(entry) {
+  const text = entry?.text.trim() ?? ''
+  return SEPARATOR_ROW.test(text) && text.includes('-')
 }
 
 const cellTexts = (text) => rowCells(text, 0).map((cell) => cell.text)
