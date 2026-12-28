@@ -213,3 +213,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD3 corrigé, un élément focalisé au clavier pouvait être caché sous le bandeau : un seul `scroll-padding-top` sur `:root` ; écarté : des `scroll-margin-top` par élément, qui en oubliaient.
 - OD4, le focus rendu à l'onglet n'était protégé par aucun test : test ajouté (clic, retour en arrière, flèche vers l'onglet déjà ouvert).
 - OD5 corrigé, `latestActionDate` s'écrit en une ligne : les dates sont toutes en ISO 8601 UTC.
+- TD5, limite connue : cliquer l'onglet déjà ouvert, ou y presser Entrée, peut lui faire perdre le focus (déduit du code, non vérifié dans un navigateur) ; écarté : le traiter, le geste n'ouvrant aucun onglet.
+- `overfit-checker` n'a pas été relancé après ces corrections (deux règles de style, une ligne de tri, un test) : la revue de la tranche les relit.

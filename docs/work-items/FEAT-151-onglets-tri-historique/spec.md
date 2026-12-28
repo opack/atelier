@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-28
-tests_commit: 
+tests_commit: 01ec68f
 slice: 3
 overfit_checked_at: 
 slice_base: 7c49eefb4dc081f9bb7e34e3ad540ab81cc39028
@@ -158,3 +158,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
 - 2026-12-28 : tests rouverts (gel quitté : 8595afc) (Claude) : U6, AC-6 : la colonne « Historique » se place après « État », pour rester visible à côté du panneau
 - 2026-12-28 : tests regelés : 324a01e
 - 2026-12-28 : tests rouverts (gel quitté : 324a01e) (Claude) : OD4, AC-1 : le focus rendu à l'onglet après un clic, un retour en arrière ou une flèche vers l'onglet déjà ouvert n'est vérifié par aucun test
+- 2026-12-28 : tests regelés : 01ec68f
