@@ -10,6 +10,7 @@ created_at: 2026-12-28
 rel_origin: FEAT-52/F2
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-28
 ---
 
 # FEAT-152 Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
