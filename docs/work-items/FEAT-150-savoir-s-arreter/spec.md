@@ -3,8 +3,8 @@ id: FEAT-150
 type: FEAT
 title: Savoir s'arrêter : relectures bornées et objectifs en ratio
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+tdd: no
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-150-savoir-s-arreter
 created_at: 2026-12-28
 signed_by:
@@ -20,7 +20,7 @@ Questions si manquant : quel problème utilisateur, observé où ? Que se passe-
 Atelier ne dit pas toujours quand un travail est assez bon, et l'agent continue alors qu'il ne rapporte plus rien.
 
 - **Relectures sans fin.** Un relecteur trouve toujours un cas de plus : la tranche 1 de TEC-95 a demandé trois passages d'`overfit-checker` et quatre réouvertures des tests. Seul `/atelier:review` a une limite (deux revues par portée), écrite en dur ; `/atelier:build`, `/atelier:sign` et `/atelier:adr` n'en ont pas.
-- **Corrections sans valeur.** Un point sur un cas qui n'arrive pas en usage réel (une date de commit forgée, sur FEAT-90) devient une décision à trancher, voire du code et un test à maintenir.
+- **Corrections sans valeur.** Un point sur un cas qui n'arrive pas en usage réel (une date de commit forgée, sur FEAT-90) peut finir en code et en test à maintenir, parce que rien ne dit au relecteur de le déconseiller.
 - **Objectifs trop précis.** Une cible comme « 32 400 mots » pousse à grappiller les derniers mots, au détriment du contenu.
 
 Sans ce chantier, c'est l'utilisateur qui doit dire stop à chaque fois.
@@ -39,11 +39,11 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - À la limite, la skill ne relance pas d'elle-même. En `full` et `light`, et toujours pour une spec ou un ADR, elle présente ce qui reste (points sans traitement, corrections non relues) et l'utilisateur choisit : un passage de plus, ou traiter ce qui reste sans relecture. Dans `build` en `minimal`, l'IA traite ce qui reste et le consigne dans `decisions.md`, comme le fait déjà `/atelier:review`.
 - L'utilisateur peut demander un passage de plus à tout moment, quelle que soit la limite.
 
-**Cas improbable.** Quand le scénario d'un point n'arrive pas dans l'usage réel du projet, le relecteur le cite en une ligne, sans identifiant, parmi ses informations (ses idées pour `spec-critic`). Il ne recommande ni code, ni test, ni chantier.
+**Cas improbable.** Quand le scénario d'un point n'arrive pas dans l'usage réel du projet, le relecteur en fait un point à discuter ordinaire, avec son identifiant et son bilan, tracé comme les autres. Son verdict est « ne pas corriger » : il ne recommande ni code, ni test, ni chantier. L'utilisateur, ou l'IA en `minimal`, garde le choix.
 
-- Exception : un cas rare qui touche la sécurité ou fait perdre des données reste un point ordinaire.
-- La règle vaut pour `reviewer`, `overfit-checker`, `spec-critic` et `test-reviewer`.
-- Ce que les relecteurs cherchent ne change pas ; seul change ce qu'ils en font.
+- Exception : un cas rare qui touche la sécurité ou fait perdre des données garde le verdict que son bilan justifie.
+- La règle vaut pour `reviewer`, `overfit-checker`, `spec-critic` et `test-reviewer` ; ce dernier ne numérote pas ses points (ADR 0064) et classe celui-ci en décision.
+- Ce que les relecteurs cherchent ne change pas ; seul change leur verdict.
 
 **Objectif en ratio.** Un objectif de réduction (taille, durée, nombre de tests…) s'écrit en ratio par rapport à une mesure de départ (« 30 % de moins »), jamais en valeur précise. `/atelier:new` le formule ainsi, et `spec-critic` signale une cible précise comme point à discuter. Une limite imposée de l'extérieur (un quota, un délai contractuel) n'est pas un objectif de réduction.
 
@@ -72,7 +72,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-2 : Étant donné `maxReviewPasses` à un entier d'au moins 1, quand `atelier review-ids --json` est lancé, alors il rend cette valeur.
 - [ ] AC-3 : Étant donné `maxReviewPasses` invalide (0, négatif, décimal, texte, `null`), quand `atelier review-ids --json` est lancé, alors il rend une limite `null` et un problème qui nomme la clé, le fichier et les valeurs admises ; les skills s'arrêtent sur ce problème.
 - [ ] AC-4 : Étant donné la limite atteinte, quand `/atelier:review`, `/atelier:build`, `/atelier:sign` ou `/atelier:adr` a encore des points ou des corrections non relues, alors la skill suit la règle « à la limite » du §2 et ne relance que si l'utilisateur le demande (vérifié en revue, à la lecture des skills).
-- [ ] AC-5 : Étant donné un point dont le scénario n'arrive pas dans l'usage réel du projet, quand un des quatre relecteurs le rapporte, alors sa consigne lui fait citer ce point en une ligne sans recommander de correction, sauf sécurité ou perte de données (vérifié en revue, à la lecture des agents).
+- [ ] AC-5 : Étant donné un point dont le scénario n'arrive pas dans l'usage réel du projet, quand un des quatre relecteurs le rapporte, alors sa consigne lui fait rendre un point à discuter (une décision pour `test-reviewer`) au verdict « ne pas corriger », sauf sécurité ou perte de données (vérifié en revue, à la lecture des agents).
 - [ ] AC-6 : Étant donné un objectif de réduction, quand la spec est rédigée ou relue, alors les consignes de `/atelier:new` et de `spec-critic` demandent un ratio et une mesure de départ (vérifié en revue).
 - [ ] AC-7 : Étant donné le site, quand on lit les pages de la configuration, des commandes, de la revue et de la supervision, alors la clé, son défaut et la règle « à la limite » y sont décrits, sans limite de deux revues présentée comme fixe (vérifié en revue ; `npm run build` dans `site/` passe).
 
