@@ -39,6 +39,6 @@ Aucun écart à la spec.
 ## 7. Verdict de revue
 Points et traitements : `review.md`.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-28

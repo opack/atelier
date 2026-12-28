@@ -2,7 +2,7 @@
 id: FEAT-150
 type: FEAT
 title: Savoir s'arrêter : relectures bornées et objectifs en ratio
-status: signed
+status: done
 tdd: no
 supervision: minimal # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-150-savoir-s-arreter
@@ -13,6 +13,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: no
 reviewed_commit: 79b6ed7dcabc4a890c3ce45dd9f6af250fd79c4c
 slice: 1
+done_at: 2026-12-28
 ---
 
 # FEAT-150 Savoir s'arrêter : relectures bornées et objectifs en ratio
