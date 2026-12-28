@@ -93,3 +93,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-28 : écart au plan, deux modules de plus en tranche 1
 - `lib/common.mjs` (lignes commentées, OD2) et `lib/decisions-proofs.mjs` (import de `slicesHeadingOf`, déplacé dans `slices-plan.mjs`) ajoutés à la liste des fichiers du plan. Écarté : garder `slicesHeadingOf` dans `slices.mjs`, parce que le lecteur du plan en a besoin et n'importe pas ce module.
+
+## 2026-12-28 : tranche 2, deux écritures du plan acceptées
+- Bloc de code entre le titre et le tableau : ignoré, comme un commentaire au même endroit (AC-1). Écarté : le refuser au titre de « juste sous son titre » (AC-3), parce que rien n'est perdu à la lecture.
+- Effort écrit avant le modèle (`high` / `fable`) : accepté. Écarté : n'admettre que l'ordre de la spec, parce que les deux listes n'ont aucun mot en commun et que ce refus n'éviterait aucune erreur.
