@@ -11,7 +11,7 @@ signed_at: 2026-12-07
 rel_parent: EPIC-73
 slice_tdd: 
 tests_commit: ee86eab
-slice: chantier
+slice: work-item
 slice_base: 9498f359151e81aa628a7d6c475f317ac6b7cfcf
 last_slice: 5
 reviewed_commit: 998245a43cc2e8330765fbb0e2c12a948ffb8f65

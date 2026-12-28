@@ -26,6 +26,7 @@ function commitAll(directory, subject = 'docs(work-items): chantiers') {
 //   relations (parents, dependencies, follow-ups cited in lower case, a replaced work item, unknown targets);
 // - FEAT-40 only on the remote branch origin/feat/FEAT-40-x;
 // - FEAT-45 done (origin of FEAT-30);
+// - FEAT-46 signed without plan, blocked by an unknown dependency;
 // - a configuration with an invalid `wipLimit` and an `epicPriority` naming an unknown EPIC.
 function overviewWorld() {
   const directory = makeRepository('main')
@@ -33,11 +34,12 @@ function overviewWorld() {
   writeWorkItem(directory, { id: 'EPIC-1', status: 'signed' })
   writeWorkItem(directory, { id: 'FEAT-20', tdd: 'yes', relations: { slice: 2 }, files: PLAN_OF_FOUR })
   writeWorkItem(directory, { id: 'FEAT-21', tdd: 'yes' })
-  writeWorkItem(directory, { id: 'FEAT-22', tdd: 'yes', relations: { slice: 'chantier' }, files: PLAN_OF_FOUR })
+  writeWorkItem(directory, { id: 'FEAT-22', tdd: 'yes', relations: { slice: 'work-item' }, files: PLAN_OF_FOUR })
   writeWorkItem(directory, { id: 'FIX-23', status: 'done', tdd: 'yes', relations: { slice: 3 }, files: PLAN_OF_THREE })
   writeWorkItem(directory, { id: 'FEAT-24', tdd: 'yes', relations: { slice: 5 }, files: PLAN_OF_FOUR })
   writeWorkItem(directory, { id: 'TEC-25', status: 'draft', relations: { created_at: '2026-12-07' } })
   writeWorkItem(directory, { id: 'FEAT-45', status: 'done' })
+  writeWorkItem(directory, { id: 'FEAT-46', relations: { rel_depends_on: 'FEAT-100' } })
   writeWorkItem(directory, {
     id: 'FEAT-30',
     status: 'draft',

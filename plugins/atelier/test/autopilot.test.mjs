@@ -65,7 +65,7 @@ describe('autopilot: step commands it runs', () => {
     const spike = { id: 'SPIKE-4', type: 'SPIKE', tdd: 'yes', testDrivenPhase: 'none', testsCommit: null }
     for (const [label, input, command] of [
       ['tranche « TDD : non »', facts({ workItem: { ...spike, slice: 2, sliceCount: 2, sliceTdd: 'no', codeCommitted: false }, nextCommand: '/atelier:build' }), '/atelier:build'],
-      ['revue du chantier sans tests figés', facts({ workItem: { ...spike, slice: 'chantier', sliceCount: 2, sliceTdd: null, codeCommitted: true }, nextCommand: '/atelier:review' }), '/atelier:review'],
+      ['revue du chantier sans tests figés', facts({ workItem: { ...spike, slice: 'work-item', sliceCount: 2, sliceTdd: null, codeCommitted: true }, nextCommand: '/atelier:review' }), '/atelier:review'],
     ]) {
       assertDecision(autopilotDecision(input), run(command), label)
     }
@@ -118,7 +118,7 @@ describe('autopilot: commands reserved to the user', () => {
   it('s’arrête sur /atelier:sign et /atelier:close, en les donnant à lancer [FEAT-79 AC-2]', () => {
     for (const [label, input, command] of [
       ['spec en brouillon', facts({ workItem: { status: 'draft', testDrivenPhase: 'writing-tests', slice: null, sliceCount: null, files: ['spec.md'] }, nextCommand: '/atelier:sign' }), '/atelier:sign'],
-      ['revue à jour', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', reviewedCommit: 'abc1234', reviewState: 'current', slice: 'chantier' }, nextCommand: '/atelier:close' }), '/atelier:close'],
+      ['revue à jour', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', reviewedCommit: 'abc1234', reviewState: 'current', slice: 'work-item' }, nextCommand: '/atelier:close' }), '/atelier:close'],
       ['FIX à tranche unique, revue à jour', facts({ workItem: { id: 'FIX-9', type: 'FIX', testDrivenPhase: 'none', slice: null, sliceCount: null, reviewState: 'current', reviewedCommit: 'abc1234' }, nextCommand: '/atelier:close' }), '/atelier:close'],
     ]) {
       assertDecision(autopilotDecision(input), stop('reserved-command', command), label)
@@ -133,7 +133,7 @@ describe('autopilot: commands reserved to the user', () => {
 })
 
 describe('autopilot: review of the work item', () => {
-  const allReviewed = { slice: 'chantier', testDrivenPhase: 'implementing', testsCommit: 'abc1234', reviewState: 'none' }
+  const allReviewed = { slice: 'work-item', testDrivenPhase: 'implementing', testsCommit: 'abc1234', reviewState: 'none' }
 
   it('lance la revue du chantier comme une autre étape : toutes tranches revues, revue unique, revue obsolète [FEAT-79 AC-3]', () => {
     for (const [label, input] of [
@@ -165,7 +165,7 @@ describe('autopilot: review of the work item', () => {
 // `proposedAdrs` of the decision gives the numbers of the proposed ADRs, for a run as for a stop.
 describe('autopilot: proposed ADR', () => {
   const several = ['0047-regle.md', '0012-autre.md', '0031-trois.md']
-  const reviewed = { slice: 'chantier', testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true, reviewedCommit: 'abc1234', reviewState: 'current' }
+  const reviewed = { slice: 'work-item', testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true, reviewedCommit: 'abc1234', reviewState: 'current' }
   const toClose = (values = {}) => facts({ workItem: reviewed, nextCommand: '/atelier:close', ...values })
 
   // Writes `files` ({ name: text }) in the adr/ folder of the work item, uncommitted; returns the folder.
@@ -189,7 +189,7 @@ describe('autopilot: proposed ADR', () => {
       ['écriture des tests', {}, '/atelier:write-tests'],
       ['implémentation', { workItem: { ...implementing, codeCommitted: false } }, '/atelier:build'],
       ['revue de tranche', { workItem: { ...implementing, codeCommitted: true } }, '/atelier:review'],
-      ['revue du chantier', { workItem: { ...implementing, codeCommitted: true, slice: 'chantier' } }, '/atelier:review'],
+      ['revue du chantier', { workItem: { ...implementing, codeCommitted: true, slice: 'work-item' } }, '/atelier:review'],
     ]) {
       for (const proposedAdrs of [['0003-seul.md'], several]) {
         assertDecision(autopilotDecision(facts({ ...input, nextCommand: command, proposedAdrs })), run(command), `${label}, ${proposedAdrs.length} ADR`)

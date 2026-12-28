@@ -53,6 +53,7 @@ La liste des tests nouveaux que `/atelier:write-tests` transmet au relecteur de 
 - F5 : étendre aux agents l'interdiction de recoder une règle de la CLI (AD2, écarté de l'ADR 0026 par AC-4), dans un prochain ADR.
 - F6 : fusionner les deux lecteurs lexicaux de JS si un contrat commun se dégage (RD3).
 - F7 : mesurer le coût de l'oracle de `test-names.test.mjs` et le transmettre à EPIC-55 (RD4).
+  - faite le 2026-12-24 : mesuré à la clôture d'EPIC-55 : test-names.test.mjs prend 3,5 s, lancé seul (Linux, 4 cœurs, Node 22.24.0) ; la durée sous Windows est suivie par EPIC-55/F1
 - F8 : fusionner les imports en double des fichiers de tests à leur prochaine réouverture (RD18).
 - F9 : rapatrier la règle OD9 dans `lib/new-tests.mjs` si un second appelant apparaît (RD15).
 - F10 : l'ADR 0019 décrit comme ouverte la limite de la liste des tests nouveaux que TEC-95 a fermée : à reprendre par le prochain ADR qui le remplace.

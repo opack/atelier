@@ -183,7 +183,7 @@ describe('atelier repo-state: pushed under its own name while tracking another b
   })
 })
 
-describe('atelier repo-state: companion, slice 5', () => {
+describe('atelier repo-state: companion configuration only in the index, several companions', () => {
   it('configuration seulement ajoutée à l’index (git status « A ») : new, suivie [TEC-96 AC-3]', () => {
     const companion = companionDirectory()
     git(companion, 'init', '-q', '-b', 'main')

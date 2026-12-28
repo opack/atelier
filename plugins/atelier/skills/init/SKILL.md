@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 
-Tu installes le process atelier dans le projet courant, ou avec un dépôt compagnon (variante compagnon, dernière section). À lancer une fois par projet, et dans chaque copie neuve (clone, worktree) d'un projet à compagnon ou après un déplacement du compagnon. Ne pose de questions que sur ce que tu ne peux pas déduire du dépôt.
+Tu installes le process atelier dans le projet courant, ou avec un dépôt compagnon (variante compagnon, dernière section). À lancer une fois par projet, et dans chaque copie neuve (clone, worktree) d'un projet à compagnon ou après un déplacement du compagnon. Ne pose de questions que sur ce que tu ne peux pas déduire du dépôt. À la fin, quelle que soit la variante, signale `/atelier:set-user`, que chacun lance pour régler le nom sous lequel il signe.
 
 ## 1. État des lieux
 
@@ -15,7 +15,9 @@ Tu installes le process atelier dans le projet courant, ou avec un dépôt compa
   - `mode` vaut `companion`, ou `companionProblem` est renseigné : le dépôt relève d'un compagnon (enregistré, ou dont le registre est illisible) ; suis directement la **variante compagnon** (dernière section), sans reposer la question du mode.
   - `installed` vaut `false` : le dépôt n'a ni configuration ni compagnon. Demande d'abord si le dépôt accueille les fichiers d'atelier (installation ci-dessous, inchangée) ou s'il faut un compagnon (variante compagnon : pour un dépôt qui n'est pas le tien, dont tu ne veux pas versionner les chantiers).
   - `installed` vaut `true` en mode `project` : si `ignoredCompanion` est renseigné, dis qu'un compagnon enregistré est ignoré parce que le dépôt porte sa propre configuration.
-- Si `installed` vaut `true` en mode `project`, dis-le, propose de vérifier la configuration existante, puis lance `atelier check-process` : s'il liste des lignes absentes de la section « Process (atelier) » du `CLAUDE.md` (nouvelle version du plugin), montre-les et propose de les ajouter à la section, sans réécrire ni retirer les autres lignes du projet. Une ligne de branche ou de commits signalée remplace l'ancienne ligne de branche ou de commits de la section (elle suit les conventions déclarées, qui ont pu changer) au lieu de s'y ajouter. N'écris qu'après accord. Rien d'autre à faire sur un projet déjà installé.
+- Si `installed` vaut `true` en mode `project`, dis-le, propose de vérifier la configuration existante, puis lance `atelier check-process` : s'il liste des lignes absentes de la section « Process (atelier) » du `CLAUDE.md` (nouvelle version du plugin), montre-les et propose de les ajouter à la section (l'autorisation de push demande son propre accord, comme au §3), sans réécrire ni retirer les autres lignes du projet. Une ligne de branche ou de commits signalée remplace l'ancienne ligne de branche ou de commits de la section (elle suit les conventions déclarées, qui ont pu changer) au lieu de s'y ajouter. N'écris qu'après accord.
+  - Exception, après un changement de langue du projet (`language`) : la section est restée dans l'ancienne langue ; au lieu de la compléter ligne à ligne, remplace-la en entier par celle de `atelier template process`, après accord. Signale à l'utilisateur les lignes que le projet y avait ajoutées et demande-lui quoi en faire : n'en efface aucune sans le dire. L'autorisation de push de la nouvelle section demande son accord comme au §3. Vérifie ensuite avec `atelier check-process` : rien ne doit manquer, hors cette autorisation si elle est refusée.
+  - Dans les deux cas, rien d'autre à faire sur un projet déjà installé.
 - Lis `package.json` (ou l'équivalent du langage) pour trouver les commandes de **types**, **lint** et **tests**.
 - **Vérifie que la commande de tests fait réellement quelque chose** : un script du type `echo … && exit 0` ou l'absence de tests ne compte pas. Si c'est le cas, signale-le clairement : sans vrais tests, les étapes « tests d'abord » et les contrôles automatiques ne protègent rien. Propose d'en faire le premier chantier (`TEC`).
 
@@ -25,6 +27,7 @@ Propose le contenu de `.claude/atelier.json`, puis écris-le après accord :
 
 ```json
 {
+  "language": "fr",
   "workItemsDir": "docs/work-items",
   "adrDir": "docs/adr",
   "checks": [
@@ -38,7 +41,9 @@ Propose le contenu de `.claude/atelier.json`, puis écris-le après accord :
 
 N'inclus que les contrôles qui existent et s'exécutent en moins de quelques minutes.
 
-Conventions de branche et de commit (clés facultatives) : `branchFormat` (variables `<type>`, `<ID>`, `<slug>` ; valeur par défaut `<type>/<ID>-<slug>`) et `commitFormat` (variables `<prefix>`, `<scope>`, `<ID>`, `<description>` ; valeur par défaut `<prefix>(<scope>): [<ID>] <description>`). Une clé à `null` : aucune convention (atelier ne crée aucune branche de lui-même, ne vérifie aucun sujet de commit). Si le dépôt a déjà ses conventions (noms des branches et sujets de `git log`, hook commitlint), propose les modèles qui les décrivent ; sinon n'ajoute pas les clés. Un modèle refusé est signalé, avec la règle enfreinte, par les commandes qui l'utilisent (`atelier status --json`, `atelier conventions`). Les clés `freePaths` (chemins modifiables sans chantier signé) et `sensitivePaths` (jamais modifiables) ont des valeurs par défaut ; ne les ajoute que si le projet en a besoin.
+Propose la clé `language` (`fr` par défaut, `en`) : la langue des documents des nouveaux chantiers et de la section Process du `CLAUDE.md` ; la changer plus tard ne change pas celle des chantiers existants.
+
+Conventions de branche et de commit (clés facultatives) : `branchFormat` (variables `<type>`, `<ID>`, `<slug>` ; valeur par défaut `<type>/<ID>-<slug>`) et `commitFormat` (variables `<prefix>`, `<scope>`, `<ID>`, `<description>` ; valeur par défaut `<prefix>(<scope>): [<ID>] <description>`). Une clé à `null` : aucune convention (atelier ne compose aucun nom de branche, `/atelier:new` le demande, et ne vérifie aucun sujet de commit). Si le dépôt a déjà ses conventions (noms des branches et sujets de `git log`, hook commitlint), propose les modèles qui les décrivent ; sinon n'ajoute pas les clés. Un modèle refusé est signalé, avec la règle enfreinte, par les commandes qui l'utilisent (`atelier status --json`, `atelier conventions`). Les clés `freePaths` (chemins modifiables sans chantier signé) et `sensitivePaths` (jamais modifiables) ont des valeurs par défaut ; ne les ajoute que si le projet en a besoin.
 
 ## 3. Dossiers et fichiers
 
@@ -55,7 +60,7 @@ Conventions de branche et de commit (clés facultatives) : `branchFormat` (varia
 
 - Crée les dossiers `workItemsDir` et `adrDir` de la configuration écrite au §2 (chacun avec un `.gitkeep`).
 - Ajoute `.atelier/` au `.gitignore` (état local : débrayage, état du hook de fin).
-- Ajoute au `CLAUDE.md` du projet (crée le fichier s'il n'existe pas), sans toucher au reste, la section « Process (atelier) » telle que la donne `atelier template process` : elle est déjà rendue avec le `workItemsDir`, l'`adrDir` et les conventions du projet, rien n'y est à remplacer. Vérifie ensuite avec `atelier check-process` : rien ne doit manquer.
+- Ajoute au `CLAUDE.md` du projet (crée le fichier s'il n'existe pas), sans toucher au reste, la section « Process (atelier) » telle que la donne `atelier template process` : elle est déjà rendue avec le `workItemsDir`, l'`adrDir` et les conventions du projet, rien n'y est à remplacer. Cette section contient une autorisation permanente de pousser la branche d'un chantier sans demander : **avant de l'écrire**, montre cette ligne à l'utilisateur et demande son accord ; s'il refuse, écris la section sans elle. Vérifie ensuite avec `atelier check-process` : rien ne doit manquer, hors la ligne refusée, dont l'absence est attendue : ne la remets pas.
 
 ## 4. Fin
 
@@ -100,6 +105,7 @@ Une fois l'emplacement choisi, **avant toute création ou tout clonage**, lance 
 
 ```json
 {
+  "language": "<fr ou en>",
   "workItemsDir": "docs/work-items",
   "adrDir": "docs/adr",
   "checks": [
@@ -113,7 +119,7 @@ Une fois l'emplacement choisi, **avant toute création ou tout clonage**, lance 
 }
 ```
 
-N'inclus que les contrôles qui existent et s'exécutent en moins de quelques minutes. `branchFormat` et `commitFormat` valent soit une chaîne de modèle, soit le littéral JSON `null` (sans guillemets, jamais la chaîne `"null"`).
+Propose la clé `language` (`fr` par défaut, `en`) : la langue des documents des nouveaux chantiers et de la section Process injectée au démarrage de session. N'inclus que les contrôles qui existent et s'exécutent en moins de quelques minutes. `branchFormat` et `commitFormat` valent soit une chaîne de modèle, soit le littéral JSON `null` (sans guillemets, jamais la chaîne `"null"`).
 
 ### C4. Compagnon neuf ou cloné
 

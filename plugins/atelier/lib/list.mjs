@@ -2,9 +2,10 @@
 // one (computed from the shown version alone) and the output of the list.
 // Pure functions: no access to the disk, git or the environment.
 
-import { WORK_ITEM_TYPES, normalize, specStatus } from './common.mjs'
+import { WORK_ITEM_TYPES, specStatus } from './common.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
 import { needsPlan } from './next-step.mjs'
+import { normalize } from './overview-table-script.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
 import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
@@ -33,6 +34,10 @@ function stepOf(version, versions) {
   const { data, files } = version
   const status = data.status ?? 'draft'
   const type = (data.type ?? '').toUpperCase()
+  if (version.unreadable) {
+    const { key, value } = version.unreadable
+    return { step: 'unreadable', stepLabel: `illisible (${key} : ${JSON.stringify(value)})` }
+  }
   if (status === 'abandoned') {
     return { step: 'abandoned', stepLabel: 'abandonné' }
   }
@@ -56,7 +61,7 @@ function stepOf(version, versions) {
     return { step: 'tests', stepLabel: `${prefix}tests d’abord` }
   }
   if (slice === WORK_ITEM_REVIEW && !data.reviewed_commit) {
-    return { step: 'chantier-review', stepLabel: 'revue du chantier' }
+    return { step: 'work-item-review', stepLabel: 'revue du chantier' }
   }
   if (data.reviewed_commit) {
     return { step: 'reviewed', stepLabel: `${prefix}revue enregistrée` }
@@ -217,7 +222,7 @@ export function selectWorkItems(entries, options) {
 // ---------- Output ----------
 
 // JSON object of a listed work item; `location` is null for the current tree, `path` absolute.
-export function listItem(entry, { step, stepLabel }, { location = null, path = null } = {}) {
+export function listItem(entry, { step, stepLabel }, { location = null, path = null, unreadable = null } = {}) {
   return {
     id: entry.id,
     type: entry.type,
@@ -225,6 +230,7 @@ export function listItem(entry, { step, stepLabel }, { location = null, path = n
     status: entry.status,
     step,
     stepLabel,
+    ...(unreadable && { unreadable }),
     location,
     path,
     parent: entry.parent.join(', ') || null,

@@ -13,7 +13,7 @@ import { readSource, mjsFiles } from './helpers.mjs'
 
 const libDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'lib')
 // The number registry adds its counter files and its local file of pending numbers, distinctive enough to be scanned.
-const CLOSED_LIST = ['spec.md', 'plan.md', 'review.md', 'report.md', 'decisions.md', 'docs/work-items', 'docs/adr', 'adr', 'rejected', 'superseded', 'docs(work-items)', 'last-work-item-id', 'last-adr-id', 'atelier-pending-ids']
+const CLOSED_LIST = ['spec.md', 'plan.md', 'review.md', 'report.md', 'decisions.md', 'docs/work-items', 'docs/adr', 'docs/code-references', 'adr', 'rejected', 'superseded', 'docs(work-items)', 'last-work-item-id', 'last-adr-id', 'atelier-pending-ids']
 // Fixed names of the number registry too common in messages to be scanned: its branch and the first word of its commit subjects.
 const UNSCANNED_NAMES = ['atelier', 'reserve']
 const NAME_EDGE = '[\\p{L}\\p{N}_.-]'

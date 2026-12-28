@@ -19,11 +19,11 @@ Le code généré se relit comme n’importe quel code, avec quelques pièges en
 - [ ] Les contrôles ont été relancés par moi ou la CI
 
 ### Maintenabilité
-- [ ] Rien de sur-conçu (abstraction à un seul usage, option jamais utilisée)
+- [ ] Chaque ajout sert une exigence nommable ; rien de sur-conçu (abstraction à un seul usage, option jamais utilisée)
 - [ ] Pas de logique dupliquée alors qu’un utilitaire existe
 - [ ] Cas limites traités : vide, null, doublon, grand volume, erreur réseau, double clic, concurrence
 - [ ] Pas de `catch` muet ; messages d’erreur exploitables
-- [ ] Conventions du projet respectées ; pas de code mort
+- [ ] Conventions du projet respectées ; pas de code mort, de code réécrivable en plus court ni de test redondant ([code supprimable](../cycle/revue#code-supprimable))
 - [ ] Je peux expliquer chaque ligne à voix haute
 
 ### Évolutivité
@@ -52,7 +52,7 @@ Le code généré se relit comme n’importe quel code, avec quelques pièges en
 
 ## Nommer les points
 
-Chaque remarque d’un sous-agent porte un identifiant stable : `RB1` / `RD1` pour la revue de code, `SB1` / `SD1` pour la relecture de spec, `AB1` / `AD1` pour la relecture d’un ADR, `OB1` / `OD1` pour le surapprentissage. Le citer plutôt que de paraphraser (« RB2 », pas « le truc du push ») : dans la conversation, les commits, la spec et le bilan, il désigne toujours le même point (pour `SB`/`SD`/`AB`/`AD`/`OB`/`OD`, tant qu’il est cité dans la spec ou `decisions.md` : sinon, son numéro peut être redonné à une session suivante). Voir [Revue](../cycle/revue#_3-traiter-chaque-point).
+Chaque remarque d’un sous-agent porte un identifiant stable : `RB1` / `RD1` pour la revue de code, `SB1` / `SD1` pour la relecture de spec, `AB1` / `AD1` pour la relecture d’un ADR, `OB1` / `OD1` pour le surapprentissage. Le citer plutôt que de paraphraser (« RB2 », pas « le truc du push ») : dans la conversation, les commits, la spec et le bilan, il désigne toujours le même point (pour `SB`/`SD`/`AB`/`AD`/`OB`/`OD`, tant qu’il est cité dans la spec ou `decisions.md` : sinon, son numéro peut être redonné à une session suivante). Dans un document, il s’accompagne de [ce dont il s’agit](../fondations/trace#une-information-a-un-seul-endroit). Voir [Revue](../cycle/revue#_3-traiter-chaque-point).
 
 ## Les pièges spécifiques au code généré
 

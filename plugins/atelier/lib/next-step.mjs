@@ -37,7 +37,7 @@ export function needsPlan(type, files) {
 // `children` are the direct children of an EPIC, as { id, closed } (see describeRelation).
 // `codeCommitted` is true when files outside the work item folder were committed in the
 // current slice (what atelier writes for another work item left out, see withoutAtelierWrites;
-// in TDD: since the freeze of its tests, tests excluded), false when not, null when
+// in TDD: tests excluded, since the freeze of its tests until the slice is validated), false when not, null when
 // unknown (see codeCommittedMatters). It is also true for a slice declared without code deliverable
 // that delivered a document of its work item folder.
 // `candidates` are the work items declaring the branch when none is active (see resolveActiveWorkItem).
@@ -160,6 +160,11 @@ function phaseStep(workItem, review = 'none', implemented = false) {
   // In the implementing phase, the overfit-checker pass is named before the commit.
   const reviewBuild = phase === 'implementing' && overfitMissing ? buildLabel(', faire vérifier par overfit-checker') : build
   return action(`${reviewBuild} ; ensuite faire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.build)
+}
+
+// Next step when the documents of the active work item cannot be read: `cause` says what to correct.
+export function unreadableStep(cause) {
+  return action(cause)
 }
 
 // Next step when the companion repository of the project is unusable (see decideRoots).

@@ -3,12 +3,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FIXED_NAMES } from '../common.mjs'
-import { nextReviewIds, parseReviewIdsArguments, parseReviewPoints, postponedPoints } from '../review-points.mjs'
+import { nextReviewIds, parseReviewIdsArguments, parseReviewPoints, postponedPoints, resolveMaxReviewPasses } from '../review-points.mjs'
 import { reviewValidation } from '../review-points-validation.mjs'
 import { currentReviewScope } from '../review-sections.mjs'
 import { resolveSupervision } from '../spec.mjs'
 import { reviewSummary } from './review.mjs'
-import { configFileLabel } from './spec.mjs'
+import { configFileLabel, requireWorkItemVocabulary } from './language.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 
@@ -23,17 +23,20 @@ export function commandReviewIds(argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const readText = (name) => {
     const filePath = join(workItem.directory, name)
     return existsSync(filePath) ? readFileSync(filePath, 'utf8') : null
   }
-  const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions), after })
-  const postponed = postponedPoints(parseReviewPoints(workItem.reviewText ?? ''), currentReviewScope(workItem))
+  const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions), after }, vocabulary)
+  const postponed = postponedPoints(parseReviewPoints(workItem.reviewText ?? '', vocabulary), currentReviewScope(workItem), vocabulary)
   if (json) {
-    const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
+    const configLabel = configFileLabel(projectRoot, config)
+    const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configLabel)
     const reviewState = workItem.spec?.data.reviewed_commit ? reviewSummary(projectRoot, config, workItem).reviewState : null
     const validation = reviewValidation({ workItem, supervision, supervisionProblem: problem, reviewState })
-    console.log(JSON.stringify({ ...ids, postponed, ...validation }, null, 2))
+    const passLimit = resolveMaxReviewPasses(config, configLabel)
+    console.log(JSON.stringify({ ...ids, postponed, ...validation, ...passLimit }, null, 2))
     return
   }
   const next = Object.entries(ids.next).map(([prefix, number]) => `${prefix}${number}`).join(', ')

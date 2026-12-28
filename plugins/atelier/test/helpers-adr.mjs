@@ -19,13 +19,13 @@ function adrText(number, { title = `Règle ${number}`, fields = ['- Date :', "- 
 const adrRoot = 'docs/adr'
 const proposedFolder = 'docs/work-items/FEAT-20-x/adr'
 
-// FEAT-20 active on feat/FEAT-20-x, the user named Opack, `main` files committed on main and merged,
+// FEAT-20 active on feat/FEAT-20-x, git naming the agent (`user.name`: Claude), `main` files committed on main and merged,
 // each of `branches` ({ name: files }) a local branch created from main, then `proposed` ({ name:
 // text }) written, uncommitted, in the adr/ folder of FEAT-20. With `reviewed`, the spec of FEAT-20 records
 // the review of every proposed ADR (`adrs_reviewed`, committed), as `atelier record-review spec-critic --adr` does.
 function adrRepository({ main = {}, branches = {}, proposed = {}, reviewed = false } = {}) {
   const directory = makeSlicedRepository()
-  git(directory, 'config', 'user.name', 'Opack')
+  git(directory, 'config', 'user.name', 'Claude')
   if (Object.keys(main).length) {
     git(directory, 'switch', '-q', 'main')
     commitFiles(directory, main, 'docs: adr')

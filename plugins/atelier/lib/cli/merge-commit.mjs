@@ -4,21 +4,27 @@ import { atelierRootOf } from '../common.mjs'
 import { branchPaths, differingFiles, findMergeCommits, isDoneSpec, parseHistory, parseMergeBases, specBlobs } from '../merge-commit.mjs'
 import { catFileBatch, catFileBatchCheck, gitRaw } from './common.mjs'
 
-// Merge commit of each work item on `reference`: Map id → short hash, null when the work item is not
-// `done` there, is absent, or becomes `done` at the limit of a shallow history. Git calls: 4 (shallow
-// history, log, cat-file, short hashes), 3 when no merge commit is found, 2 when no spec has a blob, none
-// without identifiers.
-export function mergeCommits(projectRoot, config, reference, ids) {
+// Merge commit of each work item on `reference`: Map id → full hash, null when the work item is not
+// `done` there, is absent, or becomes `done` at the limit of a shallow history. Git calls in the
+// repository `root`: 3 (shallow history, log, cat-file), 2 when no spec has a blob, none without
+// identifiers. `shallow`: given by a caller that already knows it, one call less.
+export function mergeCommitHashes(root, workItemsDir, reference, ids, shallow = undefined) {
   if (!ids.length) {
     return new Map()
   }
-  const root = atelierRootOf(projectRoot, config)
-  const shallow = gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
-  const log = gitRaw(root, ['log', '--first-parent', '--diff-merges=first-parent', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', reference, '--', config.workItemsDir])
+  shallow ??= gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
+  const log = gitRaw(root, ['log', '--no-show-signature', '--first-parent', '--diff-merges=first-parent', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', reference, '--', workItemsDir])
   const commits = parseHistory(log)
-  const blobs = specBlobs(commits, ids, config.workItemsDir)
+  const blobs = specBlobs(commits, ids, workItemsDir)
   const doneBlobs = new Set(catFileBatch(root, blobs).flatMap((object, index) => (object && isDoneSpec(object.content.toString('utf8')) ? [blobs[index]] : [])))
-  const found = findMergeCommits({ commits, ids, doneBlobs, shallow, workItemsDir: config.workItemsDir })
+  return findMergeCommits({ commits, ids, doneBlobs, shallow, workItemsDir })
+}
+
+// The same with short hashes, in the repository of the work items of the project: one more git call
+// when a merge commit is found.
+export function mergeCommits(projectRoot, config, reference, ids) {
+  const root = atelierRootOf(projectRoot, config)
+  const found = mergeCommitHashes(root, config.workItemsDir, reference, ids)
   const hashes = [...new Set([...found.values()].filter(Boolean))]
   const shortHashes = hashes.length ? gitRaw(root, ['log', '--no-walk=unsorted', '--format=%h', ...hashes]).split('\n').filter(Boolean) : []
   return new Map([...found].map(([id, hash]) => [id, hash && shortHashes[hashes.indexOf(hash)]]))

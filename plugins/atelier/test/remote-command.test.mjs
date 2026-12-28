@@ -195,7 +195,7 @@ describe('atelier remote: companion mode', () => {
   })
 })
 
-describe('atelier remote: slice 3, advice of the messages (RD19, RD22) and cases of the push (OD13)', () => {
+describe('atelier remote: no remote chosen, a followed remote that is gone, a usable companion remote', () => {
   it('branche par défaut inconnue faute de remote choisi pour elle (plusieurs remotes sans origin, la branche courante en suit un) : le message ne conseille que le renommage, ni fetch ni set-head [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
     addRemote(directory, 'alpha')

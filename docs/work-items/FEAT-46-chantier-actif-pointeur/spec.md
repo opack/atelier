@@ -11,7 +11,7 @@ rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 slice_tdd: 
 tests_commit: 928285e
-slice: chantier
+slice: work-item
 slice_base: 7e2db984572c2e120758ca94553105565282bb97
 last_slice: 5
 reviewed_commit: a0a4f33702076d47790564b90984c610ff8bfd09

@@ -12,7 +12,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_depends_on: TEC-78
 slice_tdd: 
-slice: chantier
+slice: work-item
 slice_base: 5db427d217f710d287ee77c94015c8ed79791f37
 tests_commit: 
 last_slice: 4

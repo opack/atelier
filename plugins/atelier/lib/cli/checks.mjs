@@ -1,5 +1,6 @@
 // Checks run by the checks command, the closing check and the stop hook, cached per working tree
-// (the hook of the agent's own runs records its pass in the same state, see checks-hook.mjs).
+// (the hook of the agent's own runs records its pass in the same state, see checks-hook.mjs); also
+// how a command of the project is run.
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -20,6 +21,26 @@ export function changedPathsBetween(projectRoot, base, tree) {
   }
 }
 
+// Runs a command declared by the project through the shell, within the time limit of the
+// configuration. `output` holds its last lines (standard output then error), after the reason when
+// the command could not run to its end.
+export function runProjectCommand(projectRoot, config, command, env = process.env) {
+  const result = spawnSync(command, {
+    cwd: projectRoot,
+    env,
+    shell: true,
+    encoding: 'utf8',
+    timeout: config.checkTimeoutSeconds * 1000,
+    maxBuffer: 20 * 1024 * 1024,
+  })
+  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim().split('\n').slice(-60).join('\n')
+  return {
+    ok: result.status === 0,
+    timedOut: result.error?.code === 'ETIMEDOUT',
+    output: result.error ? `${result.error.message}\n${output}` : output,
+  }
+}
+
 // Runs the checks of `plan` (see checksPlan) in order and stops at the first failure, which is
 // returned (`command` is the command actually run); null when everything passes. A reduced entry
 // reads the changed files from `.atelier/changed-files`, named by ATELIER_CHANGED_FILES: the names
@@ -35,17 +56,9 @@ export function runChecks(projectRoot, config, plan, changed) {
   }
   for (const entry of plan) {
     const env = entry.level === 'reduced' && listPath ? { ...baseEnv, ATELIER_CHANGED_FILES: listPath } : baseEnv
-    const result = spawnSync(entry.command, {
-      cwd: projectRoot,
-      env,
-      shell: true,
-      encoding: 'utf8',
-      timeout: config.checkTimeoutSeconds * 1000,
-      maxBuffer: 20 * 1024 * 1024,
-    })
-    if (result.status !== 0) {
-      const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim().split('\n').slice(-60).join('\n')
-      return { check: entry.check, command: entry.command, output: result.error ? `${result.error.message}\n${output}` : output }
+    const { ok, output } = runProjectCommand(projectRoot, config, entry.command, env)
+    if (!ok) {
+      return { check: entry.check, command: entry.command, output }
     }
   }
   return null

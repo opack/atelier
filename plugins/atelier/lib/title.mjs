@@ -40,7 +40,7 @@ const present = (value) => (value === null || value === undefined ? '' : String(
 // A closed work item is recognized by its step word: the summary's step must come from stepWord.
 const isClosed = (summary) => Object.values(CLOSED_STEP_WORDS).includes(summary.step)
 
-// A numbered slice only: the work item review ('chantier'), a single slice (the caller gives it a null slice
+// A numbered slice only: the work item review ('work-item'), a single slice (the caller gives it a null slice
 // and slice count) or no plan have none, nor does a closed work item (it shows its end state, whatever slice
 // it was in). A numbered slice needs a positive integer slice count too.
 const sliceNumber = (summary) => (!isClosed(summary) && Number.isInteger(summary.slice) && Number.isInteger(summary.sliceCount) && summary.sliceCount > 0 ? summary.slice : null)

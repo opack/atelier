@@ -1,6 +1,8 @@
 // Small reader of JS sources, shared by the architecture tests (REF-34, TEC-39): it tells comments,
 // strings, template parts, regular expression literals and code apart; it is not a full JS parser.
 const REGEX_KEYWORDS = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await'])
+// Statements whose condition is in parentheses: a "/" after it opens a regular expression.
+const CONDITION_KEYWORDS = new Set(['if', 'while', 'for', 'with'])
 const WORD = /[\p{L}\p{N}_$]/u
 
 // source → tokens { type: 'comment' | 'string' | 'template' | 'regex' | 'code', text, line (1-based, start of the token), start (offset of the token in the source) }. `template` is a
@@ -8,7 +10,9 @@ const WORD = /[\p{L}\p{N}_$]/u
 function readSource(source) {
   const tokens = []
   let i = 0
-  let previous = null // last significant token: { kind: 'word' | 'punct' | 'value', text }
+  // Last significant token: { kind: 'word' | 'punct' | 'value', text, ends }. `ends` is true on the closing
+  // mark of a block or of the condition of a statement: a "/" after it opens a regular expression, not a division.
+  let previous = null
   // Incremental: tokens start in increasing order, so counting resumes from the last position.
   let linePosition = 0
   let lineNumber = 1
@@ -31,7 +35,7 @@ function readSource(source) {
       else if (source[i] === '$' && source[i + 1] === '{') {
         push('template', source.slice(start, i), start)
         i += 2
-        previous = { kind: 'punct', text: '{' }
+        previous = { kind: 'punct', text: '${' }
         readCode(true)
         start = i
       } else i++
@@ -54,11 +58,15 @@ function readSource(source) {
     while (i < source.length && WORD.test(source[i])) i++ // flags
     previous = { kind: 'value' }
   }
-  const regexAllowed = () => !previous || (previous.kind === 'punct' && !')]}'.includes(previous.text))
+  const regexAllowed = () => !previous || previous.ends || (previous.kind === 'punct' && !')]}'.includes(previous.text))
     || (previous.kind === 'word' && REGEX_KEYWORDS.has(previous.text))
+  // Whether the "{" read now opens a block (or a class body), not an object. After ":" it is read as an
+  // object: a block after `case x:` is not told apart.
+  const opensBlock = () => !previous || previous.kind === 'value' || ['=>', ';', ')', '{', '}'].includes(previous.text)
+    || (previous.kind === 'word' && (['do', 'else'].includes(previous.text) || !REGEX_KEYWORDS.has(previous.text)))
   // Reads code up to the end of the source or, inside a template expression, up to its closing brace.
   function readCode(inTemplate) {
-    let depth = 0
+    const openings = [] // for each "(" and "{" still open: whether its closing mark ends a condition or a block
     while (i < source.length) {
       const char = source[i]
       if (char === '/' && source[i + 1] === '/') {
@@ -84,17 +92,17 @@ function readSource(source) {
         while (i < source.length && WORD.test(source[i])) i++
         const text = source.slice(start, i)
         push('code', text, start)
-        previous = { kind: /^\d/.test(text) ? 'value' : 'word', text }
+        const isProperty = previous?.text === '.' && source.slice(start - 3, start) !== '...'
+        previous = { kind: /^\d/.test(text) || isProperty ? 'value' : 'word', text }
       } else {
-        if (char === '{') depth++
-        if (char === '}') {
-          if (inTemplate && depth === 0) {
-            i++
-            return
-          }
-          depth--
-        }
-        if (!/\s/.test(char)) previous = { kind: 'punct', text: char }
+        let ends = false
+        if (char === '(') openings.push(previous?.kind === 'word' && CONDITION_KEYWORDS.has(previous.text))
+        else if (char === '{') openings.push(opensBlock())
+        else if (char === '}' && inTemplate && openings.length === 0) {
+          i++
+          return
+        } else if (char === ')' || char === '}') ends = openings.pop() ?? false
+        if (!/\s/.test(char)) previous = { kind: 'punct', text: char === '>' && source[i - 1] === '=' ? '=>' : char, ends }
         push('code', char, i)
         i++
       }

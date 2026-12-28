@@ -1,6 +1,6 @@
 # Projet prêt pour l’IA
 
-Pour qu’un agent et atelier l’exploitent, un projet doit contenir quelques éléments : un `CLAUDE.md` court, des règles rangées par portée, une mémoire d’entretien léger et des décisions d’architecture consignées. Cette page indique leur contenu et leur emplacement.
+Pour qu’un agent et atelier l’exploitent, un projet doit contenir quelques éléments : un `CLAUDE.md` court, des règles rangées par portée, au besoin des fichiers de code à imiter, une mémoire d’entretien léger et des décisions d’architecture consignées. Cette page indique leur contenu et leur emplacement.
 
 ## Le CLAUDE.md
 
@@ -58,6 +58,7 @@ Le `CLAUDE.md` ne peut pas tout porter. Le reste du contexte se range selon sa p
 |---|---|---|---|
 | Règles du projet | `CLAUDE.md` (racine), `.claude/rules/` | Oui (git) | Conventions, interdits, commandes |
 | Spécificités locales | `CLAUDE.md` (sous-dossier), chargé quand Claude travaille là | Oui (git) | Build, pièges |
+| Style de code à imiter | [`docs/code-references/`](#les-fichiers-de-reference) | Oui (git) | Un module de logique, un module d’entrées et sorties |
 | Piège durable | `.claude/memory/` (versionné) | Oui | « Le warning AudioContext est connu, ne pas refactorer » |
 | Historique d’un chantier | `docs/work-items/<ID>/` | Oui | Spec, décisions, bilan |
 | Décision d’architecture | `docs/adr/NNNN-<slug>.md` (proposée, dans `adr/` du chantier) | Oui | Choix d’une bibliothèque |
@@ -85,6 +86,20 @@ Exemples utiles : `testing.md`, `security.md`, `database.md`, `a11y-ui.md`. Cinq
 
 Ces fichiers ne se créent qu’en cas de besoin.
 
+## Les fichiers de référence
+
+Un agent imite le code qui l’entoure, dérive comprise. Des fichiers de référence lui donnent un modèle qui ne se dégrade pas avec le code. Ils se rangent dans `docs/code-references/`, à la racine du projet ou du [compagnon](../projet/compagnon), et s’ajoutent aux [règles de lisibilité](../cycle/implementation#les-regles-de-lisibilite), qui valent sans eux.
+
+- **Des copies**, pas des fichiers du code en service : la référence ne suit pas la dérive du code dont elle est tirée, et peut être retouchée pour devenir exemplaire.
+- **Deux ou trois fichiers**, par exemple un de logique pure et un d’entrées et sorties : ils sont lus à chaque lancement des sous-agents concernés.
+- **Un `README.md`** d’une ligne par fichier, qui dit ce qu’il faut y imiter. Une référence montre un style (découpage, noms, commentaires), jamais une règle métier ni une API à reprendre.
+- **Écrit et commité par l’utilisateur seul** : la [garde](../reference/configuration#garde-d-ecriture) refuse à l’agent d’y écrire, et `atelier commit-docs` ne prend pas ce dossier. Un agent peut proposer des copies, l’utilisateur les pose.
+- **Sans secret ni donnée réelle.**
+
+Les outils du projet ne doivent ni tester, ni compiler, ni analyser ces copies : exclure le dossier du typage, du lint et de la publication de la documentation. Ne pas nommer une copie comme un test (`*.test.*`), sous peine qu’elle soit prise pour un test du projet. Avec les [chemins libres](../reference/configuration#claude-atelier-json) par défaut (`docs/**`), une retouche ne compte pas comme du code. Un projet atelier dont `freePaths` n’inclut plus ce dossier perd cet avantage : une retouche relance les contrôles, périme la revue et, hors chantier, est signalée en fin de tour.
+
+Une règle mécanique, comme les accolades, va au linter du projet : il la vérifie à coup sûr, ce qu’un modèle à imiter ne garantit pas.
+
 ## La mémoire
 
 Une note de mémoire contient un fait, son pourquoi et la façon de l’appliquer. Aucune note ne décrit l’état du code : elle se périmerait dès le prochain commit.
@@ -106,7 +121,7 @@ Ne deviennent jamais des ADR : un choix d’implémentation interne, le traiteme
 
 ### Le moment
 
-L’ADR s’écrit quand la décision se prend, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur accord de l’utilisateur, `/atelier:plan` crée l’ADR avec `atelier adr new <slug> '<titre>'`, qui en réserve le numéro.
+L’ADR s’écrit quand la décision se prend, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur accord de l’utilisateur (sans arrêt en supervision `minimal`, où seule l’acceptation lui revient), `/atelier:plan` crée l’ADR avec `atelier adr new <slug> '<titre>'`, qui en réserve le numéro.
 
 Le numéro est réservé par `atelier adr new` dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs), avant la création du fichier : il n’y a ni commit ni push de l’ADR vide à faire, son contenu part avec le commit de l’étape. Hors ligne, l’ADR est créé sous un numéro en attente (code 3) ; une collision au rattrapage est signalée (code 5). Un numéro n’est jamais réutilisé et aucun trou n’est comblé. Un ADR réservé dont on ne veut plus se rejette, il ne se supprime pas. L’ADR se cite par son numéro (« ADR 0014 »), jamais par son chemin.
 

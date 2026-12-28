@@ -15,7 +15,7 @@ import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory,
 const KEY = 'github.com/client/app'
 const ID = 'FEAT-3'
 const BRANCH = 'feature/login'
-// The CLI runs `git commit` itself (commit-docs) and reads `user.name` (sign): given through the environment.
+// The CLI runs `git commit` itself (commit-docs): the git identity is given through the environment.
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com',
   GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com',
@@ -184,7 +184,7 @@ describe('a whole TDD work item through the CLI, in a companion as in an atelier
     assert.equal(at('tests 1').testDrivenPhase, 'implementing')
     assert.equal(at('reopen 1').testDrivenPhase, 'writing-tests')
     assert.equal(String(at('review 1').slice), '2')
-    assert.equal(String(at('review 2').slice), 'chantier')
+    assert.equal(String(at('review 2').slice), 'work-item')
     assert.equal(at('review chantier').reviewState, 'current')
     assert.equal(at('close').status, 'done')
   })

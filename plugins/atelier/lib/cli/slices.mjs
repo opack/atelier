@@ -6,12 +6,13 @@ import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toPro
 import { epicPlanProblems } from '../epic-lots.mjs'
 import { isEpicHeader } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
-import { checkPlanValues, commitsOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites } from '../slices.mjs'
+import { checkPlanValues, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName, findWorkItemDirectory, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 
 // ---------- Code of the work item and of the slice ----------
@@ -27,10 +28,11 @@ export function slicePosition(workItem) {
 // of the default branch brought by a merge do not count, only the resolution of the merge does.
 // `fallbackDiffMerges` keeps the caller's former command without a ref to exclude. `baseRefs` are
 // the refs of the integration branch of the work item's EPIC (see integrationRefsOf), whose commits
-// brought by a merge do not count either.
-export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
+// brought by a merge do not count either. `to` ends the range for a past slice.
+export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = [], to = 'HEAD') {
   return gitPaths(projectRoot, codeLogArguments({
     from,
+    to,
     excludedRefs: refsToExclude(projectRoot, from, baseRefs),
     fallbackDiffMerges,
   }))
@@ -64,7 +66,7 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
   const workItemFolder = projectDocumentPath(projectRoot, config, workItem.directory)
-  const commits = codeCommitsSince(projectRoot, base, integrationRefsOf(integration))
+  const commits = codeCommitsWithFilesSince(projectRoot, base, null, integrationRefsOf(integration))
   const parentPlans = parentPlanPaths(projectRoot, config, workItem)
   const kept = withoutAtelierWrites(commits, { workItemFolder, parentPlans, config })
   const delivered = deliveredFiles(kept.flat(), { workItemFolder, testDriven, config })
@@ -81,11 +83,11 @@ function parentPlanPaths(projectRoot, config, workItem) {
     .filter(Boolean)
 }
 
-// Same log as codeFilesSince (without fallback), grouped by commit: { subject, files } each.
-function codeCommitsSince(projectRoot, from, baseRefs) {
-  const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs) })
-    .map((argument) => (argument === '--format=' ? '--format=%x01%s' : argument))
-  return commitsOfLog(gitRaw(projectRoot, logArguments))
+// Same log as codeFilesSince, fallback included, commit by commit: { hash, parents, subject, files }.
+export function codeCommitsWithFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
+  const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs), fallbackDiffMerges })
+    .map((argument) => (argument === '--format=' ? '--format=%x01%H%x09%P%x09%s' : argument))
+  return commitsWithFilesOfLog(gitRaw(projectRoot, logArguments))
 }
 
 // Whether the slice in progress is resumed (FEAT-77, see sliceResumed), for `status --json`: null
@@ -137,9 +139,10 @@ export function commandCheckPlan([planPath]) {
     console.error(`Plan introuvable : ${planPath ?? FIXED_NAMES.plan}.`)
     process.exit(1)
   }
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const withPlan = { ...workItem, plan: readFileSync(path, 'utf8') }
   const isEpic = (workItem.spec.data.type ?? '').toUpperCase() === 'EPIC'
-  const problems = isEpic ? epicPlanProblems(withPlan.plan) : planProblems(withPlan)
+  const problems = isEpic ? epicPlanProblems(withPlan.plan, vocabulary) : planProblems(withPlan)
   if (problems.length) {
     console.error(`Le plan de ${workItem.id} a des problèmes :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)
@@ -157,6 +160,7 @@ export function commandCheckPlan([planPath]) {
   const values = checkPlanValues(withPlan)
   if (values.slice_tdd) {
     updateSpec(projectRoot, config, values)
+    // Shown text, in French whatever the language of the documents.
     console.log(`Plan sans problème. TDD de la tranche 1 : ${values.slice_tdd === 'yes' ? VOCABULARY.plan.yes : VOCABULARY.plan.no} (slice_tdd écrit dans la spec). Commite la spec avec le plan.`)
     return
   }

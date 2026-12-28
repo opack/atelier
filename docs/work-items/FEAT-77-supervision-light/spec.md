@@ -14,7 +14,7 @@ rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: 
 tests_commit: e9657a8
-slice: chantier
+slice: work-item
 slice_base: 85bb4222426c8b628303b120879daa9b025256c0
 last_slice: 5
 reviewed_commit: aff8958fad8b83883e21fa679fcf0943035fbab8

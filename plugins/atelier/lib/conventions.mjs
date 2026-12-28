@@ -125,7 +125,8 @@ export function buildCommitSubject(template, { prefix, scope, id, description })
 }
 
 // Regular expression of the subjects following the template: the literal text as written, a variable
-// other than <ID> standing for a non-empty text on one line, <ID> for `idPattern`. `Revert "<subject>"`
+// other than <ID> standing for a non-empty text on one line, as short as possible (the first identifier
+// of a subject that carries the pattern twice wins), <ID> for `idPattern`. `Revert "<subject>"`
 // and `fixup! <subject>` follow it too. Trailing spaces of the template are ignored (git strips those
 // of a subject). `template` is valid and not null.
 function subjectPattern(template, idPattern) {
@@ -133,7 +134,7 @@ function subjectPattern(template, idPattern) {
   const names = template.trimEnd().match(TOKEN) ?? []
   const core = pieces.map((literal, index) => {
     const name = names[index]
-    const variable = name === undefined ? '' : name === '<ID>' ? idPattern : '.+'
+    const variable = name === undefined ? '' : name === '<ID>' ? idPattern : '.+?'
     return escapeRegExp(literal) + variable
   }).join('')
   return new RegExp(`^(?:${core}|Revert "${core}"|fixup! ${core})$`)

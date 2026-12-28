@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { matchesAny } from '../common.mjs'
 import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
-import { VOCABULARY } from '../vocabulary.mjs'
 import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
 import { baseRefChoiceOf, integrationOfBase, mergeBaseOf, workItemBaseOf } from './integration.mjs'
 
@@ -18,11 +18,12 @@ class StartError extends Error {
   }
 }
 
-const START_LABELS = {
-  reopening: `le commit « ${VOCABULARY.amendmentEntries.leftFreeze} » de la réouverture`,
+// How a starting point is named; `vocabulary` is the one of the spec, whose keyword is cited.
+const startLabel = (origin, vocabulary) => ({
+  reopening: `le commit « ${vocabulary.amendmentEntries.leftFreeze} » de la réouverture`,
   slice_base: 'le début de la tranche (slice_base)',
   'merge-base': 'le merge-base avec la base de revue',
-}
+})[origin]
 
 // Full hash of the commit `name`, or a start-missing error.
 function resolveCommit(projectRoot, name, what) {
@@ -41,7 +42,7 @@ function gitMessageOf(error) {
 }
 
 // { start: { commit, origin }, mergeBase, warning } of the new tests of `workItem`, or throws a StartError.
-function testsStartOfWorkItem(projectRoot, config, workItem) {
+function testsStartOfWorkItem(projectRoot, config, workItem, vocabulary) {
   const base = workItemBaseOf(projectRoot, config, workItem)
   const choice = baseRefChoiceOf(projectRoot, integrationOfBase(projectRoot, base))
   if (choice.error) {
@@ -56,14 +57,14 @@ function testsStartOfWorkItem(projectRoot, config, workItem) {
     throw new StartError(error.reason, error.message)
   }
   const start = testsStartOf({
-    amendments: parseAmendments(workItem.spec.body ?? '').entries,
+    amendments: parseAmendments(workItem.spec.body ?? '', vocabulary).entries,
     sliceBase: workItem.spec.data.slice_base || null,
     mergeBase,
-  })
+  }, vocabulary)
   if (!start.commit) {
-    throw new StartError('start-missing', `la réouverture en cours n’indique pas de hash « ${VOCABULARY.amendmentEntries.leftFreeze} » lisible.`)
+    throw new StartError('start-missing', `la réouverture en cours n’indique pas de hash « ${vocabulary.amendmentEntries.leftFreeze} » lisible.`)
   }
-  const commit = resolveCommit(projectRoot, start.commit, START_LABELS[start.origin])
+  const commit = resolveCommit(projectRoot, start.commit, startLabel(start.origin, vocabulary))
   if (start.origin !== 'merge-base' && !isAncestor(projectRoot, commit, 'HEAD')) {
     throw new StartError('start-not-ancestor', `le point de départ ${commit} n’est plus un ancêtre de HEAD (rebase, historique réécrit).`)
   }
@@ -98,8 +99,9 @@ export function commandNewTests() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   try {
-    const { start, mergeBase, warning } = testsStartOfWorkItem(projectRoot, config, workItem)
+    const { start, mergeBase, warning } = testsStartOfWorkItem(projectRoot, config, workItem, vocabulary)
     // A merge-base that is an ancestor of the starting point counts for nothing: only the starting point does (OD9).
     const baseIsOld = start.origin === 'merge-base' || isAncestor(projectRoot, mergeBase, start.commit)
     const lists = newTests({

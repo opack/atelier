@@ -94,7 +94,14 @@ export function gitOutput(projectRoot, gitArguments) {
   }
 }
 
-export const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+
+// Text of the template `name` in `language`: the French templates are at the root of templates/, the
+// others in the folder of their language.
+export function readTemplate(name, language) {
+  const folder = language === 'fr' ? [] : [language]
+  return readFileSync(join(pluginRoot, 'templates', ...folder, name), 'utf8')
+}
 
 // ---------- Helpers ----------
 
@@ -147,23 +154,15 @@ export function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
-export function gitUserName(projectRoot) {
-  try {
-    return execFileSync('git', ['config', 'user.name'], { cwd: projectRoot, encoding: 'utf8' }).trim()
-  } catch {
-    return 'inconnu'
-  }
-}
-
 // ---------- Git and working tree ----------
 
 export function git(projectRoot, gitArguments) {
   return gitRaw(projectRoot, gitArguments).trim()
 }
 
-// Untrimmed output: `git status --porcelain` lines start with a significant space.
-export function gitRaw(projectRoot, gitArguments) {
-  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
+// Untrimmed output: `git status --porcelain` lines start with a significant space. `input`: given on stdin.
+export function gitRaw(projectRoot, gitArguments, { encoding = 'utf8', input } = {}) {
+  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding, input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
 }
 
 // File list printed by a git command run with -z (NUL-separated, never quoted).

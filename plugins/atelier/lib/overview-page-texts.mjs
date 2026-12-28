@@ -1,0 +1,162 @@
+// Texts of the page of the overview (FEAT-87). Pure: the texts of the sections « Incohérences » and « Historique »
+// are kept with their sections.
+
+import { HISTORY_PAGE_TEXTS } from './overview-page-history.mjs'
+import { PROBLEMS_PAGE_TEXTS } from './overview-page-problems.mjs'
+import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
+
+// A setting value as the CLI writes it (a string between quotes, anything else as JSON); a string stays as written.
+const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringify(value))
+
+// Label of the button, also quoted by the text of an empty result.
+const SHOW_CLOSED = 'Montrer les clos'
+
+// Every text shown by the page (to translate as one block; the sections « Incohérences » and « Historique » are
+// `problems` and `history`, kept in overview-page-problems.mjs and overview-page-history.mjs). A function takes the datum it speaks of.
+export const TEXTS = {
+  title: 'Vue d’ensemble',
+  lang: 'fr',
+  generatedAt: (date) => `Généré le ${date}`,
+  mode: { project: 'Mode : projet', companion: 'Mode : compagnon' },
+  referenceBranch: (branch) => `Branche de référence : ${branch}`,
+  noReferenceBranch: 'Aucune branche de référence',
+  notFetched: 'Le remote n’a pas été récupéré : cette page est peut-être incomplète.',
+  steps: {
+    draft: 'brouillon',
+    plan: 'à planifier',
+    tests: 'tests d’abord',
+    build: 'implémentation',
+    reviewed: 'revue enregistrée',
+    'work-item-review': 'revue du chantier',
+    done: 'clos',
+    abandoned: 'abandonné',
+    'epic-children': 'en attente de ses enfants',
+    'epic-close': 'enfants clos : à clôturer',
+    'epic-abandon': 'enfants clos, aucun livré : à abandonner',
+    unreadable: 'illisible',
+  },
+  states: {
+    draft: 'Brouillon',
+    ready: 'Prêt',
+    blocked: 'Bloqué',
+    signed: 'Signé',
+    'in-progress': 'En cours',
+    done: 'Clos',
+    delivered: 'Livré',
+    abandoned: 'Abandonné',
+  },
+  unreadableStep: (label, key, value) => `${label} (${key} : « ${value} »)`,
+  fallbackReasons: {
+    'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
+    'parent-cycle': (parent) => `cycle rel_parent sur ${parent}`,
+    'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
+  },
+  baseUnavailable: {
+    diverged: (branch) => `base indisponible : la branche d’intégration ${branch} a divergé de sa branche distante ; synchronise-la par une fusion de sa branche distante, jamais un rebase (sur elle : git merge --no-edit <remote>/${branch}, puis git push ; atelier list --ready nomme le remote)`,
+    missing: (branch) => `base indisponible : la branche d’intégration ${branch} est introuvable ; récupère-la (git fetch) ou pousse-la`,
+  },
+  causes: {
+    'not-found': (cause) => `${cause.dependency} : introuvable`,
+    abandoned: (cause) => `${cause.dependency} : abandonnée`,
+    'not-done': (cause) => `${cause.dependency} : pas livrée (statut : ${cause.status})`,
+    'not-in-base': (cause) => {
+      const places = []
+      if (cause.branches.length) {
+        places.push(`done sur ${cause.branches.join(', ')}`)
+      }
+      if (cause.uncommitted) {
+        places.push('done sur le disque, pas commitée')
+      }
+      return `${cause.dependency} : livrée mais pas dans la branche de base (${places.join(' ; ')})`
+    },
+    'base-unavailable': (cause) => {
+      const text = textOf(TEXTS.baseUnavailable, cause.reason)
+      return text ? text(cause.branch) : `base indisponible : branche d’intégration ${cause.branch}`
+    },
+  },
+  warnings: {
+    'no-reference-branch': 'Branche de référence introuvable : les chantiers dont la base est la branche par défaut ne sont pas jugés.',
+    'base-fallback': (warning) => `Attention : base de ${warning.id} prise sur la branche de référence : ${(textOf(TEXTS.fallbackReasons, warning.reason) ?? (() => warning.reason))(warning.parent)}.`,
+    'invalid-wip-limit': (warning) => `Attention : wipLimit ${json(warning.value)} ignoré : un entier strictement positif est attendu.`,
+    'invalid-epic-priority': (warning) => `Attention : epicPriority ${json(warning.value)} ignoré : une liste d’identifiants d’EPIC est attendue.`,
+    // These entries cover the contract (FEAT-87 AC-5: one text per code of the *Warning types); the page shows the warnings of `problems` by problemsWarningMessage.
+    'invalid-stale-days': PROBLEMS_WARNING_TEXTS['invalid-stale-days'],
+    'worktree-other-volume': PROBLEMS_WARNING_TEXTS['worktree-other-volume'],
+    'unknown-epic': (warning) => `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`,
+  },
+  relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },
+  followUp: (followUp) => `suite ${followUp}`,
+  // The relations of the popup of an identifier, in both directions, in the order shown.
+  popupRelations: {
+    dependsOn: 'dépend de',
+    awaitedBy: 'attendu par',
+    origin: 'a pour origine',
+    originOf: 'à l’origine de',
+    replaces: 'remplace',
+    replacedBy: 'remplacé par',
+  },
+  noRelations: 'Aucune relation à montrer',
+  graphTitle: 'Graphe des relations entre chantiers',
+  graphNotFound: 'introuvable',
+  graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
+  problems: PROBLEMS_PAGE_TEXTS,
+  history: HISTORY_PAGE_TEXTS,
+  sections: { workItems: 'Chantiers', followUps: 'Suites ouvertes', problems: 'Incohérences', history: 'Historique', relations: 'Relations' },
+  // Reasons of unavailability by code; an unknown code is shown as written.
+  unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
+  unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
+  sectionUnavailable: (reason) => `Section non disponible : ${reason}`,
+  // What the bars of the two tables share.
+  filters: {
+    all: 'Tous',
+    search: 'Recherche',
+    reset: 'Réinitialiser',
+    shown: 'Lignes affichées :',
+    outOf: (total) => `sur ${total}`,
+  },
+  // The table of the work items.
+  workItems: {
+    none: 'Aucun chantier',
+    columns: {
+      id: 'Identifiant',
+      title: 'Titre',
+      epic: 'EPIC',
+      lot: VOCABULARY.epicPlan.columns.lot,
+      state: 'État',
+      progress: 'Avancement',
+      causes: 'Causes',
+      branch: 'Branche',
+    },
+    typeFilter: 'Type',
+    showClosed: SHOW_CLOSED,
+    noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : essayer « ${SHOW_CLOSED} ».`,
+  },
+  awaitingDelivery: 'Clos (en attente de livraison)',
+  shownIn: (location) => `(lu dans ${location})`,
+  slice: (current, count) => `tranche ${current}/${count}${current > count ? ' (absente du plan)' : ''}`,
+  readyUnavailable: (reason) => `Calcul des prêts non disponible : ${reason}`,
+  // The table of the follow-ups.
+  followUps: {
+    title: (count) => `${TEXTS.sections.followUps} (${count})`,
+    none: 'Aucune suite ouverte.',
+    columns: {
+      id: 'Suite',
+      origin: 'Chantier d’origine',
+      epic: 'EPIC',
+      text: 'Texte',
+      state: 'État',
+      closedAt: 'Close le',
+    },
+    // In the order of the sort and of the list of the states.
+    states: { open: 'ouverte', 'in-progress': 'en cours' },
+    citer: (id, branches) => `${id} (${branches})`,
+    referenceBranchOnly: 'branche de référence',
+    dateUnknown: 'date inconnue',
+    noResult: 'Aucune suite ne correspond.',
+  },
+  wip: (count, limit, reached) => `Travaux en cours (hors EPIC) : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
+}
+
+// Text of `code` in a dictionary of `TEXTS`: an own entry only, never one of the prototype.
+export const textOf = (dictionary, code) => (Object.hasOwn(dictionary, code) ? dictionary[code] : undefined)

@@ -11,7 +11,7 @@ signed_at: 2026-12-06
 rel_parent: EPIC-68
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: 775d46420e9779d5d6155051039498b507b8eb78
 last_slice: 6
 reviewed_commit: d928fde4acb7327eeb522a96a36beb4f79f8e205

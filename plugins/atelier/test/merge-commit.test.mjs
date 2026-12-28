@@ -315,7 +315,7 @@ function commitRawTree(directory, branch, { removed = [], added = [] }) {
   git(directory, 'update-ref', `refs/heads/${branch}`, next)
 }
 
-describe('content of a branch with paths that cat-file cannot read, after the overfit check', () => {
+describe('content of a branch that removes a submodule or adds a file name outside UTF-8', () => {
   it('commit postérieur à la fusion qui supprime un sous-module présent avant la branche : nommé, jamais jugé identique [FEAT-100 AC-3]', () => {
     const directory = makeRepository('main')
     commitAll(directory, 'chore: base', BASE_FILES)

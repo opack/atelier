@@ -93,7 +93,7 @@ describe('atelier set-reviewed : traces des tests et du surapprentissage effacé
     const { directory } = tracedSlice({ slice: 3 })
     writeReview(directory, 'FEAT-20', ['tranche 3'])
     atelierOk(directory, 'set-reviewed')
-    assert.equal(specData(directory, 'FEAT-20').slice, 'chantier')
+    assert.equal(specData(directory, 'FEAT-20').slice, 'work-item')
     assertTestTracesErased(directory, 'revue du chantier')
   })
 })

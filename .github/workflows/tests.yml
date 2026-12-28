@@ -47,3 +47,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - run: test "${{ needs.suite.result }}" = success
+      # A pull request that carries code is refused until its work item is closed.
+      - uses: actions/checkout@v5
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: 22
+      - name: check-merge
+        if: github.event_name == 'pull_request'
+        env:
+          # Through the environment: a branch name is never part of the shell script.
+          BASE_REF: ${{ github.base_ref }}
+        run: node plugins/atelier/bin/atelier check-merge --base "origin/$BASE_REF"

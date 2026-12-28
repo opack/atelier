@@ -1,6 +1,6 @@
 // status command and session start hook: where the active work item stands and its next step.
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bandFooter, bandLines } from '../band.mjs'
 import { FIXED_NAMES } from '../common.mjs'
@@ -9,9 +9,9 @@ import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredC
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, companionInTree, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
-import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
+import { codeCommittedMatters, companionProblemStep, nextAction, unreadableStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
-import { reviewTraces } from '../review-traces.mjs'
+import { hasTrace, reviewTraces } from '../review-traces.mjs'
 import { sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
@@ -25,7 +25,9 @@ import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
 import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
-import { configFileLabel } from './spec.mjs'
+import { activeLanguageInstruction, activeUnreadable, configFileLabel, configLanguageProblem, unreadableText } from './language.mjs'
+import { userName } from './user.mjs'
+import { versionKeyWarnings } from './version-bump.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
@@ -90,10 +92,16 @@ function printCompanionProblem(summary, options) {
   }
 }
 
-// The work item folders of the JSON status (`workItem.directory`, `workItemsDirectory`)
+// The folders of the JSON status (`workItem.directory`, `workItemsDirectory`, `codeReferencesDirectory`)
 // are written with `/` on every system; the roots keep the form of their source (AC-2).
 function slashed(path) {
   return path.replaceAll('\\', '/')
+}
+
+// The folder of the reference files at the atelier root, for the agents to read; null when absent or empty.
+function codeReferencesDirectory(atelierRoot) {
+  const directory = resolve(atelierRoot, FIXED_NAMES.codeReferencesDir)
+  return existsSync(directory) && readdirSync(directory).length > 0 ? slashed(directory) : null
 }
 
 // Supervision of the work item for the summaries: { supervision, supervisionProblem }, both null without a spec.
@@ -108,6 +116,11 @@ function specGaps(projectRoot, config, workItem) {
   return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
 }
 
+// The slices of the work item as the summaries show them: none read for an unreadable one.
+function shownSlicePosition(workItem, unreadable) {
+  return unreadable ? { slice: null, sliceCount: null, sliceTdd: null } : slicePosition(workItem)
+}
+
 // The active work item and the facts its next step comes from. `indexNeeded(workItem)` says whether the
 // index of all work items (every branch, the costly part) is built: the status needs it for any work item
 // with relations, the session title only for an EPIC (its children give the next step). The parameter only
@@ -116,11 +129,18 @@ function specGaps(projectRoot, config, workItem) {
 export function activeState(projectRoot, config, indexNeeded) {
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
   const index = workItem?.spec && indexNeeded(workItem) ? workItemIndex(projectRoot, config) : null
-  const review = reviewSummary(projectRoot, config, workItem, index)
   const relations = index ? relationsSummary(projectRoot, config, workItem, index) : null
+  // Nothing is read from the documents of an unreadable work item: only its header counts.
+  const unreadable = activeUnreadable(config, workItem)
+  if (unreadable) {
+    const review = { reviewedCommit: null, reviewState: 'none', reviewProblems: [] }
+    const next = unreadableStep(unreadableText(projectRoot, config, workItem.id, unreadable))
+    return { branch, workItem, source, candidates, index, review, relations, codeCommitted: null, next, unreadable }
+  }
+  const review = reviewSummary(projectRoot, config, workItem, index)
   const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
   const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
-  return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next }
+  return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable }
 }
 
 // Reads the state of the project and of its active work item: { summary, workItem }. `summary` is the
@@ -136,7 +156,8 @@ export function readStatus(options) {
   if (!config) {
     return { summary: { installed: false }, workItem: null }
   }
-  const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next } = activeState(projectRoot, config, needsIndex)
+  const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable } = activeState(projectRoot, config, needsIndex)
+  const languageProblem = configLanguageProblem(projectRoot, config)
   const bypass = readBypass(projectRoot, branch)
   const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index) : null
   if (base?.warning) {
@@ -148,10 +169,13 @@ export function readStatus(options) {
     codeRoot: projectRoot,
     atelierRoot: roots.atelierRoot,
     workItemsDirectory: slashed(resolve(config.atelierRoot, config.workItemsDir)),
+    codeReferencesDirectory: codeReferencesDirectory(config.atelierRoot),
     // Only the JSON output carries it: neither the band nor the text read git for it.
     copyConfigured: options.includes('--json') ? copyConfigured(projectRoot, roots) : null,
     companionProblem: null,
     ignoredCompanion: roots.ignoredCompanion,
+    ...(languageProblem && { languageProblem }),
+    languageInstruction: activeLanguageInstruction(config, workItem),
     branch,
     // Only the JSON output carries it (full hash of HEAD, to write in a review section).
     head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
@@ -165,11 +189,12 @@ export function readStatus(options) {
           title: workItem.spec?.data.title ?? null,
           type: workItem.spec?.data.type ?? null,
           status: workItem.spec?.data.status ?? null,
-          testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
+          ...(unreadable && { unreadable }),
+          testDrivenPhase: workItem.spec && !unreadable ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
-          ...slicePosition(workItem),
-          sliceCriteria: sliceCriteria(workItem),
-          resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
+          ...shownSlicePosition(workItem, unreadable),
+          sliceCriteria: unreadable ? null : sliceCriteria(workItem),
+          resumedSlice: options.includes('--json') && !unreadable ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
           reviewTraces: workItem.spec ? reviewTraces(workItem.spec.data) : null,
@@ -183,6 +208,7 @@ export function readStatus(options) {
         }
       : null,
     checksProblems: reducedCommandProblems(config),
+    versionProblems: versionKeyWarnings(projectRoot, config),
     bypass,
     nextStep: next.step,
     nextCommand: next.command,
@@ -201,7 +227,8 @@ export function commandStatus(options) {
     return
   }
   if (options.includes('--json')) {
-    console.log(JSON.stringify(summary, null, 2))
+    // Added here, not in readStatus: only the skills need the name.
+    console.log(JSON.stringify({ ...summary, userName: userName() }, null, 2))
     return
   }
   if (options.includes('--band')) {
@@ -209,7 +236,11 @@ export function commandStatus(options) {
     console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
     return
   }
-  console.log(formatStatus(summary, sliceState(workItem).model))
+  console.log(formatStatus(summary, sliceModelOf(summary, workItem)))
+}
+
+function sliceModelOf(summary, workItem) {
+  return summary.workItem?.unreadable ? 'none' : sliceState(workItem).model
 }
 
 // `sliceModel`: slice model of the work item (see sliceState), to tell a single-slice work item from the others.
@@ -263,7 +294,10 @@ function formatStatus(summary, sliceModel) {
       lines.push(`À compléter dans la spec : ${specProblems.length} point(s)`)
     }
   }
-  lines.push(...(summary.checksProblems ?? []))
+  lines.push(...(summary.checksProblems ?? []), ...(summary.versionProblems ?? []))
+  if (summary.languageProblem) {
+    lines.push(summary.languageProblem)
+  }
   if (summary.bypass) {
     lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
   }
@@ -272,15 +306,17 @@ function formatStatus(summary, sliceModel) {
 }
 
 // Whether files were delivered (see withoutAtelierWrites and deliveredFiles) for the next step (see
-// nextStep): in a slice in TDD (effective TDD, see effectiveTdd), since the freeze of its tests, test
-// files excluded; otherwise since `slice_base` or the merge base with the work item's base, tests
-// included. null when it cannot change the next step, or cannot be computed (no base, git error,
+// nextStep): in a slice in TDD (effective TDD, see effectiveTdd), test files excluded, since the
+// freeze of its tests, or since `slice_base` once the overfit-checker trace records that the slice is
+// validated; otherwise since `slice_base`, tests included. Without `slice_base`, since the merge base
+// with the work item's base. null when it cannot change the next step, or cannot be computed (no base, git error,
 // start of the slice no longer an ancestor of HEAD).
 function codeCommittedFact(projectRoot, config, workItem, review, index = null) {
   if (!codeCommittedMatters(workItem, review)) return null
   try {
     const testDriven = effectiveTdd(workItem) === 'yes'
-    const start = (testDriven ? workItem.spec.data.tests_commit : workItem.spec.data.slice_base) || null
+    const sinceFreeze = testDriven && !hasTrace(workItem.spec.data, 'overfit-checker')
+    const start = (sinceFreeze ? workItem.spec.data.tests_commit : workItem.spec.data.slice_base) || null
     if (start && !isAncestorOfHead(projectRoot, start)) return null
     const files = sliceDeliveredFiles(projectRoot, config, workItem, start, testDriven, index)
     return files === null ? null : files.length > 0
@@ -301,19 +337,17 @@ export function hookSessionStart() {
     if (notices.length > 0) console.log(notices.join('\n'))
     return
   }
-  const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
-  const index = workItem?.spec && needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
-  const review = reviewSummary(projectRoot, config, workItem, index)
-  const relations = relationsSummary(projectRoot, config, workItem, index)
+  const { branch, workItem, source, candidates, review, relations, next, unreadable } = activeState(projectRoot, config, needsIndex)
   const summary = {
     branch,
+    languageProblem: configLanguageProblem(projectRoot, config),
     workItemSource: source,
-    workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...supervisionFacts(projectRoot, config, workItem), ...(workItem.spec ? slicePosition(workItem) : {}), ...review, relations } : null,
+    workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...(unreadable && { unreadable }), ...supervisionFacts(projectRoot, config, workItem), ...(workItem.spec ? shownSlicePosition(workItem, unreadable) : {}), ...review, relations } : null,
     bypass: readBypass(projectRoot, branch),
-    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, workItem, review.reviewState, index), candidates, branch),
+    nextStep: next.step,
   }
   const statusText = summary.workItem
-    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceState(workItem).model)
+    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceModelOf(summary, workItem))
     : formatStatus(summary)
   const lines = [...notices, 'Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d\'abord, bilan).']
   if (roots.mode === 'companion') {
@@ -328,7 +362,7 @@ export function hookSessionStart() {
       nested: companionInTree(roots),
     })
     if (notice) lines.push(notice)
-    const rendered = renderProcessResult(config)
+    const rendered = renderProcessResult(projectRoot, config)
     lines.push(rendered.error ? `Section Process non rendue : ${rendered.error}` : rendered.text.trimEnd())
   } else if (roots.registryError) {
     lines.push(`Registre des compagnons illisible : ${roots.registryError}`)
@@ -336,6 +370,10 @@ export function hookSessionStart() {
     lines.push(ignoredCompanionNotice(roots.ignoredCompanion))
   }
   lines.push(statusText)
+  const instruction = activeLanguageInstruction(config, workItem)
+  if (instruction) {
+    lines.push(instruction)
+  }
   const { warning } = readPointer(projectRoot)
   if (warning) {
     lines.push(warning)

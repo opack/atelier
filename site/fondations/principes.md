@@ -1,6 +1,6 @@
 # Principes
 
-Sept principes guident atelier. Dans une situation que ce site ne prévoit pas, ils servent de référence.
+Huit principes guident atelier. Dans une situation que ce site ne prévoit pas, ils servent de référence.
 
 ## 1. Aucune fiabilité présumée de l’agent
 
@@ -29,3 +29,7 @@ Une règle qui peut devenir un test, une règle de lint ou un schéma doit le de
 ## 7. La vitesse par des specs courtes, pas par le contournement
 
 Un petit chantier a une spec de quelques lignes, jamais zéro : le *pourquoi* est toujours tracé.
+
+## 8. Le bon code est celui qu’on n’écrit pas
+
+Un ajout sert une exigence nommable (spec, sécurité, ADR en vigueur…), sinon il ne s’écrit pas. Une suppression n’a pas à justifier son intérêt : elle prouve seulement qu’elle ne casse rien.

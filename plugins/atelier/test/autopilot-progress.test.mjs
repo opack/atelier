@@ -55,7 +55,7 @@ const writingTests = facts()
 const toBuild = facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: false }, nextCommand: '/atelier:build' })
 const toReview = facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true }, nextCommand: '/atelier:review' })
 const lastSliceToReview = facts({ workItem: { slice: 3, testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true }, nextCommand: '/atelier:review' })
-const workItemToReview = facts({ workItem: { slice: 'chantier', testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true }, nextCommand: '/atelier:review' })
+const workItemToReview = facts({ workItem: { slice: 'work-item', testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true }, nextCommand: '/atelier:review' })
 const nextSlice = facts({ workItem: { slice: 2, testDrivenPhase: 'writing-tests', testsCommit: null, codeCommitted: null }, nextCommand: '/atelier:write-tests' })
 
 describe('autopilot: step without effect', () => {
@@ -74,7 +74,7 @@ describe('autopilot: step without effect', () => {
 
   it('un arrêt garde sa raison avec l’empreinte de son propre état : no-progress ne remplace qu’un run [FEAT-79 AC-6]', () => {
     for (const [label, input, reason] of [
-      ['clôture', facts({ workItem: { slice: 'chantier', testDrivenPhase: 'implementing', testsCommit: 'abc1234', reviewedCommit: 'abc1234', reviewState: 'current' }, nextCommand: '/atelier:close' }), 'reserved-command'],
+      ['clôture', facts({ workItem: { slice: 'work-item', testDrivenPhase: 'implementing', testsCommit: 'abc1234', reviewedCommit: 'abc1234', reviewState: 'current' }, nextCommand: '/atelier:close' }), 'reserved-command'],
       ['brouillon', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign' }), 'reserved-command'],
       ['chantier clos', facts({ workItem: { status: 'done' }, nextCommand: null }), 'closed'],
       ['supervision illisible', facts({ workItem: { supervision: null, supervisionProblem: 'illisible' } }), 'supervision-invalid'],
@@ -102,7 +102,7 @@ describe('autopilot: step that moved the state', () => {
       ['code commité', toBuild, toReview],
       ['revue de la dernière tranche enregistrée', lastSliceToReview, workItemToReview],
       ['tranche suivante', toReview, nextSlice],
-      ['revue du chantier enregistrée', workItemToReview, facts({ workItem: { slice: 'chantier', testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true, reviewedCommit: 'abc1234', reviewState: 'current' }, nextCommand: '/atelier:close' })],
+      ['revue du chantier enregistrée', workItemToReview, facts({ workItem: { slice: 'work-item', testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true, reviewedCommit: 'abc1234', reviewState: 'current' }, nextCommand: '/atelier:close' })],
     ]) {
       const { plain, compared } = decisionsAfter(before, after)
       assert.notEqual(compared.reason, 'no-progress', `${label} : progrès non vu`)
@@ -176,7 +176,7 @@ describe('autopilot --json --after', () => {
     const { directory } = tracedSlice({ slice: 3 })
     const sliceReview = autopilotOf(directory)
     assert.equal(sliceReview.command, '/atelier:review')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier' })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item' })
     assert.equal(assertProgressed(directory, sliceReview.fingerprint, 'revue de tranche enregistrée').command, '/atelier:review')
   })
 

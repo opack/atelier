@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { after } from 'node:test'
@@ -43,6 +43,12 @@ function temporaryDirectory(prefix) {
   temporaryDirectories.push(directory)
   return directory
 }
+
+// No test depends on the Claude settings or on the session of the machine: an empty configuration directory,
+// a fixed name for the person who decides, never a cloud session. A test that gives its own variables wins.
+process.env.CLAUDE_CONFIG_DIR = temporaryDirectory('atelier-claude-')
+process.env.ATELIER_USER = 'Opack'
+delete process.env.CLAUDE_CODE_REMOTE
 
 function git(directory, ...gitArguments) {
   return execFileSync('git', [...gitIdentity, ...gitArguments], { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
@@ -108,6 +114,17 @@ function workItemDirectoryOf(directory, id) {
   return join(directory, 'docs', 'work-items', `${id}-x`)
 }
 
+// The branch of `directory`, read from `.git` to spare a git process; undefined outside the common case
+// (`.git` a directory, HEAD on a branch whose ref is a file), where the caller asks git.
+function looseBranchOf(directory) {
+  try {
+    const branch = /^ref: refs\/heads\/(.+)/.exec(readFileSync(join(directory, '.git', 'HEAD'), 'utf8'))?.[1].trim()
+    return branch && statSync(join(directory, '.git', 'refs', 'heads', branch)).isFile() ? branch : undefined
+  } catch {
+    return undefined
+  }
+}
+
 // A report that passes the close check (FEAT-45).
 const defaultReport = '# Bilan : essai\n\n## 7. Suites\nAucune.\n'
 
@@ -116,7 +133,7 @@ const defaultReport = '# Bilan : essai\n\n## 7. Suites\nAucune.\n'
 // report removes it.
 // Off main in git, the spec declares the current branch (`branch:`) unless it sets `branch` (empty: none).
 function writeWorkItem(directory, { files = {}, ...spec }) {
-  const current = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: directory, encoding: 'utf8' }).stdout?.trim()
+  const current = looseBranchOf(directory) ?? spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: directory, encoding: 'utf8' }).stdout?.trim()
   if (current && !['main', 'HEAD'].includes(current) && !('branch' in (spec.relations ?? {}))) {
     spec = { ...spec, relations: { ...spec.relations, branch: current } }
   }
@@ -248,7 +265,7 @@ function atSliceTwo(options = {}) {
   return { directory, base }
 }
 
-// Slice `slice` (a number or `'chantier'`) in implementation: tests frozen (TDD), code committed.
+// Slice `slice` (a number or `'work-item'`) in implementation: tests frozen (TDD), code committed.
 function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }) {
   const directory = makeSlicedRepository({ plan, tdd })
   commitFiles(directory, { 'src/before.mjs': 'export const before = 1\n' }, 'feat: before')
@@ -321,6 +338,24 @@ function commitOnDay(directory, day, subject = `chore: ${day}`) {
 
 export { commitOnDay }
 
+// The drafts of a ready report (`atelier list --ready --json`), in their order.
+function draftsOf(report) {
+  assert.ok(Array.isArray(report.drafts), `groupe drafts absent du rapport : ${JSON.stringify(report)}`)
+  return report.drafts
+}
+
+// Those that no cause holds back, and those that have causes.
+export const draftsWithoutCause = (report) => draftsOf(report).filter((draft) => draft.causes.length === 0)
+export const draftsWithCauses = (report) => draftsOf(report).filter((draft) => draft.causes.length > 0)
+
+// The causes of the draft `id` of a ready report (fails when it has none).
+export function causesOf(report, id) {
+  const waiting = draftsWithCauses(report)
+  const draft = waiting.find((item) => item.id === id)
+  assert.ok(draft, `${id} absent des brouillons avec une cause : ${JSON.stringify(waiting.map((item) => item.id))}`)
+  return draft.causes
+}
+
 
 export { readSource, WORD }
 
@@ -336,8 +371,9 @@ function mjsFiles(directory) {
 export { mjsFiles, pointTo }
 
 // Points the current branch (or `branch`) at work item `id` in `.atelier/pointer.json`, kept out of git.
-function pointTo(directory, id, branch = git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()) {
-  const exclude = join(path.resolve(directory, git(directory, 'rev-parse', '--git-common-dir').trim()), 'info', 'exclude')
+function pointTo(directory, id, branch = looseBranchOf(directory) ?? git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()) {
+  const gitDirectory = looseBranchOf(directory) ? join(directory, '.git') : path.resolve(directory, git(directory, 'rev-parse', '--git-common-dir').trim())
+  const exclude = join(gitDirectory, 'info', 'exclude')
   writeFileSync(exclude, '.atelier/\n', { flag: 'a' })
   const pointerPath = join(directory, '.atelier', 'pointer.json')
   mkdirSync(path.dirname(pointerPath), { recursive: true })

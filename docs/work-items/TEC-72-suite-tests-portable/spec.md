@@ -11,7 +11,7 @@ signed_at: 2026-12-06
 rel_parent: EPIC-55
 rel_origin: FIX-25/F1, FEAT-52/F3
 slice_tdd: 
-slice: chantier
+slice: work-item
 slice_base: 50ce621a1c7670a5b69f7981efd265652b75e7f2
 tests_commit: 
 last_slice: 4

@@ -203,16 +203,11 @@ describe('atelier conventions commit', () => {
 describe('the usage of atelier conventions', () => {
   it('une sous-commande hors branch et commit répond par l’usage, qui ne cite que branch et commit [FEAT-125 AC-11]', () => {
     const directory = makeRepository()
-    const [reservesRun, unknown] = [['reserves-id', 'FEAT-1'], ['inconnue']].map((cliArguments) => {
-      const result = run(directory, 'conventions', ...cliArguments)
-      assert.equal(result.status, 1, `${cliArguments.join(' ')} : ${result.output}`)
-      assert.equal(result.stdout, '', cliArguments.join(' '))
-      assert.match(result.output, /^Usage : atelier conventions /, cliArguments.join(' '))
-      const cited = [...result.output.matchAll(/atelier conventions (\S+)/g)].map((match) => match[1])
-      assert.deepEqual(cited, ['branch', 'commit'], `${cliArguments.join(' ')} : ${result.output}`)
-      assert.doesNotMatch(result.output, /reserves-id/, `l’usage ne cite pas reserves-id : ${cliArguments.join(' ')} : ${result.output}`)
-      return result
-    })
-    assert.equal(reservesRun.output, unknown.output)
+    const result = run(directory, 'conventions', 'inconnue')
+    assert.equal(result.status, 1, result.output)
+    assert.equal(result.stdout, '')
+    assert.match(result.output, /^Usage : atelier conventions /)
+    const cited = [...result.output.matchAll(/atelier conventions (\S+)/g)].map((match) => match[1])
+    assert.deepEqual(cited, ['branch', 'commit'], result.output)
   })
 })

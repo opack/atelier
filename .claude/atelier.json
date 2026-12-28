@@ -14,5 +14,10 @@
   "checks": [
     { "name": "tests", "command": "npm test", "reducedCommand": "node scripts/affected-tests.mjs" }
   ],
-  "checkTimeoutSeconds": 600
+  "checkTimeoutSeconds": 600,
+  "version": {
+    "onClose": "patch",
+    "command": "node scripts/bump-version.mjs {level}",
+    "files": ["plugins/atelier/.claude-plugin/plugin.json"]
+  }
 }

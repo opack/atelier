@@ -63,3 +63,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : mesure sur `b864350` (Linux, 2 841 tests) : 51 095 `git` sur la suite, dont 27 308 lancés par la CLI. Le cache prévu au lot 8 en éviterait 2 820 (5,5 %), et un seul au plus par hook courant. Détail dans `REF-120/decisions.md`.
 - Écarté : le cache, parce que ses règles de vidage et le risque de valeur périmée coûtent plus que ce gain ; transmettre les valeurs déjà lues dans la CLI, parce que le gain (1 613 `git`) ne justifie pas de toucher à du code sensible.
 - Conséquence : TEC-136 prend le lot 8 et ne garde que la suite `TEC-75/F1` (5 006 `git` des utilitaires de test). L'objectif du lot 8 écrit au plan ne se réécrit pas (ADR 0030) : cette entrée porte l'écart. Le §4 et l'AC-9 de la spec sont à amender.
+
+## 2026-12-23 : dernier enfant TEC-139 avant la clôture, avec une exception au garde-fou des branches ouvertes
+- Contexte : à la clôture, l'AC-1 et l'AC-3 ne tenaient plus. Entre le recensement de TEC-80 (2026-12-09) et la règle de FEAT-81 (2026-12-23), d'autres chantiers ont ajouté des tests de chantier et de formulation. TEC-139 les retire, au lot 6. Il modifie `docs.test.mjs`, que la branche ouverte de FEAT-62 modifie aussi.
+- Écarté : clore avec exceptions et reporter le nettoyage en suite, parce que sortir ces tests est l'objet de l'EPIC ; attendre la fusion de FEAT-62 (§4), parce que les blocs modifiés sont distincts et que FEAT-62 ne touche aucun des tests visés.
+- Conséquence : exception ponctuelle décidée par l'utilisateur, sans amendement du §4 ; l'EPIC se clôt après la fusion de TEC-139 et la mesure de la médiane.

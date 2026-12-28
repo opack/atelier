@@ -1,12 +1,15 @@
-// list --ready command: the ready and blocked work items, each judged in the tree of its base branch.
+// list --ready command: the ready and blocked work items and the drafts, each judged in the tree of
+// its base branch.
 // Reads git (reference branch, refs, ancestry); the rules are in ../ready.mjs and ../integration.mjs.
 
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
-import { baseFallbackMessage, CONFIG_WARNING_CODES, configWarningMessage, formatReady, readyReport } from '../ready.mjs'
+import { baseFallbackMessage, CONFIG_WARNING_CODES, configWarningMessage, formatReady, readyAnalysis } from '../ready.mjs'
 import { remoteRefusalMessage } from '../remote.mjs'
 import { isAncestor } from './common.mjs'
 import { remoteOfBranch, remotesOf, defaultBranchUnknownDetail } from './remote.mjs'
 import { referenceBranchRef } from './identifiers.mjs'
+import { shownVersions } from '../list-versions.mjs'
+import { warnUnreadable } from './language.mjs'
 
 // Base of an integration branch `name`, judged from the refs of the index (`refs`: names of the refs
 // it read, the current branch excluded): { ref } (a name of the index, or `currentBranch` for its
@@ -50,8 +53,9 @@ export function integrationResolver(projectRoot, refNames, branch, remotesGetter
   }
 }
 
-// The ready report of an index already built, and the reference branch it used (null when unknown).
-// The warnings are written on the standard error. Shared by `list --ready` and `overview`.
+// The ready report of an index already built, the states of all its work items and the reference
+// branch used (null when unknown). The warnings are written on the standard error. Shared by
+// `list --ready` and `overview`.
 export function readyOfIndex(projectRoot, config, branch, index, refs) {
   if (!branch) {
     console.error('Branche courante sans commit : fais un premier commit avant de lancer cette commande.')
@@ -82,7 +86,9 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
     warnings.push({ code: 'no-reference-branch' })
     console.error(`Attention : la branche de référence est introuvable (${defaultBranchUnknownDetail(projectRoot)}) : les chantiers qui en dépendent ne sont pas jugés.`)
   }
-  const report = readyReport(index, { currentBranch: branch, baseOf, config, warnings })
+  // A companion delivers nothing to a reference branch of the project (ADR 0017).
+  const delivery = config.mode === 'companion' ? null : reference
+  const { states, report } = readyAnalysis(index, { currentBranch: branch, baseOf, referenceBranch: delivery, config, warnings })
   for (const warning of report.warnings) {
     if (warning.code === 'base-fallback') {
       console.error(baseFallbackMessage(warning))
@@ -90,10 +96,11 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
       console.error(configWarningMessage(warning))
     }
   }
-  return { report, referenceBranch: reference ?? null, remoteByBranch, integrationOf }
+  return { report, states, referenceBranch: reference ?? null, remoteByBranch, integrationOf }
 }
 
 export function commandReady(projectRoot, config, options, branch, index, refs) {
   const { report, remoteByBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
+  warnUnreadable(projectRoot, config, shownVersions(index, branch))
   console.log(options.json ? JSON.stringify(report, null, 2) : formatReady(report, remoteByBranch))
 }

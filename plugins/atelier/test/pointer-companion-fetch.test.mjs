@@ -33,7 +33,7 @@ describe('atelier use in companion mode: fetch of the project', () => {
     assert.equal(knowsRef(world.companion, 'origin/temoin'), false, 'compagnon récupéré')
   })
 
-  it('X absent du compagnon : aucune récupération, ni du compagnon ni du projet, et le refus d’aujourd’hui [FIX-123 AC-10]', () => {
+  it('X absent du compagnon : aucune récupération, ni du compagnon ni du projet, et un refus qui dit X absent du compagnon [FIX-123 AC-10]', () => {
     const world = fetchableWorld()
     git(world.project, 'switch', '-q', '-c', 'claude/session', 'main')
 
