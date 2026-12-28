@@ -17,6 +17,7 @@ Le ratio tient en une puce dans `new` et une dans `spec-critic`.
 - `plugins/atelier/skills/write-tests/SKILL.md` : nuance sur le nouveau passage d'`overfit-checker` après une réouverture.
 - `plugins/atelier/agents/{reviewer,overfit-checker,spec-critic,test-reviewer}.md` : le cas improbable.
 - `plugins/atelier/skills/new/SKILL.md` et `plugins/atelier/agents/spec-critic.md` : l'objectif en ratio.
+- `site/guide/demarrage-rapide.md` : la limite de passages, à la place de « autant de revues que nécessaire » (RD1).
 - `site/reference/{configuration,commandes}.md`, `site/cycle/{intention,signature,tests,implementation,revue}.md`, `site/fondations/supervision.md` : les trois règles, chacune là où elle s'applique.
 
 ## Tranches
