@@ -1,0 +1,50 @@
+# Plan : FEAT-152 Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
+
+## Approche
+Séparer les deux rôles de la « branche par défaut » : la base (`projectBase`) et la branche interdite de push ou de rattachement (`protectedBranches`). La base d'un chantier se calcule une fois par commande, en étendant `workItemBase` et `baseRefOf`, puis se transmet aux appelants avec son origine, sa ref ou son erreur, et les refs à exclure de la revue. La branche d'un EPIC `whole` se lit par une fonction passée en paramètre : version officielle pour les commandes qui agissent ou jugent, versions déjà lues pour les affichages et les hooks de chaque tour. `deliveryOf` dit où un chantier est livré ; `ready`, `overview` et `branches` s'en servent.
+
+## Fichiers et couches touchés
+- `plugins/atelier/lib/header.mjs` (nouveau) : clés d'en-tête connues ; reçoit `headerProblem` et `headerProblemMessage` de `slices.mjs`.
+- `plugins/atelier/lib/` (logique pure) : `integration`, `slices`, `remote`, `write-guard`, `spec`, `close`, `ready`, `overview`, `problems`, `problems-epic-plans`, `branches`, `pointer`, `pointer-move`, `work-item-facts`.
+- `plugins/atelier/lib/cli/` (entrées / sorties) : `integration`, `identifiers`, `slices`, `review`, `review-measures`, `tdd`, `new-tests`, `conventions`, `decisions`, `version-bump`, `close`, `check-merge`, `spec`, `language`, `ready`, `overview`, `problems`, `branches`, `next-step`, `remote-command`, `pointer-move`, `pointer-use`, `pointer-official`, `follow-ups`.
+- `plugins/atelier/types/` : contrats `index`, `overview` (`schemaVersion` 4) et `branches`.
+- `plugins/atelier/templates/spec-epic.md` et `templates/en/spec-epic.md` : `epic_delivery`.
+- `plugins/atelier/skills/` : `new`, `plan`, `review`, `close`, `write-tests`, `follow-ups`, `use`, `move` ; `agents/reviewer.md`.
+- `plugins/atelier/test/` : jeux de données et tests par domaine.
+- `site/`, `README.md`, `CLAUDE.md` : documentation.
+- `docs/work-items/` : specs des EPIC 14, 40, 50, 55, 61, 68, 73, 97, 131 et 135.
+
+## Tranches
+1. Rupture de format : `epic_delivery` remplace `integration_branch`, clé d'en-tête inconnue refusée partout, dix specs converties — AC couverts : AC-10, AC-15, AC-16, AC-23, AC-24 — TDD : oui
+   - AC-10 pour `epic_delivery` seulement ; AC-23 pour la lecture, sans la base des enfants.
+   - Donner dès cette tranche un `branch:` explicite aux EPIC des jeux de données : la tranche 3 en dépend, et les tests existants ne se modifient plus librement ensuite.
+   - Garder le nom interne `hasIntegrationBranch`.
+   - Conversion des specs après l'acceptation de l'ADR 0080 et l'accord de l'utilisateur sur le diff complet, en un seul commit au sujet de FEAT-152.
+2. Base du projet (`branchBase`), base du chantier (`branch_base`) et chaîne des ancêtres — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-10, AC-23 — TDD : oui
+   - AC-10 pour `branch_base` ; AC-23 pour la base des enfants d'un EPIC illisible.
+   - Deux commits de code : `branchBase`, puis `branch_base`. Même coupure si la tranche doit être scindée, à décider avant de la commencer.
+3. EPIC `whole` : base des enfants lue dans son `branch` officiel ; seule la fusion de la base du chantier laisse la revue à jour — AC couverts : AC-12, AC-13, AC-14, AC-15, AC-22 — TDD : oui
+   - Le plan d'un EPIC `by_lot` se lit dans la base de cet EPIC.
+4. Contrôles de `branch_base`, `atelier base --branch-base`, branches protégées (`remote`, `move`, `use`, `close-follow-up`) — AC couverts : AC-8, AC-9, AC-11, AC-17, AC-18, AC-27 — TDD : oui
+   - AC-11 pour la valeur rendue par la CLI.
+   - Le motif `default-branch` devient `protected-branch`.
+5. Livraison dans `list --ready`, `overview` et `list --problems` — AC couverts : AC-19, AC-21, AC-28, AC-29 — TDD : oui
+6. `atelier branches` : preuve cherchée dans la branche de livraison, branches protégées gardées — AC couverts : AC-20, AC-26, AC-28, AC-29 — TDD : oui
+7. Skills et `reviewer` ; retrait du champ `defaultBranch` d'`atelier base --json` — AC couverts : AC-11, AC-30 — TDD : oui
+   - Seul le retrait du champ est testé ; les textes se vérifient en revue.
+8. Site, `README.md`, `CLAUDE.md` et « Mise à jour vers X.Y » — AC couverts : AC-25 — TDD : non
+
+## Preuves ponctuelles
+Aucune.
+
+## Risques et points d'attention
+- Tranche 1, clé connue oubliée, qui rendrait illisibles des specs valides : invariant durable « toute clé des templates est connue », et lecture de toutes les specs du dépôt.
+- Tranche 3, `refsToExclude` : une exclusion en trop laisse passer du code non relu ; relire ligne à ligne.
+- Tranche 4, push : une branche locale d'un autre nom qui suit une branche protégée ne rend aucun push vers elle ; relire ligne à ligne.
+- Tranche 6, suppression par `-D` : sans preuve dans la bonne branche, la branche est gardée ; relire ligne à ligne.
+- Branche créée depuis `origin/dev` sans `--no-track` : son rattachement est refusé. Le message donne `git branch --unset-upstream`, et `/atelier:new` crée la branche avec `--no-track`.
+- Tests figés à rouvrir avec l'accord de l'utilisateur : repli `epic-directory-not-found` (tranche 3), motif `default-branch` (4), `schemaVersion` (5), champ `defaultBranch` (7).
+- Appels git : les grouper par base distincte et passer l'index déjà lu.
+- Cycles d'import entre `integration`, `slices`, `header` et `list-versions` : passer des données ou des fonctions, sans import croisé.
+- `lib/pointer.mjs` est proche de 400 lignes : une scission est probable en tranche 4.
+- Le plugin actif est celui de `main` (ADR 0008) : éprouver la branche avec `claude --plugin-dir ./plugins/atelier`.

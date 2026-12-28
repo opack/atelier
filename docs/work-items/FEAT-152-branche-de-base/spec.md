@@ -11,6 +11,7 @@ rel_origin: FEAT-52/F2
 signed_by: Opack
 signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
+slice_tdd: yes
 ---
 
 # FEAT-152 Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
