@@ -88,3 +88,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 (Claude) : un chantier introuvable reprend le message d'`atelier path`
 - Écarté : un message propre aux deux commandes, parce que la cause est la même.
 - Conséquence : pour un chantier présent sur une autre branche seulement, le message dit « bascule dessus pour l'ouvrir ».
+
+## 2026-12-28 : la livraison se prouve par git seul, sans `gh` ni lien de PR
+- Contexte : `gh` ne lit que GitHub, demande un outil connecté et ne répond pas dans une session cloud. Mesure sur ce dépôt : fusionner le commit revu n'ajoute rien pour 88 chantiers livrés sur 97, sans aucun faux « Livré ».
+- Écarté : git d'abord et `gh` en complément, parce que la déclaration à la main règle les cas restants à moindre coût.
+- Écarté : une commande réglable par projet, parce que chaque outil rend un format et des mots différents.
+- Conséquence : la spec est amendée ; `pr_url` et `atelier record-pr`, codés dans la tranche 1 et jamais publiés, sont retirés. Remplace les entrées sur la recherche des PR, leur état et `atelier record-pr`.
+- Portée : projet, ADR 0078
