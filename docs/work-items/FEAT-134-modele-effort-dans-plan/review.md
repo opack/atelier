@@ -1,0 +1,33 @@
+# Revue : FEAT-134 Modèle et effort par tranche dans le plan
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche, et revue d'un chantier à tranche unique : `## Revue 1 : chantier : …`) ou « ensemble » (revue d'ensemble d'un EPIC à branche d'intégration) ; `atelier set-reviewed` exige une section de la portée en cours et refuse un titre `## Revue …` sans portée lisible. Commit revu : le `head` d'`atelier status --json`. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Un traitement que l'IA décide en supervision minimal porte `Claude` en tête de parenthèse : `écarté (Claude, pourquoi)`, `exception acceptée (Claude, pourquoi)`, `reporté (Claude, tranche N, pourquoi)` (la tranche juste après `Claude` ; hors report à une tranche, aucune « tranche N » dans le motif). Le motif est court : quand le choix a son entrée dans `decisions.md`, le raisonnement y reste et la cellule y renvoie en une ligne. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors.
+Informations : remarques du relecteur sans rien à trancher, sans identifiant ; elles s'écrivent en texte libre sous les tableaux, jamais dans un tableau.
+Validation : à la validation d'une portée, sa dernière revue reçoit `- Validée par : IA (<raison>)` ou `- Validée par : utilisateur (<raison>)`, la raison étant le `validationReason` d'`atelier review-ids --json`. -->
+
+## Revue 1 : tranche 1 : 2026-12-28
+- Commit revu : f61721c91a87908e32cb69cec692a1d956789501
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62 (fusion avec `origin/main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Commentaire ou bloc de code non refermé : les tranches qui suivent disparaissent sans que `check-plan` le dise | `plugins/atelier/lib/slices-plan.mjs:58`, `plugins/atelier/lib/slices.mjs:104` | |
+
+- Informations :
+  - Lignes vides et champs répétés écartés par `fieldsOf` : à contrôler avant cette perte en tranche 2 (AC-4).
+  - Un `|` dans « Détail » tronque la raison sans le dire jusqu'à la tranche 2 (AC-4).
+  - Un bloc de code entre le titre et le tableau est ignoré : à trancher en tranche 2 (AC-3).
+  - `plan.columns.field` et `plan.columns.value` sans lecteur dans `lib/` jusqu'à la tranche 2.
+  - Skill `plan` et agent `planner` mêlent les deux formes jusqu'à la tranche 6 (AC-17).
+  - Le test CRLF de `planSlices` (FIX-20 AC-1) répète celui de `planForm`.
+  - `lib/common.mjs` compte 399 lignes : scission au prochain ajout.
+- Bilan de la revue : aucun bloquant, une décision ; AC-1, AC-2, AC-6 et AC-22 couverts.
+- Validée par :
