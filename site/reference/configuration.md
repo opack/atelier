@@ -179,6 +179,7 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 | `language` | `fr` | Langue du projet : celle des nouveaux chantiers et de la section Process, `fr` ou `en` (voir [Langue des documents](#langue-des-documents)). |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. Chacun a un nom (`name`) et une commande complète (`command`), et peut déclarer une commande réduite (`reducedCommand`, voir ci-dessous). |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle, et de la commande de montée de version. |
+| `maxReviewPasses` | `2` | Nombre de passages qu’un relecteur (`reviewer`, `overfit-checker`, `spec-critic`) fait d’affilée sur une même portée avant que l’agent cesse de le relancer de lui-même (voir [Relance](../cycle/revue#relance)). Entier d’au moins 1 ; une autre valeur est signalée par `atelier review-ids --json`, et les commandes qui lancent un de ces relecteurs s’arrêtent, sans repli sur la valeur par défaut. À `1`, aucune relance n’est automatique, même après la correction d’un bloquant. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
 | `sensitivePaths` | `.env`, `.env.*`, `*.pem`, `*.key`, `**/secrets/**` | Jamais modifiables par l’agent. |
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
