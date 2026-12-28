@@ -6,7 +6,7 @@
 // (overview-table-script.mjs) and `startHistoryPanel` (overview-history-script.mjs).
 
 import { byNumber } from './list.mjs'
-import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, lastActionAt } from './overview-page-history.mjs'
+import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, latestActionDate } from './overview-page-history.mjs'
 import { rowAnchor } from './overview-page-links.mjs'
 import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
 import { bulletList, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
@@ -145,7 +145,7 @@ function historyCell({ id, lastActionAt }, { e }) {
 
 // The work items of the model, each with the date of its last action in the window, when it has one.
 function withLastAction({ workItems, history }) {
-  const datesById = new Map(history.workItems.map((activity) => [activity.id, lastActionAt(activity)]))
+  const datesById = new Map(history.workItems.map((activity) => [activity.id, latestActionDate(activity)]))
 
   return workItems.map((item) => ({ ...item, lastActionAt: datesById.get(item.id) }))
 }

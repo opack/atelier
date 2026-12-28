@@ -61,8 +61,9 @@ const commitText = ({ subject, committedAt, author }) => HISTORY_PAGE_TEXTS.comm
 const list = (texts, link) => `<ul>${texts.map((text) => `<li>${link(text)}</li>`).join('')}</ul>`
 
 // The date of the most recent commit among the actions of a work item.
-export function lastActionAt({ decisions, bypasses, commits }) {
-  const dates = [...[...decisions, ...bypasses].map(({ commit }) => commit.committedAt), ...commits.map(({ committedAt }) => committedAt)]
+export function latestActionDate({ decisions, bypasses, commits }) {
+  const actionCommits = [...decisions.map(({ commit }) => commit), ...bypasses.map(({ commit }) => commit), ...commits]
+  const dates = actionCommits.map(({ committedAt }) => committedAt)
 
   return dates.sort((a, b) => Date.parse(b) - Date.parse(a))[0]
 }

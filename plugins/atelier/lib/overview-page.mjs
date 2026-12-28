@@ -44,9 +44,9 @@ function utcDate(iso) {
 }
 
 function workItemsContent(model, writers) {
-  const dated = { ...writers, utcDate, reasonText: unavailableReason }
+  const sectionWriters = { ...writers, utcDate, reasonText: unavailableReason }
 
-  return `<h2>${e(TEXTS.sections.workItems)}</h2>${historyWindowHtml(model, dated)}${workItemsBody(model, dated)}`
+  return `<h2>${e(TEXTS.sections.workItems)}</h2>${historyWindowHtml(model, sectionWriters)}${workItemsBody(model, sectionWriters)}`
 }
 
 function problemsContent(model, writers) {
@@ -173,8 +173,9 @@ function header(model) {
   return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p>${NOT_FETCHED.includes(model.fetch.outcome) ? `<p><strong>${e(TEXTS.notFetched)}</strong></p>` : ''}</header>`
 }
 
-// The bar of the tabs, of a known height, stays at the top of the window, however the page scrolls; what is brought to the screen or
-// laid beside the page stays under it. The open tab is bold and underlined, not only colored.
+// The bar of the tabs, of a known height, stays at the top of the window, however the page scrolls; what is
+// brought to the screen or laid beside the page stays under it. The open tab is bold and underlined, not only
+// colored.
 const TABS_STYLE = [
   ':root{--tabs-height:3rem}',
   'body{padding-top:var(--tabs-height)}',
@@ -189,8 +190,7 @@ const STYLE = 'body{font-family:system-ui,sans-serif;margin:0 1.5rem 1.5rem;line
 
 // The one executable script: the functions of the embedded modules as written there, then the code that
 // starts the panel of the history, the tabs, the tables and the popup, judges the age at the display date and
-// marks the halted items by
-// `textContent` (no datum of the model in it).
+// marks the halted items by `textContent` (no datum of the model in it).
 function pageScript() {
   // The object that gives to a function of the page the functions that `module` exports.
   const helpersOf = (module) => `{ ${Object.keys(module).join(', ')} }`
