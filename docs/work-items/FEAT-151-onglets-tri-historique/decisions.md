@@ -153,3 +153,24 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le champ « Chantier d'origine » compare exactement toute saisie de la forme « lettres-chiffres » ; « utf-8 » ne trouverait pas un titre qui le contient.
 - Écarté : limiter aux types de chantier, parce que la liste serait en double dans le script, sans cas réel aujourd'hui.
 - Conséquence : limite connue ; « utf 8 » ou un autre mot trouve la suite.
+
+## 2026-12-28 (Claude) : forme de la navigation de la tranche 3
+- Contexte : les tests ont besoin d'une forme fixée avant le code ; complète les deux décisions du plan (onglets, panneau).
+- Retenu, bandeau :
+  - `<nav data-tabs>` avec quatre liens vers `#atelier-section-work-items`, `-follow-ups`, `-problems` et `-relations`, `id` des quatre `<section>`, dont le titre reste ; aucun rôle ARIA ni section masquée à la génération ;
+  - `startTabs(document)`, seule fonction exportée d'`overview-tabs-script.mjs`, pose `tablist`, `tab`, `tabpanel`, `aria-controls`, `aria-selected`, le `tabindex` de l'onglet choisi, et masque les autres sections ; flèches gauche et droite (en boucle), Début, Fin et Espace ouvrent l'onglet visé, qui prend le focus ;
+  - l'onglet ouvert est celui de la section qui porte ou contient l'élément de l'adresse ; adresse vide ou inconnue : « Chantiers » ; il est lancé avant les tableaux et suit `hashchange` ;
+  - une partie du modèle que la page ne connaît pas et qui est non disponible reste dite hors des onglets, toujours visible.
+- Retenu, historique :
+  - colonne `history`, la dernière, en-tête et cellules `hidden` à la génération, montrés par le script ; bouton dont le texte est le jour UTC du commit le plus récent, toutes actions confondues, et dont le nom accessible contient ce jour et l'identifiant ; `aria-expanded` et `aria-controls` ;
+  - panneau `id="atelier-history"`, `role="dialog"` sans `aria-modal`, `hidden`, hors de `<main>`, avec un bouton « Fermer » ; un bloc `data-history-of="<ID>"` par chantier, `hidden`, titré par l'identifiant et le titre, qui nomme le panneau ouvert ;
+  - `startHistoryPanel(document)`, seule fonction exportée d'`overview-history-script.mjs`, lancée avant `startPopup` ; à l'ouverture le focus va dans le panneau ; le bouton d'un panneau ouvert le referme ; Échap et « Fermer » rendent le focus au bouton d'origine ; un lien suivi ou un changement d'adresse ferme sans déplacer le focus ;
+  - période en tête de la section « Chantiers », avant le tableau : « Colonne « Historique » : actions du … au …. », suivie des mentions actuelles ; la phrase « Aucune action rattachée… » disparaît (AC-9 : la période seule) ;
+  - « Sans chantier (30 derniers jours) » : un `<h3>` à la fin d'« Incohérences », avec les débrayages puis le nombre de commits.
+- Écarté : masquer la colonne par une feuille de style `noscript`, parce que les tests ne liraient pas ce qui est montré ; un panneau par chantier, déjà écarté au plan.
+
+## 2026-12-28 (Claude) : les tests existants que la tranche 3 contredit sont rouverts (U5)
+- Contexte : la section « Historique », sa place entre deux sections, son bloc « Sans chantier » et sa phrase sans action sont affirmés par des tests de FEAT-90 et d'autres qui lisent la page entière.
+- Autorisé : changer la seule valeur ou le seul endroit contredit par AC-1 à AC-9 et AC-22, retirer la seule vérification de la phrase disparue, adapter les utilitaires, déplacer à l'identique pour scinder ; sans retirer un cas encore vrai ni affaiblir une assertion.
+- Écarté : garder une section « Historique » masquée pour laisser ces tests verts, parce que la spec la supprime.
+- Conséquence : la liste des assertions changées est inscrite ici après la relecture.
