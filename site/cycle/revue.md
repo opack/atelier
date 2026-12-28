@@ -123,6 +123,16 @@ En `full` et `light`, l’agent présente à l’utilisateur chaque point par so
 
 La revue de l’agent précède celle de l’utilisateur, elle ne la remplace pas. Voir [Relire du code généré](../agent/revue).
 
+### Cas improbable
+
+Quand le scénario d’un point n’arrive pas dans l’usage réel du projet, le relecteur en fait un point à discuter ordinaire, avec son identifiant et son bilan, au verdict « ne pas corriger » : il ne recommande ni code, ni test, ni chantier, car un besoin supposé ne justifie pas un ajout. L’utilisateur, ou l’IA en `minimal`, garde le choix. La recherche ne change pas, seul le verdict change. La règle vaut pour `reviewer`, `overfit-checker`, `spec-critic` et `test-reviewer`, qui classe ce point en décision.
+
+Le point garde le verdict et la gravité que son bilan justifie quand :
+
+- le cas touche la sécurité ou fait perdre des données ;
+- il relève de ce qu’exigent la spec, un critère d’acceptation et ses cas limites, ou un ADR en vigueur ;
+- il se juge sans scénario d’usage : clarté, code supprimable prouvé, preuve ponctuelle encore présente.
+
 ## 3. Traiter chaque point
 
 Qui décide du traitement dépend du [niveau de supervision](../fondations/supervision) :
@@ -167,7 +177,9 @@ Sans règle, un relecteur relancé tire de nouvelles remarques à chaque passage
 - ne retient un point sur du code inchangé, que la revue précédente pouvait déjà voir, que s’il est bloquant. Sinon, il le cite en une ligne parmi les informations, sans identifiant : une information n’entre pas dans les tableaux de `review.md` et n’exige aucun traitement. Si l’utilisateur veut la traiter, elle devient un point nouveau, avec son numéro ;
 - ne remonte que des bloquants et des décisions : ses autres remarques sont des informations, ou des corrections de forme que l’agent fait sans nouvelle relance, contrôles au vert.
 
-Après deux revues d’une même portée, `/atelier:review` ne lance pas de troisième revue d’elle-même, à tous les niveaux. En `minimal`, l’IA donne à ce qui reste son traitement sans nouvelle revue et nomme, dans une entrée `(Claude)` de `decisions.md`, les points corrigés qui n’ont pas été relus. En `full` et `light`, elle présente à l’utilisateur ce qui reste (points sans traitement, corrections de bloquants ou de décisions non relues), avec les options : relancer une troisième revue, ou donner à ce qui reste son traitement sans nouvelle revue, puis passer à la validation. Le nombre de revues de la portée vient de la CLI (`reviewCount` d’`atelier review-ids --json`), jamais d’un décompte de l’agent. Ne comptent pas dans ce plafond : la revue refaite parce que la revue enregistrée est devenue obsolète, et celle qui relit la [correction d’une entrée contestée](#dossier-de-decisions-en-minimal).
+Un relecteur passe au plus `maxReviewPasses` fois d’affilée sur une même portée, `2` par défaut ([réglage du projet](../reference/configuration#claude-atelier-json)) : un premier passage, puis les relances. La limite vaut pour `reviewer`, `overfit-checker` et `spec-critic`. Les revues de la portée sont comptées par la CLI (`reviewCount` d’`atelier review-ids --json`), jamais par l’agent ; les passages d’`overfit-checker` et de `spec-critic`, par la commande qui les lance, depuis son début : la relancer remet le compte à zéro.
+
+À la limite, l’agent ne relance pas de lui-même. En `full` et `light`, et à tous les niveaux pour une spec ou un ADR, il présente à l’utilisateur ce qui reste (points sans traitement, corrections de bloquants ou de décisions non relues), avec les options : un passage de plus, ou le traitement de ce qui reste sans relecture. En `minimal`, pour la revue et l’implémentation, l’IA traite ce qui reste sans nouveau passage et nomme, dans une entrée `(Claude)` de `decisions.md`, les points corrigés qui n’ont pas été relus. L’utilisateur peut demander un passage de plus à tout moment. Ne comptent pas dans la limite de la revue : la revue refaite parce que la revue enregistrée est devenue obsolète, et celle qui relit la [correction d’une entrée contestée](#dossier-de-decisions-en-minimal).
 
 ## 4. Consigner, valider, passer à la suite
 
@@ -197,7 +209,7 @@ Pour la revue du chantier, ou d’un chantier à tranche unique, l’utilisateur
 2. Elle lance `atelier decisions` (après un `git fetch --unshallow` si la commande signale un clone superficiel).
 3. Elle présente la sortie **en entier**, avertissement, défauts et dernière ligne compris, puis demande de valider, ou de contester une entrée nommée.
 
-Une **entrée contestée** devient un nouveau point `RD7. Contestation de <référence> : <grief>` au tableau « À discuter » de la dernière revue du chantier (`Challenge to <référence> : <grief>` dans un chantier en anglais), la référence étant celle de l’entrée. Le point se traite selon la réponse de l’utilisateur : c’est sa décision, sans `Claude`. L’entrée d’origine reste au dossier, annotée « contestée, voir RD7 ». Une correction de code qui en découle est relue par une revue sur son diff, hors du plafond de deux revues. Le dossier est ensuite présenté de nouveau et la validation redemandée.
+Une **entrée contestée** devient un nouveau point `RD7. Contestation de <référence> : <grief>` au tableau « À discuter » de la dernière revue du chantier (`Challenge to <référence> : <grief>` dans un chantier en anglais), la référence étant celle de l’entrée. Le point se traite selon la réponse de l’utilisateur : c’est sa décision, sans `Claude`. L’entrée d’origine reste au dossier, annotée « contestée, voir RD7 ». Une correction de code qui en découle est relue par une revue sur son diff, hors de la limite de passages. Le dossier est ensuite présenté de nouveau et la validation redemandée.
 
 La revue facultative d’un `SPIKE` sans TDD reste un choix de l’utilisateur à tous les niveaux.
 

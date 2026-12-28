@@ -144,7 +144,7 @@ Un test manquant ou faux ne se corrige pas en silence : on rouvre les tests expl
 /atelier:write-tests AC-3 mal compris : le seuil est inclusif
 ```
 
-1. La raison est tracée dans la spec : `- AAAA-MM-JJ : tests rouverts (gel quitté : <hash>) : <raison>`, et la spec est commitée aussitôt. Les traces de relecture des tests et du surapprentissage sont effacées : le regel exige un nouveau passage de `test-reviewer`, et la revue de la tranche un nouveau passage d’`overfit-checker`.
+1. La raison est tracée dans la spec : `- AAAA-MM-JJ : tests rouverts (gel quitté : <hash>) : <raison>`, et la spec est commitée aussitôt. Les traces de relecture des tests et du surapprentissage sont effacées : le regel exige un nouveau passage de `test-reviewer`, et la revue de la tranche une nouvelle trace d’`overfit-checker` (sans nouveau passage quand `/atelier:build` a atteint sa [limite](./revue#relance)).
 2. Retour en phase « tests d’abord » : aucune implémentation, seulement des tests.
 3. Les tests sont écrits ou corrigés, relus par `test-reviewer` (et par l’utilisateur en `full`), commités, puis figés à nouveau. Le regel est tracé à son tour : `- AAAA-MM-JJ : tests regelés : <hash>`.
 

@@ -135,3 +135,32 @@ describe('atelier review-ids --json in minimal supervision', () => {
     }
   })
 })
+
+describe('atelier review-ids --json and the review pass limit', () => {
+  const directory = repositoryWith({ slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))
+  const limitWith = (configuration) => {
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', ...configuration }))
+    const { maxReviewPasses, maxReviewPassesProblem } = reviewIds(directory)
+    return { maxReviewPasses, maxReviewPassesProblem }
+  }
+
+  it('sans clé dans la configuration, la limite est de 2 [FEAT-150 AC-1]', () => {
+    assert.deepEqual(limitWith({}), { maxReviewPasses: 2, maxReviewPassesProblem: null })
+  })
+
+  it('une limite déclarée d’au moins 1 est rendue telle quelle [FEAT-150 AC-2]', () => {
+    for (const value of [1, 5]) {
+      assert.deepEqual(limitWith({ maxReviewPasses: value }), { maxReviewPasses: value, maxReviewPassesProblem: null })
+    }
+  })
+
+  it('une limite invalide vaut null, avec un problème qui nomme la clé, le fichier et les valeurs admises [FEAT-150 AC-3]', () => {
+    for (const value of [0, -1, 1.5, '2', null]) {
+      const { maxReviewPasses, maxReviewPassesProblem } = limitWith({ maxReviewPasses: value })
+      assert.equal(maxReviewPasses, null, JSON.stringify(value))
+      for (const named of ['maxReviewPasses', '.claude/atelier.json', 'un entier d’au moins 1']) {
+        assert.ok(maxReviewPassesProblem?.includes(named), `${JSON.stringify(value)} : ${maxReviewPassesProblem}`)
+      }
+    }
+  })
+})

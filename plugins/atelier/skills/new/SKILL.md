@@ -103,6 +103,7 @@ Ne fais jamais confirmer ce qui est déjà écrit et correct. Les commentaires `
 
 Règles d'écriture :
 - Critères d'acceptation numérotés `AC-1`, `AC-2`… au format « Étant donné …, quand …, alors … », chacun vérifiable : par un test automatique, ou, quand la spec le dit, hors test (revue, CI, déploiement, mesure) par un moyen observable. Ne force pas en test un critère de ce second type.
+- Un objectif de réduction (taille, durée, nombre de tests…) s'écrit en ratio par rapport à une mesure de départ notée dans la spec (« 30 % de moins »), jamais en valeur précise ; un écart se justifie au bilan, sans se combler à tout prix. N'en sont pas : une limite imposée de l'extérieur (quota, délai contractuel), un plafond qui garde un résultat déjà obtenu.
 - Laisse les commentaires du template en place : ils guident les relectures suivantes.
 - Ne tranche pas le périmètre à la place de l'utilisateur : propose, il décide.
 

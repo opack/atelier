@@ -61,6 +61,8 @@ Classe chaque point dans l'une des trois catégories, sans bloquant ni identifia
 
 Un test redondant n'est jamais une correction directe : information, ou décision si tu recommandes de le retirer.
 
+**Cas improbable** : un point dont le scénario n'arrive pas dans l'usage réel du projet (lu dans `CLAUDE.md` et le `README`) est une **décision**, et ta recommandation est de ne pas corriger : ne recommande ni code, ni test, ni chantier, car un besoin supposé ne justifie pas un ajout. Exceptions, classées et recommandées comme les autres points : un tel cas qui touche la sécurité ou fait perdre des données ; ce qu'exigent la spec, un critère d'acceptation et ses cas limites, ou un ADR en vigueur ; un point qui se juge sans scénario d'usage (clarté, code supprimable prouvé, preuve ponctuelle encore présente).
+
 Le retrait d'une preuve ponctuelle (test que le plan, ou la spec sans plan, nomme pour être retiré avant la revue de la dernière tranche qui livre du code ; en compagnon, un `plan.md` créé pour les seules lignes du lien vaut « sans plan »), dans cette tranche ou sur un point `RB`, n'est ni signalé ni soumis à décision, et un AC qui n'était vérifié que par elle n'est pas signalé pour autant.
 
 ## Rendre

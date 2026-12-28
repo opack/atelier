@@ -299,6 +299,20 @@ export function reviewPointProblems(parsed, { atClose = false } = {}, vocabulary
   return problems
 }
 
+// The review pass limit of the configuration file (`configLabel` names it), as
+// { maxReviewPasses, maxReviewPassesProblem }: one of them is null. An invalid value never falls back
+// to the default.
+export function resolveMaxReviewPasses(config, configLabel) {
+  const value = config.maxReviewPasses
+  if (Number.isInteger(value) && value >= 1) {
+    return { maxReviewPasses: value, maxReviewPassesProblem: null }
+  }
+  return {
+    maxReviewPasses: null,
+    maxReviewPassesProblem: `Configuration : « maxReviewPasses » vaut ${JSON.stringify(value)} dans ${configLabel} (valeurs admises : un entier d’au moins 1).`,
+  }
+}
+
 const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD', 'AB', 'AD']
 
 const REVIEW_ID = new RegExp(`^(?:${REVIEW_ID_PREFIXES.join('|')})\\d+$`)
