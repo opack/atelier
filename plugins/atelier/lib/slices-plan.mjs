@@ -3,7 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { EFFORTS, MODELS } from './agent-settings.mjs'
-import { escapeRegExp, visibleLines } from './common.mjs'
+import { commentLineNumbers, escapeRegExp, visibleLines } from './common.mjs'
 import { rowCells, SEPARATOR_ROW } from './common-tables.mjs'
 import { criterionIds } from './criteria.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
@@ -53,17 +53,24 @@ export function planForm(planText, vocabulary = VOCABULARY) {
   return { slices, workItemReview: { agents: agentChoices(reviewFields, terms) } }
 }
 
-// The visible lines of the slices section, as { text, line }.
+// The visible lines of the slices section, as { text, line }. Commented lines are left out rather
+// than kept blank: a blank line ends a table, a commented row must not.
 function slicesLines(planText, { slicesHeading }) {
-  const lines = visibleLines((planText ?? '').replace(/\r\n/g, '\n'))
+  const commented = commentLineNumbers(planText)
+  const lines = visibleLines(planText)
     .map((text, index) => ({ text: text.replace(INLINE_COMMENT, ''), line: index + 1 }))
+    .filter(({ line }) => !commented.has(line))
   const heading = lines.findIndex(({ text }) => slicesHeading.test(text))
   if (heading < 0) {
     return []
   }
-  const after = lines.slice(heading + 1)
-  const end = after.findIndex(({ text }) => SECTION_END.test(text))
-  return end < 0 ? after : after.slice(0, end)
+  return linesBefore(lines.slice(heading + 1), (text) => SECTION_END.test(text))
+}
+
+// The lines of `lines` before the first one whose text `isEnd` accepts, all of them without one.
+function linesBefore(lines, isEnd) {
+  const end = lines.findIndex(({ text }) => isEnd(text))
+  return end < 0 ? lines : lines.slice(0, end)
 }
 
 // The level 3 subsections of `lines`, as { title, line, body }.
@@ -80,12 +87,15 @@ function subsectionsOf(lines) {
   return subsections
 }
 
-// The rows of the table right under a title, blank lines aside, as field → { value, detail, line }.
-function fieldsOf(body) {
+// The lines of the table right under a title, blank lines aside; none when text comes first.
+function tableUnder(body) {
   const start = body.findIndex(({ text }) => text.trim())
-  const fromTable = start < 0 ? [] : body.slice(start)
-  const end = fromTable.findIndex(({ text }) => !text.trim().startsWith('|'))
-  const [, ...rows] = end < 0 ? fromTable : fromTable.slice(0, end)
+  return start < 0 ? [] : linesBefore(body.slice(start), (text) => !text.trim().startsWith('|'))
+}
+
+// The rows of the table of a subsection, header aside, as field → { value, detail, line }.
+function fieldsOf(body) {
+  const [, ...rows] = tableUnder(body)
   const fields = new Map()
   for (const { text, line } of rows.filter((row) => !SEPARATOR_ROW.test(row.text.trim()))) {
     const [field, value, detail] = rowCells(text, 0).map((cell) => cell.text)

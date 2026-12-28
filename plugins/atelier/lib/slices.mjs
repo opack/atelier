@@ -109,7 +109,7 @@ export function planProblems(workItem) {
   const { plan } = vocabulary
   const [tddYes, tddNo] = [`${plan.tdd} : ${plan.yes}`, `${plan.tdd} : ${plan.no}`]
   const noCodeDeclaration = `${plan.deliverable} : ${plan.noCode}`
-  const slices = planSlices(workItem?.plan, vocabulary)
+  const { slices } = planForm(workItem?.plan, vocabulary)
   const specIds = specCriteria(workItem?.spec?.body)
   const problems = []
   if (!slices.length) {
@@ -120,14 +120,13 @@ export function planProblems(workItem) {
   if (missing.length) {
     problems.push(`Numérotation des tranches trouée : ${missing.map((number) => `tranche ${number}`).join(', ')} absente(s) du plan.`)
   }
-  const noCode = noCodeSlices(workItem?.plan, vocabulary)
   const seen = new Set()
-  for (const { number, criteria, tdd } of slices) {
+  for (const { number, criteria, tdd, noCode } of slices) {
     if (seen.has(number)) {
       problems.push(`Tranche ${number} : numéro en double dans le plan.`)
     }
     seen.add(number)
-    if (tdd === 'yes' && noCode.includes(number)) {
+    if (tdd === 'yes' && noCode) {
       problems.push(`Tranche ${number} : « ${tddYes} » incompatible avec « ${noCodeDeclaration} » ; une tranche sans code se déclare « ${tddNo} ».`)
     }
     if (tdd === null) {
