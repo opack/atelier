@@ -6,7 +6,7 @@
 - **Tri** : par clé, plus par colonne ; les rangs restent calculés à la génération.
 - **Onglets** : des liens vers les sections, l'onglet ouvert se déduisant de l'adresse ; même HTML avec et sans JavaScript.
 - **Panneau « Historique »** : un seul élément non modal, avec un bloc par chantier écrit d'avance et masqué.
-- **Ordre** : l'historique passe avant les onglets, pour ne jamais livrer un cinquième onglet provisoire.
+- **Découpage** : la règle d'état d'abord, seule, car elle touche aussi la CLI ; puis les tableaux ; puis la navigation, l'historique avant les onglets.
 
 ## Fichiers et couches touchés
 <!-- - chemin : rôle du changement -->
@@ -30,12 +30,8 @@ En supervision minimal, une tranche sans TDD d'un chantier « tdd: yes » porte 
 Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR proposé…) se termine par « — sans livrable de code » (forcément « TDD : non ») :
 2. <tranche> — AC couverts : AC-3 — TDD : non — sans livrable de code -->
 1. État des suites dans `follow-ups`, `close-follow-up` et le modèle ; `schemaVersion` 4, annonce, skills `follow-ups` et `new` ; la page n'en reprend que les libellés, avec un filtre limité aux états présents — AC couverts : AC-13, AC-14, AC-15, AC-16, AC-17 — TDD : oui
-2. Tri par clé dans les deux tableaux (N° et ID, EPIC puis lot), centrage, majuscules de la popup — AC couverts : AC-10, AC-11, AC-12, AC-19, AC-21 — TDD : oui
-3. Tableau des suites : pastilles, chantier sans branche, « clos le » sous l'origine et son tri — AC couverts : AC-12, AC-17, AC-18, AC-23 — TDD : oui
-4. Champ « Chantier d'origine » avec suggestions — AC couverts : AC-20, AC-23 — TDD : oui
-5. Période et mentions au-dessus du tableau des chantiers, « Sans chantier » dans « Incohérences » — AC couverts : AC-8, AC-9 — TDD : oui
-6. Colonne et panneau « Historique », section retirée — AC couverts : AC-6, AC-7, AC-22, AC-23 — TDD : oui
-7. Onglets et bandeau — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-7, AC-22 — TDD : oui
+2. Tableaux : tri par clé (N° et ID, EPIC puis lot), centrage, majuscules de la popup ; suites avec pastilles, chantier sans branche, « clos le » sous l'origine et champ « Chantier d'origine » — AC couverts : AC-10, AC-11, AC-12, AC-17, AC-18, AC-19, AC-20, AC-21, AC-23 — TDD : oui
+3. Navigation : colonne et panneau « Historique » à la place de la section, période au-dessus du tableau, « Sans chantier » dans « Incohérences », onglets et bandeau — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-22, AC-23 — TDD : oui
 
 ## Preuves ponctuelles
 <!-- Tests qui ne valident que ce chantier (migration, renommage, forme retirée, valeurs d'avant un REF) et qui ne se réécrivent pas en invariant durable : retirés de la suite avant la revue de la dernière tranche qui livre du code. « Aucune. » s'il n'y en a pas. Une preuve nomme un test, jamais un groupe (describe).

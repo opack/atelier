@@ -35,3 +35,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `readyOfIndex`, dont elle a maintenant besoin, y sort en code 1.
 - Écarté : un repli sans états, parce qu'un tel dépôt n'a aucun chantier clos, donc aucune suite.
 - Conséquence : le message d'erreur actuel de `readyOfIndex` suffit.
+
+## 2026-12-28 (Claude) : trois tranches au lieu de sept
+- Contexte : l'utilisateur trouve sept tranches trop nombreuses pour un chantier surtout fait de HTML ; aucune n'est commencée.
+- Écarté : sept tranches, parce que six ne touchent que la page et multiplient les cycles de tests et de revue ; une ou deux, parce que la règle d'état change aussi la CLI et se relit mieux seule.
+- Conséquence : les tranches 2 et 3 sont plus longues à relire ; approche, critères et TDD ne changent pas.
