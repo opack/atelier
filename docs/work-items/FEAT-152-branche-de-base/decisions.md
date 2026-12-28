@@ -66,3 +66,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-28 : les branches qui servent de base sont protégées
 - Portée : projet, ADR 0085
+
+## 2026-12-28 : seule la fusion de la base du chantier laisse sa revue à jour
+- Portée : projet, ADR 0086
