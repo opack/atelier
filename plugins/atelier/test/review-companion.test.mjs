@@ -141,7 +141,7 @@ function closeRefused(project, configDir) {
 describe('review in a companion: reviewed commits and staleness', () => {
   it('la validation d’une tranche intermédiaire n’écrit ni reviewed_commit ni reviewed_companion_commit [FEAT-52 AC-15]', () => {
     const { configDir, companion, project } = reviewableClient()
-    const plan = '# Plan : FEAT-3\n\n## Tranches\n1. Connexion — AC couverts : AC-1 — TDD : non\n2. Déconnexion — AC couverts : AC-2 — TDD : non\n'
+    const plan = '# Plan : FEAT-3\n\n## Tranches\n1. Connexion — AC couverts : AC-1 — TDD : non — Supervision : full\n2. Déconnexion — AC couverts : AC-2 — TDD : non — Supervision : full\n'
     writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-3'), 'plan.md'), plan)
     writeReview(companion, 'FEAT-3', ['tranche 1'], [headOf(project)])
     setCompanionHeader(companion, { slice: '1', slice_base: git(project, 'rev-parse', 'HEAD~1').trim() })

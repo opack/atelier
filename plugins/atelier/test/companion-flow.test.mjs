@@ -36,8 +36,8 @@ const SPEC_BODY = [
 const PLAN = [
   `# Plan : ${ID}`, '', '## Approche', 'Deux fonctions.', '',
   '## Tranches',
-  '1. Connexion — AC couverts : AC-1 — TDD : oui',
-  '2. Déconnexion — AC couverts : AC-2 — TDD : oui', '',
+  '1. Connexion — AC couverts : AC-1 — TDD : oui — Supervision : full',
+  '2. Déconnexion — AC couverts : AC-2 — TDD : oui — Supervision : light', '',
   "## Risques et points d'attention", '- aucun', '',
 ].join('\n')
 

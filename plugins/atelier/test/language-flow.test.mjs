@@ -28,8 +28,8 @@ Show the total of a budget.
 const plan = `# Plan : ${ID} Example
 
 ## Slices
-1. Total — ACs covered : AC-1 — TDD : yes
-2. Empty budget — ACs covered : AC-2 — TDD : no
+1. Total — ACs covered : AC-1 — TDD : yes — Supervision : full
+2. Empty budget — ACs covered : AC-2 — TDD : no — Supervision : light (two lines)
 `
 const decisions = `# Decisions : ${ID} Example
 

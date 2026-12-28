@@ -21,9 +21,9 @@ function planWith({ second = noCode, third = '' } = {}) {
     '',
     '## Tranches',
     '<!-- 1. <tranche> — AC couverts : AC-1 — TDD : oui|non -->',
-    '1. Code — AC couverts : AC-1 — TDD : non',
-    `2. Journal de l’essai — AC couverts : AC-2 — TDD : non${second}`,
-    `3. Site — AC couverts : AC-3 — TDD : non${third}`,
+    '1. Code — AC couverts : AC-1 — TDD : non — Supervision : full',
+    `2. Journal de l’essai — AC couverts : AC-2 — TDD : non — Supervision : full${second}`,
+    `3. Site — AC couverts : AC-3 — TDD : non — Supervision : full${third}`,
     '',
     '## Risques et points d’attention',
     '- aucun',
@@ -173,7 +173,7 @@ describe('slice declared without code deliverable: check-plan', () => {
     const directory = makeSlicedRepository({ id: 'TEC-20', tdd: 'no', plan })
     return atelierRun(directory, 'check-plan')
   }
-  const tecPlan = (tdd) => `# Plan : TEC-20\n\n## Tranches\n1. Code — AC couverts : AC-1 — TDD : non\n2. Journal — AC couverts : AC-1 — TDD : ${tdd} — sans livrable de code\n`
+  const tecPlan = (tdd) => `# Plan : TEC-20\n\n## Tranches\n1. Code — AC couverts : AC-1 — TDD : non — Supervision : full\n2. Journal — AC couverts : AC-1 — TDD : ${tdd} — Supervision : full — sans livrable de code\n`
 
   it('check-plan refuse une tranche déclarée sans livrable de code et « TDD : oui » [TEC-64 AC-11]', () => {
     const result = checkPlan(tecPlan('oui'))

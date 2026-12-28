@@ -31,11 +31,11 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
 
   it('sans slice_tdd, la phase suit le tdd du chantier et tests_commit [FIX-20 AC-4]', () => {
     const cases = [
-      ['tranche non déclarée, TDD', slicedWorkItem({ slice: '2', slice_base: base }), 'writing-tests'],
-      ['tranche non déclarée, tests figés', slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }), 'implementing'],
-      ['tranche non déclarée, sans TDD', slicedWorkItem({ slice: '2', slice_base: base }, { tdd: 'no' }), 'none'],
-      ['chantier sans plan', slicedWorkItem({}, { plan: null }), 'writing-tests'],
-      ['tranche absente du plan', slicedWorkItem({ slice: '5', slice_base: base }), 'writing-tests'],
+      ['tranche non déclarée, TDD', slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: '' }), 'writing-tests'],
+      ['tranche non déclarée, tests figés', slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: '', tests_commit: 'abc1234' }), 'implementing'],
+      ['tranche non déclarée, sans TDD', slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: '' }, { tdd: 'no' }), 'none'],
+      ['chantier sans plan', slicedWorkItem({ slice_tdd: '' }, { plan: null }), 'writing-tests'],
+      ['tranche absente du plan', slicedWorkItem({ slice: '5', slice_base: base, slice_tdd: '' }), 'writing-tests'],
     ]
     for (const [label, workItem, phase] of cases) {
       assert.equal(testDrivenPhase(workItem), phase, label)
@@ -48,10 +48,10 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
     assert.equal(update.values.slice, '2')
     assert.equal(update.values.tests_commit, '')
     assert.match(update.message, /\/atelier:write-tests/)
-    const writing = slicedWorkItem({ slice: '2', slice_base: base })
+    const writing = slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: '' })
     const refusal = setReviewedRefusal({ workItem: writing, uncommittedCode: [], specUncommitted: false, changedTests: [] })
     assert.match(refusal, /pas figés/)
-    const withoutPlan = slicedWorkItem({ reviewed_commit: base }, { plan: null })
+    const withoutPlan = slicedWorkItem({ reviewed_commit: base, slice_tdd: '' }, { plan: null })
     const problems = closeProblems({ workItem: withoutPlan, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null })
     assert.ok(problems.some((problem) => /pas figés/.test(problem)), problems.join('\n'))
   })
@@ -76,10 +76,9 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
   })
 })
 
-// Plan of three slices: the second « TDD : <second> » (no declaration when null), the others in TDD.
+// Plan of three slices: the second « TDD : <second> », the others in TDD.
 function planWithSecond(second) {
-  const tdd = second === null ? '' : ` — TDD : ${second}`
-  return `# Plan : FEAT-20\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : oui\n2. Deux — AC couverts : aucun${tdd}\n3. Trois — AC couverts : AC-3 — TDD : oui\n`
+  return `# Plan : FEAT-20\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : oui — Supervision : full\n2. Deux — AC couverts : aucun — TDD : ${second} — Supervision : full\n3. Trois — AC couverts : AC-3 — TDD : oui — Supervision : full\n`
 }
 
 const amendments = (directory) => parseAmendments(specFileText(directory, 'FEAT-20')).entries
@@ -99,9 +98,6 @@ describe('slice TDD across transitions and commands', () => {
     const withTdd = reviewed('oui')
     assert.equal(withTdd.values.slice_tdd, 'yes')
     assert.match(withTdd.message, /\/atelier:write-tests/)
-    const undeclared = reviewed(null)
-    assert.equal(undeclared.values.slice_tdd, '')
-    assert.match(undeclared.message, /\/atelier:write-tests/)
   })
 
   it('en tranche sans TDD, la prochaine étape le dit et renvoie vers /atelier:build puis la revue [FIX-20 AC-6]', () => {
@@ -114,9 +110,8 @@ describe('slice TDD across transitions and commands', () => {
   })
 
   it('set-tdd no en tranche 2 écrit slice_tdd et un amendement de tranche, sans toucher au tdd du chantier [FIX-20 AC-9]', () => {
-    for (const before of [null, 'yes']) {
-      const { directory } = atSliceTwo()
-      if (before) setHeader(directory, 'FEAT-20', { slice_tdd: before })
+    for (const before of ['', 'yes']) {
+      const { directory } = atSliceTwo({ header: { slice_tdd: before } })
       atelierOk(directory, 'set-tdd', 'no', 'rien', 'à', 'tester')
       const data = specData(directory, 'FEAT-20')
       assert.equal(data.slice_tdd, 'no', String(before))
@@ -134,7 +129,7 @@ describe('slice TDD across transitions and commands', () => {
     const refusedFrozen = atelierRun(frozen, 'set-tdd', 'no', 'trop', 'tard')
     assert.notEqual(refusedFrozen.status, 0)
     assert.match(refusedFrozen.output, /reopen-tests|rouvr/)
-    assert.equal(specData(frozen, 'FEAT-20').slice_tdd ?? '', '')
+    assert.equal(specData(frozen, 'FEAT-20').slice_tdd, 'yes')
 
     const reopened = atSliceTwo().directory
     atelierOk(reopened, 'reopen-tests', 'test', 'faux')
@@ -142,13 +137,13 @@ describe('slice TDD across transitions and commands', () => {
     const refusedReopened = atelierRun(reopened, 'set-tdd', 'no', 'finalement')
     assert.notEqual(refusedReopened.status, 0)
     assert.match(refusedReopened.output, /rouverts/)
-    assert.equal(specData(reopened, 'FEAT-20').slice_tdd ?? '', '')
+    assert.equal(specData(reopened, 'FEAT-20').slice_tdd, 'yes')
   })
 
   it('un chantier repassé en tdd: no après le gel, sans TDD de tranche, n’a plus de tests figés [FIX-20 AC-4]', () => {
     for (const workItem of [
-      slicedWorkItem({ slice: '1', tests_commit: 'abc1234' }, { plan: null, tdd: 'no' }),
-      slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { tdd: 'no' }),
+      slicedWorkItem({ slice: '1', slice_tdd: '', tests_commit: 'abc1234' }, { plan: null, tdd: 'no' }),
+      slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: '', tests_commit: 'abc1234' }, { tdd: 'no' }),
     ]) {
       assert.equal(testDrivenPhase(workItem), 'none', JSON.stringify(workItem.spec.data))
     }

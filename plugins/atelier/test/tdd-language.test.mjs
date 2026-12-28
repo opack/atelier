@@ -9,9 +9,9 @@ import { pseudoVocabulary } from './helpers-language.mjs'
 const ENGLISH_PLAN = `# Plan : FEAT-20
 
 ## Slices
-1. One — ACs covered : AC-1 — TDD : yes
-2. Two — ACs covered : AC-2 — TDD : yes
-3. Three — ACs covered : AC-3 — TDD : yes
+1. One — ACs covered : AC-1 — TDD : yes — Supervision : full
+2. Two — ACs covered : AC-2 — TDD : yes — Supervision : full
+3. Three — ACs covered : AC-3 — TDD : yes — Supervision : full
 `
 const DATE = '2026-12-10'
 

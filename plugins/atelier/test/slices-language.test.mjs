@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG, escapeRegExp } from '../lib/common.mjs'
 import { checkPlanValues, noCodeSlices, planProblems, planSliceCount, planSlices, sliceCriteria, sliceDeclaredNoCode, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../lib/slices.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { atSliceTwo, atelierOk, atelierRun, commitFiles, makeSlicedRepository, slicedWorkItem, specData, specFileText } from './helpers.mjs'
+import { atSliceTwo, atelierOk, atelierRun, commitFiles, makeSlicedRepository, planNotAccepted, slicedWorkItem, specData, specFileText } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
@@ -14,10 +14,10 @@ Text.
 
 ## Slices
 <!-- 1. <slice> — ACs covered : AC-9 — TDD : yes|no -->
-1. Reading — ACs covered : AC-1, AC-2 — TDD : yes
+1. Reading — ACs covered : AC-1, AC-2 — TDD : yes — Supervision : full
    1. sub-step — ACs covered : AC-9 — TDD : no
-2. Command – ACs covered : AC-3 – TDD : NO, nothing to test
-3. Log — ACs covered : AC-4 — TDD : no — no code deliverable
+2. Command – ACs covered : AC-3 – TDD : NO, nothing to test – Supervision : light (texts only)
+3. Log — ACs covered : AC-4 — TDD : no — Supervision : minimal — no code deliverable
 
 ## Risks and caveats
 1. not a slice — ACs covered : AC-5 — TDD : yes
@@ -25,14 +25,14 @@ Text.
 const FRENCH_PLAN = `# Plan : FEAT-20
 
 ## Tranches
-1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui
-2. Commande — AC couverts : AC-3 — TDD : non
-3. Journal — AC couverts : AC-4 — TDD : non — sans livrable de code
+1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui — Supervision : full
+2. Commande — AC couverts : AC-3 — TDD : non — Supervision : light
+3. Journal — AC couverts : AC-4 — TDD : non — Supervision : minimal — sans livrable de code
 `
 const EXPECTED = [
-  { number: 1, criteria: ['AC-1', 'AC-2'], tdd: 'yes' },
-  { number: 2, criteria: ['AC-3'], tdd: 'no' },
-  { number: 3, criteria: ['AC-4'], tdd: 'no' },
+  { number: 1, criteria: ['AC-1', 'AC-2'], tdd: 'yes', supervision: 'full' },
+  { number: 2, criteria: ['AC-3'], tdd: 'no', supervision: 'light' },
+  { number: 3, criteria: ['AC-4'], tdd: 'no', supervision: 'minimal' },
 ]
 const CRITERIA = [1, 2, 3, 4].map((number) => `- [ ] AC-${number} : criterion ${number}.\n`).join('')
 
@@ -66,7 +66,7 @@ describe('slices of a plan read in its language', () => {
     assert.deepEqual(planSlices(FRENCH_PLAN, VOCABULARIES.en), [])
     assert.deepEqual(planSlices(ENGLISH_PLAN, VOCABULARIES.fr), [])
     const frenchKeywords = FRENCH_PLAN.replace('## Tranches', '## Slices')
-    assert.deepEqual(planSlices(frenchKeywords, VOCABULARIES.en), [1, 2, 3].map((number) => ({ number, criteria: [], tdd: null })))
+    assert.deepEqual(planSlices(frenchKeywords, VOCABULARIES.en), EXPECTED.map(({ number, supervision }) => ({ number, criteria: [], tdd: null, supervision })), 'seul « Supervision » s’écrit de même dans les deux langues')
     assert.deepEqual(noCodeSlices(frenchKeywords, VOCABULARIES.en), [])
   })
 
@@ -86,7 +86,7 @@ describe('slices of a plan read in its language', () => {
 describe('check-plan in the language of the work item', () => {
   it('un plan anglais correct n’a aucun problème, un plan anglais fautif a ceux d’un plan français [FEAT-62 AC-5]', () => {
     assert.deepEqual(planProblems(englishWorkItem()), [])
-    const faulty = ENGLISH_PLAN.replace(' — TDD : yes\n   1.', '\n   1.').replace('AC-3 –', 'none –').replace('AC-4 —', 'AC-7 —')
+    const faulty = ENGLISH_PLAN.replace('AC-2 — TDD : yes', 'AC-2').replace('AC-3 –', 'none –').replace('AC-4 —', 'AC-7 —')
     const problems = planProblems(englishWorkItem({}, { plan: faulty }))
     const expected = [/^Tranche 1 : TDD non déclaré/, /^AC-7 : .*absent de la spec/, /^AC-3 : couvert par aucune tranche/, /^AC-4 : couvert par aucune tranche/]
     assert.equal(problems.length, expected.length, problems.join('\n'))
@@ -94,8 +94,8 @@ describe('check-plan in the language of the work item', () => {
   })
 
   it('une consigne sur le TDD d’une tranche cite les mots-clés de la langue du plan, en anglais comme en français [FEAT-62 AC-5]', () => {
-    const english = '## Slices\n1. One — ACs covered : AC-1\n2. Two — TDD : yes\n3. Three — ACs covered : AC-2, AC-3, AC-4 — TDD : yes — no code deliverable\n'
-    const french = '## Tranches\n1. Un — AC couverts : AC-1\n2. Deux — TDD : oui\n3. Trois — AC couverts : AC-2, AC-3, AC-4 — TDD : oui — sans livrable de code\n'
+    const english = '## Slices\n1. One — ACs covered : AC-1 — Supervision : full\n2. Two — TDD : yes — Supervision : full\n3. Three — ACs covered : AC-2, AC-3, AC-4 — TDD : yes — Supervision : full — no code deliverable\n'
+    const french = '## Tranches\n1. Un — AC couverts : AC-1 — Supervision : full\n2. Deux — TDD : oui — Supervision : full\n3. Trois — AC couverts : AC-2, AC-3, AC-4 — TDD : oui — Supervision : full — sans livrable de code\n'
     const quotedInProblems = (workItem) => planProblems(workItem).map((problem) => [problem.split(' : ')[0], ...quotedIn(problem)])
     assert.deepEqual(quotedInProblems(englishWorkItem({}, { plan: english })), [
       ['Tranche 1', 'TDD : yes', 'TDD : no'],
@@ -128,12 +128,13 @@ describe('check-plan in the language of the work item', () => {
   })
 
   it('check-plan écrit le TDD de la tranche 1 d’un plan anglais et l’affiche en français, et refuse un plan au titre français en citant le titre anglais attendu [FEAT-62 AC-5, AC-6]', () => {
-    const directory = makeSlicedRepository({ plan: ENGLISH_PLAN, header: { language: 'en' } })
+    const directory = makeSlicedRepository({ plan: ENGLISH_PLAN, header: { language: 'en', ...planNotAccepted } })
     const folder = 'docs/work-items/FEAT-20-x'
     const spec = specFileText(directory, 'FEAT-20')
     commitFiles(directory, { [`${folder}/spec.md`]: `${spec}\n## 3. Acceptance criteria\n${CRITERIA}` }, 'docs: spec')
     assert.match(atelierOk(directory, 'check-plan'), /TDD de la tranche 1 : oui/)
-    assert.equal(specData(directory, 'FEAT-20').slice_tdd, 'yes')
+    const { slice_tdd: sliceTdd, slice_supervision: sliceSupervision } = specData(directory, 'FEAT-20')
+    assert.deepEqual({ sliceTdd, sliceSupervision }, { sliceTdd: 'yes', sliceSupervision: 'full' })
 
     commitFiles(directory, { [`${folder}/plan.md`]: ENGLISH_PLAN.replace('## Slices', '## Tranches') }, 'docs: plan')
     const { status, output } = atelierRun(directory, 'check-plan')
@@ -142,13 +143,15 @@ describe('check-plan in the language of the work item', () => {
     assert.doesNotMatch(output, /« ## Tranches »/)
   })
 
-  it('check-plan n’écrit plus slice_tdd après une réouverture ou un regel des tests tracés en anglais [FEAT-62 AC-5]', () => {
-    assert.deepEqual(checkPlanValues(englishWorkItem()), { slice_tdd: 'yes' })
-    for (const entry of ['tests reopened (previous freeze : abc1234) : missing case', 'tests refrozen : def5678']) {
-      for (const colon of COLONS) {
-        const amendments = `\n## Amendments\n${withColon(`- 2026-12-10 : ${entry}`, colon)}\n`
-        assert.deepEqual(checkPlanValues(englishWorkItem({}, { amendments })), {}, amendments)
-      }
+  it('check-plan n’écrit pas un TDD « no » tant que des tests rouverts, tracés en anglais, ne sont pas regelés ; il l’écrit dans la tranche suivante [FEAT-62 AC-5]', () => {
+    assert.deepEqual(checkPlanValues(englishWorkItem(planNotAccepted)), { slice_tdd: 'yes', slice_supervision: 'full' })
+    const reopened = '- 2026-12-10 : tests reopened (previous freeze : abc1234) : missing case\n'
+    const refrozen = '- 2026-12-10 : tests refrozen : def5678\n'
+    const plan = ENGLISH_PLAN.replace('AC-2 — TDD : yes', 'AC-2 — TDD : no')
+    for (const colon of COLONS) {
+      const values = (data, entries) => checkPlanValues(englishWorkItem({ ...planNotAccepted, ...data }, { plan, amendments: `\n## Amendments\n${withColon(entries, colon)}` }))
+      assert.deepEqual(values({}, reopened), { slice_supervision: 'full' }, `${JSON.stringify(colon)}, tests rouverts`)
+      assert.deepEqual(values({ slice: '2' }, reopened + refrozen), { slice_tdd: 'no', slice_supervision: 'light' }, `${JSON.stringify(colon)}, tests regelés en tranche 1`)
     }
   })
 })
@@ -190,12 +193,12 @@ describe('plan in a pseudo-language', () => {
   function assertPlanInPseudoLanguage(functions) {
     const plan = [
       '# Plan', '', '## [Tranches~]',
-      '1. Un [—~] [AC couverts~] : AC-1, AC-2 [—~] [TDD~] : sí',
-      '2. Dos [–~] [AC couverts~]: AC-3 [–~] [TDD~]: SÍ (lógica)',
-      '3. Tres [—~] [AC couverts~] : AC-4 [—~] [TDD~] : [non~] [—~] [sans livrable de code~]',
+      '1. Un [—~] [AC couverts~] : AC-1, AC-2 [—~] [TDD~] : sí [—~] [Supervision~] : full',
+      '2. Dos [–~] [AC couverts~]: AC-3 [–~] [TDD~]: SÍ (lógica) [–~] [Supervision~]: light (lógica)',
+      '3. Tres [—~] [AC couverts~] : AC-4 [—~] [TDD~] : [non~] [—~] [Supervision~] : minimal [—~] [sans livrable de code~]',
       '',
     ].join('\n')
-    const expected = [['AC-1', 'AC-2'], ['AC-3'], ['AC-4']].map((criteria, index) => ({ number: index + 1, criteria, tdd: index === 2 ? 'no' : 'yes' }))
+    const expected = [['AC-1', 'AC-2'], ['AC-3'], ['AC-4']].map((criteria, index) => ({ number: index + 1, criteria, tdd: index === 2 ? 'no' : 'yes', supervision: ['full', 'light', 'minimal'][index] }))
     assert.deepEqual(functions.planSlices(plan, pseudoVocabulary), expected)
     assert.equal(functions.planSliceCount(plan, pseudoVocabulary), 3)
     assert.deepEqual(functions.noCodeSlices(plan, pseudoVocabulary), [3])
