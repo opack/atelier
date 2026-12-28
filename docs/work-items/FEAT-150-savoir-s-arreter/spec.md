@@ -10,6 +10,7 @@ created_at: 2026-12-28
 signed_by: Opack
 signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
+slice_tdd: no
 ---
 
 # FEAT-150 Savoir s'arrêter : relectures bornées et objectifs en ratio
