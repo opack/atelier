@@ -3,8 +3,8 @@ id: FEAT-152
 type: FEAT
 title: Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+tdd: yes
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-152-branche-de-base
 created_at: 2026-12-28
 rel_origin: FEAT-52/F2
