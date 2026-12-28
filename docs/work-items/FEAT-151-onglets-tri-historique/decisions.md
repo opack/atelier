@@ -43,3 +43,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : les tranches 2 et 3 sont plus longues à relire ; approche, critères et TDD ne changent pas.
 
 ## 2026-12-28 : ADR 0077 acceptée par Opack
+
+## 2026-12-28 (Claude) : forme de l'état des suites dans les fonctions et les textes de la CLI
+- Contexte : les tests de la tranche 1 ont besoin d'une forme fixée avant le code.
+- Retenu :
+  - `followUpCiters(index, states)` ajoute à chaque citeur son `state`, lu dans les `states` de `readyOfIndex` (id → `{ state, causes }`) ; un citeur sans état (supprimé du disque, sans version montrée) ne reprend rien ;
+  - `followUpState(followUp, citing)` rend `{ state, by }`, `by` valant `[{ id, state, branches }]` ; `closed` reste donné par la ligne de fermeture ou par `status` `done` dans l'arbre jugé ;
+  - sortie texte : `FIX-22/F3 : texte [brouillon, bilan clos le 2026-11-20] : reprise par FEAT-50 (brouillon), sur feat/FEAT-50-x`, avec « ici » pour l'arbre courant, et « ouverte » sans chantier ;
+  - refus de fermeture : « FIX-22/F3 est reprise par FEAT-9 (brouillon), sur feat/FEAT-9-x », puis l'issue : abandonner ou retirer `rel_origin`, sauf pour « clos » ou « livré », où la suite se ferme à la fusion ou à la mise à jour de la branche.
+- Écarté : laisser les tests choisir la forme, parce que chaque fichier de test pourrait en choisir une autre.
+- Conséquence : les mots des états sont ceux de la page, en minuscules.
+
+## 2026-12-28 (Claude) : les tests existants que la spec contredit sont adaptés en tranche 1 (U1)
+- Contexte : `in-progress` change de sens, `by` gagne `state` et `schemaVersion` passe à 4 ; les tests des chantiers FEAT-45, FEAT-67, FEAT-87, FEAT-88, FEAT-89, FEAT-143 et FIX-142 affirment l'ancienne forme.
+- Autorisé : changer la seule valeur contredite par AC-13 à AC-17 (état, `by`, `schemaVersion`, texte français de l'état, états fournis aux modèles, choix du filtre), sans retirer un cas ni affaiblir une assertion.
+- Écarté : les retirer et tout réécrire, parce que leurs autres cas restent vrais.
+- Conséquence : la liste des assertions changées est inscrite ici après la relecture.
