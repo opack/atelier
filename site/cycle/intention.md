@@ -49,6 +49,8 @@ Un bon AC est :
 - **observable** : il décrit un comportement, pas une implémentation ;
 - **complet** : on pense aux cas limites (liste vide, doublon, très grand volume, hors-ligne, utilisateur non autorisé).
 
+Un objectif de réduction (taille, durée, nombre de tests…) s’écrit en ratio par rapport à une mesure de départ (« 30 % de moins »), jamais en valeur précise : une cible exacte pousse à grappiller au détriment du contenu. `/atelier:new` le formule ainsi, et `spec-critic` signale une cible précise comme point à discuter. Un écart avec le ratio se justifie au bilan, sans se combler à tout prix. Une limite imposée de l’extérieur (quota, délai contractuel) et un plafond qui garde un résultat déjà obtenu ne sont pas des objectifs de réduction.
+
 ::: tip Le test du critère
 Si ni un test ni un moyen observable nommé ne le vérifie, ce n’est pas encore un critère.
 :::

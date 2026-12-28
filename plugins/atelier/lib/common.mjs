@@ -37,6 +37,8 @@ export const DEFAULT_CONFIG = {
   adrDir: FIXED_NAMES.adrDir,
   checks: [],
   checkTimeoutSeconds: 300,
+  // The most passes a reviewer makes over one scope before the agent stops relaunching it by itself (FEAT-150).
+  maxReviewPasses: 2,
   // Conventions of branch and commit subject (FEAT-47): templates with variables, null for none.
   branchFormat: '<type>/<ID>-<slug>',
   commitFormat: '<prefix>(<scope>): [<ID>] <description>',
