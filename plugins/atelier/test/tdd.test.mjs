@@ -12,10 +12,10 @@ describe('test-driven phases', () => {
     assert.equal(testDrivenPhase(signedWorkItem), 'writing-tests')
     assert.equal(testDrivenPhase(implementingWorkItem), 'implementing')
     assert.equal(testDrivenPhase(signedTec), 'none')
-    const featWithoutTdd = { ...signedWorkItem, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'no' } } }
+    const featWithoutTdd = { ...signedWorkItem, spec: { data: { ...signedWorkItem.spec.data, tdd: 'no', slice_tdd: 'no' } } }
     assert.equal(testDrivenPhase(featWithoutTdd), 'none')
     assert.equal(decide({ workItem: featWithoutTdd, relativePath: 'src/budget.ts' }).allowed, true)
-    const tecWithTdd = { ...signedTec, spec: { data: { status: 'signed', type: 'TEC', tdd: 'yes' } } }
+    const tecWithTdd = { ...signedTec, spec: { data: { ...signedTec.spec.data, tdd: 'yes', slice_tdd: 'yes' } } }
     assert.equal(testDrivenPhase(tecWithTdd), 'writing-tests')
   })
 

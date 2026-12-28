@@ -213,6 +213,7 @@ describe('atelier decisions: a work item signed without TDD', () => {
 
   it('un chantier à tranche unique, sans plan, y figure dès qu’il modifie du code [FEAT-82 AC-7]', () => {
     const { directory, signed } = slicedRepository({ plan: null, tdd: 'no' })
+    setHeader(directory, ID, { slice_tdd: 'no' })
     commitGuide(directory, 'one')
     assert.deepEqual(decisionsOf(directory).entries, [])
     commitCode(directory, 'one')

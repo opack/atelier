@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { cpSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { commit, git, makeRepository, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { commit, git, makeRepository, planNotAccepted, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // `atelier list --ready` on real repositories: the reference branch (its remote-tracking ref when
@@ -59,7 +59,7 @@ describe('atelier list --ready on the reference branch', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'FIX-10', status: 'done' })
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft', relations: { rel_depends_on: 'FIX-10' } })
-    writeWorkItem(directory, { id: 'FEAT-4', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-4', status: 'signed', relations: planNotAccepted })
     writeWorkItem(directory, { id: 'TEC-5', status: 'signed', files: PLAN })
     writeWorkItem(directory, { id: 'FIX-6', status: 'done' })
     writeWorkItem(directory, { id: 'FIX-7', status: 'abandoned' })

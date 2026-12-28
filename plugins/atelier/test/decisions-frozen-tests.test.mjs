@@ -285,8 +285,8 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
   it('un test du projet antérieur au chantier compte dès la première tranche sans TDD, même si aucun test n’a été figé [FEAT-82 AC-6]', () => {
     for (const [label, drafted, header] of [
       ['première tranche d’un chantier en TDD', { 'plan.md': planOf('non (réglage)', 'oui') }, { tdd: 'yes', slice_tdd: 'no' }],
-      ['chantier sans TDD, avec un plan', { 'plan.md': planOf('non', 'non') }, { tdd: 'no' }],
-      ['chantier sans TDD ni plan', {}, { tdd: 'no' }],
+      ['chantier sans TDD, avec un plan', { 'plan.md': planOf('non', 'non') }, { tdd: 'no', slice_tdd: 'no' }],
+      ['chantier sans TDD ni plan', {}, { tdd: 'no', slice_tdd: 'no' }],
     ]) {
       const directory = decisionsRepository({ signed: false, drafted })
       const planned = headOf(directory)

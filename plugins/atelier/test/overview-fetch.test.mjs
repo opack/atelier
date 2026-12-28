@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { TEXTS } from '../lib/overview-page.mjs'
-import { git, makeRepository, temporaryDirectory } from './helpers.mjs'
+import { git, makeRepository, planNotAccepted, temporaryDirectory } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 import { overviewOf, run } from './helpers-overview.mjs'
 import { embeddedModel, headerText, NOT_FETCHED_WARNING, rowsNaming, visibleText } from './helpers-overview-page.mjs'
@@ -30,7 +30,7 @@ function pageOf(directory, option) {
 // A clone on `main` whose remote holds feat/FEAT-1-x, with FEAT-1, that the clone does not know.
 function cloneBehind() {
   const directory = clonedRepository()
-  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes' }])
+  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes', relations: planNotAccepted }])
   git(directory, 'switch', '-q', 'main')
   onRemoteOnly(directory, 'feat/FEAT-1-x')
   return directory
@@ -53,7 +53,7 @@ function assertShownWorkItem(html) {
 // A clone that knows feat/FEAT-1-x, with FEAT-1, and whose remote can no longer be reached (`injoignable.git`).
 function unreachableRemote() {
   const directory = clonedRepository()
-  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes' }])
+  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes', relations: planNotAccepted }])
   git(directory, 'switch', '-q', 'main')
   git(directory, 'remote', 'set-url', 'origin', join(temporaryDirectory('atelier-gone-'), 'injoignable.git').replaceAll('\\', '/'))
   return directory
@@ -62,7 +62,7 @@ function unreachableRemote() {
 // A repository that knows feat/FEAT-1-x, with FEAT-1, and has two remotes, none of which the rule of the remote chooses.
 function unchosenRemote() {
   const directory = makeRepository('main')
-  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes' }])
+  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes', relations: planNotAccepted }])
   git(directory, 'switch', '-q', 'main')
   for (const name of ['alpha', 'beta']) git(directory, 'remote', 'add', name, bareRepository())
   return directory

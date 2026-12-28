@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 import { bandFooter, bandLines } from '../lib/band.mjs'
 import * as specModule from '../lib/spec.mjs'
 import { atelier, atSliceTwo, git, temporaryDirectory, commit, makeRepository } from './helpers.mjs'
+import { makeSlicedRepository, planNotAccepted, setHeader } from './helpers.mjs'
 
 const { SUPERVISION_LABELS } = specModule
 
@@ -112,13 +113,17 @@ describe('band lines of atelier status', () => {
     }
   })
 
-  it('dit « à planifier » pour un chantier signé qui attend son plan, et sa phase une fois le plan écrit [FEAT-44 AC-3]', () => {
-    for (const type of ['FEAT', 'REF', 'EPIC']) {
-      const waiting = { type, testDrivenPhase: type === 'EPIC' ? 'none' : 'writing-tests', slice: null, sliceCount: null, files: ['spec.md'] }
-      assert.deepEqual(phaseOf(summaryOf({ workItem: waiting })), ['à planifier'], type)
+  it('dit « à planifier » pour un chantier signé dont le plan reste à faire, quels que soient son type et ses fichiers, et sa phase sinon [FEAT-44 AC-3]', () => {
+    for (const type of ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']) {
+      const [testDrivenPhase, phase] = type === 'EPIC' ? ['none', 'signé'] : ['writing-tests', 'tests d’abord']
+      for (const files of [['spec.md'], ['spec.md', 'plan.md']]) {
+        const workItem = { type, testDrivenPhase, slice: null, sliceCount: null, files }
+        const label = `${type}, ${files.join(' et ')}`
+        assert.deepEqual(phaseOf(summaryOf({ workItem: { ...workItem, needsPlan: true } })), ['à planifier'], label)
+        assert.deepEqual(phaseOf(summaryOf({ workItem: { ...workItem, needsPlan: false } })), [phase], label)
+        assert.deepEqual(phaseOf(summaryOf({ workItem })), [phase], `${label}, sans needsPlan : plan accepté`)
+      }
     }
-    assert.deepEqual(phaseOf(summaryOf({ workItem: { type: 'FIX', slice: null, sliceCount: null, files: ['spec.md'] } })), ['tests d’abord'], 'FIX sans plan')
-    assert.deepEqual(phaseOf(summaryOf({ workItem: { type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null } })), ['signé'], 'EPIC avec plan')
   })
 
   it('un chantier sans spec n’a ni titre ni statut : « pas de spec » [FEAT-44 AC-3]', () => {
@@ -276,6 +281,19 @@ describe('band of a work item that cannot be read', () => {
         const summary = summaryOf({ workItem: { status, unreadable, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null }, nextStep: 'corriger la spec' })
         assert.deepEqual(textsOfFirstLine(summary), ['atelier', 'FEAT-35 Lister les chantiers', 'illisible', 'feat/FEAT-35-lister'], `${key}, ${status}`)
       }
+    }
+  })
+})
+
+describe('band of a signed work item and its plan', () => {
+  it('atelier status --band dit « à planifier » tant que le plan n’est pas accepté, plan.md écrit ou non, puis la phase de la tranche [FEAT-147 AC-1]', () => {
+    const phaseIn = (directory) => texts(JSON.parse(atelier(directory, 'status', '--band')).lines[0]).filter((text) => PHASES.includes(text))
+    for (const id of ['FIX-20', 'SPIKE-20']) {
+      assert.deepEqual(phaseIn(makeSlicedRepository({ id, tdd: 'no', plan: null, header: planNotAccepted })), ['à planifier'], `${id} sans plan.md`)
+      const directory = makeSlicedRepository({ id, tdd: 'no', header: planNotAccepted })
+      assert.deepEqual(phaseIn(directory), ['à planifier'], `${id}, plan.md pas encore accepté`)
+      setHeader(directory, id, { slice_tdd: 'yes', slice_supervision: 'full' }) // as `atelier check-plan` writes them
+      assert.deepEqual(phaseIn(directory), ['tests d’abord'], `${id}, plan accepté`)
     }
   })
 })

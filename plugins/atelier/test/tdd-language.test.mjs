@@ -105,7 +105,8 @@ describe('tests of an English work item reopened, frozen and left out of TDD', (
 
   it('en revue d’ensemble, la réouverture rend la phase d’écriture des tests, et l’en-tête slice garde la valeur chantier [FEAT-62 AC-5]', () => {
     const { directory } = englishSliceTwo()
-    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3' })
+    setHeader(directory, 'FEAT-20', { tests_commit: 'abc1234' }) // the freeze of a slice in TDD, kept in the history
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', tests_commit: '' })
     assert.equal(phaseOf(directory), 'none')
     atelierOk(directory, 'reopen-tests', 'missing case')
     commitSpec(directory)

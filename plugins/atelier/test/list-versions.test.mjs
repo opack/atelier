@@ -6,7 +6,7 @@ import { describe, it } from 'node:test'
 import { setFrontMatterValues } from '../lib/common.mjs'
 import {
   atelierOk, runCli, workItemDirectoryOf, epicPlan, git, listed, listedIds, makeWorkItemsRepository, makeRepository,
-  temporaryDirectory, threeSlices, writeWorkItem,
+  planNotAccepted, temporaryDirectory, threeSlices, writeWorkItem,
 } from './helpers.mjs'
 
 // `atelier list` across branches: which version of a work item is shown (the five rules of the
@@ -163,12 +163,13 @@ describe('several branches are declared by their spec: the most recent commit wi
   it('les faits sont lus sur la branche : plan.md et fichiers du dossier [FEAT-35 AC-12]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-45-u')
-    writeWorkItem(directory, { id: 'FEAT-45', tdd: 'yes' })
+    writeWorkItem(directory, { id: 'FEAT-45', tdd: 'yes', relations: planNotAccepted })
     commitAt(directory, 1)
     git(directory, 'switch', '-q', 'main')
     assert.equal(byId(listed(directory), 'FEAT-45').step, 'plan')
     git(directory, 'switch', '-q', 'feat/FEAT-45-u')
     writeFileSync(join(workItemDirectoryOf(directory, 'FEAT-45'), 'plan.md'), threeSlices)
+    setSpecValues(directory, 'FEAT-45', { slice_tdd: 'yes', slice_supervision: 'full' }) // as `atelier check-plan` writes them
     commitAt(directory, 2)
     git(directory, 'switch', '-q', 'main')
     assert.equal(byId(listed(directory), 'FEAT-45').stepLabel, 'Tranche 1/3 : tests d’abord')

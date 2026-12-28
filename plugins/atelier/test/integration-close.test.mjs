@@ -130,13 +130,13 @@ describe('reviews of the children of an EPIC with an integration branch', () => 
     }
   })
 
-  it('un SPIKE sans TDD, exempté de revue, n’est pas vérifié [FEAT-21 AC-9]', () => {
+  it('un SPIKE sans TDD done sans reviewed_commit : refus qui le nomme, comme tout autre enfant [FEAT-21 AC-9]', () => {
     const directory = epicRepository()
     closedChild(directory)
     closedChild(directory, { id: 'SPIKE-3', reviewed: false })
     const result = reviewedEpic(directory)
-    assert.equal(result.status, 0, result.output)
-    assert.doesNotMatch(result.output, /SPIKE-3/)
+    assert.notEqual(result.status, 0, result.output)
+    assertLine(result.output, [/SPIKE-3/, /reviewed_commit|revue/])
   })
 })
 

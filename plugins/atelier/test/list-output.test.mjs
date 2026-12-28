@@ -3,7 +3,7 @@ import { realpathSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
 import { describe, it } from 'node:test'
 import { parseListArguments } from '../lib/list.mjs'
-import { atelierOk, atelierRun, workItemDirectoryOf, commitFiles, epicPlan, listed, listedIds, makeWorkItemsRepository } from './helpers.mjs'
+import { atelierOk, atelierRun, workItemDirectoryOf, commitFiles, epicPlan, listed, listedIds, makeWorkItemsRepository, planNotAccepted } from './helpers.mjs'
 
 // `atelier list`: refused arguments, JSON output, empty list, directories without spec, and the
 // type of a work item (read in its header, the prefix of its identifier when the header has none).
@@ -101,7 +101,7 @@ describe('atelier list --json', () => {
   const directory = makeWorkItemsRepository({
     main: [
       { id: 'EPIC-17', files: epicPlan, relations: { title: 'Rendre le plugin lisible' } },
-      { id: 'FEAT-20', tdd: 'yes', relations: { rel_parent: 'EPIC-17', title: 'Lister les chantiers' } },
+      { id: 'FEAT-20', tdd: 'yes', relations: { ...planNotAccepted, rel_parent: 'EPIC-17', title: 'Lister les chantiers' } },
       { id: 'FIX-21', tdd: 'yes', relations: { tests_commit: 'abc1234' } },
       { id: 'TEC-22', status: 'done' },
     ],
@@ -179,7 +179,7 @@ describe('atelier list: current tree only, directories without spec', () => {
 describe('type of a chantier: its header, the prefix of its identifier when the header has none', () => {
   const directory = makeWorkItemsRepository({
     main: [
-      { id: 'FEAT-1', relations: { type: 'feat' } },
+      { id: 'FEAT-1', relations: { ...planNotAccepted, type: 'feat' } },
       { id: 'FEAT-2' },
     ],
   })
