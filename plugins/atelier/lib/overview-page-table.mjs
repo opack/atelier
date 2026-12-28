@@ -99,12 +99,16 @@ function sortButtonHtml(sortKey, text, e, attributes = '') {
   return `<button type="button" data-sort="${sortKey}"${attributes} disabled>${e(text)}</button>`
 }
 
-// The header of a column: its title as its sort button, or followed by one button for each of its `sortKeys`.
+// The title of a column followed by one button for each of its `sortKeys`.
+function sortKeysHtml(title, sortKeys, e) {
+  const buttons = sortKeys.map((sortKey) => sortButtonHtml(sortKey, TEXTS.sortKeys[sortKey], e, ' aria-pressed="false"'))
+
+  return `${e(title)} <span class="sort-keys">${buttons.join('')}</span>`
+}
+
+// The header of a column: its title as its sort button, or followed by the buttons of its `sortKeys`.
 function headerHtml({ key, sortKeys, centered }, title, e) {
-  const keyButtons = () => sortKeys.map((sortKey) => sortButtonHtml(sortKey, TEXTS.sortKeys[sortKey], e, ' aria-pressed="false"'))
-  const content = sortKeys
-    ? `${e(title)} <span class="sort-keys">${keyButtons().join('')}</span>`
-    : sortButtonHtml('value', title, e)
+  const content = sortKeys ? sortKeysHtml(title, sortKeys, e) : sortButtonHtml('value', title, e)
 
   return `<th scope="col"${classAttribute(centered)} aria-sort="none" data-column="${key}">${content}</th>`
 }

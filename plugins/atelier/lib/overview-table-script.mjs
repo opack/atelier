@@ -304,7 +304,7 @@ export function startTable(element, helpers) {
   view.addEventListener('hashchange', reachAddressedRow)
 
   element.querySelector('[data-filters]').hidden = false
-  // The browser may have kept the values of the lists and of the search.
+  // The browser may have kept the values of the lists and of the fields.
   showRows()
   reachAddressedRow()
 }
