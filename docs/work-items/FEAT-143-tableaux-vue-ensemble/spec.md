@@ -2,7 +2,7 @@
 id: FEAT-143
 type: FEAT
 title: Tableaux exploitables dans la vue d'ensemble
-status: signed
+status: done
 tdd: yes
 supervision: minimal     # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-143-tableaux-vue-ensemble
@@ -20,6 +20,7 @@ overfit_checked_at:
 slice_base: f5a4d069255d5a2938fe22868bdfc091ec7bb9d4
 last_slice: 8
 reviewed_commit: a8e9550290cf839ad7d21b7032a05ba35e3fb56d
+done_at: 2026-12-28
 ---
 
 # FEAT-143 Tableaux exploitables dans la vue d'ensemble
