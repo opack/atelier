@@ -147,8 +147,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D3 : pendant la revue du chantier, `check-plan` affiche l'écart entre le niveau en vigueur et le plus strict du plan, et propose `set-supervision`, jamais `set-tdd` (ADR 0071) ; écarté : ne rien afficher, parce qu'un ancien niveau resterait en silence après une reconception.
 - Conséquence : tests complétés avant le gel, amendement de la spec à faire par l'utilisateur avant le gel.
 
-## 2026-12-28 (Claude) : tranche 1, écarts au plan et choix d'implémentation
-- Contexte : décisions rendues par `implementer`, à valider avec la tranche.
+## 2026-12-28 : tranche 1, écarts au plan et choix d'implémentation
+- Contexte : décisions rendues par `implementer`, validées avec la tranche.
 - Scission de `lib/slices.mjs` : ce que livre une tranche part dans `lib/slices-delivered.mjs`, réexporté par `slices.mjs`. Écarté : `lib/slices-plan.mjs`, prévu au plan, parce que `architecture-vocabulary-calls.test.mjs` exige que les fonctions de lecture du plan restent définies dans `slices.mjs`.
 - Niveaux de supervision : ils restent dans `lib/spec.mjs`, avec `strictestLevel`. Écarté : créer `lib/supervision.mjs` dès cette tranche, parce que l'ancienne résolution, importée de `spec.mjs` par ses tests, n'est retirée qu'en tranche 3.
 - Réouverture en attente : `reopeningPending` passe dans `slices.mjs`, `lastPendingReopening` reste dans `tdd.mjs` et porte la même règle. Écarté : les réunir, parce que `architecture-vocabulary-calls.test.mjs` exige la seconde dans `tdd.mjs` et que l'import inverse créerait un cycle.
