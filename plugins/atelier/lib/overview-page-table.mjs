@@ -120,8 +120,8 @@ function resultHtml(total, e) {
 }
 
 // A table with, above it, its controls and the number of rows shown. `columns`: in order,
-// { key, cell, sortKeys?, centered?, attributes? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort it, `cell`
-// giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key.
+// { key, cell, sortKeys?, centered?, attributes? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort
+// it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key.
 export function tableHtml({ columns, titles, rows, controls, noResult }, e) {
   const heads = columns.map((column) => headerHtml(column, titles[column.key], e))
   const table = `<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`

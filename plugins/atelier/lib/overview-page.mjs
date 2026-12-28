@@ -174,8 +174,8 @@ function header(model) {
 }
 
 // The bar of the tabs, of a known height, stays at the top of the window, however the page scrolls; what is
-// brought to the screen (by a link or by the focus) or laid beside the page stays under it. The open tab is bold and underlined, not only
-// colored.
+// brought to the screen (by a link or by the focus) or laid beside the page stays under it. The open tab is
+// bold and underlined, not only colored.
 const TABS_STYLE = [
   ':root{--tabs-height:3rem;scroll-padding-top:var(--tabs-height)}',
   'body{padding-top:var(--tabs-height)}',
