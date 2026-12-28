@@ -19,7 +19,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Commentaire ou bloc de code non refermé : les tranches qui suivent disparaissent sans que `check-plan` le dise | `plugins/atelier/lib/slices-plan.mjs:58`, `plugins/atelier/lib/slices.mjs:104` | |
+| RD1. Commentaire ou bloc de code non refermé : les tranches qui suivent disparaissent sans que `check-plan` le dise | `plugins/atelier/lib/slices-plan.mjs:58`, `plugins/atelier/lib/slices.mjs:104` | reporté (tranche 2), avec les autres refus de `check-plan`, après un amendement de la définition du plan illisible (spec, §2) |
 
 - Informations :
   - Lignes vides et champs répétés écartés par `fieldsOf` : à contrôler avant cette perte en tranche 2 (AC-4).
@@ -30,4 +30,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Le test CRLF de `planSlices` (FIX-20 AC-1) répète celui de `planForm`.
   - `lib/common.mjs` compte 399 lignes : scission au prochain ajout.
 - Bilan de la revue : aucun bloquant, une décision ; AC-1, AC-2, AC-6 et AC-22 couverts.
-- Validée par :
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)

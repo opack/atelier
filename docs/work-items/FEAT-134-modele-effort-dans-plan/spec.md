@@ -13,10 +13,11 @@ rel_depends_on: FEAT-81, FEAT-99, FEAT-125, FEAT-82
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0062
-tests_reviewed_at: 2026-12-28
-tests_commit: 1cfab4e
-slice: 1
-overfit_checked_at: 2026-12-28
+tests_reviewed_at: 
+tests_commit: 
+slice: 2
+overfit_checked_at: 
+slice_base: 33b065d2de603c16a1a83feeefceab91ad493ac9
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan
