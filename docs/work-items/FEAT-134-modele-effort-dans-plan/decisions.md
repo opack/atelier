@@ -63,3 +63,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : un EPIC, parce que la rupture de format ne se fusionne pas par morceaux.
 - Écarté : refuser le plan illisible dans `requireWorkItemVocabulary`, parce que le plan ne pourrait plus se corriger ni se commiter.
 - Conséquence : tranches 6 et 7 sans TDD, parce que la spec fait vérifier ces textes en revue ; tranche 8 sans TDD, parce qu'elle ne livre que des documents du chantier.
+
+## 2026-12-28 : relecture de l'ADR 0062, AB1 et AD1 à AD4 retenus
+- AB1, accord de l'utilisateur à tous les niveaux, contraire à l'ADR 0064 en `minimal` : règle gardée et déclarée comme complément de sa table.
+- AD1, règle de lieu sans exception annoncée : le plan et la variable d'environnement sont nommés comme exceptions.
+- AD2, portée floue : le choix ne vaut que pour sa tranche ou la revue du chantier, et pas pour le sous-agent de l'enchaîneur.
+- AD3, raison de « jamais aux deux endroits » perdue avec l'ADR 0032 : alternative écartée reprise.
+- AD4, trois formulations inexactes : reprises.
