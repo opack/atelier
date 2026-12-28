@@ -236,3 +236,21 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Toutes lignes montrées : tri de 8 à 26 ms, recherche 5 ms.
 - Bilan de la revue : AC-1 à AC-18 et AC-20 à AC-22 ont chacun un test ; AC-19 repose sur les essais de la tranche 6. Commande, modèle et page concordent sur les 141 chantiers ; gestes combinés vérifiés dans Chromium, clavier compris.
 - Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
+
+## Revue 2 : chantier : 2026-12-28
+- Commit revu : d084baef79dc40011cd340c659f00d50ca257425
+- Base : 7a7ef38 (`origin/main`) ; relance sur le diff depuis 5d02bb3 (fusion de `main` en 0.54, annonce portée à 0.55), la revue enregistrée étant devenue obsolète
+- Corrections depuis la revue 1 : 443a71c, 408d0b9, 81f16ff
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. La pastille « En cours » passe sur deux lignes depuis la correction de RD15 | lib/overview-page-work-items.mjs:26 | corrigé (cc8a102) |
+
+- Informations : Aucune.
+- Bilan de la revue : RD12 à RD14 réglés ; RD15 réglé, avec RD16 pour effet de bord ; la fusion de FEAT-140 ne contredit rien.

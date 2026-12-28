@@ -394,3 +394,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD12 : `main` (0.53) fusionnée dans la branche, l'annonce vise 0.54 (81f16ff). Un seul conflit, dans `commandes.md` : ligne `follow-ups` de la branche, lignes `use` et `move` de `main`. Le numéro est à revérifier à la clôture.
 - RD13 à RD15 : corrigés (81f16ff, 408d0b9, 443a71c).
 - Écarté : une seconde revue du chantier, parce que seules la documentation, une variable jamais lue et une propriété CSS ont changé, et que les contrôles sont verts après la fusion. Points non relus : RD12 à RD15.
+
+## 2026-12-28 (Claude) : seconde revue du chantier
+- Contexte : `main` est passé en 0.54 (FEAT-140) avant la clôture ; l'annonce vise donc 0.55 (d084bae), ce qui a rendu la revue obsolète. La seconde revue a aussi relu RD12 à RD15.
+- RD16, « En cours » coupé par la correction de RD15 : corrigé (cc8a102) par une largeur maximale de pastille. Mesuré dans Chromium à 1100, 1400 et 1920 px : chaque état affiché tient sur une ligne, et une pastille « Clos (en attente de livraison) » porte la colonne à 129 px, au lieu de 249 avant RD15.
+- Écarté : remettre `white-space:nowrap`, qui ramène RD15 ; ne rien faire, parce que « En cours » est l'état le plus lu.
+- Conséquence : pas de troisième revue ; RD16, une règle CSS, n'est pas relu.
