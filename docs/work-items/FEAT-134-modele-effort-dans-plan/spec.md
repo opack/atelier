@@ -14,6 +14,8 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0062
 tests_reviewed_at: 2026-12-28
+tests_commit: 0d0c011
+slice: 1
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan

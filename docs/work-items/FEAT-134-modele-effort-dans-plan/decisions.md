@@ -72,3 +72,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD4, trois formulations inexactes : reprises.
 
 ## 2026-12-28 : ADR 0062 acceptée par Opack
+
+## 2026-12-28 : tests de la tranche 1, deux choix à leur relecture
+- Skill `plan` et agent `planner` : leurs seules citations de « sans livrable de code » passent à « sans code » dès la tranche 1, au lieu de la 6, parce qu'un test exige qu'ils citent le terme lu par le code. Écarté : retirer ce test, parce que plus rien ne lierait ces textes au code.
+- Casse de l'en-tête du tableau ignorée comme le reste (AC-2). Écarté : l'exiger exacte, parce que ce serait une exception de plus à retenir.
