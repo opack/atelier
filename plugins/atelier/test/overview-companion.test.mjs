@@ -156,6 +156,12 @@ describe('delivery of the work items of the model, from proofs given in memory',
     })
   })
 
+  it('branche de référence inconnue : un chantier done dont la livraison n’est pas prouvée reste done et attend sa livraison [FEAT-146 AC-1]', () => {
+    assert.deepEqual(deliveriesOf([{ id: 'FEAT-1', status: 'done' }], { referenceBranch: null, proofs: { 'FEAT-1': { code: 'not-proven' } } }), {
+      'FEAT-1': ['done', true, { code: 'not-proven' }],
+    })
+  })
+
   it('une livraison enregistrée porte sa date, un SPIKE et un EPIC sans branche d’intégration n’ont rien à livrer [FEAT-146 AC-1]', () => {
     const headers = [
       { id: 'FEAT-1', status: 'done', delivered_at: '2026-12-20' },
