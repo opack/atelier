@@ -16,7 +16,7 @@ adrs_reviewed: 0062
 tests_reviewed_at: 2026-12-28
 tests_commit: 1cfab4e
 slice: 1
-overfit_checked_at: 
+overfit_checked_at: 2026-12-28
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan
