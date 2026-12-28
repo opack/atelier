@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { cpSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { commit, git, makeRepository, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, makeRepository, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // `atelier list --ready` on real repositories: the reference branch (its remote-tracking ref when
@@ -29,12 +29,6 @@ function ready(directory) {
 
 const ids = (items) => items.map((item) => item.id)
 
-function causesOf(result, id) {
-  const blocked = result.blocked.find((item) => item.id === id)
-  assert.ok(blocked, `${id} absent des bloqués : ${JSON.stringify(result.blocked.map((item) => item.id))}`)
-  return blocked.causes
-}
-
 // A bare remote `origin` for `directory`, with `main` pushed.
 function addOrigin(directory) {
   const origin = temporaryDirectory('atelier-feat86-origin-')
@@ -55,7 +49,7 @@ function pushAheadOfLocalMain(directory, change) {
 }
 
 describe('atelier list --ready on the reference branch', () => {
-  it('prêts : non commencés sans dépendance ou aux dépendances done ; commencés, clos et EPIC exclus ; une dépendance d’une seule version compte [FEAT-86 AC-1]', () => {
+  it('prêt : signé, à planifier ; brouillons à part, sans cause quand leurs dépendances sont done ; commencés, clos et EPIC exclus ; une dépendance d’une seule version compte [FEAT-86 AC-1]', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'FIX-10', status: 'done' })
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft', relations: { rel_depends_on: 'FIX-10' } })
@@ -73,12 +67,13 @@ describe('atelier list --ready on the reference branch', () => {
     git(directory, 'switch', '-q', 'main')
 
     const result = ready(directory)
-    assert.deepEqual(ids(result.ready), ['FEAT-3', 'FEAT-4', 'FIX-21'])
-    assert.deepEqual(ids(result.blocked), ['FEAT-20'])
+    assert.deepEqual(ids(result.ready), ['FEAT-4'])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-3', 'FIX-21'])
+    assert.deepEqual(ids(draftsWithCauses(result)), ['FEAT-20'])
     assert.deepEqual(causesOf(result, 'FEAT-20'), [{ cause: 'not-done', dependency: 'FIX-21', status: 'draft' }])
   })
 
-  describe('causes of the blocked work items', () => {
+  describe('causes of the work items not started', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'TEC-30', status: 'draft', relations: { rel_depends_on: 'FIX-31, FEAT-32, FIX-33, FEAT-34, TEC-99' } })
     writeWorkItem(directory, { id: 'FIX-31', status: 'done' })
@@ -99,11 +94,11 @@ describe('atelier list --ready on the reference branch', () => {
       ])
     })
 
-    it('texte : la section des bloqués, chaque cause en mots sous son chantier, pas la liste ordinaire [FEAT-86 AC-2]', () => {
+    it('texte : la section des brouillons, chaque cause en mots sous son chantier, pas la liste ordinaire [FEAT-86 AC-2]', () => {
       const result = run(directory)
       assert.equal(result.status, 0, result.output)
       const lines = result.stdout.split(/\r?\n/)
-      assert.ok(lines.includes('Bloqués'), result.stdout)
+      assert.ok(lines.includes('Brouillons'), result.stdout)
       assert.match(result.stdout, /^Prêts : aucun$/m)
       const position = lines.findIndex((line) => line.startsWith('TEC-30 '))
       assert.ok(position >= 0, result.stdout)
@@ -145,7 +140,7 @@ describe('atelier list --ready on the reference branch', () => {
     assert.deepEqual(causesOf(ready(directory), 'FEAT-3'), [{ cause: 'not-in-base', dependency: 'FIX-10', status: 'done', branches: [], uncommitted: true }])
     assert.match(run(directory).stdout, /^\s+FIX-10 : livrée mais pas dans la branche de base \(done sur le disque, pas commitée\)$/m)
     commitAll(directory, 'docs(work-items): FIX-10 done')
-    assert.deepEqual(ids(ready(directory).ready), ['FEAT-3'])
+    assert.deepEqual(ids(draftsWithoutCause(ready(directory))), ['FEAT-3'])
   })
 
   for (const withOriginHead of [true, false]) {
@@ -164,7 +159,7 @@ describe('atelier list --ready on the reference branch', () => {
       }
 
       const result = ready(directory)
-      assert.ok(ids(result.ready).includes('FEAT-3'), JSON.stringify(result))
+      assert.ok(ids(draftsWithoutCause(result)).includes('FEAT-3'), JSON.stringify(result))
       assert.ok(!ids(result.blocked).includes('FEAT-3'), JSON.stringify(result))
     })
   }
@@ -184,7 +179,7 @@ describe('atelier list --ready on the reference branch', () => {
     git(directory, 'remote', 'set-head', 'origin', 'develop')
 
     const result = ready(directory)
-    assert.ok(ids(result.ready).includes('FEAT-3'), JSON.stringify(result))
+    assert.ok(ids(draftsWithoutCause(result)).includes('FEAT-3'), JSON.stringify(result))
     assert.ok(!ids(result.blocked).includes('FEAT-3'), JSON.stringify(result))
   })
 
@@ -199,12 +194,14 @@ describe('atelier list --ready on the reference branch', () => {
     const result = JSON.parse(json.stdout)
     assert.deepEqual(result.ready, [])
     assert.deepEqual(result.blocked, [])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-3', 'FIX-4'])
     assert.deepEqual(result.warnings, [{ code: 'no-reference-branch' }])
     assert.match(json.stderr, /branche de référence/)
     const text = run(directory)
     assert.equal(text.status, 0, text.output)
     assert.match(text.stderr, /branche de référence/)
-    assert.doesNotMatch(text.stdout, /FEAT-3|FIX-4/)
+    assert.match(text.stdout, /^Brouillons\nFEAT-3 .*\nFIX-4 /m)
+    assert.doesNotMatch(text.stdout, /TEC-99/, 'la dépendance de FIX-4 n’est pas jugée')
   })
 
   it('deux dossiers du même identifiant dans l’arbre courant : --ready n’écrit rien sur la sortie d’erreur [FEAT-89 AC-7]', () => {
@@ -246,6 +243,31 @@ describe('arguments of atelier list --ready', () => {
       assert.equal(refused.status, 1, `${option.join(' ')} : ${refused.output}`)
       assert.match(refused.stderr, new RegExp(option[0]))
     }
-    assert.deepEqual(ids(ready(directory).ready), ['FEAT-3'])
+    assert.deepEqual(ids(draftsWithoutCause(ready(directory))), ['FEAT-3'])
+  })
+})
+
+describe('work items delivered in the reference branch, still open in the current tree', () => {
+  it('done dans la branche de référence : ni prêt, ni brouillon, ni compté dans les travaux en cours, les autres le restent [FEAT-143 AC-21]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-3', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-4', status: 'signed', files: PLAN })
+    writeWorkItem(directory, { id: 'TEC-5', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-6', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-7', status: 'signed', files: PLAN })
+    writeWorkItem(directory, { id: 'TEC-8', status: 'draft' })
+    commitAll(directory)
+    git(directory, 'branch', '-q', 'feat/FEAT-9-x')
+    for (const id of ['FEAT-3', 'FEAT-4', 'TEC-5']) {
+      writeWorkItem(directory, { id, status: 'done' })
+    }
+    commitAll(directory, 'docs(work-items): delivered')
+    git(directory, 'switch', '-q', 'feat/FEAT-9-x')
+
+    const result = ready(directory)
+    assert.deepEqual(ids(result.ready), ['FEAT-6'])
+    assert.deepEqual(result.blocked, [])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['TEC-8'])
+    assert.equal(result.wip.count, 1)
   })
 })

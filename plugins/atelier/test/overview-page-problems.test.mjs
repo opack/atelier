@@ -41,7 +41,7 @@ const BYPASSES = [
 const EVERY_FAMILY = problemsOf({ duplicates: DUPLICATES, stale: STALE, bypasses: BYPASSES })
 
 // A ready section with a ready work item: the page has every section filled.
-const FILLED_READY = { ready: [readyItemOf('FEAT-60')], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] }
+const FILLED_READY = { ready: [readyItemOf('FEAT-60')], blocked: [], drafts: [], wip: { limit: null, count: 0, reached: false }, warnings: [] }
 
 const pageOf = (problems, fields = {}) => renderOverviewPage(modelOf({ ready: FILLED_READY, workItems: [workItemOf('FEAT-20')], problems, ...fields }))
 const sectionOf = (problems, fields) => sectionTitled(pageOf(problems, fields), TITLE)
@@ -60,7 +60,7 @@ function assertShows(text, expected, what) {
 }
 
 describe('section « Incohérences » of the page: place and families', () => {
-  it('la section vient après « Prêts et bloqués » et « Suites ouvertes », avant « Relations », que les suites soient disponibles ou non [FEAT-89 AC-21]', () => {
+  it('la section vient après « Chantiers » et « Suites ouvertes », avant « Relations », que les suites soient disponibles ou non [FEAT-89 AC-21]', () => {
     const relations = {
       workItems: [workItemOf('FEAT-20', { dependsOn: ['FEAT-21'] }), workItemOf('FEAT-21')],
       relations: [{ source: 'FEAT-20', relation: 'depends-on', target: 'FEAT-21', targetKnown: true }],
@@ -68,9 +68,7 @@ describe('section « Incohérences » of the page: place and families', () => {
     for (const fields of [relations, { ...relations, unavailable: [{ section: 'followUps', reason: 'no-reference-branch' }] }]) {
       for (const problems of [EVERY_FAMILY, problemsOf()]) {
         const order = headings(pageOf(problems, fields)).map((heading) => (heading.startsWith('Suites ouvertes') ? 'Suites ouvertes' : heading))
-        const ready = order.indexOf('Prêts et bloqués')
-        assert.ok(ready >= 0, order.join(' | '))
-        assert.deepEqual(order.slice(ready), ['Prêts et bloqués', 'Suites ouvertes', TITLE, 'Historique', 'Relations'], order.join(' | '))
+        assert.deepEqual(order, ['Chantiers', 'Suites ouvertes', TITLE, 'Historique', 'Relations'], order.join(' | '))
       }
     }
   })

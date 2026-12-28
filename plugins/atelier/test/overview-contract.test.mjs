@@ -44,11 +44,11 @@ function typeOfKey(text, name, key) {
 }
 
 describe('contract of atelier overview --json', () => {
-  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 2 [FEAT-87 AC-8]', () => {
+  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 3 [FEAT-87 AC-8]', () => {
     const { model } = overviewOf(overviewWorld())
     const text = readFileSync(typesPath, 'utf8')
     assertDeclared(text, 'OverviewModel', model)
-    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*2\b/)
+    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*3\b/)
     for (const workItem of model.workItems) {
       assertDeclared(text, 'OverviewWorkItem', workItem)
       if (workItem.slice) {
@@ -78,6 +78,20 @@ describe('contract of atelier overview --json', () => {
       assertDeclared(text, 'ReadyWarning', warning)
     }
     assertDeclared(text, 'Unavailable', { section: 'ready', reason: 'no-reference-branch' })
+  })
+
+  it('le groupe des brouillons et les clés de chacun, causes comprises, sont déclarés dans leurs types [FEAT-143 AC-21]', () => {
+    const { drafts } = overviewOf(overviewWorld()).model.ready
+    const text = readFileSync(typesPath, 'utf8')
+    const type = typeOfKey(text, 'ReadySection', 'drafts')
+    assert.ok(drafts.some((draft) => draft.causes.length > 0), 'la fixture doit porter un brouillon avec une cause')
+    for (const { causes, ...draft } of drafts) {
+      assertDeclared(text, 'ReadyItem', draft)
+      assertDeclared(text, type, { causes })
+      for (const cause of causes) {
+        assertDeclared(text, 'BlockingCause', cause)
+      }
+    }
   })
 
   it('le modèle ne contient ni adresse mail, ni chemin absolu de la machine, ni libellé d’étape, en projet comme en compagnon [FEAT-87 AC-13]', () => {
@@ -182,5 +196,15 @@ describe('codes declared in the contract of atelier overview --json', () => {
       'abandoned', 'build', 'done', 'draft', 'epic-abandon', 'epic-children', 'epic-close', 'plan', 'reviewed', 'tests', 'unreadable', 'work-item-review',
     ])
     assert.deepEqual(codesOf('OverviewUnreadable', 'key').sort(), ['language', 'slice'])
+  })
+
+  it('le type porte les états d’un chantier, et ses causes ont la forme de celles d’un chantier bloqué [FEAT-143 AC-1]', () => {
+    const text = readFileSync(typesPath, 'utf8')
+    const states = declarationOf(text, 'OverviewWorkItem').match(/^ {2}state: (.*)$/m)
+    assert.ok(states, 'clé state absente du type OverviewWorkItem')
+    assert.deepEqual([...states[1].matchAll(/'([^']+)'/g)].map((match) => match[1]).sort(), [
+      'abandoned', 'blocked', 'delivered', 'done', 'draft', 'in-progress', 'ready', 'signed',
+    ])
+    assert.equal(typeOfKey(text, 'OverviewWorkItem', 'causes'), typeOfKey(text, 'BlockedItem', 'causes'))
   })
 })

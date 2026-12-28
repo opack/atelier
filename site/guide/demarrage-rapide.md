@@ -83,7 +83,7 @@ Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis sig
 /atelier:review
 ```
 
-Un agent indépendant relit le chantier. L’utilisateur tranche chaque point (correction, test, amendement ou exception), autant de revues que nécessaire. Pour un chantier découpé en tranches, cela se fait après chaque tranche, puis une dernière fois sur l’ensemble ; le commit relu est alors enregistré.
+Un agent indépendant relit le chantier. L’utilisateur tranche chaque point (correction, test, amendement ou exception) ; les revues s’enchaînent dans la [limite de passages](../cycle/revue#relance). Pour un chantier découpé en tranches, cela se fait après chaque tranche, puis une dernière fois sur l’ensemble ; le commit relu est alors enregistré.
 
 ## 8. Clôturer
 

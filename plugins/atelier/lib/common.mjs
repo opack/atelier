@@ -17,6 +17,7 @@ export const FIXED_NAMES = Object.freeze({
   decisions: 'decisions.md',
   workItemsDir: 'docs/work-items',
   adrDir: 'docs/adr',
+  codeReferencesDir: 'docs/code-references',
   adr: 'adr',
   rejected: 'rejected',
   superseded: 'superseded',
@@ -36,6 +37,8 @@ export const DEFAULT_CONFIG = {
   adrDir: FIXED_NAMES.adrDir,
   checks: [],
   checkTimeoutSeconds: 300,
+  // The most passes a reviewer makes over one scope before the agent stops relaunching it by itself (FEAT-150).
+  maxReviewPasses: 2,
   // Conventions of branch and commit subject (FEAT-47): templates with variables, null for none.
   branchFormat: '<type>/<ID>-<slug>',
   commitFormat: '<prefix>(<scope>): [<ID>] <description>',
@@ -45,6 +48,12 @@ export const DEFAULT_CONFIG = {
   sensitivePaths: ['.env', '.env.*', '*.pem', '*.key', '**/secrets/**'],
   // Paths considered as tests (test files, fixtures, snapshots).
   testPaths: ['*.test.*', '*.spec.*', '*.snap', '**/__tests__/**', '**/__snapshots__/**', 'test/**', 'tests/**', 'e2e/**'],
+}
+
+// A plugin option left unset reaches a skill as the literal placeholder, or empty.
+export function isUnsetOption(value) {
+  const text = String(value ?? '').trim()
+  return text === '' || /^\$\{user_config\.[^}]*\}$/.test(text)
 }
 
 // Escapes a text so that a RegExp built from it matches it literally.
@@ -151,14 +160,6 @@ export function setFrontMatterValues(text, values) {
 }
 
 // ---------- Text ----------
-
-export function normalize(text) {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim()
-}
 
 // A date written YYYY-MM-DD that exists in the calendar.
 export function isRealDate(date) {

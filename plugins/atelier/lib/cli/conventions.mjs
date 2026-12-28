@@ -35,7 +35,7 @@ export function commandConventions([subcommand, ...values]) {
   const config = requireConfig(projectRoot)
   if (subcommand === 'branch' && values.length === 3) {
     const template = templateOrFail(config, 'branchFormat')
-    if (template === null) fail('Aucune convention de branche n’est déclarée (branchFormat à null) : reste sur la branche courante ou demande un nom à l’utilisateur.')
+    if (template === null) fail('Aucune convention de branche n’est déclarée (branchFormat à null) : demande à l’utilisateur le nom de la branche à créer.')
     const [type, id, slug] = values
     return print(buildBranchName(template, { type, id, slug }))
   }
