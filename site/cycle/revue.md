@@ -35,7 +35,7 @@ Un EPIC sans l’option n’a pas de revue. Un EPIC à branche d’intégration 
 
 ## 2. Relecture indépendante
 
-Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du code. Il ne modifie rien. Il reçoit la liste des ADR en vigueur et ouvre ceux qui touchent au diff. Il vérifie :
+Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du code. Il ne modifie rien. Il reçoit la liste des ADR en vigueur et ouvre ceux qui touchent au diff, ainsi que le dossier des [fichiers de référence](../projet/pret-pour-ia#les-fichiers-de-reference). Il vérifie :
 
 | Dimension | Exemples |
 |---|---|
@@ -43,10 +43,12 @@ Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du
 | Sécurité | Autorisation vérifiée côté serveur, entrées validées, aucun secret |
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
-| Maintenabilité | Conventions, duplication, code mort, sur-ingénierie, code réécrivable en plus court, test redondant, taille et rangement des fichiers (voir ci-dessous) |
+| Maintenabilité | [Clarté du code](#clarte-du-code), conventions, duplication, code mort, sur-ingénierie, code réécrivable en plus court, test redondant, taille et rangement des fichiers (voir ci-dessous) |
 | Évolutivité | Frontières entre couches, couplages, choix difficiles à défaire, contradiction avec un ADR en vigueur (bloquante), décision de portée projet non marquée (à discuter) |
 | Pièges du code généré | API inventées, dépendances ajoutées, tests affaiblis |
 | Livraison | Commits portant l’identifiant du chantier, aucun fichier hors périmètre |
+
+Dans toute revue, une modification de `docs/code-references/` dans le diff est une décision, parce que l’utilisateur seul écrit ce dossier : il la confirme, ou elle est annulée. En supervision `minimal`, l’IA tranche, comme pour toute décision (voir les [limites](../reference/limites#les-fichiers-de-reference)).
 
 Ses remarques sont classées bloquant / à discuter, avec `fichier:ligne`, et portent un identifiant stable : `RB1`, `RB2`… pour les bloquants, `RD1`, `RD2`… pour les points à discuter. La numérotation est continue sur tout le chantier, revues de tranche et du chantier confondues : un numéro n’est jamais réutilisé. Le relecteur ne compte pas lui-même : `/atelier:review` lui passe les AC à couvrir (`workItem.sliceCriteria` d’`atelier status --json`), les prochains numéros et les points à reprendre, ouverts et reportés (`atelier review-ids`). Pour un numéro attribué en cours de session (requalification, information devenue un point, relance d’un sous-agent), la skill redemande les numéros à la CLI, avec `--after` si des identifiants attribués ne sont pas encore écrits. On écrit alors « je corrige RB2, on écarte RD3 », et le bilan, la spec et les commits peuvent y renvoyer.
 
@@ -68,6 +70,19 @@ L’agent peut relever une correction directe en décision (elle touche en fait 
 Une suppression n’a pas à justifier son intérêt, seulement à prouver qu’elle ne casse rien : le code est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce son comportement et reste vert sans lui. Une réécriture plus courte et au moins aussi lisible demande la seconde preuve.
 
 Pour le relecteur et l’`overfit-checker`, une remarque prouvée est une correction directe, sans échec à démontrer ; sans preuve, une information, même dans le doute. Un point de lisibilité (nom, commentaire, forme) n’est pas concerné : il se classe comme tout autre point. Les règles sur le hors périmètre, les interfaces publiques et la relance l’emportent, et l’interdiction précise d’un ADR reste bloquante. Un test redondant n’est jamais une correction directe : information, ou décision quand son retrait est recommandé. Si une suppression ou une réécriture demandée par un point met un test au rouge, le code est rétabli et le point devient une décision.
+
+### Clarté du code
+
+Le relecteur juge la clarté à la revue de chaque tranche, ou d’un chantier à tranche unique, avec ou sans TDD. La revue du chantier et la revue d’ensemble d’un EPIC ne la jugent pas : une correction faite pendant la revue du chantier n’a donc pas de jugement de clarté.
+
+Pour chaque fonction ajoutée ou modifiée, le relecteur dit en une phrase ce qu’elle fait, à partir du code seul. S’il hésite, il cherche pourquoi : quand une des [règles de lisibilité](./implementation#les-regles-de-lisibilite) ou une référence l’explique, c’est un point ; sinon, une information.
+
+- **Contenu d’un point** : la règle ou la référence en cause, et la réécriture proposée.
+- **Portée** : ce que le diff ajoute ou dégrade. Un défaut antérieur est une information.
+- **Classement** : jamais bloquant. Correction directe quand une seule réécriture raisonnable s’impose, décision sinon, sans échec à démontrer.
+- **Retrait de code** : demander de retirer ou de fusionner un cas, une protection, un paramètre ou une valeur rendue suit la règle du [code supprimable](#code-supprimable) ; sans preuve, c’est une information. Découper ou renommer n’est pas une remarque de minimalisme.
+
+Les règles sur le hors périmètre, les interfaces publiques, les tests figés et la [relance](#relance) l’emportent. Les références montrent un style, jamais une règle métier ni une API à exiger ; ni la clarté de ces copies, ni leur duplication avec le code dont elles sont tirées ne sont jugées. Sans `README.md` des références, le relecteur le signale en information, que `/atelier:review` relaie une fois à l’utilisateur.
 
 ### Tests de chantier et preuves ponctuelles
 

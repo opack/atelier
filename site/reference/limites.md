@@ -4,7 +4,7 @@ atelier est un garde-fou contre l’oubli, pas une barrière. Il empêche de sau
 
 ## Garanties d’atelier
 
-- Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
+- Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait), ni écrire dans les [fichiers de référence](../projet/pret-pour-ia#les-fichiers-de-reference). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
 - Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
 - La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase ; hors [montée de version](#la-montee-de-version)), ou dont la spec a été amendée depuis.
 - Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat, que donnent aussi les [contrôles lancés à l’identique par l’agent](./configuration#controle-lance-par-l-agent) ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance. Voir aussi [L’enregistrement des verts](#l-enregistrement-des-verts).
@@ -23,6 +23,13 @@ Par le shell, un agent peut aussi :
 - écrire le débrayage dans `.atelier/bypass.json` ;
 - lancer `atelier sign` sans l’accord de l’utilisateur ;
 - lancer `atelier adr accept` ou `atelier adr reject` sans l’accord de l’utilisateur.
+
+### Les fichiers de référence
+
+La garde refuse les outils d’édition sur `docs/code-references/` ; elle ne voit pas le shell (une commande, un renommage global). Avec les chemins libres par défaut, ce changement ne compte pas comme du code et la fin de tour ne le signale pas. Ce qui reste :
+
+- dans un projet atelier, la [revue](../cycle/revue#_2-relecture-independante) fait une décision de toute modification du dossier présente dans le diff qu’elle relit. En supervision `minimal`, l’IA tranche cette décision, que l’utilisateur retrouve dans le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions) avant de valider la revue du chantier ;
+- dans un [compagnon](../projet/compagnon), le dossier vit dans un autre dépôt, hors du diff que lit le relecteur : une écriture par le shell n’est signalée par rien. L’état git du compagnon la montre.
 
 ### Les traces de relecture
 
