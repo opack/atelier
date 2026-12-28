@@ -9,6 +9,7 @@ branch: feat/FEAT-150-savoir-s-arreter
 created_at: 2026-12-28
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-28
 ---
 
 # FEAT-150 Savoir s'arrêter : relectures bornées et objectifs en ratio
