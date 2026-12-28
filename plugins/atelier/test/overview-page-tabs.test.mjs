@@ -79,6 +79,23 @@ describe('page of the overview: choosing a tab', () => {
     assert.equal(pageScrolls, false)
   })
 
+  it('l’onglet ouvert a le focus après un clic, un retour en arrière, ou une flèche qui mène à l’onglet déjà ouvert [FEAT-151 AC-1]', () => {
+    const { document, tabs } = open()
+
+    tabs.open('Incohérences')
+    assert.equal(tabs.focusedTab(), 'Incohérences', 'focus après un clic')
+
+    tabs.open('Relations')
+    goBack(document)
+    assert.equal(tabs.focusedTab(), 'Incohérences', 'focus après un retour en arrière')
+
+    // A screen reader gives the focus to a tab that is not the open one.
+    tabs.tab('Relations').focus()
+    pressKey(document, 'ArrowLeft')
+    assertOpened(tabs, 'Incohérences', 'flèche vers l’onglet déjà ouvert')
+    assert.equal(tabs.focusedTab(), 'Incohérences', 'focus après une flèche vers l’onglet déjà ouvert')
+  })
+
   it('chaque onglet est annoncé comme tel et relié à sa section ; la touche Tab n’atteint que celui qui est ouvert [FEAT-151 AC-1]', () => {
     const { tabs } = open()
 
