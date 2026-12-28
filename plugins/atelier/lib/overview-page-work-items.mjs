@@ -23,7 +23,7 @@ export const WORK_ITEMS_STYLE = [
   '.state-draft{--row:#fffae6;--pill:#ffe999}',
   '.state-done,.state-delivered,.state-abandoned{--row:#f2f2f2;--pill:#dcdcdc;color:#4d4d4d}',
   'tr[class]{background:var(--row)}',
-  '.pill{display:inline-block;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit)}',
+  '.pill{display:inline-block;box-sizing:border-box;width:max-content;max-width:7rem;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit)}',
   FILTERS_STYLE,
 ].join('')
 
