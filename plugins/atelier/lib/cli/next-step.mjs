@@ -14,7 +14,8 @@ import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { hasTrace, reviewTraces } from '../review-traces.mjs'
 import { needsPlan, sliceCriteria, sliceLabel } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
-import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
+import { checkSpecParts } from '../spec.mjs'
+import { configSupervisionProblem, supervisionInForce, supervisionLabel } from '../supervision.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, gitOutput, isAncestorOfHead, resolveConfig } from './common.mjs'
@@ -98,11 +99,11 @@ function slashed(path) {
   return path.replaceAll('\\', '/')
 }
 
-// Supervision of the work item for the summaries: { supervision, supervisionProblem }, both null without a spec.
+// Supervision of the work item for the summaries: the level in force and, apart, the problem of the
+// default of the project (`supervisionDefaultProblem`); all null without a spec.
 function supervisionFacts(projectRoot, config, workItem) {
-  if (!workItem?.spec) return { supervision: null, supervisionProblem: null }
-  const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
-  return { supervision, supervisionProblem: problem }
+  if (!workItem?.spec) return { supervision: null, supervisionProblem: null, supervisionDefaultProblem: null }
+  return { ...supervisionInForce(workItem.spec.data), supervisionDefaultProblem: configSupervisionProblem(config, configFileLabel(projectRoot, config)) }
 }
 
 // The spec problems that count as gaps of the spec: the configuration problem is reported on its own line.
@@ -236,7 +237,7 @@ export function commandStatus(options) {
 function formatStatus(summary) {
   const lines = [`Branche : ${summary.branch ?? '(aucune)'}`]
   if (summary.workItem) {
-    const { id, title, type, status, files, specProblems, supervisionProblem } = summary.workItem
+    const { id, title, type, status, files, specProblems, supervisionProblem, supervisionDefaultProblem } = summary.workItem
     const bySource = summary.workItemSource === 'header' ? ' (par `branch:`)' : ''
     lines.push(`Chantier : ${id}${title ? ` — ${title}` : ''} (${type ?? '?'}, ${status ?? 'pas de spec'})${bySource}`)
     lines.push(`Documents : ${files.length ? files.join(', ') : 'aucun'}`)
@@ -244,8 +245,10 @@ function formatStatus(summary) {
     if (level) {
       lines.push(level)
     }
-    if (supervisionProblem) {
-      lines.push(supervisionProblem)
+    for (const problem of [supervisionProblem, supervisionDefaultProblem]) {
+      if (problem) {
+        lines.push(problem)
+      }
     }
     if (summary.workItem.fork) {
       lines.push(`Fork : le \`branch:\` de ce chantier est ${summary.workItem.fork.branch}, pas la branche courante.`)

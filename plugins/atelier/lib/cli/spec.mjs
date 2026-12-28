@@ -6,7 +6,9 @@ import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativ
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
-import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
+import { isEpicHeader } from '../integration.mjs'
+import { appendAmendmentEntry, checkSpecParts } from '../spec.mjs'
+import { DEFAULT_SUPERVISION } from '../supervision.mjs'
 import { workItemVocabulary } from '../language.mjs'
 import { configFileLabel, requireReadableSpec, shownSpecPath } from './language.mjs'
 import { findProjectRoot, loadConfigOrFail, requireConfig, today } from './common.mjs'
@@ -107,10 +109,9 @@ export function commandSign() {
     process.exit(2)
   }
   const { data } = workItem.spec
-  const { supervision } = resolveSupervision(data, config)
   const { specPath } = updateSpec(projectRoot, config, {
-    // The level is fixed at signature: written in an empty or absent field, a declared one stays.
-    ...(supervision && !data.supervision ? { supervision } : {}),
+    // Provisional, while the spec carries the level: the project default in an empty or absent field.
+    ...(!data.supervision && !isEpicHeader(data) ? { supervision: config.supervision || DEFAULT_SUPERVISION } : {}),
     status: 'signed',
     signed_by: signer,
     signed_at: today(),

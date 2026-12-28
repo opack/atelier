@@ -6,6 +6,10 @@ import { integrationOptionProblems, isEpicHeader } from './integration.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 import { workItemVocabulary } from './language.mjs'
+import { configSupervisionProblem, declared, specSupervisionProblem } from './supervision.mjs'
+
+// Re-exported for the readers of a spec that show its level.
+export { SUPERVISION_LABELS } from './supervision.mjs'
 
 // ---------- Spec completeness and amendments ----------
 
@@ -91,80 +95,6 @@ export function hideCode(text) {
     kept.push(line.replace(/(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)/g, 'x'))
   }
   return kept.join('\n')
-}
-
-// ---------- Supervision level ----------
-
-export const SUPERVISION_LEVELS = ['full', 'light', 'minimal']
-export const DEFAULT_SUPERVISION = 'full'
-
-// The strictest of `levels` (SUPERVISION_LEVELS goes from the strictest to the loosest), null without any.
-export const strictestLevel = (levels) => SUPERVISION_LEVELS.find((level) => levels.includes(level)) ?? null
-
-const ALLOWED_LEVELS = `valeurs admises : ${SUPERVISION_LEVELS.join(', ')}`
-
-// An empty or absent value means "not declared".
-const declared = (value) => value !== undefined && value !== ''
-
-// Problem of the `supervision` field of the spec header, or null.
-export function specSupervisionProblem(value) {
-  if (!declared(value) || SUPERVISION_LEVELS.includes(value)) {
-    return null
-  }
-  return `En-tête : « supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Corrige la valeur (par amendement si la spec est signée) ; en brouillon, un champ vide prend le défaut du projet.`
-}
-
-// Problem of the `supervision` key of the configuration file (`configLabel`), or null.
-// A declared `null` is an error, not an absence: the key is tested with `hasOwn`.
-export function configSupervisionProblem(config, configLabel) {
-  if (!config || !Object.hasOwn(config, 'supervision') || config.supervision === '') {
-    return null
-  }
-  if (SUPERVISION_LEVELS.includes(config.supervision)) {
-    return null
-  }
-  return `Configuration : « supervision » vaut ${JSON.stringify(config.supervision)} dans ${configLabel} (${ALLOWED_LEVELS}).`
-}
-
-// The supervision level of a work item: the spec field, else the project configuration, else the default (`full`).
-// { supervision, problem }: an invalid source gives a problem and never a fallback; a valid spec keeps
-// its level despite an invalid configuration (whose problem is still reported). An EPIC has no level.
-export function resolveSupervision(data, config, configLabel) {
-  const specProblem = specSupervisionProblem(data.supervision)
-  const configProblem = configSupervisionProblem(config, configLabel)
-  const problem = [specProblem, configProblem].filter(Boolean).join(' ') || null
-  if (isEpicHeader(data)) {
-    return { supervision: null, problem: configProblem }
-  }
-  if (specProblem) {
-    return { supervision: null, problem }
-  }
-  if (declared(data.supervision)) {
-    return { supervision: data.supervision, problem }
-  }
-  if (configProblem) {
-    return { supervision: null, problem }
-  }
-  return { supervision: declared(config?.supervision) ? config.supervision : DEFAULT_SUPERVISION, problem: null }
-}
-
-// Shown names of the supervision levels, and of a level that cannot be resolved: displayed text, the
-// same whatever the language of the documents.
-export const SUPERVISION_LABELS = Object.freeze({
-  full: 'supervision complète',
-  light: 'supervision légère',
-  minimal: 'supervision minimale',
-  invalid: 'supervision invalide',
-})
-
-// The shown name of the supervision of a work item summary (`supervision`, `supervisionProblem`, `type`),
-// or null: an EPIC and a work item without spec have no level to show, and a level that is missing
-// because of a problem is shown as invalid.
-export function supervisionLabel({ supervision, supervisionProblem, type }) {
-  if (supervision) {
-    return SUPERVISION_LABELS[supervision] ?? null
-  }
-  return supervisionProblem && !isEpicHeader({ type }) ? SUPERVISION_LABELS.invalid : null
 }
 
 // The problems of a spec text: { problems, configProblem }. The configuration problem (`configLabel`

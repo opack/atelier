@@ -4,7 +4,7 @@
 // `hooks/band.mjs` mod (accepted deviation from ADR 0002, see the spec).
 
 import { sliceLabel, WORK_ITEM_REVIEW } from './slices.mjs'
-import { supervisionLabel } from './spec.mjs'
+import { supervisionLabel } from './supervision.mjs'
 
 const segment = (text, tone) => ({ text, tone })
 

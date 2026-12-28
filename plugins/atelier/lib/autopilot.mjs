@@ -101,8 +101,10 @@ export function autopilotDecision(facts, after) {
   if (type === 'EPIC') {
     return stop(null, 'epic', `${workItem.id} est un EPIC : l’autopilot ne mène pas les EPIC, mène ses chantiers un par un.`)
   }
-  if (workItem.supervisionProblem) {
-    return stop(null, 'supervision-invalid', `Supervision illisible : ${workItem.supervisionProblem} Corrige-la avant de relancer l’autopilot.`)
+  // The default of the project only gives the level wished for a plan still to be written.
+  const supervisionProblem = workItem.supervisionProblem || (workItem.needsPlan && workItem.supervisionDefaultProblem)
+  if (supervisionProblem) {
+    return stop(null, 'supervision-invalid', `Supervision illisible : ${supervisionProblem} Corrige-la avant de relancer l’autopilot.`)
   }
   if (nextCommand === STEP_COMMANDS.close && proposedAdrs.length > 0) {
     const command = `/atelier:${FIXED_NAMES.adr} ${proposedAdrs[0]}`

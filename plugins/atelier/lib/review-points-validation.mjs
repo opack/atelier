@@ -167,7 +167,7 @@ function waitingPoints(parsed, scope, sliceNumber, supervision, vocabulary) {
 }
 
 // Who validates the review of the scope under way. `workItem` gives `spec`, `plan` and `reviewText`
-// (review.md or null); `supervision` and `supervisionProblem` are those `resolveSupervision` gives;
+// (review.md or null); `supervision` and `supervisionProblem` are those `supervisionInForce` gives;
 // `reviewState` is the state of a recorded review ('current' or 'stale', see reviewState in review.mjs).
 // { scope (a code, the same in every language, or null, see scopeCode), reviewCount, waiting,
 // validation ('ai', 'user' or null), validationReason }. A null validation is never a validation by
@@ -190,14 +190,12 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
   if (isEpicHeader(data) && !hasIntegrationBranch(data)) {
     return none('hors d’une revue : EPIC sans branche d’intégration')
   }
-  // A valid spec keeps its level with an invalid configuration (ADR 0064): only a missing level stops here.
-  if (supervisionProblem && !supervision) {
+  if (supervisionProblem) {
     return none(`niveau de supervision invalide : ${supervisionProblem}`)
   }
   // A stale recorded review: the code since the reviewed commit was read by nobody, whatever the
   // number of reviews already recorded for the scope (RD36).
   const staleSuffix = data.reviewed_commit ? ` ; revue enregistrée devenue obsolète : le code depuis ${String(data.reviewed_commit).slice(0, 7)} n’est pas relu, relancer une revue` : ''
-  const problemSuffix = `${staleSuffix}${supervisionProblem ? ` (configuration invalide, niveau de la spec conservé : ${supervisionProblem})` : ''}`
   const vocabulary = workItemVocabulary(data)
   const scope = currentScope(workItem, vocabulary)
   const parsed = parseReviewPoints(workItem.reviewText ?? '', vocabulary)
@@ -212,11 +210,11 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
     const unreadable = waiting.filter((entry) => entry.id === null)
     if (unreadable.length > 0) {
       const titles = [...new Set(unreadable.map((entry) => `« ${entry.section} »`))].join(', ')
-      return { ...base, waiting, validation: 'user', validationReason: `aucune revue de la portée en cours, mais section(s) non lue(s) comme revue : ${titles}${problemSuffix}` }
+      return { ...base, waiting, validation: 'user', validationReason: `aucune revue de la portée en cours, mais section(s) non lue(s) comme revue : ${titles}${staleSuffix}` }
     }
-    return none(`aucune revue de la portée en cours (${writtenScope(scope, vocabulary)}${scope.single ? ', chantier à tranche unique' : ''}) consignée dans ${FIXED_NAMES.review}${problemSuffix}`, { ...base, waiting })
+    return none(`aucune revue de la portée en cours (${writtenScope(scope, vocabulary)}${scope.single ? ', chantier à tranche unique' : ''}) consignée dans ${FIXED_NAMES.review}${staleSuffix}`, { ...base, waiting })
   }
-  const result = (validation, validationReason) => ({ ...base, waiting, validation, validationReason: `${validationReason}${problemSuffix}` })
+  const result = (validation, validationReason) => ({ ...base, waiting, validation, validationReason: `${validationReason}${staleSuffix}` })
   if (isEpicHeader(data)) {
     return result('user', 'revue d’ensemble d’un EPIC : validée par l’utilisateur')
   }

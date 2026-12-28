@@ -6,9 +6,9 @@ import { FIXED_NAMES } from '../common.mjs'
 import { nextReviewIds, parseReviewIdsArguments, parseReviewPoints, postponedPoints } from '../review-points.mjs'
 import { reviewValidation } from '../review-points-validation.mjs'
 import { currentReviewScope } from '../review-sections.mjs'
-import { resolveSupervision } from '../spec.mjs'
+import { supervisionInForce } from '../supervision.mjs'
 import { reviewSummary } from './review.mjs'
-import { configFileLabel, requireWorkItemVocabulary } from './language.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 
@@ -31,9 +31,9 @@ export function commandReviewIds(argumentList) {
   const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions), after }, vocabulary)
   const postponed = postponedPoints(parseReviewPoints(workItem.reviewText ?? '', vocabulary), currentReviewScope(workItem), vocabulary)
   if (json) {
-    const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
+    const { supervision, supervisionProblem } = supervisionInForce(workItem.spec.data)
     const reviewState = workItem.spec?.data.reviewed_commit ? reviewSummary(projectRoot, config, workItem).reviewState : null
-    const validation = reviewValidation({ workItem, supervision, supervisionProblem: problem, reviewState })
+    const validation = reviewValidation({ workItem, supervision, supervisionProblem, reviewState })
     console.log(JSON.stringify({ ...ids, postponed, ...validation }, null, 2))
     return
   }

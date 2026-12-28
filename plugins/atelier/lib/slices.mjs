@@ -4,7 +4,8 @@
 import { escapeRegExp, parseFrontMatter, FIXED_NAMES } from './common.mjs'
 import { criterionIds, listedCriteria } from './criteria.mjs'
 import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
-import { ENTRY_START, parseAmendments, strictestLevel, SUPERVISION_LEVELS } from './spec.mjs'
+import { ENTRY_START, parseAmendments } from './spec.mjs'
+import { strictestLevel, SUPERVISION_LEVELS } from './supervision.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 export { commitsWithFilesOfLog, deliveredFiles, sliceDocumentFiles, withoutAtelierWrites } from './slices-delivered.mjs'
