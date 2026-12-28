@@ -62,18 +62,20 @@ export function sortRows(rows, sort) {
     return first - second
   }
 
+  const amongEquals = (a, b) => byTie(a, b) || byPosition(a, b)
+
   function byColumn(a, b) {
     const first = a.values[sort.column]
     const second = b.values[sort.column]
     if (first === null || second === null) {
-      return (first === null) - (second === null) || byTie(a, b) || byPosition(a, b)
+      return (first === null) - (second === null) || amongEquals(a, b)
     }
 
     const ascendingOrder = typeof first === 'number'
       ? first - second
       : first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true })
     const order = sort.direction === 'descending' ? -ascendingOrder : ascendingOrder
-    return order || byTie(a, b) || byPosition(a, b)
+    return order || amongEquals(a, b)
   }
 
   return [...rows].sort(sort ? byColumn : byPosition)
@@ -97,12 +99,12 @@ export function isRowShown(row, display, helpers) {
 }
 
 // Brings to life the table inside `element` (`[data-table]`): sort by the buttons `[data-sort]` of the headers
-// `[data-column]`, lists `[data-filter]`, field `[data-origin-field]`, search `[data-search]`, counters `[data-counter]` (named after a filter), and the buttons
-// `[data-show-closed]` and `[data-reset]`. A table may have no counter, no field and no `[data-show-closed]`. The
-// filter bar `[data-filters]` and the buttons, inactive without this script, are activated. A link to a row
-// of the table (`#` and its id), from anywhere in the document or from the address of the page, shows the
-// row, brings it to the screen and gives it the class `reached`. `helpers`: the functions exported by this
-// module.
+// `[data-column]`, lists `[data-filter]`, field `[data-origin-field]`, search `[data-search]`, counters
+// `[data-counter]` (named after a filter), and the buttons `[data-show-closed]` and `[data-reset]`. A table
+// may have no counter, no field and no `[data-show-closed]`. The filter bar `[data-filters]` and the
+// buttons, inactive without this script, are activated. A link to a row of the table (`#` and its id), from
+// anywhere in the document or from the address of the page, shows the row, brings it to the screen and gives
+// it the class `reached`. `helpers`: the functions exported by this module.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
   const selects = [...element.querySelectorAll('[data-filter]')]

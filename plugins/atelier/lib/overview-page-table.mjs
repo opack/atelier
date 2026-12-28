@@ -115,7 +115,8 @@ function resultHtml(total, e) {
 }
 
 // A table with, above it, its controls and the number of rows shown. `columns`: in order,
-// { key, cell, sortKeys?, centered? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key.
+// { key, cell, sortKeys?, centered? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort it, `cell`
+// giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key.
 export function tableHtml({ columns, titles, rows, controls, noResult }, e) {
   const heads = columns.map((column) => headerHtml(column, titles[column.key], e))
   const table = `<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
@@ -135,7 +136,7 @@ function originFieldHtml({ label, choices }, e) {
   const listId = 'atelier-origin-choices'
   const options = choices.map(([value, text]) => `<option value="${e(value)}">${e(text)}</option>`)
 
-  return `<label>${e(label)} <input type="text" list="${listId}" autocomplete="off" data-origin-field></label><datalist id="${listId}">${options.join('')}</datalist>`
+  return `<label>${e(label)} <input type="text" list="${listId}" data-origin-field></label><datalist id="${listId}">${options.join('')}</datalist>`
 }
 
 // The filter bar: the field of the origin { label, choices } when the table has one, the `lists`
