@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-28
-tests_commit: 
+tests_commit: 8595afc
 slice: 3
 overfit_checked_at: 
 slice_base: 7c49eefb4dc081f9bb7e34e3ad540ab81cc39028
@@ -154,3 +154,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
 - 2026-12-28 : tests rouverts (gel quitté : 00dc50b4eaceb04bfb1ead4617dc0f6e03bf12b4) (Claude) : U3, AC-10 à AC-12 et AC-17 à AC-20 changent les en-têtes de tri, l'état des suites, la colonne « Close le », le filtre d'origine et les libellés de la popup, affirmés par des tests existants
 - 2026-12-28 : tests regelés : 19ed8fb
 - 2026-12-28 : tests rouverts (gel quitté : 7c49eefb4dc081f9bb7e34e3ad540ab81cc39028) (Claude) : U5, AC-1 à AC-9 et AC-22 remplacent la section « Historique » par une colonne et un panneau, et les sections à la suite par des onglets, affirmées par des tests existants
+- 2026-12-28 : tests regelés : 8595afc

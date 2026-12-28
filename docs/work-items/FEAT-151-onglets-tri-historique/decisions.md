@@ -174,3 +174,22 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Autorisé : changer la seule valeur ou le seul endroit contredit par AC-1 à AC-9 et AC-22, retirer la seule vérification de la phrase disparue, adapter les utilitaires, déplacer à l'identique pour scinder ; sans retirer un cas encore vrai ni affaiblir une assertion.
 - Écarté : garder une section « Historique » masquée pour laisser ces tests verts, parce que la spec la supprime.
 - Conséquence : la liste des assertions changées est inscrite ici après la relecture.
+
+## 2026-12-28 (Claude) : D1 et D2 de la tranche 3, et précisions de forme
+- D1 : U5 s'étend à `overview-page-popup-opening.test.mjs` (liens montrés par la popup) : quatre sections au lieu de cinq, chaque lien vérifié dans son onglet. Écarté : ne vérifier que l'onglet ouvert, qui perdrait trois sections.
+- D2 : U5 s'étend à `overview-page-follow-link.test.mjs` (retour en arrière) : deux retours, le premier passant par l'onglet du lien. Écarté : changer le modèle du test, qui ne vérifierait plus un lien d'une autre section.
+- Bandeau hors de `<main>`, avant lui : des tests figés veulent que tout lien de `<main>` mène à une ligne.
+- Flèches, Début, Fin et Espace d'un onglet ne font pas défiler la page ; sans bandeau ou sans panneau, les deux scripts ne font rien, comme `startPopup`.
+
+## 2026-12-28 (Claude) : relecture des tests de la tranche 3 (TD3, TD4)
+- TD3 : AC-9, « la période seule » n'était pas vérifiée ; le texte au-dessus du tableau doit être le même avec ou sans action. Écarté : interdire l'ancienne phrase, qui ferait citer au test une forme retirée (ADR 0058).
+- TD4 : les liens du panneau sortaient de « chaque lien de la page a une cible » ; le test lit aussi le panneau (U5). Écarté : s'en remettre à `linkWriter`, commun à toute la page.
+- Pour le code : les flèches avec une touche de modification ne sont pas interceptées (Alt+Gauche est le retour du navigateur).
+
+## 2026-12-28 (Claude) : assertions existantes changées en tranche 3 (liste d'U5)
+- Contexte : aucun cas n'est retiré ; relu par `test-reviewer`, corrections faites. `helpers-overview-nodes` est scindé de `helpers-overview-dom`, à l'identique.
+- `overview-page-history` : blocs lus dans le panneau, bornes et mentions au-dessus du tableau, « Sans chantier » à la fin d'« Incohérences » ; les trois vérifications de « Aucune action rattachée… » sont retirées, remplacées par TD3.
+- « Historique » sort de l'ordre des sections : `overview-page-history`, `overview-page-problems` ; `overview-page` cherche la dernière occurrence de « Relations », que le bandeau contient aussi.
+- « Historique » entre dans les colonnes : `overview-page-work-items`, `overview-page-work-items-sort`.
+- Historique lu dans le panneau et dans « Incohérences » : `overview-page-links` (avec TD4), `overview-escape`, `history-command`.
+- Quatre sections au lieu de cinq, liens vérifiés onglet par onglet : `overview-page-popup-opening` (D1) ; deux retours au lieu d'un : `overview-page-follow-link` (D2).
