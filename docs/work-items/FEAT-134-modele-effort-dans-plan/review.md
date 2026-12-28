@@ -58,3 +58,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `slices-language.test.mjs` importe `helpers.mjs` en deux lignes, à cause du gel des lignes de la tranche 1.
   - La skill `plan` décrit l'ancienne forme jusqu'à la tranche 6 (AC-17).
 - Bilan de la revue : aucun bloquant, RD1 réglé ; AC-3, AC-4 et AC-5 couverts.
+
+## Revue 2 : tranche 2 : 2026-12-28
+- Commit revu : 2ab74838fc648bbd31e97a3fc8e8339c92b7fa56
+- Base : 33b065d2de603c16a1a83feeefceab91ad493ac9
+- Corrections depuis la revue 1 : 9eb34c5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Aucun test ne protège l'absence du double message de RD2 : un retour en arrière ne donnerait qu'un message redondant.
+  - Le contrat de `planForm` dit que `tdd` vaut `null` « when not declared » ; c'est aussi le cas d'une valeur refusée.
+- Bilan de la revue : RD2 réglé, aucun point nouveau.
