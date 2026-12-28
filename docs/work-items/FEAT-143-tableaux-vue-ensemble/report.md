@@ -110,6 +110,6 @@ Neuf revues de tranche (deux pour la tranche 1) et deux revues du chantier. Aucu
 | RD15, colonne État élargie par une pastille longue | corrigé (443a71c) |
 | RD16, « En cours » coupé en deux lignes par la correction de RD15 | corrigé (cc8a102) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-28
