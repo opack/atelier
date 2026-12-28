@@ -4,6 +4,7 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { checkPlanValues, noCodeSlices, planProblems, planSliceCount, planSlices, sliceCriteria, sliceDeclaredNoCode, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../lib/slices.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { atSliceTwo, atelierOk, atelierRun, commitFiles, makeSlicedRepository, slicedWorkItem, slicesSection, specData, specFileText } from './helpers.mjs'
+import { assertLine } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
 
 const SLICES = [{ criteria: ['AC-1', 'AC-2'] }, { criteria: ['AC-3'], tdd: 'no' }, { criteria: ['AC-4'], tdd: 'no', noCode: true }]
@@ -102,6 +103,19 @@ describe('check-plan in the language of the work item', () => {
         assert.ok(problem, `${id} non couvert, attendu dans :\n${problems.join('\n')}`)
         assert.deepEqual(quotedIn(problem), [label], problem)
       }
+    }
+  })
+
+  it('un problème de forme d’un plan anglais cite les titres, champs et valeurs anglais, et les mots français y sont refusés [FEAT-134 AC-3, AC-4]', () => {
+    const planEndingWith = (title, row) => `${ENGLISH_PLAN}\n### ${title}\n\n| Field | Value | Detail |\n|---|---|---|\n${row}\n`
+    const cases = [
+      ['champ français', ENGLISH_PLAN.replace('| ACs covered | AC-3 |', '| AC couverts | AC-3 |'), [/tranche 2/i, /AC couverts/, /ACs covered/, /Deliverable/]],
+      ['valeur française', ENGLISH_PLAN.replace('| no code |', '| sans code |'), [/tranche 3/i, /Deliverable/, /sans code/, /no code/]],
+      ['titre français', planEndingWith('Revue du chantier', '| Agent `reviewer` | `opus` | |'), [/Revue du chantier/]],
+      ['champ refusé dans la revue du chantier', planEndingWith('Review of the work item', '| TDD | no | |'), [/Review of the work item/, /TDD/, /Agent/]],
+    ]
+    for (const [label, plan, patterns] of cases) {
+      assertLine(planProblems(englishWorkItem({}, { plan })).join('\n'), patterns, label)
     }
   })
 
