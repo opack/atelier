@@ -51,3 +51,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : FEAT-82 se termine et fusionne avant ce chantier, qui peut se concevoir sans l'attendre. FEAT-132 reste après.
 - Écarté : interrompre FEAT-82 pour garder l'ordre signé, parce que son plan serait à reprendre à la main sans rien y gagner.
 - Conséquence : les plans encore ouverts à la fusion se reprennent à la main ; liste au §3 de la spec, à refaire au bilan.
+
+## 2026-12-28 : la raison d'une tranche sans TDD s'écrit en « Détail » de la ligne TDD
+- Contexte : manque relevé à la conception ; exigence et effet dans l'amendement de la spec du même jour (AC-22).
+- Écarté : garder « non (raison) » en « Valeur », parce que cela brouille le domaine de la valeur.
+- Conséquence : seule exception au « Détail » qu'atelier n'interprète pas ; il est recopié, jamais analysé.
+
+## 2026-12-28 : plan en 8 tranches, toute la reprise des tests en tranche 1
+- Contexte : dès la tranche 2, le gel refuse toute ligne de test antérieure modifiée.
+- Écarté : une tranche préparatoire pour alléger la première, parce que la bascule des tests tomberait après son gel ; deux commits de tests la rendent relisible.
+- Écarté : un EPIC, parce que la rupture de format ne se fusionne pas par morceaux.
+- Écarté : refuser le plan illisible dans `requireWorkItemVocabulary`, parce que le plan ne pourrait plus se corriger ni se commiter.
+- Conséquence : tranches 6 et 7 sans TDD, parce que la spec fait vérifier ces textes en revue ; tranche 8 sans TDD, parce qu'elle ne livre que des documents du chantier.
