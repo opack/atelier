@@ -103,3 +103,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : RD1, `main` est passé en 0.56.0 (FEAT-150) après la création de la branche ; la rupture sortira donc en 0.57, et non en 0.56 comme écrit plus haut.
 - Écarté : fusionner `main` maintenant, qui mêlerait ses changements aux revues des tranches ; il ne touche aucun fichier de la vue d'ensemble.
 - Conséquence : fusionner `main` avant la revue du chantier, vérifier le numéro à la clôture (`/atelier:close minor`). RD1 et RD2 (documentation) n'ont pas été relus par une seconde revue.
+
+## 2026-12-28 (Claude) : forme des tableaux de la tranche 2
+- Contexte : les tests ont besoin d'une forme fixée avant le code.
+- Retenu :
+  - en-tête à plusieurs clés : le titre en texte, puis un bouton par clé, « N° », « ID » et « Clos le » ; le bouton actif porte `aria-pressed="true"`, le `th` garde `aria-sort` ; les autres en-têtes ne changent pas ;
+  - tri décroissant de Suite : tout l'ordre s'inverse (F10 avant F2) ; égalité dans Chantier d'origine ou EPIC, à lot égal : l'ordre par défaut ;
+  - état d'une suite : la pastille de l'état, puis le chantier s'il est seul ; à plusieurs, la pastille de l'état, puis une liste, chaque chantier avec la sienne ;
+  - origine : l'identifiant, puis « clos le 2026-11-23 », ou « date inconnue » ;
+  - champ « Chantier d'origine » : `<input list>` et `<datalist>`, une option par origine présente (valeur : l'identifiant ; texte : le titre), par numéro.
+- Écarté : une liste seule à plusieurs chantiers, parce que l'état du tri et du filtre ne se lirait pas.
+
+## 2026-12-28 (Claude) : les tests existants que la tranche 2 contredit sont rouverts (U3)
+- Contexte : tri à un bouton par en-tête, colonne « Close le », chantiers cités avec leur branche, liste déroulante des origines et libellés en minuscules sont affirmés par des tests de FEAT-88, FEAT-89, FEAT-143 et de la tranche 1.
+- Autorisé : changer la seule valeur ou le seul geste contredit par AC-10 à AC-12 et AC-17 à AC-20, adapter les utilitaires, déplacer à l'identique pour scinder, sans retirer un cas encore vrai ni affaiblir une assertion.
+- Écarté : garder les anciens boutons ou colonnes pour laisser ces tests verts, parce que la spec les remplace.
+- Conséquence : la liste des assertions changées est inscrite ici après la relecture.
