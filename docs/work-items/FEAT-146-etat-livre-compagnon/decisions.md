@@ -99,7 +99,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 : les fusions se simulent en un appel, avec git 2.39
 - Contexte : l'ADR 0041 demande un nombre d'appels git indépendant du nombre de chantiers.
 - Écarté : un processus par simulation avec git 2.38, parce qu'il faudrait remplacer l'ADR 0041 et que Windows lance les processus lentement.
-- Portée : projet, ADR 0078
 
 ## 2026-12-28 : seuls comptent les états postérieurs au départ du chantier
 - Contexte : un chantier qui refait à l'identique un code annulé passerait pour livré avant sa fusion.
@@ -110,3 +109,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la spec amendée supprime AC-7, que la tranche 1 couvrait.
 - Écarté : une tranche à part pour le retrait, parce qu'elle n'aurait aucun test nouveau.
 - Conséquence : l'utilisateur accepte la modification des assertions figées que liste `plan.md`.
+
+## 2026-12-28 : l'ADR 0078 est précisé avant son acceptation (AB2, AD9 à AD14)
+- Contexte : relecture de l'ADR ; la spec signée ne change pas.
+- Conséquence : « postérieurs au départ du chantier » (spec) se lit « que le commit revu ne contient pas déjà » (AD9). Un clone superficiel, fréquent dans une session cloud, laisse les chantiers anciens « non vérifiables » : à écrire dans les limites du site, avec la branche partagée et la déclaration que rien ne vérifie (AD10 à AD12).
+
+## 2026-12-28 : ADR 0078 acceptée par Opack
