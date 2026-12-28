@@ -13,7 +13,8 @@ export const FILTERS_STYLE = [
   '.counter:disabled{cursor:default}',
   // A count of zero looks inactive; without the script, the other disabled counters keep their color.
   '.counter[data-count="0"]{background:transparent;color:#595959;border-style:dashed}',
-  'button[aria-pressed=true]{box-shadow:0 0 0 3px #222;font-weight:bold}',
+  // The counters and the buttons of the filter bar, not the sort keys of the headers.
+  '[data-counters] button[aria-pressed=true],[data-filters] button[aria-pressed=true]{box-shadow:0 0 0 3px #222;font-weight:bold}',
 ].join('')
 
 // The button of a state, inactive until the script runs.

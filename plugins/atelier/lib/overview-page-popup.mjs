@@ -32,9 +32,12 @@ function lineHtml(attribute, label, e) {
   return `<div ${attribute}><dt>${e(label)}</dt><dd></dd></div>`
 }
 
+// The texts of the relations are written as within a sentence; as a label, each one starts with a capital.
+const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+
 export function popupHtml(e) {
   const columns = COLUMN_KEYS.map((key) => lineHtml(`data-popup-column="${key}"`, TEXTS.workItems.columns[key], e))
-  const relations = Object.entries(TEXTS.popupRelations).map(([key, label]) => lineHtml(`data-popup-relation="${key}"`, label, e))
+  const relations = Object.entries(TEXTS.popupRelations).map(([key, label]) => lineHtml(`data-popup-relation="${key}"`, capitalized(label), e))
 
   return `<div id="${POPUP_ID}" role="tooltip" hidden><dl>${[...columns, ...relations].join('')}</dl></div>`
 }

@@ -5,11 +5,10 @@
 // No rule of state here: the model gives it. The `data-` attributes are read by `startTable`
 // (overview-table-script.mjs).
 
-import { workItemNumber } from './identifiers.mjs'
 import { byNumber } from './list.mjs'
 import { rowAnchor } from './overview-page-links.mjs'
 import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
-import { bulletList, identifier, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { bulletList, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { countersHtml, FILTERS_STYLE, workItemsFilterBar } from './overview-page-work-items-filters.mjs'
 
@@ -29,18 +28,18 @@ export const WORK_ITEMS_STYLE = [
 
 const CLOSED_STATES = ['done', 'delivered', 'abandoned']
 // Groups of the default order: one per state, and the open EPICs between the drafts and the closed ones.
-const GROUPS = ['in-progress', 'ready', 'blocked', 'signed', 'draft', 'open-epic', ...CLOSED_STATES]
+export const GROUPS = ['in-progress', 'ready', 'blocked', 'signed', 'draft', 'open-epic', ...CLOSED_STATES]
 // Order of the progress column: the steps of a work item, those of an EPIC, then the unreadable ones;
 // within a step, the slice number (below `SLICE_SPAN`).
 const STEP_ORDER = ['plan', 'tests', 'build', 'work-item-review', 'reviewed', 'epic-children', 'epic-close', 'epic-abandon', 'unreadable']
 const SLICE_SPAN = 1000
 // The columns of the table, in order (see `tableHtml`); their titles are `TEXTS.workItems.columns`.
 const COLUMNS = [
-  { key: 'id', cell: idCell },
+  { key: 'id', cell: idCell, sortKeys: ['number', 'id'], centered: true },
   { key: 'title', cell: (item, { link }) => ({ html: link(item.title), searched: true }) },
-  { key: 'epic', cell: (item, { link }) => ({ ...identifiersCell(item.parent, link), searched: true }) },
-  { key: 'lot', cell: (item, { e }) => ({ html: e(item.lot ?? ''), sortValue: item.lot }) },
-  { key: 'state', cell: (item, { e }) => ({ html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) }) },
+  { key: 'epic', cell: (item, { link }) => ({ ...identifiersCell(item.parent, link), tieValue: item.lot, searched: true }), centered: true },
+  { key: 'lot', cell: (item, { e }) => ({ html: e(item.lot ?? ''), sortValue: item.lot }), centered: true },
+  { key: 'state', cell: (item, { e }) => ({ html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) }), centered: true },
   { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
   { key: 'causes', cell: causesCell },
   { key: 'branch', cell: (item, { e }) => ({ html: e(branchText(item)), searched: true }) },
@@ -50,7 +49,7 @@ const COLUMNS = [
 function idCell(item, { e }) {
   const html = identifier(item.id, e, ` tabindex="0" ${DESCRIBED_BY_POPUP}`)
 
-  return { html, sortValue: workItemNumber(item.id), searched: true }
+  return { html, sortValues: identifierRanks(item.id), searched: true }
 }
 
 function groupRank(item) {

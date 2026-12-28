@@ -3,11 +3,13 @@
 // the page. The `data-` attributes are read by `startTable` (overview-table-script.mjs), which activates the
 // controls: without it, the headers are disabled and the filter bar is hidden.
 
+import { WORK_ITEM_TYPES } from './common.mjs'
 import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 
 export const TABLE_STYLE = [
   '.identifier,.date{white-space:nowrap}',
+  '.centered{text-align:center}',
   'td ul{margin:0;padding-left:1rem}',
   '[data-filters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
   // The buttons of the headers look like their text. The arrow of the sort follows aria-sort; its place
@@ -15,8 +17,14 @@ export const TABLE_STYLE = [
   'th button{font:inherit;color:inherit;text-align:left;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}',
   'th button:disabled{color:inherit;cursor:default}',
   'th button::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
-  'th[aria-sort=ascending] button::after{border-bottom:.45em solid}',
-  'th[aria-sort=descending] button::after{border-top:.45em solid}',
+  // Among several keys, the arrow is on the active one only.
+  'th[aria-sort=ascending] button:not([aria-pressed=false])::after{border-bottom:.45em solid}',
+  'th[aria-sort=descending] button:not([aria-pressed=false])::after{border-top:.45em solid}',
+  // Several keys sit under the title of their column and look like buttons.
+  '.sort-keys{display:flex;gap:.25rem;margin-top:.2rem;font-weight:normal}',
+  '.centered .sort-keys{justify-content:center}',
+  '.sort-keys button{border:1px solid #888;border-radius:.25rem;padding:0 .25rem}',
+  '.sort-keys button::after{margin-left:.2em}',
   // The row that a link leads to stays clear of the edge of the window, and is highlighted for a while:
   // `startTable` gives it the class. The highlight fades out, at once when the reader asks for less motion.
   'tbody tr{scroll-margin-top:3rem}',
@@ -36,6 +44,22 @@ export function bulletList(items) {
   return items.length ? `<ul>${items.map((item) => `<li>${item}</li>`).join(' ')}</ul>` : ''
 }
 
+const TYPES_IN_ORDER = [...WORK_ITEM_TYPES].sort()
+// Above any work item number, so that the type comes first in a rank by identifier.
+const TYPE_SPAN = 1e9
+
+// The ranks of the identifier `id` by sort key: `number`, by its number; `id`, by its type in alphabetical
+// order, then its number. Both null when `id` has no identifier form.
+export function identifierRanks(id) {
+  const number = workItemNumber(id)
+  if (number === null) {
+    return { number: null, id: null }
+  }
+  const type = TYPES_IN_ORDER.indexOf(id.split('-')[0].toUpperCase())
+
+  return { number, id: type * TYPE_SPAN + number }
+}
+
 // The cell of the identifiers `ids`, sorted by the number of the first one.
 export function identifiersCell(ids, link) {
   const [first] = ids
@@ -49,24 +73,40 @@ export function identifierChoices(ids) {
   return [...new Set(ids)].sort(compareWorkItemIds).map((id) => [id, id])
 }
 
-// `sortValue`: the rank by which a cell is sorted when its text does not give its order; null when empty.
-function cellHtml({ html, sortValue, searched = false }) {
-  const sortAttribute = sortValue === undefined ? '' : ` data-sort-value="${sortValue ?? ''}"`
+const classAttribute = (centered) => (centered ? ' class="centered"' : '')
+
+// `sortValue`: the rank by which a cell is sorted when its text does not give its order, null when empty;
+// `sortValues`: those ranks by key, for a column with several keys. `tieValue`: the rank that orders equal
+// cells, ascending whatever the direction.
+function cellHtml({ html, sortValue, sortValues, tieValue, searched = false }, centered) {
+  const ranks = sortValues ?? (sortValue === undefined ? {} : { value: sortValue })
+  const sortAttributes = Object.entries(ranks).map(([key, rank]) => ` data-sort-${key}="${rank ?? ''}"`).join('')
+  const tieAttribute = tieValue === undefined ? '' : ` data-tie-value="${tieValue ?? ''}"`
   const searchedAttribute = searched ? ' data-searched' : ''
 
-  return `<td${sortAttribute}${searchedAttribute}>${html}</td>`
+  return `<td${classAttribute(centered)}${sortAttributes}${tieAttribute}${searchedAttribute}>${html}</td>`
 }
 
 // The row of `item`, one cell by column; `attributes`: those of the row, already escaped.
 export function rowHtml(item, columns, attributes, writers) {
-  const cells = columns.map((column) => cellHtml(column.cell(item, writers)))
+  const cells = columns.map((column) => cellHtml(column.cell(item, writers), column.centered))
 
   return `<tr ${attributes}>${cells.join('')}</tr>`
 }
 
-// The header of a column: its sort button, inactive until the script runs.
-function headerHtml(key, title, e) {
-  return `<th scope="col" aria-sort="none" data-column="${key}"><button type="button" disabled>${e(title)}</button></th>`
+// A sort button, inactive until the script runs.
+function sortButtonHtml(sortKey, text, e, attributes = '') {
+  return `<button type="button" data-sort="${sortKey}"${attributes} disabled>${e(text)}</button>`
+}
+
+// The header of a column: its title as its sort button, or followed by one button for each of its `sortKeys`.
+function headerHtml({ key, sortKeys, centered }, title, e) {
+  const keyButtons = () => sortKeys.map((sortKey) => sortButtonHtml(sortKey, TEXTS.sortKeys[sortKey], e, ' aria-pressed="false"'))
+  const content = sortKeys
+    ? `${e(title)} <span class="sort-keys">${keyButtons().join('')}</span>`
+    : sortButtonHtml('value', title, e)
+
+  return `<th scope="col"${classAttribute(centered)} aria-sort="none" data-column="${key}">${content}</th>`
 }
 
 // The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
@@ -74,10 +114,10 @@ function resultHtml(total, e) {
   return `<p aria-live="polite" aria-atomic="true">${e(TEXTS.filters.shown)} <span data-shown>${total}</span> ${e(TEXTS.filters.outOf(total))}</p>`
 }
 
-// A table with, above it, its controls and the number of rows shown. `columns`: in order, { key, cell },
-// `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key.
+// A table with, above it, its controls and the number of rows shown. `columns`: in order,
+// { key, cell, sortKeys?, centered? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key.
 export function tableHtml({ columns, titles, rows, controls, noResult }, e) {
-  const heads = columns.map(({ key }) => headerHtml(key, titles[key], e))
+  const heads = columns.map((column) => headerHtml(column, titles[column.key], e))
   const table = `<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
 
   return `<div data-table>${controls}${resultHtml(rows.length, e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
@@ -90,10 +130,19 @@ function filterList({ key, label, choices }, e) {
   return `<label>${e(label)} <select data-filter="${key}">${options.join('')}</select></label>`
 }
 
-// The filter bar: the `lists` { key, label, choices }, the search, the `buttons` of the table (HTML), then
-// the reset.
-export function filterBarHtml({ lists, buttons = [] }, e) {
+// The field of the origin: it takes any text and proposes the `choices` [value, text].
+function originFieldHtml({ label, choices }, e) {
+  const listId = 'atelier-origin-choices'
+  const options = choices.map(([value, text]) => `<option value="${e(value)}">${e(text)}</option>`)
+
+  return `<label>${e(label)} <input type="text" list="${listId}" autocomplete="off" data-origin-field></label><datalist id="${listId}">${options.join('')}</datalist>`
+}
+
+// The filter bar: the field of the origin { label, choices } when the table has one, the `lists`
+// { key, label, choices }, the search, the `buttons` of the table (HTML), then the reset.
+export function filterBarHtml({ originField, lists, buttons = [] }, e) {
   const controls = [
+    ...(originField ? [originFieldHtml(originField, e)] : []),
     ...lists.map((list) => filterList(list, e)),
     `<label>${e(TEXTS.filters.search)} <input type="search" data-search></label>`,
     ...buttons,

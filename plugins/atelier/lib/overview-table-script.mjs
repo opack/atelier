@@ -21,8 +21,20 @@ export function matchesWords(text, query, normalize) {
   return wordsOf(query).every((typed) => textWords.some((word) => word.startsWith(typed)))
 }
 
-// The sort that a click on the header of `column` gives, after `sort`: ascending, descending, then null,
-// the default order. A sort is { column, direction }, `direction` being a value of `aria-sort`.
+// Whether the work item `id`, of title `title`, is one that `query` asks for. A query shaped as an
+// identifier names that work item only (`TEC-1`, not `TEC-101`); any other one follows the rule of
+// `matchesWords` on the identifier and the title. `helpers`: { matchesWords, normalize }, the functions above.
+export function matchesIdentifier(id, title, query, helpers) {
+  const typed = helpers.normalize(query)
+  const identifierShape = /^[a-z]+-\d+$/
+  if (identifierShape.test(typed)) {
+    return typed === helpers.normalize(id)
+  }
+  return helpers.matchesWords(id + ' ' + title, query, helpers.normalize)
+}
+
+// The sort that a click on the button of the order `column` gives, after `sort`: ascending, descending, then
+// null, the default order. A sort is { column, direction }, `direction` being a value of `aria-sort`.
 export function nextSort(sort, column) {
   if (sort?.column !== column) {
     return { column, direction: 'ascending' }
@@ -33,25 +45,35 @@ export function nextSort(sort, column) {
   return null
 }
 
-// A new list of the rows { position, values } in the order of `sort`; null gives the default order, the one
-// of `position`. The values of a column are numbers or texts, or null for an empty cell; the numbers inside
-// texts are compared as numbers. Empty cells stay last in both directions, and equal rows keep the default
-// order.
+// A new list of the rows { position, values, tieValues } in the order of `sort`; null gives the default
+// order, the one of `position`. The values of a column are numbers or texts, or null for an empty cell; the
+// numbers inside texts are compared as numbers. Empty cells stay last in both directions. Rows of equal
+// values follow their `tieValues` (numbers, optional), ascending in both directions, those without one last,
+// then the default order.
 export function sortRows(rows, sort) {
   const byPosition = (a, b) => a.position - b.position
+
+  function byTie(a, b) {
+    const first = a.tieValues?.[sort.column] ?? null
+    const second = b.tieValues?.[sort.column] ?? null
+    if (first === null || second === null) {
+      return (first === null) - (second === null)
+    }
+    return first - second
+  }
 
   function byColumn(a, b) {
     const first = a.values[sort.column]
     const second = b.values[sort.column]
     if (first === null || second === null) {
-      return (first === null) - (second === null) || byPosition(a, b)
+      return (first === null) - (second === null) || byTie(a, b) || byPosition(a, b)
     }
 
     const ascendingOrder = typeof first === 'number'
       ? first - second
       : first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true })
     const order = sort.direction === 'descending' ? -ascendingOrder : ascendingOrder
-    return order || byPosition(a, b)
+    return order || byTie(a, b) || byPosition(a, b)
   }
 
   return [...rows].sort(sort ? byColumn : byPosition)
@@ -74,9 +96,9 @@ export function isRowShown(row, display, helpers) {
   return passesFilters && helpers.matchesWords(row.searchedText, query, helpers.normalize)
 }
 
-// Brings to life the table inside `element` (`[data-table]`): sort by the headers `[data-column]`, lists
-// `[data-filter]`, search `[data-search]`, counters `[data-counter]` (named after a filter), and the buttons
-// `[data-show-closed]` and `[data-reset]`. A table may have no counter and no `[data-show-closed]`. The
+// Brings to life the table inside `element` (`[data-table]`): sort by the buttons `[data-sort]` of the headers
+// `[data-column]`, lists `[data-filter]`, field `[data-origin-field]`, search `[data-search]`, counters `[data-counter]` (named after a filter), and the buttons
+// `[data-show-closed]` and `[data-reset]`. A table may have no counter, no field and no `[data-show-closed]`. The
 // filter bar `[data-filters]` and the buttons, inactive without this script, are activated. A link to a row
 // of the table (`#` and its id), from anywhere in the document or from the address of the page, shows the
 // row, brings it to the screen and gives it the class `reached`. `helpers`: the functions exported by this
@@ -86,6 +108,7 @@ export function startTable(element, helpers) {
   const selects = [...element.querySelectorAll('[data-filter]')]
   const counters = [...element.querySelectorAll('[data-counter]')]
   const searchField = element.querySelector('[data-search]')
+  const originField = element.querySelector('[data-origin-field]')
   const closedButton = element.querySelector('[data-show-closed]')
   const resetButton = element.querySelector('[data-reset]')
   const shownCount = element.querySelector('[data-shown]')
@@ -94,9 +117,15 @@ export function startTable(element, helpers) {
   const columnOf = (header) => header.getAttribute('data-column')
   const filterKeyOf = (select) => select.getAttribute('data-filter')
 
-  // What a cell is sorted by: its rank when it has one, else its text; null when it is empty.
-  function sortValue(cell) {
-    const rank = cell.getAttribute('data-sort-value')
+  // The sort buttons of the headers. Each one gives the order `name`: its column, then its key.
+  const sortButtons = headers.flatMap((header, index) => [...header.querySelectorAll('[data-sort]')].map((button) => {
+    const key = button.getAttribute('data-sort')
+    return { button, header, index, key, name: columnOf(header) + '/' + key }
+  }))
+
+  // What a cell is sorted by for the key `key`: its rank when it has one, else its text; null when it is empty.
+  function sortValue(cell, key) {
+    const rank = cell.getAttribute('data-sort-' + key)
     if (rank !== null) {
       return rank === '' ? null : Number(rank)
     }
@@ -107,9 +136,12 @@ export function startTable(element, helpers) {
   function readRow(rowElement, position) {
     const cells = [...rowElement.querySelectorAll('td')]
     const values = {}
-    headers.forEach((header, index) => {
-      values[columnOf(header)] = sortValue(cells[index])
-    })
+    const tieValues = {}
+    for (const { index, key, name } of sortButtons) {
+      values[name] = sortValue(cells[index], key)
+      const tie = cells[index].getAttribute('data-tie-value')
+      tieValues[name] = tie ? Number(tie) : null
+    }
 
     const filterValues = {}
     for (const select of selects) {
@@ -121,7 +153,10 @@ export function startTable(element, helpers) {
     const searchedText = searchedCells.map((cell) => cell.textContent).join(' ')
     const closed = rowElement.hasAttribute('data-closed')
 
-    return { element: rowElement, position, values, filterValues, searchedText, closed }
+    const origin = rowElement.getAttribute('data-origin')
+    const originTitle = rowElement.getAttribute('data-origin-title')
+
+    return { element: rowElement, position, values, tieValues, filterValues, searchedText, closed, origin, originTitle }
   }
 
   const rows = [...element.querySelectorAll('[data-row]')].map(readRow)
@@ -140,7 +175,8 @@ export function startTable(element, helpers) {
 
     let count = 0
     for (const row of rows) {
-      const shown = helpers.isRowShown(row, display, helpers)
+      const fromAskedOrigin = !originField || helpers.matchesIdentifier(row.origin, row.originTitle, originField.value, helpers)
+      const shown = fromAskedOrigin && helpers.isRowShown(row, display, helpers)
       row.element.hidden = !shown
       count += shown ? 1 : 0
     }
@@ -161,8 +197,17 @@ export function startTable(element, helpers) {
     }
 
     for (const header of headers) {
-      const sorted = sort?.column === columnOf(header)
-      header.setAttribute('aria-sort', sorted ? sort.direction : 'none')
+      header.setAttribute('aria-sort', 'none')
+    }
+    // Only a header with several keys announces on its buttons which one is active.
+    for (const { button, header, name } of sortButtons) {
+      const active = sort?.column === name
+      if (active) {
+        header.setAttribute('aria-sort', sort.direction)
+      }
+      if (button.hasAttribute('aria-pressed')) {
+        button.setAttribute('aria-pressed', String(active))
+      }
     }
   }
 
@@ -171,6 +216,9 @@ export function startTable(element, helpers) {
       select.value = ''
     }
     searchField.value = ''
+    if (originField) {
+      originField.value = ''
+    }
   }
 
   function reset() {
@@ -233,9 +281,8 @@ export function startTable(element, helpers) {
     }
   }
 
-  for (const header of headers) {
-    const button = header.querySelector('button')
-    button.addEventListener('click', () => sortBy(helpers.nextSort(sort, columnOf(header))))
+  for (const { button, name } of sortButtons) {
+    button.addEventListener('click', () => sortBy(helpers.nextSort(sort, name)))
     button.disabled = false
   }
   for (const counter of counters) {
@@ -246,6 +293,7 @@ export function startTable(element, helpers) {
     select.addEventListener('change', showRows)
   }
   searchField.addEventListener('input', showRows)
+  originField?.addEventListener('input', showRows)
   closedButton?.addEventListener('click', toggleClosed)
   resetButton.addEventListener('click', reset)
   // Once ended, the highlight is removed: a row shown again would play it again.

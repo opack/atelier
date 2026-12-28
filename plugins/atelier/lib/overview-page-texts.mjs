@@ -121,6 +121,8 @@ export const TEXTS = {
     shown: 'Lignes affichées :',
     outOf: (total) => `sur ${total}`,
   },
+  // The keys of the columns that are sorted in more than one way.
+  sortKeys: { number: 'N°', id: 'ID', closed: 'Clos le' },
   // The table of the work items.
   workItems: {
     none: 'Aucun chantier',
@@ -152,12 +154,10 @@ export const TEXTS = {
       epic: 'EPIC',
       text: 'Texte',
       state: 'État',
-      closedAt: 'Close le',
     },
-    // In the order of the sort and of the list of the states.
+    // In the order of the list of the states.
     states: { open: 'Ouverte', ...RESUMED_STATES },
-    citer: (id, branches) => `${id} (${branches})`,
-    referenceBranchOnly: 'branche de référence',
+    closedAt: (date) => `clos le ${date}`,
     dateUnknown: 'date inconnue',
     noResult: 'Aucune suite ne correspond.',
   },
