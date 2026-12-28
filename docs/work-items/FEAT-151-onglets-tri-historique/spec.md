@@ -12,13 +12,14 @@ signed_at: 2026-12-28
 rel_parent: EPIC-73
 rel_origin: FEAT-143
 spec_reviewed_at: 2026-12-28
-slice_tdd: yes
+slice_tdd: 
 adrs_reviewed: 0077
-tests_reviewed_at: 2026-12-28
+tests_reviewed_at: 
 tests_commit: 01ec68f
-slice: 3
-overfit_checked_at: 2026-12-28
-slice_base: 7c49eefb4dc081f9bb7e34e3ad540ab81cc39028
+slice: work-item
+overfit_checked_at: 
+slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
+last_slice: 3
 ---
 
 # FEAT-151 Onglets, tri et historique par chantier dans la vue d'ensemble

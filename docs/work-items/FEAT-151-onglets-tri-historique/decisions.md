@@ -213,5 +213,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD3 corrigé, un élément focalisé au clavier pouvait être caché sous le bandeau : un seul `scroll-padding-top` sur `:root` ; écarté : des `scroll-margin-top` par élément, qui en oubliaient.
 - OD4, le focus rendu à l'onglet n'était protégé par aucun test : test ajouté (clic, retour en arrière, flèche vers l'onglet déjà ouvert).
 - OD5 corrigé, `latestActionDate` s'écrit en une ligne : les dates sont toutes en ISO 8601 UTC.
-- TD5, limite connue : cliquer l'onglet déjà ouvert, ou y presser Entrée, peut lui faire perdre le focus (déduit du code, non vérifié dans un navigateur) ; écarté : le traiter, le geste n'ouvrant aucun onglet.
+- TD5, limite connue : cliquer l'onglet déjà ouvert, ou y presser Entrée, lui fait perdre le focus (confirmé dans Chromium à la revue ; la touche Tab suivante reprend au début de la section) ; écarté : le traiter, le geste n'ouvrant aucun onglet.
 - `overfit-checker` n'a pas été relancé après ces corrections (deux règles de style, une ligne de tri, un test) : la revue de la tranche les relit.
+
+## 2026-12-28 (Claude) : RD6 écarté, les protections contre un bandeau ou un panneau absent restent
+- Contexte : la revue de la tranche 3 les jugeait sans cas réel ; leur retrait, essayé, met au rouge deux tests d'`overview-script-mark`, qui lancent le script de la page sur un document réduit, sans bandeau ni panneau.
+- Écarté : les retirer en complétant ce document dans des tests antérieurs au chantier, pour six lignes de code.
