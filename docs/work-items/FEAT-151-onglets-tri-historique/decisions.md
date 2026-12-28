@@ -197,7 +197,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 (Claude) : U6, la colonne « Historique » suit « État » au lieu d'être la dernière
 - Contexte : vu dans Chromium, le panneau couvrait la dernière colonne ; pour la garder visible, `implementer` faisait défiler la page de côté, ce qui sort Identifiant et Titre de l'écran : on ne voit plus de quel chantier on lit l'historique.
 - Retenu : la colonne après « État » ; mesurée à gauche du panneau de 1280 à 1920 px de large. Le défilement horizontal ajouté est retiré.
-- Autorisé dans les tests figés : la seule place d'« Historique » dans la liste des colonnes d'`overview-page-work-items` et d'`overview-page-work-items-sort`.
+- Autorisé dans les tests figés, et fait : la seule place d’« Historique » dans la liste des colonnes d’`overview-page-work-items` (nom du test compris) et d’`overview-page-work-items-sort`.
 - Écarté : garder la dernière place et le défilement ; rétrécir la page, qui déplace la ligne pressée d'environ 1 600 px.
 - Conséquence : sous 1280 px, le panneau peut couvrir la colonne ; le fermer la rend.
 
