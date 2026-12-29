@@ -1,6 +1,6 @@
 # 0086. Une revue se prouve par l'historique git ; seules la fusion de la base du chantier et une montée de version déclarée ne la périment pas
 
-- Date :
+- Date : 2026-12-29
 - Chantiers d'origine : FEAT-152
 - Remplace : 0045
 
@@ -12,13 +12,13 @@ La première exception suppose que tout chantier est livré dans la branche par 
 ## Décision
 - Une revue doit être jugée obsolète dès que son commit revu est introuvable ou n'est plus un ancêtre de `HEAD` (rebase, squash, réécriture), dès qu'un fichier de code a été commité depuis, ou dès que la spec a été amendée depuis.
 - Pour une fusion de la base du chantier dans sa branche, quelle que soit la règle qui donne cette base (ADR 0083), seule la résolution de la fusion, ce qui diffère de la fusion automatique, conflits compris, doit compter comme code du chantier, quand cette base est connue ; sinon (référence introuvable, ou cas de repli décrits dans `site/reference/limites.md`), la fusion compte entière.
-- La fusion de toute autre branche, y compris la branche par défaut quand elle n'est pas la base du chantier, doit compter entière comme code du chantier.
+- La fusion de toute autre branche, y compris la branche par défaut quand elle n'est pas la base du chantier, doit compter entière comme code du chantier, sauf les commits que la base du chantier contient déjà.
 - Un commit de montée de version ne doit jamais compter comme code pour juger la revue. Il en est un quand il ne modifie que les fichiers de version déclarés par le projet et que, dans chaque bloc de son diff, chaque ligne ajoutée est la ligne retirée qui lui répond, où seul un numéro de version (l'ancien) est remplacé par un autre (le nouveau), les mêmes pour tout le commit. Toute autre modification de ces fichiers doit compter comme code. Un commit de fusion n'en est jamais un : la règle précédente s'y applique.
 - La clôture doit refuser un chantier dont la revue n'est pas à jour (un EPIC livré lot par lot, qui n'a pas de code, et un SPIKE sans TDD en sont exemptés) ; elle doit donc précéder une fusion par squash de la PR, qui effacerait le commit revu.
 - Un enfant d'un EPIC livré d'un bloc doit y être fusionné par un commit de fusion, jamais par squash ni rebase ; la clôture de cet EPIC doit vérifier que les commits revus de ses enfants sont encore dans l'historique.
 
 ## Alternatives rejetées
-- Le statu quo, la branche par défaut toujours neutre : dans un chantier livré ailleurs, tout son code passerait sans revue.
+- Le statu quo, la branche par défaut toujours neutre : dans un chantier livré ailleurs, tout le code de la branche par défaut entrerait sans revue.
 - Rendre neutres à la fois la branche par défaut et la base du chantier : la même faille, pour éviter une revue dans un cas où elle est justifiée.
 - Ne rendre neutre aucune fusion : revues refaites pour du code déjà livré dans la base, et conflits découverts plus tard.
 - Exempter les fichiers de version en entier : une autre modification du même fichier (un champ de `plugin.json`, un script ou une dépendance ajoutée dans `package.json`) échapperait à la revue.
@@ -34,5 +34,5 @@ La première exception suppose que tout chantier est livré dans la branche par 
 - Coût : une fusion avec conflit résolu sur du code périme la revue, même quand la résolution est triviale, y compris un conflit sur la seule ligne de version.
 - Coût : un fichier de version qui ne porte pas le numéro en clair sur la ligne modifiée (version calculée, encodée) ne bénéficie pas de l'exception.
 - Coût : la règle ne reconnaît pas la version du projet. Tout commit qui ne change qu'un numéro de version dans un fichier déclaré passe pour neutre, y compris celui d'une dépendance (`4.17.20` → `4.17.21`), qui échappe alors à la revue. Risque accepté ; déclarer de préférence un fichier sans dépendances.
-- Coût : fusionner la branche par défaut dans un chantier basé ailleurs, même volontairement, impose une nouvelle revue de tout ce qu'elle apporte.
-- Coût : changer la base d'un chantier déjà revu change les fusions qui sont neutres, donc peut périmer sa revue.
+- Coût : fusionner la branche par défaut dans un chantier basé ailleurs, même volontairement, impose une nouvelle revue de ce que la base ne contient pas.
+- Coût : changer le `branch_base` d'un chantier déjà revu est un amendement, qui périme sa revue ; changer `branchBase` ou la base de son EPIC change les fusions neutres, donc peut la périmer.
