@@ -50,3 +50,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `lib/tdd.mjs` cite encore l'ADR 0063 et des skills décrivent un `SPIKE` hors du cycle : tranches 7 et 8.
 - Bilan de la revue : aucun bloquant ; RD2 corrigé, sans seconde revue (choix de l'utilisateur, 7 lignes couvertes par des tests).
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 3 : 2026-12-29
+- Commit revu : 1bd1226d895a139b3afb018e2deda1c671118073
+- Base : 51dfb6803fd146304c135ccb5662591d9f8aaa4c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. `review-ids` dit « niveau de supervision inconnu » quand le plan n'est pas accepté | `plugins/atelier/lib/review-points-validation.mjs:234` | corrigé (a3f717c) |
+
+- Informations :
+  - `supervisionLabel` garde une exclusion des EPIC que seul un test figé de `band.test.mjs` exerce : à reconsidérer en tranche 5, avec OD9.
+  - `next-step-supervision.test.mjs` et `review-sections.test.mjs` importent deux fois `./helpers.mjs` : à fusionner à la réouverture de la tranche 5.
+  - Le message d'un niveau illisible et `gapLine` écrivent la raison de `set-supervision` comme obligatoire, alors que la spec la dit facultative : à accorder en tranche 4.
+  - Skills et pages du site encore à l'ancien fonctionnement : tranches 6 à 8.
+  - `check-spec` et `sign` suivent encore l'ancienne règle : tranche 5 (AC-13, D9).
+- Bilan de la revue : aucun bloquant ; RD3 corrigé, sans seconde revue (choix de l'utilisateur, une ligne de texte).
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
