@@ -30,11 +30,11 @@ En supervision minimal, une tranche sans TDD d'un chantier « tdd: yes » porte 
 Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR proposé…) se termine par « — sans livrable de code » (forcément « TDD : non ») :
 2. <tranche> — AC couverts : AC-3 — TDD : non — sans livrable de code -->
 1. État des suites dans `follow-ups`, `close-follow-up` et le modèle ; `schemaVersion` 4, annonce, skills `follow-ups` et `new` ; la page n'en reprend que les libellés, avec un filtre limité aux états présents — AC couverts : AC-13, AC-14, AC-15, AC-16, AC-17 — TDD : oui
-2. Tableaux : tri par clé (N° et ID, EPIC puis lot), centrage, majuscules de la popup ; suites avec pastilles, chantier sans branche, « clos le » sous l'origine et champ « Chantier d'origine » — AC couverts : AC-10, AC-11, AC-12, AC-17, AC-18, AC-19, AC-20, AC-21, AC-23 — TDD : oui
-3. Navigation : colonne et panneau « Historique » à la place de la section, période au-dessus du tableau, « Sans chantier » dans « Incohérences », onglets et bandeau — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-22, AC-23 — TDD : oui
+2. Tableaux : tri par clé (N° et ID, EPIC puis lot), centrage, majuscules de la popup ; suites avec pastilles, chantier sans branche, « clos le » sous l'origine et champ « Chantier d'origine » — AC couverts : AC-10, AC-11, AC-12, AC-17, AC-18, AC-19, AC-20, AC-21, AC-23, AC-25, AC-26, AC-27 — TDD : oui
+3. Navigation : colonne et panneau « Historique » à la place de la section, période au-dessus du tableau, « Sans chantier » dans « Incohérences », onglets et bandeau — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-22, AC-23, AC-24 — TDD : oui
 
 ## Ajustements de la revue du chantier
-Menés pendant cette revue (RD9 à RD13), sans tranche de plus : atelier ne sait pas en rouvrir une après la dernière. Tests rouverts, code, puis revue 2 du chantier.
+Menés pendant cette revue (RD9 à RD13), sans tranche de plus : atelier ne sait pas en rouvrir une après la dernière. Tests rouverts, code, puis revue 2 du chantier. Leurs critères (AC-24 à AC-27) sont inscrits aux tranches 2 et 3, dont ils retouchent le livrable, car `check-plan` exige une tranche pour chacun.
 - Onglet « À propos » ; avertissement d'une page incomplète au-dessus de chaque section : AC-1, AC-22, AC-24.
 - Suites : couleur des lignes, lien et popup sur la partie chantier de l'identifiant, colonne « Créée le » : AC-10, AC-18, AC-25, AC-26.
 - Commits sans chantier, listés par jour : `lib/history.mjs`, `types/overview.d.ts` et le rendu : AC-8, AC-23.
