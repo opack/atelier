@@ -69,3 +69,21 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-28 : seule la fusion de la base du chantier laisse sa revue à jour
 - Portée : projet, ADR 0086
+
+## 2026-12-29 : relecture des ADR 0080 à 0086, corrections retenues par l'utilisateur
+- AB1 accepté : `language` figure parmi les champs figés (0080).
+- AB2 accepté : une base introuvable n'est pas signalée pour un chantier clos (0081).
+- AB3 accepté : `move` récupère le remote quand le chantier ou sa branche est introuvable (0084).
+- AB4 accepté : la branche d'un compagnon n'est jamais protégée (0085) ; test « compagnon sur sa branche par défaut : push rendu » à prévoir en tranche 4 s'il manque.
+- AB5 accepté : un EPIC `by_lot` ne retire pas sa protection à une base déclarée (0085) ; la spec (§2, AC-9) est à amender dans ce sens.
+- AD1 et AD2 acceptés : la conversion des specs est un geste ponctuel, facultatif, qui périme une revue enregistrée (0080).
+- AD3 à AD5 acceptés : le suivi local ne tranche pas une base déclarée ; coûts et raisons complétés (0081).
+- AD6 et AD7 acceptés : « branche protégée » n'est définie qu'au 0085 ; coûts corrigés (0082).
+- AD8 à AD11 acceptés : la branche de référence est la base du projet, l'exception du parent introuvable est écrite, alternatives et renvois rétablis ; la borne de coût reste sans chiffre (0083).
+- AD12 et AD13 acceptés : un seul ADR, `list` et `branches` lisent les versions déjà lues (0084).
+- AD14 et AD15 acceptés : titre précisé, coûts complétés (0085).
+- AD16 accepté : les commits que la base contient déjà ne périment pas la revue (0086) ; test « `main` déjà dans `dev` » à écrire en tranche 3.
+- AD17 accepté en partie : la mention de TEC-1 est expliquée, les en-têtes restent tels quels (0080).
+- `site/reference/limites.md` décrit l'ancienne règle de fusion : à mettre à jour en tranche 8.
+
+## 2026-12-29 : ADR 0080 acceptée par Opack
