@@ -3,13 +3,14 @@ id: FEAT-154
 type: FEAT
 title: Ajuster le livrable pendant la revue du chantier
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-154-ajuster-pendant-la-revue
 created_at: 2026-12-29
 signed_by:
 signed_at:
 rel_origin: FEAT-100/F2
+rel_depends_on: FEAT-147
 ---
 
 # FEAT-154 Ajuster le livrable pendant la revue du chantier
@@ -37,49 +38,43 @@ Si on ne fait rien, chaque démo utile finit en contournement manuel, ou en chan
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
-**Principe.** On n'écrit pas de cas particuliers pour la revue du chantier : on en sort. Quand un ajustement demande plus qu'une retouche, une tranche s'ajoute au plan et le chantier y revient. Le cycle normal s'applique alors tel quel (tests, code, surapprentissage, revue de tranche, autopilot), puis la revue du chantier reprend.
+**Principe.** Quand un ajustement demande plus qu'une retouche, une tranche s'ajoute au plan et le chantier y revient. Le cycle normal s'applique tel quel, autopilot compris, puis la revue du chantier est refaite : aucun cas particulier dans cette revue.
 
 **Trois voies pour un ajustement**, dont le critère est le sujet, jamais la taille :
 
 | Ajustement | Voie |
 |---|---|
 | Petite retouche, sans effet sur la spec | Corrigée dans la revue, comme aujourd'hui |
-| Lié à ce que le chantier livre, et qui change la spec avec du code à écrire, ou trop lourd pour une simple correction | Tranche de plus dans le même chantier, après amendement si la spec change |
+| Même sujet, et du code à écrire parce que la spec change, ou une correction trop lourde pour la revue | Tranche de plus dans le même chantier, après amendement si la spec change |
 | Autre sujet | Nouveau chantier |
 
 Un amendement qui ne fait que corriger le texte de la spec, sans code à écrire, n'ouvre pas de tranche.
 
-**Ouvrir une tranche de plus.** La règle est la même partout : une tranche s'ouvre quand toutes les précédentes sont validées ; sinon une tranche est en cours, et l'ajustement s'y traite comme aujourd'hui. Une commande de la CLI fait passer le chantier à la première tranche du plan non encore revue. Elle marche :
-- pendant la revue du chantier, avant ou après son enregistrement ;
-- dans un chantier à tranche unique dont la revue est enregistrée : il devient un chantier à plusieurs tranches, avec une revue du chantier à la fin.
+**Ouvrir une tranche de plus.** La règle est la même partout : une tranche s'ouvre quand toutes les précédentes sont validées ; sinon une tranche est en cours, et l'ajustement s'y traite comme aujourd'hui. Une commande de la CLI fait passer à la première tranche du plan non revue, pendant la revue du chantier (enregistrée ou non), ou dans un chantier à tranche unique dont la revue est enregistrée : il a alors une revue du chantier à la fin. Ouvrir une tranche annule la revue déjà enregistrée.
 
-La nouvelle tranche commence au commit courant. Ouvrir une tranche annule la revue du chantier déjà enregistrée : elle est à refaire.
+**Un seul accord.** Quand la spec change, `/atelier:amend` montre ensemble l'amendement et la tranche proposée (livrable, AC couverts, TDD) ; le « oui » de l'utilisateur vaut pour les deux. La skill commite, ouvre la tranche et indique l'étape suivante. Des ajustements demandés ensemble tiennent dans un même amendement et, si possible, une même tranche. Quand la spec ne change pas, `/atelier:review` ajoute la tranche : pour un point du relecteur, c'est un écart au plan qui touche le périmètre, décidé par l'utilisateur en `full` et `light`, par l'IA en `minimal`.
 
-**Un seul accord.** Quand la spec change, `/atelier:amend` montre ensemble l'amendement et la tranche proposée (livrable, AC couverts, TDD) ; le « oui » de l'utilisateur vaut pour les deux. La skill commite, ouvre la tranche et indique l'étape suivante, que `/atelier:autopilot` reprend. Plusieurs ajustements demandés ensemble tiennent dans un même amendement et, si possible, dans une même tranche. Quand la spec ne change pas, `/atelier:review` ajoute la tranche elle-même : c'est un écart au plan, décidé selon le niveau de supervision.
-
-**Refaire la revue du chantier.** Après une tranche de plus, il faut une nouvelle revue du chantier : une section écrite avant cette tranche ne suffit plus. Le plafond de revues (`maxReviewPasses`) repart de zéro. Le relecteur reçoit le commit de la revue du chantier précédente et porte son attention sur ce qui a changé depuis et sur sa cohérence avec le reste.
+**Refaire la revue du chantier.** Une section écrite avant la tranche ajoutée ne suffit plus, et le plafond de revues (`maxReviewPasses`) repart de zéro. Le relecteur reçoit le commit de la revue du chantier précédente : il regarde ce qui a changé depuis, et sa cohérence avec le reste.
 
 **Inviter à essayer.** Avant de demander la validation d'une revue du chantier ou d'une revue unique, `/atelier:review` dit à l'utilisateur comment essayer ce qui est livré : commande, page ou parcours, et ce qu'il doit y regarder. Quand rien ne s'essaie (travail interne), elle le dit en une ligne. Elle propose trois réponses : valider, demander des ajustements, reprendre un point.
 
 **Consigner les demandes.** Chaque demande devient un point `RD` de la dernière revue, attribué à l'utilisateur, avec la voie retenue pour traitement. La skill propose la voie et sa raison ; l'utilisateur tranche, `minimal` compris, puisque la demande vient de lui.
 
-**EPIC à branche d'intégration.** La revue d'ensemble garde son fonctionnement : un ajustement passe par un enfant de l'EPIC, jamais par une tranche. Un chantier enfant suit la règle commune.
+**EPIC à branche d'intégration.** À sa revue d'ensemble, un ajustement passe toujours par un enfant, jamais par une tranche. Un enfant suit la règle commune.
 
 **Hors périmètre** : une étape « démo » distincte ; rouvrir une tranche déjà validée (on en ajoute une) ; un chantier clos ; limiter le nombre d'ajustements ; la forme des tranches au plan (FEAT-134) ; les incohérences de FIX-58, dont l'absence de gel des tests pendant la revue du chantier.
 
 ## 3. Points techniques identifiés
 <!-- Contraintes, dépendances ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Optionnel. -->
 
-- **Commande** : nom proposé `atelier open-slice`, sans argument (la CLI calcule le numéro). Elle écrit `slice`, `slice_base` (HEAD), `slice_tdd` (plan), vide `tests_commit`, `last_slice`, `reviewed_commit`, `reviewed_companion_commit` et les traces des tests et du surapprentissage. Même passage que `setReviewedUpdate` (`lib/review.mjs`), à partager.
+- **Commande** : nom proposé `atelier open-slice`, sans argument (la CLI calcule le numéro). Elle écrit `slice`, `slice_base` (HEAD), `slice_tdd` (plan), vide `tests_commit`, `last_slice`, `reviewed_commit`, `reviewed_companion_commit` et les traces des tests et du surapprentissage. Passage à partager avec `setReviewedUpdate` (`lib/review.mjs`).
 - **`slice_base` à HEAD** : les corrections faites pendant la revue du chantier ne comptent pas comme livrées par la nouvelle tranche, et l'amendement qui la précède ne la rend pas « reprise » (`sliceResumed`), ce qui ôterait à l'IA sa validation en `light` et `minimal`.
-- **Section de revue périmée** : `reviewSectionRefusal` (`lib/review-sections.mjs`) et `reviewCount` (`lib/review-points-validation.mjs`) ne doivent compter que les sections « chantier » placées après la dernière section de tranche. Sans cela, la revue du chantier d'avant l'ajustement suffirait à enregistrer la nouvelle.
+- **Section de revue périmée** : `reviewSectionRefusal` (`lib/review-sections.mjs`) et `reviewCount` (`lib/review-points-validation.mjs`) ne doivent compter que les sections « chantier » placées après la dernière section de tranche.
 - **Dossier de décisions** : `slicesWithoutTdd` (`lib/decisions-slices.mjs`) borne une tranche par le début de la suivante ; les corrections de la première revue du chantier tomberaient dans l'ancienne dernière tranche. À vérifier à la conception.
-- **FEAT-147** (en cours) change les mêmes règles : plan obligatoire, TDD et supervision par tranche écrits par `set-reviewed`, fin du SPIKE hors cycle. À livrer avant : la commande écrira alors aussi le niveau de la tranche.
-- **FEAT-134** (en cours) change la forme des tranches : sans effet ici tant que le plan se lit par `planSlices` ; la skill écrit la tranche selon le template en vigueur.
-- **FIX-58** (brouillon) : pas de recouvrement de code voulu. Son point FIX-20/F1 concerne la même phase, mais les corrections faites dans la revue, pas les tranches ajoutées.
-- **EPIC-68** : aucun de ses lots ni de ses AC ne porte ce sujet.
-- **ADR** : aucun en vigueur n'est contredit (0012 : l'amendement garde son accord ; 0043 : aucune étape n'enchaîne la suivante ; 0045 : la revue reste prouvée par git).
-- **FEAT-151** se termine avec le contournement décrit dans son plan ; rien n'est à convertir.
+- **FEAT-147** (en cours, `rel_depends_on`) réécrit les mêmes règles. Conçu après lui, ce chantier fait aussi écrire par la commande le niveau de supervision de la tranche.
+- **FEAT-134** (en cours) change la forme des tranches : sans effet ici, le plan se lisant par `planSlices`.
+- **FIX-58** (brouillon) : son point FIX-20/F1 (tests non gelés pendant la revue du chantier) reste à lui.
+- **ADR** : aucun en vigueur n'est contredit (0012, 0043 et 0045 relus).
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
@@ -92,7 +87,7 @@ Chacun vérifiable : par un test automatique, ou par le moyen observable que la 
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
 **Ouvrir une tranche de plus**
-- [ ] AC-1 : Étant donné un chantier en revue du chantier dont le plan compte une tranche après la dernière revue, quand on lance la commande d'ouverture, alors `atelier status --json` donne cette tranche en cours, avec le TDD que le plan lui déclare, son début au commit courant, et ni tests figés ni traces de relecture des tests et du surapprentissage.
+- [ ] AC-1 : Étant donné un chantier en revue du chantier dont le plan compte une tranche après la dernière revue, quand on lance la commande d'ouverture, alors `atelier status --json` donne cette tranche en cours, avec le TDD et la supervision que le plan lui déclare, son début au commit courant, et ni tests figés ni traces de relecture des tests et du surapprentissage.
 - [ ] AC-2 : Étant donné une tranche ainsi ouverte, quand elle avance, alors `nextCommand` suit la même séquence que pour toute autre tranche : `/atelier:write-tests` puis `/atelier:build` puis `/atelier:review` en TDD, `/atelier:build` puis `/atelier:review` sans TDD ; et `atelier autopilot --json` désigne ces mêmes commandes.
 - [ ] AC-3 : Étant donné une tranche ainsi ouverte en TDD, quand on lance `atelier set-reviewed` sans vérification du surapprentissage enregistrée pour elle, alors la commande refuse ; de même si rien n'a été livré depuis son ouverture, les corrections faites avant pendant la revue du chantier ne comptant pas.
 - [ ] AC-4 : Étant donné une revue du chantier déjà enregistrée, quand on ouvre une tranche de plus, alors plus aucune revue n'est enregistrée et `atelier close-check` refuse la clôture jusqu'à la validation de la tranche puis d'une nouvelle revue du chantier.
