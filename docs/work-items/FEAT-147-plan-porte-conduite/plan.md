@@ -41,6 +41,8 @@ Chemins sous `plugins/atelier/` sauf mention contraire.
 Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou écrite par `lib/`, et toute clé d'un template de spec, est dans la liste des clés connues.
 
 ## Risques et points d'attention
+- Tranche 6 : en `minimal`, `plan` écrit une entrée `(Claude)` dans `decisions.md` pour toute tranche sans TDD qu'elle décide ; sans elle, une revue en `light` ou `full` ne présente pas ce choix (conséquence de D13).
+- Tranche 7 : `review` lit `warning` en plus de `toPresent` : un clone superficiel peut tronquer le dossier.
 - Tranches 6 et 7 : textes devenus faux avec la tranche 4 : `new` lance `set-tdd` sur un brouillon, ce qui est refusé (6) ; `amend`, `build` et `write-tests` disent que `set-tdd` trace un amendement dans la spec (7).
 - Tranche 5 : retirer aussi le regroupement `signedWithoutTdd` du dossier de décisions, avec le champ `tdd` de la spec (D12) ; tests concernés : `decisions-slices`, `decisions-contested`, `decisions-language`, `decisions-frozen-tests`, `spec`.
 - Tranche 4 : la raison de `set-supervision` est facultative ; accorder le message d'un niveau illisible (`lib/supervision.mjs`) et `gapLine` (`lib/cli/slices.mjs`), qui l'écrivent comme obligatoire.

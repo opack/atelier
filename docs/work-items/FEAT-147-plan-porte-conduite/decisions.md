@@ -227,11 +227,17 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - C3, C4 (relecture de `test-reviewer`), corrigés : un test vérifie qu'une tranche sans TDD motivée au plan ne rend pas le dossier à présenter ; un niveau déjà en vigueur doit être dit « déjà » en vigueur.
 - D16 : imports doubles de `slices.test.mjs` et `tdd-slice.test.mjs` fusionnés pendant la réouverture.
 
-## 2026-12-29 (Claude) : tranche 4, choix d'implémentation
-- Contexte : décisions rendues par `implementer`, à valider avec la tranche.
+## 2026-12-29 : tranche 4, choix d'implémentation
+- Contexte : décisions rendues par `implementer`, validées par l'utilisateur avec la tranche.
 - `set-tdd` et `set-supervision` partagent leurs refus d'état (`conductChangeRefusal`) : EPIC, brouillon, chantier clos, plan pas accepté. Écarté : des refus propres à chaque commande. Conséquence : `set-tdd` refuse désormais un brouillon.
 - Tests rouverts et pas regelés : `set-tdd no` est refusé, `set-tdd yes` dit que la tranche est déjà en TDD. Écarté : refuser aussi `yes`, qui ne change rien.
 - Dossier à présenter : compte toute entrée de `review.md`, de `decisions.md` ou de preuve attribuée à Claude ou illisible, et une réouverture marquée ou dont un commit est introuvable. Écarté : déduire la règle de la catégorie de l'entrée.
 - Un niveau en vigueur illisible à la revue ne rend pas à lui seul le dossier à présenter. Écarté : le traiter comme `minimal`.
 - `toPresent` n'est que dans `--json`, pas dans la sortie texte (AC-12).
 - L'écriture dans `decisions.md` est partagée (`lib/cli/decisions-log.mjs`) par `set-tdd`, `set-supervision`, `adr accept|reject` et `move`. Écarté : une copie de plus de la création depuis le template.
+
+## 2026-12-29 : tranche 4, points de la vérification de surapprentissage
+- OD10, corrigé : le commentaire de `sliceResumed` ne cite plus le TDD, qui ne fait plus reprendre la tranche.
+- OD11, corrigé : `plannedConduct` utilise `currentSlice`.
+- OD12, test ajouté : une preuve ponctuelle nommée au plan, qu'aucune entrée marquée ne cite, ne rend pas le dossier à présenter.
+- OD13, corrigé (option A) : une tranche sans TDD dont le début ou la fin est introuvable compte comme une entrée illisible, comme une réouverture dans le même cas. Précise D13. Écarté : noter la limite sans code, contraire à AC-12.
