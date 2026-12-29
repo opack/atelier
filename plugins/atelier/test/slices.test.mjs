@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { planSliceCount, sliceState } from '../lib/slices.mjs'
-import { planOf, threeSlices, slicedWorkItem, makeSlicedRepository, atelierOk } from './helpers.mjs'
-import { atelierRun, commitFiles, git, headOf, setHeader, specFileText, writeReview } from './helpers.mjs'
-import { sliceResumed } from '../lib/slices.mjs'
+import { planSliceCount, sliceResumed, sliceState } from '../lib/slices.mjs'
+import { atelierOk, atelierRun, commit, commitFiles, git, headOf, makeRepository, makeSlicedRepository, planOf, pointTo, setHeader, slicedWorkItem, specFileText, threeSlices, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setFrontMatterValues } from '../lib/common.mjs'
-import { commit, makeRepository, pointTo, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, GIT_ENV, writeRegistry } from './helpers-companion.mjs'
 
 describe('plan and current slice', () => {
@@ -60,10 +57,9 @@ describe('resumed slice', () => {
   const reopened = '2026-12-10 : tests rouverts (gel quitté : abc1234) : test faux'
   const reopenedByAi = '2026-12-10 : tests rouverts (gel quitté : abc1234) (Claude) : RD3 cas oublié'
   const refrozen = '2026-12-10 : tests regelés : def5678'
-  const tdd = '2026-12-10 : TDD de la tranche désactivé : rendu visuel'
 
-  it('une entrée décidée par l’utilisateur depuis le début de la tranche (amendement, TDD, réouverture non marquée) : la tranche est reprise [FEAT-77 AC-12]', () => {
-    for (const [label, entry] of [['amendement', amendment], ['TDD', tdd], ['réouverture', reopened]]) {
+  it('une entrée décidée par l’utilisateur depuis le début de la tranche (amendement, réouverture non marquée) : la tranche est reprise [FEAT-77 AC-12]', () => {
+    for (const [label, entry] of [['amendement', amendment], ['réouverture', reopened]]) {
       assert.equal(sliceResumed(specWith(), specWith(entry)), true, label)
       assert.equal(sliceResumed(specWith(amendment), specWith(amendment, entry, refrozen)), true, `${label} après une entrée ancienne`)
     }

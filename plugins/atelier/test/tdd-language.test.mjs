@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { isRefreeze, lastPendingReopening, refreezeTestsEntry, reopenTestsEntry, reopeningStartOf, setTddUpdate } from '../lib/tdd.mjs'
+import { isRefreeze, lastPendingReopening, refreezeTestsEntry, reopenTestsEntry, reopeningStartOf } from '../lib/tdd.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, git, setHeader, slicedWorkItem, specData, specFileText } from './helpers.mjs'
+import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, git, setHeader, specData, specFileText, workItemDirectoryOf } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
+import { entriesOfToday } from './helpers-move.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
 const ENGLISH_PLAN = `# Plan : FEAT-20
@@ -44,14 +47,6 @@ describe('amendment entries of the tests written in the language of the spec', (
     assert.equal(reopenTestsEntry(DATE, 'abc1234', 'missing case', {}, VOCABULARIES.en), `${DATE} : tests reopened (previous freeze : abc1234) : missing case`)
     assert.equal(reopenTestsEntry(DATE, 'abc1234', 'missing case', { ai: true }, VOCABULARIES.en), `${DATE} : tests reopened (previous freeze : abc1234) (Claude) : missing case`)
     assert.equal(refreezeTestsEntry(DATE, 'def5678', VOCABULARIES.en), `${DATE} : tests refrozen : def5678`)
-  })
-
-  it('le changement de TDD d’un chantier anglais, ou de sa tranche, s’écrit en anglais [FEAT-62 AC-5]', () => {
-    const entryOf = (data, plan, value) => setTddUpdate(slicedWorkItem({ language: 'en', ...data }, { plan }), value, DATE, 'visual rendering').entry
-    assert.equal(entryOf({ slice: '2' }, ENGLISH_PLAN, 'no'), `${DATE} : TDD of slice 2 : disabled : visual rendering`)
-    assert.equal(entryOf({ slice: '2' }, ENGLISH_PLAN, 'yes'), `${DATE} : TDD of slice 2 : enabled : visual rendering`)
-    assert.equal(entryOf({}, null, 'no'), `${DATE} : TDD disabled : visual rendering`)
-    assert.equal(entryOf({}, null, 'yes'), `${DATE} : TDD enabled : visual rendering`)
   })
 })
 
@@ -115,13 +110,6 @@ describe('tests of an English work item reopened, frozen and left out of TDD', (
     assert.equal(phaseOf(directory), 'implementing')
     assert.equal(specData(directory, 'FEAT-20').slice, 'work-item')
   })
-
-  it('set-tdd trace en anglais le TDD de la tranche en cours [FEAT-62 AC-5]', () => {
-    const { directory } = englishSliceTwo()
-    atelierOk(directory, 'set-tdd', 'no', 'nothing to test')
-    assert.equal(specData(directory, 'FEAT-20').slice_tdd, 'no')
-    assert.deepEqual(amendmentLines(directory), ['## Amendments', '- DATE : TDD of slice 2 : disabled : nothing to test'])
-  })
 })
 
 describe('amendment entries of the tests in a pseudo-language', () => {
@@ -153,6 +141,20 @@ describe('amendment entries of the tests in a pseudo-language', () => {
     }
     for (const [name, fault] of Object.entries(faults)) {
       assert.throws(() => assertEntriesInPseudoLanguage({ ...functions, [name]: fault }), { code: 'ERR_ASSERTION' }, name)
+    }
+  })
+})
+
+describe('entry of decisions.md for a change of TDD, in the language of the work item', () => {
+  it('set-tdd inscrit en anglais le TDD de la tranche en cours, marqué ou non [FEAT-147 AC-11]', () => {
+    for (const [before, value, change, ai, marker] of [['yes', 'no', 'disabled', [], ''], ['yes', 'no', 'disabled', ['--ai'], ' (Claude)'], ['no', 'yes', 'enabled', [], '']]) {
+      const { directory } = atSliceTwo({ plan: ENGLISH_PLAN, header: { language: 'en', slice_tdd: before } })
+      atelierOk(directory, 'set-tdd', ...ai, value, 'visual rendering')
+      const path = join(workItemDirectoryOf(directory, 'FEAT-20'), 'decisions.md')
+      const [entry = '', ...others] = existsSync(path) ? entriesOfToday(readFileSync(path, 'utf8')) : []
+      assert.deepEqual(others, [])
+      const lines = entry.trim().split('\n').map((line) => line.replace(/^## \d{4}-\d{2}-\d{2}/, '## DATE'))
+      assert.deepEqual(lines, [`## DATE${marker} : TDD of slice 2 : ${change}`, '- Reason : visual rendering'])
     }
   })
 })
