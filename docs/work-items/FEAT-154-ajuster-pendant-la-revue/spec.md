@@ -40,7 +40,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 **Principe.** Quand un ajustement demande plus qu'une retouche, une tranche s'ajoute au plan et le chantier y revient. Le cycle normal s'applique tel quel, autopilot compris, puis la revue du chantier est refaite : aucun cas particulier dans cette revue.
 
-**Trois voies pour un ajustement**, dont le critère est le sujet, jamais la taille :
+**Trois voies pour un ajustement.** Seul un autre sujet justifie un nouveau chantier, jamais la taille :
 
 | Ajustement | Voie |
 |---|---|
