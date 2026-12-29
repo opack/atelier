@@ -3,7 +3,7 @@ id: FEAT-155
 type: FEAT
 title: Travailler à deux sur une tranche, humain et IA
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-155-travailler-a-deux-tranche
 created_at: 2026-12-29
@@ -56,6 +56,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 <!-- Contraintes, dépendances ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Optionnel. -->
 
 - **À mener après FEAT-147**, qui rend le plan obligatoire, déplace TDD et supervision dans le plan et réécrit les mêmes skills. Avant la signature, retirer `tdd` et `supervision` de l'en-tête, qu'atelier refusera alors, et relire cette spec contre la version livrée.
+- **TDD, décidé par l'utilisateur** : oui pour la tranche qui corrige le gel (AC-1, AC-2), non pour celles des skills et du site, qui sont des textes. À reporter au plan.
 - **Gel refusé pour des tests déjà commités** : `atelier freeze-tests` exige un fichier de test dans le dernier commit. Or la trace de `test-reviewer` se commite juste avant le gel : si la relecture ne change aucun test, le dernier commit ne contient que la spec, et le gel est refusé.
 - **Déjà en place** : `atelier new-tests` liste les tests écrits depuis le dernier gel, `test-reviewer` relit sans modifier, `build` passe directement à la vérification du surapprentissage quand le code est commité et vert, `atelier repo-state` donne les fichiers non commités.
 - **ADR à respecter** : 0026 (la CLI calcule ce qui vient de git, la skill ne le déduit pas), 0035 (relectures exigées par la CLI), 0043 et 0046 (l'autopilot rend la question à l'utilisateur), 0049 (style du site), 0060 (l'auteur git ne prouve rien).
