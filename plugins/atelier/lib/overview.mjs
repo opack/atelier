@@ -60,10 +60,10 @@ function lotFinder(index, { currentBranch, planRefOf }) {
 // A work item of the model, from its shown version. `states` (readyAnalysis) gives its `state` and
 // `causes`, `lotOf` (lotFinder) its `lot`. Links: union of all the known versions (the
 // index), `origin` normalized as parseRelations does; `parent` as the ready report reads it. Closed:
-// status of the shown version (ADR 0025); awaiting delivery: done there, and, in a project, not done in
-// `reference` (the index projected on the reference branch, null when unknown); in a companion, its
-// delivery not established (deliveryOf, `deliveryProofs`: id → answer of git), which also makes its
-// state `delivered` once it is.
+// status of the shown version (ADR 0025). Awaiting delivery: done there and, in a project, not done in
+// `reference` (the index projected on the reference branch, null when unknown) or, in a companion, its
+// delivery not established. In a companion, deliveryOf gives the `delivery` of a done work item
+// (`deliveryProofs`: id → answer of git); once established, its state is `delivered`.
 function workItemEntry(version, step, { index, reference, states, lotOf, companion, deliveryProofs }) {
   const { id, type, title, status, parent: own } = listEntry(version)
   const union = (relation) => knownLinks(index, id, relation)
