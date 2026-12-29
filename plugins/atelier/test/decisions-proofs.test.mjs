@@ -235,7 +235,7 @@ describe('atelier decisions: a one-off proof that no entry of the AI cites', () 
 })
 
 describe('atelier decisions: what would hide one-off proofs', () => {
-  it('un commentaire HTML non refermé dans la section des preuves du plan fait refuser le dossier, en nommant le plan et ce commentaire [FEAT-82 AC-5] [FEAT-134 AC-7]', () => {
+  it('un commentaire HTML non refermé dans la section des preuves du plan fait refuser le dossier, en nommant le plan et ce commentaire [FEAT-134 AC-7]', () => {
     // The tests are frozen with a readable plan: freeze-tests refuses an unreadable one too.
     const { directory } = frozenRepository({ [OLD]: proofTest() }, { plan: planOf(item(PROOF)) })
     writePlan(directory, ID, planOf('<!-- à compléter\n', item(PROOF)))
