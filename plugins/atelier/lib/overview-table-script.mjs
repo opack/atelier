@@ -99,7 +99,8 @@ export function isRowShown(row, display, helpers) {
 }
 
 // Brings to life the table inside `element` (`[data-table]`): sort by the buttons `[data-sort]` of the headers
-// `[data-column]`, lists `[data-filter]`, field `[data-origin-field]`, search `[data-search]`, counters
+// `[data-column]`, lists `[data-filter]`, field `[data-work-item-field]`, which
+// keeps the rows that name the asked work item in `data-work-items`, search `[data-search]`, counters
 // `[data-counter]` (named after a filter), and the buttons `[data-show-closed]` and `[data-reset]`. A table
 // may have no counter, no field and no `[data-show-closed]`. The filter bar `[data-filters]` and the
 // buttons, inactive without this script, are activated. A link to a row of the table (`#` and its id), from
@@ -110,7 +111,7 @@ export function startTable(element, helpers) {
   const selects = [...element.querySelectorAll('[data-filter]')]
   const counters = [...element.querySelectorAll('[data-counter]')]
   const searchField = element.querySelector('[data-search]')
-  const originField = element.querySelector('[data-origin-field]')
+  const workItemField = element.querySelector('[data-work-item-field]')
   const closedButton = element.querySelector('[data-show-closed]')
   const resetButton = element.querySelector('[data-reset]')
   const shownCount = element.querySelector('[data-shown]')
@@ -155,10 +156,9 @@ export function startTable(element, helpers) {
     const searchedText = searchedCells.map((cell) => cell.textContent).join(' ')
     const closed = rowElement.hasAttribute('data-closed')
 
-    const origin = rowElement.getAttribute('data-origin')
-    const originTitle = rowElement.getAttribute('data-origin-title')
+    const workItems = JSON.parse(rowElement.getAttribute('data-work-items') ?? '[]')
 
-    return { element: rowElement, position, values, tieValues, filterValues, searchedText, closed, origin, originTitle }
+    return { element: rowElement, position, values, tieValues, filterValues, searchedText, closed, workItems }
   }
 
   const rows = [...element.querySelectorAll('[data-row]')].map(readRow)
@@ -167,6 +167,11 @@ export function startTable(element, helpers) {
   const view = page.defaultView
   let sort = null
   let closedShown = false
+
+  // Whether `row` names the work item that the field asks for, when the table has that field.
+  function namesAskedWorkItem(row) {
+    return !workItemField || row.workItems.some(([id, title]) => helpers.matchesIdentifier(id, title, workItemField.value, helpers))
+  }
 
   function showRows() {
     const filters = {}
@@ -177,8 +182,7 @@ export function startTable(element, helpers) {
 
     let count = 0
     for (const row of rows) {
-      const fromAskedOrigin = !originField || helpers.matchesIdentifier(row.origin, row.originTitle, originField.value, helpers)
-      const shown = fromAskedOrigin && helpers.isRowShown(row, display, helpers)
+      const shown = namesAskedWorkItem(row) && helpers.isRowShown(row, display, helpers)
       row.element.hidden = !shown
       count += shown ? 1 : 0
     }
@@ -218,8 +222,8 @@ export function startTable(element, helpers) {
       select.value = ''
     }
     searchField.value = ''
-    if (originField) {
-      originField.value = ''
+    if (workItemField) {
+      workItemField.value = ''
     }
   }
 
@@ -295,7 +299,7 @@ export function startTable(element, helpers) {
     select.addEventListener('change', showRows)
   }
   searchField.addEventListener('input', showRows)
-  originField?.addEventListener('input', showRows)
+  workItemField?.addEventListener('input', showRows)
   closedButton?.addEventListener('click', toggleClosed)
   resetButton.addEventListener('click', reset)
   // Once ended, the highlight is removed: a row shown again would play it again.

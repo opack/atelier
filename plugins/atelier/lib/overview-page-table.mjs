@@ -72,6 +72,17 @@ export function identifierChoices(ids) {
   return [...new Set(ids)].sort(compareWorkItemIds).map((id) => [id, id])
 }
 
+// The choices [identifier, title] of a field of a work item: `titles` gives the title by identifier; by number.
+export function titledChoices(titles) {
+  return identifierChoices([...titles.keys()]).map(([id]) => [id, titles.get(id)])
+}
+
+// The attribute of a row that the field of a work item reads: `workItems`, the [identifier, title] that the
+// row names.
+export function workItemsAttribute(workItems, e) {
+  return `data-work-items="${e(JSON.stringify(workItems))}"`
+}
+
 // What the header and the cells of a column share; `attributes`: its own, already written.
 const columnAttributes = ({ centered, attributes = '' }) => (centered ? ' class="centered"' : '') + attributes
 
@@ -121,10 +132,11 @@ function resultHtml(total, e) {
 
 // A table with, above it, its controls and the number of rows shown. `columns`: in order,
 // { key, cell, sortKeys?, centered?, attributes? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort
-// it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key.
-export function tableHtml({ columns, titles, rows, controls, noResult }, e) {
+// it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key; `id`:
+// that of the table, when something refers to it.
+export function tableHtml({ columns, titles, rows, controls, noResult, id }, e) {
   const heads = columns.map((column) => headerHtml(column, titles[column.key], e))
-  const table = `<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+  const table = `<table${id ? ` id="${id}"` : ''}><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
 
   return `<div data-table>${controls}${resultHtml(rows.length, e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
 }
@@ -136,19 +148,19 @@ function filterList({ key, label, choices }, e) {
   return `<label>${e(label)} <select data-filter="${key}">${options.join('')}</select></label>`
 }
 
-// The field of the origin: it takes any text and proposes the `choices` [value, text].
-function originFieldHtml({ label, choices }, e) {
-  const listId = 'atelier-origin-choices'
+// The field of a work item: it takes any text and proposes the `choices` [value, text]; `key` names its list.
+function workItemFieldHtml({ key, label, choices }, e) {
+  const listId = `atelier-${key}-choices`
   const options = choices.map(([value, text]) => `<option value="${e(value)}">${e(text)}</option>`)
 
-  return `<label>${e(label)} <input type="text" list="${listId}" data-origin-field></label><datalist id="${listId}">${options.join('')}</datalist>`
+  return `<label>${e(label)} <input type="text" list="${listId}" data-work-item-field></label><datalist id="${listId}">${options.join('')}</datalist>`
 }
 
-// The filter bar: the field of the origin { label, choices } when the table has one, the `lists`
+// The filter bar: the field of a work item { key, label, choices } when the table has one, the `lists`
 // { key, label, choices }, the search, the `buttons` of the table (HTML), then the reset.
-export function filterBarHtml({ originField, lists, buttons = [] }, e) {
+export function filterBarHtml({ workItemField, lists, buttons = [] }, e) {
   const controls = [
-    ...(originField ? [originFieldHtml(originField, e)] : []),
+    ...(workItemField ? [workItemFieldHtml(workItemField, e)] : []),
     ...lists.map((list) => filterList(list, e)),
     `<label>${e(TEXTS.filters.search)} <input type="search" data-search></label>`,
     ...buttons,

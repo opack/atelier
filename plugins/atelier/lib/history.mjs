@@ -125,7 +125,7 @@ export function historySection({ generatedAt, knownIds, repositories, mergesUnav
     ...historyWindow(generatedAt),
     incomplete: repositories.some(({ shallow }) => shallow),
     mergesUnavailable,
-    unattachedCount: actions.filter(({ id, commit }) => !id && commit).length,
+    unattachedCommits: actions.filter(({ id }) => !id).flatMap(({ commit }) => commit ?? []),
     workItems: [...attached].map(([id, own]) => ({ id, decisions: own.flatMap(({ decision }) => decision ?? []), bypasses: own.flatMap(({ bypass }) => bypass ?? []), commits: own.flatMap(({ commit }) => commit ?? []) })),
     unattachedBypasses: actions.filter(({ id }) => !id).flatMap(({ bypass }) => bypass ?? []),
   }

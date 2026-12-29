@@ -8,13 +8,15 @@ L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui
 
 - **`in-progress` change de sens** : il ne désigne plus toute suite citée, mais celle dont le chantier le plus avancé est en cours. Une suite reprise par un brouillon est `draft` ;
 - **JSON des suites** : les scripts qui lisent `atelier follow-ups --json` (sans numéro de version) ou `atelier overview --json` sont à adapter ;
-- **fermeture à la main** : `atelier close-follow-up` accepte désormais une suite que seuls des chantiers abandonnés reprenaient, et son refus donne l’état du chantier.
+- **fermeture à la main** : `atelier close-follow-up` accepte désormais une suite que seuls des chantiers abandonnés reprenaient, et son refus donne l’état du chantier ;
+- **commits sans chantier** : dans la vue d’ensemble, ils ne sont plus comptés mais listés, et `history.unattachedCommits` remplace `history.unattachedCount`.
 
 | Sortie | Avant | À partir de 0.57 |
 |---|---|---|
 | `schemaVersion` de `atelier overview --json` | 3 | 4 |
 | `state` d’une suite, dans les deux JSON | `open` ou `in-progress` | `open`, `draft`, `signed`, `blocked`, `ready`, `in-progress`, `done` ou `delivered` |
 | `by`, dans les deux JSON | `id`, `branches` | `id`, `state`, `branches` |
+| Commits sans chantier, dans `history` de `atelier overview --json` | `unattachedCount` (leur nombre) | `unattachedCommits` (leur liste, le plus récent d’abord) |
 
 ## Mise à jour vers 0.55
 

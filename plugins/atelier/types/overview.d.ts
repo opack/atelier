@@ -198,14 +198,14 @@ export type DuplicateVersion = {
 
 // The actions of the last 30 days (FEAT-90), judged on the commit date, between `since` and `until`
 // (`generatedAt`). `workItems`: those with an action in the window, the most recently active first.
-// `unattachedCount`: commits of the window shown nowhere. `incomplete`: commits are missing from the
+// `unattachedCommits`: commits of the window shown nowhere else, the most recent first. `incomplete`: commits are missing from the
 // history. `mergesUnavailable`: why the merges cannot be read, null when they can.
 export type HistorySection = {
   since: string
   until: string
   incomplete: boolean
   mergesUnavailable: 'no-reference-branch' | null
-  unattachedCount: number
+  unattachedCommits: HistoryCommit[]
   workItems: HistoryWorkItem[]
   unattachedBypasses: HistoryBypass[]
 }

@@ -12,7 +12,6 @@ export const HISTORY_PAGE_TEXTS = {
     project: (reason) => `Fusions non disponibles : ${reason}.`,
     companion: (reason) => `Clôtures non disponibles : ${reason}.`,
   },
-  unattachedCount: (count, mode) => `${count} ${count > 1 ? 'commits non rattachés' : 'commit non rattaché'} à un chantier${mode === 'companion' ? ' (dépôts du projet et du compagnon)' : ''}.`,
   unattached: 'Sans chantier (30 derniers jours)',
   openButton: (id, day) => `Historique de ${id}, dernière action le ${day}`,
   close: 'Fermer',
@@ -29,6 +28,7 @@ export const HISTORY_PAGE_TEXTS = {
   bypass: (reasons, day, author) => `débrayage : ${reasons.join(' ; ')}, le ${day}, ${author}`,
   otherCommits: (count) => `Autres commits : ${count}`,
   commit: (subject, day, author) => `${subject}, le ${day}, ${author}`,
+  unattachedCommit: (shortHash, subject, author) => `${shortHash} ${subject}, ${author}`,
 }
 
 // The id of the panel, controlled by the buttons of the column « Historique ».
@@ -111,15 +111,22 @@ export function historyWindowHtml(model, { e, utcDate, reasonText }) {
   return notes.map((note) => `<p>${e(note)}</p>`).join('')
 }
 
-// The bypasses and the number of commits without a work item, under their title; nothing without them.
+const unattachedCommitText = ({ hash, subject, author }) => HISTORY_PAGE_TEXTS.unattachedCommit(hash.slice(0, 7), subject, author)
+
+// The commits `commits`, the most recent first, under one title per day in UTC.
+function commitsByDayHtml(commits, { e, link }) {
+  const days = [...Map.groupBy(commits, ({ committedAt }) => dayOf(committedAt))]
+
+  return days.map(([day, ofTheDay]) => `<h4>${e(day)}</h4>${list(ofTheDay.map(unattachedCommitText), link)}`).join('')
+}
+
+// The bypasses, then the commits without a work item, under their title; nothing without them.
 export function unattachedHistoryHtml(model, { e, link }) {
-  const texts = HISTORY_PAGE_TEXTS
-  const { unattachedBypasses, unattachedCount } = model.history
-  if (!unattachedBypasses.length && !unattachedCount) {
+  const { unattachedBypasses, unattachedCommits } = model.history
+  if (!unattachedBypasses.length && !unattachedCommits.length) {
     return ''
   }
   const bypasses = unattachedBypasses.length ? list(unattachedBypasses.map(bypassText), link) : ''
-  const count = unattachedCount ? `<p>${e(texts.unattachedCount(unattachedCount, model.mode))}</p>` : ''
 
-  return `<h3>${e(texts.unattached)}</h3>${bypasses}${count}`
+  return `<h3>${e(HISTORY_PAGE_TEXTS.unattached)}</h3>${bypasses}${commitsByDayHtml(unattachedCommits, { e, link })}`
 }

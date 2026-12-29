@@ -15,6 +15,7 @@ import { HISTORY_STYLE, historyPanelHtml, historyWindowHtml, unattachedHistoryHt
 import { linkWriter } from './overview-page-links.mjs'
 import { POPUP_STYLE, popupHtml } from './overview-page-popup.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
+import { relationsTableHtml } from './overview-page-relations.mjs'
 import { TABLE_STYLE } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { WORK_ITEMS_STYLE, workItemsBody } from './overview-page-work-items.mjs'
@@ -51,14 +52,6 @@ function workItemsContent(model, writers) {
 
 function problemsContent(model, writers) {
   return `<h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, writers)}${unattachedHistoryHtml(model, writers)}`
-}
-
-const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
-
-function relationLine(relation, missing, link) {
-  const notFound = missing.has(relation.target) ? ` (${TEXTS.graphNotFound})` : ''
-  const followUp = relation.followUp ? ` (${TEXTS.followUp(relation.followUp)})` : ''
-  return `<li>${link(`${relation.source} ${relationWords(relation.relation)} ${relation.target}${notFound}${followUp}`)}</li>`
 }
 
 const NODE = { width: 140, height: 44, gapX: 30, gapY: 50, margin: 10, legendRow: 18 }
@@ -120,8 +113,17 @@ function relationsContent(model, { link }) {
   if (!layout.edges.length) {
     return `${heading}<p>${e(TEXTS.noRelations)}</p>`
   }
-  const missing = new Set(layout.nodes.filter((node) => !node.known).map((node) => node.id))
-  return `${heading}<ul id="${RELATIONS_ID}">${layout.edges.map((relation) => relationLine(relation, missing, link)).join('')}</ul>${graphSvg(layout, model)}<p>${e(TEXTS.graphListWins)}</p>`
+  const table = relationsTableHtml(layout, model, { e, link }, RELATIONS_ID)
+
+  return `${heading}${table}${graphSvg(layout, model)}<p>${e(TEXTS.graphTableWins)}</p>`
+}
+
+// What the page says of itself: its title, when and from what it was written.
+function aboutContent(model) {
+  const reference = model.referenceBranch === null ? TEXTS.noReferenceBranch : TEXTS.referenceBranch(model.referenceBranch)
+  const facts = [TEXTS.generatedAt(utcDate(model.generatedAt)), textOf(TEXTS.mode, model.mode) ?? model.mode, reference]
+
+  return `<h2>${e(TEXTS.sections.about)}</h2><h1>${e(TEXTS.title)}</h1>${facts.map((fact) => `<p>${e(fact)}</p>`).join('')}`
 }
 
 // Sections drawn by the page, in order, each one opened by its tab; an unavailable one is drawn in its own
@@ -131,6 +133,7 @@ const SECTIONS = [
   { key: 'followUps', anchor: 'follow-ups', content: followUpsContent },
   { key: 'problems', anchor: 'problems', content: problemsContent },
   { key: 'relations', anchor: 'relations', content: relationsContent },
+  { key: 'about', anchor: 'about', content: aboutContent },
 ]
 // Parts of the model that may be unavailable and that a section says in its own place.
 const KNOWN_PARTS = [...SECTIONS.map(({ key }) => key), 'ready']
@@ -168,9 +171,9 @@ function unknownUnavailable(entries) {
 // Outcomes of the fetch after which the page may miss what the remote holds.
 const NOT_FETCHED = ['failed', 'timeout', 'remote-unchosen']
 
-function header(model) {
-  const reference = model.referenceBranch === null ? TEXTS.noReferenceBranch : TEXTS.referenceBranch(model.referenceBranch)
-  return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p>${NOT_FETCHED.includes(model.fetch.outcome) ? `<p><strong>${e(TEXTS.notFetched)}</strong></p>` : ''}</header>`
+// Said above the sections, whatever the open tab; nothing when the remote was fetched.
+function incompleteWarning(model) {
+  return NOT_FETCHED.includes(model.fetch.outcome) ? `<p><strong>${e(TEXTS.notFetched)}</strong></p>` : ''
 }
 
 // The bar of the tabs, of a known height, stays at the top of the window, however the page scrolls; what is
@@ -224,7 +227,7 @@ export function renderOverviewPage(model) {
 <html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABS_STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}${HISTORY_STYLE}${POPUP_STYLE}</style></head>
 <body>
 ${tabsBar()}
-<main>${header(model)}${sections.join('')}</main>
+<main>${incompleteWarning(model)}${sections.join('')}</main>
 ${historyPanelHtml(model, writers)}
 ${popupHtml(e)}
 <script type="application/json" id="atelier-overview">${embedJson(model)}</script>

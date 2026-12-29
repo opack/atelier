@@ -290,6 +290,7 @@ L’historique de la page d’`atelier overview` (colonne « Historique » et «
 - **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
 - **Chantiers masqués** : l’historique d’un chantier clos, livré ou abandonné se lit avec « Montrer les clos ».
 - **Sans JavaScript** : la colonne « Historique » n’est pas montrée, seuls la période et « Sans chantier » se lisent.
+- **Commits sans chantier** : « Sans chantier » les liste tous, sans limite de nombre ni repli, réservations de numéros de la branche `atelier` comprises. En compagnon, ceux des deux dépôts se mêlent sans que la page dise de quel dépôt vient chacun.
 
 ### Les arguments sous PowerShell et cmd
 

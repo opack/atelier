@@ -105,10 +105,15 @@ export const TEXTS = {
   noRelations: 'Aucune relation à montrer',
   graphTitle: 'Graphe des relations entre chantiers',
   graphNotFound: 'introuvable',
-  graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
+  graphTableWins: 'Le tableau ci-dessus fait foi : des traits peuvent passer sous un nœud.',
+  // The table of the relations.
+  relationsTable: {
+    columns: { source: VOCABULARY.epicPlan.columns.workItem, relation: 'Relation', target: 'Chantier lié' },
+    noResult: 'Aucune relation ne correspond.',
+  },
   problems: PROBLEMS_PAGE_TEXTS,
   history: HISTORY_PAGE_TEXTS,
-  sections: { workItems: 'Chantiers', followUps: 'Suites ouvertes', problems: 'Incohérences', relations: 'Relations' },
+  sections: { workItems: 'Chantiers', followUps: 'Suites ouvertes', problems: 'Incohérences', relations: 'Relations', about: 'À propos' },
   tabs: 'Sections de la page',
   // Reasons of unavailability by code; an unknown code is shown as written.
   unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
@@ -123,7 +128,7 @@ export const TEXTS = {
     outOf: (total) => `sur ${total}`,
   },
   // The keys of the columns that are sorted in more than one way.
-  sortKeys: { number: 'N°', id: 'ID', closed: 'Clos le' },
+  sortKeys: { number: 'N°', id: 'ID' },
   // The table of the work items.
   workItems: {
     none: 'Aucun chantier',
@@ -152,14 +157,14 @@ export const TEXTS = {
     none: 'Aucune suite ouverte.',
     columns: {
       id: 'Suite',
-      origin: 'Chantier d’origine',
       epic: 'EPIC',
       text: 'Texte',
       state: 'État',
+      created: 'Créée le',
     },
+    originField: 'Chantier d’origine',
     // In the order of the list of the states.
     states: { open: 'Ouverte', ...RESUMED_STATES },
-    closedAt: (date) => `clos le ${date}`,
     dateUnknown: 'date inconnue',
     noResult: 'Aucune suite ne correspond.',
   },
