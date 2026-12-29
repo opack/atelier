@@ -225,3 +225,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Retenu : tests rouverts, code et revue 2 dans la portée « revue du chantier » ; le plan les décrit hors de « Tranches ».
 - Écarté : une tranche 4, que `atelier` ne sait pas commencer à ce stade et que `close-check` réclamerait.
 - Dans le modèle, `history.unattachedCount` est remplacé par `history.unattachedCommits`, des `HistoryCommit` du plus récent au plus ancien ; écarté : garder aussi le nombre, que la longueur donne.
+
+## 2026-12-29 (Claude) : tests des ajustements (D1, D2)
+- D1 : la modification des assertions figées sur `history.unattachedCount` s'étend à `history-decisions-command` (5) et `history-merges-command` (3), que la réouverture n'avait pas nommés ; écarté : garder aussi le nombre dans le modèle.
+- D2, forme que la spec laissait ouverte :
+  - « À propos » : dernière section, sous son `<h2>`, avec les textes de l'ancien en-tête ; l'avertissement d'une page incomplète est écrit une fois, avant la première section.
+  - Suites : colonnes Suite, EPIC, Texte, État, Créée le ; la date seule, ou « date inconnue ».
+  - Commits sans chantier : visibles sans déplier, après les débrayages ; un titre par jour, une ligne par commit (7 premiers caractères du hash, sujet, auteur).
+  - Relations : libellés actuels, triés par ordre alphabétique ; « (introuvable) » et « (suite F2) » dans la cellule du chantier lié.
+- Assertions figées changées, hors D1 : `overview-page-tabs`, `overview-page-history-panel`, `overview-page-problems` (cinquième onglet) ; `overview-page-follow-ups-table`, `overview-page-follow-ups-sort` (colonnes et boutons ; les cas de tri par « Chantier d'origine » disparaissent avec elle) ; `overview-page-links`, `overview-page-popup-opening` (lien et popup dans « Suite ») ; `overview-graph` (lignes du tableau au lieu des puces) ; `overview-page-history`, `history-command`, `history-companion-command`, `history-bypasses-command` (commits au lieu du nombre).
