@@ -205,7 +205,7 @@ export type HistorySection = {
   until: string
   incomplete: boolean
   mergesUnavailable: 'no-reference-branch' | null
-  unattachedCommits: HistoryCommit[]
+  unattachedCommits: UnattachedCommit[]
   workItems: HistoryWorkItem[]
   unattachedBypasses: HistoryBypass[]
 }
@@ -226,6 +226,12 @@ export type HistoryCommit = {
   committedAt: string
   author: string
   subject: string
+}
+
+// A commit without a work item. `kind`: the reservation of the number of an ADR, or of a work item that is
+// not known (that of a known one is in its `commits`), a commit with several parents, or any other one.
+export type UnattachedCommit = HistoryCommit & {
+  kind: 'adr-reservation' | 'work-item-reservation' | 'merge' | 'other'
 }
 
 // A human decision. `date`: a day (YYYY-MM-DD) as written in the document, or the full `committedAt`

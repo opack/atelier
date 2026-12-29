@@ -2,8 +2,8 @@
 // stands alone, without free variables.
 
 // Turns the links of `[data-tabs]` into tabs: only the section of the address is shown, the one that holds
-// its target, else the first one. The arrows go from a tab to the next in a loop, Home and End to the first
-// and the last, Space opens the focused one.
+// its target, else the first one, without its title, which the tab already says. The arrows go from a tab to
+// the next in a loop, Home and End to the first and the last, Space opens the focused one.
 export function startTabs(document) {
   const bar = document.querySelector('[data-tabs]')
   if (!bar) {
@@ -61,6 +61,7 @@ export function startTabs(document) {
     tab.setAttribute('aria-controls', sections[index].getAttribute('id'))
     sections[index].setAttribute('role', 'tabpanel')
     sections[index].setAttribute('aria-labelledby', tab.getAttribute('id'))
+    sections[index].querySelector('h2').hidden = true
   })
   bar.addEventListener('keydown', openByKey)
   view.addEventListener('hashchange', followAddress)

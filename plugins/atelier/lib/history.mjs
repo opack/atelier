@@ -5,6 +5,7 @@
 
 import { subjectIdentifier } from './conventions.mjs'
 import { declaredName } from './list-versions.mjs'
+import { NUMBER_REGISTRY_ADR_TYPE, readNumberRegistrySubject } from './registry.mjs'
 import { BYPASS_TRAILER } from './write-guard.mjs'
 
 const HISTORY_DAYS = 30
@@ -79,15 +80,23 @@ export function branchAttachments({ graph, refs, versions, referenceBranch }) {
   return new Map([...attached].filter(([hash]) => !delivered.has(hash)).map(([hash, ids]) => [hash, [...ids]]))
 }
 
+// What a commit without a work item is, `reservation` being what its subject reserves, if it does.
+function unattachedKind(reservation, parents) {
+  if (reservation) {
+    return reservation.id.startsWith(`${NUMBER_REGISTRY_ADR_TYPE} `) ? 'adr-reservation' : 'work-item-reservation'
+  }
+  return parents.length > 1 ? 'merge' : 'other'
+}
+
 // Order of the decisions of a same commit.
 const DECISION_KINDS = ['merge', 'closure', 'verdict', 'signature']
 
 // The actions a commit is shown as, [{ id (null when unattached), decision, bypass or commit }]: its
-// decisions and its bypass, otherwise the commit itself, attached by its subject (`id`). A bypass
-// belongs to the work item of the subject, else to those of the decisions, else to those of the
-// branches (`byBranch`), else to none. `date` of a decision: null when that of its document is
-// unreadable, absent for a merge, which its commit dates.
-function actionsOf({ commit, decisions, id, reasons, byBranch }) {
+// decisions and its bypass, otherwise the commit itself, attached by its subject (`id`), with its `kind`
+// when it is not. A bypass belongs to the work item of the subject, else to those of the decisions, else
+// to those of the branches (`byBranch`), else to none. `date` of a decision: null when that of its
+// document is unreadable, absent for a merge, which its commit dates.
+function actionsOf({ commit, kind, decisions, id, reasons, byBranch }) {
   const decided = [...decisions]
     .sort((a, b) => DECISION_KINDS.indexOf(a.kind) - DECISION_KINDS.indexOf(b.kind))
     .map(({ id: owner, kind, date, hash, ...value }) => ({ id: owner, decision: { kind, date: date ?? commit.committedAt, dateFromCommit: date === null, ...value, commit } }))
@@ -95,25 +104,27 @@ function actionsOf({ commit, decisions, id, reasons, byBranch }) {
   if (!owners.length) owners = byBranch ?? [null]
   const bypassed = reasons.length ? owners.map((owner) => ({ id: owner, bypass: { commit, reasons } })) : []
   const shown = [...decided, ...bypassed]
-  return shown.length ? shown : [{ id, commit }]
+  return shown.length ? shown : [{ id, commit: id ? commit : { ...commit, kind } }]
 }
 
 // The section, from `repositories`: [{ repository ('project' or 'companion'), template (commitFormat
 // that attaches its commits, null for none), shallow (history cut by a shallow clone), commits (those
-// of the window: { hash, committedAt, author, subject, message }, in the topological order of git),
-// decisions (firstDecisions of its documents, and the merges as { hash, id, kind }), attachments
-// (branchAttachments) }]. `knownIds` (has()): the known work items. `mergesUnavailable`: why the merges
-// cannot be read, null when they can. Work items, their decisions, bypasses and commits come most
-// recent first.
+// of the window: { hash, committedAt, parents, author, subject, message }, in the topological order of
+// git), decisions (firstDecisions of its documents, and the merges as { hash, id, kind }), attachments
+// (branchAttachments) }]. `knownIds` (has()): the known work items; the reservation of the number of one
+// is attached to it, whatever `template`. `mergesUnavailable`: why the merges cannot be read, null when
+// they can. Work items, their decisions, bypasses and commits come most recent first.
 export function historySection({ generatedAt, knownIds, repositories, mergesUnavailable = null }) {
   const entries = repositories.flatMap(({ repository, template, commits, decisions = [], attachments = new Map() }) => {
     const decided = Map.groupBy(decisions, ({ hash }) => hash)
-    return commits.map(({ hash, committedAt, author, subject, message = '' }) => {
-      const id = template === null ? null : subjectIdentifier(template, subject)
+    return commits.map(({ hash, committedAt, parents = [], author, subject, message = '' }) => {
+      const reservation = readNumberRegistrySubject(subject)
+      const id = reservation?.id ?? (template === null ? null : subjectIdentifier(template, subject))
       const commit = { repository, hash, committedAt, author: withoutAddresses(author), subject }
       // The bypasses are those of the project: a companion shows none.
       const reasons = repository === 'companion' ? [] : bypassReasons(message)
-      return { commit, decisions: decided.get(hash) ?? [], id: id && knownIds.has(id) ? id : null, reasons, byBranch: attachments.get(hash) }
+      const kind = unattachedKind(reservation, parents)
+      return { commit, kind, decisions: decided.get(hash) ?? [], id: id && knownIds.has(id) ? id : null, reasons, byBranch: attachments.get(hash) }
     })
   })
   // Stable sort: commits of the same second keep the topological order.

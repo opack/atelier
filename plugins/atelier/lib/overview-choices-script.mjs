@@ -1,0 +1,106 @@
+// The lists of the fields of a work item of the overview page. No import: the page embeds these functions as
+// text (String(fn)), so each one stands alone, without free variables.
+
+// Brings to life each field `[data-work-item-field]` of `document` as a `combobox`: its list, the one that it
+// controls, opens by the arrow of its `[data-choices]`, by the arrow keys or as it is typed in, reduced to the
+// choices `[data-choice]` whose words the field holds. A choice, by click or by the arrow keys and Enter, is
+// written in the field, which then sends `input`. Escape, or the focus leaving the field, closes the list.
+// `helpers`: { matchesWords, normalize }, those of overview-table-script.mjs.
+export function startChoices(document, helpers) {
+  function startField(field) {
+    const list = document.getElementById(field.getAttribute('aria-controls'))
+    const arrow = field.closest('[data-choices]').querySelector('button')
+    const options = [...list.querySelectorAll('[data-choice]')]
+    let active = null
+
+    // Announces `option` as the current choice; null announces none.
+    function announce(option) {
+      active?.setAttribute('aria-selected', 'false')
+      active = option
+      if (!option) {
+        field.removeAttribute('aria-activedescendant')
+        return
+      }
+      option.setAttribute('aria-selected', 'true')
+      field.setAttribute('aria-activedescendant', option.getAttribute('id'))
+      option.scrollIntoView({ block: 'nearest' })
+    }
+
+    function setOpen(open) {
+      list.hidden = !open
+      field.setAttribute('aria-expanded', String(open))
+    }
+
+    function close() {
+      announce(null)
+      setOpen(false)
+    }
+
+    // Shows the choices that the field asks for; the list stays closed without any.
+    function open() {
+      announce(null)
+      for (const option of options) {
+        option.hidden = !helpers.matchesWords(option.textContent, field.value, helpers.normalize)
+      }
+      setOpen(options.some((option) => !option.hidden))
+    }
+
+    function choose(option) {
+      field.value = option.getAttribute('data-choice')
+      const { Event } = document.defaultView
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+      close()
+    }
+
+    // Goes to the next choice shown (`step` 1) or to the previous one (-1), in a loop.
+    function move(step) {
+      const shown = options.filter((option) => !option.hidden)
+      const current = shown.indexOf(active)
+      const next = current === -1 && step < 0 ? shown.length - 1 : (current + step + shown.length) % shown.length
+      announce(shown[next])
+    }
+
+    function actByKey(event) {
+      const steps = { ArrowDown: 1, ArrowUp: -1 }
+      // With a modifier, the key belongs to the browser: Shift and an arrow select text.
+      const modified = event.ctrlKey || event.metaKey || event.shiftKey
+      if (Object.hasOwn(steps, event.key) && !modified) {
+        event.preventDefault()
+        if (list.hidden) {
+          open()
+        } else {
+          move(steps[event.key])
+        }
+      } else if (event.key === 'Enter' && active) {
+        event.preventDefault()
+        choose(active)
+      } else if (event.key === 'Escape') {
+        close()
+      }
+    }
+
+    // A press of the mouse on the arrow or in the list leaves the focus in the field.
+    for (const element of [arrow, list]) {
+      element.addEventListener('mousedown', (event) => event.preventDefault())
+    }
+    arrow.addEventListener('click', () => {
+      field.focus()
+      if (list.hidden) {
+        open()
+      } else {
+        close()
+      }
+    })
+    list.addEventListener('click', (event) => {
+      const option = event.target.closest('[data-choice]')
+      if (option) {
+        choose(option)
+      }
+    })
+    field.addEventListener('input', open)
+    field.addEventListener('keydown', actByKey)
+    field.addEventListener('focusout', close)
+  }
+
+  document.querySelectorAll('[data-work-item-field]').forEach(startField)
+}

@@ -124,6 +124,7 @@ export const TEXTS = {
     all: 'Tous',
     search: 'Recherche',
     reset: 'Réinitialiser',
+    choices: 'Liste des chantiers',
     shown: 'Lignes affichées :',
     outOf: (total) => `sur ${total}`,
   },

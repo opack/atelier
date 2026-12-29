@@ -12,6 +12,13 @@ export const TABLE_STYLE = [
   '.centered{text-align:center}',
   'td ul{margin:0;padding-left:1rem}',
   '[data-filters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
+  // The list of a field opens under it, above the table, and scrolls when it is long.
+  '.choices{position:relative;display:inline-flex;align-items:center;gap:.15rem}',
+  '[role=listbox]{position:absolute;top:100%;left:0;z-index:1;margin:0;padding:0;list-style:none;width:max-content;max-width:min(28rem,90vw);max-height:16rem;overflow-y:auto}',
+  '[role=listbox]{background:#fff;border:1px solid #555;box-shadow:0 2px 8px #0004}',
+  '[role=option]{padding:.2rem .5rem;cursor:pointer}',
+  '[role=option]:hover{background:#eef4fd}',
+  '[role=option][aria-selected=true]{background:#0b57d0;color:#fff}',
   // The buttons of the headers look like their text. The arrow of the sort follows aria-sort; its place
   // is kept beside the label, so that sorting does not change the width of a column.
   'th button{font:inherit;color:inherit;text-align:left;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}',
@@ -117,12 +124,17 @@ function sortKeysHtml(title, sortKeys, e) {
   return `${e(title)} <span class="sort-keys">${buttons.join('')}</span>`
 }
 
-// The header of a column: its title as its sort button, or followed by the buttons of its `sortKeys`.
-function headerHtml(column, title, e) {
-  const { key, sortKeys } = column
-  const content = sortKeys ? sortKeysHtml(title, sortKeys, e) : sortButtonHtml('value', title, e)
+// The title of a column as its sort button, followed by the buttons of its `sortKeys`, or alone when the
+// column does not sort.
+function headerContent({ sortKeys, unsorted }, title, e) {
+  if (unsorted) {
+    return e(title)
+  }
+  return sortKeys ? sortKeysHtml(title, sortKeys, e) : sortButtonHtml('value', title, e)
+}
 
-  return `<th scope="col"${columnAttributes(column)} aria-sort="none" data-column="${key}">${content}</th>`
+function headerHtml(column, title, e) {
+  return `<th scope="col"${columnAttributes(column)} aria-sort="none" data-column="${column.key}">${headerContent(column, title, e)}</th>`
 }
 
 // The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
@@ -131,8 +143,8 @@ function resultHtml(total, e) {
 }
 
 // A table with, above it, its controls and the number of rows shown. `columns`: in order,
-// { key, cell, sortKeys?, centered?, attributes? }, `sortKeys` naming the keys of `TEXTS.sortKeys` that sort
-// it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key; `id`:
+// { key, cell, sortKeys?, unsorted?, centered?, attributes? }, `sortKeys` naming the keys of `TEXTS.sortKeys`
+// that sort it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key; `id`:
 // that of the table, when something refers to it.
 export function tableHtml({ columns, titles, rows, controls, noResult, id }, e) {
   const heads = columns.map((column) => headerHtml(column, titles[column.key], e))
@@ -148,12 +160,21 @@ function filterList({ key, label, choices }, e) {
   return `<label>${e(label)} <select data-filter="${key}">${options.join('')}</select></label>`
 }
 
-// The field of a work item: it takes any text and proposes the `choices` [value, text]; `key` names its list.
+// One choice of the list of a field: the identifier of a work item and its title.
+function choiceHtml(listId, [id, title], e) {
+  return `<li role="option" id="${listId}-${e(id)}" aria-selected="false" data-choice="${e(id)}">${identifier(id, e)} ${e(title)}</li>`
+}
+
+// The field of a work item: it takes any text and proposes the `choices` [identifier, title] in a list of
+// the page, which `startChoices` (overview-choices-script.mjs) opens; `key` names that list. The arrow is
+// left out of the tab order: the down arrow key opens the list from the field.
 function workItemFieldHtml({ key, label, choices }, e) {
   const listId = `atelier-${key}-choices`
-  const options = choices.map(([value, text]) => `<option value="${e(value)}">${e(text)}</option>`)
+  const field = `<input type="text" role="combobox" aria-controls="${listId}" aria-expanded="false" aria-autocomplete="list" autocomplete="off" data-work-item-field>`
+  const arrow = `<button type="button" tabindex="-1" aria-controls="${listId}" aria-label="${e(TEXTS.filters.choices)}">▾</button>`
+  const list = `<ul role="listbox" id="${listId}" aria-label="${e(label)}" hidden>${choices.map((choice) => choiceHtml(listId, choice, e)).join('')}</ul>`
 
-  return `<label>${e(label)} <input type="text" list="${listId}" data-work-item-field></label><datalist id="${listId}">${options.join('')}</datalist>`
+  return `<span class="choices" data-choices><label>${e(label)} ${field}</label>${arrow}${list}</span>`
 }
 
 // The filter bar: the field of a work item { key, label, choices } when the table has one, the `lists`

@@ -21,13 +21,13 @@ export function matchesWords(text, query, normalize) {
   return wordsOf(query).every((typed) => textWords.some((word) => word.startsWith(typed)))
 }
 
-// Whether the work item `id`, of title `title`, is one that `query` asks for. A query shaped as an
-// identifier names that work item only (`TEC-1`, not `TEC-101`); any other one follows the rule of
-// `matchesWords` on the identifier and the title. `helpers`: { matchesWords, normalize }, the functions above.
-export function matchesIdentifier(id, title, query, helpers) {
+// Whether the work item `id`, of title `title`, is one that `query` asks for. The identifier of one of
+// `listedIds`, those that the field proposes, names that work item only (`TEC-1`, not `TEC-101`); any other
+// query follows the rule of `matchesWords` on the identifier and the title. `helpers`: { matchesWords,
+// normalize }, the functions above.
+export function matchesIdentifier(id, title, query, listedIds, helpers) {
   const typed = helpers.normalize(query)
-  const identifierShape = /^[a-z]+-\d+$/
-  if (identifierShape.test(typed)) {
+  if (listedIds.some((listed) => helpers.normalize(listed) === typed)) {
     return typed === helpers.normalize(id)
   }
   return helpers.matchesWords(id + ' ' + title, query, helpers.normalize)
@@ -117,6 +117,8 @@ export function startTable(element, helpers) {
   const shownCount = element.querySelector('[data-shown]')
   const noResult = element.querySelector('[data-no-result]')
 
+  const listedIds = [...element.querySelectorAll('[data-choice]')].map((choice) => choice.getAttribute('data-choice'))
+
   const columnOf = (header) => header.getAttribute('data-column')
   const filterKeyOf = (select) => select.getAttribute('data-filter')
 
@@ -170,7 +172,7 @@ export function startTable(element, helpers) {
 
   // Whether `row` names the work item that the field asks for, when the table has that field.
   function namesAskedWorkItem(row) {
-    return !workItemField || row.workItems.some(([id, title]) => helpers.matchesIdentifier(id, title, workItemField.value, helpers))
+    return !workItemField || row.workItems.some(([id, title]) => helpers.matchesIdentifier(id, title, workItemField.value, listedIds, helpers))
   }
 
   function showRows() {

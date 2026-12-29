@@ -1,9 +1,11 @@
-// The history in the page of the overview (FEAT-90): its window, told above the table of the work items, the
-// panel with one block per work item, and what has no work item. Pure: `e` (escaping), `link` (escaping, then
-// linking the identifiers), `utcDate` and `reasonText` (the text of a code of unavailability) are given by
-// the page, which avoids an import cycle; every datum of the model goes through `e` or `link`. The model
-// gives its lists already ordered, most recent first. The `data-` attributes are read by `startHistoryPanel`
+// The history in the page of the overview (FEAT-90): its window, told above the table of the work items, and
+// the panel with one block per work item. Pure: `e` (escaping), `link` (escaping, then linking the
+// identifiers), `utcDate` and `reasonText` (the text of a code of unavailability) are given by the page,
+// which avoids an import cycle; every datum of the model goes through `e` or `link`. The model gives its
+// lists already ordered, most recent first. The `data-` attributes are read by `startHistoryPanel`
 // (overview-history-script.mjs).
+
+import { VOCABULARY } from './vocabulary.mjs'
 
 export const HISTORY_PAGE_TEXTS = {
   window: (since, until) => `Colonne « Historique » : actions du ${since} au ${until}.`,
@@ -13,6 +15,16 @@ export const HISTORY_PAGE_TEXTS = {
     companion: (reason) => `Clôtures non disponibles : ${reason}.`,
   },
   unattached: 'Sans chantier (30 derniers jours)',
+  // The table of what has no work item (overview-page-unattached.mjs); the kinds in the order of its list.
+  unattachedColumns: { date: VOCABULARY.report.date, kind: 'Type', commit: 'Commit', description: 'Description', author: 'Auteur' },
+  kinds: {
+    other: 'Hors chantier',
+    bypass: 'Débrayage',
+    'work-item-reservation': 'Réservation de chantier',
+    'adr-reservation': 'Réservation d’ADR',
+    merge: 'Fusion',
+  },
+  noUnattached: 'Aucune ligne ne correspond.',
   openButton: (id, day) => `Historique de ${id}, dernière action le ${day}`,
   close: 'Fermer',
   workItem: (id, title) => (title === undefined ? id : `${id} : ${title}`),
@@ -28,7 +40,6 @@ export const HISTORY_PAGE_TEXTS = {
   bypass: (reasons, day, author) => `débrayage : ${reasons.join(' ; ')}, le ${day}, ${author}`,
   otherCommits: (count) => `Autres commits : ${count}`,
   commit: (subject, day, author) => `${subject}, le ${day}, ${author}`,
-  unattachedCommit: (shortHash, subject, author) => `${shortHash} ${subject}, ${author}`,
 }
 
 // The id of the panel, controlled by the buttons of the column « Historique ».
@@ -40,6 +51,11 @@ export const HISTORY_STYLE = [
   `#${HISTORY_PANEL_ID}{box-sizing:border-box;width:min(30rem,90vw);padding:.75rem 1rem;background:#fff;border-left:1px solid #555;box-shadow:0 0 8px #0004;overflow-wrap:anywhere}`,
   `#${HISTORY_PANEL_ID}>button{align-self:flex-end}`,
   `#${HISTORY_PANEL_ID}>div{overflow-y:auto}`,
+  // The types of what has no work item: the work done outside of one stands out.
+  '.pill[class*=kind-]{max-width:none}',
+  '.kind-other{--pill:#8a4b00;--pill-text:#fff}',
+  '.kind-bypass{--pill:#b3261e;--pill-text:#fff}',
+  '.kind-work-item-reservation,.kind-adr-reservation,.kind-merge{--pill:#dcdcdc}',
 ].join('')
 
 // The day of an ISO 8601 date in UTC (as `committedAt`), or of a day already written as such.
@@ -109,24 +125,4 @@ export function historyWindowHtml(model, { e, utcDate, reasonText }) {
   }
 
   return notes.map((note) => `<p>${e(note)}</p>`).join('')
-}
-
-const unattachedCommitText = ({ hash, subject, author }) => HISTORY_PAGE_TEXTS.unattachedCommit(hash.slice(0, 7), subject, author)
-
-// The commits `commits`, the most recent first, under one title per day in UTC.
-function commitsByDayHtml(commits, { e, link }) {
-  const days = [...Map.groupBy(commits, ({ committedAt }) => dayOf(committedAt))]
-
-  return days.map(([day, ofTheDay]) => `<h4>${e(day)}</h4>${list(ofTheDay.map(unattachedCommitText), link)}`).join('')
-}
-
-// The bypasses, then the commits without a work item, under their title; nothing without them.
-export function unattachedHistoryHtml(model, { e, link }) {
-  const { unattachedBypasses, unattachedCommits } = model.history
-  if (!unattachedBypasses.length && !unattachedCommits.length) {
-    return ''
-  }
-  const bypasses = unattachedBypasses.length ? list(unattachedBypasses.map(bypassText), link) : ''
-
-  return `<h3>${e(HISTORY_PAGE_TEXTS.unattached)}</h3>${bypasses}${commitsByDayHtml(unattachedCommits, { e, link })}`
 }

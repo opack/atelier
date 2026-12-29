@@ -5,19 +5,21 @@
 // `embedJson`. One executable script (the modules `lib/*-script.mjs`, ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
+import * as choicesScript from './overview-choices-script.mjs'
 import * as historyScript from './overview-history-script.mjs'
 import * as popupScript from './overview-popup-script.mjs'
 import * as script from './overview-script.mjs'
 import * as tableScript from './overview-table-script.mjs'
 import * as tabsScript from './overview-tabs-script.mjs'
 import { FOLLOW_UPS_STYLE, followUpsContent } from './overview-page-follow-ups.mjs'
-import { HISTORY_STYLE, historyPanelHtml, historyWindowHtml, unattachedHistoryHtml } from './overview-page-history.mjs'
+import { HISTORY_STYLE, historyPanelHtml, historyWindowHtml } from './overview-page-history.mjs'
 import { linkWriter } from './overview-page-links.mjs'
 import { POPUP_STYLE, popupHtml } from './overview-page-popup.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
 import { relationsTableHtml } from './overview-page-relations.mjs'
 import { TABLE_STYLE } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
+import { unattachedHistoryHtml } from './overview-page-unattached.mjs'
 import { WORK_ITEMS_STYLE, workItemsBody } from './overview-page-work-items.mjs'
 
 export { TEXTS, textOf }
@@ -118,12 +120,12 @@ function relationsContent(model, { link }) {
   return `${heading}${table}${graphSvg(layout, model)}<p>${e(TEXTS.graphTableWins)}</p>`
 }
 
-// What the page says of itself: its title, when and from what it was written.
+// What the page says of itself: when and from what it was written.
 function aboutContent(model) {
   const reference = model.referenceBranch === null ? TEXTS.noReferenceBranch : TEXTS.referenceBranch(model.referenceBranch)
   const facts = [TEXTS.generatedAt(utcDate(model.generatedAt)), textOf(TEXTS.mode, model.mode) ?? model.mode, reference]
 
-  return `<h2>${e(TEXTS.sections.about)}</h2><h1>${e(TEXTS.title)}</h1>${facts.map((fact) => `<p>${e(fact)}</p>`).join('')}`
+  return `<h2>${e(TEXTS.sections.about)}</h2>${facts.map((fact) => `<p>${e(fact)}</p>`).join('')}`
 }
 
 // Sections drawn by the page, in order, each one opened by its tab; an unavailable one is drawn in its own
@@ -191,12 +193,12 @@ const TABS_STYLE = [
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:0 1.5rem 1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
 
 // The one executable script: the functions of the embedded modules as written there, then the code that
-// starts the panel of the history, the tabs, the tables and the popup, judges the age at the display date and
+// starts the panel of the history, the tabs, the tables, the lists of their fields and the popup, judges the age at the display date and
 // marks the halted items by `textContent` (no datum of the model in it).
 function pageScript() {
   // The object that gives to a function of the page the functions that `module` exports.
   const helpersOf = (module) => `{ ${Object.keys(module).join(', ')} }`
-  const functions = [script, tableScript, popupScript, historyScript, tabsScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
+  const functions = [script, tableScript, choicesScript, popupScript, historyScript, tabsScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
   const run = `
 (function () {
   // Before the popup: Escape closes the panel only when the popup is not open.
@@ -205,6 +207,7 @@ function pageScript() {
   startTabs(document)
   var tableHelpers = ${helpersOf(tableScript)}
   document.querySelectorAll('[data-table]').forEach(function (element) { startTable(element, tableHelpers) })
+  startChoices(document, tableHelpers)
 
   var node = document.getElementById('atelier-overview')
   if (!node) { return }
