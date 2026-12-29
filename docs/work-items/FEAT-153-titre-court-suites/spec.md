@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_depends_on: FEAT-151
 rel_origin: FEAT-151
+spec_reviewed_at: 2026-12-29
 ---
 
 # FEAT-153 Titre court pour chaque suite de bilan
