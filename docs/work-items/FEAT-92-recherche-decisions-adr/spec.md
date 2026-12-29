@@ -3,8 +3,8 @@ id: FEAT-92
 type: FEAT
 title: Onglet ADR et recherche dans la vue d'ensemble
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+tdd: yes
+supervision: minimal    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-92-recherche-decisions-adr
 created_at: 2026-12-07
 signed_by:
@@ -29,15 +29,15 @@ Lot 7 d'EPIC-73, AC-11 (recherche dans les décisions et les ADR), élargi le 20
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
-La page reçoit un onglet « ADR », entre « Suites ouvertes » et « Incohérences ». **Il calque l'onglet « Chantiers » tel que FEAT-151 le livre** : compteurs par état, barre de filtres, nombre de lignes affichées, tri de chaque colonne, lignes et pastilles colorées, popup des identifiants, lignes masquées à l'ouverture, ligne atteinte par un lien. Ce que cette spec ne dit pas suit cet onglet ; elle ne décrit que ce qui est propre aux ADR. Les points marqués (Qn) sont des propositions à confirmer, voir §4.
+La page reçoit un onglet « ADR », entre « Suites ouvertes » et « Incohérences ». **Il calque l'onglet « Chantiers » tel que FEAT-151 le livre** : compteurs par état, barre de filtres, nombre de lignes affichées, tri de chaque colonne, lignes et pastilles colorées, popup des identifiants, lignes masquées à l'ouverture, ligne atteinte par un lien. Ce que cette spec ne dit pas suit cet onglet ; elle ne décrit que ce qui est propre aux ADR.
 
 **États.** Une ligne par numéro d'ADR. L'état se lit dans la branche de référence si l'ADR y est ; sinon c'est le plus avancé que donnent les branches connues et l'arbre courant (ordre : proposé, rejeté, accepté, remplacé).
 
 | État | Condition | À l'ouverture |
 |---|---|---|
 | Proposé | dans `adr/` d'un chantier | montré, en tête |
-| Accepté (en attente de livraison) (Q2) | dans le dossier des ADR d'une branche, absent de la branche de référence | montré |
-| Réservé (Q3) | numéro au registre, aucun fichier dans les branches connues ni dans l'arbre courant | montré |
+| Accepté (en attente de livraison) | dans le dossier des ADR d'une branche, absent de la branche de référence | montré |
+| Réservé | numéro au registre, aucun fichier dans les branches connues ni dans l'arbre courant | montré |
 | En vigueur | à la racine du dossier des ADR de la branche de référence | montré |
 | Remplacé | dans `superseded/` | masqué |
 | Rejeté | dans `adr/rejected/` d'un chantier | masqué |
@@ -71,14 +71,14 @@ La page reçoit un onglet « ADR », entre « Suites ouvertes » et « Incohére
 **Non disponible.** Sans branche de référence, l'onglet en donne la raison. Si le registre ne se lit pas, l'onglet reste montré, sans numéro réservé ni date de réservation, et le dit.
 
 Hors périmètre :
-- la recherche dans les `decisions.md` (Q1), à porter par un autre chantier ;
+- la recherche dans les `decisions.md`, à porter par un autre chantier ;
 - accepter ou rejeter un ADR depuis la page (rôle de `/atelier:adr`), et lire son texte dans la page ;
 - `atelier adr list`, inchangé.
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 - **Dépendance : FEAT-151** refond la page (onglets, tableaux, champ de chantier) et n'est pas fusionné ; ses tests sont rouverts le 2026-12-29 pour une seconde série d'ajustements. Relire cette spec contre sa version livrée avant de signer. Le code ne commence qu'après sa fusion, puis celle de `main` dans cette branche, qui date du 2026-12-07.
-- **EPIC-73 est à amender avant la signature.** Son AC-11 ne lit que la branche de référence, et son hors périmètre exclut les décisions des branches non fusionnées : l'onglet montre les ADR proposés de toutes les branches. Selon Q1, l'AC-11 se partage aussi entre deux lots.
+- **EPIC-73 est à amender avant la signature.** Son AC-11 ne lit que la branche de référence, et son hors périmètre exclut les décisions des branches non fusionnées : l'onglet montre les ADR proposés de toutes les branches. La recherche dans les `decisions.md`, que l'AC-11 demande aussi, passe à un autre lot.
 - **Appels git** : `otherBranchesPaths` (`lib/cli/adr-inventory.mjs`) lit déjà les dossiers d'ADR de toutes les branches en un nombre constant d'appels. S'y ajoutent une lecture groupée des textes et un `git log` de la branche du registre.
 - **Seul ajout au tableau partagé** : `startTable` ne cherche que dans les cellules affichées ; il lui faut un texte cherché sans être montré.
 - **Réservations** : reconnues par la règle de `registry.mjs`, comme FEAT-151 le fait pour `kind: adr-reservation`. L'historique de la page s'arrête à 30 jours, le registre se lit en entier.
@@ -89,11 +89,7 @@ Hors périmètre :
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-La description applique la réponse proposée à chacune.
-
-- **Q1. Où chercher dans les `decisions.md` ?** Proposé : un autre chantier. L'index doublerait presque le poids de la page, et une décision n'a ni numéro ni état : elle n'a pas sa place dans ce tableau.
-- **Q2. Un ADR accepté sur une branche, pas encore fusionné ?** Proposé : un état à part. C'est le pendant de « Clos (en attente de livraison) » pour un chantier, lui aussi montré à l'ouverture.
-- **Q3. Un numéro réservé dont l'ADR n'est poussé nulle part ?** Proposé : une ligne « Réservé », avec le titre et la date du registre, hors du compte des ADR proposés. Elle signale un travail resté sur un poste ou perdu. Aucun cas au 2026-12-29.
+Aucune.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
