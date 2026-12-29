@@ -78,3 +78,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Aucun test ne protège l'absence du double message de RD2 : un retour en arrière ne donnerait qu'un message redondant.
   - Le contrat de `planForm` dit que `tdd` vaut `null` « when not declared » ; c'est aussi le cas d'une valeur refusée.
 - Bilan de la revue : RD2 réglé, aucun point nouveau.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
