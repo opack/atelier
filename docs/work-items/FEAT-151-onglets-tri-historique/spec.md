@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-29
-tests_commit: 
+tests_commit: f10ca35
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -182,3 +182,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-27 : les relations deviennent un tableau avec tri et filtres ; le graphe reste à FEAT-117.
   - Hors périmètre : le titre court des suites, qui change le format des bilans.
 - 2026-12-29 : tests rouverts (gel quitté : 01ec68f) : RD9 à RD13, AC-1, AC-8, AC-10, AC-18, AC-22 à AC-27 : ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
+- 2026-12-29 : tests regelés : f10ca35
