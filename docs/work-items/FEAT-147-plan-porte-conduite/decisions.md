@@ -217,3 +217,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : un passage d'`overfit-checker`, aucun bloquant.
 - OD8, corrigé : `supervisionInForce` et `supervisionLabel` perdent trois précautions contre des cas qu'aucune commande ne produit. Conséquence : un `slice_supervision` écrit à la main dans un EPIC ne serait plus ignoré.
 - OD9, corrigé : le commentaire de la réexportation de `SUPERVISION_LABELS` dans `lib/spec.mjs` dit que seuls des tests figés la lisent ; elle part à la réouverture de la tranche 5. Écarté : rouvrir les tests maintenant pour deux imports.
+
+## 2026-12-29 : tranche 4, tests existants, dossier de décisions et formes
+- D11 : une réouverture pour les tests qui décrivent l'ancienne trace de `set-tdd` (amendements) : 4 retirés, déjà remplacés, et le cas « TDD » d'un cinquième. Écarté : garder ce cas, qui n'arrive plus.
+- D12 : le regroupement « TDD écarté à la signature » (`signedWithoutTdd`) part en tranche 5, avec le champ `tdd` de la spec qu'il lit. Écarté : le retirer en tranche 4, avec quatre fichiers de tests de plus à rouvrir.
+- D13 : en `light` et `full`, seules une entrée marquée `(Claude)` et une entrée illisible rendent le dossier à présenter. Écarté : y ajouter toute tranche sans TDD, qui présenterait de nouveau à l'utilisateur son propre choix. Limite : des lignes de test perdues pendant la revue du chantier figurent au dossier sans le rendre à présenter.
+- D14 : `set-tdd` avec la valeur déjà en vigueur le dit et n'écrit rien, comme `set-supervision`. Écarté : écrire une entrée qui ne change rien.
+- D15 : clé `toPresent` à la racine de `atelier decisions --json` ; code 2 pour un refus dû à l'état du chantier, 0 pour une valeur déjà en vigueur ; entrée `## AAAA-MM-JJ : TDD de la tranche N : …` ; une tranche unique est nommée « tranche 1 ».
