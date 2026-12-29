@@ -253,4 +253,33 @@ describe('atelier decisions: whether the dossier is to be presented', () => {
       assert.equal(decisions.toPresent, expected, `--ai : ${expected}`)
     }
   })
+
+  it('en light comme en full, pas à présenter quand une preuve ponctuelle du plan n’est citée par aucune entrée marquée, bien que signalée au dossier [FEAT-147 AC-12]', () => {
+    const proof = 'test/old.test.mjs › ancien nom absent'
+    const plan = `# Plan : ${ID}\n\n## Tranches\n1. Tout — AC couverts : AC-1 — TDD : oui — Supervision : full\n\n## Preuves ponctuelles\n- L’ancien nom a disparu : \`${proof}\` — écrite en tranche 1, retirée en tranche 1\n`
+    for (const level of ['light', 'full']) {
+      const { entries, toPresent } = decisionsOf(atReview(level, { drafted: { 'plan.md': plan } }))
+      assert.deepEqual(entries.map(({ category, reference }) => ({ category, reference })), [{ category: 4, reference: proof }], level)
+      assert.match(entries[0].problems.join('\n'), /non marqué Claude/, level)
+      assert.equal(toPresent, false, level)
+    }
+  })
+
+  it('en light comme en full, à présenter quand le commit de début ou de fin d’une tranche sans TDD est introuvable, son code modifié étant inconnu [FEAT-147 AC-12]', () => {
+    const unknownCommit = '0123456789abcdef0123456789abcdef01234567'
+    const plan = `# Plan : ${ID}\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : oui — Supervision : full\n2. Deux — AC couverts : AC-1 — TDD : non (rendu visuel) — Supervision : full\n`
+    for (const level of ['light', 'full']) {
+      for (const [bound, start, end] of [['début', unknownCommit, null], ['fin', null, unknownCommit]]) {
+        const label = `${bound} introuvable, ${level}`
+        const directory = atReview(level, { drafted: { 'plan.md': plan } })
+        setHeader(directory, ID, { slice: '2', slice_base: start ?? headOf(directory), slice_tdd: 'no' })
+        commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat: two')
+        setHeader(directory, ID, { ...WHOLE, slice_base: end ?? headOf(directory), slice_tdd: '' })
+        const decisions = decisionsOf(directory)
+        assert.deepEqual(referencesOf(decisions, 3), ['tranche 2'], label)
+        assert.match(entryOf(decisions, 'tranche 2').problems.join('\n'), /introuvable/, label)
+        assert.equal(decisions.toPresent, true, label)
+      }
+    }
+  })
 })
