@@ -90,10 +90,14 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| Aucun | | |
+| RD9. L'en-tête de la page se répète au-dessus de chaque section (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | spec amendée (AC-1, AC-22, AC-24) |
+| RD10. Les lignes des suites n'ont pas la couleur de leur état (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-follow-ups.mjs` | spec amendée (AC-25) |
+| RD11. « Chantier d'origine » répète l'identifiant de la suite (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-follow-ups.mjs` | spec amendée (AC-10, AC-18, AC-26) |
+| RD12. Les commits sans chantier sont comptés, pas montrés (demande de l'utilisateur) | `plugins/atelier/lib/history.mjs`, `overview-page-history.mjs` | spec amendée (AC-8, AC-23) |
+| RD13. La liste à puces des relations est trop longue (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | spec amendée (AC-10, AC-27) |
 
 - Informations :
   - Un chantier connu mais absent du tableau aurait un bloc dans le panneau sans bouton pour l'ouvrir (lu dans le code, aucun cas sur ce dépôt).
   - `overview-page-work-items.test.mjs` compte 396 lignes : à scinder au prochain ajout.
   - AC-2 et AC-21 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
-- Bilan de la revue : aucun point ; les 23 critères sont couverts, `atelier follow-ups` et la page donnent les mêmes 169 suites, la fusion de `main` n'a rien à relire.
+- Bilan de la revue : aucun point du relecteur ; cinq ajustements demandés par l'utilisateur en essayant la page (RD9 à RD13) ; les 23 critères sont couverts, `atelier follow-ups` et la page donnent les mêmes 169 suites, la fusion de `main` n'a rien à relire.

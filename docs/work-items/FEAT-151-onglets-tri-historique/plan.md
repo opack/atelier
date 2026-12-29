@@ -33,6 +33,14 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 2. Tableaux : tri par clé (N° et ID, EPIC puis lot), centrage, majuscules de la popup ; suites avec pastilles, chantier sans branche, « clos le » sous l'origine et champ « Chantier d'origine » — AC couverts : AC-10, AC-11, AC-12, AC-17, AC-18, AC-19, AC-20, AC-21, AC-23 — TDD : oui
 3. Navigation : colonne et panneau « Historique » à la place de la section, période au-dessus du tableau, « Sans chantier » dans « Incohérences », onglets et bandeau — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-22, AC-23 — TDD : oui
 
+## Ajustements de la revue du chantier
+Menés pendant cette revue (RD9 à RD13), sans tranche de plus : atelier ne sait pas en rouvrir une après la dernière. Tests rouverts, code, puis revue 2 du chantier.
+- Onglet « À propos » ; avertissement d'une page incomplète au-dessus de chaque section : AC-1, AC-22, AC-24.
+- Suites : couleur des lignes, lien et popup sur la partie chantier de l'identifiant, colonne « Créée le » : AC-10, AC-18, AC-25, AC-26.
+- Commits sans chantier, listés par jour : `lib/history.mjs`, `types/overview.d.ts` et le rendu : AC-8, AC-23.
+- Relations en tableau : nouveau module `lib/overview-page-relations.mjs` : AC-10, AC-27.
+- Documentation : skill `overview`, `site/reference/` (commandes, limites, mises à jour).
+
 ## Preuves ponctuelles
 <!-- Tests qui ne valident que ce chantier (migration, renommage, forme retirée, valeurs d'avant un REF) et qui ne se réécrivent pas en invariant durable : retirés de la suite avant la revue de la dernière tranche qui livre du code. « Aucune. » s'il n'y en a pas. Une preuve nomme un test, jamais un groupe (describe).
 - <ce qu'elle prouve> : `fichier › nom` — écrite en tranche N, retirée en tranche M -->

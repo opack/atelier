@@ -219,3 +219,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 (Claude) : RD6 écarté, les protections contre un bandeau ou un panneau absent restent
 - Contexte : la revue de la tranche 3 les jugeait sans cas réel ; leur retrait, essayé, met au rouge deux tests d'`overview-script-mark`, qui lancent le script de la page sur un document réduit, sans bandeau ni panneau.
 - Écarté : les retirer en complétant ce document dans des tests antérieurs au chantier, pour six lignes de code.
+
+## 2026-12-29 (Claude) : conduite des ajustements de la revue du chantier (RD9 à RD13)
+- Contexte : l'utilisateur les veut dans ce chantier, par amendement, puis un nouveau cycle.
+- Retenu : tests rouverts, code et revue 2 dans la portée « revue du chantier » ; le plan les décrit hors de « Tranches ».
+- Écarté : une tranche 4, que `atelier` ne sait pas commencer à ce stade et que `close-check` réclamerait.
+- Dans le modèle, `history.unattachedCount` est remplacé par `history.unattachedCommits`, des `HistoryCommit` du plus récent au plus ancien ; écarté : garder aussi le nombre, que la longueur donne.
