@@ -39,7 +39,8 @@ FEAT-143 a rendu les tableaux de la page exploitables. À l'usage, le 2026-12-28
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
-**Onglets.** Un bandeau, qui reste visible en haut de la fenêtre pendant le défilement, porte quatre onglets : Chantiers, Suites ouvertes, Incohérences, Relations. Une seule section est montrée à la fois, Chantiers à l'ouverture.
+**Onglets.** Un bandeau, qui reste visible en haut de la fenêtre pendant le défilement, porte cinq onglets : Chantiers, Suites ouvertes, Incohérences, Relations, À propos. Une seule section est montrée à la fois, Chantiers à l'ouverture.
+- « À propos » porte ce que disait l'en-tête de la page : son titre, la date de génération, le mode et la branche de référence. L'avertissement d'une page peut-être incomplète reste visible au-dessus de chaque section.
 - Suivre un lien vers une ligne ouvre l'onglet de cette ligne, puis l'amène à l'écran sous le bandeau.
 - L'adresse de la page retient l'onglet ouvert : recharger la page le rouvre.
 - Une section non disponible garde son onglet, avec sa raison.
@@ -48,19 +49,19 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - Le bouton ouvre un panneau latéral avec le contenu actuel du bloc de ce chantier, dans son ordre actuel : décisions et débrayages, du plus récent au plus ancien, puis les autres commits, repliés.
 - Le panneau n'est pas modal. Il se ferme par son bouton, par Échap (qui ferme d'abord la popup d'un identifiant, si elle est ouverte), quand un lien est suivi ou quand on change d'onglet ; ouvrir celui d'un autre chantier remplace son contenu (SD5).
 - La colonne se trie par la date de la dernière action.
-- Ce qui n'est rattaché à aucun chantier (débrayages, nombre de commits) se lit à la fin d'« Incohérences », sous le titre « Sans chantier (30 derniers jours) », sans compter comme une incohérence (SD4).
+- Ce qui n'est rattaché à aucun chantier (débrayages, commits) se lit à la fin d'« Incohérences », sous le titre « Sans chantier (30 derniers jours) », sans compter comme une incohérence (SD4). Les commits sont groupés par jour, du plus récent au plus ancien, chacun avec son identifiant court, la première ligne de son message et son auteur.
 - La période couverte se lit au-dessus du tableau, avec les mentions « Historique incomplet » ou « Fusions non disponibles » : une cellule vide ne doit pas passer pour une absence d'action (SB2).
 - Les chantiers clos restent masqués à l'ouverture, leur historique aussi : « Montrer les clos » les donne (SD7).
 
-**Tri des deux tableaux.**
+**Tri des tableaux.**
 
 | Colonne | Tri |
 |---|---|
-| Identifiant, Suite, Chantier d'origine | au choix, par numéro (FIX-8 avant FEAT-74) ou par ID (type par ordre alphabétique, puis numéro : FEAT-74 avant FIX-8) |
+| Identifiant, Suite, et les deux chantiers d'une relation | au choix, par numéro (FIX-8 avant FEAT-74) ou par ID (type par ordre alphabétique, puis numéro : FEAT-74 avant FIX-8) |
 | EPIC | par numéro d'EPIC, puis par lot croissant dans chaque EPIC, quel que soit le sens du tri ; sans lot en dernier. Dans « Suites ouvertes », le lot est celui du chantier d'origine |
 | État | inchangé : l'ordre du parcours, pas l'alphabet |
 
-L'en-tête des colonnes d'identifiants porte deux boutons, « N° » et « ID », chacun croissant, décroissant, puis ordre par défaut ; celui de Chantier d'origine en a un troisième, « Clos le ». Pour une suite, le numéro de la suite départage dans les deux cas (F2 avant F10). Seul le bouton de la clé active porte la flèche du tri (SD6). Les autres colonnes gardent leur tri.
+L'en-tête des colonnes d'identifiants porte deux boutons, « N° » et « ID », chacun croissant, décroissant, puis ordre par défaut. Pour une suite, le numéro de la suite départage dans les deux cas (F2 avant F10). Seul le bouton de la clé active porte la flèche du tri (SD6). Les autres colonnes gardent leur tri.
 
 **État d'une suite.** Il vient du chantier qui la reprend (`rel_origin: <ID>/Fn`), dans la page comme dans `atelier follow-ups`, par une seule règle :
 
@@ -77,19 +78,27 @@ L'en-tête des colonnes d'identifiants porte deux boutons, « N° » et « ID »
 
 **Tableau des suites.**
 - L'état est une pastille, avec les libellés et les couleurs du tableau des chantiers, plus « Ouverte ». Le chantier qui reprend la suite est cité à côté, sans sa branche, qui se lit dans sa ligne. Une liste à puces, chaque chantier avec sa pastille, ne sert que s'ils sont plusieurs.
-- La colonne « Close le » disparaît : la date se lit sous l'identifiant, dans Chantier d'origine (« clos le 2026-11-23 »), et reste triable.
+- La ligne prend la couleur de son état, comme dans le tableau des chantiers ; une suite ouverte n'en a pas.
+- Les colonnes « Chantier d'origine » et « Close le » disparaissent. Dans l'identifiant d'une suite (TEC-1/F2), la partie TEC-1 mène à la ligne de ce chantier et ouvre sa popup.
+- Une colonne « Créée le », triable, donne la date de clôture du chantier d'origine : c'est son bilan qui crée la suite.
 - Le filtre par état ne propose que les états présents dans le tableau (SD9).
 - Le filtre par chantier d'origine devient un champ de saisie qui propose les identifiants présents avec leur titre. Un identifiant exact ne montre que les suites de ce chantier (TEC-1, pas TEC-101) ; toute autre saisie suit la règle de mots de la recherche, sur l'identifiant et le titre (SD1).
+
+**Tableau des relations.** Il remplace la liste à puces, avec les mêmes relations (celles dont une extrémité au moins n'est pas close), et trois colonnes : Chantier, Relation, Chantier lié.
+- Chaque identifiant mène à sa ligne et ouvre sa popup ; « introuvable » et la suite d'origine (« suite F1 ») restent dits à côté du chantier lié.
+- Recherche, filtre par relation et filtre par chantier, qui retient les relations où il est d'un côté ou de l'autre, selon la règle du champ « Chantier d'origine ».
+- Le graphe reste dessous, inchangé.
 
 **Popup.** Les libellés des relations commencent par une majuscule.
 
 **Mise en forme.** Le contenu des colonnes Identifiant, EPIC, Lot et État du tableau des chantiers est centré, en-têtes compris.
 
-Sans JavaScript, les quatre sections sont montrées à la suite et le bandeau porte des liens vers elles ; la colonne « Historique » est masquée, l'historique n'étant pas accessible, et les commandes de tri et de filtre restent inactives comme aujourd'hui.
+Sans JavaScript, les cinq sections sont montrées à la suite et le bandeau porte des liens vers elles ; la colonne « Historique » est masquée, l'historique n'étant pas accessible, et les commandes de tri et de filtre restent inactives comme aujourd'hui.
 
 Hors périmètre :
 - le rafraîchissement de la page, automatique ou par bouton : exclu par EPIC-73 (§5), à traiter dans un chantier à part après amendement de l'EPIC ;
-- le graphe des relations (FEAT-117) ;
+- le graphe des relations (FEAT-117, dont la spec, qui dit la liste « inchangée », sera à amender : la référence devient le tableau) ;
+- un titre court par suite : il change le format des bilans, dans un chantier à part, qui le montrera aussi dans cette page ;
 - la règle de fermeture des suites (sauf le cas de l'abandon, ci-dessus), et l'arbre où chaque commande les juge (arbre courant pour `atelier follow-ups`, branche de référence pour la page).
 
 ## 3. Points techniques identifiés
@@ -99,6 +108,7 @@ Hors périmètre :
 - L'AC-10 d'EPIC-73 est amendé en ce sens le 2026-12-28.
 - `closeRefusal` (`atelier close-follow-up`) appelle aussi `followUpState`.
 - Le contenu de chaque panneau est écrit dans la page à la génération, invisible.
+- Dans le modèle, `history.unattachedCount` devient la liste des commits sans chantier (`HistoryCommit`) ; `schemaVersion` reste à 4, pas encore livrée, et l'annonce le dit.
 - Le reste de la page vient de données déjà dans le modèle (lots, dates de l'historique).
 - JavaScript de page dans des modules de `lib/` sans import, embarqués fonction par fonction (ADR 0034).
 - Les rangs de tri restent calculés à la génération et posés en attributs `data-`.
@@ -120,9 +130,9 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-5 : Étant donné une section non disponible, quand son onglet est ouvert, alors il montre la raison.
 - [ ] AC-6 : Étant donné un chantier qui a des actions sur la période et un autre qui n'en a aucune, quand la page est générée, alors la colonne « Historique » du premier porte un bouton daté de sa dernière action, celle du second est vide, et la page n'a plus ni section ni onglet « Historique ». La date est celle du commit.
 - [ ] AC-7 : Étant donné ce bouton, quand il est activé, alors un panneau montre les décisions et débrayages du chantier, du plus récent au plus ancien, puis ses autres commits repliés ; Échap ou son bouton le ferme et rend le focus au bouton d'origine ; suivre un lien ou changer d'onglet le ferme ; popup ouverte, un premier Échap ne ferme qu'elle.
-- [ ] AC-8 : Étant donné des débrayages et des commits sans chantier, quand la page est générée, alors ils se lisent dans l'onglet « Incohérences » sous « Sans chantier (30 derniers jours) », et « Aucune incohérence » s'affiche toujours s'il n'y en a pas ; sans aucun, ce titre est absent.
+- [ ] AC-8 : Étant donné des débrayages et des commits sans chantier, quand la page est générée, alors ils se lisent dans l'onglet « Incohérences » sous « Sans chantier (30 derniers jours) », et « Aucune incohérence » s'affiche toujours s'il n'y en a pas ; sans aucun, ce titre est absent. Les commits y sont groupés par jour UTC, du plus récent au plus ancien, chacun avec son identifiant court, la première ligne de son message et son auteur.
 - [ ] AC-9 : Étant donné un historique incomplet, ou dont les fusions ne sont pas disponibles, quand la page est générée, alors la période et la mention correspondante se lisent au-dessus du tableau des chantiers, sans rien ouvrir ; historique complet, la période seule.
-- [ ] AC-10 : Étant donné FIX-8, FEAT-74 et FEAT-9, quand la colonne Identifiant est triée par numéro croissant, alors l'ordre est FIX-8, FEAT-9, FEAT-74 ; par ID croissant, FEAT-9, FEAT-74, FIX-8. Même règle pour Suite et Chantier d'origine, FEAT-9/F2 venant avant FEAT-9/F10. Le bouton de la clé active est le seul à porter la flèche et à être annoncé comme actif.
+- [ ] AC-10 : Étant donné FIX-8, FEAT-74 et FEAT-9, quand la colonne Identifiant est triée par numéro croissant, alors l'ordre est FIX-8, FEAT-9, FEAT-74 ; par ID croissant, FEAT-9, FEAT-74, FIX-8. Même règle pour Suite et pour les deux chantiers d'une relation, FEAT-9/F2 venant avant FEAT-9/F10. Le bouton de la clé active est le seul à porter la flèche et à être annoncé comme actif.
 - [ ] AC-11 : Étant donné des chantiers de deux EPIC avec et sans lot, quand la colonne EPIC est triée dans un sens puis dans l'autre, alors les EPIC s'inversent, les lots restent croissants dans chaque EPIC, les chantiers sans lot les suivent, et les chantiers sans EPIC restent en dernier ; de même pour les suites, par le lot de leur chantier d'origine.
 - [ ] AC-12 : Étant donné les deux tableaux, quand la colonne État est triée, alors l'ordre est celui de FEAT-143 pour les chantiers, et le même, précédé de « Ouverte », pour les suites.
 - [ ] AC-13 : Étant donné des suites sans chantier qui les reprend, reprise par un abandonné, par un brouillon, par un prêt, par un en cours, et par un brouillon et un en cours, quand `atelier follow-ups --json` et `atelier overview --json` sont lancées sur la branche de référence, alors les deux donnent les mêmes états : `open`, `open`, `draft`, `ready`, `in-progress`, `in-progress`, et chaque chantier de `by` a son `state` ; la sortie texte les écrit en français.
@@ -130,19 +140,23 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-15 : Étant donné une suite reprise par un seul chantier, abandonné sur sa seule branche, quand les deux commandes sont lancées depuis la branche de référence, alors son état est `open` et `atelier close-follow-up` accepte de la fermer ; reprise par un brouillon, la fermeture est refusée avec un message qui donne l'état « brouillon ».
 - [ ] AC-16 : Étant donné une branche en retard sur la branche de référence, où un chantier qui reprend une suite est livré, quand `atelier follow-ups --json` y est lancée, alors la suite est `delivered` ; sans branche de référence, la commande répond, et une suite reprise par un chantier signé et pas commencé est `signed`.
 - [ ] AC-17 : Étant donné une suite ouverte, une reprise par un brouillon et une par deux chantiers, quand la page est générée, alors leurs états sont des pastilles aux libellés des chantiers, le chantier est cité sans branche, et seule la troisième a une liste à puces ; le filtre par état ne propose que les états présents.
-- [ ] AC-18 : Étant donné le tableau des suites, quand la page est générée, alors la date de clôture se lit sous l'identifiant du chantier d'origine, sans colonne à part, et le bouton « Clos le » trie par cette date, les dates inconnues en dernier.
+- [ ] AC-18 : Étant donné le tableau des suites, quand la page est générée, alors la date de clôture du chantier d'origine se lit dans la colonne « Créée le », qui se trie, les dates inconnues en dernier, et le tableau n'a plus de colonne « Chantier d'origine ».
 - [ ] AC-19 : Étant donné la popup d'un chantier qui a des relations, quand elle s'ouvre, alors chacun de ses libellés commence par une majuscule.
 - [ ] AC-20 : Étant donné le champ « Chantier d'origine », quand l'utilisateur saisit un identifiant, un numéro ou un mot du titre, alors seules les suites des chantiers d'origine correspondants sont montrées ; la saisie exacte « TEC-1 » ne montre pas les suites de TEC-101 ; vidé ou réinitialisé, il ne filtre plus ; ses suggestions donnent identifiant et titre.
 - [ ] AC-21 : Étant donné le tableau des chantiers, quand la page est ouverte, alors les colonnes Identifiant, EPIC, Lot et État sont centrées (vérifié dans un navigateur à la revue).
-- [ ] AC-22 : Étant donné la page sans JavaScript, quand elle est ouverte, alors ses quatre sections sont lisibles à la suite, le bandeau mène à chacune et la colonne « Historique » n'est pas montrée.
-- [ ] AC-23 : Étant donné un titre, un sujet de commit ou un auteur qui contient du HTML, quand il est montré dans le panneau, une suggestion ou une pastille, alors il s'affiche comme du texte.
+- [ ] AC-22 : Étant donné la page sans JavaScript, quand elle est ouverte, alors ses cinq sections sont lisibles à la suite, le bandeau mène à chacune et la colonne « Historique » n'est pas montrée.
+- [ ] AC-23 : Étant donné un titre, un sujet de commit ou un auteur qui contient du HTML, quand il est montré dans le panneau, la liste des commits sans chantier, une suggestion ou une pastille, alors il s'affiche comme du texte.
+- [ ] AC-24 : Étant donné la page ouverte, quand l'onglet « À propos » est choisi, alors il montre le titre de la page, la date de génération, le mode et la branche de référence, et aucun autre onglet ne les montre ; si le remote n'a pas été récupéré, l'avertissement se lit dans chaque onglet.
+- [ ] AC-25 : Étant donné une suite ouverte et une reprise par un chantier en cours, quand la page est générée, alors la ligne de la seconde a la couleur des chantiers en cours et celle de la première n'en a pas (rendu vérifié dans un navigateur à la revue).
+- [ ] AC-26 : Étant donné la suite TEC-1/F2, quand son identifiant est montré dans le tableau, alors seule la partie TEC-1 est un lien vers la ligne de TEC-1, et ouvre la popup de TEC-1 au survol et au focus.
+- [ ] AC-27 : Étant donné des relations de plusieurs sortes, dont une vers un chantier introuvable et une vers une suite, quand l'onglet « Relations » est ouvert, alors chacune est une ligne Chantier, Relation, Chantier lié, avec ces mentions ; les trois colonnes se trient, le filtre par relation, la recherche et le champ « Chantier » restreignent les lignes, « TEC-1 » donnant les relations où TEC-1 est d'un côté ou de l'autre, pas celles de TEC-101 ; sans relation, « Aucune relation à montrer » s'affiche.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
 - Sécurité / autorisation : page locale en lecture seule ; toute donnée passe par l'échappement unique (AC-23)
 - Performance : changement d'onglet, tri et filtre sans délai perceptible sur 150 chantiers et 170 suites, vérifié dans un navigateur à la revue
-- Accessibilité : onglets au clavier selon le modèle ARIA `tablist`, sens du tri annoncé par `aria-sort` et clé active (N°, ID ou Clos le) par `aria-pressed`, panneau qui prend puis rend le focus, état jamais porté par la seule couleur, contraste AA
+- Accessibilité : onglets au clavier selon le modèle ARIA `tablist`, sens du tri annoncé par `aria-sort` et clé active (N° ou ID) par `aria-pressed`, panneau qui prend puis rend le focus, état jamais porté par la seule couleur, contraste AA
 - Données personnelles : N/A, aucune donnée de plus que la page actuelle
 - Compatibilité : navigateurs à jour, sans dépendance ni réseau ; `schemaVersion` à 4
 
@@ -160,3 +174,10 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
 - 2026-12-28 : tests regelés : 324a01e
 - 2026-12-28 : tests rouverts (gel quitté : 324a01e) (Claude) : OD4, AC-1 : le focus rendu à l'onglet après un clic, un retour en arrière ou une flèche vers l'onglet déjà ouvert n'est vérifié par aucun test
 - 2026-12-28 : tests regelés : 01ec68f
+- 2026-12-28 : ajustements demandés par l'utilisateur à la revue du chantier, en essayant la page. Pourquoi : ce sont des retouches de ce que ce chantier livre, pas un autre sujet.
+  - AC-1, AC-22, AC-24 : l'en-tête passe dans un cinquième onglet, « À propos », parce qu'il se répétait au-dessus de chaque section ; seul l'avertissement d'une page incomplète reste partout.
+  - AC-25 : les lignes des suites prennent la couleur de leur état, comme celles des chantiers.
+  - AC-10, AC-18, AC-26 : la colonne « Chantier d'origine » disparaît, son identifiant étant déjà dans celui de la suite, qui porte le lien et la popup ; la date devient la colonne « Créée le », une suite naissant dans le bilan de clôture.
+  - AC-8 : les commits sans chantier sont listés, et non plus comptés.
+  - AC-27 : les relations deviennent un tableau avec tri et filtres ; le graphe reste à FEAT-117.
+  - Hors périmètre : le titre court des suites, qui change le format des bilans.
