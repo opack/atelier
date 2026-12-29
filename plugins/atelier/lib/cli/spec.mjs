@@ -109,9 +109,10 @@ export function commandSign() {
     process.exit(2)
   }
   const { data } = workItem.spec
+  // Provisional, while the spec carries the level: the project default in an empty or absent field.
+  const takesDefaultSupervision = !data.supervision && !isEpicHeader(data)
   const { specPath } = updateSpec(projectRoot, config, {
-    // Provisional, while the spec carries the level: the project default in an empty or absent field.
-    ...(!data.supervision && !isEpicHeader(data) ? { supervision: config.supervision || DEFAULT_SUPERVISION } : {}),
+    ...(takesDefaultSupervision ? { supervision: config.supervision || DEFAULT_SUPERVISION } : {}),
     status: 'signed',
     signed_by: signer,
     signed_at: today(),

@@ -102,8 +102,12 @@ function slashed(path) {
 // Supervision of the work item for the summaries: the level in force and, apart, the problem of the
 // default of the project (`supervisionDefaultProblem`); all null without a spec.
 function supervisionFacts(projectRoot, config, workItem) {
-  if (!workItem?.spec) return { supervision: null, supervisionProblem: null, supervisionDefaultProblem: null }
-  return { ...supervisionInForce(workItem.spec.data), supervisionDefaultProblem: configSupervisionProblem(config, configFileLabel(projectRoot, config)) }
+  if (!workItem?.spec) {
+    return { supervision: null, supervisionProblem: null, supervisionDefaultProblem: null }
+  }
+  const inForce = supervisionInForce(workItem.spec.data)
+  const supervisionDefaultProblem = configSupervisionProblem(config, configFileLabel(projectRoot, config))
+  return { ...inForce, supervisionDefaultProblem }
 }
 
 // The spec problems that count as gaps of the spec: the configuration problem is reported on its own line.

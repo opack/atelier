@@ -3,8 +3,6 @@
 
 import { isEpicHeader } from './integration.mjs'
 
-// ---------- Supervision level ----------
-
 export const SUPERVISION_LEVELS = ['full', 'light', 'minimal']
 export const DEFAULT_SUPERVISION = 'full'
 
@@ -37,11 +35,11 @@ export function configSupervisionProblem(config, configLabel) {
 }
 
 // The supervision in force of a work item, from its spec header: the level the CLI wrote there
-// (`slice_supervision`), as { supervision, supervisionProblem }. Both are null while none is written and
-// for an EPIC, which has none; another value gives a problem and never a fallback.
+// (`slice_supervision`), as { supervision, supervisionProblem }. Both are null while none is written: an
+// EPIC has no level because no command writes one to it. Another value gives a problem and never a fallback.
 export function supervisionInForce(data) {
-  const value = String(data.slice_supervision ?? '').trim()
-  if (!value || isEpicHeader(data)) {
+  const value = data.slice_supervision
+  if (!value) {
     return { supervision: null, supervisionProblem: null }
   }
   if (SUPERVISION_LEVELS.includes(value)) {
@@ -64,7 +62,7 @@ export const SUPERVISION_LABELS = Object.freeze({
 // because of a problem is shown as invalid.
 export function supervisionLabel({ supervision, supervisionProblem, type }) {
   if (supervision) {
-    return SUPERVISION_LABELS[supervision] ?? null
+    return SUPERVISION_LABELS[supervision]
   }
   return supervisionProblem && !isEpicHeader({ type }) ? SUPERVISION_LABELS.invalid : null
 }

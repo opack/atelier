@@ -8,7 +8,7 @@ import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { configSupervisionProblem, declared, specSupervisionProblem } from './supervision.mjs'
 
-// Re-exported for the readers of a spec that show its level.
+// Re-exported only for frozen tests, which read it from here: to remove when they are next reopened.
 export { SUPERVISION_LABELS } from './supervision.mjs'
 
 // ---------- Spec completeness and amendments ----------
