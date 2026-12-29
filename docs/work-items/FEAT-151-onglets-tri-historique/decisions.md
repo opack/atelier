@@ -258,3 +258,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Tableau des chantiers signés : Chantier, Dernier commit, À l'arrêt ; le nombre de jours reste jugé à l'affichage.
 - Les titres de section restent dans la page et le script des onglets les masque ; écarté : les retirer, ce qui laisserait cinq sections sans titre sans JavaScript.
 - Champ de chantier : modèle ARIA `combobox` ; un identifiant exact est celui d'un chantier de la liste, tout autre texte suit la règle de mots ; écarté : garder `<datalist>`, qui ne s'ouvre pas dans tous les navigateurs.
+
+## 2026-12-29 (Claude) : tests de la seconde série
+- La liste du champ suit la règle de mots même pour un identifiant exact : « TEC-1 » propose TEC-1 et TEC-101, le tableau ne garde que TEC-1 ; écarté : la même règle que le tableau, qui obligerait à effacer pour voir les voisins.
+- Un clic dans la popup d'un identifiant ferme le panneau « Historique », comme tout clic en dehors ; écarté : une exception pour une popup qui se lit au survol.
+- La liste se ferme aussi quand le focus quitte le champ ; la flèche rend le focus au champ ; aucun choix n'est annoncé avant la première touche fléchée.
+- Module `lib/overview-choices-script.mjs`, une fonction `startChoices(document, helpers)` ; `matchesIdentifier` reçoit en plus les identifiants de la liste.
+- Assertions figées changées : `history-command`, `overview-contract` (`kind`) ; `overview-page-history` (tableau, ordre par date) ; `overview-page-problems` (lignes au lieu de puces) ; `overview-page-tabs` (« Vue d'ensemble » retirée) ; `overview-page-follow-ups-filters`, `overview-page-relations` (« TEC-10 » montre TEC-101, liste de la page) ; `overview-page-popup-opening` (repère du pointeur) ; `architecture-embedded-scripts` (exemples) ; `helpers-overview-table` (plus de `<datalist>`).
