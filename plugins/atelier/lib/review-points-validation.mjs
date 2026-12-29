@@ -231,5 +231,5 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
   if (supervision === 'full') {
     return result('user', 'supervision full : validée par l’utilisateur')
   }
-  return result(null, 'niveau de supervision inconnu : aucune validation par l’IA')
+  return result(null, 'aucun niveau de supervision en vigueur : le plan reste à faire accepter (/atelier:plan)')
 }
