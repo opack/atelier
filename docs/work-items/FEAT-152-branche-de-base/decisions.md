@@ -89,3 +89,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-29 : ADR 0080 acceptée par Opack
 
 ## 2026-12-29 : ADR 0081 acceptée par Opack
+
+## 2026-12-29 : ADR 0083 acceptée par Opack
