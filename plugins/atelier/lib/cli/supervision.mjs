@@ -1,6 +1,7 @@
 // `atelier set-supervision <level> [reason]`: the level in force of the slice in progress, or of the review
 // of the whole work item.
 
+import { FIXED_NAMES } from '../common.mjs'
 import { currentSlice, WORK_ITEM_REVIEW } from '../slices.mjs'
 import { conductChangeRefusal, supervisionEntryTitle, SUPERVISION_LEVELS } from '../supervision.mjs'
 import { findProjectRoot, requireConfig, today } from './common.mjs'
@@ -34,5 +35,5 @@ export function commandSetSupervision([level, ...reasonWords]) {
   updateSpec(projectRoot, config, { slice_supervision: level })
   const title = supervisionEntryTitle(slice === WORK_ITEM_REVIEW ? null : slice, inForce, level, vocabulary)
   addConductEntry(workItem, { date: today(), title, reason: reasonWords.join(' ').trim() }, vocabulary)
-  console.log(`Supervision de ${scope} : ${level}.`)
+  console.log(`Supervision de ${scope} : ${level}. Commite la spec et ${FIXED_NAMES.decisions}.`)
 }

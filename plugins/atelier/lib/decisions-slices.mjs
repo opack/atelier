@@ -109,11 +109,14 @@ export function sliceRecords({ slices, planText, signedWithoutTdd, signatureLine
     return [...lost, { ...all, forUser: unknown.length > 0 }]
   }
   const planned = sliceTddReasons(planText, vocabulary)
+  const plannedWithTdd = planSlices(planText, vocabulary).filter(({ tdd }) => tdd === 'yes').map(({ number }) => number)
   return slices.flatMap(({ number, unknown, lost }) => {
     const entry = planned.get(number)
     const problems = unknown ? [unknownBound([number])] : []
     if (!entry) {
       problems.push('tranche retirée du plan')
+    } else if (plannedWithTdd.includes(number)) {
+      problems.push(`raison absente du plan, qui prévoyait le TDD : voir ${FIXED_NAMES.decisions}`)
     } else if (!entry.reason) {
       problems.push(`le plan ne donne pas la raison (« ${plan.tdd} : ${plan.no} (raison) »)`)
     }

@@ -237,9 +237,10 @@ export function commandSetTdd(words) {
   updateSpec(projectRoot, config, { slice_tdd: value })
   const title = tddEntryTitle(slice, value, vocabulary)
   addConductEntry(workItem, { date: today(), title, reason: reasonWords.join(' ').trim(), ai }, vocabulary)
-  console.log(value === 'yes'
+  const outcome = value === 'yes'
     ? 'Tranche en TDD : tests écrits, commités et figés avant l’implémentation.'
-    : 'Tranche sans TDD : pas de phase tests d’abord imposée.')
+    : 'Tranche sans TDD : pas de phase tests d’abord imposée.'
+  console.log(`${outcome} Commite la spec et ${FIXED_NAMES.decisions}.`)
 }
 
 export function commandTestsChanged() {
