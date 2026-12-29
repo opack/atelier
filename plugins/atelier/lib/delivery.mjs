@@ -1,5 +1,6 @@
 // Delivery of a work item to the client, followed in a companion only (ADR 0078): what may be written
-// in the header of its spec (`delivered_at`) and what the overview says of it.
+// in the header of its spec (`delivered_at`), what the overview says of it, and the rule of the proof
+// by git that its reviewed code is in the reference branch of the project.
 // Pure functions: no access to the disk, git or the environment.
 
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
@@ -28,6 +29,11 @@ export function isDelivered(delivery) {
   return DELIVERED_CODES.includes(delivery?.code)
 }
 
+// A done work item whose delivery is not known without asking git.
+export function awaitsProof(header) {
+  return header.status === 'done' && deliveryOf(header) === null
+}
+
 // Why the delivery of the work item `id` cannot be recorded, from its spec header, or null.
 export function deliveryRefusal(id, header) {
   const status = header.status || 'draft'
@@ -41,4 +47,128 @@ export function deliveryRefusal(id, header) {
     return `${id} n’a rien à livrer chez le client (SPIKE, ou EPIC sans branche d’intégration).`
   }
   return null
+}
+
+// ---------- Proof by git ----------
+
+// Why git cannot verify a delivery, by code.
+export const UNVERIFIABLE_CAUSES = {
+  'commit-not-found': 'commit revu introuvable',
+  'no-reference-branch': 'branche de référence inconnue',
+  'incomplete-history': 'historique incomplet',
+  timeout: 'délai dépassé',
+  'git-failed': 'échec de git',
+}
+
+export function unverifiable(cause) {
+  return { code: 'unverifiable', cause }
+}
+
+// A SHA-1 or SHA-256 hash in full: a name that git would resolve is not a reviewed commit.
+export function isFullHash(value) {
+  return /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(value ?? '')
+}
+
+// The graph printed by `git rev-list --parents`: Map commit → parents.
+export function parseGraph(output) {
+  return new Map(output.split('\n').filter(Boolean).map((line) => {
+    const [commit, ...parents] = line.split(' ')
+    return [commit, parents]
+  }))
+}
+
+// The commits of `graph` reached from `starts`, without entering those of `excluded`.
+function reachable(graph, starts, excluded = new Set()) {
+  const found = new Set()
+  const toVisit = [...starts]
+  while (toVisit.length) {
+    const commit = toVisit.pop()
+    if (!found.has(commit) && !excluded.has(commit)) {
+      found.add(commit)
+      toVisit.push(...(graph.get(commit) ?? []))
+    }
+  }
+  return found
+}
+
+// `commit` and its ancestors.
+export function ancestorsOf(graph, commit) {
+  return reachable(graph, [commit])
+}
+
+// A common ancestor of `commit` and the reference branch (`inReference`: its commits) that no other one
+// descends from, or null.
+export function mergeBaseOf(graph, commit, inReference) {
+  const own = reachable(graph, [commit], inReference)
+  const boundary = [...new Set([...own].flatMap((child) => (graph.get(child) ?? []).filter((parent) => inReference.has(parent))))]
+  const older = reachable(graph, boundary.flatMap((common) => graph.get(common) ?? []))
+  return boundary.find((common) => !older.has(common)) ?? null
+}
+
+// The commits printed with their files by `git log` or `git diff-tree` under `-z --name-only` and a
+// format starting with %x00: [{ header, files }].
+export function commitsWithFiles(output) {
+  const commits = []
+  let isHeader = false
+  for (const field of output.split('\0')) {
+    if (field === '') {
+      isHeader = true
+    } else if (isHeader) {
+      commits.push({ header: field, files: [] })
+      isHeader = false
+    } else {
+      commits.at(-1).files.push(field.replace(/^\n/, ''))
+    }
+  }
+  return commits
+}
+
+// The states of the reference branch where the code may be found, among `history` (its first-parent
+// commits, oldest first): those that touch one of the `files` (a Set) of the work item, once all of them
+// have been touched, leaving out the commits that the reviewed one already holds (`held`).
+export function statesToTry(history, held, files) {
+  const untouched = new Set(files)
+  return history.filter((state) => {
+    if (held.has(state.commit)) {
+      return false
+    }
+    const touched = state.files.filter((file) => files.has(file))
+    for (const file of touched) {
+      untouched.delete(file)
+    }
+    return touched.length > 0 && untouched.size === 0
+  })
+}
+
+// The proofs given by `output`, the answers of `git merge-tree --stdin --no-messages` to `simulations`
+// ([{ id, tree }], `tree` being the one of the state merged into), in their order: Map id → proof. A work
+// item is proven when a merge without conflict gives the tree of the state; with a simulation left
+// without a whole answer, it is unverifiable for `cause`.
+export function proofsFromSimulations(simulations, output, cause = 'timeout') {
+  // Each answer ends with an empty field: the last piece is empty, or an answer cut short.
+  const answers = output.split('\0\0').slice(0, -1)
+  const proofs = new Map()
+  simulations.forEach(({ id, tree }, position) => {
+    if (proofs.get(id)?.code === 'proven') {
+      return
+    }
+    if (position >= answers.length) {
+      proofs.set(id, unverifiable(cause))
+      return
+    }
+    const [clean, merged] = answers[position].split('\0')
+    proofs.set(id, { code: clean === '1' && merged === tree ? 'proven' : 'not-proven' })
+  })
+  return proofs
+}
+
+// One line per cause for the deliveries that git cannot verify, `proofs` being Map id → proof.
+export function unverifiableWarnings(proofs) {
+  const idsByCause = new Map()
+  for (const [id, { code, cause }] of proofs) {
+    if (code === 'unverifiable') {
+      idsByCause.set(cause, [...(idsByCause.get(cause) ?? []), id])
+    }
+  }
+  return [...idsByCause].map(([cause, ids]) => `Livraison non vérifiable pour ${ids.join(', ')} : ${UNVERIFIABLE_CAUSES[cause]}.`)
 }

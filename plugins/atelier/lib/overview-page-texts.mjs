@@ -1,6 +1,7 @@
 // Texts of the page of the overview (FEAT-87). Pure: the texts of the sections « Incohérences » and « Historique »
 // are kept with their sections.
 
+import { UNVERIFIABLE_CAUSES } from './delivery.mjs'
 import { HISTORY_PAGE_TEXTS } from './overview-page-history.mjs'
 import { PROBLEMS_PAGE_TEXTS } from './overview-page-problems.mjs'
 import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
@@ -58,11 +59,7 @@ export const TEXTS = {
   },
   causes: {
     // Why git cannot verify a delivery.
-    'commit-not-found': 'commit revu introuvable',
-    'no-reference-branch': 'branche de référence inconnue',
-    'incomplete-history': 'historique incomplet',
-    timeout: 'délai dépassé',
-    'git-failed': 'échec de git',
+    ...UNVERIFIABLE_CAUSES,
     // Why a work item cannot start.
     'not-found': (cause) => `${cause.dependency} : introuvable`,
     abandoned: (cause) => `${cause.dependency} : abandonnée`,

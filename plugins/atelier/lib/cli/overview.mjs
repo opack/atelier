@@ -8,6 +8,8 @@ import { renderOverviewPage } from '../overview-page.mjs'
 import { explorerFor } from '../list-open.mjs'
 import { fetchWarning } from '../pointer-fetch.mjs'
 import { launch } from './list-open.mjs'
+import { unverifiableWarnings } from '../delivery.mjs'
+import { deliveryProofs } from './delivery.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { clearBaseRefCache, currentBranch } from './identifiers.mjs'
@@ -24,6 +26,12 @@ const DEFAULT_PAGE = join('.atelier', 'overview.html')
 // Revision of the committed tree of the reference branch: its full ref, or HEAD when it is the current
 // branch; undefined when the reference branch is unknown.
 const referenceRevision = ({ referenceBranch, branch, fullRefs }) => (referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch))
+
+// Full ref of the branch `name` among the refs read (`branchRefs`), or undefined.
+function fullRefOf(branchRefs, name) {
+  const found = branchRefs.find(({ branch }) => branch === name)
+  return found && `refs/${found.local ? 'heads' : 'remotes'}/${found.branch}`
+}
 
 // Reports of the work items done in the reference branch: Map id → text, read in one batch in the
 // repository holding the documents. An object missing from the tree has no entry.
@@ -81,6 +89,13 @@ export async function commandOverview(argumentList) {
   const projectBranches = project
     ? { refs: project.branchRefs, referenceBranch: referenceFromRefs(projectRoot, project.branchRefs, project.symrefs) }
     : { refs: branchRefs, referenceBranch }
+  // In a companion, git is asked whether the code of the done work items reached the reference branch.
+  const proofs = project
+    ? deliveryProofs(projectRoot, versions, { referenceRef: fullRefOf(project.branchRefs, projectBranches.referenceBranch) })
+    : new Map()
+  for (const line of unverifiableWarnings(proofs)) {
+    console.error(line)
+  }
   const model = overviewModel({
     index,
     versions,
@@ -94,6 +109,7 @@ export async function commandOverview(argumentList) {
     generatedAt,
     historyInput: historyInputs(projectRoot, config, generatedAt, index, referenceRevision({ referenceBranch, branch, fullRefs }), { ...projectBranches, versions }),
     problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf, projectRefs: project?.branchRefs }),
+    deliveryProofs: proofs,
   })
   if (parsed.mode === 'json') {
     console.log(JSON.stringify(model, null, 2))
