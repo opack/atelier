@@ -156,7 +156,7 @@ describe('page of the overview: the tab kept by the address', () => {
 describe('page of the overview: what the page says of itself', () => {
   const generatedModel = (fields) => ({ ...MODEL, generatedAt: '2026-12-09T08:15:00.000Z', ...fields })
 
-  it('le titre de la page, sa date de génération, son mode et sa branche de référence ne se lisent que dans « À propos » [FEAT-151 AC-24]', () => {
+  it('la date de génération de la page, son mode et sa branche de référence se lisent dans « À propos », qui ne montre rien d’autre, et dans aucun autre onglet [FEAT-151 AC-24]', () => {
     const EXAMPLES = [
       { fields: {}, mode: 'Mode : projet', reference: 'Branche de référence : origin/main' },
       { fields: { mode: 'companion', referenceBranch: null }, mode: 'Mode : compagnon', reference: 'Aucune branche de référence' },
@@ -165,15 +165,29 @@ describe('page of the overview: what the page says of itself', () => {
     for (const { fields, mode, reference } of EXAMPLES) {
       const document = openPage(generatedModel(fields))
       const tabs = tabsReader(document)
-      const facts = ['Vue d’ensemble', 'Généré le 2026-12-09 08:15 UTC', mode, reference]
+      const facts = ['Généré le 2026-12-09 08:15 UTC', mode, reference]
 
       for (const name of NAMES) {
         tabs.open(name)
         const pageText = shownText(document.querySelector('body'))
         assert.deepEqual(facts.filter((fact) => pageText.includes(fact)), name === 'À propos' ? facts : [], name)
       }
-      const aboutText = shownText(tabs.sectionOf('À propos'))
-      assert.deepEqual(facts.filter((fact) => aboutText.includes(fact)), facts, aboutText)
+      assert.equal(shownText(tabs.sectionOf('À propos')), facts.join(' '))
+    }
+  })
+
+  it('aucun onglet ne montre de titre de section, même non disponible : l’onglet choisi le dit déjà [FEAT-151 AC-1, AC-24]', () => {
+    const unavailable = [{ section: 'relations', reason: 'refs-unreadable' }]
+
+    for (const fields of [{}, { unavailable }]) {
+      const document = openPage(generatedModel(fields))
+      const tabs = tabsReader(document)
+
+      for (const name of NAMES) {
+        tabs.open(name)
+        const shownTitles = [...document.querySelectorAll('section h2')].filter(isShown).map((title) => title.textContent)
+        assert.deepEqual(shownTitles, [], `onglet « ${name} »`)
+      }
     }
   })
 

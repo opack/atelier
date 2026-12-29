@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { shownText } from './helpers-overview-dom.mjs'
+import { clickWithMouse, shownText } from './helpers-overview-dom.mjs'
 import {
   accessibleName,
   activityOf,
@@ -239,6 +239,28 @@ describe('page of the overview: closing the panel of the history', () => {
       assert.equal(history.isOpen(), true, `avant : ${name}`)
       act()
       assert.equal(history.isOpen(), false, name)
+      assert.equal(expandedState(button), 'false', name)
+      assert.equal(hasFocus(button), false, `focus après : ${name}`)
+    }
+  })
+
+  it('un clic hors du panneau le ferme sans rendre le focus au bouton ; un clic dedans le laisse ouvert [FEAT-151 AC-7]', () => {
+    const { document, history, hasFocus } = open()
+    const button = history.buttonOf('FEAT-20')
+    const table = tableReader(document, 'Identifiant')
+    const textInPanel = [...history.panel.querySelectorAll('li')].find((item) => item.textContent.includes('serveur arrêté'))
+    const INSIDE = { texte: textInPanel, repli: history.panel.querySelector('summary') }
+    const OUTSIDE = { texte: table.cell('FEAT-20', 'Titre'), 'bouton de tri': table.headers.get('Titre') }
+
+    for (const [name, element] of Object.entries(OUTSIDE)) {
+      history.pressButtonOf('FEAT-20')
+      for (const [insideName, insideElement] of Object.entries(INSIDE)) {
+        clickWithMouse(insideElement)
+        assert.equal(history.isOpen(), true, `dans le panneau : ${insideName}`)
+      }
+
+      clickWithMouse(element)
+      assert.equal(history.isOpen(), false, `hors du panneau : ${name}`)
       assert.equal(expandedState(button), 'false', name)
       assert.equal(hasFocus(button), false, `focus après : ${name}`)
     }

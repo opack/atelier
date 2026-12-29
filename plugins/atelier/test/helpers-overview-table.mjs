@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
+import { choicesReader } from './helpers-overview-choices.mjs'
 import { chooseOption, chosenOption, click, documentOf, isShownInSection, shownText, shownTexts, typeText } from './helpers-overview-dom.mjs'
 import { pageScripts } from './helpers-overview-page.mjs'
 import { openTabOf, openWindow, scrollToAnchor } from './helpers-overview-window.mjs'
@@ -73,12 +74,14 @@ export function tableReader(document, firstColumn) {
 
   const list = (label) => only([...section.querySelectorAll('select')].filter((select) => labelOf(select, section) === label), `liste « ${label} »`)
   const inputs = () => [...section.querySelectorAll('input')]
-  const searchField = () => only(inputs().filter((input) => !input.hasAttribute('list')), 'champ de recherche')
-  const suggestionField = (label) => only(inputs().filter((input) => input.hasAttribute('list') && labelOf(input, section) === label), `champ à suggestions « ${label} »`)
+  const isWorkItemField = (input) => input.hasAttribute('data-work-item-field')
+  const searchField = () => only(inputs().filter((input) => !isWorkItemField(input)), 'champ de recherche')
+  const suggestionField = (label) => only(inputs().filter((input) => isWorkItemField(input) && labelOf(input, section) === label), `champ à suggestions « ${label} »`)
   const counter = (label) => only(counters().filter((candidate) => candidate.label === label), `compteur « ${label} »`)
   const button = (text) => only(buttonsOutsideTable().filter((candidate) => textOf(candidate) === text), `bouton « ${text} »`)
-  // Its text is free: the only button that is neither a counter nor « Montrer les clos ».
-  const resetButton = () => only(buttonsOutsideTable().filter((candidate) => !/\d|Montrer les clos/.test(textOf(candidate))), 'bouton de remise à zéro')
+  // Its text is free: the only button that is neither a counter, nor « Montrer les clos », nor the arrow of a field.
+  const isArrow = (candidate) => candidate.hasAttribute('aria-controls')
+  const resetButton = () => only(buttonsOutsideTable().filter((candidate) => !/\d|Montrer les clos/.test(textOf(candidate)) && !isArrow(candidate)), 'bouton de remise à zéro')
 
   function assertColumn(column) {
     assert.ok(headers.has(column), `colonne « ${column} » absente : ${[...headers.keys()].join(' | ')}`)
@@ -112,11 +115,12 @@ export function tableReader(document, firstColumn) {
     return Object.fromEntries([...headers.keys()].map((column, index) => [column, shownText(cells[index])]))
   }
 
-  // The suggestions of the field `label`, in order: [value, text].
+  // The suggestions of the field `label`, in order, once its arrow has opened them: [identifier, title].
   function suggestions(label) {
-    const suggestionList = section.ownerDocument.getElementById(suggestionField(label).getAttribute('list'))
-    assert.equal(suggestionList?.localName, 'datalist', `suggestions du champ « ${label} »`)
-    return [...suggestionList.querySelectorAll('option')].map((option) => [option.value, textOf(option)])
+    openTabOf(section)
+    const choices = choicesReader(suggestionField(label))
+    choices.pressArrow()
+    return choices.shownChoices()
   }
 
   // `act` as the reader does it: once the tab of the table is open.
@@ -137,6 +141,8 @@ export function tableReader(document, firstColumn) {
     searchField,
     suggestionField,
     suggestions,
+    // The list of the field `label` and its gestures, once the tab of the table is open.
+    choicesOf: (label) => choicesReader(suggestionField(label)),
 
     shownIds: () => cellsOfShownRows().map((cells) => textOf(cells[0])),
     // What the shown rows show: the text of each cell.

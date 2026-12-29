@@ -31,7 +31,7 @@ describe('atelier overview --json, history section', () => {
       until: history.until,
       incomplete: false,
       mergesUnavailable: null,
-      unattachedCommits: [{ repository: 'project', hash: unattachedHash, committedAt: commit.committedAt, author: 'Test', subject: 'sans identifiant' }],
+      unattachedCommits: [{ repository: 'project', hash: unattachedHash, committedAt: commit.committedAt, author: 'Test', subject: 'sans identifiant', kind: 'other' }],
       workItems: [{
         id: 'FEAT-1',
         decisions: [],
@@ -202,6 +202,42 @@ describe('commits attached by their subject', () => {
     assert.deepEqual(attachedSubjects(history), [])
     assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la description', 'docs(work-items): [FEAT-1] format par défaut'])
     assert.match(result.stderr, /commitFormat.*<titre>/)
+  })
+})
+
+describe('kinds of the commits without a work item', () => {
+  it('chacun porte sa sorte : réservation d’ADR, réservation d’un chantier inconnu, commit de fusion, ou autre, même quand son sujet ressemble à une réservation [FEAT-151 AC-28]', () => {
+    const directory = historyRepository()
+    commitAt(directory, 'chore: outillage', { at: beforeNow(9) })
+    commitAt(directory, 'reserve FEAT-99, à relire', { at: beforeNow(8) })
+    commitAt(directory, 'reserve FEAT-99 · Chantier inconnu', { at: beforeNow(7) })
+    commitAt(directory, 'reserve ADR 0086 · Une décision', { at: beforeNow(6) })
+    git(directory, 'switch', '-q', '-c', 'essai')
+    commitAt(directory, 'chore: essai', { at: beforeNow(5) })
+    git(directory, 'switch', '-q', 'main')
+    gitAt(directory, { at: beforeNow(4) }, 'merge', '-q', '--no-ff', '-m', 'Merge branch essai', 'essai')
+
+    const { history } = historyOf(directory)
+    assert.deepEqual(history.unattachedCommits.map(({ subject, kind }) => [subject, kind]), [
+      ['Merge branch essai', 'merge'],
+      ['chore: essai', 'other'],
+      ['reserve ADR 0086 · Une décision', 'adr-reservation'],
+      ['reserve FEAT-99 · Chantier inconnu', 'work-item-reservation'],
+      ['reserve FEAT-99, à relire', 'other'],
+      ['chore: outillage', 'other'],
+    ])
+  })
+
+  it('la réservation d’un chantier connu est dans les commits de ce chantier, pas parmi ceux sans chantier, quel que soit commitFormat [FEAT-151 AC-29]', () => {
+    for (const config of [{}, { commitFormat: null }]) {
+      const directory = historyRepository(config)
+      commitAt(directory, 'reserve FEAT-1 · Essai', { at: beforeNow(9) })
+      commitAt(directory, 'reserve FEAT-99 · Chantier inconnu', { at: beforeNow(8) })
+
+      const { history } = historyOf(directory)
+      assert.deepEqual(attachedCommits(history, 'FEAT-1').map(({ subject }) => subject), ['reserve FEAT-1 · Essai'], JSON.stringify(config))
+      assert.deepEqual(unattachedSubjects(history), ['reserve FEAT-99 · Chantier inconnu'], JSON.stringify(config))
+    }
   })
 })
 

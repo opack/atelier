@@ -5,10 +5,13 @@ import {
   emit,
   INTERNAL,
   isElement,
+  isFocusable,
   isShown,
   isShownInSection,
+  moveFocus,
   NO_MODIFIER_KEY,
   onlyOffered,
+  pageOf,
   TestControl,
   TestElement,
   TestLink,
@@ -26,17 +29,18 @@ export { chosenOption, isShown, isShownInSection }
 //   (the window, see helpers-overview-window.mjs);
 // - element: getAttribute, hasAttribute, setAttribute, removeAttribute, classList (add, remove), hidden,
 //   textContent, localName, parentNode, firstChild, ownerDocument, insertBefore, appendChild, closest,
-//   querySelector, querySelectorAll, addEventListener, scrollIntoView, focus, click, and to place it, without any
-//   layout here: offsetWidth, getBoundingClientRect (all zeros), style (left and top, apart from the attribute);
+//   querySelector, querySelectorAll, addEventListener, dispatchEvent (an `Event` of the window), scrollIntoView,
+//   focus, click, and to place it, without any layout here: offsetWidth, getBoundingClientRect (all zeros), style
+//   (left and top, apart from the attribute);
 // - button, input, select and option only: disabled, value; link only: hash, read only;
 // - list given by querySelectorAll: index, length, forEach, iteration (not the other methods of an array);
-// - event: type, target, preventDefault; for a click or a key, altKey, ctrlKey, metaKey and shiftKey, not
-//   pressed; for the pointer and the focus, relatedTarget; for a key, key. It bubbles up to the window.
+// - event: type, target, preventDefault; for a click, a press of the mouse or a key, altKey, ctrlKey, metaKey and
+//   shiftKey, not pressed; for the pointer and the focus, relatedTarget; for a key, key. It bubbles up to the window.
 // Selectors: those of helpers-overview-selectors.mjs. The nodes and the events: helpers-overview-nodes.mjs.
 //
-// For the tests: documentOf reads the page; click, chooseOption and typeText act as a reader does, as do the
-// gestures of helpers-overview-popup.mjs and helpers-overview-window.mjs; isShown, shownText and shownTexts
-// say what the reader sees, isShownInSection what a tab shows once open.
+// For the tests: documentOf reads the page; click, clickWithMouse, chooseOption and typeText act as a reader
+// does, as do the gestures of helpers-overview-popup.mjs and helpers-overview-window.mjs; isShown, shownText and
+// shownTexts say what the reader sees, isShownInSection what a tab shows once open.
 
 const VOID_TAGS = ['br', 'hr', 'img', 'input', 'link', 'meta']
 
@@ -94,7 +98,7 @@ export function documentOf(html) {
 
 // ---------- The reader ----------
 
-// The text that `node` shows, without the choices of lists and suggestions, its spaces collapsed. As in a browser, a link
+// The text that `node` shows, without the choices of its lists, its spaces collapsed. As in a browser, a link
 // or a span adds no space to the text around it.
 export function shownText(node) {
   function textOf(current) {
@@ -102,7 +106,7 @@ export function shownText(node) {
       return current.textContent
     }
     const { tag, nodes } = current[INTERNAL]
-    if (current.hidden || ['select', 'datalist'].includes(tag)) {
+    if (current.hidden || tag === 'select' || current.getAttribute('role') === 'listbox') {
       return ' '
     }
     const text = nodes.map(textOf).join('')
@@ -136,6 +140,24 @@ export function click(button) {
   assert.ok(isShown(button), `bouton masqué : ${button.textContent}`)
   if (!button.disabled) {
     clickInside(button)
+  }
+}
+
+// A whole click with the mouse on `element`. Pressing it first gives the focus to what can have it around it, or
+// takes the focus out of the page, unless a listener prevents it; what then hides `element` prevents the click.
+export function clickWithMouse(element) {
+  assert.ok(isShown(element), `élément masqué, impossible à cliquer : ${element.textContent}`)
+  const pressed = underPointer(element)
+
+  if (emit(pressed, 'mousedown', NO_MODIFIER_KEY)) {
+    let focusable = pressed
+    while (focusable && !isFocusable(focusable)) {
+      focusable = focusable.parentNode
+    }
+    moveFocus(pageOf(pressed), focusable)
+  }
+  if (isShown(pressed)) {
+    emit(pressed, 'click', NO_MODIFIER_KEY)
   }
 }
 

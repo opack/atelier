@@ -13,6 +13,7 @@ const EVENT_TYPES = [
   'animationend',
   'mouseover',
   'mouseout',
+  'mousedown',
   'focusin',
   'focusout',
   'keydown',
@@ -106,6 +107,7 @@ export class TestElement {
   }
 
   click() { emit(this, 'click', NO_MODIFIER_KEY) }
+  dispatchEvent({ type, bubbles }) { return emit(this, type, {}, bubbles) }
 
   get localName() { return this[INTERNAL].tag }
   get ownerDocument() { return pageOf(this)?.document ?? null }
@@ -266,9 +268,18 @@ export function isShownInSection(element) {
 
 export const NO_MODIFIER_KEY = { altKey: false, ctrlKey: false, metaKey: false, shiftKey: false }
 
-// Sends an event from `target` up to the window; `fields`: those of its type, such as `key`. Returns whether the
-// browser then does what it does by itself: false when a listener prevented it.
-export function emit(target, type, fields = {}) {
+// What a script gives to `dispatchEvent`. As in a browser, it stays on its target unless it is told to bubble.
+export class TestEvent {
+  constructor(type, { bubbles = false } = {}) {
+    this.type = type
+    this.bubbles = bubbles
+  }
+}
+
+// Sends an event from `target` up to the window, or to `target` alone when it does not bubble; `fields`: those of
+// its type, such as `key`. Returns whether the browser then does what it does by itself: false when a listener
+// prevented it.
+export function emit(target, type, fields = {}, bubbles = true) {
   const { document, window, windowListeners } = pageOf(target)
   const path = []
   for (let element = target; element; element = element.parentNode) {
@@ -278,7 +289,7 @@ export function emit(target, type, fields = {}) {
   let isPrevented = false
   const preventDefault = () => { isPrevented = true }
 
-  for (const { current, listeners } of path) {
+  for (const { current, listeners } of bubbles ? path : path.slice(0, 1)) {
     const event = onlyOffered({ ...fields, type, target, preventDefault }, 'l’événement')
 
     for (const { listener } of listeners.filter((entry) => entry.type === type)) {
@@ -310,7 +321,7 @@ export function moveFocus(page, target) {
 
 const FOCUSABLE_TAGS = ['button', 'input', 'select', 'summary']
 
-function isFocusable(element) {
+export function isFocusable(element) {
   const isActive = isShown(element) && !element.hasAttribute('disabled')
   const isLink = element.localName === 'a' && element.hasAttribute('href')
   return isActive && (isLink || FOCUSABLE_TAGS.includes(element.localName) || element.hasAttribute('tabindex'))

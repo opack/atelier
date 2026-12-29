@@ -127,7 +127,7 @@ describe('page of the overview: the field of the origin of the follow-ups', () =
     const EXAMPLES = [
       ['TEC-1', ['TEC-1/F1', 'TEC-1/F2']],
       ['tec-1', ['TEC-1/F1', 'TEC-1/F2']],
-      ['TEC-10', []],
+      ['TEC-10', ['TEC-101/F1']],
       ['TEC-101', ['TEC-101/F1']],
       ['101', ['TEC-101/F1']],
       ['mesure', ['TEC-101/F1']],
@@ -148,6 +148,22 @@ describe('page of the overview: the field of the origin of the follow-ups', () =
     assert.deepEqual(table.shownIds(), all)
   })
 
+  it('un identifiant incomplet montre les suites de tous les chantiers qu’il commence, sauf quand c’est celui d’un chantier de la liste [FEAT-151 AC-20]', () => {
+    const idsFor = (followUpIds) => {
+      // FEAT-9 is a work item of the page even when no follow-up comes from it.
+      const model = modelOf({
+        workItems: ['FEAT-9', 'FEAT-91', 'FEAT-92'].map((id) => workItemOf(id)),
+        followUps: followUpIds.map((id) => openFollowUp(id, 'texte', '2026-11-20')),
+      })
+      const table = followUpsOf(openPage(model))
+      table.typeIn(ORIGIN, 'feat-9')
+      return table.shownIds()
+    }
+
+    assert.deepEqual(idsFor(['FEAT-91/F1', 'FIX-9/F1', 'FEAT-92/F1']), ['FEAT-91/F1', 'FEAT-92/F1'])
+    assert.deepEqual(idsFor(['FEAT-91/F1', 'FEAT-9/F1', 'FEAT-92/F1']), ['FEAT-9/F1'])
+  })
+
   it('ses suggestions donnent chaque origine présente une fois, par numéro, avec son titre [FEAT-151 AC-20]', () => {
     assert.deepEqual(openTable().suggestions(ORIGIN), [
       ['TEC-1', 'Durée des contrôles'],
@@ -161,6 +177,6 @@ describe('page of the overview: the field of the origin of the follow-ups', () =
     const document = openPage(modelOf({ workItems: [workItemOf('TEC-1', { title: trap }), workItemOf('FEAT-9')], followUps: [openFollowUp('TEC-1/F1', 'mesure', '2026-11-20')] }))
 
     assert.deepEqual(followUpsOf(document).suggestions(ORIGIN), [['TEC-1', trap]])
-    assert.equal(document.querySelectorAll('img, [onerror], datalist a').length, 0)
+    assert.equal(document.querySelectorAll('img, [onerror], [role="listbox"] a').length, 0)
   })
 })

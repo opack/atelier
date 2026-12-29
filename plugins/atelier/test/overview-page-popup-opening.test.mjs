@@ -52,7 +52,7 @@ function open() {
   const popup = popupOf(first)
   const shownId = () => popupContent(popup)?.Identifiant ?? null
 
-  return { document, workItems, first, second, third, elsewhere: document.querySelector('h2'), popup, shownId }
+  return { document, workItems, first, second, third, elsewhere: document.querySelector('thead'), popup, shownId }
 }
 
 describe('popup of the page of the overview: the identifiers that open it', () => {

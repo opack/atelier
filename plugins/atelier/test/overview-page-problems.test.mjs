@@ -4,6 +4,7 @@ import * as script from '../lib/overview-script.mjs'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { problemsWarningMessage } from '../lib/problems.mjs'
 import { modelOf, pageScripts, readyItemOf, sectionTitled, visibleText, workItemOf } from './helpers-overview-page.mjs'
+import { openPage, tableReader } from './helpers-overview-table.mjs'
 
 // The section « Incohérences » of the page of the overview (FEAT-89 slice 5), families 1 to 3
 // (duplicates, stale work items, bypasses): rendered from a given model (`problems` of the contract),
@@ -152,6 +153,42 @@ describe('section « Incohérences » of the page: stale work items', () => {
   })
 })
 
+describe('section « Incohérences » of the page: table of the signed work items', () => {
+  const HEADERS = ['Chantier', 'Dernier commit', 'À l’arrêt']
+  const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+  const signed = [
+    { id: 'FEAT-41', lastCommitAt: daysAgo(3.5), stale: false },
+    { id: 'FEAT-40', lastCommitAt: daysAgo(20.5), stale: true },
+    { id: 'FEAT-42', code: 'branch-not-found' },
+    { id: 'FEAT-43', lastCommitAt: daysAgo(30.5), stale: true },
+  ]
+  const dayOf = (id) => signed.find((workItem) => workItem.id === id).lastCommitAt.slice(0, 10)
+  const openSigned = (withScript) => tableReader(openPage(modelOf({ problems: problemsOf({ stale: signed }) }), { withScript }), 'Chantier')
+
+  it('une ligne par chantier signé, avec le jour de son dernier commit ; à l’affichage, ceux à l’arrêt passent en tête, avec leur nombre de jours [FEAT-151 AC-28]', () => {
+    const table = openSigned(true)
+    const rows = table.shownRows()
+    assert.deepEqual([...table.headers.keys()], HEADERS)
+    assert.deepEqual(rows.map(([id]) => id), ['FEAT-43', 'FEAT-40', 'FEAT-41', 'FEAT-42'])
+
+    const [oldest, halted, recent, notFound] = rows
+    assert.equal(oldest[1], dayOf('FEAT-43'))
+    assert.match(oldest[2], /\b30 jours\b/)
+    assert.equal(halted[1], dayOf('FEAT-40'))
+    assert.match(halted[2], /\b20 jours\b/)
+    assert.deepEqual(recent, ['FEAT-41', dayOf('FEAT-41'), ''])
+    assert.match(notFound.join(' '), /branche introuvable/)
+    assert.doesNotMatch(notFound.join(' '), /\bjours\b/)
+  })
+
+  it('sans le script, qui juge l’âge à l’affichage, les mêmes lignes sans aucun nombre de jours [FEAT-151 AC-28]', () => {
+    const rows = openSigned(false).shownRows()
+
+    assert.deepEqual(rows.map(([id]) => id), signed.map(({ id }) => id))
+    assert.doesNotMatch(rows.flat().join(' '), /\bjours\b/)
+  })
+})
+
 describe('section « Incohérences » of the page: nothing to report, warnings', () => {
   it('sans incohérence, la section le dit, sans sous-section [FEAT-89 AC-2]', () => {
     const section = sectionOf(problemsOf())
@@ -252,7 +289,7 @@ describe('section « Incohérences » of the page: EPIC plans and children', () 
 describe('section « Incohérences » of the page: marks for the script', () => {
   it('chaque chantier commencé porte data-stale-id et sa marque data-halted-mark ; une branche introuvable n’en porte pas [FEAT-89 AC-13]', () => {
     const section = sectionOf(problemsOf({ stale: STALE }))
-    const items = section.match(/<li\b[\s\S]*?<\/li>/gi) ?? []
+    const items = section.match(/<tr\b[\s\S]*?<\/tr>/gi) ?? []
     for (const id of ['FEAT-40', 'FEAT-41']) {
       const item = items.find((candidate) => candidate.includes(`data-stale-id="${id}"`))
       assert.ok(item, `aucun élément data-stale-id="${id}" : ${section}`)

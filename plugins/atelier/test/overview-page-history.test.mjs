@@ -4,7 +4,7 @@ import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { shownText } from './helpers-overview-dom.mjs'
 import { activityOf, assertInOrder, bypassOf, commitOf, historyModelOf, inTimeZone, mergeOf, signatureOf, verdictOf } from './helpers-overview-history.mjs'
 import { elementWith, foldedBlocks, sectionTitled, unfolded, visibleText, workItemOf, workItemsTable } from './helpers-overview-page.mjs'
-import { openPage } from './helpers-overview-table.mjs'
+import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { tabsReader } from './helpers-overview-tabs.mjs'
 
 // The history in the page of the overview (FEAT-90): its window above the table of the work items, the block of
@@ -15,7 +15,7 @@ import { tabsReader } from './helpers-overview-tabs.mjs'
 const PROBLEMS = 'Incohérences'
 const UNATTACHED = 'Sans chantier (30 derniers jours)'
 
-const TOOLING_COMMIT = commitOf('2026-12-03T10:00:00.000Z', { subject: 'chore: outillage' })
+const TOOLING_COMMIT = commitOf('2026-12-03T10:00:00.000Z', { subject: 'chore: outillage', kind: 'other' })
 
 const pageOf = (fields, modelFields) => renderOverviewPage(historyModelOf(fields, modelFields))
 
@@ -226,9 +226,9 @@ describe('history of the page: what has no work item', () => {
   const DUPLICATE = { kind: 'branch', id: 'FIX-42', branches: ['fix/FIX-42-old', 'fix/FIX-42-new'] }
   const withDuplicate = { problems: { ...historyModelOf().problems, duplicates: [DUPLICATE] } }
 
-  it('débrayages, puis commits, se lisent à la fin d’« Incohérences », sous leur titre, sans compter comme une incohérence [FEAT-151 AC-8]', () => {
+  it('débrayages et commits se lisent à la fin d’« Incohérences », sous leur titre, sans compter comme une incohérence [FEAT-151 AC-8]', () => {
     const EXAMPLES = [
-      { fields: { unattachedBypasses, unattachedCommits: [TOOLING_COMMIT] }, expected: ['réparation du serveur', 'chore: outillage'] },
+      { fields: { unattachedBypasses, unattachedCommits: [TOOLING_COMMIT] }, expected: ['chore: outillage', 'réparation du serveur'] },
       { fields: { unattachedBypasses }, expected: ['réparation du serveur'] },
       { fields: { unattachedCommits: [TOOLING_COMMIT] }, expected: ['chore: outillage'] },
     ]
@@ -244,34 +244,59 @@ describe('history of the page: what has no work item', () => {
     }
   })
 
-  it('les commits sont groupés par jour UTC, du plus récent au plus ancien, chacun avec son identifiant court, son sujet et son auteur, sans rien déplier [FEAT-151 AC-8]', () => {
-    const hashStartingWith = (start) => start.padEnd(40, '0')
-    const commits = [
-      commitOf('2026-12-07T00:30:00.000Z', { hash: hashStartingWith('c3d4e5f'), subject: 'chore: outillage', author: 'Yann' }),
-      commitOf('2026-12-06T23:30:00.000Z', { hash: hashStartingWith('b2c3d4e'), subject: 'docs: lisez-moi', author: 'Ada' }),
-      commitOf('2026-12-06T00:30:00.000Z', { hash: hashStartingWith('a1b2c3d'), subject: 'fix: essai', author: 'Zoé' }),
-    ]
+  // One line of each type; the bypass comes between two commits of the same day.
+  const hashStartingWith = (start) => start.padEnd(40, '0')
+  const EVERY_TYPE = {
+    unattachedCommits: [
+      commitOf('2026-12-07T00:30:00.000Z', { hash: hashStartingWith('e5f6a7b'), subject: 'chore: outillage', author: 'Yann', kind: 'other' }),
+      commitOf('2026-12-06T23:30:00.000Z', { hash: hashStartingWith('d4e5f6a'), subject: 'reserve ADR 0086 · Une revue se prouve', author: 'Ada', kind: 'adr-reservation' }),
+      commitOf('2026-12-06T00:30:00.000Z', { hash: hashStartingWith('b2c3d4e'), subject: 'reserve FEAT-153 · Titre court', author: 'Ada', kind: 'work-item-reservation' }),
+      commitOf('2026-12-04T10:00:00.000Z', { hash: hashStartingWith('a1b2c3d'), subject: 'Merge branch main', author: 'Zoé', kind: 'merge' }),
+    ],
+    unattachedBypasses: [
+      bypassOf(commitOf('2026-12-06T12:00:00.000Z', { hash: hashStartingWith('c3d4e5f'), subject: 'fix: serveur', author: 'Yann' }), 'serveur arrêté', 'essai client'),
+    ],
+  }
+  const OTHER = ['2026-12-07', 'Hors chantier', 'e5f6a7b', 'chore: outillage', 'Yann']
+  const ADR_RESERVATION = ['2026-12-06', 'Réservation d’ADR', 'd4e5f6a', 'ADR 0086 : Une revue se prouve', 'Ada']
+  const BYPASS = ['2026-12-06', 'Débrayage', 'c3d4e5f', 'serveur arrêté ; essai client', 'Yann']
+  const WORK_ITEM_RESERVATION = ['2026-12-06', 'Réservation de chantier', 'b2c3d4e', 'FEAT-153 : Titre court', 'Ada']
+  const MERGE = ['2026-12-04', 'Fusion', 'a1b2c3d', 'Merge branch main', 'Zoé']
+  const ALL_ROWS = [OTHER, ADR_RESERVATION, BYPASS, WORK_ITEM_RESERVATION, MERGE]
+  const openUnattached = () => tableReader(openPage(historyModelOf(EVERY_TYPE)), 'Date')
 
+  it('chacun est une ligne du tableau, avec son jour UTC, son type, l’identifiant court de son commit, sa description et son auteur, débrayages et commits mêlés, du plus récent au plus ancien [FEAT-151 AC-8, AC-28]', () => {
     for (const zone of ['Pacific/Kiritimati', 'America/Los_Angeles']) {
-      const document = inTimeZone(zone, () => openPage(historyModelOf({ unattachedCommits: commits })))
-      const section = tabsReader(document).sectionOf(PROBLEMS)
-      const text = section.textContent
-      const items = [...section.querySelectorAll('li')].map((item) => item.textContent)
+      const table = inTimeZone(zone, openUnattached)
 
-      assertInOrder(text, ['2026-12-07', 'c3d4e5f', '2026-12-06', 'b2c3d4e', 'a1b2c3d'])
-      assert.deepEqual(['2026-12-07', '2026-12-06'].map((day) => occurrences(text, day)), [1, 1], `chaque jour une fois (${zone}) : ${text}`)
-      assert.equal(section.querySelectorAll('details').length, 0)
-      for (const { hash, subject, author } of commits) {
-        const shownTogether = items.filter((item) => [hash.slice(0, 7), subject, author].every((part) => item.includes(part)))
-        assert.equal(shownTogether.length, 1, `une ligne pour « ${subject} » : ${items.join(' | ')}`)
-        assert.ok(!text.includes(hash), `identifiant entier de « ${subject} »`)
-      }
+      assert.deepEqual([...table.headers.keys()], ['Date', 'Type', 'Commit', 'Description', 'Auteur'])
+      assert.deepEqual(table.shownRows(), ALL_ROWS, zone)
+      assert.equal(table.section.querySelectorAll('details').length, 0)
     }
+  })
+
+  it('le filtre ne montre que les lignes du type choisi, la recherche celles qui portent les mots, et la date se trie dans les deux sens [FEAT-151 AC-8, AC-28]', () => {
+    const table = openUnattached()
+    const shownDays = () => table.shownRows().map(([day]) => day)
+
+    for (const row of ALL_ROWS) {
+      table.choose('Type', row[1])
+      assert.deepEqual(table.shownRows(), [row], row[1])
+    }
+    table.reset()
+    table.search('revue')
+    assert.deepEqual(table.shownRows(), [ADR_RESERVATION])
+
+    table.reset()
+    table.sortBy('Date')
+    assert.deepEqual(shownDays(), ['2026-12-04', '2026-12-06', '2026-12-06', '2026-12-06', '2026-12-07'])
+    table.sortBy('Date')
+    assert.deepEqual(shownDays(), ['2026-12-07', '2026-12-06', '2026-12-06', '2026-12-06', '2026-12-04'])
   })
 
   it('un sujet et un auteur de commit qui contiennent du HTML se lisent tels quels, sans rien interpréter [FEAT-151 AC-23]', () => {
     const trap = '</li></ul><img src=x onerror="alert(1)"> & fin'
-    const commit = commitOf('2026-12-07T10:00:00.000Z', { subject: `sujet ${trap}`, author: `auteur ${trap}` })
+    const commit = commitOf('2026-12-07T10:00:00.000Z', { subject: `sujet ${trap}`, author: `auteur ${trap}`, kind: 'other' })
     const document = openPage(historyModelOf({ unattachedCommits: [commit] }))
     const text = tabsReader(document).sectionOf(PROBLEMS).textContent
 

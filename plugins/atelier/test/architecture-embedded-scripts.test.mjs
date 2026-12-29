@@ -6,6 +6,7 @@ import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { modelOf, pageScripts } from './helpers-overview-page.mjs'
 import { workItemOf } from './helpers-overview-page.mjs'
 import { activityOf, commitOf, historyModelOf, historyReader } from './helpers-overview-history.mjs'
+import { followUpsOf, openFollowUp } from './helpers-overview-follow-ups.mjs'
 import { focusOn, hover, popupContent, popupOf, pressKey } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { tabsReader } from './helpers-overview-tabs.mjs'
@@ -33,6 +34,33 @@ const RELATIONS = [
   { source: 'FIX-23', relation: 'replaces', target: 'FEAT-9', targetKnown: true },
 ]
 const EXAMPLES = {
+  'overview-choices-script.mjs': {
+    startChoices: (startChoices) => {
+      // The list follows the rule of words of the tables, whose script filters the rows on what the field holds.
+      const tableHelpers = embeddedModules.get('overview-table-script.mjs').exported
+      const followUps = ['FEAT-91/F1', 'FEAT-92/F1', 'TEC-101/F1'].map((id) => openFollowUp(id, 'texte', '2026-11-20'))
+      const document = openPage(modelOf({ followUps }), { withScript: false })
+      const table = followUpsOf(document)
+      tableHelpers.startTable(table.section.querySelector('[data-table]'), tableHelpers)
+      startChoices(document, tableHelpers)
+
+      const choices = table.choicesOf('Chantier d’origine')
+      const actions = [
+        () => choices.pressArrow(),
+        () => choices.type('feat-9'),
+        () => pressKey(document, 'ArrowDown'),
+        () => pressKey(document, 'Enter'),
+        () => choices.type('tec'),
+        () => pressKey(document, 'Escape'),
+        () => choices.pressArrow(),
+        () => choices.choose('TEC-101'),
+      ]
+      return actions.map((act) => {
+        act()
+        return { choices: choices.shownIds(), active: choices.activeId(), typed: choices.field.value, rows: table.shownIds() }
+      })
+    },
+  },
   'overview-history-script.mjs': {
     startHistoryPanel: (startHistoryPanel) => {
       const ids = ['FEAT-20', 'FIX-23']
@@ -67,7 +95,7 @@ const EXAMPLES = {
       const actions = [
         () => focusOn(first),
         () => hover(second),
-        () => hover(document.querySelector('h1')),
+        () => hover(document.querySelector('h2')),
         () => pressKey(document, 'Escape'),
       ]
       return actions.map((act) => {
@@ -99,8 +127,9 @@ const EXAMPLES = {
     matchesWords: (matchesWords, { normalize }) => ['revue shell', 'plan', ''].map((query) => matchesWords('Shells et revues', query, normalize)),
     matchesIdentifier: (matchesIdentifier, helpers) => {
       const origins = [['TEC-1', 'Durée des contrôles'], ['TEC-101', 'Mesure de la page']]
-      const queries = ['TEC-1', 'tec-1', '101', 'mesure', '']
-      return queries.map((query) => origins.map(([id, title]) => matchesIdentifier(id, title, query, helpers)))
+      const listedIds = origins.map(([id]) => id)
+      const queries = ['TEC-1', 'tec-1', 'tec-10', '101', 'mesure', '']
+      return queries.map((query) => origins.map(([id, title]) => matchesIdentifier(id, title, query, listedIds, helpers)))
     },
     nextSort: (nextSort) => {
       const ascending = nextSort(null, 'lot')

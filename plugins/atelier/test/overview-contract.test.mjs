@@ -209,11 +209,17 @@ describe('codes declared in the contract of atelier overview --json', () => {
     assert.equal(typeOfKey(text, 'OverviewWorkItem', 'causes'), typeOfKey(text, 'BlockedItem', 'causes'))
   })
 
-  it('le type porte la liste des commits sans chantier, de la forme de ceux d’un chantier [FEAT-151 AC-8]', () => {
+  it('le type porte la liste des commits sans chantier, de la forme de ceux d’un chantier, avec la sorte de chacun [FEAT-151 AC-8, AC-28]', () => {
     const text = readFileSync(typesPath, 'utf8')
     const section = typeOfKey(text, 'OverviewModel', 'history')
+    const commit = typeOfKey(text, typeOfKey(text, section, 'workItems'), 'commits')
+    const unattachedCommit = typeOfKey(text, section, 'unattachedCommits')
 
-    assert.equal(typeOfKey(text, section, 'unattachedCommits'), typeOfKey(text, typeOfKey(text, section, 'workItems'), 'commits'))
+    assert.match(declarationOf(text, unattachedCommit), new RegExp(`\\b${commit}\\b`), `${unattachedCommit} n’a pas la forme de ${commit}`)
+    assertDeclared(text, unattachedCommit, { kind: 'other' })
+    for (const kind of ['adr-reservation', 'work-item-reservation', 'merge', 'other']) {
+      assert.match(declarationOf(text, unattachedCommit), new RegExp(`'${kind}'`), `sorte ${kind} absente de ${unattachedCommit}`)
+    }
   })
 
   it('le type porte les états d’une suite et ceux des chantiers qui la reprennent [FEAT-151 AC-13]', () => {

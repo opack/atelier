@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { clickInside, isShown } from './helpers-overview-dom.mjs'
-import { listen, moveFocus, onlyOffered, pageOf } from './helpers-overview-nodes.mjs'
+import { listen, moveFocus, onlyOffered, pageOf, TestEvent } from './helpers-overview-nodes.mjs'
 
 // The window of a document of helpers-overview-dom.mjs: its address, its history, and the links followed as in
-// a browser. It offers: location (hash), addEventListener, and its fixed size and scroll: innerWidth,
+// a browser. It offers: location (hash), addEventListener, Event (type, bubbles), and its fixed size and scroll: innerWidth,
 // innerHeight, scrollX, scrollY.
 //
 // For the tests: openWindow opens the document at an address; followLink, openTabOf and goBack act as a reader
@@ -24,6 +24,7 @@ export function openWindow(document, hash) {
   page.window = onlyOffered({
     location: onlyOffered(location, 'location'),
     addEventListener: (...listening) => listen(page.windowListeners, ...listening),
+    Event: TestEvent,
     innerWidth: 1280,
     innerHeight: 720,
     scrollX: 0,

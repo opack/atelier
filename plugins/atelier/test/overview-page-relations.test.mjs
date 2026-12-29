@@ -109,7 +109,7 @@ describe('page of the overview: filters of the relations', () => {
     const EXAMPLES = [
       ['TEC-1', [TO_ORIGIN, TO_DEPENDENCY]],
       ['tec-101', [TO_REPLACED]],
-      ['TEC-10', []],
+      ['TEC-10', [TO_REPLACED]],
       ['FEAT-900', [TO_MISSING]],
       ['101', [TO_REPLACED]],
       ['affichage', [TO_ORIGIN, TO_REPLACED]],
@@ -176,6 +176,6 @@ describe('page of the overview: filters of the relations', () => {
     const document = openPage(modelOf({ workItems, relations: [relationOf('TEC-1', 'depends-on', 'FEAT-9')] }))
 
     assert.deepEqual(relationsOf(document).suggestions(WORK_ITEM), [['TEC-1', trap], ['FEAT-9', 'Titre de FEAT-9']])
-    assert.equal(document.querySelectorAll('img, [onerror], datalist a').length, 0)
+    assert.equal(document.querySelectorAll('img, [onerror], [role="listbox"] a').length, 0)
   })
 })
