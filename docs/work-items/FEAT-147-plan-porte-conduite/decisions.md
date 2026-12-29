@@ -240,4 +240,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD10, corrigé : le commentaire de `sliceResumed` ne cite plus le TDD, qui ne fait plus reprendre la tranche.
 - OD11, corrigé : `plannedConduct` utilise `currentSlice`.
 - OD12, test ajouté : une preuve ponctuelle nommée au plan, qu'aucune entrée marquée ne cite, ne rend pas le dossier à présenter.
-- OD13, corrigé (option A) : une tranche sans TDD dont le début ou la fin est introuvable compte comme une entrée illisible, comme une réouverture dans le même cas. Précise D13. Écarté : noter la limite sans code, contraire à AC-12.
+- OD13, corrigé (option A) : une tranche sans TDD dont le début ou la fin est introuvable compte comme une entrée illisible, comme une réouverture dans le même cas. Précise D13. Même règle, sans test, pour l'entrée groupée d'un chantier signé sans TDD, retirée en tranche 5 (D12). Écarté : noter la limite sans code, contraire à AC-12.
