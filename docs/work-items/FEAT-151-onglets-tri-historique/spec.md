@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-29
-tests_commit: 
+tests_commit: 8e895f9
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -197,3 +197,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-29 : la réservation d'un chantier connu rejoint l'historique de ce chantier, au lieu de passer pour un commit sans chantier.
   - AC-20, AC-27, AC-30 : le champ de chantier ouvre sa propre liste, celle du navigateur ne s'ouvrant pas partout ; un identifiant incomplet (« feat-9 ») ne vide plus le tableau.
 - 2026-12-29 : tests rouverts (gel quitté : f10ca35) : RD15 à RD19, AC-1, AC-7, AC-8, AC-20, AC-22, AC-24, AC-27 à AC-30 : seconde série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
+- 2026-12-29 : tests regelés : 8e895f9
