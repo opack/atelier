@@ -226,3 +226,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D15 : clé `toPresent` à la racine de `atelier decisions --json` ; code 2 pour un refus dû à l'état du chantier, 0 pour une valeur déjà en vigueur ; entrée `## AAAA-MM-JJ : TDD de la tranche N : …` ; une tranche unique est nommée « tranche 1 ».
 - C3, C4 (relecture de `test-reviewer`), corrigés : un test vérifie qu'une tranche sans TDD motivée au plan ne rend pas le dossier à présenter ; un niveau déjà en vigueur doit être dit « déjà » en vigueur.
 - D16 : imports doubles de `slices.test.mjs` et `tdd-slice.test.mjs` fusionnés pendant la réouverture.
+
+## 2026-12-29 (Claude) : tranche 4, choix d'implémentation
+- Contexte : décisions rendues par `implementer`, à valider avec la tranche.
+- `set-tdd` et `set-supervision` partagent leurs refus d'état (`conductChangeRefusal`) : EPIC, brouillon, chantier clos, plan pas accepté. Écarté : des refus propres à chaque commande. Conséquence : `set-tdd` refuse désormais un brouillon.
+- Tests rouverts et pas regelés : `set-tdd no` est refusé, `set-tdd yes` dit que la tranche est déjà en TDD. Écarté : refuser aussi `yes`, qui ne change rien.
+- Dossier à présenter : compte toute entrée de `review.md`, de `decisions.md` ou de preuve attribuée à Claude ou illisible, et une réouverture marquée ou dont un commit est introuvable. Écarté : déduire la règle de la catégorie de l'entrée.
+- Un niveau en vigueur illisible à la revue ne rend pas à lui seul le dossier à présenter. Écarté : le traiter comme `minimal`.
+- `toPresent` n'est que dans `--json`, pas dans la sortie texte (AC-12).
+- L'écriture dans `decisions.md` est partagée (`lib/cli/decisions-log.mjs`) par `set-tdd`, `set-supervision`, `adr accept|reject` et `move`. Écarté : une copie de plus de la création depuis le template.
