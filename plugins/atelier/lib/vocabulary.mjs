@@ -78,10 +78,6 @@ const FRENCH = {
     leftFreeze: 'gel quitté',
     // Marker of a reopening decided by the AI without the user (reopen-tests --ai, FEAT-77).
     aiMarker: 'Claude',
-    sliceTdd: 'TDD de la tranche',
-    tdd: 'TDD',
-    enabled: 'activé',
-    disabled: 'désactivé',
   },
   slices: 'Tranches',
   // Plan of an EPIC: the « Lots » section holds one table, one row per lot.
@@ -185,9 +181,15 @@ const FRENCH = {
     scope: { label: 'Portée', project: 'projet' },
     trace: { accepted: 'acceptée par', rejected: 'rejetée par' },
   },
-  // Entry of decisions.md written by `atelier move`: heading words and keywords of its lines.
+  // Entries of decisions.md written by `atelier move`, `set-tdd` and `set-supervision`: heading words and
+  // keywords of their lines.
   decisionEntry: {
     title: 'branche officielle de',
+    sliceTdd: 'TDD de la tranche',
+    enabled: 'activé',
+    disabled: 'désactivé',
+    sliceSupervision: 'supervision de la tranche',
+    reviewSupervision: 'supervision de la revue du chantier',
     reason: 'Raison',
     consequence: 'Conséquence',
     noBranch: 'aucune branche déclarée',
@@ -255,10 +257,6 @@ const ENGLISH = {
     refrozen: 'tests refrozen',
     leftFreeze: 'previous freeze',
     aiMarker: 'Claude',
-    sliceTdd: 'TDD of slice',
-    tdd: 'TDD',
-    enabled: 'enabled',
-    disabled: 'disabled',
   },
   slices: 'Slices',
   epicPlan: {
@@ -349,6 +347,11 @@ const ENGLISH = {
   },
   decisionEntry: {
     title: 'official branch of',
+    sliceTdd: 'TDD of slice',
+    enabled: 'enabled',
+    disabled: 'disabled',
+    sliceSupervision: 'supervision of slice',
+    reviewSupervision: 'supervision of the work item review',
     reason: 'Reason',
     consequence: 'Consequence',
     noBranch: 'no declared branch',

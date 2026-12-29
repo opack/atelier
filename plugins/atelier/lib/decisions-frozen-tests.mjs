@@ -60,7 +60,7 @@ export function reopeningRecords(reopenings, vocabulary = VOCABULARY) {
       problems.push('commit de la réouverture ou du regel introuvable, lignes de test perdues inconnues')
     }
     const reason = unknown ? text : `${text}\n${lostFilesReason(lost)}`
-    return record(`${freezeLabel} : ${leftFreeze}`, reason, problems, lines)
+    return { ...record(`${freezeLabel} : ${leftFreeze}`, reason, problems, lines), forUser: marked || unknown }
   })
 }
 

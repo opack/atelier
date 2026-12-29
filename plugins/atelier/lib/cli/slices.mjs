@@ -167,7 +167,7 @@ export function commandCheckPlan([planPath]) {
 }
 
 // Shown texts, in French whatever the language of the documents.
-const shownScope = (slice) => (slice === WORK_ITEM_REVIEW ? 'la revue du chantier' : `la tranche ${slice}`)
+export const shownScope = (slice) => (slice === WORK_ITEM_REVIEW ? 'la revue du chantier' : `la tranche ${slice}`)
 
 // How each value of the conduct of a slice (header field `slice_<key>`) is named, shown and aligned.
 const CONDUCT = {
@@ -195,5 +195,5 @@ function writtenConduct(workItem, values) {
 // One gap between a value in force and the plan (see conductGaps), with the command that aligns it.
 function gapLine({ key, slice, inForce, planned }) {
   const { label, shown, command } = CONDUCT[key]
-  return `Écart au plan pour ${shownScope(slice)} : ${label} en vigueur « ${shown(inForce)} », le plan donne « ${shown(planned)} » ; pour l’aligner : atelier ${command} ${planned} <raison>.`
+  return `Écart au plan pour ${shownScope(slice)} : ${label} en vigueur « ${shown(inForce)} », le plan donne « ${shown(planned)} » ; pour l’aligner : atelier ${command} ${planned} [raison].`
 }

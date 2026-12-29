@@ -2,9 +2,9 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, specStatus } from './common.mjs'
-import { workItemVocabulary } from './language.mjs'
 import { reopeningPending, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { ENTRY_START_OPTIONAL_DASH } from './spec.mjs'
+import { conductChangeRefusal } from './supervision.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // ---------- Test-driven phases ----------
@@ -256,41 +256,23 @@ export function freezeTestsValues(workItem, commit) {
   return { tests_commit: commit, ...(firstOfCycle ? { slice: '1' } : {}) }
 }
 
-// Why `atelier set-tdd <value>` is refused for this work item, or null. In a numbered slice of a
-// work item with several slices, it changes the TDD of that slice only: refused once its tests are
-// frozen (the slice stays in TDD), and `no` refused while a reopening of the tests is pending.
+// Why `atelier set-tdd <value>` is refused for this work item, or null. It changes the TDD of the slice in
+// progress: refused once its tests are frozen (the slice stays in TDD), and `no` refused while a reopening
+// of the tests is pending.
 export function setTddRefusal(workItem, value) {
-  if (value === 'yes' && (workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
-    return `${workItem.id} est un EPIC : il n’implémente rien, il reste en « tdd: no ».`
+  const refusal = conductChangeRefusal(workItem)
+  if (refusal) {
+    return refusal
   }
-  const slice = numberedSlice(workItem)
-  if (slice === null || workItem.spec.data.status !== 'signed') {
-    return null
+  const { slice } = sliceState(workItem)
+  if (slice === WORK_ITEM_REVIEW) {
+    return 'la revue du chantier n’a pas de TDD : seules les tranches en ont un.'
   }
   if (testDrivenPhase(workItem) === 'implementing') {
-    return `les tests de la tranche ${slice} sont figés (${workItem.spec.data.tests_commit}) : elle reste en TDD. Pour corriger ses tests, rouvre-les (atelier reopen-tests <raison>).`
+    return `les tests de la tranche ${slice ?? 1} sont figés (${workItem.spec.data.tests_commit}) : elle reste en TDD. Pour corriger ses tests, rouvre-les (atelier reopen-tests <raison>).`
   }
   if (value === 'no' && reopeningPending(workItem)) {
-    return `des tests rouverts attendent d’être regelés (atelier freeze-tests) : la tranche ${slice} ne peut pas passer sans TDD avant.`
+    return `des tests rouverts attendent d’être regelés (atelier freeze-tests) : la tranche ${slice ?? 1} ne peut pas passer sans TDD avant.`
   }
   return null
-}
-
-// What `atelier set-tdd <value> <reason>` writes on `date`: the `slice_tdd` of the current numbered
-// slice of a work item with several slices once signed, otherwise the `tdd` of the work item (with
-// the `slice_tdd` of its single slice). The amendment entry is null for a spec that is not signed.
-export function setTddUpdate(workItem, value, date, reason = '') {
-  const signed = workItem.spec.data.status === 'signed'
-  const slice = signed ? numberedSlice(workItem) : null
-  const entries = workItemVocabulary(workItem.spec.data).amendmentEntries
-  const change = value === 'yes' ? entries.enabled : entries.disabled
-  const suffix = reason ? ` : ${reason}` : ''
-  if (slice !== null) {
-    return { values: { slice_tdd: value }, entry: `${date} : ${entries.sliceTdd} ${slice} : ${change}${suffix}` }
-  }
-  // `slice_tdd` follows: always for the single slice of a signed work item, else once written.
-  const signedSingleSlice = signed && sliceState(workItem).model === 'single'
-  const sliceTddWritten = String(workItem.spec.data.slice_tdd ?? '').trim() !== ''
-  const sliceTdd = signedSingleSlice || sliceTddWritten ? { slice_tdd: value } : {}
-  return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : ${entries.tdd} ${change}${suffix}` : null }
 }

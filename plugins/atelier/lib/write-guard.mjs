@@ -25,7 +25,7 @@ export const BYPASS_TRAILER = 'Atelier-Bypass'
 export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'slice_supervision', 'branch', ...REVIEW_TRACE_FIELDS]
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
-// the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
+// the command fields: `tdd` no longer changes (`atelier set-tdd` changes the TDD of a slice); `id` and `type` are bound to the
 // directory and the next step; `integration_branch` is the base of the EPIC's children; `language` is
 // the one the signed documents are written in.
 const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', INTEGRATION_FIELD, 'language']
@@ -95,7 +95,7 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   const status = specStatus(existingSpec)
   const frozenChanges = FROZEN_AFTER_SIGNATURE_FIELDS.filter((field) => valueOf(before, field) !== valueOf(after, field))
   if (frozenChanges.includes('tdd')) {
-    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « tdd » ne change plus que par « atelier set-tdd <yes|no> <raison> », tracé en amendement.`
+    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « tdd » ne change plus après la signature. Le TDD se change tranche par tranche, par « atelier set-tdd <yes|no> [raison] », tracé dans ${FIXED_NAMES.decisions}.`
   }
   if (frozenChanges.includes(INTEGRATION_FIELD)) {
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « ${INTEGRATION_FIELD} » ne change plus après la signature (les enfants de l’EPIC en dépendent). Si c’est vraiment nécessaire, abandonne cet EPIC et ouvre-en un nouveau.`

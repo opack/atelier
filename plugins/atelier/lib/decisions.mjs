@@ -3,7 +3,7 @@
 // Pure functions: the disk and git are read by cli/decisions.mjs.
 
 import { FIXED_NAMES, unclosedBlockProblems } from './common.mjs'
-import { CATEGORY, journalRecords, rawLines, treatmentProblems } from './decisions-entries.mjs'
+import { CATEGORY, journalRecords, rawLines, treatmentProblems, unmarkedProblem } from './decisions-entries.mjs'
 import { uncitedProofRecords } from './decisions-proofs.mjs'
 import { parseReviewPoints } from './review-points.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -81,14 +81,18 @@ function hiddenRecords(name, text) {
 }
 
 // The decisions of a work item, in the order of the dossier, each with the `file` and the `lines`
-// that hold it, the points that contest it (`contestedBy`), and the count of the unmarked entries of
+// that hold it, `forUser` when the AI made it or it cannot be read (see isToPresent), the points that
+// contest it (`contestedBy`), and the count of the unmarked entries of
 // decisions.md since the signature.
 // Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature;
 // `frozenTests` and `slices` are the records of the lost test lines and of the slices without TDD
 // (see reopeningRecords and sliceRecords); `proofs`, the one-off proofs (see oneOffProofs).
 export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs }, vocabulary = VOCABULARY) {
   const journal = journalRecords(decisionsText, signedDecisionsText, vocabulary)
-  const of = (file, text, records) => [...hiddenRecords(file, text), ...records].map((record) => ({ ...record, file }))
+  // What a document holds is the AI's or unreadable, unless its only fault is to lack the marker.
+  const unmarked = unmarkedProblem(vocabulary)
+  const of = (file, text, records) => [...hiddenRecords(file, text), ...records]
+    .map((record) => ({ ...record, file, forUser: record.problems.length !== 1 || record.problems[0] !== unmarked }))
   const records = [
     ...of(FIXED_NAMES.review, reviewText, reviewRecords(reviewText, vocabulary)),
     ...of(FIXED_NAMES.decisions, decisionsText, journal.records),
@@ -102,6 +106,11 @@ export function decisionRecords({ reviewText, decisionsText, signedDecisionsText
     unmarkedCount: journal.unmarkedCount,
   }
 }
+
+// Whether the dossier is to be shown to the user at the review of the work item (or at the only review of a
+// single slice), whose level in force is `level`. The slices without TDD and the lost test lines do not count
+// by themselves.
+export const isToPresent = (level, records) => level === 'minimal' || records.some(({ forUser }) => forUser)
 
 // ---------- Commits ----------
 

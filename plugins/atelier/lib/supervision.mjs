@@ -1,7 +1,9 @@
-// Supervision levels: the values allowed, the level in force of a work item and its shown name.
+// Supervision levels: the values allowed, the level in force of a work item, when it may change and its shown name.
 // Pure functions: no access to the disk, git or the environment.
 
+import { specStatus } from './common.mjs'
 import { isEpicHeader } from './integration.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 export const SUPERVISION_LEVELS = ['full', 'light', 'minimal']
 export const DEFAULT_SUPERVISION = 'full'
@@ -45,7 +47,31 @@ export function supervisionInForce(data) {
   if (SUPERVISION_LEVELS.includes(value)) {
     return { supervision: value, supervisionProblem: null }
   }
-  return { supervision: null, supervisionProblem: `En-tête : « slice_supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Remplace-la : atelier set-supervision <niveau> <raison>.` }
+  return { supervision: null, supervisionProblem: `En-tête : « slice_supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Remplace-la : atelier set-supervision <niveau> [raison].` }
+}
+
+// Why the conduct of the slice in progress (TDD or level) cannot change, or null: it changes between the
+// acceptance of the plan, which the level in force proves, and the closing.
+export function conductChangeRefusal(workItem) {
+  const { id, spec } = workItem
+  if (isEpicHeader(spec.data)) {
+    return `${id} est un EPIC : il n’a pas de tranche, ni TDD ni supervision à changer.`
+  }
+  const status = specStatus(spec)
+  if (status !== 'signed') {
+    return status === 'draft' ? `la spec de ${id} n’est pas signée.` : `${id} est clos (statut : ${status}).`
+  }
+  if (!spec.data.slice_supervision) {
+    return `le plan de ${id} n’est pas encore accepté : lance /atelier:plan.`
+  }
+  return null
+}
+
+// The title of the entry of decisions.md for a change of level, from `from` to `to`, in slice `slice`, or at
+// the review of the whole work item (`slice` null).
+export function supervisionEntryTitle(slice, from, to, vocabulary = VOCABULARY) {
+  const { sliceSupervision, reviewSupervision } = vocabulary.decisionEntry
+  return `${slice === null ? reviewSupervision : `${sliceSupervision} ${slice}`} : ${from} → ${to}`
 }
 
 // Shown names of the supervision levels, and of a level that cannot be resolved: displayed text, the
