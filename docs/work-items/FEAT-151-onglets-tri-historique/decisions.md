@@ -244,3 +244,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Le graphe reste dans `overview-page.mjs`, que FEAT-117 remaniera ; seul le tableau a son module. La phrase qui le suit renvoie au tableau.
 - « Vue d'ensemble » reste le `<h1>` de la page, dans « À propos », sous le `<h2>` de la section.
 - Pas de passe de surapprentissage : à la revue du chantier, la revue 2 relit ce code.
+
+## 2026-12-29 (Claude) : RD15 reporté, les réservations de numéros restent dans « Sans chantier »
+- Contexte : sur ce dépôt, 37 des 54 commits listés sont des `reserve …` qu'atelier écrit sur sa branche registre ; la page est conforme à AC-8, mais la liste est bruyante.
+- Écarté pour l'instant : les exclure, ce qui demande d'amender AC-8, donc l'accord de l'utilisateur ; la question lui est posée avec la validation de la revue.
+- Conséquence : une suite au bilan s'il valide en l'état.

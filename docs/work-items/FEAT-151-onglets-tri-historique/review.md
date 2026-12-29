@@ -101,3 +101,27 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `overview-page-work-items.test.mjs` compte 396 lignes : à scinder au prochain ajout.
   - AC-2 et AC-21 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : aucun point du relecteur ; cinq ajustements demandés par l'utilisateur en essayant la page (RD9 à RD13) ; les 23 critères sont couverts, `atelier follow-ups` et la page donnent les mêmes 169 suites, la fusion de `main` n'a rien à relire.
+
+## Revue 2 : chantier : 2026-12-29
+- Commit revu : 01a1448cde543b8ba4551c28c21d229238c5a66b
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 1 : f10ca35 (tests), d741d49 (RD9 à RD13)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Deux commentaires mal coupés | `plugins/atelier/lib/overview-table-script.mjs`, `plugins/atelier/types/overview.d.ts` | corrigé (d2e0cfd) |
+| RD15. Les réservations de numéros d'atelier noient les commits sans chantier (37 sur 54) | `plugins/atelier/lib/history.mjs` | reporté (Claude, suite du bilan, sauf si l'utilisateur veut l'amendement à la validation) |
+
+- Informations :
+  - « À propos » (`<h2>`) précède « Vue d'ensemble » (`<h1>`), plus gros que lui : choix consigné.
+  - La liste « Relation » commence par « Tous », libellé commun aux listes.
+  - L'AC-2 d'EPIC-73 parle d'une « liste texte » des relations, dont le tableau tient lieu : à dire à la clôture de l'EPIC.
+  - L'onglet « Relations » défile toujours de côté à cause du graphe (FEAT-117).
+  - AC-2, AC-4, AC-22 et AC-24 à AC-27 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : aucun bloquant ; RD9 à RD13 réalisés, sans régression ; RD14 est de pure forme, donc sans relance.
