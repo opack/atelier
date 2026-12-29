@@ -2,13 +2,13 @@
 id: FEAT-154
 type: FEAT
 title: Ajuster le livrable pendant la revue du chantier
-status: draft
+status: signed
 tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-154-ajuster-pendant-la-revue
 created_at: 2026-12-29
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-29
 rel_origin: FEAT-100/F2
 rel_depends_on: FEAT-147
 spec_reviewed_at: 2026-12-29
