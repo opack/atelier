@@ -27,3 +27,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `site/reference/configuration.md` n'a pas encore les deux champs : prévu en tranche 5.
 - Bilan de la revue : AC-5 à AC-8 couverts, aucun point.
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-29
+- Commit revu : 99aa683d6c2743d83f6be7369f34743abb52719a
+- Base : 1c454a98bafde6c58b48251dc179e420db17b86a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `site/reference/commandes.md` dit encore `schemaVersion` 3, `delivered` « jamais en compagnon », et ne cite pas la clé `delivery` : à reprendre en tranche 6, avec la ligne 3 vers 4 de `mises-a-jour.md`.
+  - `TEXTS.causes` réunit les causes de blocage et celles d'une livraison non vérifiable : un code commun aux deux s'y écraserait sans signal (tranche 5).
+  - La boucle de `write-guard-delivery.test.mjs` ne porte plus qu'un champ : sans effet.
+  - D'ici la tranche 3, tout chantier clos à livrer d'un compagnon s'affiche « Clos », avec `delivery: null` : voulu.
+- Bilan de la revue : AC-1, AC-5, AC-8 et AC-10 couverts, aucun point.
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)

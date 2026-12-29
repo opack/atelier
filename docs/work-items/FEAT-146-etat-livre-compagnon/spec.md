@@ -14,11 +14,11 @@ rel_depends_on: FEAT-143
 spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068, 0078, 0079
 slice_tdd: yes
-tests_reviewed_at: 2026-12-28
-tests_commit: 88c29bc
-slice: 2
-overfit_checked_at: 2026-12-29
-slice_base: 1c454a98bafde6c58b48251dc179e420db17b86a
+tests_reviewed_at: 
+tests_commit: 
+slice: 3
+overfit_checked_at: 
+slice_base: 99aa683d6c2743d83f6be7369f34743abb52719a
 ---
 
 # FEAT-146 État « Livré » d'un chantier en mode compagnon
