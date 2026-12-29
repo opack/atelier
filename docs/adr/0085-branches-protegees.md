@@ -1,6 +1,6 @@
-# 0085. atelier ne rattache aucun nouveau chantier à une branche qui sert de base, et n'y pousse jamais
+# 0085. atelier ne rattache aucun nouveau chantier à une branche protégée (branche par défaut ou base déclarée), et n'y pousse jamais
 
-- Date :
+- Date : 2026-12-29
 - Chantiers d'origine : FEAT-152
 
 ## Contexte
@@ -9,7 +9,8 @@ atelier refusait de pousser vers la branche par défaut et d'y rattacher un chan
 La branche d'un EPIC livré d'un bloc est elle aussi la base de ses enfants, mais l'EPIC y est mené : elle doit rester ouverte au push.
 
 ## Décision
-- Une branche protégée est la branche par défaut de git, la base du projet, ou toute base déclarée par un chantier connu, sauf si elle est la branche d'un chantier ouvert.
+- Une branche protégée est la branche par défaut de git, la base du projet, ou une base déclarée par un chantier connu. Seule exception, pour cette dernière : la branche où un chantier ouvert est mené. Un EPIC livré lot par lot n'est mené sur aucune branche et ne compte pas.
+- Cette règle porte sur le dépôt du projet. La branche d'un compagnon n'est jamais protégée : ses documents s'y commitent et s'y poussent (ADR 0018).
 - atelier ne doit jamais pousser vers une branche protégée, même depuis une branche locale d'un autre nom qui la suit.
 - atelier ne doit rattacher aucun nouveau chantier à une branche protégée, ni y écrire la fermeture d'une suite. Deux cas restent admis : un EPIC livré lot par lot, qui se rattache à la branche courante, et un chantier déjà déclaré sur la branche par défaut.
 - Quitter une branche protégée pour rejoindre celle d'un chantier doit toujours rester possible.
@@ -26,5 +27,8 @@ La branche d'un EPIC livré d'un bloc est elle aussi la base de ses enfants, mai
 - Une base déclarée est protégée sans réglage de plus.
 - Il reste un garde-fou contre l'oubli (ADR 0004) : les protections de l'hébergeur font foi.
 - Coût : préparer un push demande de lire les en-têtes des chantiers connus, pour savoir quelles bases ils déclarent.
-- Coût : une erreur de frappe dans un `branch_base` peut protéger une branche qui n'est pas une base, jusqu'à sa correction.
+- Coût : une erreur de frappe dans un `branch_base` peut protéger une branche qui n'est pas une base, jusqu'à sa correction, qui demande un amendement si la spec est signée.
 - Coût : une branche locale créée depuis `origin/dev` avec son suivi est traitée comme `dev` ; il faut la créer sans suivi, ou le retirer.
+- Coût : une base déclarée par un chantier clos reste protégée tant que sa spec existe ; une branche de version en fin de vie se supprime à la main.
+- Coût : déclarer `branchBase: "dev"` interdit d'ouvrir un chantier mené directement sur `dev`.
+- Coût : quand la branche par défaut est inconnue, atelier peut pousser vers elle sans le savoir.
