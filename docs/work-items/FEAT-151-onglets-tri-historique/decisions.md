@@ -249,3 +249,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : sur ce dépôt, 37 des 54 commits listés sont des `reserve …` qu'atelier écrit sur sa branche registre ; la page est conforme à AC-8, mais la liste est bruyante.
 - Écarté pour l'instant : les exclure, ce qui demande d'amender AC-8, donc l'accord de l'utilisateur ; la question lui est posée avec la validation de la revue.
 - Conséquence : une suite au bilan s'il valide en l'état.
+
+## 2026-12-29 (Claude) : formes de la seconde série d'ajustements
+- RD15 n'est plus reporté : l'utilisateur a accepté l'amendement (AC-8, AC-28, AC-29).
+- Modèle : chaque commit de `history.unattachedCommits` porte `kind`, `adr-reservation`, `work-item-reservation`, `merge` (au moins deux parents) ou `other` ; le débrayage garde sa liste à part (`unattachedBypasses`), la page réunit les deux.
+- Une réservation se reconnaît par la règle de `registry.mjs`, qui écrit ces sujets, jamais par une seconde expression.
+- Tableau « Sans chantier » : colonnes Date, Type, Commit, Description, Auteur. La description d'une réservation est « FEAT-153 : titre », celle d'un débrayage ses raisons, celle d'un autre commit sa première ligne. Le type est une pastille, « Hors chantier » et « Débrayage » en couleur ; écarté : masquer les autres types à l'ouverture, qui cacherait des commits sans le dire.
+- Tableau des chantiers signés : Chantier, Dernier commit, À l'arrêt ; le nombre de jours reste jugé à l'affichage.
+- Les titres de section restent dans la page et le script des onglets les masque ; écarté : les retirer, ce qui laisserait cinq sections sans titre sans JavaScript.
+- Champ de chantier : modèle ARIA `combobox` ; un identifiant exact est celui d'un chantier de la liste, tout autre texte suit la règle de mots ; écarté : garder `<datalist>`, qui ne s'ouvre pas dans tous les navigateurs.

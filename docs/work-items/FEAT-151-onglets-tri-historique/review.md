@@ -116,7 +116,11 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD14. Deux commentaires mal coupés | `plugins/atelier/lib/overview-table-script.mjs`, `plugins/atelier/types/overview.d.ts` | corrigé (d2e0cfd) |
-| RD15. Les réservations de numéros d'atelier noient les commits sans chantier (37 sur 54) | `plugins/atelier/lib/history.mjs` | reporté (Claude, suite du bilan, sauf si l'utilisateur veut l'amendement à la validation) |
+| RD15. Les réservations de numéros d'atelier noient les commits sans chantier (37 sur 54) | `plugins/atelier/lib/history.mjs` | spec amendée (AC-8, AC-28, AC-29) |
+| RD16. Titres en double : « Vue d'ensemble » dans « À propos », et celui de chaque onglet (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | spec amendée (AC-1, AC-22, AC-24) |
+| RD17. Le panneau « Historique » ne se ferme pas au clic en dehors (demande de l'utilisateur) | `plugins/atelier/lib/overview-history-script.mjs` | spec amendée (AC-7) |
+| RD18. « Incohérences » en puces plutôt qu'en tableaux (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-history.mjs`, `overview-page-problems.mjs` | spec amendée (AC-8, AC-28) |
+| RD19. Le champ de chantier n'ouvre pas sa liste dans tous les navigateurs, et un identifiant incomplet vide le tableau (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | spec amendée (AC-20, AC-27, AC-30) |
 
 - Informations :
   - « À propos » (`<h2>`) précède « Vue d'ensemble » (`<h1>`), plus gros que lui : choix consigné.
@@ -124,4 +128,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - L'AC-2 d'EPIC-73 parle d'une « liste texte » des relations, dont le tableau tient lieu : à dire à la clôture de l'EPIC.
   - L'onglet « Relations » défile toujours de côté à cause du graphe (FEAT-117).
   - AC-2, AC-4, AC-22 et AC-24 à AC-27 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
-- Bilan de la revue : aucun bloquant ; RD9 à RD13 réalisés, sans régression ; RD14 est de pure forme, donc sans relance.
+- Bilan de la revue : aucun bloquant ; RD9 à RD13 réalisés, sans régression ; RD14 est de pure forme, donc sans relance. RD16 à RD19 viennent de l'utilisateur, en essayant la page corrigée.
