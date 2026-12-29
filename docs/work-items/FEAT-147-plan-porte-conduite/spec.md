@@ -14,11 +14,11 @@ rel_replaces: FEAT-132
 spec_reviewed_at: 2026-12-27
 slice_tdd: yes
 adrs_reviewed: 0072, 0074, 0071, 0076, 0073, 0075
-tests_reviewed_at: 2026-12-29
-tests_commit: 29ed387
-slice: 4
-overfit_checked_at: 2026-12-29
-slice_base: 5b5babbe5a575c7978c3f21ca296b27997c26d25
+tests_reviewed_at: 
+tests_commit: 
+slice: 5
+overfit_checked_at: 
+slice_base: d9f3284f850bd10ecb87b5d55f6d3acf7a77a2e4
 ---
 
 # FEAT-147 Le plan porte la conduite du chantier : plan obligatoire, TDD et supervision par tranche

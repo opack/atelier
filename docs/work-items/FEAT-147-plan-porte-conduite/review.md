@@ -73,3 +73,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `check-spec` et `sign` suivent encore l'ancienne règle : tranche 5 (AC-13, D9).
 - Bilan de la revue : aucun bloquant ; RD3 corrigé, sans seconde revue (choix de l'utilisateur, une ligne de texte).
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 4 : 2026-12-29
+- Commit revu : a7847f51a111280fecf6adfacde02067f5375152
+- Base : 5b5babbe5a575c7978c3f21ca296b27997c26d25
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Après `set-tdd no`, le dossier reproche au plan de ne pas donner la raison | `plugins/atelier/lib/decisions-slices.mjs:117` | corrigé (d9f3284) |
+| RD5. `set-tdd` et `set-supervision` ne disent pas quoi commiter | `plugins/atelier/lib/cli/supervision.mjs:37`, `plugins/atelier/lib/cli/tdd.mjs:240` | corrigé (d9f3284) |
+
+- Informations :
+  - `slices.test.mjs` importe `atelierRun` et `writeReview` sans les utiliser : tranche 5.
+  - `write-tests` demande encore, après `set-tdd`, de corriger le plan et d'écrire l'entrée à la main ; `implementer` et `test-writer` ne citent pas `set-supervision` parmi les commandes interdites : tranche 7.
+  - `site/reference/commandes.md` dit encore que `set-tdd` rend la tranche reprise : tranche 8.
+  - `freeze-tests` garde `set-tdd no <raison>` : voulu, une tranche de code sans TDD donne sa raison (ADR 0071).
+- Bilan de la revue : aucun bloquant ; RD4 et RD5 corrigés, sans seconde revue (choix de l'utilisateur, textes affichés).
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)

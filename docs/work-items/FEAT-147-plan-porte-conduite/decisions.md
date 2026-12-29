@@ -241,3 +241,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD11, corrigé : `plannedConduct` utilise `currentSlice`.
 - OD12, test ajouté : une preuve ponctuelle nommée au plan, qu'aucune entrée marquée ne cite, ne rend pas le dossier à présenter.
 - OD13, corrigé (option A) : une tranche sans TDD dont le début ou la fin est introuvable compte comme une entrée illisible, comme une réouverture dans le même cas. Précise D13. Même règle, sans test, pour l'entrée groupée d'un chantier signé sans TDD, retirée en tranche 5 (D12). Écarté : noter la limite sans code, contraire à AC-12.
+
+## 2026-12-29 (Claude) : portée du nouveau message de RD4
+- Contexte : RD4 (option A, choisie par l'utilisateur) devait changer le défaut dès que le plan ne déclare pas « TDD : non ». Un test figé (`decisions-language.test.mjs`, FEAT-62 AC-6) s'y oppose pour un plan anglais qui écrit « non ».
+- Choix : le nouveau texte ne s'affiche que si le plan déclare « TDD : oui ». Écarté : rouvrir ce test.
+- Conséquence : une tranche dont le plan ne dit rien de lisible sur le TDD garde l'ancien message.

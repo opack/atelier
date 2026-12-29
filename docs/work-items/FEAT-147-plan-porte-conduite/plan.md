@@ -41,6 +41,9 @@ Chemins sous `plugins/atelier/` sauf mention contraire.
 Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou écrite par `lib/`, et toute clé d'un template de spec, est dans la liste des clés connues.
 
 ## Risques et points d'attention
+- Tranche 5 : à la réouverture, retirer de `slices.test.mjs` les imports inutilisés `atelierRun` et `writeReview`.
+- Tranche 7 : après `set-tdd`, `write-tests` ne demande plus de corriger `plan.md` ni d'écrire l'entrée de `decisions.md`, que la commande écrit (ADR 0071) ; ajouter `set-supervision` aux commandes interdites d'`implementer` et de `test-writer`.
+- Tranche 8 : `site/reference/commandes.md` ne dit plus que `set-tdd` rend la tranche reprise.
 - Tranche 6 : en `minimal`, `plan` écrit une entrée `(Claude)` dans `decisions.md` pour toute tranche sans TDD qu'elle décide ; sans elle, une revue en `light` ou `full` ne présente pas ce choix (conséquence de D13).
 - Tranche 7 : `review` lit `warning` en plus de `toPresent` : un clone superficiel peut tronquer le dossier.
 - Tranches 6 et 7 : textes devenus faux avec la tranche 4 : `new` lance `set-tdd` sur un brouillon, ce qui est refusé (6) ; `amend`, `build` et `write-tests` disent que `set-tdd` trace un amendement dans la spec (7).
