@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-27
 slice_tdd: yes
 adrs_reviewed: 0072, 0074, 0071, 0076, 0073, 0075
 tests_reviewed_at: 2026-12-29
-tests_commit: 
+tests_commit: 29ed387
 slice: 4
 overfit_checked_at: 
 slice_base: 5b5babbe5a575c7978c3f21ca296b27997c26d25
@@ -158,3 +158,4 @@ Dépôts git de fixture : chantier de chaque type signé sans plan ; chantier à
 - 2026-12-29 : tests rouverts (gel quitté : 5b5babbe5a575c7978c3f21ca296b27997c26d25) : tranche 4 : tests existants qui décrivent l’ancienne trace de set-tdd (amendements de la spec), contredits par AC-11, et imports en double des fichiers touchés
 - 2026-12-29 : tests regelés : 33ecfa8
 - 2026-12-29 : tests rouverts (gel quitté : 33ecfa8) : ajouter les tests d'OD12 (preuve ponctuelle non citée) et d'OD13 (tranche sans TDD au code introuvable), AC-12
+- 2026-12-29 : tests regelés : 29ed387
