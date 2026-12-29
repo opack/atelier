@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { git, headOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { configDirectory, writeRegistry } from './helpers-companion.mjs'
-import { attachedSubjects, beforeNow, commitAt, historyCallsOf, historyRepository, historyWith } from './helpers-history.mjs'
+import { attachedSubjects, beforeNow, commitAt, historyCallsOf, historyRepository, historyWith, unattachedSubjects } from './helpers-history.mjs'
 import { reachHttpsLocally } from './helpers-companion.mjs'
 
 // `atelier overview --json`, section `history`, in a project followed by a companion: the decisions come
@@ -90,7 +90,7 @@ describe('history of a project followed by a companion', () => {
       bypasses: [],
       commits: [{ repository: 'project', hash: code, committedAt: beforeNow(15), author: 'Test', subject: 'feat(login): [FEAT-1] ajoute la page' }],
     }])
-    assert.equal(history.unattachedCount, 1, 'seul « anciens documents » n’est pas rattaché')
+    assert.deepEqual(unattachedSubjects(history), ['anciens documents'], 'seul « anciens documents » n’est pas rattaché')
     assert.equal(history.mergesUnavailable, null)
     assert.equal(history.incomplete, false)
   })
@@ -109,7 +109,7 @@ describe('history of a project followed by a companion', () => {
       ['project', 'FEAT-1: ajoute la page'],
       ['companion', 'docs(work-items): [FEAT-1] plan'],
     ])
-    assert.equal(history.unattachedCount, 2)
+    assert.deepEqual(unattachedSubjects(history), ['sans identifiant', 'docs(login): [FEAT-1] autre format'])
   })
 
   it('commitFormat null : les commits du compagnon restent rattachés par leur sujet, ceux du projet ne le sont pas [FEAT-90 AC-15]', () => {
@@ -118,7 +118,7 @@ describe('history of a project followed by a companion', () => {
     commitAt(world.project, 'feat(login): [FEAT-1] ajoute la page', { at: beforeNow(10) })
     const history = historyIn(world)
     assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] plan'])
-    assert.equal(history.unattachedCount, 1)
+    assert.deepEqual(unattachedSubjects(history), ['feat(login): [FEAT-1] ajoute la page'])
   })
 
   it('dépôt du projet sans commit : l’historique du compagnon est montré [FEAT-90 AC-15]', () => {

@@ -28,7 +28,7 @@ export function tabsReader(document) {
     tab,
     sectionOf,
     open: (name) => followLink(tab(name)),
-    // Of the four sections, those that are shown, by the name of their tab.
+    // Of the five sections, those that are shown, by the name of their tab.
     shownSections: () => names.filter((name) => isShown(sectionOf(name))),
     selectedTabs: () => names.filter((name) => tab(name).getAttribute('aria-selected') === 'true'),
     tabsReachedByKey: () => names.filter((name) => isReachedByTab(tab(name))),

@@ -5,7 +5,7 @@ import { openTabOf } from './helpers-overview-window.mjs'
 
 // Shared by the tests of the table of the open follow-ups: the page given to them, and what its reader sees.
 
-const COLUMNS = ['Suite', 'Chantier d’origine', 'EPIC', 'Texte', 'État']
+const COLUMNS = ['Suite', 'EPIC', 'Texte', 'État', 'Créée le']
 const DONE = { status: 'done', step: 'done', closed: true }
 
 const openFollowUp = (id, text, closedAt) => ({ id, origin: id.split('/')[0], text, state: 'open', closedAt, by: [] })

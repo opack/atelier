@@ -28,15 +28,10 @@ describe('page of the overview: sort of the follow-ups by a header', () => {
     }
   }
 
-  it('par Suite, Chantier d’origine et EPIC : ordre des numéros, puis inverse avec les vides à la fin, puis ordre du modèle [FEAT-143 AC-12]', () => {
+  it('par Suite et EPIC : ordre des numéros, puis inverse avec les vides à la fin, puis ordre du modèle [FEAT-143 AC-12]', () => {
     const byFollowUp = ['TEC-1/F2', 'FEAT-9/F1', 'FEAT-14/F1', 'FIX-22/F2', 'FIX-22/F3', 'FIX-22/F10', 'SPIKE-30/F1']
 
     assertSorts(['Suite', 'N°'], byFollowUp, byFollowUp.toReversed())
-    assertSorts(
-      ['Chantier d’origine', 'N°'],
-      ['TEC-1/F2', 'FEAT-9/F1', 'FEAT-14/F1', 'FIX-22/F10', 'FIX-22/F2', 'FIX-22/F3', 'SPIKE-30/F1'],
-      ['SPIKE-30/F1', 'FIX-22/F10', 'FIX-22/F2', 'FIX-22/F3', 'FEAT-14/F1', 'FEAT-9/F1', 'TEC-1/F2'],
-    )
     assertSorts(
       ['EPIC'],
       ['FEAT-9/F1', 'FIX-22/F10', 'FIX-22/F2', 'FEAT-14/F1', 'FIX-22/F3', 'TEC-1/F2', 'SPIKE-30/F1'],
@@ -53,9 +48,9 @@ describe('page of the overview: sort of the follow-ups by a header', () => {
     assertSorts(['Texte'], byText, byText.toReversed())
   })
 
-  it('par Clos le : ordre des dates, la date inconnue à la fin dans les deux sens [FEAT-143 AC-12]', () => {
+  it('par Créée le : ordre des dates, la date inconnue à la fin dans les deux sens [FEAT-143 AC-12]', () => {
     assertSorts(
-      ['Chantier d’origine', 'Clos le'],
+      ['Créée le'],
       ['FEAT-9/F1', 'SPIKE-30/F1', 'FEAT-14/F1', 'FIX-22/F10', 'FIX-22/F3', 'FIX-22/F2', 'TEC-1/F2'],
       ['FIX-22/F2', 'FIX-22/F10', 'FIX-22/F3', 'FEAT-14/F1', 'SPIKE-30/F1', 'FEAT-9/F1', 'TEC-1/F2'],
     )
@@ -66,21 +61,20 @@ describe('page of the overview: sort of the follow-ups by a header', () => {
     const sortsWith = (sorted) => COLUMNS.map((column) => sorted[column] ?? 'none')
     const observed = [table.sorts()]
 
-    const byClosingDate = ['Chantier d’origine', 'Clos le']
-    for (const button of [['Suite', 'N°'], byClosingDate, byClosingDate, byClosingDate]) {
+    for (const button of [['Suite', 'N°'], ['Créée le'], ['Créée le'], ['Créée le']]) {
       table.sortBy(...button)
       observed.push(table.sorts())
     }
     assert.deepEqual(observed, [
       sortsWith({}),
       sortsWith({ Suite: 'ascending' }),
-      sortsWith({ 'Chantier d’origine': 'ascending' }),
-      sortsWith({ 'Chantier d’origine': 'descending' }),
+      sortsWith({ 'Créée le': 'ascending' }),
+      sortsWith({ 'Créée le': 'descending' }),
       sortsWith({}),
     ])
   })
 
-  it('par Suite et par Chantier d’origine : « N° » suit le numéro, « ID » le type puis le numéro ; le numéro de la suite départage Suite, l’ordre par défaut Chantier d’origine [FEAT-151 AC-10]', () => {
+  it('par Suite : « N° » suit le numéro, « ID » le type puis le numéro ; le numéro de la suite départage [FEAT-151 AC-10]', () => {
     const ids = ['FEAT-9/F10', 'FEAT-74/F1', 'FIX-8/F1', 'FEAT-9/F2']
     const model = modelOf({ followUps: ids.map((id) => openFollowUp(id, 'texte', '2026-11-20')) })
     const byNumber = ['FIX-8/F1', 'FEAT-9/F2', 'FEAT-9/F10', 'FEAT-74/F1']
@@ -88,23 +82,17 @@ describe('page of the overview: sort of the follow-ups by a header', () => {
 
     assert.deepEqual(ordersOf(model, 'Suite', 'N°'), [byNumber, byNumber.toReversed()])
     assert.deepEqual(ordersOf(model, 'Suite', 'ID'), [byId, byId.toReversed()])
-    assert.deepEqual(ordersOf(model, 'Chantier d’origine', 'N°'), [
-      ['FIX-8/F1', 'FEAT-9/F10', 'FEAT-9/F2', 'FEAT-74/F1'],
-      ['FEAT-74/F1', 'FEAT-9/F10', 'FEAT-9/F2', 'FIX-8/F1'],
-    ])
-    assert.deepEqual(ordersOf(model, 'Chantier d’origine', 'ID'), [
-      ['FEAT-9/F10', 'FEAT-9/F2', 'FEAT-74/F1', 'FIX-8/F1'],
-      ['FIX-8/F1', 'FEAT-74/F1', 'FEAT-9/F10', 'FEAT-9/F2'],
-    ])
   })
 
   it('un seul bouton est annoncé comme actif dans tout le tableau, celui de la clé du tri [FEAT-151 AC-10]', () => {
     const table = openFollowUps()
 
-    for (const button of [['Suite', 'ID'], ['Chantier d’origine', 'ID'], ['Chantier d’origine', 'Clos le'], ['Suite', 'N°']]) {
+    for (const button of [['Suite', 'ID'], ['Suite', 'N°']]) {
       table.sortBy(...button)
       assert.deepEqual(table.activeSorts(), [button])
     }
+    table.sortBy('Créée le')
+    assert.deepEqual(table.activeSorts(), [], 'clé encore active après le tri par une autre colonne')
   })
 
   it('par EPIC : lots de l’origine croissants dans chaque EPIC dans les deux sens, puis les origines sans lot, celles sans EPIC à la fin [FEAT-151 AC-11]', () => {
@@ -137,17 +125,14 @@ describe('page of the overview: sort of the follow-ups by a header', () => {
     assert.deepEqual(statesSorted, [byProgress, byProgress.toReversed()])
   })
 
-  it('« Clos le » trie par la date que montre Chantier d’origine sous l’identifiant, l’inconnue en dernier dans les deux sens [FEAT-151 AC-18]', () => {
+  it('« Créée le » montre la date de clôture du chantier d’origine et trie par elle, l’inconnue en dernier dans les deux sens [FEAT-151 AC-18]', () => {
     const table = openFollowUps()
-    const shownDates = () => table.shownIds().map((id) => {
-      const [origin] = id.split('/')
-      return table.cellsOf(id)['Chantier d’origine'].replace(`${origin} `, '')
-    })
-    const byDate = ['2026-10-05', '2026-11-02', '2026-11-12', '2026-11-20', '2026-11-20', '2026-12-01'].map((date) => `clos le ${date}`)
+    const shownDates = () => table.shownIds().map((id) => table.cellsOf(id)['Créée le'])
+    const byDate = ['2026-10-05', '2026-11-02', '2026-11-12', '2026-11-20', '2026-11-20', '2026-12-01']
 
-    table.sortBy('Chantier d’origine', 'Clos le')
+    table.sortBy('Créée le')
     assert.deepEqual(shownDates(), [...byDate, 'date inconnue'])
-    table.sortBy('Chantier d’origine', 'Clos le')
+    table.sortBy('Créée le')
     assert.deepEqual(shownDates(), [...byDate.toReversed(), 'date inconnue'])
   })
 })

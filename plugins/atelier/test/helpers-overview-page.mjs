@@ -49,7 +49,7 @@ function modelOf(fields = {}) {
     ready: { ready: [], blocked: [], drafts: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
     followUps: [],
     problems: { duplicates: [], stale: [], bypasses: [], epicPlans: [], staleDays: 14, warnings: [] },
-    history: { since: '2026-11-08T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCount: 0, workItems: [], unattachedBypasses: [] },
+    history: { since: '2026-11-08T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCommits: [], workItems: [], unattachedBypasses: [] },
     unavailable: [],
     ...fields,
   }
@@ -205,11 +205,12 @@ function pageScripts(html) {
 
 export { pageScripts }
 
-// The visible text of the `<header>` of the page `html` (fails when there is none or more than one).
+// What the page `html` says above its sections, whatever the open tab: empty when it has nothing to say.
 export function headerText(html) {
-  const headers = html.match(/<header\b[\s\S]*?<\/header>/gi) ?? []
-  assert.equal(headers.length, 1, `un en-tête attendu, ${headers.length} trouvé(s)`)
-  return visibleText(headers[0])
+  const main = html.slice(html.search(/<main\b/i))
+  const firstSection = main.search(/<section\b/i)
+  assert.ok(firstSection >= 0, 'aucune section dans la page')
+  return visibleText(main.slice(0, firstSection))
 }
 
 // The warning of a page written without the refs of the remote.

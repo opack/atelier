@@ -158,7 +158,7 @@ describe('page of the overview: places of the links', () => {
     return Object.fromEntries(entries.filter(([, links]) => links.length > 0))
   }
 
-  it('dans les tableaux, les chantiers cités par toute colonne sauf Identifiant, Suite et les noms de branches [FEAT-143 AC-13]', () => {
+  it('dans les tableaux, les chantiers cités par toute colonne sauf Identifiant et les noms de branches [FEAT-143 AC-13]', () => {
     const document = openPage(COMPLETE)
 
     assert.deepEqual(linksByColumn(workItemsOf(document)), {
@@ -167,14 +167,14 @@ describe('page of the overview: places of the links', () => {
       Causes: ['FEAT-20 > FEAT-8'],
     })
     assert.deepEqual(linksByColumn(followUpsOf(document)), {
-      'Chantier d’origine': ['FIX-5/F1 > FIX-5', 'TEC-1/F2 > TEC-1'],
+      Suite: ['FIX-5/F1 > FIX-5', 'TEC-1/F2 > TEC-1'],
       EPIC: ['FIX-5/F1 > EPIC-7'],
       Texte: ['FIX-5/F1 > FEAT-86', 'FIX-5/F1 > TEC-1/F2'],
       État: ['TEC-1/F2 > FEAT-20'],
     })
   })
 
-  it('hors des tableaux, les avertissements, les incohérences, l’historique et la liste des relations, pas les listes de filtre ni le graphe [FEAT-143 AC-13]', () => {
+  it('hors des tableaux des chantiers et des suites, les avertissements, les incohérences, l’historique et le tableau des relations, pas les listes de filtre ni le graphe [FEAT-143 AC-13]', () => {
     const document = openPage(COMPLETE)
     const textsOfLinksIn = (element) => linksIn(element).map(([text]) => text)
     const textsOfLinks = (title) => textsOfLinksIn(sectionOf(document, title))

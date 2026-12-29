@@ -68,7 +68,7 @@ describe('section « Incohérences » of the page: place and families', () => {
     for (const fields of [relations, { ...relations, unavailable: [{ section: 'followUps', reason: 'no-reference-branch' }] }]) {
       for (const problems of [EVERY_FAMILY, problemsOf()]) {
         const order = headings(pageOf(problems, fields)).map((heading) => (heading.startsWith('Suites ouvertes') ? 'Suites ouvertes' : heading))
-        assert.deepEqual(order, ['Chantiers', 'Suites ouvertes', TITLE, 'Relations'], order.join(' | '))
+        assert.deepEqual(order, ['Chantiers', 'Suites ouvertes', TITLE, 'Relations', 'À propos'], order.join(' | '))
       }
     }
   })

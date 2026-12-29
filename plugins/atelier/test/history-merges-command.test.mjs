@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { git, headOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
-import { attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
+import { attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository, unattachedSubjects } from './helpers-history.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the merges, read at the first
 // commit of the reference branch, following the first parent, where the work item is `done`.
@@ -75,7 +75,7 @@ describe('squash of a deleted branch', () => {
       { kind: 'signature', date: SIGNED_AT, value: 'Ada Lovelace', hash },
     ])
     assert.deepEqual(attachedSubjects(history), [])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('chantier signé puis abandoned : garde sa signature au commit de squash et n’a pas de fusion, à côté d’un chantier done qui en a une [FEAT-90 AC-5]', () => {
@@ -106,7 +106,7 @@ describe('merges of the history', () => {
       assert.equal(decisionsOf(history, 'FEAT-1')[0].date, beforeNow(5))
       assert.equal(decisionsOf(history, 'FEAT-1')[0].dateFromCommit, false)
       assert.ok(!attachedCommits(history, 'FEAT-1').some(({ hash }) => hash === merged), 'commit de fusion répété')
-      assert.equal(history.unattachedCount, 1, 'seul « chore: autre chose » n’est pas rattaché')
+      assert.deepEqual(unattachedSubjects(history), ['chore: autre chose'], 'seul « chore: autre chose » n’est pas rattaché')
     })
   }
 
@@ -212,6 +212,6 @@ describe('history without a reference branch', () => {
     assert.ok(!model.unavailable.some(({ section }) => section === 'history'), JSON.stringify(model.unavailable))
     assert.deepEqual(kindsOf(history, 'FEAT-1'), [['verdict', closed], ['signature', signature]])
     assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] suite'])
-    assert.equal(history.unattachedCount, 1)
+    assert.deepEqual(unattachedSubjects(history), ['sans identifiant'])
   })
 })

@@ -78,8 +78,8 @@ describe('page of the overview: column of the history', () => {
     const document = openPage(COLUMN_MODEL)
     const sectionTitles = [...document.querySelectorAll('section h2')].map((title) => title.textContent)
 
-    assert.deepEqual(sectionTitles, ['Chantiers', 'Suites ouvertes (0)', 'Incohérences', 'Relations'])
-    assert.deepEqual(tabsReader(document).names, ['Chantiers', 'Suites ouvertes', 'Incohérences', 'Relations'])
+    assert.deepEqual(sectionTitles, ['Chantiers', 'Suites ouvertes (0)', 'Incohérences', 'Relations', 'À propos'])
+    assert.deepEqual(tabsReader(document).names, ['Chantiers', 'Suites ouvertes', 'Incohérences', 'Relations', 'À propos'])
   })
 
   it('la colonne se trie par la date de la dernière action, les chantiers sans action à la fin dans les deux sens [FEAT-151 AC-6]', () => {

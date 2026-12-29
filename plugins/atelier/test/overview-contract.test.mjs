@@ -209,6 +209,13 @@ describe('codes declared in the contract of atelier overview --json', () => {
     assert.equal(typeOfKey(text, 'OverviewWorkItem', 'causes'), typeOfKey(text, 'BlockedItem', 'causes'))
   })
 
+  it('le type porte la liste des commits sans chantier, de la forme de ceux d’un chantier [FEAT-151 AC-8]', () => {
+    const text = readFileSync(typesPath, 'utf8')
+    const section = typeOfKey(text, 'OverviewModel', 'history')
+
+    assert.equal(typeOfKey(text, section, 'unattachedCommits'), typeOfKey(text, typeOfKey(text, section, 'workItems'), 'commits'))
+  })
+
   it('le type porte les états d’une suite et ceux des chantiers qui la reprennent [FEAT-151 AC-13]', () => {
     const text = readFileSync(typesPath, 'utf8')
     const statesOf = (type) => [...(declarationOf(text, type).match(/^ {2}state: (.*)$/m)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]).sort()

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { isShown, shownText } from './helpers-overview-dom.mjs'
 import { activityOf, commitOf, historyModelOf } from './helpers-overview-history.mjs'
-import { modelOf, workItemOf } from './helpers-overview-page.mjs'
+import { modelOf, NOT_FETCHED_WARNING, workItemOf } from './helpers-overview-page.mjs'
 import { focusOn, pressKey } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { tabsReader } from './helpers-overview-tabs.mjs'
@@ -12,7 +12,7 @@ import { goBack, takeEffects } from './helpers-overview-window.mjs'
 // address of the page. A link that opens the tab of a row: overview-page-follow-link.test.mjs. The bar that
 // stays visible at the top of the window is checked in a browser.
 
-const NAMES = ['Chantiers', 'Suites ouvertes', 'Incohérences', 'Relations']
+const NAMES = ['Chantiers', 'Suites ouvertes', 'Incohérences', 'Relations', 'À propos']
 const MODEL = modelOf({ workItems: [workItemOf('FEAT-20')] })
 
 function open(options) {
@@ -27,7 +27,7 @@ function assertOpened(tabs, name, message = name) {
 }
 
 describe('page of the overview: choosing a tab', () => {
-  it('quatre onglets, « Chantiers » ouvert quand l’adresse n’en désigne aucun [FEAT-151 AC-1]', () => {
+  it('cinq onglets, « Chantiers » ouvert quand l’adresse n’en désigne aucun [FEAT-151 AC-1]', () => {
     for (const hash of ['', '#atelier-FEAT-999']) {
       const { tabs } = open({ hash })
 
@@ -39,7 +39,7 @@ describe('page of the overview: choosing a tab', () => {
   it('à la souris, chaque onglet ne montre que sa section, dont il amène le haut à l’écran [FEAT-151 AC-1]', () => {
     const { document, tabs } = open()
 
-    for (const name of ['Relations', 'Incohérences', 'Suites ouvertes', 'Chantiers']) {
+    for (const name of ['À propos', 'Relations', 'Incohérences', 'Suites ouvertes', 'Chantiers']) {
       takeEffects(document)
       tabs.open(name)
       assertOpened(tabs, name)
@@ -53,9 +53,9 @@ describe('page of the overview: choosing a tab', () => {
       ['ArrowRight', 'Suites ouvertes'],
       ['ArrowRight', 'Incohérences'],
       ['ArrowLeft', 'Suites ouvertes'],
-      ['End', 'Relations'],
+      ['End', 'À propos'],
       ['ArrowRight', 'Chantiers'],
-      ['ArrowLeft', 'Relations'],
+      ['ArrowLeft', 'À propos'],
       ['Home', 'Chantiers'],
     ]
 
@@ -127,7 +127,7 @@ describe('page of the overview: the tab kept by the address', () => {
   it('recharger la page rouvre l’onglet choisi au clavier [FEAT-151 AC-4]', () => {
     const STEPS = [
       ['Chantiers', 'ArrowRight', 'Suites ouvertes'],
-      ['Chantiers', 'End', 'Relations'],
+      ['Chantiers', 'End', 'À propos'],
       ['Incohérences', ' ', 'Incohérences'],
     ]
 
@@ -150,6 +150,46 @@ describe('page of the overview: the tab kept by the address', () => {
     assertOpened(tabs, 'Incohérences', 'premier retour')
     goBack(document)
     assertOpened(tabs, 'Chantiers', 'retour à l’ouverture')
+  })
+})
+
+describe('page of the overview: what the page says of itself', () => {
+  const generatedModel = (fields) => ({ ...MODEL, generatedAt: '2026-12-09T08:15:00.000Z', ...fields })
+
+  it('le titre de la page, sa date de génération, son mode et sa branche de référence ne se lisent que dans « À propos » [FEAT-151 AC-24]', () => {
+    const EXAMPLES = [
+      { fields: {}, mode: 'Mode : projet', reference: 'Branche de référence : origin/main' },
+      { fields: { mode: 'companion', referenceBranch: null }, mode: 'Mode : compagnon', reference: 'Aucune branche de référence' },
+    ]
+
+    for (const { fields, mode, reference } of EXAMPLES) {
+      const document = openPage(generatedModel(fields))
+      const tabs = tabsReader(document)
+      const facts = ['Vue d’ensemble', 'Généré le 2026-12-09 08:15 UTC', mode, reference]
+
+      for (const name of NAMES) {
+        tabs.open(name)
+        const pageText = shownText(document.querySelector('body'))
+        assert.deepEqual(facts.filter((fact) => pageText.includes(fact)), name === 'À propos' ? facts : [], name)
+      }
+      const aboutText = shownText(tabs.sectionOf('À propos'))
+      assert.deepEqual(facts.filter((fact) => aboutText.includes(fact)), facts, aboutText)
+    }
+  })
+
+  it('remote pas récupéré : l’avertissement se lit une fois dans chaque onglet, avec ou sans le script ; récupéré, dans aucun [FEAT-151 AC-24]', () => {
+    for (const withScript of [true, false]) {
+      for (const [outcome, count] of [['failed', 1], ['done', 0]]) {
+        const document = openPage(generatedModel({ fetch: { outcome } }), { withScript })
+        const tabs = tabsReader(document)
+
+        for (const name of NAMES) {
+          tabs.open(name)
+          const warnings = shownText(document.querySelector('main')).split(NOT_FETCHED_WARNING).length - 1
+          assert.equal(warnings, count, `onglet « ${name} », récupération « ${outcome} », script : ${withScript}`)
+        }
+      }
+    }
   })
 })
 
@@ -179,7 +219,7 @@ describe('page of the overview: tabs of unavailable sections', () => {
 })
 
 describe('page of the overview: sections without the script', () => {
-  it('les quatre sections sont montrées à la suite et chaque lien du bandeau, qui n’est pas annoncé comme un onglet, mène à la sienne [FEAT-151 AC-22]', () => {
+  it('les cinq sections sont montrées à la suite et chaque lien du bandeau, qui n’est pas annoncé comme un onglet, mène à la sienne [FEAT-151 AC-22]', () => {
     const { document, tabs } = open({ withScript: false })
     assert.deepEqual(tabs.names, NAMES)
     assert.deepEqual(tabs.shownSections(), NAMES)

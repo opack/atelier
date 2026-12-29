@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { git, headOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
-import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
+import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository, unattachedSubjects } from './helpers-history.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the bypasses, read in the lines
 // `Atelier-Bypass: <reason>` of the commit messages, and the work items they are attached to.
@@ -49,7 +49,7 @@ describe('bypasses of the history', () => {
       commit: { repository: 'project', hash: unattached, committedAt: beforeNow(9), author: 'Grace Hopper', subject: 'répare le serveur' },
       reasons: ['pas de chantier'],
     }])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('ligne séparée du bloc de trailers par une ligne vide, ou lignes au milieu du message : toutes les raisons, dans l’ordre du message, une raison répétée une seule fois, à sa première place ; « Atelier-Bypass » au milieu d’une phrase n’est pas un débrayage [FEAT-90 AC-11]', () => {
@@ -113,7 +113,7 @@ describe('bypasses attached by the decisions of their commit', () => {
     assert.deepEqual(decisions.map(({ kind, commit }) => [kind, commit.hash]), [['merge', hash], ['signature', hash]])
     assert.deepEqual(bypasses.map(({ commit, reasons }) => [commit.hash, reasons]), [[hash, ['urgence']]])
     assert.deepEqual(history.unattachedBypasses, [])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('squash qui livre plusieurs chantiers : montré dans le bloc de chacun [FEAT-90 AC-11]', () => {

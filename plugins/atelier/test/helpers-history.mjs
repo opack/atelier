@@ -80,6 +80,12 @@ const attachedCommits = (history, id) => history.workItems.find((workItem) => wo
 // The subjects of all the attached commits of `history`, sorted.
 const attachedSubjects = (history) => history.workItems.flatMap(({ commits }) => commits.map(({ subject }) => subject)).sort()
 
+// The subjects of the commits of `history` without a work item, in the order of the model.
+export function unattachedSubjects(history) {
+  assert.ok(history.unattachedCommits, `clé unattachedCommits absente de history : ${Object.keys(history).join(', ')}`)
+  return history.unattachedCommits.map(({ subject }) => subject)
+}
+
 export { NOW, attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository }
 
 // The section `history` of `atelier overview --json` run at NOW with `env` added to the environment (exit

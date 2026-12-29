@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { shownText } from './helpers-overview-dom.mjs'
-import { activityOf, assertInOrder, bypassOf, commitOf, historyModelOf, mergeOf, signatureOf, verdictOf } from './helpers-overview-history.mjs'
+import { activityOf, assertInOrder, bypassOf, commitOf, historyModelOf, inTimeZone, mergeOf, signatureOf, verdictOf } from './helpers-overview-history.mjs'
 import { elementWith, foldedBlocks, sectionTitled, unfolded, visibleText, workItemOf, workItemsTable } from './helpers-overview-page.mjs'
 import { openPage } from './helpers-overview-table.mjs'
+import { tabsReader } from './helpers-overview-tabs.mjs'
 
 // The history in the page of the overview (FEAT-90): its window above the table of the work items, the block of
 // each work item, and what has no work item, at the end of « Incohérences ». Rendered from a given model
@@ -13,6 +14,8 @@ import { openPage } from './helpers-overview-table.mjs'
 
 const PROBLEMS = 'Incohérences'
 const UNATTACHED = 'Sans chantier (30 derniers jours)'
+
+const TOOLING_COMMIT = commitOf('2026-12-03T10:00:00.000Z', { subject: 'chore: outillage' })
 
 const pageOf = (fields, modelFields) => renderOverviewPage(historyModelOf(fields, modelFields))
 
@@ -44,7 +47,7 @@ describe('history of the page: window and counts', () => {
     const html = pageOf()
     const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((match) => visibleText(match[1]))
     const place = headings.indexOf(PROBLEMS)
-    assert.deepEqual(headings.slice(place), [PROBLEMS, 'Relations'], headings.join(' | '))
+    assert.deepEqual(headings.slice(place), [PROBLEMS, 'Relations', 'À propos'], headings.join(' | '))
     assertInOrder(textAboveTable(html), ['2026-11-08', '2026-12-08'])
   })
 
@@ -58,12 +61,12 @@ describe('history of the page: window and counts', () => {
     assert.match(unattachedText(isolated), /essai/)
   })
 
-  it('le nombre de commits non rattachés, visible sans déplier, même quand rien d’autre n’est montré ; omis s’il est nul [FEAT-90 AC-16]', () => {
+  it('les commits non rattachés, visibles sans déplier, même quand rien d’autre n’est montré ; ni eux ni leur titre quand il n’y en a pas [FEAT-90 AC-16]', () => {
     const workItems = [activityOf('FEAT-20', { commits: [commitOf('2026-12-02T10:00:00.000Z')] })]
     for (const shown of [{ workItems }, {}]) {
-      assert.match(unattachedText(pageOf({ ...shown, unattachedCount: 12 })), /\b12 commits non rattachés/)
+      assert.match(unattachedText(pageOf({ ...shown, unattachedCommits: [TOOLING_COMMIT] })), /chore: outillage/)
     }
-    assert.doesNotMatch(visibleText(pageOf({ workItems, unattachedCount: 0 })), /non rattaché/i)
+    assert.deepEqual(problemTitles(pageOf({ workItems, unattachedCommits: [] })), [])
   })
 })
 
@@ -223,11 +226,11 @@ describe('history of the page: what has no work item', () => {
   const DUPLICATE = { kind: 'branch', id: 'FIX-42', branches: ['fix/FIX-42-old', 'fix/FIX-42-new'] }
   const withDuplicate = { problems: { ...historyModelOf().problems, duplicates: [DUPLICATE] } }
 
-  it('débrayages, puis nombre de commits, se lisent à la fin d’« Incohérences », sous leur titre, sans compter comme une incohérence [FEAT-151 AC-8]', () => {
+  it('débrayages, puis commits, se lisent à la fin d’« Incohérences », sous leur titre, sans compter comme une incohérence [FEAT-151 AC-8]', () => {
     const EXAMPLES = [
-      { fields: { unattachedBypasses, unattachedCount: 12 }, expected: ['réparation du serveur', '12 commits'] },
+      { fields: { unattachedBypasses, unattachedCommits: [TOOLING_COMMIT] }, expected: ['réparation du serveur', 'chore: outillage'] },
       { fields: { unattachedBypasses }, expected: ['réparation du serveur'] },
-      { fields: { unattachedCount: 12 }, expected: ['12 commits'] },
+      { fields: { unattachedCommits: [TOOLING_COMMIT] }, expected: ['chore: outillage'] },
     ]
 
     for (const { fields, expected } of EXAMPLES) {
@@ -239,6 +242,43 @@ describe('history of the page: what has no work item', () => {
       assert.deepEqual(problemTitles(besideDuplicate), ['Doublons', UNATTACHED])
       assertInOrder(unattachedText(besideDuplicate), expected)
     }
+  })
+
+  it('les commits sont groupés par jour UTC, du plus récent au plus ancien, chacun avec son identifiant court, son sujet et son auteur, sans rien déplier [FEAT-151 AC-8]', () => {
+    const hashStartingWith = (start) => start.padEnd(40, '0')
+    const commits = [
+      commitOf('2026-12-07T00:30:00.000Z', { hash: hashStartingWith('c3d4e5f'), subject: 'chore: outillage', author: 'Yann' }),
+      commitOf('2026-12-06T23:30:00.000Z', { hash: hashStartingWith('b2c3d4e'), subject: 'docs: lisez-moi', author: 'Ada' }),
+      commitOf('2026-12-06T00:30:00.000Z', { hash: hashStartingWith('a1b2c3d'), subject: 'fix: essai', author: 'Zoé' }),
+    ]
+
+    for (const zone of ['Pacific/Kiritimati', 'America/Los_Angeles']) {
+      const document = inTimeZone(zone, () => openPage(historyModelOf({ unattachedCommits: commits })))
+      const section = tabsReader(document).sectionOf(PROBLEMS)
+      const text = section.textContent
+      const items = [...section.querySelectorAll('li')].map((item) => item.textContent)
+
+      assertInOrder(text, ['2026-12-07', 'c3d4e5f', '2026-12-06', 'b2c3d4e', 'a1b2c3d'])
+      assert.deepEqual(['2026-12-07', '2026-12-06'].map((day) => occurrences(text, day)), [1, 1], `chaque jour une fois (${zone}) : ${text}`)
+      assert.equal(section.querySelectorAll('details').length, 0)
+      for (const { hash, subject, author } of commits) {
+        const shownTogether = items.filter((item) => [hash.slice(0, 7), subject, author].every((part) => item.includes(part)))
+        assert.equal(shownTogether.length, 1, `une ligne pour « ${subject} » : ${items.join(' | ')}`)
+        assert.ok(!text.includes(hash), `identifiant entier de « ${subject} »`)
+      }
+    }
+  })
+
+  it('un sujet et un auteur de commit qui contiennent du HTML se lisent tels quels, sans rien interpréter [FEAT-151 AC-23]', () => {
+    const trap = '</li></ul><img src=x onerror="alert(1)"> & fin'
+    const commit = commitOf('2026-12-07T10:00:00.000Z', { subject: `sujet ${trap}`, author: `auteur ${trap}` })
+    const document = openPage(historyModelOf({ unattachedCommits: [commit] }))
+    const text = tabsReader(document).sectionOf(PROBLEMS).textContent
+
+    for (const written of [commit.subject, commit.author]) {
+      assert.ok(text.includes(written), `« ${written} » absent ou altéré : ${text}`)
+    }
+    assert.equal(document.querySelectorAll('img, [onerror]').length, 0)
   })
 
   it('sans débrayage ni commit sans chantier, leur titre est absent [FEAT-151 AC-8]', () => {

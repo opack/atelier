@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { git, headOf, template, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
-import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
+import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository, unattachedSubjects } from './helpers-history.mjs'
 import { setProjectLanguage } from './helpers-language.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the signatures and the verdicts,
@@ -62,7 +62,7 @@ describe('signatures of the history', () => {
       bypasses: [],
       commits: [],
     }])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('ni une spec draft qui porte signed_by et signed_at, ni une spec signed sans signataire ne sont une signature : elle est au commit qui réunit les trois [FEAT-90 AC-4]', () => {
@@ -100,7 +100,7 @@ describe('signatures of the history', () => {
     commitAt(directory, 'signature récente', { at: beforeNow(3) })
     const { history } = historyOf(directory)
     assert.deepEqual(history.workItems.map(({ id }) => id), ['FEAT-1', 'FEAT-2', 'FEAT-3'])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('chantiers qui ont une décision et des commits : rangés à la date de commit de leur action la plus récente, quelle que soit sa nature [FEAT-90 AC-4]', () => {
@@ -132,7 +132,7 @@ describe('signatures of the history', () => {
     assert.ok(model.workItems.some(({ id }) => id === 'FEAT-2'), 'la fixture doit porter FEAT-2 parmi les chantiers connus')
     assert.deepEqual(kindsOf(history, 'FEAT-1'), [['signature', signed]])
     assert.deepEqual(attachedSubjects(history), [])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('la décision d’un chantier supprimé de toutes les branches n’est pas montrée, son commit compte dans les non rattachés [FEAT-90 AC-4, AC-10]', () => {
@@ -144,7 +144,7 @@ describe('signatures of the history', () => {
     const { history } = historyOf(directory)
     assert.deepEqual(kindsOf(history, 'FEAT-1'), [['signature', known]])
     assert.deepEqual(history.workItems.map(({ id }) => id), ['FEAT-1'])
-    assert.equal(history.unattachedCount, 2)
+    assert.deepEqual(unattachedSubjects(history), ['chore: retire un dossier', 'docs(work-items): [FEAT-2] sign spec'])
   })
 })
 
@@ -301,7 +301,7 @@ describe('decisions without attachment by the subject', () => {
       const { history } = historyOf(directory)
       assert.deepEqual(kindsOf(history, 'FEAT-1'), [['signature', signed]])
       assert.deepEqual(attachedSubjects(history), [])
-      assert.equal(history.unattachedCount, 1)
+      assert.deepEqual(unattachedSubjects(history), ['docs(work-items): [FEAT-1] suite'])
     })
   }
 })

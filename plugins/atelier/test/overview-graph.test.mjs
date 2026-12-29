@@ -6,9 +6,10 @@ import { graphLayout } from '../lib/overview-graph.mjs'
 import { renderOverviewPage, TEXTS } from '../lib/overview-page.mjs'
 import { modelOf, sectionTitled, svgsOf, visibleText, workItemOf } from './helpers-overview-page.mjs'
 
-// Relations in the page of the overview (FEAT-87 slice 3): the text list of the relations and the SVG
+// Relations in the page of the overview (FEAT-87 slice 3): the lines of the table of the relations and the SVG
 // graph, drawn from a given model. `graphLayout(model)` gives what the graph draws: { nodes: [{ id,
 // rank (0 at the top), column (0 at the left), known }], edges (the relations shown, as in the model) }.
+// The table as its reader uses it: overview-page-relations.test.mjs.
 
 const typesPath = fileURLToPath(new URL('../types/overview.d.ts', import.meta.url))
 
@@ -54,13 +55,16 @@ const STATUS_OF = { 'EPIC-1': 'signed', 'FEAT-20': 'signed', 'FEAT-21': 'draft',
 const relationsSection = (html) => sectionTitled(html, TEXTS.sections.relations)
 const withoutSvg = (html) => html.replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
 
-// The lines of the text list of the relations: the `<li>` of the section, outside the SVG.
-const listLines = (html) => (withoutSvg(relationsSection(html)).match(/<li\b[\s\S]*?<\/li>/gi) ?? []).map(visibleText)
+// The lines of the table of the relations: the `<tr>` of its body.
+const tableLines = (html) => {
+  const [tableBody = ''] = withoutSvg(relationsSection(html)).match(/<tbody\b[\s\S]*?<\/tbody>/i) ?? []
+  return (tableBody.match(/<tr\b[\s\S]*?<\/tr>/gi) ?? []).map(visibleText)
+}
 
 // The innermost `<g>` groups of `svg` (a node: its identifier and its status in text).
 const innermostGroups = (svg) => [...svg.matchAll(/<g\b[^>]*>((?:(?!<g\b)[\s\S])*?)<\/g>/gi)].map((match) => visibleText(match[1]))
 
-describe('relations in the page: text list', () => {
+describe('relations in the page: lines of the table', () => {
   const html = renderOverviewPage(RELATED)
 
   it('un texte de TEXTS par code de relation du contrat [FEAT-87 AC-6]', () => {
@@ -73,7 +77,7 @@ describe('relations in the page: text list', () => {
   })
 
   it('une ligne par relation dont un bout au moins n’est pas clos, avec source, relation en mots, cible et suite citée ; aucune entre deux clos [FEAT-87 AC-6]', () => {
-    const lines = listLines(html)
+    const lines = tableLines(html)
     assert.equal(lines.length, SHOWN.length, `lignes : ${lines.join(' | ')}`)
     SHOWN.forEach((relation, position) => {
       const line = lines[position]
@@ -147,7 +151,7 @@ describe('relations in the page: graph', () => {
       const section = relationsSection(renderOverviewPage(model))
       assert.match(visibleText(section), /aucune relation/i)
       assert.equal(svgsOf(section).length, 0, 'SVG sans relation à montrer')
-      assert.equal(listLines(renderOverviewPage(model)).length, 0)
+      assert.equal(tableLines(renderOverviewPage(model)).length, 0)
       assert.deepEqual(graphLayout(model), { nodes: [], edges: [] })
     }
   })
@@ -179,8 +183,8 @@ describe('relations in the page: lines of the graph and missing targets', () => 
     }
   })
 
-  it('la liste des relations dit « (introuvable) » après une cible inconnue, et seulement après elle [FEAT-87 AC-6]', () => {
-    const lines = listLines(html)
+  it('le tableau des relations dit « (introuvable) » après une cible inconnue, et seulement après elle [FEAT-87 AC-6]', () => {
+    const lines = tableLines(html)
     const missing = lines.filter((line) => line.includes('FEAT-99'))
     assert.equal(missing.length, 1, lines.join(' | '))
     assert.ok(missing[0].includes(`FEAT-99 (${TEXTS.graphNotFound})`), missing[0])

@@ -11,7 +11,7 @@ import { openPage, tableReader } from './helpers-overview-table.mjs'
 // overview-page-follow-ups-filters.test.mjs.
 
 const LISTS = ['EPIC', 'État']
-const SORT_BUTTONS = ['N°', 'ID', 'N°', 'ID', 'Clos le', 'EPIC', 'Texte', 'État']
+const SORT_BUTTONS = ['N°', 'ID', 'EPIC', 'Texte', 'État', 'Créée le']
 
 const workItemsOf = (document) => tableReader(document, 'Identifiant')
 
@@ -29,24 +29,32 @@ function colorClassOf(pill) {
 // The pills inside `element`, in order: [text, class that gives its colors].
 const pillsIn = (element) => [...element.querySelectorAll('.pill')].map((pill) => [pill.textContent, colorClassOf(pill)])
 
+// The background that `style` gives to the row of the cell `cell` by its state, null when it gives none.
+function rowColorOf(cell, style) {
+  const stateClass = colorClassOf(cell.closest('tr'))
+  const colorRule = new RegExp(`\\.${stateClass}(?![\\w-])[^{}]*\\{[^{}]*--row:([^;}]+)`)
+
+  return colorRule.exec(style)?.[1] ?? null
+}
+
 describe('page of the overview: content of the table of the follow-ups', () => {
-  it('une ligne par suite, une seule fois, dans l’ordre du modèle, avec son origine, l’EPIC de celle-ci, son texte et sa date [FEAT-143 AC-12]', () => {
+  it('une ligne par suite, une seule fois, dans l’ordre du modèle, avec l’EPIC de son origine, son texte et sa date [FEAT-143 AC-12]', () => {
     const table = openFollowUps()
     const sectionText = table.section.textContent
     const shownRows = table.shownIds().map((id) => {
       const cells = table.cellsOf(id)
-      return [id, cells['Chantier d’origine'], cells.EPIC, cells.Texte]
+      return [id, cells.EPIC, cells.Texte, cells['Créée le']]
     })
 
     assert.deepEqual([...table.headers.keys()], COLUMNS)
     assert.deepEqual(shownRows, [
-      ['FIX-22/F10', 'FIX-22 clos le 2026-11-20', 'EPIC-12', 'Zone de recherche trop étroite'],
-      ['TEC-1/F2', 'TEC-1 date inconnue', '', 'mesurer la durée des contrôles'],
-      ['FIX-22/F2', 'FIX-22 clos le 2026-12-01', 'EPIC-12', 'aide à la recherche'],
-      ['FEAT-9/F1', 'FEAT-9 clos le 2026-10-05', 'EPIC-5', 'Recherche par date'],
-      ['SPIKE-30/F1', 'SPIKE-30 clos le 2026-11-02', '', 'comparer les navigateurs'],
-      ['FEAT-14/F1', 'FEAT-14 clos le 2026-11-12', 'EPIC-12', 'Élargir la recherche'],
-      ['FIX-22/F3', 'FIX-22 clos le 2026-11-20', 'EPIC-12', 'couleur des titres'],
+      ['FIX-22/F10', 'EPIC-12', 'Zone de recherche trop étroite', '2026-11-20'],
+      ['TEC-1/F2', '', 'mesurer la durée des contrôles', 'date inconnue'],
+      ['FIX-22/F2', 'EPIC-12', 'aide à la recherche', '2026-12-01'],
+      ['FEAT-9/F1', 'EPIC-5', 'Recherche par date', '2026-10-05'],
+      ['SPIKE-30/F1', '', 'comparer les navigateurs', '2026-11-02'],
+      ['FEAT-14/F1', 'EPIC-12', 'Élargir la recherche', '2026-11-12'],
+      ['FIX-22/F3', 'EPIC-12', 'couleur des titres', '2026-11-20'],
     ])
     for (const { id, text } of FOLLOW_UPS) {
       assert.equal(sectionText.split(text).length - 1, 1, `${id} : texte montré une seule fois`)
@@ -116,6 +124,19 @@ describe('page of the overview: content of the table of the follow-ups', () => {
     const openStateColorRule = /\.state-open(?![\w-])[^{}]*\{[^{}]*(?<![\w-])(?:background(?:-color)?|color|--[\w-]+)\s*:\s*[^\s;{}]/
 
     assert.match(style, openStateColorRule)
+  })
+
+  it('la ligne d’une suite reprise a la couleur des chantiers du même état, celle d’une suite ouverte n’en a pas [FEAT-151 AC-25]', () => {
+    const RESUMED_STATES = ['draft', 'signed', 'blocked', 'ready', 'in-progress', 'done', 'delivered']
+    const workItems = RESUMED_STATES.map((state, index) => workItemOf(`TEC-${index + 1}`, { state }))
+    const followUps = followUpsInStates(['open', ...RESUMED_STATES])
+    const document = openPage(modelOf({ workItems, followUps }))
+    const style = document.querySelector('style').textContent
+    const colorsIn = (table, firstColumn, items) => items.map(({ id }) => rowColorOf(table.cell(id, firstColumn), style))
+
+    const workItemColors = colorsIn(workItemsOf(document), 'Identifiant', workItems)
+    assert.ok(workItemColors.every((color) => color !== null), 'chantier sans couleur de ligne')
+    assert.deepEqual(colorsIn(followUpsOf(document), 'Suite', followUps), [null, ...workItemColors])
   })
 
   it('un état qui contient du HTML se lit tel quel dans les pastilles, sans rien interpréter [FEAT-151 AC-23]', () => {

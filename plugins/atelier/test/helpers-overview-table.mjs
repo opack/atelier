@@ -139,6 +139,8 @@ export function tableReader(document, firstColumn) {
     suggestions,
 
     shownIds: () => cellsOfShownRows().map((cells) => textOf(cells[0])),
+    // What the shown rows show: the text of each cell.
+    shownRows: () => cellsOfShownRows().map((cells) => cells.map(shownText)),
     cellsOf,
     cell,
     // The numbers of the live region: the rows shown, and the total.

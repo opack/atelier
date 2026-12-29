@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { isShown, isShownInSection } from './helpers-overview-dom.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { focusOn, hover, movePointerOut, popupContent, popupOf, pressKey, removeFocus } from './helpers-overview-popup.mjs'
-import { openPage, tableReader } from './helpers-overview-table.mjs'
+import { linksIn, openPage, tableReader } from './helpers-overview-table.mjs'
 import { followLink } from './helpers-overview-window.mjs'
 
 // The popup of the overview page: the identifiers that open it, and the pointer, the focus and the keys that
@@ -52,7 +52,7 @@ function open() {
   const popup = popupOf(first)
   const shownId = () => popupContent(popup)?.Identifiant ?? null
 
-  return { document, workItems, first, second, third, elsewhere: document.querySelector('h1'), popup, shownId }
+  return { document, workItems, first, second, third, elsewhere: document.querySelector('h2'), popup, shownId }
 }
 
 describe('popup of the page of the overview: the identifiers that open it', () => {
@@ -75,18 +75,35 @@ describe('popup of the page of the overview: the identifiers that open it', () =
     }
   })
 
-  it('ni la colonne Suite, ni un nom de branche, ni le graphe ne l’ouvrent [FEAT-143 AC-15]', () => {
+  it('ni un nom de branche, ni le graphe ne l’ouvrent [FEAT-143 AC-15]', () => {
     const { document, workItems, first, shownId } = open()
-    const followUp = tableReader(document, 'Suite').cell('TEC-1/F2', 'Suite')
     const branch = workItems.cell('FEAT-20', 'Branche')
     const node = document.querySelector('svg g')
 
-    for (const element of [followUp, branch, node]) {
+    for (const element of [branch, node]) {
       hover(first)
       assert.equal(shownId(), 'FEAT-20')
       hover(element)
       assert.equal(shownId(), null, element.textContent)
     }
+  })
+
+  it('dans l’identifiant d’une suite, seule la partie chantier est un lien, vers la ligne de ce chantier, et ouvre sa popup au survol et au focus [FEAT-151 AC-26]', () => {
+    const { document, elsewhere, shownId } = open()
+    const reference = tableReader(document, 'Suite').cell('TEC-1/F2', 'Suite')
+    const popupOpeners = [...reference.querySelectorAll('[aria-describedby]')]
+
+    assert.equal(reference.textContent, 'TEC-1/F2')
+    assert.deepEqual(linksIn(reference), [['TEC-1', 'TEC-1']])
+    assert.deepEqual(popupOpeners.map((element) => element.textContent), ['TEC-1'])
+
+    const link = reference.querySelector('a')
+    hover(link)
+    assert.equal(shownId(), 'TEC-1', 'survol')
+    hover(elsewhere)
+    assert.equal(shownId(), null, 'pointeur parti')
+    focusOn(link)
+    assert.equal(shownId(), 'TEC-1', 'focus')
   })
 
   it('chaque identifiant de la colonne Identifiant reçoit le focus et, comme chaque lien, est relié à la même popup [FEAT-143 AC-22]', () => {

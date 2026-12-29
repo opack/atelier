@@ -6,6 +6,7 @@ import { git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { NOW, attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
 import { historyCallsOf } from './helpers-history.mjs'
 import { historyPageOf } from './helpers-history.mjs'
+import { unattachedSubjects } from './helpers-history.mjs'
 import { elementWith, sectionTitled, visibleText } from './helpers-overview-page.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the window, the commits read and
@@ -14,10 +15,10 @@ import { elementWith, sectionTitled, visibleText } from './helpers-overview-page
 const inWindow = { at: beforeNow(10) }
 
 describe('atelier overview --json, history section', () => {
-  it('bornes de la fenêtre, chantiers avec leurs commits, débrayages sans chantier, nombre de non rattachés, historique complet, fusions disponibles, schemaVersion 4 [FEAT-90 AC-1]', () => {
+  it('bornes de la fenêtre, chantiers avec leurs commits, débrayages sans chantier, commits non rattachés, historique complet, fusions disponibles, schemaVersion 4 [FEAT-90 AC-1]', () => {
     const directory = historyRepository()
     const hash = commitAt(directory, 'feat(page): [FEAT-1] ajoute la page', { ...inWindow, author: 'Ada Lovelace' })
-    commitAt(directory, 'sans identifiant', inWindow)
+    const unattachedHash = commitAt(directory, 'sans identifiant', inWindow)
     const { history, model } = historyOf(directory)
     assert.equal(model.schemaVersion, 4)
     assert.equal(history.until, NOW)
@@ -30,7 +31,7 @@ describe('atelier overview --json, history section', () => {
       until: history.until,
       incomplete: false,
       mergesUnavailable: null,
-      unattachedCount: 1,
+      unattachedCommits: [{ repository: 'project', hash: unattachedHash, committedAt: commit.committedAt, author: 'Test', subject: 'sans identifiant' }],
       workItems: [{
         id: 'FEAT-1',
         decisions: [],
@@ -92,7 +93,7 @@ describe('window of the history', () => {
     commitAt(directory, 'non rattaché, dehors', outside)
     const { history } = historyOf(directory)
     assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] dedans'])
-    assert.equal(history.unattachedCount, 1)
+    assert.deepEqual(unattachedSubjects(history), ['non rattaché, dedans'])
   })
 
   it('dates de commit avec un décalage horaire : la fenêtre compare les instants, pas les textes [FEAT-90 AC-2]', () => {
@@ -107,7 +108,7 @@ describe('window of the history', () => {
     commitAt(directory, 'non rattaché, dehors', outside)
     const { history } = historyOf(directory)
     assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] dedans'])
-    assert.equal(history.unattachedCount, 1)
+    assert.deepEqual(unattachedSubjects(history), ['non rattaché, dedans'])
   })
 
   it('un commit daté après la génération du modèle est hors de la fenêtre [FEAT-90 AC-2]', () => {
@@ -117,7 +118,7 @@ describe('window of the history', () => {
     commitAt(directory, 'non rattaché, après', { at: beforeNow(0, -60) })
     const { history } = historyOf(directory)
     assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] avant'])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 })
 
@@ -155,7 +156,7 @@ describe('commits read by the history', () => {
       'docs(work-items): [FEAT-1] détaché',
       'docs(work-items): [FEAT-1] partagé',
     ].sort())
-    assert.equal(history.unattachedCount, 1, 'seul le commit partagé sans identifiant est non rattaché')
+    assert.deepEqual(unattachedSubjects(history), ['non rattaché, partagé'], 'seul le commit partagé sans identifiant est non rattaché')
   })
 })
 
@@ -176,7 +177,7 @@ describe('commits attached by their subject', () => {
     assert.deepEqual(comparable('FEAT-1'), [{ hash: first, at: Date.parse(beforeNow(9)), author: 'Ada Lovelace', subject: 'FEAT-1: ajoute la page' }])
     assert.deepEqual(comparable('FEAT-2'), [{ hash: second, at: Date.parse(beforeNow(8)), author: 'Grace Hopper', subject: 'FEAT-2: brouillon' }])
     assert.ok(!history.workItems.some(({ id }) => id === 'FEAT-99'), 'chantier inconnu montré')
-    assert.equal(history.unattachedCount, 3)
+    assert.deepEqual(unattachedSubjects(history), ['sans identifiant', 'FEAT-99: chantier inconnu', 'docs(work-items): [FEAT-1] format par défaut'])
   })
 
   // Commits that carry an identifier, in the default format and in the declared one.
@@ -191,7 +192,7 @@ describe('commits attached by their subject', () => {
     it(`commitFormat ${label} : aucun commit rattaché par son sujet, tous comptés non rattachés, sans avertissement [FEAT-90 AC-10]`, () => {
       const { history, result } = historyWithFormat(commitFormat)
       assert.deepEqual(attachedSubjects(history), [])
-      assert.equal(history.unattachedCount, 2)
+      assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la description', 'docs(work-items): [FEAT-1] format par défaut'])
       assert.doesNotMatch(result.stderr, /commitFormat/)
     })
   }
@@ -199,7 +200,7 @@ describe('commits attached by their subject', () => {
   it('commitFormat invalide : aucun commit rattaché par son sujet, avertissement qui nomme la clé et la variable fautive sur la sortie d’erreur, code 0 [FEAT-90 AC-10]', () => {
     const { history, result } = historyWithFormat('[<ID>] <titre>')
     assert.deepEqual(attachedSubjects(history), [])
-    assert.equal(history.unattachedCount, 2)
+    assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la description', 'docs(work-items): [FEAT-1] format par défaut'])
     assert.match(result.stderr, /commitFormat.*<titre>/)
   })
 })

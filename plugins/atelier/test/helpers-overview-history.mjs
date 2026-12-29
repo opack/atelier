@@ -33,6 +33,22 @@ export function assertInOrder(text, expected) {
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b), `ordre attendu ${expected.join(' > ')} : ${text}`)
 }
 
+// Runs `act` on a machine whose time zone is `zone`.
+export function inTimeZone(zone, act) {
+  const previous = process.env.TZ
+  process.env.TZ = zone
+
+  try {
+    return act()
+  } finally {
+    if (previous === undefined) {
+      delete process.env.TZ
+    } else {
+      process.env.TZ = previous
+    }
+  }
+}
+
 // ---------- The reader ----------
 
 // What a screen reader announces for `element`: the elements that name it, else its label, else its text.
