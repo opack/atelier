@@ -87,3 +87,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `site/reference/limites.md` décrit l'ancienne règle de fusion : à mettre à jour en tranche 8.
 
 ## 2026-12-29 : ADR 0080 acceptée par Opack
+
+## 2026-12-29 : ADR 0081 acceptée par Opack

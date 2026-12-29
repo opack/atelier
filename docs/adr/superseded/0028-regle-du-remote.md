@@ -2,6 +2,7 @@
 
 - Date : 2026-12-10
 - Chantiers d'origine : TEC-96
+- Remplacée par : 0081
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
 - Remplace : NNNN (numéro d'un ADR, jamais une règle sans ADR : celle-ci se cite dans le Contexte) -->
