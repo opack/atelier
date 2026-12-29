@@ -236,3 +236,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Assertions figées changées, hors D1 : `overview-page-tabs`, `overview-page-history-panel`, `overview-page-problems` (cinquième onglet) ; `overview-page-follow-ups-table`, `overview-page-follow-ups-sort` (colonnes et boutons ; les cas de tri par « Chantier d'origine » disparaissent avec elle) ; `overview-page-links`, `overview-page-popup-opening` (lien et popup dans « Suite ») ; `overview-graph` (lignes du tableau au lieu des puces) ; `overview-page-history`, `history-command`, `history-companion-command`, `history-bypasses-command` (commits au lieu du nombre).
 - TD6 retenu : les suggestions du champ « Chantier » des relations sont celles des relations montrées, chantier introuvable compris (titre vide).
 - TD7 : `overview-page-history` attend aussi « À propos » comme dernier titre ; écarté : retirer le titre de la section, qui n'en aurait plus sans JavaScript.
+
+## 2026-12-29 (Claude) : choix d'implémentation des ajustements
+- Contexte : décisions rendues par `implementer`.
+- Une seule règle pour le champ de chantier des suites et des relations : chaque ligne porte les couples [identifiant, titre] qu'elle nomme, et reste si l'un d'eux correspond ; écarté : garder `data-origin` et un second jeu d'attributs pour les relations.
+- Le filtre par relation ne propose que les relations présentes, comme celui des EPIC.
+- Le graphe reste dans `overview-page.mjs`, que FEAT-117 remaniera ; seul le tableau a son module. La phrase qui le suit renvoie au tableau.
+- « Vue d'ensemble » reste le `<h1>` de la page, dans « À propos », sous le `<h2>` de la section.
+- Pas de passe de surapprentissage : à la revue du chantier, la revue 2 relit ce code.
