@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierOk, commitFiles, commitSpec, headOf, setHeader, specData, workItemDirectoryOf } from './helpers.mjs'
 import { decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, referencesOf, withoutTdd } from './helpers-decisions.mjs'
+import { atelierRun } from './helpers.mjs'
+import { assertNamesPlan, writePlan } from './helpers-plan-unreadable.mjs'
 
 // The one-off proofs (« preuves ponctuelles ») read by `atelier decisions` (FEAT-82): named in the section
 // `## Preuves ponctuelles` of the plan, or of the spec without a plan, one item per proof holding `fichier › nom` in
@@ -233,10 +235,14 @@ describe('atelier decisions: a one-off proof that no entry of the AI cites', () 
 })
 
 describe('atelier decisions: what would hide one-off proofs', () => {
-  it('un commentaire HTML non refermé dans la section des preuves du plan est signalé au dossier, en première catégorie [FEAT-82 AC-5]', () => {
-    const { directory } = frozenRepository({ [OLD]: proofTest() }, { plan: planOf('<!-- à compléter\n', item(PROOF)) })
-    const { category, problems } = entryOf(decisionsOf(directory), 'plan.md')
-    assert.equal(category, 1)
-    assert.match(problems.join('\n'), /non refermé/)
+  it('un commentaire HTML non refermé dans la section des preuves du plan fait refuser le dossier, en nommant le plan et ce commentaire [FEAT-82 AC-5] [FEAT-134 AC-7]', () => {
+    // The tests are frozen with a readable plan: freeze-tests refuses an unreadable one too.
+    const { directory } = frozenRepository({ [OLD]: proofTest() }, { plan: planOf(item(PROOF)) })
+    writePlan(directory, ID, planOf('<!-- à compléter\n', item(PROOF)))
+
+    const { status, stdout, stderr } = atelierRun(directory, 'decisions', '--json')
+    assert.notEqual(status, 0, `dossier rendu\n${stdout}`)
+    assertNamesPlan(stderr, [/commentaire HTML non refermé/i])
+    assert.equal(stdout, '')
   })
 })
