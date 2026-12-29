@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_origin: FEAT-100/F2
 rel_depends_on: FEAT-147
+spec_reviewed_at: 2026-12-29
 ---
 
 # FEAT-154 Ajuster le livrable pendant la revue du chantier
