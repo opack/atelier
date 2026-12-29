@@ -1,6 +1,6 @@
 # 0082. Une branche ne se déclare supprimable que sur la preuve que son contenu est dans la branche où son chantier est livré
 
-- Date :
+- Date : 2026-12-29
 - Chantiers d'origine : FEAT-152
 - Remplace : 0029
 
@@ -16,7 +16,7 @@ L'ADR 0029 en a tiré une règle : pas de suppression sans preuve de contenu, ch
 - Faute de preuve (branche de livraison, commit de fusion ou base commune introuvable, fichier différent), la branche doit être gardée.
 - Seule exception : la branche d'un chantier abandonné (`abandoned` sur la branche de livraison, comme `done` : une question de livraison, pas d'avancement propre au sens de l'ADR 0083) peut être signalée « supprimable à la main » et supprimée sans preuve de contenu, mais seulement quand l'utilisateur la nomme, jamais par un nettoyage en masse. Le mot « supprimable » seul reste réservé à la preuve de contenu.
 - La branche de livraison d'un chantier est sa base ; pour l'enfant d'un EPIC livré d'un bloc, c'est la branche de livraison de cet EPIC. Une branche rattachée à aucun chantier se juge dans la base du projet.
-- Une branche protégée (branche par défaut, base du projet, base déclarée par un chantier) ne doit jamais être déclarée supprimable, même si son contenu est prouvé.
+- Une branche protégée (ADR 0085) ne doit jamais être déclarée supprimable, même si son contenu est prouvé.
 
 ## Alternatives rejetées
 - Le statu quo, la preuve dans la seule branche par défaut : la branche d'un correctif livré ailleurs resterait gardée jusqu'à son report, qui peut ne jamais venir.
@@ -34,5 +34,6 @@ L'ADR 0029 en a tiré une règle : pas de suppression sans preuve de contenu, ch
 - Un fichier qu'un commit de fusion de la branche résout en gardant la version d'un seul parent n'est comparé que si un autre commit propre le touche.
 - Dans un projet suivi par un dépôt compagnon, le commit de fusion vit dans un autre dépôt que les branches : aucune branche de chantier n'y est prouvée livrée, et le `done` de l'ADR 0017 ne suffit pas.
 - Un historique superficiel rend le commit de fusion introuvable : la branche est gardée tant que l'historique n'est pas complet.
-- Coût : une comparaison par base distincte, et non plus une seule pour le dépôt.
+- Coût : la recherche du commit de fusion se fait par branche de livraison distincte, et non plus dans une seule.
+- Coût accepté : quand un EPIC livré d'un bloc est fusionné par squash, la branche d'un enfant dont un fichier a été modifié par un enfant suivant reste gardée.
 - Coût accepté : une branche de version supprimée après sa fin de vie ne prouve plus rien ; les branches de ses chantiers restent gardées.
