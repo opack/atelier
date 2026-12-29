@@ -6,7 +6,7 @@ import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toPro
 import { epicPlanProblems } from '../epic-lots.mjs'
 import { isEpicHeader } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
-import { checkPlanValues, commitsWithFilesOfLog, conductGaps, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites, WORK_ITEM_REVIEW } from '../slices.mjs'
+import { checkPlanValues, commitsWithFilesOfLog, conductGaps, currentSlice, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites, WORK_ITEM_REVIEW } from '../slices.mjs'
 import { effectiveTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
@@ -185,7 +185,7 @@ function writtenConduct(workItem, values) {
   if (!fields.length) {
     return []
   }
-  const scope = shownScope(sliceState(workItem).slice ?? 1)
+  const scope = shownScope(currentSlice(workItem))
   const written = Object.entries(CONDUCT)
     .filter(([key]) => values[`slice_${key}`])
     .map(([key, { label, shown }]) => `${label} de ${scope} : ${shown(values[`slice_${key}`])}`)

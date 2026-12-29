@@ -2,7 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, specStatus } from './common.mjs'
-import { reopeningPending, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
+import { currentSlice, reopeningPending, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { ENTRY_START_OPTIONAL_DASH } from './spec.mjs'
 import { conductChangeRefusal } from './supervision.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
@@ -264,15 +264,21 @@ export function setTddRefusal(workItem, value) {
   if (refusal) {
     return refusal
   }
-  const { slice } = sliceState(workItem)
+  const slice = currentSlice(workItem)
   if (slice === WORK_ITEM_REVIEW) {
     return 'la revue du chantier n’a pas de TDD : seules les tranches en ont un.'
   }
   if (testDrivenPhase(workItem) === 'implementing') {
-    return `les tests de la tranche ${slice ?? 1} sont figés (${workItem.spec.data.tests_commit}) : elle reste en TDD. Pour corriger ses tests, rouvre-les (atelier reopen-tests <raison>).`
+    return `les tests de la tranche ${slice} sont figés (${workItem.spec.data.tests_commit}) : elle reste en TDD. Pour corriger ses tests, rouvre-les (atelier reopen-tests <raison>).`
   }
   if (value === 'no' && reopeningPending(workItem)) {
-    return `des tests rouverts attendent d’être regelés (atelier freeze-tests) : la tranche ${slice ?? 1} ne peut pas passer sans TDD avant.`
+    return `des tests rouverts attendent d’être regelés (atelier freeze-tests) : la tranche ${slice} ne peut pas passer sans TDD avant.`
   }
   return null
+}
+
+// The title of the entry of decisions.md for the TDD of slice `slice` changed to `value`.
+export function tddEntryTitle(slice, value, vocabulary = VOCABULARY) {
+  const { sliceTdd, enabled, disabled } = vocabulary.decisionEntry
+  return `${sliceTdd} ${slice} : ${value === 'yes' ? enabled : disabled}`
 }

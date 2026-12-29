@@ -195,7 +195,9 @@ function registerPaths(atelierRoot, paths) {
 
 // Appends the trace entry to decisions.md of the work item.
 function writeTrace(atelierRoot, workItem, trace) {
-  const path = writeDecisionsLog(workItem.directory, workItem.id, workItem.spec.data, (text) => appendAdrTrace(text, trace, workItemVocabulary(workItem.spec.data)))
+  const { data } = workItem.spec
+  const vocabulary = workItemVocabulary(data)
+  const path = writeDecisionsLog(workItem.directory, workItem.id, data, (text) => appendAdrTrace(text, trace, vocabulary))
   return toProjectRelativePath(atelierRoot, path)
 }
 

@@ -256,6 +256,9 @@ export function sliceState(workItem) {
   return { model: 'sliced', slice, sliceCount }
 }
 
+// The number of the slice in progress (1 for a single slice), or WORK_ITEM_REVIEW.
+export const currentSlice = (workItem) => sliceState(workItem).slice ?? 1
+
 // « Tranche N/M », or « Tranche N (absente du plan) » once the plan no longer counts it.
 export function sliceLabel(slice, sliceCount) {
   return slice > sliceCount ? `Tranche ${slice} (absente du plan)` : `Tranche ${slice}/${sliceCount}`

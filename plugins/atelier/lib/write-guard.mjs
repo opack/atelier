@@ -21,11 +21,11 @@ import { VOCABULARY } from './vocabulary.mjs'
 export const BYPASS_TRAILER = 'Atelier-Bypass'
 
 // Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
-// reopen-tests, set-reviewed, check-plan, set-tdd, use, record-review).
+// reopen-tests, set-reviewed, check-plan, set-tdd, set-supervision, use, record-review).
 export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'slice_supervision', 'branch', ...REVIEW_TRACE_FIELDS]
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
-// the command fields: `tdd` no longer changes (`atelier set-tdd` changes the TDD of a slice); `id` and `type` are bound to the
+// the command fields: `tdd` is final (`set-tdd` changes that of a slice); `id` and `type` are bound to the
 // directory and the next step; `integration_branch` is the base of the EPIC's children; `language` is
 // the one the signed documents are written in.
 const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', INTEGRATION_FIELD, 'language']

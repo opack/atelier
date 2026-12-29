@@ -2,7 +2,7 @@
 
 import { atelierRootOf, matchesAny, FIXED_NAMES } from '../common.mjs'
 import { ERASED_TEST_TRACES, freezeTraceRefusal } from '../review-traces.mjs'
-import { sliceState } from '../slices.mjs'
+import { currentSlice } from '../slices.mjs'
 import { parseAmendments } from '../spec.mjs'
 import {
   effectiveTdd,
@@ -15,6 +15,7 @@ import {
   reopenTestsEntry,
   reopenTestsRefusal,
   setTddRefusal,
+  tddEntryTitle,
   testFilesChangedByWorkItem,
   unmatchedRemovedLines,
   withoutSpaces,
@@ -228,14 +229,13 @@ export function commandSetTdd(words) {
     console.error(`TDD refusé : ${refusal}`)
     process.exit(2)
   }
-  const slice = sliceState(workItem).slice ?? 1
+  const slice = currentSlice(workItem)
   if (effectiveTdd(workItem) === value) {
     console.log(`Le TDD de la tranche ${slice} est déjà « ${value} » : rien n’est écrit.`)
     return
   }
   updateSpec(projectRoot, config, { slice_tdd: value })
-  const { sliceTdd, enabled, disabled } = vocabulary.decisionEntry
-  const title = `${sliceTdd} ${slice} : ${value === 'yes' ? enabled : disabled}`
+  const title = tddEntryTitle(slice, value, vocabulary)
   addConductEntry(workItem, { date: today(), title, reason: reasonWords.join(' ').trim(), ai }, vocabulary)
   console.log(value === 'yes'
     ? 'Tranche en TDD : tests écrits, commités et figés avant l’implémentation.'
