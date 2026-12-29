@@ -108,3 +108,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-28 : revue de la tranche 2, RD3 laissé tel quel
 - RD3, une seconde sous-section « Revue du chantier » remplace la première et une seconde section « Tranches » n'est pas lue, sans message : limite gardée, parce que le cas est improbable et que la commande annonce le modèle qu'elle retient. Écarté : refuser ces doubles, au prix d'un amendement (§2, AC-3).
+
+## 2026-12-29 : tranche 3, un test de FEAT-82 réécrit
+- `decisions` refuse un plan au commentaire jamais refermé (AC-7), alors que FEAT-82 (AC-5) le signalait dans le dossier : son test vérifie maintenant ce refus, parce que l'intention reste qu'aucune preuve ponctuelle ne soit masquée en silence. Écartés : retirer le test ; excepter `decisions` d'AC-7, parce que le dossier pourrait oublier des tranches masquées (RD1).
