@@ -163,3 +163,4 @@ Plans de fixture : trois tranches avec et sans choix, revue du chantier réglée
 - 2026-12-28 : tests rouverts (gel quitté : 0d0c011) : OD1, comportements du lecteur du plan sans test (AC-1, AC-2) ; OD2, ligne de tableau commentée qui fait perdre les suivantes (AC-1)
 - 2026-12-28 : tests regelés : 1cfab4e
 - 2026-12-28 : un commentaire HTML ou un bloc de code jamais refermé rend le plan illisible (§2, §3, AC-3, AC-9), parce que les tranches qu'il masque disparaîtraient sans que `check-plan` le dise (RD1, revue 1 de la tranche 1 : reporté en tranche 2).
+- 2026-12-29 : tests rouverts (gel quitté : 09c831ae95e77e535129ecf14a84e65ec21158ed) : test de FEAT-82 (AC-5) contredit par AC-7 : « decisions » refuse désormais un plan au commentaire jamais refermé, au lieu de le signaler dans le dossier
