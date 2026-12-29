@@ -267,3 +267,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Assertions figées changées : `history-command`, `overview-contract` (`kind`) ; `overview-page-history` (tableau, ordre par date) ; `overview-page-problems` (lignes au lieu de puces) ; `overview-page-tabs` (« Vue d'ensemble » retirée) ; `overview-page-follow-ups-filters`, `overview-page-relations` (« TEC-10 » montre TEC-101, liste de la page) ; `overview-page-popup-opening` (repère du pointeur) ; `architecture-embedded-scripts` (exemples) ; `helpers-overview-table` (plus de `<datalist>`).
 - TD8 et TD9 retenus : la liste suit le contenu du champ, remise à zéro comprise ; écrire abandonne le choix annoncé par une flèche.
 - TD10 : la touche flèche bas ouvre la liste fermée, champ vide ou après Échap, comme le veut le modèle `combobox` ; écarté : rendre seulement le bouton atteignable par Tab.
+
+## 2026-12-29 (Claude) : code de la seconde série
+- Le tableau des chantiers signés est un simple tableau, sans tri ni filtre ; écarté : les briques des autres tableaux, qui imposent une barre de filtres que la spec ne demande pas.
+- « Sans chantier » a son module, `overview-page-unattached.mjs`, pour éviter un cycle d'imports entre les textes de l'historique et les tableaux.
+- La colonne « À l'arrêt » dit « depuis 25 jours », son titre disant le reste.
+- La flèche du champ de chantier ouvre et ferme la liste, hors de l'ordre de tabulation (la touche flèche bas fait de même au clavier) ; la liste reste fermée quand rien ne correspond.
