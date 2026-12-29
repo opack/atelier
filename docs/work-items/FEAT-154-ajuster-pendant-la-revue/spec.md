@@ -27,7 +27,7 @@ Vécu sur FEAT-151 (cinq ajustements demandés à l'essai) et vérifié dans le 
 1. Aucune commande ne ramène de la revue du chantier (`slice: work-item`) à une tranche numérotée. Une tranche ajoutée au plan ne démarre jamais, et `close-check` la refuse comme non revue.
 2. Après amendement, réouverture et regel des tests, la prochaine étape est `/atelier:review`, jamais `/atelier:build` : l'autopilot sauterait l'écriture du code.
 3. `check-plan` exige une tranche pour chaque nouvel AC : il a fallu les inscrire à des tranches déjà closes, ce qui fausse le plan.
-4. `/atelier:amend` et le site renvoient à un nouveau chantier dès que « le périmètre grossit vraiment » : le critère est la taille, alors qu'il devrait être le sujet.
+4. `/atelier:amend` et le site renvoient à un nouveau chantier dès que « le périmètre grossit vraiment ». La taille seule ne suffit pas : il faut aussi que le périmètre se scinde utilement. Et le changement de sujet, l'autre raison, n'est pas cité.
 5. `/atelier:review` n'invite pas à essayer le résultat et ne prévoit pas les demandes qui en naissent : seulement les points du relecteur et la contestation d'une décision.
 6. La vérification du surapprentissage n'est pas exigée pour le code écrit à ce stade.
 
@@ -41,13 +41,15 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 **Principe.** Quand un ajustement demande plus qu'une retouche, une tranche s'ajoute au plan et le chantier y revient. Le cycle normal s'applique tel quel, autopilot compris, puis la revue du chantier est refaite : aucun cas particulier dans cette revue.
 
-**Trois voies pour un ajustement.** Seul un autre sujet justifie un nouveau chantier, jamais la taille :
+**Trois voies pour un ajustement :**
 
 | Ajustement | Voie |
 |---|---|
 | Retouche : aucun AC ne change, et une seule correction raisonnable s'impose | Corrigée dans la revue, comme aujourd'hui (SD3) |
 | Même sujet, et du code à écrire au-delà d'une retouche | Tranche de plus dans le même chantier si toutes les tranches sont validées, sinon dans la tranche en cours (SD9) ; après amendement si la spec change |
-| Autre sujet | Nouveau chantier |
+| Autre sujet, donc une nouvelle responsabilité ; ou périmètre qui grossit trop et se scinde utilement en périmètres plus petits, chacun avec son sujet | Un ou plusieurs nouveaux chantiers |
+
+Un périmètre qui grossit sans découpage pertinent reste dans le chantier. La skill propose le découpage et sa raison ; l'utilisateur tranche.
 
 Une retouche échappe à la vérification du surapprentissage ; la revue de relance la relit. Un amendement sans code à écrire n'ouvre pas de tranche : un AC ajouté est rattaché au plan à la tranche qui livre déjà ce comportement (SD10).
 
@@ -59,7 +61,7 @@ Une retouche échappe à la vérification du surapprentissage ; la revue de rela
 
 **Inviter à essayer.** Avant de demander la validation d'une revue du chantier, d'une revue unique ou de la revue d'ensemble d'un EPIC, `/atelier:review` dit à l'utilisateur comment essayer ce qui est livré : commande, page ou parcours, et ce qu'il doit y regarder. Quand rien ne s'essaie (travail interne), elle le dit en une ligne. Elle propose de valider, de demander des ajustements ou de reprendre un point ; en `minimal`, contester une entrée du dossier de décisions reste possible et suit les mêmes voies (SD6).
 
-**Consigner les demandes.** Chaque demande devient un point `RD` de la dernière revue, attribué à l'utilisateur, traité selon la voie retenue : `corrigé (<commit>)` pour une retouche, `reporté (tranche N)` pour une tranche ajoutée, qui doit alors le reprendre, `reporté` vers un autre chantier ou les suites du bilan pour un autre sujet (SD4). La skill propose la voie et sa raison ; l'utilisateur tranche, `minimal` compris, puisque la demande vient de lui.
+**Consigner les demandes.** Chaque demande devient un point `RD` de la dernière revue, attribué à l'utilisateur, traité selon la voie retenue : `corrigé (<commit>)` pour une retouche, `reporté (tranche N)` pour une tranche ajoutée, qui doit alors le reprendre, `reporté` vers un autre chantier ou les suites du bilan pour ce qui part dans un nouveau chantier (SD4). La skill propose la voie et sa raison ; l'utilisateur tranche, `minimal` compris, puisque la demande vient de lui.
 
 **EPIC à branche d'intégration.** À sa revue d'ensemble, un ajustement passe toujours par un enfant, jamais par une tranche. Un enfant suit la règle commune.
 
@@ -70,7 +72,7 @@ Une retouche échappe à la vérification du surapprentissage ; la revue de rela
 
 - **Commande** : nom proposé `atelier open-slice`, sans argument (la CLI calcule le numéro). Elle écrit `slice`, `slice_base` (HEAD), `slice_tdd` (plan), vide `tests_commit`, `last_slice`, `reviewed_commit`, `reviewed_companion_commit` et les traces des tests et du surapprentissage. Passage à partager avec `setReviewedUpdate` (`lib/review.mjs`).
 - **`slice_base` à HEAD** : les corrections faites pendant la revue du chantier ne comptent pas comme livrées par la nouvelle tranche, et l'amendement qui la précède ne la rend pas « reprise » (`sliceResumed`), ce qui ôterait à l'IA sa validation en `light` et `minimal`. Limite à documenter : en compagnon, elle peut l'être quand même, d'où une validation de plus demandée à l'utilisateur (SD8).
-- **Section de revue périmée** : `reviewSectionRefusal` (`lib/review-sections.mjs`) et `reviewCount` (`lib/review-points-validation.mjs`) ne doivent compter que les sections « chantier » placées après la dernière section de tranche.
+- **Section de revue périmée** : `reviewSectionRefusal` (`lib/review-sections.mjs`) et `reviewCount` (`lib/review-points-validation.mjs`) ne doivent compter que les sections « chantier » placées après la dernière section de tranche. `waitingPoints` (même fichier) doit tenir pour normales les sections « chantier » d'avant une tranche ajoutée, et cette tranche placée après elles ; l'assertion de FEAT-77 AC-1 qui y voit une portée impossible (`test/review-points-validation.test.mjs`) change en conséquence (SB1).
 - **Dossier de décisions** : `slicesWithoutTdd` (`lib/decisions-slices.mjs`) borne une tranche par le début de la suivante ; les corrections de la première revue du chantier tomberaient dans l'ancienne dernière tranche. À vérifier à la conception.
 - **FEAT-147** (en cours, `rel_depends_on`) réécrit les mêmes règles : les constats du §1, AC-12 et AC-13 sont à revérifier après sa fusion, avant le plan. Son ADR 0073 remplace l'ADR 0064 (supervision par chantier), ce dont dépend AC-1 (SB2). Conçu après lui, ce chantier fait aussi écrire par la commande le niveau de supervision de la tranche.
 - **FEAT-134** (en cours) change la forme des tranches : sans effet ici, le plan se lisant par `planSlices`.
@@ -100,6 +102,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 **Refaire la revue du chantier**
 - [ ] AC-9 : Étant donné un `review.md` dont la seule section « chantier » précède la revue de la tranche ajoutée, quand cette tranche est validée puis qu'on lance `atelier set-reviewed`, alors la commande refuse faute de nouvelle revue du chantier.
 - [ ] AC-10 : Étant donné le même `review.md`, quand on lance `atelier review-ids --json`, alors `reviewCount` vaut 0 pour la revue du chantier, et les numéros `RB` et `RD` continuent ceux déjà attribués.
+- [ ] AC-19 : Étant donné un `review.md` où une section « chantier » précède celle de la tranche ajoutée, quand la revue de cette tranche est consignée sans point en attente, alors `atelier review-ids --json` donne `waiting` vide, et `validation` vaut `ai` en `light` et `minimal`, `user` en `full` ; à la nouvelle revue du chantier, `waiting` est vide aussi (SB1).
 - [ ] AC-11 : Étant donné un chantier `minimal` avec une tranche ajoutée, quand on lance `atelier decisions`, alors le dossier contient les décisions d'avant et d'après l'ajout, et n'attribue à une tranche que le code qu'elle a livré.
 
 **Ce qui marche déjà**
@@ -108,9 +111,9 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 
 **Skills et site** (vérifiés par la revue)
 - [ ] AC-14 : Étant donné la skill `review`, quand on la relit, alors, avant la validation d'une revue du chantier, unique ou d'ensemble, elle dit comment essayer ce qui est livré, ou que rien ne s'essaie, et propose les réponses du §2, contestation comprise ; chaque demande est consignée en point `RD` et reçoit une des trois voies, avec son traitement, tranchée par l'utilisateur à tous les niveaux ; à la revue d'ensemble d'un EPIC, un ajustement passe par un enfant ; lancée quand une tranche du plan attend d'être ouverte, elle l'ouvre au lieu de relire ; la nouvelle revue du chantier suit le §2.
-- [ ] AC-15 : Étant donné la skill `amend`, quand on la relit, alors elle ne renvoie à un nouveau chantier que pour un autre sujet, et, toutes les tranches étant validées, elle présente l'amendement et la tranche sous un seul accord, annule les deux en cas de refus, même partiel, puis ouvre la tranche et commite l'en-tête.
+- [ ] AC-15 : Étant donné la skill `amend`, quand on la relit, alors elle propose un nouveau chantier pour un autre sujet, ou pour un périmètre qui grossit trop et se scinde utilement, en montrant alors le découpage, et, toutes les tranches étant validées, elle présente l'amendement et la tranche sous un seul accord, annule les deux en cas de refus, même partiel, puis ouvre la tranche et commite l'en-tête.
 - [ ] AC-16 : Étant donné la skill `autopilot`, quand on la relit, alors, pour un ajustement qui change la spec, elle s'arrête et indique `/atelier:amend`, puis `/atelier:autopilot`, que l'utilisateur lance ; pour un ajustement sans amendement, sa boucle continue avec la tranche ajoutée (SD7).
-- [ ] AC-17 : Étant donné le site, quand on le lit, alors les pages de l'amendement, de la revue, de la clôture, de l'autopilot et de la supervision, le schéma du cycle et la référence des commandes décrivent les trois voies et la tranche de plus, et aucune ne fait de la taille un critère de nouveau chantier.
+- [ ] AC-17 : Étant donné le site, quand on le lit, alors les pages de l'amendement, de la revue, de la clôture, de l'autopilot et de la supervision, le schéma du cycle et la référence des commandes décrivent les trois voies et la tranche de plus, et donnent les deux raisons d'ouvrir un nouveau chantier : un autre sujet, ou un périmètre trop gros qui se scinde utilement.
 
 **Vérification en conditions réelles**
 - [ ] AC-18 : Étant donné un dépôt d'essai et le plugin de la branche, quand un chantier `minimal` mené par l'autopilot reçoit un ajustement qui change la spec à sa revue du chantier, alors il va jusqu'à la nouvelle validation sans modification manuelle de l'en-tête ni du plan ; l'essai est consigné au bilan.
