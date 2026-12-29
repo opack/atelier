@@ -273,3 +273,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - « Sans chantier » a son module, `overview-page-unattached.mjs`, pour éviter un cycle d'imports entre les textes de l'historique et les tableaux.
 - La colonne « À l'arrêt » dit « depuis 25 jours », son titre disant le reste.
 - La flèche du champ de chantier ouvre et ferme la liste, hors de l'ordre de tabulation (la touche flèche bas fait de même au clavier) ; la liste reste fermée quand rien ne correspond.
+
+## 2026-12-29 (Claude) : points de la revue 3
+- RD21, espace sous le bandeau : le défilement s'arrête 1rem plus bas ; écarté : une marge en haut de chaque section, qui s'ajouterait à celle de l'ouverture.
+- RD22, sélection de texte dans le panneau : « en dehors » se juge à l'enfoncement de la souris ; écarté : ignorer le clic quand une sélection est en cours. Un clic droit dehors ferme donc aussi le panneau, et activer au clavier un bouton hors du panneau ne le ferme plus. Vérifié dans Chromium, sans test nouveau, qui aurait demandé de rouvrir les tests pour un geste rare.
+- RD20, RD21 et RD22 n'ont pas été relus par une nouvelle revue.

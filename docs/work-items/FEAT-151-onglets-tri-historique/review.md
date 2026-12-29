@@ -129,3 +129,27 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - L'onglet « Relations » défile toujours de côté à cause du graphe (FEAT-117).
   - AC-2, AC-4, AC-22 et AC-24 à AC-27 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : aucun bloquant ; RD9 à RD13 réalisés, sans régression ; RD14 est de pure forme, donc sans relance. RD16 à RD19 viennent de l'utilisateur, en essayant la page corrigée.
+
+## Revue 3 : chantier : 2026-12-29
+- Commit revu : ee93b8f969c67418472e12d5a2daa20f96e98ee3
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 2 : 8e895f9 (tests), 40c30c1 (RD15 à RD19)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. Un commentaire mal coupé | `plugins/atelier/lib/overview-page.mjs` | corrigé (052c1f7) |
+| RD21. Le contenu d'un onglet se colle sous le bandeau après un clic sur l'onglet | `plugins/atelier/lib/overview-page.mjs` | corrigé (052c1f7) |
+| RD22. Sélectionner du texte du panneau et relâcher la souris dehors le ferme | `plugins/atelier/lib/overview-history-script.mjs` | corrigé (052c1f7) |
+
+- Informations :
+  - Sans JavaScript, la colonne « À l'arrêt » reste vide ; la date du dernier commit et le seuil restent lisibles.
+  - Les colonnes sans tri du tableau « Sans chantier » portent `aria-sort="none"`, sans effet pratique.
+  - La plupart des lignes « Hors chantier » de ce dépôt sont des PR fusionnées en squash, au titre `[<ID>] …`, que `commitFormat` ne reconnaît pas (constat de Claude dans la page) : question posée à l'utilisateur.
+  - AC-1, AC-7, AC-20, AC-22, AC-24, AC-27, AC-28 et AC-30 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : revue demandée par la seconde série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD15 à RD19 réalisés, sans régression.
