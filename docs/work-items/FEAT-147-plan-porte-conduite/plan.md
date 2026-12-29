@@ -41,6 +41,8 @@ Chemins sous `plugins/atelier/` sauf mention contraire.
 Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou écrite par `lib/`, et toute clé d'un template de spec, est dans la liste des clés connues.
 
 ## Risques et points d'attention
+- Tranche 4 : la raison de `set-supervision` est facultative ; accorder le message d'un niveau illisible (`lib/supervision.mjs`) et `gapLine` (`lib/cli/slices.mjs`), qui l'écrivent comme obligatoire.
+- Tranche 5 : à la réouverture des tests, retirer aussi l'exclusion des EPIC de `supervisionLabel` avec son test de `band.test.mjs`, et fusionner les imports doubles de `./helpers.mjs` (`next-step-supervision.test.mjs`, `review-sections.test.mjs`).
 - Tranche 5 : à la réouverture des tests, `band.test.mjs` et `next-step-supervision.test.mjs` importent `SUPERVISION_LABELS` de `lib/supervision.mjs`, et `lib/spec.mjs` ne le réexporte plus (OD9).
 - Tranche 3 : écrire aussi le test d'OD7 (`set-reviewed` refuse sans plan accepté, livré en tranche 2 sans test).
 - Spec à amender avant la tranche 1 : points a à g, i et j de la conception (fait) ; liste des ADR après le remplacement du 0012 (voir `decisions.md`).
