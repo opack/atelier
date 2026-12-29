@@ -4,8 +4,8 @@
 // Brings to life the panel `atelier-history` of `document`: shows the column `[data-history-column]`, whose
 // buttons `[data-history]` open the block `[data-history-of]` of their work item, and close it when pressed
 // again. Escape, unless the popup is open, and the button `[data-history-close]` close it and give the focus
-// back to the button that opened it; a click outside of it, a followed link and a new address close it and
-// leave the focus.
+// back to the button that opened it; pressing the mouse outside of it, following a link and a new address
+// close it and leave the focus.
 export function startHistoryPanel(document) {
   const panel = document.getElementById('atelier-history')
   if (!panel) {
@@ -47,11 +47,15 @@ export function startHistoryPanel(document) {
       closeToOpener()
     }
   })
+  // Where the press starts, not where the click ends: a text selection released outside keeps the panel.
+  document.addEventListener('mousedown', (event) => {
+    if (!event.target.closest('#atelier-history') && !event.target.closest('[data-history]')) {
+      show(null)
+    }
+  })
   document.addEventListener('click', (event) => {
     const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey
-    const followsLink = event.target.closest('a') && !opensElsewhere
-    const outside = !event.target.closest('#atelier-history') && !event.target.closest('[data-history]')
-    if (followsLink || outside) {
+    if (event.target.closest('a') && !opensElsewhere) {
       show(null)
     }
   })
