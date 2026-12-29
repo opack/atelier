@@ -91,7 +91,8 @@ const record = (reference, reason, problems, file, lines, category = CATEGORY.sl
 // lostFilesReason). A work item signed
 // without TDD (`signedWithoutTdd`) has one record for all of them, held by the line of its signature
 // (`signatureLine`); else one per slice, held by its line of the plan. Each slice that lost test
-// lines has its own record of them too, held by the same line.
+// lines has its own record of them too, held by the same line. The record of code that cannot be
+// known is for the user (`forUser`, see isToPresent).
 export function sliceRecords({ slices, planText, signedWithoutTdd, signatureLine }, vocabulary = VOCABULARY) {
   if (!slices.length) {
     return []
@@ -104,7 +105,8 @@ export function sliceRecords({ slices, planText, signedWithoutTdd, signatureLine
     const reference = `${plan.tdd} ${droppedAtSignature} : ${named(slices.map((slice) => slice.number))}`
     const lost = slices.filter((slice) => slice.lost.length)
       .map((slice) => record(`${scopes.slice} ${slice.number}`, lostFilesReason(slice.lost), [], FIXED_NAMES.spec, [signatureLine], CATEGORY.frozenTests))
-    return [...lost, record(reference, '', unknown.length ? [unknownBound(unknown)] : [], FIXED_NAMES.spec, [signatureLine])]
+    const all = record(reference, '', unknown.length ? [unknownBound(unknown)] : [], FIXED_NAMES.spec, [signatureLine])
+    return [...lost, { ...all, forUser: unknown.length > 0 }]
   }
   const planned = sliceTddReasons(planText, vocabulary)
   return slices.flatMap(({ number, unknown, lost }) => {
@@ -116,7 +118,7 @@ export function sliceRecords({ slices, planText, signedWithoutTdd, signatureLine
       problems.push(`le plan ne donne pas la raison (« ${plan.tdd} : ${plan.no} (raison) »)`)
     }
     const [reference, reason, lines] = [`${scopes.slice} ${number}`, entry?.reason ?? '', entry ? [entry.line] : []]
-    const slice = record(reference, reason, problems, FIXED_NAMES.plan, lines)
+    const slice = { ...record(reference, reason, problems, FIXED_NAMES.plan, lines), forUser: unknown }
     if (!lost.length) {
       return [slice]
     }

@@ -108,7 +108,8 @@ export function decisionRecords({ reviewText, decisionsText, signedDecisionsText
 }
 
 // Whether the user is shown the dossier at the review that ends the work item, supervised at `level`. Slices
-// without TDD and lost test lines alone do not require it.
+// without TDD and lost test lines alone do not require it, unless the changed code of such a slice is
+// unknown.
 export const isToPresent = (level, records) => level === 'minimal' || records.some(({ forUser }) => forUser)
 
 // ---------- Commits ----------

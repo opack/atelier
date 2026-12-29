@@ -274,14 +274,13 @@ function plannedConduct(workItem) {
   if ((data.type ?? '').toUpperCase() === 'EPIC') {
     return null
   }
-  const { slice } = sliceState(workItem)
+  const slice = currentSlice(workItem)
   const slices = planSlices(workItem?.plan, workItemVocabulary(data))
   if (slice === WORK_ITEM_REVIEW) {
     return { slice, tdd: null, supervision: strictestPlannedLevel(slices) }
   }
-  const number = slice ?? 1
-  const entry = slices.find((candidate) => candidate.number === number)
-  return { slice: number, tdd: entry?.tdd ?? null, supervision: entry?.supervision ?? null }
+  const entry = slices.find((candidate) => candidate.number === slice)
+  return { slice, tdd: entry?.tdd ?? null, supervision: entry?.supervision ?? null }
 }
 
 // The value in force in the header for `key` ('tdd' | 'supervision'), '' when missing.
@@ -336,7 +335,7 @@ export function sliceIsDeclaredNoCode(config, workItem) {
 // ---------- Resumed slice ----------
 
 // Whether the slice in progress is resumed (FEAT-77): the spec received, since the start of the
-// slice, an amendment entry decided by the user (amendment, TDD, unmarked reopening).
+// slice, an amendment entry decided by the user (amendment, unmarked reopening).
 // `startSpecText` is the spec at the start of the slice ('' when it did not exist there), null when
 // the start cannot be read: resumed, so that the user validates. Both are read in the language of
 // the current spec. Entries only append (write guard): earlier entries that changed, or an
