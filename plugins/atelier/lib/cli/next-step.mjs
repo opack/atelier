@@ -116,9 +116,14 @@ function specGaps(projectRoot, config, workItem) {
   return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
 }
 
-// The slices of the work item as the summaries show them: none read for an unreadable one.
+// The slices of the work item as the summaries show them: none read for an unreadable one, and no
+// slice in progress for an abandoned one, whose plan may no longer be readable.
 function shownSlicePosition(workItem, unreadable) {
-  return unreadable ? { slice: null, sliceCount: null, sliceTdd: null } : slicePosition(workItem)
+  if (unreadable) {
+    return { slice: null, sliceCount: null, sliceTdd: null }
+  }
+  const position = slicePosition(workItem)
+  return workItem.spec?.data.status === 'abandoned' ? { ...position, slice: null, sliceCount: null } : position
 }
 
 // The active work item and the facts its next step comes from. `indexNeeded(workItem)` says whether the
@@ -130,7 +135,7 @@ export function activeState(projectRoot, config, indexNeeded) {
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
   const index = workItem?.spec && indexNeeded(workItem) ? workItemIndex(projectRoot, config) : null
   const relations = index ? relationsSummary(projectRoot, config, workItem, index) : null
-  // Nothing is read from the documents of an unreadable work item: only its header counts.
+  // Nothing is derived from the documents of an unreadable work item: what to correct is its next step.
   const unreadable = activeUnreadable(config, workItem)
   if (unreadable) {
     const review = { reviewedCommit: null, reviewState: 'none', reviewProblems: [] }

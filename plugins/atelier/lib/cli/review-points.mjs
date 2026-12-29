@@ -8,7 +8,7 @@ import { reviewValidation } from '../review-points-validation.mjs'
 import { currentReviewScope } from '../review-sections.mjs'
 import { resolveSupervision } from '../spec.mjs'
 import { reviewSummary } from './review.mjs'
-import { configFileLabel, requireWorkItemVocabulary } from './language.mjs'
+import { configFileLabel, requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 
@@ -24,6 +24,7 @@ export function commandReviewIds(argumentList) {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const readText = (name) => {
     const filePath = join(workItem.directory, name)
     return existsSync(filePath) ? readFileSync(filePath, 'utf8') : null

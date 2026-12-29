@@ -32,7 +32,7 @@ import {
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
-import { requireWorkItemVocabulary } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
 
 // ---------- Test commands ----------
@@ -137,6 +137,7 @@ export function commandFreezeTests() {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const phaseRefusal = freezeTestsPhaseRefusal(workItem)
   if (phaseRefusal) {
     console.error(`Gel refusé : ${phaseRefusal}`)
@@ -198,6 +199,7 @@ export function commandReopenTests(words) {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const refusal = reopenTestsRefusal(workItem, { frozenBefore: testsFrozenBefore(projectRoot, config, workItem) })
   if (refusal) {
     console.error(`Réouverture refusée : ${refusal}`)
@@ -219,6 +221,7 @@ export function commandSetTdd([value, ...reasonWords]) {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const refusal = setTddRefusal(workItem, value)
   if (refusal) {
     console.error(`TDD refusé : ${refusal}`)

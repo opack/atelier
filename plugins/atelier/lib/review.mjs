@@ -9,7 +9,7 @@ import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { noLaterSectionRefusal, reviewSectionRefusal } from './review-sections.mjs'
 import { ERASED_TEST_TRACES, reviewTraceRefusal } from './review-traces.mjs'
 import { planSlices, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
-import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
+import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Review ----------
 
@@ -137,11 +137,11 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
   }
   if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
     if (slice < sliceCount) {
-      // The TDD declared by the plan for the next slice applies; undeclared, the work item's.
-      const sliceTdd = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data)).find((entry) => entry.number === slice + 1)?.tdd ?? ''
-      const next = (declaredSliceTdd(sliceTdd) ?? workItem.spec.data.tdd) === 'yes'
+      // The TDD declared by the plan for the next slice applies: a readable plan declares it.
+      const { tdd: sliceTdd } = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data)).find((entry) => entry.number === slice + 1)
+      const next = sliceTdd === 'yes'
         ? 'écrire ses tests : /atelier:write-tests'
-        : `l’implémenter${sliceTdd === 'no' ? ' (sans TDD pour cette tranche)' : ''} : /atelier:build`
+        : 'l’implémenter (sans TDD pour cette tranche) : /atelier:build'
       return {
         values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: sliceTdd, ...ERASED_TEST_TRACES },
         message: `Tranche ${slice} validée. Tranche ${slice + 1}/${sliceCount} : ${next}. ${commitHint(slice)}`,

@@ -4,7 +4,8 @@
 import { lotsOfPlan } from './epic-lots.mjs'
 import { isEpicHeader } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
-import { headerProblem, planSliceCount } from './slices.mjs'
+import { headerProblem, isSpikeWithoutTdd, planSliceCount } from './slices.mjs'
+import { planForm } from './slices-plan.mjs'
 import { parseAmendments } from './spec.mjs'
 import { isRefreeze } from './tdd.mjs'
 
@@ -13,6 +14,17 @@ import { isRefreeze } from './tdd.mjs'
 export function unreadableCause(data, specFile) {
   const problem = headerProblem(data ?? {})
   return problem ? { file: specFile, ...problem } : null
+}
+
+// Why the slices of a work item cannot be read from its plan: { file (the plan, from the root of the
+// repository of the documents), problems (of its form, see planForm) }, or null. An EPIC and a SPIKE
+// without TDD have no slices to read. The status does not count, and the header must be readable.
+export function unreadablePlanCause(data, planText, planFile) {
+  if (isEpicHeader(data) || isSpikeWithoutTdd(data)) {
+    return null
+  }
+  const { problems } = planForm(planText, workItemVocabulary(data))
+  return problems.length ? { file: planFile, problems } : null
 }
 
 // Facts read from a version of a work item (header, spec body, plan.md, files of its directory);

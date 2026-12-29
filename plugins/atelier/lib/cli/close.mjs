@@ -20,7 +20,7 @@ import { defaultBranchOf, netDiffOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex, specFileOf } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
-import { requireWorkItemVocabulary, shownSpecPath, warnUnreadable } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary, shownSpecPath, warnUnreadable } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 import { requireUserName } from './user.mjs'
 import { versionKeyWarnings } from './version-bump.mjs'
@@ -64,6 +64,7 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
 // Deterministic checks before closing (see closeProblems in lib/close.mjs). Runs the project checks.
 function closeCheckProblems(projectRoot, config, workItem) {
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   let uncommittedCode = []
   let uncommittedError = null
   let reviewUncommitted = false
