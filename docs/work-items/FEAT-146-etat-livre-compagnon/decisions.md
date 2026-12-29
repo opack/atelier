@@ -140,3 +140,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-28 (Claude) : surapprentissage de la tranche 2
 - Contexte : passage d'`overfit-checker`, sans bloquant ni décision ; un seul point, OD1.
 - OD1 : test ajouté (Claude, l'attente de livraison en compagnon ne doit pas dépendre de la branche de référence du compagnon).
+
+## 2026-12-29 : trois cas limites de la preuve, que la spec ne tranche pas
+- Contexte : un chantier clos sans commit revu, ou dont le commit revu n'est pas un hash complet, est « non vérifiable : commit revu introuvable » ; un code sans histoire commune avec la branche de référence, dans un clone complet, est « non prouvé ».
+- Écarté : ne pas les tester, parce que le code choisirait seul la réponse.
+- Conséquence : aucun chantier ne reste « Clos » sans explication, et un nom de branche ne passe pas pour une preuve.
+
+## 2026-12-29 : le délai dépassé en cours de route et l'échec de git sont testés
+- Contexte : relecture des tests de la tranche 3 ; aucun test ne vérifiait que les preuves déjà rendues comptent à l'échéance, ni qu'un échec de git laisse la vue d'ensemble s'afficher.
+- Écarté : provoquer un vrai appel lent, parce que le plan exclut toute attente réelle et que le test serait fragile sous Windows ; laisser ces deux règles à la seule revue.
+- Conséquence : les tests fixent trois fonctions internes, `deliveryProofs`, `unverifiableWarnings` et `proofsFromSimulations`. L'échéance de 10 s, la limite passée à chaque appel et un échec de git en cours de simulation (à dire `git-failed`, pas `timeout`) se contrôlent à la revue.
