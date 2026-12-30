@@ -114,3 +114,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD2 accepté : le test de FEAT-89 qui nomme la branche d'intégration d'après le dossier reste jusqu'à la tranche 3 et s'ajoute aux tests à rouvrir du plan. Écarté : le retirer maintenant, parce que la règle actuelle ne serait plus protégée.
 - OD3 accepté : `check-merge` accepte une PR de documents seuls dont une spec porte une clé inconnue ; un test le vérifie.
 - OD4 accepté : le test du template cherche le champ `epic_delivery`, pas la constante du code.
+
+## 2026-12-30 : conversion des dix specs d'EPIC acceptée par l'utilisateur sur le diff complet
+- Conséquence : `integration_branch` (`no` ou vide) devient `epic_delivery: by_lot` et chaque spec reçoit son entrée d'amendement ; le commentaire d'aide de l'ancienne ligne n'est pas repris.
+
+## 2026-12-30 (Claude) : portée du contrôle des clés d'en-tête, tranche 1
+- Contexte : précisions que ni la spec ni le plan ne donnent, relevées pendant l'implémentation.
+- `check-merge` ne refuse que si la PR modifie `spec.md` lui-même. Écarté : tout dossier de chantier touché, parce que la décision du 2026-12-30 parle d'une spec modifiée.
+- `check-merge` ne juge que les clés inconnues. Écarté : une valeur inconnue de `language` ou de `slice`, hors de cette décision.
+- L'historique de la vue d'ensemble ne contrôle que la langue. Écarté : y appliquer le contrôle des clés, parce qu'il relit d'anciennes versions, qui portent légitimement `integration_branch`.
+- Une spec qui cumule plusieurs problèmes signale la langue, puis la tranche, puis la clé inconnue.
