@@ -171,3 +171,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Pages encore à l'ancienne règle, pour la tranche 8 : `fondations/supervision.md`, `reference/commandes.md`, `reference/limites.md`, `reference/glossaire.md`.
 - Bilan de la revue : aucun bloquant ; RD13 à RD20 corrigés, sans seconde revue (choix de l'utilisateur, quelques phrases).
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 8 : 2026-12-30
+- Commit revu : 5275c4de84144218522dca395a04a902ff127d19
+- Base : 05319c07edba3ddbdc8b1953b03ec4b4bdf3c100
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD21. La page promet une erreur pour tout niveau invalide, mais un argument mal écrit de `/atelier:plan` est ignoré avec un avertissement | `site/fondations/supervision.md` | corrigé (4a3bb27) |
+
+- Informations :
+  - Marche à suivre vers la 0.50 éprouvée par le relecteur : tests figés, revue du chantier en cours ou enregistrée, `EPIC` avec et sans plan, `TEC` sans plan, copies de FEAT-140 et FEAT-143.
+  - Commentaire périmé dans `plugins/atelier/lib/agent-settings.mjs` (« the slice of a SPIKE for build ») : à reprendre à la revue du chantier.
+  - EPIC-68 : AC-7 et « Coût en code » incomplets, renvoi à l'ADR 0006 dépassé ; laissés.
+- Bilan de la revue : aucun bloquant ; RD21 corrigé, sans seconde revue (choix de l'utilisateur, une phrase).

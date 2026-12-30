@@ -309,5 +309,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - La référence perd ses deux passages sur d'anciens formats : seule la page des mises à jour compare à l'état antérieur. Écarté : les réécrire.
 - La limite de RD20 (tranche unique sans livrable de code) est documentée en attendant sa correction.
 - ADR en vigueur relus : le 0058 cite l'ADR 0036 et une preuve nommée « dans sa spec sans plan » ; les ADR 0073 et 0071 déclarent déjà ce que ces renvois deviennent. Rien à remplacer.
-- Marche à suivre non essayée sur un chantier aux tests figés, en pleine revue, ni sur un `EPIC` : elle s'appuie sur la lecture du code.
+- Marche à suivre éprouvée à la revue de la tranche, y compris sur un chantier aux tests figés, en pleine revue et sur un `EPIC`.
 - Suite à porter au bilan : après la fusion, reprendre les chantiers ouverts de ce dépôt, `EPIC` compris, selon la page des mises à jour.
+
+## 2026-12-30 : un argument mal écrit de `/atelier:plan` (RD21)
+- Contexte : `/atelier:plan ligth` est ignoré avec un avertissement, et le niveau devient le défaut du projet ; `Light` est accepté. L'ADR 0073 demande une erreur.
+- Décision : la page dit ce que fait la commande ; le refus devient une suite, à porter au bilan. Il rendra aussi exact l'AC-1 d'EPIC-68.
+- Écarté : le refus dès ce chantier, du code dans une tranche sans code pour un cas qui reste visible.
+- Autre suite à porter au bilan : `atelier check-commits` refuse le commit qui amende un `EPIC` depuis la branche d'un enfant (`bd552f6`), car il n'accepte que les chantiers dont `branch:` est la branche courante.
