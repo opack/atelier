@@ -14,7 +14,7 @@ Chemins relatifs à `plugins/atelier/`, sauf le site.
 - `lib/cli/` : `language`, `relations`, `next-step`, `stop-hook`, `title`, `agent-settings`, `tdd`, `review`, `close`, `slices`, `decisions`, et les modules des autres commandes d'AC-7.
 - `types/overview.d.ts` : nouveau code d'étape `plan-unreadable`, `schemaVersion` inchangé.
 - `templates/plan.md`, `templates/en/plan.md`.
-- Skills `plan`, `build`, `review`, `write-tests`, `sign`, `autopilot`, `new` ; agents `planner`, `implementer`, `reviewer`, `test-writer`.
+- Skills `plan`, `build`, `review`, `write-tests`, `autopilot`, `new` ; agents `planner`, `implementer`, `reviewer`, `test-writer`.
 - `site/` : pages listées au §3 de la spec.
 
 ## Tranches

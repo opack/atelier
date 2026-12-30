@@ -136,3 +136,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 : tranche 5, quand `agent-settings` ne peut pas lire le plan
 - Pour un sous-agent réglable, une configuration mal formée ou un compagnon inutilisable arrête la commande avec sa raison ; sans atelier, elle répond comme avant. Écarté : continuer avec l'option, parce que les choix du plan seraient ignorés en silence.
 - Le refus d'un plan illisible vaut aussi pour un chantier clos encore actif, et un brouillon n'est pas refusé : la même règle que les autres commandes (tranche 3). Écarté : une règle propre à cette commande.
+
+## 2026-12-30 : tranche 6, ce que proposent les agents et les skills
+- Le `planner` ne propose un modèle ou un effort ni pour un EPIC, ni pour un SPIKE sans TDD, ni pour « Revue du chantier » dans un chantier à tranche unique. Écarté : laisser `check-plan` refuser après coup, parce que le plan serait à reprendre.
+- À une reconception, il recopie les choix déjà au plan et signale à part celui qui ne convient plus. Écarté : proposer directement une autre valeur, que l'IA pourrait valider en `minimal` sans l'accord de l'utilisateur.
+- Écart au plan : la skill `sign` reste inchangée, elle ne cite pas l'ancienne forme et son sous-agent (`spec-critic`) ne se règle pas dans le plan.
