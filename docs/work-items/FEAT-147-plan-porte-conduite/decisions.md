@@ -259,11 +259,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D23 (relecture de `test-reviewer`), corrigé : le commentaire d'en-tête de `decisions-language.test.mjs` ne cite plus l'entrée groupée retirée par D12.
 - D24 : imports en double fusionnés dans sept fichiers de tests déjà rouverts.
 
-## 2026-12-30 (Claude) : tranche 5, choix d'implémentation
-- Contexte : décisions rendues par `implementer`, à valider avec la tranche.
+## 2026-12-30 : tranche 5, choix d'implémentation
+- Contexte : décisions rendues par `implementer`, validées par l'utilisateur avec la tranche. Vérification de surapprentissage : aucun point.
 - Les clés connues de l'en-tête vivent dans `lib/spec-fields.mjs` (nouveau), avec les champs écrits par la commande. Écarté : `lib/spec.mjs`, qui créerait un cycle d'imports.
 - `checkSpecParts(text)` rend le tableau des problèmes. Écarté : un objet à une seule clé.
 - Une clé inconnue passe par `specProblems` dans `status --json`. Écarté : un champ de plus.
 - Le démarrage de session ne signale pas les clés inconnues : AC-14 ne nomme que `check-spec`, `sign` et `status`.
 - `agent-settings` ne lit la configuration du projet que pour `planner` ; un `--recommended-effort` inconnu est une erreur d'usage (code 1).
 - Les preuves ponctuelles se lisent au plan même s'il n'a pas de section « Tranches ». Écarté : garder cette condition, qui servait à choisir entre le plan et la spec.
+- `checkSpecParts` devient `checkSpecInHeaderLanguage` (refactorisation) : la variante nommée que `lib/cli/` appelle. Écarté : `checkSpec(text, null)` aux deux appels.
