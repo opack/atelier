@@ -32,7 +32,7 @@ const CLOSED_STATES = ['done', 'delivered', 'abandoned']
 const GROUPS = ['in-progress', 'ready', 'blocked', 'signed', 'draft', 'open-epic', ...CLOSED_STATES]
 // Order of the progress column: the steps of a work item, those of an EPIC, then the unreadable ones;
 // within a step, the slice number (below `SLICE_SPAN`).
-const STEP_ORDER = ['plan', 'tests', 'build', 'work-item-review', 'reviewed', 'epic-children', 'epic-close', 'epic-abandon', 'unreadable']
+const STEP_ORDER = ['plan', 'tests', 'build', 'work-item-review', 'reviewed', 'epic-children', 'epic-close', 'epic-abandon', 'plan-unreadable', 'unreadable']
 const SLICE_SPAN = 1000
 // The columns of the table, in order (see `tableHtml`); their titles are `TEXTS.workItems.columns`.
 const COLUMNS = [

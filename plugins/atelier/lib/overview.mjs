@@ -19,9 +19,9 @@ export const SCHEMA_VERSION = 3
 const RELATION_KINDS = [['parent', 'parent'], ['dependsOn', 'depends-on'], ['origin', 'origin'], ['replaces', 'replaces']]
 
 // { current, count } for a signed work item on a numbered slice of a sliced plan, null otherwise (and for
-// an unreadable one, whose plan is not read).
+// an unreadable one or one with an unreadable plan, whose slices are not known).
 function sliceOf(version) {
-  if (version.data.status !== 'signed' || version.unreadable) {
+  if (version.data.status !== 'signed' || version.unreadable || version.planUnreadable) {
     return null
   }
   const { model, slice, sliceCount } = sliceState({ id: version.id, spec: { data: version.data }, facts: { sliceCount: version.sliceCount, refreezing: version.refreezing } })

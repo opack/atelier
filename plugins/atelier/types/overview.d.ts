@@ -23,7 +23,7 @@ export type OverviewWorkItem = {
   type: string
   title: string
   status: string
-  step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'unreadable'
+  step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'plan-unreadable' | 'unreadable'
   // `delivered`: done in the reference branch of a project. `done`: done in the shown version, its
   // delivery not established. `signed`: signed and not started, not
   // judged: its base is unknown, or it is unreadable.

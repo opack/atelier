@@ -47,6 +47,9 @@ function stepOf(version, versions) {
   if (status !== 'signed') {
     return { step: 'draft', stepLabel: NOT_STARTED_LABELS.draft }
   }
+  if (version.planUnreadable) {
+    return { step: 'plan-unreadable', stepLabel: 'plan illisible' }
+  }
   if (needsPlan(type, files)) {
     return { step: 'plan', stepLabel: NOT_STARTED_LABELS.plan }
   }
