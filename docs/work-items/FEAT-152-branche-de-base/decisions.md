@@ -118,7 +118,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 : conversion des dix specs d'EPIC acceptée par l'utilisateur sur le diff complet
 - Conséquence : `integration_branch` (`no` ou vide) devient `epic_delivery: by_lot` et chaque spec reçoit son entrée d'amendement ; le commentaire d'aide de l'ancienne ligne n'est pas repris.
 
-## 2026-12-30 (Claude) : portée du contrôle des clés d'en-tête, tranche 1
+## 2026-12-30 : portée du contrôle des clés d'en-tête, tranche 1
 - Contexte : précisions que ni la spec ni le plan ne donnent, relevées pendant l'implémentation.
 - `check-merge` ne refuse que si la PR modifie `spec.md` lui-même. Écarté : tout dossier de chantier touché, parce que la décision du 2026-12-30 parle d'une spec modifiée.
 - `check-merge` ne juge que les clés inconnues. Écarté : une valeur inconnue de `language` ou de `slice`, hors de cette décision.
@@ -130,7 +130,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : laisser l'agent retirer une clé absente de la version commitée, parce que ce serait une exception permanente dans la garde.
 - Conséquence : l'agent ne peut plus rendre lui-même une spec signée illisible.
 
-## 2026-12-30 (Claude) : points de surapprentissage de la tranche 1
+## 2026-12-30 : points de surapprentissage de la tranche 1
 - OD5 corrigé, clé inconnue et écriture de code : la garde refuse d'écrire du code ou un test sous une spec active à clé inconnue.
 - OD6 test ajouté, libellé « clé inconnue » : vérifié dans la sortie texte de `list` et dans la page de la vue d'ensemble.
 
