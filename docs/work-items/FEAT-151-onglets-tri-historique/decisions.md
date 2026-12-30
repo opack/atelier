@@ -423,3 +423,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 (Claude) : relecture des tests de la huitième série (TD40 à TD43)
 - TD40 à TD42 (un brouillon parmi les ouverts, un test à sa place, un nom de variable) : retenus.
 - TD43 : l'exemple de `startTable` choisit « Livré », « Ouverts », puis « FEAT », pour que chaque geste agisse ; écarté : le laisser, avec un clic sur une pastille inactive.
+
+## 2026-12-30 (Claude) : code de la huitième série
+- RD67 : un attribut `data-opening` dit qu'une pastille est choisie à l'ouverture et exclusive des autres de son groupe ; écarté : deux attributs pour ce seul usage, ou un nom d'état dans le script commun.
+- RD68 : chaque ligne liste dans un seul attribut ce que cherchent ses champs, par nom de champ. Les cadres de « Causes » et « Traitée par » s'ouvrent vers la gauche, par le style ; écarté : mesurer leur place en script.
+- RD69 : la flèche de tri se pose dans la marge de la cellule, sans place réservée ; centrer les en-têtes faisait sinon défiler la page à 1280 px.
+- Un test figé cliquait sur « Ouverts » à 0 et non choisie, donc inactive (AC-33) : tests rouverts pour vider la recherche d'abord ; écarté : rendre cette pastille toujours active, contre l'AC-33.
