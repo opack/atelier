@@ -192,3 +192,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : aucun test ne vérifie qu'une récupération lente respecte l'échéance de 10 s.
 - Écarté : un test avec un remote lent, fragile sous Windows et contraire au plan.
 - Conséquence : à la revue de la tranche 4, contrôler que la récupération par hash entre dans l'échéance commune et ne reprend pas les 60 s de la récupération habituelle, qu'une coupure donne `timeout` et non `commit-not-found`, et que le tri des hash refusés ignore la casse.
+
+## 2026-12-30 : les commits absents sont récupérés avant toute simulation
+- Contexte : la récupération et la recherche des preuves partagent l'échéance de 10 s.
+- Écarté : prouver d'abord les commits présents, puis récupérer et prouver le reste, ce qui lirait deux fois le graphe et l'historique.
+- Conséquence : une récupération qui atteint l'échéance rend « délai dépassé » tous les chantiers pas encore jugés, même ceux dont le commit est présent.
+
+## 2026-12-30 : un refus qui ne cite aucun commit demandé arrête les demandes
+- Contexte : le libellé d'un refus varie selon l'hébergeur et la langue de git ; seul le hash cité est lu, casse ignorée.
+- Écarté : réessayer sans savoir quel commit retirer, ce qui échouerait de la même façon.
+- Conséquence : les commits de cette demande restent « commit revu introuvable ».
+
+## 2026-12-30 : le coût d'une demande dans un clone superficiel est documenté (OD5)
+- Contexte : passage d'`overfit-checker` sur la tranche 4, sans bloquant. Dans un clone superficiel, demander un commit revu antérieur à la limite du clone télécharge presque tout l'historique, pour une réponse « historique incomplet » ; au-delà de 10 s, tous les chantiers pas encore jugés sont « délai dépassé » et chaque ouverture recommence.
+- Écarté : donner à la récupération une part de l'échéance (une règle de plus, peu de preuves sauvées dans un clone cloud neuf) ; ne rien demander dans un clone superficiel (perd les commits récents et contredit un test figé).
+- Conséquence : limite et remèdes (`git fetch --unshallow`, enregistrer les livraisons) à écrire sur le site en tranche 6.
+- OD5 : exception acceptée (par Opack : aucun faux « Livré », limite documentée).
