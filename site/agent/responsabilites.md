@@ -7,9 +7,10 @@ atelier automatise le mécanique et le déterministe. Le reste revient à l’ut
 | Décision | Moment |
 |---|---|
 | Le périmètre : ce qu’on fait et ce qu’on ne fait pas | Intention |
-| Le TDD du chantier : oui ou non | Intention |
 | La signature de la spec | Signature |
 | Le choix d’approche (en `full` et `light`) | Conception |
+| Le TDD de chaque tranche (en `full` et `light` ; en `minimal`, l’IA le décide) | Conception |
+| La supervision : le niveau souhaité, et à tous les niveaux tout écart ou changement de niveau d’une tranche | Conception, puis en cours de route |
 | La relecture des tests après le relecteur de tests (en supervision `full` ; en `light`, ses seules décisions ; en `minimal`, rien, voir [La supervision](../fondations/supervision)) | Tests d’abord |
 | La validation de chaque tranche (en supervision `full` ; en `light`, seulement quand un point ou une décision attend l’utilisateur ; en `minimal`, jamais, voir [La supervision](../fondations/supervision)) | Implémentation, revue |
 | La validation de la revue du chantier (en `minimal`, sur le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions)) | Revue |

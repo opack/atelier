@@ -7,10 +7,11 @@ Un bug ne doit pas coûter une demi-journée de process. La voie rapide garde l�
 1. **L’agent rédige la spec** `FIX` à partir de la source : trace Sentry, breadcrumbs, release, volume, ou issue. Il remplit problème, reproduction et cause probable avec sa preuve.
 2. **Il ne pose des questions que sur ce qu’il ne peut pas établir.**
 3. **L’utilisateur signe.**
-4. **Test de non-régression** qui reproduit le bug, rouge (si TDD).
-5. **Correction**, contrôles verts.
-6. **Revue** par un agent indépendant.
-7. **Bilan court** : cause réelle, correction, autres endroits où le même schéma existe, et ses suites (« Aucune. » s’il n’y en a pas).
+4. **Conception** : le plan, en général d’une seule tranche pour un petit bug, fixe le TDD et la [supervision](../fondations/supervision).
+5. **Test de non-régression** qui reproduit le bug, rouge (si la tranche est en TDD).
+6. **Correction**, contrôles verts.
+7. **Revue** par un agent indépendant.
+8. **Bilan court** : cause réelle, correction, autres endroits où le même schéma existe, et ses suites (« Aucune. » s’il n’y en a pas).
 
 Objectif : moins de cinq minutes de surcoût par rapport à une correction sans process.
 
@@ -19,7 +20,8 @@ Objectif : moins de cinq minutes de surcoût par rapport à une correction sans 
 ```text
 /atelier:new FIX <lien Sentry ou description>
 /atelier:sign
-/atelier:write-tests   (si TDD)
+/atelier:plan
+/atelier:write-tests   (si la tranche est en TDD)
 /atelier:build
 /atelier:review
 /atelier:close
