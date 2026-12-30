@@ -48,7 +48,7 @@ export function freezeWithoutTestMessage(vocabulary = VOCABULARY) {
 }
 
 // 'none'          : no « tests first » for the current slice: the slice does not follow TDD
-//                   (ADR 0063), or the review of the whole work item.
+//                   (ADR 0071), or the review of the whole work item.
 // 'writing-tests' : TDD, tests are being written; implementation code is forbidden.
 // 'implementing'  : tests are committed and frozen; only implementation code may change.
 // Frozen tests stay frozen whatever the TDD says, and reopened tests stay to be refrozen when the
@@ -106,7 +106,7 @@ export function reopeningStartOf(entries, vocabulary = VOCABULARY) {
 
 // Why `atelier reopen-tests` is refused for this work item, or null. `frozenBefore` is true when
 // a slice of the work item froze tests (a `tests_commit` in the history of the spec): during the
-// review of the whole work item, it allows a reopening even if the work item is not in TDD.
+// review of the whole work item, it allows a reopening although that review has no TDD phase.
 export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
   const data = workItem?.spec?.data ?? {}
   if (specStatus(workItem?.spec) !== 'signed') {

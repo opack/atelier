@@ -15,9 +15,9 @@ docs/work-items/FEAT-27-total-enveloppes/
 | Fichier | Moment | Destinataire | Types |
 |---|---|---|---|
 | `spec.md` | Avant le code | L’agent et le relecteur | Tous |
-| `plan.md` | Après signature | L’agent, pendant l’implémentation | FEAT, REF, gros TEC |
+| `plan.md` | Après signature, avant tout code | L’agent, pendant l’implémentation | Tous |
 | `decisions.md` | Pendant | L’utilisateur, plus tard | Tous, si décisions |
-| `review.md` | À la revue | L’utilisateur, le relecteur suivant | Tous, sauf SPIKE sans revue |
+| `review.md` | À la revue | L’utilisateur, le relecteur suivant | Tous, sauf EPIC sans branche d’intégration |
 | `report.md` | À la clôture | Le prochain qui touchera ce code | Tous |
 
 ## Journal et bilan
