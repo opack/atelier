@@ -74,7 +74,7 @@ Après le verdict de l’utilisateur, avant la montée de version et le passage 
 - en TDD, les tests sont figés ;
 - chaque point de `review.md` a un traitement, aucun n’est encore `reporté (tranche N)`, aucun n’est mal formé (mêmes contrôles qu’à la [revue](./revue#_4-consigner-valider-passer-a-la-suite)), et `review.md` est commité ;
 - les dépendances (`rel_depends_on`) sont `done` dans la branche courante : pour l’enfant d’un EPIC à branche d’intégration, le message dit de fusionner la branche d’intégration ; un chantier hors de l’EPIC qui dépend d’un enfant livré seulement dans la branche d’intégration attend la clôture de l’EPIC ;
-- le bilan (`report.md`) est valable : présent, avec une section « Suites » des suites `F1`, `F2`… sans trou, sans doublon ni `F0` ou `F01`, des lignes de fermeture bien formées, sans commentaire ni bloc de code non refermé, et « Aucune. » seul quand il n’y a pas de suite ;
+- le bilan (`report.md`) est valable : présent, avec une section « Suites », des suites `F1`, `F2`… sans trou, sans doublon ni `F0` ou `F01`, des lignes de fermeture bien formées, sans commentaire ni bloc de code non refermé, et « Aucune. » seul quand il n’y a pas de suite ;
 - aucun ADR du chantier n’est resté proposé : chacun est accepté ou rejeté par `/atelier:adr`, chaque ligne `- Portée : projet, ADR NNNN` de `decisions.md` cite un ADR accepté, remplacé ou rejeté, et aucun numéro n’est porté par deux fichiers ;
 - les contrôles de `.claude/atelier.json` sont verts.
 

@@ -141,7 +141,7 @@ La cellule « Traitement » commence par l’un de ces mots-clés (casse ignoré
 
 Après des corrections, on relance une revue. On continue jusqu’à ce que chaque point ait un traitement, les points à discuter compris.
 
-`plan.md` décrit ce qui a été fait. Si une correction s’écarte du plan (fichier, approche, découpage), `plan.md` est mis à jour et la raison va dans `decisions.md`, tous deux commités par `atelier commit-docs` aussitôt après le commit de code qui s’écarte, jamais dans ce commit. En `full`, l’écart revient à l’utilisateur ; en `light`, l’agent le décide et le consigne, sauf s’il touche le périmètre ou le TDD d’une tranche ; en `minimal`, l’IA le décide. Une entrée de `decisions.md` écrite sans l’accord de l’utilisateur porte le marqueur `(Claude)` : `## AAAA-MM-JJ (Claude) : …`.
+`plan.md` décrit ce qui a été fait. Si une correction s’écarte du plan (fichier, approche, découpage), `plan.md` est mis à jour et la raison va dans `decisions.md`, tous deux commités par `atelier commit-docs` aussitôt après le commit de code qui s’écarte, jamais dans ce commit. Qui le décide : voir [l’écart au plan](./implementation#l-ecart-au-plan). Une entrée de `decisions.md` écrite sans l’accord de l’utilisateur porte le marqueur `(Claude)` : `## AAAA-MM-JJ (Claude) : …`.
 
 ### Relance
 

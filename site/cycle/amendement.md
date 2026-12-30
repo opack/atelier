@@ -14,7 +14,7 @@ Une spec signée est un engagement : elle ne se réécrit pas, elle s’**amende
 2. **Éditions ciblées** de la spec, jamais une réécriture.
 3. **Impact** : critères `AC-x` ajoutés, modifiés, supprimés, et ce qu’ils entraînent (tests, code, revue).
 4. **Nouvel accord** : l’utilisateur valide l’amendement. C’est une petite re-signature : le commit `amend spec` en est la trace, `signed_by` et `signed_at` restent ceux de la signature initiale. Sans l’accord de l’utilisateur, les modifications de la spec sont annulées. Pour que cette annulation ne perde rien d’autre, la commande exige au départ une spec sans changement non commité.
-5. **Suite** : en TDD, si des critères ont changé, on rouvre les tests (`/atelier:write-tests <raison>`) ; sinon, le travail revient à l’implémentation ou à la revue.
+5. **Suite** : si des critères ont changé, le plan suit d’abord (mis à jour, ou reconçu par `/atelier:plan`), puis les tests en TDD (`/atelier:write-tests <raison>`), puis le code ; sinon, le travail revient à l’implémentation ou à la revue.
 
 Le TDD et la supervision ne sont pas dans la spec : les changer n’est pas un amendement ([Débrayage](./debrayage#changer-la-conduite-en-cours-de-route)).
 

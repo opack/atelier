@@ -47,6 +47,6 @@ Montre le diff de la spec (`git -C "<atelierRoot>" diff -- "<dossier du chantier
 
 ## 4. Suite
 
-- **Plan** : si des critères ont bougé, il suit, selon « Écart au plan » de `/atelier:build`, ou se reconçoit (`/atelier:plan`).
+- **Plan**, d'abord : si des critères ont bougé, mets-le à jour et commite-le (qui décide : « Écart au plan » de `/atelier:build`), ou reconçois-le (`/atelier:plan`).
 - **En TDD** (`testDrivenPhase` ≠ `none`), si des critères ont bougé : les tests doivent suivre. Si les tests sont figés, `/atelier:write-tests <raison>` les rouvre (la commande lance `atelier reopen-tests` et commite la spec) ; sinon, `/atelier:write-tests` reprend leur écriture.
 - **Sinon** : retour à `/atelier:build` si du code est à reprendre, ou à `/atelier:review` si l'amendement suit une remarque de revue.

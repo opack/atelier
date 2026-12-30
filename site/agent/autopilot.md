@@ -33,7 +33,7 @@ La commande agit sur le chantier actif ([`/atelier:use`](../reference/commandes)
 
 L’autopilot n’accepte pas de niveau de supervision : `/atelier:plan` part du défaut du projet, puis chaque tranche suit le niveau que le plan lui déclare. Un `SPIKE` est mené comme les autres types.
 
-L’autopilot lance aussi la revue du chantier, y compris la revue unique d’un chantier à tranche unique : c’est une étape comme les autres, dont la validation est demandée à l’utilisateur (en `minimal`, sur le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions), présenté en entier).
+L’autopilot lance aussi la revue du chantier, y compris la revue unique d’un chantier à tranche unique : c’est une étape comme les autres, dont la validation est demandée à l’utilisateur, sur le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions) quand il est à présenter.
 
 ## Les sous-agents d’étape et l’historique
 

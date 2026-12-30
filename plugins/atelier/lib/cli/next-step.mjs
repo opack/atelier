@@ -294,7 +294,7 @@ function formatStatus(summary) {
     lines.push(summary.languageProblem)
   }
   if (summary.bypass) {
-    lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
+    lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Chantier à mener après coup (/atelier:new).`)
   }
   lines.push(`Prochaine étape : ${summary.nextStep}`)
   return lines.join('\n')

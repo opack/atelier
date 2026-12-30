@@ -43,7 +43,7 @@ Rouvrir des tests figés :
 4. Va à l'étape 1, en ne traitant que ce que la raison justifie.
 
 Puis :
-- Si en cours de route le TDD s'avère inadapté (ex. rendu purement visuel), ne contourne pas : propose `atelier set-tdd <yes|no> [raison]`, avec les options, ta recommandation et leur conséquence. C'est la décision de l'utilisateur en `full` et `light` ; en `minimal`, la tienne, par `atelier set-tdd --ai <yes|no> [raison]`. La commande ne change que la tranche en cours et écrit elle-même son entrée dans `decisions.md` (ce n'est pas un amendement) : ne touche pas à `plan.md`, qui garde ce qui était prévu. Elle est refusée si les tests de la tranche sont figés et à la revue du chantier, et `no` l'est pendant une réouverture. Commite aussitôt ce qu'elle a écrit : `atelier commit-docs <ID> 'set tdd' "<dossier du chantier>/spec.md" "<dossier du chantier>/decisions.md"`.
+- Si en cours de route le TDD s'avère inadapté (ex. rendu purement visuel), ne contourne pas : propose `atelier set-tdd <yes|no> <raison>`, avec les options, ta recommandation et leur conséquence. C'est la décision de l'utilisateur en `full` et `light` ; en `minimal`, la tienne, par `atelier set-tdd --ai <yes|no> <raison>`. La commande ne change que la tranche en cours et écrit elle-même son entrée dans `decisions.md` (ce n'est pas un amendement) : ne touche pas à `plan.md`, qui garde ce qui était prévu. Elle est refusée si les tests de la tranche sont figés et à la revue du chantier, et `no` l'est pendant une réouverture. Commite aussitôt ce qu'elle a écrit : `atelier commit-docs <ID> 'set tdd' "<dossier du chantier>/spec.md" "<dossier du chantier>/decisions.md"`. Après `no`, propose `/atelier:build`.
 
 ## Tests de la tranche seulement
 

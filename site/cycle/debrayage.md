@@ -14,7 +14,7 @@ Quand la production est en panne et que chaque minute compte, le débrayage auto
 
 - Le blocage du code est levé sur la branche courante, pour la durée de l’urgence.
 - Chaque commit porte le trailer `Atelier-Bypass: <raison>`.
-- `/atelier:status` rappelle à l’utilisateur qu’il reste à écrire la spec et le bilan.
+- `/atelier:status` rappelle à l’utilisateur qu’il reste à mener le chantier après coup (`/atelier:new`).
 - `/atelier:close` lève le débrayage.
 - Le débrayage est stocké dans `.atelier/bypass.json`, que les outils d’édition de l’agent ne peuvent pas écrire : il passe par la commande, avec l’accord de l’utilisateur.
 
@@ -24,7 +24,7 @@ Le débrayage n’est pas une voie pour les petites tâches. Une montée de vers
 
 | Situation | Bonne voie |
 |---|---|
-| Production en panne | Débrayage, puis spec et bilan après coup |
+| Production en panne | Débrayage, puis chantier après coup (`/atelier:new`) |
 | Bug gênant mais pas urgent | [Voie rapide](./correction) |
 | Petite maintenance | Chantier `TEC`, spec de trois lignes |
 | Exploration | Chantier `SPIKE` |

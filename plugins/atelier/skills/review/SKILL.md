@@ -34,7 +34,7 @@ Chaque passage du sous-agent reviewer est une **revue** ; après correction des 
 
 ## 1. Contrôles
 
-- `atelier status --json` : il faut une spec **signée**. Un `SPIKE` suit le même cycle ; son code, jetable, est retiré par `/atelier:close` après sa revue.
+- `atelier status --json` : il faut une spec **signée**. Un `SPIKE` suit le même cycle ; son code, jetable, est retiré par `/atelier:close` après sa revue. Dis au reviewer que ce code est jetable et qu'il vérifie s'il soutient la réponse de `decisions.md`.
 - `atelier checks` : tous les contrôles doivent être verts. Sinon, arrête-toi : retour à `/atelier:build`.
 - En TDD (`testDrivenPhase` ≠ `none`) : les tests doivent être figés (`implementing`), et `atelier tests-changed` ne doit signaler aucun test modifié depuis leur gel. Sinon, arrête-toi et explique-le à l'utilisateur.
 - Le travail doit être commité : lis `atelier repo-state --json` ; `project.uncommittedCode` (le code non commité trié par la CLI selon la règle de `set-reviewed` : documents du chantier, chemins libres et `.atelier/` exclus, `.claude/**` compté, sauf `.claude/settings.local.json` en compagnon) doit être vide. Sinon, arrête-toi ; s'il vaut `null` (atelier non configuré), arrête-toi aussi. Ne classe pas `project.uncommitted` toi-même.
