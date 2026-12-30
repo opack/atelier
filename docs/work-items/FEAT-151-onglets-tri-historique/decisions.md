@@ -289,3 +289,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - TD11, TD12 : deux tests figés d'autres fichiers (`history-decisions-command`, `history-bypasses-command`) comptaient sur un sujet `[FEAT-x]` non rattaché avec `commitFormat` à `null` ; leur sujet perd ses crochets, ce qu'ils protègent reste vérifié. Écarté : inverser leurs attentes, qui répéterait AC-31.
 - TD13 : une phrase ordinaire suivie de deux-points (« Suite du correctif: [FEAT-1] titre ») ne rattache rien ; écarté : s'en remettre à la relecture du code.
 - RD23 : quand `commitFormat` désigne un chantier inconnu, les crochets ne sont pas relus ; aucun cas réel.
+
+## 2026-12-30 (Claude) : point de la revue 4
+- RD26, barre de défilement : l'appui de la souris note seulement s'il commence dans le panneau, et le clic décide ; remplace la règle retenue pour RD22, ses effets de bord compris (un clic droit dehors ne ferme plus le panneau). Écarté : reconnaître la barre à la position de la souris. Vérifié dans Chromium, sans test nouveau.
+- RD20 à RD22 ont été relus par la revue 4 ; RD26 ne l'a pas été.

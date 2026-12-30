@@ -155,3 +155,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Les colonnes sans tri du tableau « Sans chantier » portent `aria-sort="none"`, sans effet pratique.
   - AC-1, AC-7, AC-20, AC-22, AC-24, AC-27, AC-28 et AC-30 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la seconde série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD15 à RD19 réalisés, sans régression. RD23 à RD25 viennent de l'utilisateur, en essayant la page corrigée.
+
+## Revue 4 : chantier : 2026-12-30
+- Commit revu : 64b6971a56e4f95e2e9a045f44b8101a48489c6e
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 3 : 052c1f7 (RD20 à RD22), 0263b46 (tests), 92de401 (RD23 à RD25)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. Saisir la barre de défilement de la page ferme le panneau « Historique » (effet de RD22) | `plugins/atelier/lib/overview-history-script.mjs` | corrigé (2485cc8) |
+
+- Informations :
+  - `Revert "[FEAT-1] …"` et `feat!: [FEAT-1] …`, hors de `commitFormat`, restent « Hors chantier » : conforme à AC-31, aucun cas sur ce dépôt.
+  - Le bleu et le jaune des réservations sont aussi ceux d'états de chantier, dans d'autres onglets ; le libellé est toujours écrit.
+  - Contraste des cinq types mesuré : 6,54 au moins (AA demande 4,5).
+  - AC-7, AC-20, AC-27, AC-28 et AC-31 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : revue demandée par la troisième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD20, RD21 et RD23 à RD25 réalisés, sans régression.
