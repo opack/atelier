@@ -14,7 +14,7 @@ rel_replaces: FEAT-132
 spec_reviewed_at: 2026-12-27
 slice_tdd: yes
 adrs_reviewed: 0072, 0074, 0071, 0076, 0073, 0075
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-30
 tests_commit: 
 slice: 5
 overfit_checked_at: 
