@@ -15,7 +15,7 @@ Chemins relatifs à `plugins/atelier/`, sauf le site.
 - `types/overview.d.ts` : nouveau code d'étape `plan-unreadable`, `schemaVersion` inchangé.
 - `templates/plan.md`, `templates/en/plan.md`.
 - Skills `plan`, `build`, `review`, `write-tests`, `autopilot`, `new` ; agents `planner`, `implementer`, `reviewer`, `test-writer`.
-- `site/` : pages listées au §3 de la spec.
+- `site/` : pages listées au §3 de la spec, `agent/autopilot.md` et `reference/limites.md` ; descriptions des options dans `.claude-plugin/plugin.json`.
 
 ## Tranches
 1. Lecture de la nouvelle forme (tableau partagé, lecteur, vocabulaire, dossier de décisions, templates, reprise des tests) — AC couverts : AC-1, AC-2, AC-6, AC-22 — TDD : oui

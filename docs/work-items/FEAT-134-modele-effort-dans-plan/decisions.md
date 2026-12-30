@@ -141,3 +141,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Le `planner` ne propose un modèle ou un effort ni pour un EPIC, ni pour un SPIKE sans TDD, ni pour « Revue du chantier » dans un chantier à tranche unique. Écarté : laisser `check-plan` refuser après coup, parce que le plan serait à reprendre.
 - À une reconception, il recopie les choix déjà au plan et signale à part celui qui ne convient plus. Écarté : proposer directement une autre valeur, que l'IA pourrait valider en `minimal` sans l'accord de l'utilisateur.
 - Écart au plan : la skill `sign` reste inchangée, elle ne cite pas l'ancienne forme et son sous-agent (`spec-critic`) ne se règle pas dans le plan.
+
+## 2026-12-30 : tranche 7, répartition sur le site
+- La forme du plan et les règles de choix sont dans `cycle/conception.md`, l'ordre de résolution dans `agent/modes.md`, « Plan illisible » dans `reference/configuration.md` ; les autres pages y renvoient. Écarté : tout réunir dans `modes.md`, parce que le choix se fait à la conception.
+- La rupture est annoncée pour la 0.57, première version mineure après la 0.56 de `main` : numéro à revoir à la clôture si `main` avance.
+- Écart au plan : hors de la liste du §3 de la spec, `agent/autopilot.md` (arrêt `unreadable`), `reference/limites.md` (modèle refusé) et les descriptions des options dans `plugin.json`, qui oubliaient le plan.
