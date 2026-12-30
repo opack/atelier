@@ -14,8 +14,8 @@ rel_depends_on: FEAT-143
 spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068, 0078, 0079
 slice_tdd: yes
-tests_reviewed_at: 2026-12-29
-tests_commit: bff4ffe
+tests_reviewed_at: 
+tests_commit: 
 slice: 3
 overfit_checked_at: 
 slice_base: 99aa683d6c2743d83f6be7369f34743abb52719a
@@ -137,3 +137,4 @@ Dépôts git temporaires avec un remote local, fusionnés par commit de fusion, 
 - 2026-12-28 : tests regelés : 80f3fbf
 - 2026-12-28 : tests rouverts (gel quitté : 80f3fbf) (Claude) : OD1 (AC-1) : ajouter un test qui fixe l’attente de livraison en compagnon quand la branche de référence est inconnue
 - 2026-12-28 : tests regelés : 88c29bc
+- 2026-12-30 : tests rouverts (gel quitté : bff4ffe) : OD2 (AC-2) : état présent de la branche de référence toujours essayé ; OD4 (AC-3) : un état sans histoire commune n’arrête pas les autres chantiers ; tests à ajouter
