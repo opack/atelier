@@ -185,3 +185,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Un chantier clos sans rien à livrer (SPIKE, EPIC sans branche d'intégration), cité dans une phrase, est proposé puis refusé par la CLI avec un message clair, sans rien écrire.
   - Hors compagnon, une phrase sans identifiant peut amener une question inutile avant l'explication.
 - Bilan de la revue : RD6, RD7 et RD8 réglés ; RD10 corrigé pour la forme, sans nouvelle relance.
+- Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
