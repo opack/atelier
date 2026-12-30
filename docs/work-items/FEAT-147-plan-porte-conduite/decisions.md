@@ -274,3 +274,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : une seule réouverture nettoie tout, sauf `next-step`, `next-step-command` et `list-step`, qui s'en servent comme paramètre. Écarté : reporter à la tranche 7, où des tests changeraient sans trace ; ne rien faire.
 - `test-reviewer` a signalé deux oublis de plus (`plan`, `pointer-use-fetch`), traités de même.
 - Dans `templates.test.mjs`, `branch` et `status` remplacent `tdd` : la clé y provoque un écart entre les versions française et anglaise.
+
+## 2026-12-30 : tranche 6, textes jusqu'au plan
+- Contexte : choix faits à la rédaction, validés par l'utilisateur avec la tranche.
+- Changer la supervision d'une tranche déjà au plan demande toujours l'accord de l'utilisateur, `minimal` compris : la règle de reconception ne citait pas ce cas.
+- Un écart affiché par `check-plan` ne s'aligne jamais d'office : `set-supervision` attend l'accord de l'utilisateur, `set-tdd` suit la règle d'écart au plan.
+- La page de la signature perd son tableau « Délégation annoncée ». Écarté : le déplacer à la conception, alors que la page de la supervision porte cette répartition.
+- Les repères « TDD plutôt oui ou non » passent de `new` au `planner` et à la page de conception. Écarté : les supprimer.
+- `check-plan` ne refuse pas une tranche de code sans TDD qui n'en donne pas la raison : le dossier de décisions la signale. Limite acceptée.
+- Écart au plan : la voie rapide, le démarrage rapide, l'accueil et les responsabilités rejoignent la tranche 6. Écarté : la tranche 7, déjà la plus chargée.

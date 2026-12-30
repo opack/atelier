@@ -33,7 +33,7 @@ Chemins sous `plugins/atelier/` sauf mention contraire.
 3. Le niveau en vigueur lu partout : `status`, démarrage de session, bandeau, `review-ids`, autopilot ; ancienne résolution retirée — AC couverts : AC-5, AC-6, AC-8, AC-15 — TDD : oui
 4. Changer en cours de route et en garder trace : `set-supervision`, `set-tdd [--ai]`, entrées de `decisions.md`, dossier de décisions à présenter ou non — AC couverts : AC-9, AC-10, AC-11, AC-12 — TDD : oui
 5. La spec sans réglage, l'intention à `/atelier:plan` : champs retirés des templates et des contrôles, clés inconnues signalées, niveau souhaité, effort recommandé — AC couverts : AC-7, AC-13, AC-14 — TDD : oui
-6. Textes jusqu'au plan : skills `new`, `sign`, `plan`, agent `planner`, pages du site sur l'intention, la signature, la conception et les types, vue d'ensemble et schéma — AC couverts : AC-17, AC-18, AC-21 — TDD : non (textes, vérifiés par la revue)
+6. Textes jusqu'au plan : skills `new`, `sign`, `plan`, agent `planner`, pages du site sur l'intention, la signature, la conception et les types, vue d'ensemble et schéma, voie rapide, démarrage rapide, accueil et responsabilités — AC couverts : AC-17, AC-18, AC-21 — TDD : non (textes, vérifiés par la revue)
 7. Textes après le plan : skills `write-tests`, `build`, `review`, `amend`, `close`, `autopilot`, agents `implementer`, `test-writer`, `test-reviewer`, `reviewer`, pages du site correspondantes, derniers commentaires du code — AC couverts : AC-19, AC-20, AC-21 — TDD : non (textes, vérifiés par la revue)
 8. Référence et règles : pages du site sur la supervision, les commandes, la configuration, les limites, le glossaire et les mises à jour ; ADR acceptés, EPIC-68 amendé — AC couverts : AC-21, AC-22 — TDD : non (documentation)
 
@@ -47,6 +47,7 @@ Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou éc
 - Tranche 8 : la page des mises à jour donne la marche à suivre pour retirer une clé inconnue de l'en-tête (le message de `check-spec` y renvoie) ; `site/reference/commandes.md` cite `--recommended-effort` et le niveau souhaité d'`agent-settings planner`.
 - Tranches 6 à 8, textes devenus faux avec la tranche 5 : skills `new` (questions sur le TDD et la supervision), `sign` (niveau fixé à la signature), `plan` (`tdd` du chantier), `build`, `write-tests`, `review`, `close` (`tdd` du chantier, preuves « ou la spec, sans plan ») ; agents `implementer` et `planner` ; site : configuration, limites, supervision, types, chantier et pages du cycle.
 - Tranche 6 : en `minimal`, `plan` écrit une entrée `(Claude)` dans `decisions.md` pour toute tranche sans TDD qu'elle décide ; sans elle, une revue en `light` ou `full` ne présente pas ce choix (conséquence de D13).
+- Tranche 7 : pages du site à reprendre en plus, `agent/autopilot.md` (arrêt `spike-without-tdd` retiré), `fondations/chantier.md` (en-tête d'exemple, champs protégés) et `fondations/trace.md` (plan facultatif, `SPIKE` sans revue).
 - Tranche 7 : `review` lit `warning` en plus de `toPresent` : un clone superficiel peut tronquer le dossier.
 - Tranches 6 et 7 : textes devenus faux avec la tranche 4 : `new` lance `set-tdd` sur un brouillon, ce qui est refusé (6) ; `amend`, `build` et `write-tests` disent que `set-tdd` trace un amendement dans la spec (7).
 - Tranche 5 : retirer aussi le regroupement `signedWithoutTdd` du dossier de décisions, avec le champ `tdd` de la spec (D12) ; tests concernés : `decisions-slices`, `decisions-contested`, `decisions-language`, `decisions-frozen-tests`, `spec`.
@@ -64,6 +65,6 @@ Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou éc
 - Tranche 5 : `write-guard.mjs` importe `spec.mjs` ; la liste des clés connues vit plus bas, pour éviter un cycle d'imports.
 - Skills en retard sur la CLI jusqu'à la tranche 7 : tout fusionner en une seule PR.
 - EPIC signés qui portent `tdd: no` (14, 40, 61, 68, 73, 131, 135) : signalés après la fusion ; la page des mises à jour donne la marche à suivre.
-- ADR 0071 à 0076 : les accepter dans la même session, dans l'ordre 0072, 0074, 0071, 0076, 0073, 0075, au plus tard avant la revue de la tranche 8. Vérifier d'abord que les ADR 0036 et 0043 ne citent pas une règle remplacée.
+- ADR 0071 à 0076 : acceptés le 2026-12-27. Reste à vérifier avant la revue de la tranche 8 que les ADR 0036 et 0043 ne citent pas une règle remplacée.
 - Tranches 7 et 8 : mettre à jour les renvois aux ADR 0012, 0045, 0063 et 0064 (`lib/tdd.mjs`, `lib/cli/tdd.mjs`, `lib/review-points-validation.mjs`, `lib/version-bump.mjs`, `site/fondations/supervision.md`).
 - Site : présenter la méthode, sans état des lieux ni comparaison à l'état antérieur, hors la page des mises à jour.
