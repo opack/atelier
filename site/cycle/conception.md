@@ -77,7 +77,7 @@ Le plan d’un EPIC découpe en lots, pas en tranches. Son tableau « Lots » a 
 
 ## Reconception
 
-À une reconception, modifier ou retirer l’entrée d’une tranche (découpage, périmètre, critères, TDD) suit le plus strict du niveau souhaité et de celui de la tranche touchée : une reconception en `minimal` ne permet pas à l’IA de réécrire seule une tranche `full`. Changer la supervision d’une tranche déjà au plan demande toujours l’accord de l’utilisateur, `minimal` compris, plus souple ou plus strict. Une tranche ajoutée suit le niveau souhaité ; un autre niveau est un écart, accepté ou refusé par l’utilisateur.
+À une reconception, modifier ou retirer l’entrée d’une tranche (découpage, périmètre, critères, TDD) suit le plus strict du niveau souhaité et de celui de la tranche touchée : une reconception en `minimal` ne permet pas à l’IA de réécrire seule une tranche `full`. Changer la supervision d’une tranche déjà au plan demande toujours l’accord de l’utilisateur, `minimal` compris, plus souple ou plus strict. Une tranche qui garde son niveau n’est pas un écart ; une tranche ajoutée suit le niveau souhaité.
 
 ## Preuves ponctuelles
 
