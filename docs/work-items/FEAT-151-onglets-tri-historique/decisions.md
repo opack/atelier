@@ -401,3 +401,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 (Claude) : relecture des tests de la septième série (TD35 à TD39)
 - TD35 à TD38 (en-têtes d'« À propos » associés à leur valeur, marque et croix retirées par « Effacer les tris », texte au survol, couleurs lues dans le style) : retenus.
 - TD39 : chaque cause est dans un élément de bloc ; écarté : ne le vérifier qu'à l'œil, deux causes sur une même ligne passeraient la suite.
+
+## 2026-12-30 (Claude) : code de la septième série
+- RD56 : le nombre est centré sur la hauteur de ses chiffres (`text-box`), non par une marge fixe, juste avec une seule police ; sur un navigateur qui l'ignore, le badge est un peu plus haut. Les couleurs relatives demandent Chrome ou Edge 122, Firefox 128 ou Safari 18, dit dans `limites.md` : ni repli ni couleurs recopiées.
+- RD59 : la ligne se replace quand la valeur triée a changé, ce que seuls les favoris font ; écarté : nommer la colonne des favoris dans la brique commune des tableaux.
+- RD62 : une pointe de flèche par relation, `context-stroke` n'étant pas pris en charge partout ; la légende du graphe suit les couleurs forcées, où elle était illisible.
+- `overview-table-script.mjs` tient en 400 lignes juste : le prochain ajout demandera une scission.
