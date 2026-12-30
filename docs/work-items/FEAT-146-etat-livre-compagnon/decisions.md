@@ -231,3 +231,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : une ligne par cas (à enregistrer, non prouvée, non vérifiable), sur le modèle des avertissements ; la cause reste sur la sortie d'erreur ; un seul affichage pour toutes les issues de l'ouverture (`openPage`).
 - Écarté : une ligne par chantier ; répéter l'affichage dans chacune des issues ; séparer les deux familles de `TEXTS.causes`, sans besoin ici.
 - Conséquence : les issues « commande absente » et « commande en échec » n'ont pas de test propre.
+
+## 2026-12-30 : `/atelier:delivered` est réservée à l'utilisateur
+- Contexte : la spec ne dit pas qui peut lancer la skill ; rien ne vérifie la déclaration et aucune commande ne l'annule.
+- Décision : `disable-model-invocation: true`, comme `sign`, `close` et `adr`. `/atelier:overview` suit les étapes de la skill en lisant son fichier, sur un oui.
+- Écarté : la laisser invocable par Claude, qui pourrait déclarer un chantier livré sur une phrase mal comprise.
+- Conséquence : une déclaration faite par erreur se corrige à la main dans la spec, ce que dit le site. Les limites de la livraison sont dans `reference/limites.md`, avec un renvoi depuis « Le dépôt compagnon ».
