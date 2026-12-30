@@ -141,5 +141,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 : une valeur inconnue d'`epic_delivery` rend la spec illisible
 - RB1 accepté : sur un EPIC, toute valeur autre que `whole`, `by_lot` ou vide est un problème d'en-tête, nommé avec les valeurs admises (ADR 0037) ; `check-merge` refuse alors une PR de code qui modifie cette spec.
 - Écarté : accepter ou reporter, parce que garder `yes` en renommant la clé serait lu en silence comme une livraison lot par lot.
-- Conséquence : le champ posé sur un chantier qui n'est pas un EPIC reste jugé par `check-spec` seul.
+- Conséquence : le champ posé sur un chantier qui n'est pas un EPIC reste jugé par `check-spec` seul. Cette valeur se signale après la langue, la tranche et la clé inconnue.
 - AC-23 n'est pas amendé : cette entrée et l'ADR 0037 portent la règle. La base des enfants d'un tel EPIC, indisponible comme pour une clé inconnue, est à tester en tranche 2.
