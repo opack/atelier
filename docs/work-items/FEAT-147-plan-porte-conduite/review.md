@@ -118,3 +118,27 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `/atelier:new` fait encore écrire `supervision` dans la spec, que `sign` refuse désormais : tranche 6.
 - Bilan de la revue : aucun bloquant ; RD6 et RD7 corrigés, sans seconde revue (choix de l'utilisateur). Tests rouverts pour RD7, relus et regelés ; nouveau passage de surapprentissage sans point.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 6 : 2026-12-30
+- Commit revu : 56e908b4278fadd96d1d4196fed4c1e1adfec47f
+- Base : 524b62e83b3cefdc0bf543ad9b99b2f50e82c559
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Après la relance à l'effort normal, une remarque fait repasser le planner à l'effort faible | `plugins/atelier/skills/plan/SKILL.md` | corrigé (ebc5395) |
+| RD9. En `minimal`, la consigne sur ce qu'il faut demander oublie un cas et reste ambiguë | `plugins/atelier/skills/plan/SKILL.md` | corrigé (ebc5395) |
+| RD10. À une reconception, les tranches déjà acceptées comptent comme des écarts | `plugins/atelier/skills/plan/SKILL.md`, `site/cycle/conception.md` | corrigé (ebc5395) |
+| RD11. La page de la signature se contredit sur les champs réservés | `site/cycle/signature.md` | corrigé (ebc5395) |
+| RD12. Deux renvois imprécis dans la skill `plan` | `plugins/atelier/skills/plan/SKILL.md` | corrigé (ebc5395) |
+
+- Informations :
+  - Un effort venu de l'argument ou du réglage de l'utilisateur rend la relance « à l'effort normal » identique : cas rare, laissé.
+  - `site/cycle/correction.md` garde l'objectif « moins de cinq minutes de surcoût », à vérifier sur le premier `FIX` mené avec un plan.
+  - `site/agent/modes.md` ne cite pas l'effort faible du changement microscopique : tranche 7.
+- Bilan de la revue : aucun bloquant ; RD8 à RD12 corrigés, sans seconde revue (choix de l'utilisateur, quelques phrases).

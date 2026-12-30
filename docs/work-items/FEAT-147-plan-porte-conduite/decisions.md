@@ -283,3 +283,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Les repères « TDD plutôt oui ou non » passent de `new` au `planner` et à la page de conception. Écarté : les supprimer.
 - `check-plan` ne refuse pas une tranche de code sans TDD qui n'en donne pas la raison : le dossier de décisions la signale. Limite acceptée.
 - Écart au plan : la voie rapide, le démarrage rapide, l'accueil et les responsabilités rejoignent la tranche 6. Écarté : la tranche 7, déjà la plus chargée.
+
+## 2026-12-30 : reconception, une tranche qui garde son niveau n'est pas un écart (RD10)
+- Contexte : assouplir la suite d'un chantier (`/atelier:plan light` sur un plan en `full`) faisait redemander l'accord pour chaque tranche déjà acceptée, tranches finies comprises.
+- Décision : seuls un niveau changé et le niveau d'une tranche ajoutée se comparent au niveau souhaité. Écarté : une consigne de plus au `planner` ; ne rien faire.
