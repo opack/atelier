@@ -49,3 +49,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - D'ici la tranche 3, tout chantier clos à livrer d'un compagnon s'affiche « Clos », avec `delivery: null` : voulu.
 - Bilan de la revue : AC-1, AC-5, AC-8 et AC-10 couverts, aucun point.
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 3 : 2026-12-30
+- Commit revu : db999eeaeb622200d4065d9c656feba308b52f1d
+- Base : 99aa683d6c2743d83f6be7369f34743abb52719a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. L'échéance de 10 s ne borne pas le calcul en mémoire : 11 à 25 s à partir de 100 000 commits et 150 chantiers pas enregistrés | `lib/delivery.mjs:102`, `lib/cli/delivery.mjs:162` | exception acceptée (par Opack : volume loin de l'usage connu, aucun résultat faux ; limite à écrire sur le site en tranche 6) |
+
+- Informations :
+  - Clone partiel (`--filter=blob:none`) : git y récupère seul un commit absent dès `cat-file`, hors de `remoteEnv` ; à garder en tête en tranche 4.
+  - `delivery-proof.test.mjs` fait 400 lignes : les tests de la tranche 4 iront dans un fichier de sous-domaine.
+  - `fullRefOf` (`cli/overview.mjs`) répète une expression de `referenceFromRefs` (`cli/problems.mjs`) : sans effet.
+  - Un commit revu qui ne change aucun fichier du client est « prouvé » : conforme à la règle.
+  - Ni Windows ni git 2.39 n'ont été essayés.
+- Bilan de la revue : AC-2, AC-4, AC-13 et AC-15 couverts ; AC-3 pour les commits présents, le reste en tranche 4.
+- Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)

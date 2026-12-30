@@ -172,3 +172,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : `--allow-unrelated-histories` est passé à la simulation. Un faux « Livré » reste possible, très improbable : l'état sans lien contient déjà tous les fichiers du chantier et il n'y manque qu'une suppression.
 - OD4 : test ajouté.
 - Second passage, après les corrections : aucun point.
+
+## 2026-12-30 (Claude) : la mesure de fiabilité avec le vrai code confirme la règle
+- Contexte : mesure demandée par le plan, sur les 102 chantiers clos à livrer de ce dépôt, dans un clone complet jetable, sans `docs/` (en compagnon, les documents du chantier ne sont pas dans le dépôt du client), commits revus récupérés par leur hash.
+- Résultat : 89 livrés reconnus sur 100, en 2 à 3 s ; aucun faux « Livré » sur les 100 jugés juste avant leur fusion ; 2 sans commit revu exploitable (TEC-1, TEC-2).
+- Conséquence : les 11 non reconnus ont un code fusionné différent du code revu (`CLAUDE.md`, numéro de version, site) : limite déjà écrite dans la spec, la déclaration à la main la couvre.

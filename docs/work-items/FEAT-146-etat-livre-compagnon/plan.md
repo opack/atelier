@@ -54,6 +54,6 @@ Aucune.
 - Revue de la tranche 3 : refaire la mesure de fiabilité avec le vrai code, résultats dans `decisions.md`, sans script gardé.
 - Aucun code ne contrôle la version de git (ADR 0037) : elle est documentée dans `guide/demarrage-rapide.md`, `projet/installation.md` et `reference/limites.md` ; `cycle/revue.md` garde le lien sans le numéro.
 - Enregistrement groupé : un commit et un push par chantier ; la skill passe chaque identifiant une seule fois.
-- Site, limites : deux chantiers fusionnés en un seul squash dont le second retouche les lignes du premier ; pilote de fusion du client (`merge=ours`) ; celles que nomme la spec.
+- Site, limites : sur un très gros dépôt (100 000 commits et plus de 100 chantiers pas enregistrés), l'ouverture peut dépasser 10 s, et enregistrer les livraisons réduit la recherche (RD1) ; deux chantiers fusionnés en un seul squash dont le second retouche les lignes du premier ; pilote de fusion du client (`merge=ours`) ; celles que nomme la spec.
 - Annonce du site : la section vise la version que donnera la clôture (0.57 aujourd'hui).
 - À relire ligne à ligne : exclusion des ancêtres du commit revu, contrôle du hash avant git, tri des hash refusés, absence de référence créée, échappement de la cause dans la page.
