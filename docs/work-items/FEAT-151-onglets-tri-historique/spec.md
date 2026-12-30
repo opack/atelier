@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: 6f188e3
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -336,3 +336,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-39, AC-55 : les colonnes « Causes » et « Traitée par » ont un bouton de filtre par chantier cité.
   - AC-21 : la colonne « Documents » est centrée, ainsi que tous les en-têtes de colonne.
 - 2026-12-30 : tests rouverts (gel quitté : 692b070) : RD67 à RD69, AC-21, AC-32, AC-34, AC-36, AC-38, AC-39, AC-44, AC-47, AC-55 : huitième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
+- 2026-12-30 : tests regelés : 6f188e3
