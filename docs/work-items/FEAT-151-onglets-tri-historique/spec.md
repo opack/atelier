@@ -14,7 +14,7 @@ rel_origin: FEAT-143
 spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-30
 tests_commit: 
 slice: work-item
 overfit_checked_at: 

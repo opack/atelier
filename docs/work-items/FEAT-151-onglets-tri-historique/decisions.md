@@ -352,3 +352,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `historyDays` invalide se lit dans « Incohérences » de la vue d'ensemble, pas dans `atelier list --problems`, qui n'a pas d'historique.
 - RD41 : un clic sur une étoile repart de la liste conservée, pour que deux onglets de la même page ne s'effacent pas leurs favoris ; écarté : synchroniser l'affichage entre onglets.
 - Laissés en l'état : le cadre de filtre reste ouvert quand on en sort par Tab ; un `historyDays` de l'ordre du milliard fait échouer la commande.
+
+## 2026-12-30 (Claude) : relecture des deux tests rouverts (TD29)
+- TD29, une étoile retirée dans un onglet, ou mise dans les deux, n'est pas couverte : retenu, un test ajouté.
