@@ -120,3 +120,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Informations :
   - `shownDocumentFile` a un nom proche de `shownDocumentPath` (`lib/write-guard.mjs:34`, privée) : sans risque aujourd'hui.
 - Bilan de la revue : RD5 réglé, aucun point nouveau.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
