@@ -82,6 +82,7 @@ const stateOf = (directory) => ({
 function mergesWorld() {
   const project = clientWithDecoys()
   commitFiles(project, { 'src/shared.js': nineLines(), 'src/kept.js': nineLines(), 'src/undone.js': nineLines() }, 'chore: sources')
+  commitFiles(project, { 'src/old-name.js': nineLines() }, 'chore: old name')
 
   const merged = develop(project, 'merged', { 'src/merged.js': 'fusion\n' })
   // A name that git quotes in its lists unless told otherwise.
@@ -92,8 +93,9 @@ function mergesWorld() {
   const firstOfTwo = develop(project, 'two-in-a-row', { 'src/shared.js': nineLines({ 2: 'premier chantier' }) })
   const retouched = develop(project, 'retouched', { 'src/kept.js': nineLines({ 2: 'chantier' }) })
   const undone = develop(project, 'undone', { 'src/undone.js': nineLines({ 2: 'chantier' }) })
-  // Its only state to try, the merge of `two-in-a-row`, changes the same line.
+  // Every state to try holds the merge of `two-in-a-row`, which changes the same line.
   const conflicting = develop(project, 'conflicting', { 'src/shared.js': nineLines({ 2: 'autre chantier' }) })
+  const renamed = develop(project, 'renamed', { 'src/old-name.js': nineLines({ 2: 'chantier' }) })
 
   // The client changes another line first: the first state that touches the file does not hold the code yet.
   commitFiles(project, { 'src/kept.js': nineLines({ 8: 'client' }) }, 'fix: client')
@@ -106,12 +108,18 @@ function mergesWorld() {
   commitFiles(project, { 'src/kept.js': nineLines({ 2: 'retouche du client', 8: 'client' }) }, 'fix: retouch')
   squashMerge(project, 'undone')
   git(project, 'revert', '--no-edit', 'HEAD')
+  // The merge follows the client's renaming: it touches the file under its new name only.
+  git(project, 'mv', 'src/old-name.js', 'src/new-name.js')
+  commitFiles(project, {}, 'refactor: rename')
+  squashMerge(project, 'renamed')
 
   // After the merge of the first work item, the second one goes on, on the same branch and the same file.
   const secondOfTwo = develop(project, 'two-in-a-row', { 'src/shared.js': nineLines({ 2: 'premier chantier', 6: 'second chantier' }) })
   const redone = develop(project, 'redone', { 'src/undone.js': nineLines({ 2: 'chantier' }) })
   commitFiles(project, { 'src/later.js': 'suite\n' }, 'feat: later')
   publishMain(project)
+  // Updated from the reference branch after its merge: it holds every state of that branch, the present one included.
+  const updated = git(project, 'commit-tree', 'main^{tree}', '-p', 'squashed', '-p', 'main', '-m', 'update').trim()
   // Merged by the user in the local `main` only: the reference branch is the one of the remote.
   squashMerge(project, 'waiting')
 
@@ -130,7 +138,7 @@ function mergesWorld() {
     reviewedAt('FEAT-1', merged), reviewedAt('FEAT-2', squashed), reviewedAt('FEAT-3', rebased), reviewedAt('FEAT-4', waiting),
     reviewedAt('FEAT-5', partial), reviewedAt('FEAT-6', firstOfTwo), reviewedAt('FEAT-7', secondOfTwo),
     reviewedAt('FEAT-8', retouched), reviewedAt('FEAT-10', undone), reviewedAt('FEAT-11', redone),
-    reviewedAt('FEAT-13', unrelated), reviewedAt('FEAT-14', conflicting),
+    reviewedAt('FEAT-13', unrelated), reviewedAt('FEAT-14', conflicting), reviewedAt('FEAT-15', renamed), reviewedAt('FEAT-16', updated),
     // No proof to seek: their unknown commit would be reported if one was sought.
     { id: 'FEAT-20', status: 'signed', relations: { reviewed_commit: UNKNOWN_COMMIT } },
     { id: 'FEAT-21', status: 'abandoned', relations: { reviewed_commit: UNKNOWN_COMMIT } },
@@ -166,6 +174,14 @@ describe('delivery proven by git in a companion', () => {
 
   it('code revu entré par un commit de fusion, un squash ou un rebase : livraison prouvée ; code absent, en conflit, sans histoire commune ou fusionné en local seulement : non prouvée [FEAT-146 AC-2]', () => {
     assertDeliveries({ 'FEAT-1': PROVEN, 'FEAT-2': PROVEN, 'FEAT-3': PROVEN, 'FEAT-4': NOT_PROVEN, 'FEAT-13': NOT_PROVEN, 'FEAT-14': NOT_PROVEN })
+  })
+
+  it('fichier renommé par le client avant la fusion du code revu : livraison prouvée [FEAT-146 AC-2]', () => {
+    assertDeliveries({ 'FEAT-15': PROVEN })
+  })
+
+  it('branche remise à jour depuis la branche de référence après la fusion de son code : livraison prouvée [FEAT-146 AC-2]', () => {
+    assertDeliveries({ 'FEAT-16': PROVEN })
   })
 
   it('chercher la preuve ne change ni référence, ni index, ni fichier du projet ou du compagnon [FEAT-146 AC-2]', () => {
@@ -259,6 +275,29 @@ describe('delivery that git cannot verify', () => {
     const world = followed(project, [reviewedAt('FEAT-1', first), reviewedAt('FEAT-2', second), reviewedAt('FEAT-3', headOf(complete))])
     const model = assertUnverifiable(world, ['FEAT-1', 'FEAT-2'], { cause: 'incomplete-history', words: /historique incomplet/ })
     assert.deepEqual(deliveryIn(model, 'FEAT-3'), PROVEN)
+  })
+
+  it('état de la branche de référence sans histoire commune avec un commit revu : chaque chantier garde sa propre réponse [FEAT-146 AC-3]', () => {
+    const project = clientRepository()
+    commitFiles(project, { 'src/page.js': nineLines() }, 'feat: page')
+    const delivered = develop(project, 'delivered', { 'src/page.js': nineLines({ 2: 'livré' }) })
+    const waiting = develop(project, 'waiting', { 'src/page.js': nineLines({ 8: 'en attente' }) })
+    const elsewhere = develop(project, 'elsewhere', { 'src/elsewhere.js': 'ailleurs\n' })
+
+    // The reference branch goes on from another history, which has the same file and takes in the one of the project.
+    git(project, 'switch', '-q', '--orphan', 'imported')
+    commitFiles(project, { 'src/page.js': nineLines() }, 'feat: imported page')
+    git(project, 'merge', '-q', '--no-edit', '--allow-unrelated-histories', 'main')
+    git(project, 'branch', '-q', '-M', 'main')
+    squashMerge(project, 'delivered')
+    squashMerge(project, 'elsewhere')
+
+    const versions = [versionOf('FEAT-1', delivered), versionOf('FEAT-2', waiting), versionOf('FEAT-3', elsewhere)]
+    assert.deepEqual(deliveryReads.deliveryProofs(project, versions, { referenceRef: 'refs/heads/main' }), new Map([
+      ['FEAT-1', { code: 'proven' }],
+      ['FEAT-2', { code: 'not-proven' }],
+      ['FEAT-3', { code: 'proven' }],
+    ]))
   })
 
   it('délai dépassé dès le départ ou au premier appel à git : chaque chantier est non vérifiable, sans erreur [FEAT-146 AC-3]', () => {
