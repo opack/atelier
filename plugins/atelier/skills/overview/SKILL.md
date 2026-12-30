@@ -24,7 +24,7 @@ La page montre encore, entre « Incohérences » et « Relations », la section 
 
 En compagnon, la commande affiche après le chemin une ligne par cas de livraison. Relaie ces lignes sans rejuger ni vérifier :
 
-- « Livraison à enregistrer pour … » : git prouve la livraison de ces chantiers. Propose en une ligne de les enregistrer tous ensemble ; n'écris que sur un oui explicite, en suivant les étapes 2 à 4 de `/atelier:delivered` (`${CLAUDE_PLUGIN_ROOT}/skills/delivered/SKILL.md`).
+- « Livraison à enregistrer pour … » : git prouve la livraison de ces chantiers. Propose en une ligne de les enregistrer tous ensemble ; n'écris que sur un oui explicite, en suivant les étapes 3 à 5 de `/atelier:delivered` (`${CLAUDE_PLUGIN_ROOT}/skills/delivered/SKILL.md`).
 - « Livraison non prouvée pour … » : ne veut pas dire « pas livré » ; ne propose pas de les enregistrer.
 - « Livraison non vérifiable pour … » : la sortie d'erreur redit ces chantiers avec la cause. Ne nomme chacun qu'une fois, par la ligne de la sortie d'erreur.
 
