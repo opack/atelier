@@ -65,6 +65,6 @@ Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou éc
 - Tranche 5 : `write-guard.mjs` importe `spec.mjs` ; la liste des clés connues vit plus bas, pour éviter un cycle d'imports.
 - Skills en retard sur la CLI jusqu'à la tranche 7 : tout fusionner en une seule PR.
 - EPIC signés qui portent `tdd: no` (14, 40, 61, 68, 73, 131, 135) : signalés après la fusion ; la page des mises à jour donne la marche à suivre.
-- ADR 0071 à 0076 : acceptés le 2026-12-27. Reste à vérifier avant la revue de la tranche 8 que les ADR 0036 et 0043 ne citent pas une règle remplacée.
+- ADR 0071 à 0076 : acceptés le 2026-12-27. Aucun ADR en vigueur ne les contredit (voir decisions.md, tranche 8).
 - Tranches 7 et 8 : mettre à jour les renvois aux ADR 0012, 0045, 0063 et 0064 (`lib/tdd.mjs`, `lib/cli/tdd.mjs`, `lib/review-points-validation.mjs`, `lib/version-bump.mjs`, `site/fondations/supervision.md`).
 - Site : présenter la méthode, sans état des lieux ni comparaison à l'état antérieur, hors la page des mises à jour.

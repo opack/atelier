@@ -302,3 +302,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD19 : la réponse d'un `SPIKE` s'écrit et se commite dans `decisions.md` avant sa revue, et le relecteur la confronte au code jetable. Écarté : retirer la phrase du site, la revue critiquerait alors la qualité d'un code à supprimer.
 - RD20 : `build` indique lui-même `/atelier:review` après une tranche sans livrable de code. Écarté : corriger la CLI dans cette tranche de textes.
 - Suite à porter au bilan : `sliceIsDeclaredNoCode` (`lib/slices.mjs`) ne reconnaît pas une tranche unique. `atelier status` y propose `/atelier:build` une fois le document commité, et l'autopilot s'arrête sur `no-progress`.
+
+## 2026-12-30 : tranche 8, référence et mises à jour
+- Contexte : choix faits à la rédaction, validés par l'utilisateur avec la tranche.
+- Une clé inconnue se retire d'une spec signée par `/atelier:amend`. Écarté : l'édition à la main sans entrée, contraire à l'ADR 0076.
+- La référence perd ses deux passages sur d'anciens formats : seule la page des mises à jour compare à l'état antérieur. Écarté : les réécrire.
+- La limite de RD20 (tranche unique sans livrable de code) est documentée en attendant sa correction.
+- ADR en vigueur relus : le 0058 cite l'ADR 0036 et une preuve nommée « dans sa spec sans plan » ; les ADR 0073 et 0071 déclarent déjà ce que ces renvois deviennent. Rien à remplacer.
+- Marche à suivre non essayée sur un chantier aux tests figés, en pleine revue, ni sur un `EPIC` : elle s'appuie sur la lecture du code.
+- Suite à porter au bilan : après la fusion, reprendre les chantiers ouverts de ce dépôt, `EPIC` compris, selon la page des mises à jour.
