@@ -226,7 +226,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : tout garder dans la pastille.
 - Conséquence : FEAT-151 retravaille la même page. À la fusion du second des deux chantiers, garder pour la colonne « État » `html: stateHtml(item, e)` et le `centered: true` de FEAT-151 ; le test AC-9 de la page, qui clique sur « Montrer les clos », est à adapter si FEAT-151 a supprimé ce bouton ; `history-command`, `overview-command` et `overview-contract` ont aussi des conflits de tests.
 
-## 2026-12-30 (Claude) : lignes de livraison de `--html` et `--open`
+## 2026-12-30 : lignes de livraison de `--html` et `--open`
 - Contexte : AC-14 demande de nommer chaque chantier avec son cas, sans en fixer la forme.
 - Décision : une ligne par cas (à enregistrer, non prouvée, non vérifiable), sur le modèle des avertissements ; la cause reste sur la sortie d'erreur ; un seul affichage pour toutes les issues de l'ouverture (`openPage`).
 - Écarté : une ligne par chantier ; répéter l'affichage dans chacune des issues ; séparer les deux familles de `TEXTS.causes`, sans besoin ici.
