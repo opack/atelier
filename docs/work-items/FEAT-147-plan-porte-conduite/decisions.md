@@ -288,8 +288,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : assouplir la suite d'un chantier (`/atelier:plan light` sur un plan en `full`) faisait redemander l'accord pour chaque tranche déjà acceptée, tranches finies comprises.
 - Décision : seuls un niveau changé et le niveau d'une tranche ajoutée se comparent au niveau souhaité. Écarté : une consigne de plus au `planner` ; ne rien faire.
 
-## 2026-12-30 (Claude) : tranche 7, textes après le plan
-- Contexte : choix faits à la rédaction. L'utilisateur a demandé le commit avant de les avoir vus ; ils lui sont présentés avec la revue de la tranche.
+## 2026-12-30 : tranche 7, textes après le plan
+- Contexte : choix faits à la rédaction, validés par l'utilisateur avec la revue de la tranche.
 - La page « Débrayage » réunit l'urgence et les changements de conduite (`set-supervision`, `set-tdd`). Écarté : garder « Urgence : le débrayage », qui ne couvre pas les deux commandes.
 - `build`, `write-tests` et `review` portent le même paragraphe sur le niveau en vigueur. Écarté : un renvoi à une seule skill, chacune étant lue seule.
 - Un niveau absent sans problème cité renvoie à `/atelier:plan`. Écarté : proposer `set-supervision`, que la CLI refuse sans plan accepté.
@@ -297,3 +297,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - L'ancre `#dossier-de-decisions-en-minimal` est conservée sous le titre « Dossier de décisions ». Écarté : la renommer avant la tranche 8, dont les pages la citent.
 - `lib/next-step.mjs` affiche toujours « sans TDD pour ce chantier » pour un chantier à tranche unique, texte vérifié par `next-step.test.mjs`. Écarté : le changer dans une tranche de textes.
 - Page ajoutée au périmètre : `projet/compagnon.md`, qui décrivait un chantier sans plan.
+
+## 2026-12-30 : revue d'un `SPIKE` et tranche unique sans livrable de code (RD19, RD20)
+- RD19 : la réponse d'un `SPIKE` s'écrit et se commite dans `decisions.md` avant sa revue, et le relecteur la confronte au code jetable. Écarté : retirer la phrase du site, la revue critiquerait alors la qualité d'un code à supprimer.
+- RD20 : `build` indique lui-même `/atelier:review` après une tranche sans livrable de code. Écarté : corriger la CLI dans cette tranche de textes.
+- Suite à porter au bilan : `sliceIsDeclaredNoCode` (`lib/slices.mjs`) ne reconnaît pas une tranche unique. `atelier status` y propose `/atelier:build` une fois le document commité, et l'autopilot s'arrête sur `no-progress`.

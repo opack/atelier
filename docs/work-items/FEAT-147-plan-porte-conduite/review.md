@@ -143,3 +143,30 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `site/agent/modes.md` ne cite pas l'effort faible du changement microscopique : tranche 7.
 - Bilan de la revue : aucun bloquant ; RD8 à RD12 corrigés, sans seconde revue (choix de l'utilisateur, quelques phrases).
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 7 : 2026-12-30
+- Commit revu : 5d42ec2348fc6bf0ef3f0dd3478aa83cf18fd15f
+- Base : 6a84ce8b0e19573f4213b774e388d290e69482dc
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Phrase cassée dans les contrôles de clôture | `site/cycle/cloture.md` | corrigé (2f4b0b0) |
+| RD14. Trois passages du site gardent l'ancienne règle | `site/cycle/tests.md`, `site/agent/autopilot.md`, `site/cycle/revue.md` | corrigé (2f4b0b0) |
+| RD15. `build` laisse l'IA trancher en `minimal` un écart réservé à l'utilisateur | `plugins/atelier/skills/build/SKILL.md` | corrigé (2f4b0b0) |
+| RD16. Après un amendement, le plan se met à jour trop tard | `plugins/atelier/skills/amend/SKILL.md`, `site/cycle/amendement.md` | corrigé (2f4b0b0) |
+| RD17. `set-tdd no` : raison présentée comme facultative, suite absente | `plugins/atelier/skills/write-tests/SKILL.md` | corrigé (2f4b0b0) |
+| RD18. Après une urgence, le plan et la revue sont oubliés | `plugins/atelier/skills/off/SKILL.md`, `site/cycle/debrayage.md`, `plugins/atelier/lib/cli/next-step.mjs` | corrigé (2f4b0b0) |
+| RD19. La revue d'un `SPIKE` n'est pas demandée au relecteur | `plugins/atelier/skills/build/SKILL.md`, `plugins/atelier/skills/review/SKILL.md` | corrigé (2f4b0b0) |
+| RD20. Une tranche unique sans livrable de code n'est jamais proposée à la revue | `plugins/atelier/skills/build/SKILL.md` | corrigé (2f4b0b0) |
+
+- Informations :
+  - `build` et `review` donnent deux fois la règle d'accord sur la supervision (en-tête et « Écart au plan ») : laissé.
+  - `amend` ne cite que `id` et `type` parmi les champs figés ; la garde fige aussi `language` et `integration_branch`.
+  - Pages encore à l'ancienne règle, pour la tranche 8 : `fondations/supervision.md`, `reference/commandes.md`, `reference/limites.md`, `reference/glossaire.md`.
+- Bilan de la revue : aucun bloquant ; RD13 à RD20 corrigés, sans seconde revue (choix de l'utilisateur, quelques phrases).
