@@ -7,7 +7,7 @@ import { checkSpec } from '../lib/spec.mjs'
 
 // A signed FIX work item as readWorkItem returns it, from a spec body and a plan text.
 function workItemOf(body, planText) {
-  return { id: 'FIX-40', spec: { data: { status: 'signed', type: 'FIX', tdd: 'yes' }, body }, plan: planText }
+  return { id: 'FIX-40', spec: { data: { status: 'signed', type: 'FIX' }, body }, plan: planText }
 }
 
 const planOf = (...entries) => `# Plan : FIX-40\n\n## Tranches\n${entries.join('\n')}\n`

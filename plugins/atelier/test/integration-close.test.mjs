@@ -190,7 +190,7 @@ describe('next step of an EPIC with an integration branch', () => {
   const epic = (data = {}) => ({
     id: 'EPIC-1',
     directory: '/p/docs/work-items/EPIC-1-x',
-    spec: { data: { status: 'signed', type: 'EPIC', tdd: 'no', integration_branch: 'yes', ...data }, body: '# x\n' },
+    spec: { data: { status: 'signed', type: 'EPIC', integration_branch: 'yes', ...data }, body: '# x\n' },
     files: ['spec.md', 'plan.md'],
     plan: '# Plan\n',
   })

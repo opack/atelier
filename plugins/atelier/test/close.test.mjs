@@ -10,7 +10,7 @@ import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWor
 describe('close decision', () => {
   const reviewed = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
   const nominal = { workItem: signedTec, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null }
-  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
+  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE' } } }
   const refused = (overrides, message, label = JSON.stringify(overrides)) => {
     const problems = closeProblems({ ...nominal, ...overrides })
     assert.ok(problems.length, label)

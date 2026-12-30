@@ -207,7 +207,7 @@ describe('atelier use: the fetch never prunes', () => {
 // for it again: one fetch per command at most.
 describe('decision of use: the fetch is asked for once', () => {
   const unfound = { kind: 'unfound', branch: null, ref: null, commit: null, candidates: [], data: null, holders: [], closedHolders: [], discarded: [], discardedTracks: [], headHasVersion: false, local: false, localBehind: false, remoteRef: null, header: null }
-  const header = { id: 'FEAT-1', type: 'FEAT', status: 'signed', tdd: 'no', branch: 'feat/x' }
+  const header = { id: 'FEAT-1', type: 'FEAT', status: 'signed', branch: 'feat/x' }
   // Each path where the work item or its official branch is not found: `official` and the other arguments of decideUse.
   const situations = {
     unknown: { official: unfound },

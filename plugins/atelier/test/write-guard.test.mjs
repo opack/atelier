@@ -73,7 +73,7 @@ describe('write guard', () => {
   })
 
   it('blocks code edits once the chantier is closed', () => {
-    const decision = decide({ workItem: { ...signedTec, spec: { data: { status: 'done', type: 'TEC', tdd: 'no' } } } })
+    const decision = decide({ workItem: { ...signedTec, spec: { data: { status: 'done', type: 'TEC' } } } })
     assert.equal(decision.allowed, false)
     assert.match(decision.reason, /nouveau chantier/)
   })
@@ -322,7 +322,7 @@ describe('write guard and stop hook per slice', () => {
 
 describe('write guard on an EPIC', () => {
   it('sur un EPIC signé, aucune écriture hors des chemins libres ; docs/ et le débrayage restent permis [FEAT-4 AC-8]', () => {
-    const epic = { id: 'EPIC-5', directory: '/p/docs/work-items/EPIC-5-x', spec: { data: { status: 'signed', type: 'EPIC', tdd: 'no' } }, files: ['spec.md', 'plan.md'] }
+    const epic = { id: 'EPIC-5', directory: '/p/docs/work-items/EPIC-5-x', spec: { data: { status: 'signed', type: 'EPIC' } }, files: ['spec.md', 'plan.md'] }
     for (const relativePath of ['src/app.ts', 'src/app.test.ts']) {
       const decision = decide({ workItem: epic, relativePath })
       assert.equal(decision.allowed, false, relativePath)

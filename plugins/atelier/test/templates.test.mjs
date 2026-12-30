@@ -210,8 +210,8 @@ describe('templates in English', () => {
 describe('parity rule on fabricated templates', () => {
   // The terms are written in full, never taken from the vocabulary.
   const specs = [
-    '---\nid: X\ntype: TEC\ntdd:\n---\n\n# X\n\n<!-- Règle. -->\n\n## 1. Quoi\n<!-- a -->\n\n## 2. Pourquoi\n<!-- b -->\n\n## 3. Périmètre\n\n## 4. Vérification\n<!-- c -->\n\n## Amendements\n',
-    '---\nid: X\ntype: TEC\nlanguage: en\ntdd:\n---\n\n# X\n\n<!-- Rule. -->\n\n## 1. What changes\n<!-- a -->\n\n## 2. Why\n<!-- b -->\n\n## 3. Scope\n\n## 4. Verification\n<!-- c -->\n\n## Amendments\n',
+    '---\nid: X\ntype: TEC\nbranch:\n---\n\n# X\n\n<!-- Règle. -->\n\n## 1. Quoi\n<!-- a -->\n\n## 2. Pourquoi\n<!-- b -->\n\n## 3. Périmètre\n\n## 4. Vérification\n<!-- c -->\n\n## Amendements\n',
+    '---\nid: X\ntype: TEC\nlanguage: en\nbranch:\n---\n\n# X\n\n<!-- Rule. -->\n\n## 1. What changes\n<!-- a -->\n\n## 2. Why\n<!-- b -->\n\n## 3. Scope\n\n## 4. Verification\n<!-- c -->\n\n## Amendments\n',
   ]
   const reviews = [
     '# Revue : X\n\n## Revue 1 : tranche 1 : 2026-12-10\n- Base :\n\n### Bloquant\n| Point | Fichier | Traitement |\n|---|---|---|\n\n### À discuter\n| Point | Fichier | Traitement |\n|---|---|---|\n',
@@ -223,8 +223,8 @@ describe('parity rule on fabricated templates', () => {
   ]
 
   const spikes = [
-    '---\nid: {{ID}}\ntype: SPIKE\nstatus: draft\ntdd: no  # non par défaut\n---\n\n# {{ID}} {{TITLE}}\n',
-    '---\nid: {{ID}}\ntype: SPIKE\nlanguage: en\nstatus: draft\ntdd: no  # no by default\n---\n\n# {{ID}} {{TITLE}}\n',
+    '---\nid: {{ID}}\ntype: SPIKE\nstatus: draft  # brouillon par défaut\n---\n\n# {{ID}} {{TITLE}}\n',
+    '---\nid: {{ID}}\ntype: SPIKE\nlanguage: en\nstatus: draft  # draft by default\n---\n\n# {{ID}} {{TITLE}}\n',
   ]
   const adrs = [
     "# {{NUMBER}}. {{TITLE}}\n\n- Date :\n- Chantiers d'origine : {{ID}}\n<!-- Facultatif :\n- Remplace : NNNN -->\n\n## Contexte\n",
@@ -261,8 +261,8 @@ describe('parity rule on fabricated templates', () => {
 
   it('chaque écart de structure, de titre ou de colonne est signalé [FEAT-62 AC-7]', () => {
     assertGapsReported(parityProblems, [
-      ['spec-tec', specs, 'tdd:\n', '', /clés d’en-tête/],
-      ['spec-tec', specs, 'tdd:\n', 'tdd:\nsource:\n', /clés d’en-tête/],
+      ['spec-tec', specs, 'branch:\n', '', /clés d’en-tête/],
+      ['spec-tec', specs, 'branch:\n', 'branch:\nsource:\n', /clés d’en-tête/],
       ['spec-tec', specs, 'language: en\n', '', /language/],
       ['spec-tec', specs, '## 3. Scope\n\n', '', /titres, attendu/],
       ['spec-tec', specs, '## 3. Scope', '## 5. Scope', /niveau ou numéro/],
@@ -285,7 +285,7 @@ describe('parity rule on fabricated templates', () => {
   it('chaque libellé, mot-clé, variable ou valeur d’en-tête différent est signalé [FEAT-62 AC-7]', () => {
     assertGapsReported(wordingProblems, [
       ['spec-spike', spikes, 'status: draft', 'status: brouillon', /status vaut « brouillon »/],
-      ['spec-spike', spikes, 'tdd: no', 'tdd:', /tdd vaut «  »/],
+      ['spec-spike', spikes, 'status: draft', 'status:', /status vaut «  »/],
       ['spec-spike', spikes, '# {{ID}} {{TITLE}}', '# {{ID}} {{NAME}}', /variables « {{ID}}, {{NAME}} »/],
       ['adr', adrs, 'items : {{ID}}', 'items :', /variables « {{NUMBER}}, {{TITLE}} »/],
       ['adr', adrs, '{{NUMBER}}. ', '{{NUMBER}} ', /« {{NUMBER}}\. {{TITLE}} » absent/],

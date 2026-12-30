@@ -5,8 +5,8 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { INTEGRATION_FIELD } from '../lib/integration.mjs'
 import { RELATION_FIELDS } from '../lib/relations.mjs'
+import { COMMAND_SPEC_FIELDS } from '../lib/spec-fields.mjs'
 import { checkSpec } from '../lib/spec.mjs'
-import { COMMAND_SPEC_FIELDS } from '../lib/write-guard.mjs'
 import { assertLine, atelierOk, atelierRun, makeWorkItemsRepository, mjsFiles, specData, specFileText, specText, workItemDirectoryOf } from './helpers.mjs'
 
 // The keys of a spec header: atelier knows a closed list of them and reports any other in a work item still open.

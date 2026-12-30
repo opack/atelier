@@ -288,7 +288,7 @@ describe('atelier move: one fetch per command, none when everything is found', (
 // The decision of `move` asks for the fetch (`fetched: null`) and is called again with its outcome, which never asks
 // for it again (see decideUse).
 describe('decision of move: the fetch is asked for once', () => {
-  const data = { id: 'FEAT-1', type: 'FEAT', status: 'signed', tdd: 'no', branch: 'feat/b' }
+  const data = { id: 'FEAT-1', type: 'FEAT', status: 'signed', branch: 'feat/b' }
   const none = { candidates: [], closedHolders: [], discarded: [], discardedTracks: [], headHasVersion: false, localBehind: false }
   const unfound = { ...none, kind: 'unfound', branch: null, ref: null, commit: null, data, header: data, holders: ['old'], local: false, remoteRef: null }
   const official = { ...data, branch: 'feat/x' }

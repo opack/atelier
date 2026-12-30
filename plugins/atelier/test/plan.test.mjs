@@ -55,8 +55,8 @@ describe('reading the slices of the plan', () => {
 
 
 // A signed work item as readWorkItem returns it, from spec header values, spec body and plan text.
-function workItemOf({ type = 'FIX', tdd = 'yes', body, plan: planText, ...header }) {
-  return { id: `${type}-40`, spec: { data: { status: 'signed', type, tdd, ...header }, body }, plan: planText }
+function workItemOf({ type = 'FIX', body, plan: planText, ...header }) {
+  return { id: `${type}-40`, spec: { data: { status: 'signed', type, ...header }, body }, plan: planText }
 }
 
 const specBody = `# FIX-40
@@ -119,7 +119,7 @@ describe('plan problems (check-plan)', () => {
   })
 
   it('un EPIC n’est pas contrôlé [FIX-20 AC-11]', () => {
-    assert.deepEqual(planProblems(workItemOf({ type: 'EPIC', tdd: 'no', body: specBody, plan: slices('1. Lot — AC couverts : AC-8') })), [])
+    assert.deepEqual(planProblems(workItemOf({ type: 'EPIC', body: specBody, plan: slices('1. Lot — AC couverts : AC-8') })), [])
   })
 })
 
@@ -164,7 +164,7 @@ describe('check-plan: what it does not write, what it reports, how it reads crit
   const values = (header) => checkPlanValues(workItemOf({ body: specBody, plan: goodPlan, ...header }))
 
   it('n’écrit rien pour un EPIC [FIX-20 AC-12]', () => {
-    assert.deepEqual(values({ type: 'EPIC', tdd: 'no' }), {}, 'EPIC')
+    assert.deepEqual(values({ type: 'EPIC' }), {}, 'EPIC')
   })
 
   it('signale un plan sans tranche et une numérotation trouée [FIX-20 AC-11]', () => {
