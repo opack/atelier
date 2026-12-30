@@ -214,3 +214,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : supprimer ces fichiers (atelier effacerait dans le `.git` du client, au risque de viser une autre récupération) ; `GIT_NO_LAZY_FETCH` (sans usage connu, ignoré par certaines versions de git, pas essayé).
 - Conséquence : une phrase chacune sur le site, en tranche 6. Depuis RD2, le fichier temporaire vaut aussi pour les petites récupérations.
 - Second passage d'`overfit-checker`, après RD2 : aucun point. Sans l'option, 22 coupures sur 43 laissaient un commit incomplet ; avec elle, aucune sur 47.
+
+## 2026-12-30 : deux renforts des tests de la tranche 5
+- Contexte : relecture des tests ; la cause `toString` passait même lue dans le prototype, et chaque cas de livraison n'avait qu'un chantier.
+- Écarté : ne rien changer (un nom de test trompeur ; un code qui ne nomme que le premier chantier de chaque cas passerait).
+- Conséquence : une garde et un second chantier à enregistrer, sans test ni lancement de plus.
