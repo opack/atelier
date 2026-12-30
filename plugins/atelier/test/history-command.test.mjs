@@ -161,10 +161,10 @@ describe('commits read by the history', () => {
 })
 
 describe('commits attached by their subject', () => {
-  it('commitFormat personnalisé avec <ID> : commits rattachés à leur chantier, même connu d’une seule branche, avec hash, date, auteur et sujet ; autre format et identifiant inconnu comptés non rattachés [FEAT-90 AC-10]', () => {
+  it('commitFormat personnalisé avec <ID> : commits rattachés à leur chantier, même connu d’une seule branche, avec hash, date, auteur et sujet, comme ceux qui portent « [<ID>] » après leur préfixe ; identifiant inconnu et sujet sans identifiant comptés non rattachés [FEAT-90 AC-10]', () => {
     const directory = historyRepository({ commitFormat: '<ID>: <description>' })
     const first = commitAt(directory, 'FEAT-1: ajoute la page', { at: beforeNow(9), author: 'Ada Lovelace' })
-    commitAt(directory, 'docs(work-items): [FEAT-1] format par défaut', inWindow)
+    const bracketed = commitAt(directory, 'docs(work-items): [FEAT-1] format par défaut', inWindow)
     commitAt(directory, 'FEAT-99: chantier inconnu', inWindow)
     commitAt(directory, 'sans identifiant', inWindow)
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x')
@@ -174,13 +174,16 @@ describe('commits attached by their subject', () => {
 
     const { history } = historyOf(directory)
     const comparable = (id) => attachedCommits(history, id).map(({ hash, committedAt, author, subject }) => ({ hash, at: Date.parse(committedAt), author, subject }))
-    assert.deepEqual(comparable('FEAT-1'), [{ hash: first, at: Date.parse(beforeNow(9)), author: 'Ada Lovelace', subject: 'FEAT-1: ajoute la page' }])
+    assert.deepEqual(comparable('FEAT-1'), [
+      { hash: first, at: Date.parse(beforeNow(9)), author: 'Ada Lovelace', subject: 'FEAT-1: ajoute la page' },
+      { hash: bracketed, at: Date.parse(inWindow.at), author: 'Test', subject: 'docs(work-items): [FEAT-1] format par défaut' },
+    ])
     assert.deepEqual(comparable('FEAT-2'), [{ hash: second, at: Date.parse(beforeNow(8)), author: 'Grace Hopper', subject: 'FEAT-2: brouillon' }])
     assert.ok(!history.workItems.some(({ id }) => id === 'FEAT-99'), 'chantier inconnu montré')
-    assert.deepEqual(unattachedSubjects(history), ['sans identifiant', 'FEAT-99: chantier inconnu', 'docs(work-items): [FEAT-1] format par défaut'])
+    assert.deepEqual(unattachedSubjects(history), ['sans identifiant', 'FEAT-99: chantier inconnu'])
   })
 
-  // Commits that carry an identifier, in the default format and in the declared one.
+  // One commit with « [FEAT-1] » after its prefix, one that only cites FEAT-1 in its description.
   function historyWithFormat(commitFormat) {
     const directory = historyRepository({ commitFormat })
     commitAt(directory, 'docs(work-items): [FEAT-1] format par défaut', inWindow)
@@ -189,19 +192,35 @@ describe('commits attached by their subject', () => {
   }
 
   for (const [label, commitFormat] of [['sans <ID>', '<prefix>: <description>'], ['null', null]]) {
-    it(`commitFormat ${label} : aucun commit rattaché par son sujet, tous comptés non rattachés, sans avertissement [FEAT-90 AC-10]`, () => {
+    it(`commitFormat ${label} : seul « [<ID>] » en tête du sujet ou après son préfixe rattache un commit, les autres sont comptés non rattachés, sans avertissement [FEAT-90 AC-10]`, () => {
       const { history, result } = historyWithFormat(commitFormat)
-      assert.deepEqual(attachedSubjects(history), [])
-      assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la description', 'docs(work-items): [FEAT-1] format par défaut'])
+      assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] format par défaut'])
+      assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la description'])
       assert.doesNotMatch(result.stderr, /commitFormat/)
     })
   }
 
-  it('commitFormat invalide : aucun commit rattaché par son sujet, avertissement qui nomme la clé et la variable fautive sur la sortie d’erreur, code 0 [FEAT-90 AC-10]', () => {
+  it('commitFormat invalide : seul « [<ID>] » en tête du sujet ou après son préfixe rattache un commit, avertissement qui nomme la clé et la variable fautive sur la sortie d’erreur, code 0 [FEAT-90 AC-10]', () => {
     const { history, result } = historyWithFormat('[<ID>] <titre>')
-    assert.deepEqual(attachedSubjects(history), [])
-    assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la description', 'docs(work-items): [FEAT-1] format par défaut'])
+    assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] format par défaut'])
+    assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la description'])
     assert.match(result.stderr, /commitFormat.*<titre>/)
+  })
+
+  it('hors de commitFormat ou sans lui, « [<ID>] » en tête du sujet ou juste après un préfixe, avec ou sans portée, rattache le commit à un chantier connu ; ailleurs dans le sujet, ou chantier inconnu, le commit reste sans chantier [FEAT-151 AC-31]', () => {
+    const ATTACHED = ['[FEAT-1] Titre (#12)', 'docs: [FEAT-1] titre', 'docs(page): [FEAT-1] titre']
+    const UNATTACHED = ['[FEAT-99] Titre (#13)', 'docs: [FEAT-99] titre', 'Suite de [FEAT-1]', 'docs: suite de [FEAT-1]', 'Suite du correctif: [FEAT-1] titre']
+
+    for (const config of [{}, { commitFormat: null }]) {
+      const directory = historyRepository(config)
+      for (const subject of [...ATTACHED, ...UNATTACHED]) {
+        commitAt(directory, subject, inWindow)
+      }
+
+      const { history } = historyOf(directory)
+      assert.deepEqual(attachedCommits(history, 'FEAT-1').map(({ subject }) => subject).sort(), ATTACHED.toSorted(), JSON.stringify(config))
+      assert.deepEqual(unattachedSubjects(history).sort(), UNATTACHED.toSorted(), JSON.stringify(config))
+    }
   })
 })
 

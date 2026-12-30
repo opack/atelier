@@ -109,7 +109,7 @@ describe('page of the overview: filters of the relations', () => {
     const EXAMPLES = [
       ['TEC-1', [TO_ORIGIN, TO_DEPENDENCY]],
       ['tec-101', [TO_REPLACED]],
-      ['TEC-10', [TO_REPLACED]],
+      ['TEC-10', []],
       ['FEAT-900', [TO_MISSING]],
       ['101', [TO_REPLACED]],
       ['affichage', [TO_ORIGIN, TO_REPLACED]],

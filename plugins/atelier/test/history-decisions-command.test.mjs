@@ -297,11 +297,11 @@ describe('decisions without attachment by the subject', () => {
     it(`commitFormat ${label} : signature montrée à son commit, les autres commits comptés non rattachés [FEAT-90 AC-10]`, () => {
       const directory = historyRepository({ commitFormat })
       const signed = signAt(directory, 'FEAT-1', 10)
-      commitAt(directory, 'docs(work-items): [FEAT-1] suite', { at: beforeNow(5) })
+      commitAt(directory, 'docs: FEAT-1 cité dans la suite', { at: beforeNow(5) })
       const { history } = historyOf(directory)
       assert.deepEqual(kindsOf(history, 'FEAT-1'), [['signature', signed]])
       assert.deepEqual(attachedSubjects(history), [])
-      assert.deepEqual(unattachedSubjects(history), ['docs(work-items): [FEAT-1] suite'])
+      assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la suite'])
     })
   }
 })

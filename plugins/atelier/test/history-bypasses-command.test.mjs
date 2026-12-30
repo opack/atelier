@@ -222,14 +222,14 @@ describe('bypasses attached by the branch that contains their commit', () => {
     assert.deepEqual(placesOf(history), { 'poussé depuis une autre machine': ['FEAT-1'] })
   })
 
-  it('commitFormat null : le sujet ne rattache rien, la branche rattache toujours [FEAT-90 AC-11]', () => {
+  it('commitFormat null : un sujet sans « [<ID>] » ne rattache rien, la branche rattache toujours [FEAT-90 AC-11]', () => {
     const directory = historyRepository({ commitFormat: null })
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
     commitAt(directory, 'brouillon', { at: beforeNow(40) })
     startBranch(directory, 'FEAT-1')
-    bypassAt(directory, 'fix(page): [FEAT-2] correctif', 10)
+    bypassAt(directory, 'fix: FEAT-2 cité, correctif', 10)
     const { history } = historyOf(directory)
-    assert.deepEqual(placesOf(history), { 'fix(page): [FEAT-2] correctif': ['FEAT-1'] })
+    assert.deepEqual(placesOf(history), { 'fix: FEAT-2 cité, correctif': ['FEAT-1'] })
   })
 
   it('branche par défaut inconnue : aucun débrayage rattaché par la branche [FEAT-90 AC-11]', () => {

@@ -127,9 +127,8 @@ const EXAMPLES = {
     matchesWords: (matchesWords, { normalize }) => ['revue shell', 'plan', ''].map((query) => matchesWords('Shells et revues', query, normalize)),
     matchesIdentifier: (matchesIdentifier, helpers) => {
       const origins = [['TEC-1', 'Durée des contrôles'], ['TEC-101', 'Mesure de la page']]
-      const listedIds = origins.map(([id]) => id)
       const queries = ['TEC-1', 'tec-1', 'tec-10', '101', 'mesure', '']
-      return queries.map((query) => origins.map(([id, title]) => matchesIdentifier(id, title, query, listedIds, helpers)))
+      return queries.map((query) => origins.map(([id, title]) => matchesIdentifier(id, title, query, helpers)))
     },
     nextSort: (nextSort) => {
       const ascending = nextSort(null, 'lot')

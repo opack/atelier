@@ -275,6 +275,32 @@ describe('history of the page: what has no work item', () => {
     }
   })
 
+  // The background that the style of the page gives to `pill`: the rules on its classes, in the order of the
+  // page; `var(--x)` stands for the value that they give to `--x`.
+  function backgroundOf(pill) {
+    const style = pill.ownerDocument.querySelector('style').textContent
+    const classNames = pill.getAttribute('class').split(' ')
+    const isOnPill = (selector) => classNames.some((name) => new RegExp(`\\.${name}(?![\\w-])`).test(selector))
+
+    const rules = [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector]) => isOnPill(selector))
+    const declarations = rules.flatMap(([, , body]) => [...body.matchAll(/([\w-]+):([^;]+)/g)])
+    const values = new Map(declarations.map(([, property, value]) => [property, value]))
+
+    const background = values.get('background')
+    const [, variable] = /^var\((--[\w-]+)\)$/.exec(background) ?? []
+    return variable ? values.get(variable) : background
+  }
+
+  it('la pastille de chaque type a une couleur qu’aucun autre type n’a [FEAT-151 AC-28]', () => {
+    const pills = [...openUnattached().section.querySelectorAll('.pill')]
+    const colorByType = new Map(pills.map((pill) => [pill.textContent, backgroundOf(pill)]))
+    const colors = [...colorByType.values()]
+
+    assert.deepEqual([...colorByType.keys()], ALL_ROWS.map(([, type]) => type))
+    assert.ok(colors.every(Boolean), `type sans couleur : ${JSON.stringify([...colorByType])}`)
+    assert.equal(new Set(colors).size, colors.length, `couleur partagée : ${JSON.stringify([...colorByType])}`)
+  })
+
   it('le filtre ne montre que les lignes du type choisi, la recherche celles qui portent les mots, et la date se trie dans les deux sens [FEAT-151 AC-8, AC-28]', () => {
     const table = openUnattached()
     const shownDays = () => table.shownRows().map(([day]) => day)

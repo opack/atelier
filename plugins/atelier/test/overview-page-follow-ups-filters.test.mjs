@@ -127,7 +127,7 @@ describe('page of the overview: the field of the origin of the follow-ups', () =
     const EXAMPLES = [
       ['TEC-1', ['TEC-1/F1', 'TEC-1/F2']],
       ['tec-1', ['TEC-1/F1', 'TEC-1/F2']],
-      ['TEC-10', ['TEC-101/F1']],
+      ['TEC-10', []],
       ['TEC-101', ['TEC-101/F1']],
       ['101', ['TEC-101/F1']],
       ['mesure', ['TEC-101/F1']],
@@ -148,8 +148,8 @@ describe('page of the overview: the field of the origin of the follow-ups', () =
     assert.deepEqual(table.shownIds(), all)
   })
 
-  it('un identifiant incomplet montre les suites de tous les chantiers qu’il commence, sauf quand c’est celui d’un chantier de la liste [FEAT-151 AC-20]', () => {
-    const idsFor = (followUpIds) => {
+  it('un identifiant sans suite n’en montre aucune, même quand il commence celui d’autres chantiers, que la liste du champ propose toujours [FEAT-151 AC-20]', () => {
+    const afterTyping = (followUpIds) => {
       // FEAT-9 is a work item of the page even when no follow-up comes from it.
       const model = modelOf({
         workItems: ['FEAT-9', 'FEAT-91', 'FEAT-92'].map((id) => workItemOf(id)),
@@ -157,11 +157,11 @@ describe('page of the overview: the field of the origin of the follow-ups', () =
       })
       const table = followUpsOf(openPage(model))
       table.typeIn(ORIGIN, 'feat-9')
-      return table.shownIds()
+      return { rows: table.shownIds(), proposed: table.choicesOf(ORIGIN).shownIds() }
     }
 
-    assert.deepEqual(idsFor(['FEAT-91/F1', 'FIX-9/F1', 'FEAT-92/F1']), ['FEAT-91/F1', 'FEAT-92/F1'])
-    assert.deepEqual(idsFor(['FEAT-91/F1', 'FEAT-9/F1', 'FEAT-92/F1']), ['FEAT-9/F1'])
+    assert.deepEqual(afterTyping(['FEAT-91/F1', 'FIX-9/F1', 'FEAT-92/F1']), { rows: [], proposed: ['FEAT-91', 'FEAT-92'] })
+    assert.deepEqual(afterTyping(['FEAT-91/F1', 'FEAT-9/F1', 'FEAT-92/F1']), { rows: ['FEAT-9/F1'], proposed: ['FEAT-9', 'FEAT-91', 'FEAT-92'] })
   })
 
   it('ses suggestions donnent chaque origine présente une fois, par numéro, avec son titre [FEAT-151 AC-20]', () => {

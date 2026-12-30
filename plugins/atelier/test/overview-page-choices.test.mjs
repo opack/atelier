@@ -154,11 +154,11 @@ describe('page of the overview: the list of the field of a work item', () => {
     for (const [name, close] of Object.entries(EXAMPLES)) {
       const page = open()
 
-      page.choices.type('feat-9')
+      page.choices.type('feat')
       assert.equal(page.choices.isOpen(), true, `avant : ${name}`)
       close(page)
       assert.equal(page.choices.isOpen(), false, name)
-      assert.equal(page.choices.field.value, 'feat-9', name)
+      assert.equal(page.choices.field.value, 'feat', name)
       assert.deepEqual(page.table.shownIds(), ['FEAT-91/F1', 'FEAT-92/F1'], name)
     }
   })

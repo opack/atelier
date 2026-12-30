@@ -95,7 +95,7 @@ describe('history of a project followed by a companion', () => {
     assert.equal(history.incomplete, false)
   })
 
-  it('commitFormat personnalisé : il rattache les commits du projet, le format par défaut ceux du compagnon ; commits des deux dépôts mêlés du plus récent au plus ancien, non rattachés des deux dépôts comptés [FEAT-90 AC-15]', () => {
+  it('commitFormat personnalisé : il rattache les commits du projet, comme « [<ID>] » après leur préfixe, et le format par défaut ceux du compagnon ; commits des deux dépôts mêlés du plus récent au plus ancien, non rattachés des deux dépôts comptés [FEAT-90 AC-15]', () => {
     const world = companionWorld({ commitFormat: '<ID>: <description>' })
     const { project, companion } = world
     commitAt(companion, 'docs(work-items): [FEAT-1] plan', { at: beforeNow(12) })
@@ -103,22 +103,24 @@ describe('history of a project followed by a companion', () => {
     commitAt(companion, 'docs(work-items): [FEAT-1] journal', { at: beforeNow(8) })
     commitAt(project, 'docs(login): [FEAT-1] autre format', { at: beforeNow(6) })
     commitAt(companion, 'sans identifiant', { at: beforeNow(4) })
+    commitAt(project, 'FEAT-99: chantier inconnu', { at: beforeNow(2) })
     const history = historyIn(world)
     assert.deepEqual((workItemOf(history, 'FEAT-1')?.commits ?? []).map(({ repository, subject }) => [repository, subject]), [
+      ['project', 'docs(login): [FEAT-1] autre format'],
       ['companion', 'docs(work-items): [FEAT-1] journal'],
       ['project', 'FEAT-1: ajoute la page'],
       ['companion', 'docs(work-items): [FEAT-1] plan'],
     ])
-    assert.deepEqual(unattachedSubjects(history), ['sans identifiant', 'docs(login): [FEAT-1] autre format'])
+    assert.deepEqual(unattachedSubjects(history), ['FEAT-99: chantier inconnu', 'sans identifiant'])
   })
 
-  it('commitFormat null : les commits du compagnon restent rattachés par leur sujet, ceux du projet ne le sont pas [FEAT-90 AC-15]', () => {
+  it('commitFormat null : les commits du compagnon restent rattachés par leur sujet, ceux du projet par « [<ID>] » après leur préfixe [FEAT-90 AC-15]', () => {
     const world = companionWorld({ commitFormat: null })
     commitAt(world.companion, 'docs(work-items): [FEAT-1] plan', { at: beforeNow(12) })
     commitAt(world.project, 'feat(login): [FEAT-1] ajoute la page', { at: beforeNow(10) })
     const history = historyIn(world)
-    assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] plan'])
-    assert.deepEqual(unattachedSubjects(history), ['feat(login): [FEAT-1] ajoute la page'])
+    assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] plan', 'feat(login): [FEAT-1] ajoute la page'])
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('dépôt du projet sans commit : l’historique du compagnon est montré [FEAT-90 AC-15]', () => {
