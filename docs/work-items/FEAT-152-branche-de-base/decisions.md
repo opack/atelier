@@ -175,3 +175,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Un champ `branch_base:` vide ne déclare rien, contrairement à `"branchBase": ""` : les templates laissent leurs champs vides.
 - Conséquence : `atelier base --json` et `new-tests` rendent trois motifs nouveaux, `base-invalid`, `base-missing` et `epic-unreadable`, à documenter en tranche 8.
 - Jusqu'à la tranche 5, `list --ready` juge encore dans la branche de référence un chantier dont la `branch_base` est lisible. En compagnon, il ne signale pas de base indisponible : il lit la branche du compagnon.
+
+## 2026-12-30 : la base d'une spec illisible est indisponible, et `list --ready` ne prétend plus qu'il n'y a rien à commencer
+- OD11 accepté : quand des chantiers ne sont pas jugés faute de base, `list --ready` affiche « Aucun chantier jugé : base indisponible. » au lieu de « Aucun chantier non commencé. ». Le JSON et la vue d'ensemble ne changent pas. Écarté : reporter en tranche 5, parce que le texte serait faux d'ici là.
+- OD12 accepté : la base d'un chantier dont la propre spec est illisible est indisponible (`base --json`, `check-commits`, `baseBranch` à `null` dans `status`), comme celle des enfants d'un EPIC illisible. Écarté : refuser ces commandes, parce que `base --json` rend toujours du JSON ; ne rien faire, parce qu'une faute sur `branch_base` donnerait la base du projet en silence.
+- Conséquence : le motif `epic-unreadable` devient `spec-unreadable`, à documenter en tranche 8.
+
+## 2026-12-30 (Claude) : corrections directes du premier passage d'overfit-checker (tranche 2)
+- OD9 corrigé : un parent illisible rend la base indisponible même quand son `type` n'est pas lu ; il était sauté en silence.
+- OD10, test ajouté : motifs d'erreur, plusieurs remotes sans `origin`, dépôt sans remote.
+- OD13 corrigé : commentaires qui ne citaient que la branche d'intégration.
