@@ -296,8 +296,8 @@ function choiceHtml(optionId, [id, title, attributes = ''], e) {
   return `<li role="option" id="${optionId}" aria-selected="false" data-choice="${e(id)}"${attributes}>${identifier(id, e)}${named}</li>`
 }
 
-// The field { key, kind, label, choices } of a work item, of an EPIC or of an author: it takes any text and proposes the
-// `choices` [identifier, title, attributes?] in a list of the page, which `startChoices`
+// The field { key, kind, label, choices } of a work item, of an EPIC or of an author: it takes any text and
+// proposes the `choices` [identifier, title, attributes?] in a list of the page, which `startChoices`
 // (overview-choices-script.mjs) opens.
 // `key` names that list; `kind` is the name under which the rows list what the text is compared to (see
 // `namedAttribute`).
