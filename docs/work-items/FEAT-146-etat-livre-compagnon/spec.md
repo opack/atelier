@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068, 0078, 0079
 slice_tdd: yes
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: d66fce6
 slice: 4
 overfit_checked_at: 
 slice_base: db999eeaeb622200d4065d9c656feba308b52f1d
@@ -140,3 +140,4 @@ Dépôts git temporaires avec un remote local, fusionnés par commit de fusion, 
 - 2026-12-30 : tests rouverts (gel quitté : bff4ffe) : OD2 (AC-2) : état présent de la branche de référence toujours essayé ; OD4 (AC-3) : un état sans histoire commune n’arrête pas les autres chantiers ; tests à ajouter
 - 2026-12-30 : tests regelés : 33b9058
 - 2026-12-30 : tests rouverts (gel quitté : e8fd6a2) (Claude) : RD2 : une récupération coupée ne doit pas laisser de commit incomplet (AC-3, AC-17), test à ajouter ; RD3 : imports inutiles de delivery-proof.test.mjs à retirer
+- 2026-12-30 : tests regelés : d66fce6
