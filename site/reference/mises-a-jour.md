@@ -2,6 +2,21 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
+## Mise à jour vers 0.57
+
+Un compagnon suit la [livraison chez le client](../projet/compagnon#livraison-chez-le-client). Rupture :
+
+- **git 2.39 ou plus récent** est requis, en projet comme en compagnon (voir [La version de git](./limites#la-version-de-git)) ;
+- **anciens chantiers déjà livrés** : en compagnon, un chantier clos dont git ne prouve pas la livraison s’affiche « Clos » et attend sa livraison. Les enregistrer en une fois par `/atelier:delivered <ID> <ID>…` ;
+- **modèle de la vue d’ensemble** : les scripts qui lisent `atelier overview --json` sont à adapter.
+
+| Sortie de `atelier overview --json` | Avant | À partir de 0.57 |
+|---|---|---|
+| `schemaVersion` | 3 | 4 |
+| `delivery` d’un chantier | absente | livraison en compagnon, sinon `null` |
+| `state` en compagnon | jamais `delivered` | `delivered` quand la livraison est établie |
+| `awaitingDelivery` en compagnon | toujours `false` | `true` pour un chantier `done` pas encore livré |
+
 ## Mise à jour vers 0.55
 
 `atelier list --ready` ne range plus les brouillons parmi les chantiers [prêts ou bloqués](./commandes), et les travaux en cours ne comptent plus que les chantiers commencés. Rupture :

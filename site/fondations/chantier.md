@@ -119,6 +119,8 @@ tests_commit: 8cfa4be # posé au gel des tests, si TDD
 
 Les champs `status`, `signed_by`, `signed_at`, `done_at` et `tests_commit` ne changent que par la commande `atelier`, et `tdd` aussi une fois la spec signée : l’agent ne peut pas les modifier avec ses outils d’édition.
 
+Dans un [compagnon](../projet/compagnon#livraison-chez-le-client), la clé `delivered_at` enregistre en plus la livraison chez le client, avec la même protection ; le statut reste `done`.
+
 ## Relations entre chantiers
 
 Un chantier en suppose un autre, naît d’un SPIKE ou d’une régression, ou contribue à un EPIC. Ces liens se déclarent dans l’en-tête de la spec, chez l’enfant seulement :

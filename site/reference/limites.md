@@ -205,7 +205,9 @@ Une spec signée ne repasse jamais en brouillon : sinon, il suffirait de la repa
 
 ### La version de git
 
-La détection du code du chantier (revue obsolète, tranche vide, prochaine étape) ignore le code que la branche par défaut apporte par une fusion : seule compte la résolution de la fusion. Ce calcul utilise `git log --diff-merges=remerge`, qui ne garde d’un commit de fusion que ce qui diffère de la fusion automatique : c’est pourquoi atelier demande git 2.36 ou plus récent, la version qui l’a introduit.
+La détection du code du chantier (revue obsolète, tranche vide, prochaine étape) ignore le code que la branche par défaut apporte par une fusion : seule compte la résolution de la fusion. Ce calcul utilise `git log --diff-merges=remerge`, qui ne garde d’un commit de fusion que ce qui diffère de la fusion automatique ; cette option date de git 2.36.
+
+atelier demande git 2.39 ou plus récent : la [preuve de livraison en compagnon](../projet/compagnon#livraison-chez-le-client) simule toutes ses fusions en un seul appel, `git merge-tree --stdin`, apparu dans cette version.
 
 Sans référence connue de la branche par défaut, ou quand la branche par défaut contient déjà des commits du chantier depuis le début (branche courante = branche par défaut, branche déjà fusionnée dans `main`, fusion de `main` en avance rapide), atelier revient au calcul précédent : une fusion de la branche par défaut compte alors comme du code du chantier, et rend la revue obsolète.
 
@@ -270,7 +272,33 @@ Un numéro donné sans réservation (code 3) reste en attente dans le clone : vo
 
 ### Le dépôt compagnon
 
-Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrer les deux), et `done` qui ne dit rien de la fusion chez le client. Un compagnon rangé dans l’arbre du projet ajoute les siennes : une recherche lancée depuis la racine ne voit pas un compagnon ignoré par git, un compagnon jamais poussé disparaît avec la copie qui le contient, des outils qui ne lisent pas l’exclusion de git (`npm pack`, `COPY . .` d’un build Docker, archives, formateurs et linters des contrôles) peuvent l’embarquer, et depuis un worktree lié la sortie d’exclusion du compagnon de la copie principale n’est pas détectée.
+Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrer les deux), et une [livraison](#la-livraison-en-compagnon) que git ne prouve pas toujours. Un compagnon rangé dans l’arbre du projet ajoute les siennes : une recherche lancée depuis la racine ne voit pas un compagnon ignoré par git, un compagnon jamais poussé disparaît avec la copie qui le contient, des outils qui ne lisent pas l’exclusion de git (`npm pack`, `COPY . .` d’un build Docker, archives, formateurs et linters des contrôles) peuvent l’embarquer, et depuis un worktree lié la sortie d’exclusion du compagnon de la copie principale n’est pas détectée.
+
+### La livraison en compagnon
+
+La [livraison chez le client](../projet/compagnon#livraison-chez-le-client) se prouve par git seul ou se déclare.
+
+« Non prouvée » ne veut pas dire « pas livré ». Cas d’un code livré que git ne reconnaît pas, que `/atelier:delivered` déclare :
+
+- **Code modifié entre la revue et la fusion** : conflit résolu, retouche dans la PR, numéro de version.
+- **Autre branche que la branche par défaut** : un code fusionné dans `develop`, par exemple, n’est livré qu’une fois arrivé dans la branche par défaut.
+- **Fork** : un code fusionné dans le dépôt d’origine n’est pas vu tant qu’il n’atteint pas la branche de référence du [remote retenu](#le-remote-et-la-branche-par-defaut).
+- **Squash commun** : de deux chantiers fusionnés en un seul squash, le premier n’est pas prouvé quand le second retouche ses lignes. De même, sur une branche partagée, un chantier n’est prouvé que si le code de ceux qui le précèdent est livré aussi.
+
+Cas d’une livraison non vérifiable, ou d’une recherche qui n’aboutit pas :
+
+- **Hébergeur qui refuse un commit par son hash** : un commit revu absent du clone reste introuvable.
+- **Huit commits revus ou plus disparus du remote** : aucun commit absent n’est alors récupéré, même ceux que le remote a encore. Déclarer livrés ces chantiers les retire de la recherche.
+- **Clone superficiel** : un chantier ancien peut rester « historique incomplet ». Demander un vieux commit revu télécharge presque tout l’historique, et au-delà de 10 secondes les preuves restantes sont perdues : lancer `git fetch --unshallow`, ou enregistrer les livraisons.
+- **Clone partiel** : git demande les commits absents un par un, et la première ouverture peut finir en « délai dépassé ».
+- **Très gros dépôt** (100 000 commits et plus de 100 chantiers pas enregistrés) : l’ouverture peut dépasser 10 secondes ; enregistrer les livraisons réduit la recherche.
+
+Autres limites :
+
+- **Pilote de fusion du client** (`merge=ours` dans ses attributs git, par exemple) : il s’applique à la fusion simulée, et un code jamais fusionné peut passer pour livré.
+- **Déclaration** : rien ne la vérifie, et aucune commande ne l’annule. Faite par erreur, l’utilisateur retire à la main la ligne `delivered_at` de la spec, puis commite.
+- **PR du client** : elle n’est pas lue. Rien ne distingue une PR ouverte, fermée sans fusion ou jamais créée.
+- **Fichiers laissés dans le dépôt du client** : la recherche ajoute des objets git sans référence, et une récupération coupée laisse un fichier temporaire. `git gc --prune=now` les retire.
 
 ### Les incohérences et les worktrees sur un autre lecteur Windows
 

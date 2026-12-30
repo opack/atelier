@@ -19,7 +19,7 @@ Elle s’applique avant chaque écriture par les outils d’édition de Claude C
 |   | **Fichiers de référence** : `docs/code-references/**`, à la racine d’atelier. Emplacement fixe, sans réglage ; un dossier absent ou vide n’est pas une erreur (voir [Les fichiers de référence](../projet/pret-pour-ia#les-fichiers-de-reference)) | Création et modification refusées, même en débrayage : l’utilisateur seul écrit ce dossier |
 | 4 | **ADR figé** : fichier d’ADR (`NNNN-<slug>.md`) du dossier des ADR (`adrDir`, sous-dossiers compris, donc accepté ou remplacé) ou d’un `adr/rejected/` de chantier, existant ou non | Refusé, même en débrayage ; le message renvoie à `/atelier:adr` |
 |   | ADR proposé (dans `adr/` du chantier, hors `rejected/`) ; fichier qui n’est pas un ADR (`.gitkeep`) | Règles ordinaires : la suite du tableau s’applique |
-| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice`, `spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed` | Ne changent que par la commande `atelier` |
+| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `delivered_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice`, `spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed` | Ne changent que par la commande `atelier` |
 |   | `tdd` | Libre en brouillon ; ensuite, seulement par `atelier set-tdd`, tracé en amendement |
 |   | `id`, `type` | Figés dès que la spec n’est plus en brouillon |
 |   | `language` | Figée dès que la spec n’est plus en brouillon : ni ajoutée, ni changée, ni retirée, amendement compris (voir [Langue des documents](#langue-des-documents)) |
@@ -462,6 +462,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (valeur par défaut du projet) ; l’utilisateur, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
 | `signed_by`, `signed_at` | [nom de l’utilisateur](#nom-de-l-utilisateur), date | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
+| `delivered_at` | date d’enregistrement de la [livraison chez le client](../projet/compagnon#livraison-chez-le-client) (compagnon seulement) | `atelier record-delivery` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |
 | `slice` | numéro de la tranche en cours, ou `work-item` (revue du chantier) | `atelier freeze-tests`, `atelier set-reviewed` |
 | `slice_tdd` | `yes` ou `no` : TDD de la tranche en cours, d’après le plan | `atelier check-plan`, `atelier set-reviewed`, `atelier set-tdd` |
