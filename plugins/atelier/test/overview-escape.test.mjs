@@ -243,6 +243,20 @@ describe('page of the overview with every string of the model trapped', () => {
   })
 })
 
+describe('page of the overview with an unknown cause of an unverifiable delivery', () => {
+  it('la cause est montrée telle qu’écrite et échappée, jamais lue dans le prototype de TEXTS [FEAT-146 AC-9]', () => {
+    for (const cause of [trapped('cause'), 'toString']) {
+      const delivery = { code: 'unverifiable', cause }
+      const model = modelOf({ mode: 'companion', workItems: [workItemOf('FEAT-20', { status: 'done', step: 'done', closed: true, awaitingDelivery: true, delivery })] })
+      const html = renderOverviewPage(model)
+
+      assertEscaped(html, model)
+      assert.ok(visibleText(html).includes(cause), `cause « ${cause} » absente ou altérée`)
+      assert.doesNotMatch(visibleText(html), /native code|\[object |function /)
+    }
+  })
+})
+
 // Follow-ups of the model (FEAT-88 slice 3) whose texts, references, dates, citers and branches are
 // trapped; `state` stays a code of the contract.
 const TRAPPED_FOLLOW_UPS = [

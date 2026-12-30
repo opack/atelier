@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { UNVERIFIABLE_CAUSES } from '../lib/delivery.mjs'
 import { renderOverviewPage, TEXTS } from '../lib/overview-page.mjs'
 import { isShown } from './helpers-overview-dom.mjs'
 import { modelOf, sectionTitled, workItemOf } from './helpers-overview-page.mjs'
@@ -270,6 +271,35 @@ describe('page of the overview: closed work items', () => {
     table.press('Montrer les clos')
     assertShown(table, SHOWN_AT_OPENING)
     assert.equal(isPressed(), 'false')
+  })
+
+  it('en compagnon, un chantier clos est montré à l’ouverture et dit si sa livraison est non prouvée, ou non vérifiable avec la cause ; un chantier livré est masqué et reste « Livré » [FEAT-146 AC-9]', () => {
+    const closed = (id, delivery) => workItemOf(id, { ...CLOSED, state: 'done', awaitingDelivery: true, delivery })
+    const delivered = (id, delivery) => workItemOf(id, { ...CLOSED, state: 'delivered', delivery })
+    const unverifiable = Object.entries(UNVERIFIABLE_CAUSES).map(([cause, words], position) => ({ id: `FEAT-${position + 2}`, cause, words }))
+    const table = openWorkItems(modelOf({
+      mode: 'companion',
+      workItems: [
+        closed('FEAT-1', { code: 'not-proven' }),
+        ...unverifiable.map(({ id, cause }) => closed(id, { code: 'unverifiable', cause })),
+        delivered('FEAT-20', { code: 'recorded', at: '2026-12-20' }),
+        delivered('FEAT-21', { code: 'proven' }),
+        delivered('SPIKE-22', { code: 'nothing-to-deliver' }),
+      ],
+    }))
+    const stateOf = (id) => table.cellsOf(id).État
+
+    assert.deepEqual(table.shownIds(), ['FEAT-1', ...unverifiable.map(({ id }) => id)])
+    assert.match(stateOf('FEAT-1'), /^Clos\b.*non prouvée/)
+    assert.doesNotMatch(stateOf('FEAT-1'), /non vérifiable/)
+    for (const { id, words } of unverifiable) {
+      assert.match(stateOf(id), /^Clos\b.*non vérifiable/)
+      assert.ok(stateOf(id).includes(words), `cause « ${words} » absente : ${stateOf(id)}`)
+      assert.doesNotMatch(stateOf(id), /non prouvée/)
+    }
+
+    table.press('Montrer les clos')
+    assert.deepEqual(['FEAT-20', 'FEAT-21', 'SPIKE-22'].map(stateOf), ['Livré', 'Livré', 'Livré'])
   })
 })
 
