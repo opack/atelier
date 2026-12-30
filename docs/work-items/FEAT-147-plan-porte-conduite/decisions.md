@@ -256,3 +256,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D21 : sur un EPIC sans argument, `level` et `source` valent `null`, même si le défaut du projet est invalide ; `status` signale toujours ce défaut. Écarté : refuser.
 - D22 : le signalement d'une clé inconnue donne l'adresse complète de la page des mises à jour du site ; un test vérifie que la page existe. Écarté : le nom de la page seul.
 - Une clé inconnue fait sortir `check-spec` et `sign` en code 2 ; `status` la signale sans échouer, et elle n'arrête pas l'autopilot.
+- D23 (relecture de `test-reviewer`), corrigé : le commentaire d'en-tête de `decisions-language.test.mjs` ne cite plus l'entrée groupée retirée par D12.
+- D24 : imports en double fusionnés dans sept fichiers de tests déjà rouverts.
