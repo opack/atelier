@@ -264,16 +264,16 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 |---|---|---|
 | RD54. Deux phrases de la documentation ne suivent pas les sous-onglets d'« Incohérences » | `plugins/atelier/skills/overview/SKILL.md`, `site/reference/commandes.md` | corrigé (c399e78) |
 | RD55. RD47 dit reporté dans la revue 6, alors qu'il est traité | `review.md` | corrigé (ligne de RD47 de la revue 6) |
-| RD56. Un badge grisé, décentré, et des entonnoirs décentrés (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-48, AC-53) |
-| RD57. « N° » précède « ID », et le bouton de filtre d'EPIC est à côté du titre (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-10, AC-39) |
-| RD58. La phrase d'un sous-onglet ne se lit pas comme son sous-titre (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | spec amendée (AC-49) |
-| RD59. Sous le tri par favoris, une étoile cliquée ne déplace pas sa ligne (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | spec amendée (AC-45) |
-| RD60. « À propos » aligne des phrases au lieu d'un tableau (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | spec amendée (AC-24) |
-| RD61. Les en-têtes se confondent avec les lignes blanches (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | spec amendée (AC-53) |
-| RD62. Les relations n'ont pas de couleur (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-relations.mjs` | spec amendée (AC-52) |
-| RD63. Rien n'efface d'un coup les tris et filtres des colonnes (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | spec amendée (AC-32, AC-44, AC-47, AC-51) |
-| RD64. Colonne « Historique » : période peu claire, contenu non centré (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-21, AC-42) |
-| RD65. Les puces alourdissent la colonne « Causes » (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-54) |
+| RD56. Un badge grisé, décentré, et des entonnoirs décentrés (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | corrigé (237b42a), spec amendée (AC-48, AC-53) |
+| RD57. « N° » précède « ID », et le bouton de filtre d'EPIC est à côté du titre (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | corrigé (237b42a), spec amendée (AC-10, AC-39) |
+| RD58. La phrase d'un sous-onglet ne se lit pas comme son sous-titre (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | corrigé (237b42a), spec amendée (AC-49) |
+| RD59. Sous le tri par favoris, une étoile cliquée ne déplace pas sa ligne (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (237b42a), spec amendée (AC-45) |
+| RD60. « À propos » aligne des phrases au lieu d'un tableau (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | corrigé (237b42a), spec amendée (AC-24) |
+| RD61. Les en-têtes se confondent avec les lignes blanches (demande de l'utilisateur) | `plugins/atelier/lib/overview-page.mjs` | corrigé (237b42a), spec amendée (AC-53) |
+| RD62. Les relations n'ont pas de couleur (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-relations.mjs` | corrigé (237b42a), spec amendée (AC-52) |
+| RD63. Rien n'efface d'un coup les tris et filtres des colonnes (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (237b42a), spec amendée (AC-32, AC-44, AC-47, AC-51) |
+| RD64. Colonne « Historique » : période peu claire, contenu non centré (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | corrigé (237b42a), spec amendée (AC-21, AC-42) |
+| RD65. Les puces alourdissent la colonne « Causes » (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | corrigé (237b42a), spec amendée (AC-54) |
 
 - Informations :
   - Sans JavaScript, la phrase des chantiers à l'arrêt précède tous les chantiers signés : prévu par la spec et dit sur le site.
@@ -283,3 +283,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Contraste du nombre dans son badge : 4,75 au moins (AA demande 4,5).
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la sixième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD42 à RD53 réalisés, sans régression. RD56 à RD65 viennent de l'utilisateur, en essayant la page corrigée.
+
+## Revue 8 : chantier : 2026-12-30
+- Commit revu : a16f0feb6bcc8738db98e63931e53cef88845467
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 7 : c399e78 (RD54), f3c1f6d (RD55), 692b070 (tests), 237b42a (RD56 à RD65)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD66. Un commentaire dit facultatif le bouton « Effacer les tris », que le script exige | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (6df0b14) |
+
+- Informations :
+  - Sous le tri par favoris, la ligne d'une étoile cliquée peut partir hors de l'écran ; au clavier, la tabulation repart de sa nouvelle place (conforme à l'AC-45).
+  - En couleurs forcées, la flèche de tri est un carré plein, comme avant cette série ; `aria-sort` donne le sens.
+  - `overview-table-script.mjs` est à 400 lignes juste (`decisions.md`).
+  - Ligne de base des liens d'effacement identique à celle de « Lignes affichées » (mesurée) ; contraste du nombre dans son badge : 5,72 au moins.
+  - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : revue demandée par la septième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD54 à RD65 réalisés, sans régression.
