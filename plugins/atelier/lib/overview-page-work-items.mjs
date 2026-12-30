@@ -5,6 +5,7 @@
 // No rule of state here: the model gives it. The `data-` attributes are read by `startTable`
 // (overview-table-script.mjs).
 
+import { isKnownHeaderKey } from './header.mjs'
 import { workItemNumber } from './identifiers.mjs'
 import { byNumber } from './list.mjs'
 import { rowAnchor } from './overview-page-links.mjs'
@@ -76,10 +77,16 @@ function stateText(item) {
   return textOf(TEXTS.states, item.state) ?? item.state
 }
 
+function unreadableText({ step, unreadable: { key, value } }) {
+  return isKnownHeaderKey(key)
+    ? TEXTS.unreadableStep(stepLabel(step), key, value)
+    : TEXTS.unknownKeyStep(stepLabel(step), key)
+}
+
 // Step and slice of a work item in progress; the mention of an unreadable one, whatever its state.
 function progressText(item) {
   if (item.unreadable) {
-    return TEXTS.unreadableStep(stepLabel(item.step), item.unreadable.key, item.unreadable.value)
+    return unreadableText(item)
   }
   if (item.state !== 'in-progress') {
     return ''

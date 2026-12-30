@@ -27,10 +27,16 @@ export function commandCheckMerge(options) {
   if (error) fail(error.message)
   const files = gitPaths(projectRoot, ['diff', '--name-only', '--no-renames', '-z', mergeBase, 'HEAD'])
   const directories = changedWorkItemDirectories(files, config.workItemsDir)
-  const specs = catFileBatch(projectRoot, directories.map((directory) => `HEAD:${config.workItemsDir}/${directory}/${FIXED_NAMES.spec}`))
+  const specFiles = directories.map((directory) => `${config.workItemsDir}/${directory}/${FIXED_NAMES.spec}`)
+  const specs = catFileBatch(projectRoot, specFiles.map((specFile) => `HEAD:${specFile}`))
   // A directory removed or renamed by the pull request has no spec in HEAD: it is left out.
   const workItems = directories.flatMap((directory, index) => (specs[index]
-    ? [{ directory, data: parseFrontMatter(specs[index].content.toString('utf8')).data }]
+    ? [{
+      directory,
+      data: parseFrontMatter(specs[index].content.toString('utf8')).data,
+      specFile: specFiles[index],
+      specChanged: files.includes(specFiles[index]),
+    }]
     : []))
   const refusal = checkMergeRefusal({ codeFiles: reviewCodeFiles(files, config), workItems, base })
   if (refusal) fail(refusal)

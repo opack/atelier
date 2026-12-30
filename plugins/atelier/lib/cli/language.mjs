@@ -5,8 +5,8 @@ import { basename, join } from 'node:path'
 import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { configFile } from '../companion.mjs'
 import { languageInstruction, languageMessage, languageProblem, projectLanguage, workItemVocabulary } from '../language.mjs'
+import { headerProblem, headerProblemMessage } from '../header.mjs'
 import { byNumber } from '../list.mjs'
-import { headerProblem, headerProblemMessage } from '../slices.mjs'
 import { unreadableCause } from '../work-item-facts.mjs'
 import { specFileOf } from './relations.mjs'
 
@@ -64,7 +64,7 @@ export function requireProjectLanguage(projectRoot, config) {
   return projectLanguage(config ?? {})
 }
 
-// A spec with a header value atelier does not know cannot be read: refused, with the file named.
+// A spec with a header key or value atelier does not know cannot be read: refused, with the file named.
 export function requireReadableSpec(data, shownPath) {
   const problem = headerProblem(data)
   if (problem) {

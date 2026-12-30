@@ -81,7 +81,7 @@ Après la dernière tranche, sur tout le diff. Chaque tranche a déjà été rel
 
 ## Revue d'ensemble de l'EPIC
 
-Portée d'un `EPIC` à branche d'intégration (`integration_branch: yes`), une fois ses enfants clos : le diff de la branche d'intégration depuis la base, c'est-à-dire tout ce que ses enfants y ont fusionné. Chaque enfant a été revu seul, contre une base qui bougeait : ne refais pas leur revue ligne à ligne. La spec de l'EPIC a des **AC globaux**, son `plan.md` découpe en lots (les enfants), et chaque enfant a sa spec et son `review.md` dans son dossier. Ton mandat :
+Portée d'un `EPIC` à branche d'intégration (`epic_delivery: whole`), une fois ses enfants clos : le diff de la branche d'intégration depuis la base, c'est-à-dire tout ce que ses enfants y ont fusionné. Chaque enfant a été revu seul, contre une base qui bougeait : ne refais pas leur revue ligne à ligne. La spec de l'EPIC a des **AC globaux**, son `plan.md` découpe en lots (les enfants), et chaque enfant a sa spec et son `review.md` dans son dossier. Ton mandat :
 
 1. **Cohérence entre lots** : contrats et nommage entre enfants, une même règle implémentée par deux enfants, un enfant qui défait ou contourne le travail d'un autre.
 2. **AC globaux** : chacun atteint par l'ensemble livré, avec le ou les enfants (et tests) qui le couvrent ; un AC global que personne ne couvre est bloquant.

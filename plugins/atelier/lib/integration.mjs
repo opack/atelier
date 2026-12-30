@@ -1,4 +1,4 @@
-// EPIC with an integration branch (`integration_branch: yes`): the option in the spec header and
+// EPIC with an integration branch (`epic_delivery: whole`): the option in the spec header and
 // the base of a work item, i.e. the branch its work starts from and is reviewed against.
 // Pure functions: no access to the disk, git or the environment.
 
@@ -7,17 +7,17 @@ import { CLOSED_STATUSES, headerOf, parseRelations } from './relations.mjs'
 
 // ---------- Integration branch ----------
 
-export const INTEGRATION_FIELD = 'integration_branch'
+export const INTEGRATION_FIELD = 'epic_delivery'
 
-const OPTION_VALUES = ['yes', 'no']
+const OPTION_VALUES = ['whole', 'by_lot']
 
 export function isEpicHeader(data) {
   return (data?.type ?? '').toUpperCase() === 'EPIC'
 }
 
-// Whether the header declares the option; an absent or empty value means no.
+// Whether the header declares the option; an absent or empty value means `by_lot`.
 export function hasIntegrationBranch(data) {
-  return isEpicHeader(data) && data?.[INTEGRATION_FIELD] === 'yes'
+  return isEpicHeader(data) && data?.[INTEGRATION_FIELD] === 'whole'
 }
 
 // Whether the work item `id` has the option in the header of the current tree, otherwise of the
@@ -36,7 +36,7 @@ export function integrationOptionProblems(data) {
     return [`En-tête : « ${INTEGRATION_FIELD} » ne concerne qu’un EPIC (type : ${data?.type || '?'}) ; retire-le.`]
   }
   if (!OPTION_VALUES.includes(value)) {
-    return [`En-tête : « ${INTEGRATION_FIELD} » doit valoir yes ou no (valeur : « ${value} »).`]
+    return [`En-tête : « ${INTEGRATION_FIELD} » doit valoir whole ou by_lot (valeur : « ${value} »).`]
   }
   return []
 }

@@ -2,14 +2,15 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { lotsOfPlan } from './epic-lots.mjs'
+import { headerProblem } from './header.mjs'
 import { isEpicHeader } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
-import { headerProblem, planSliceCount } from './slices.mjs'
+import { planSliceCount } from './slices.mjs'
 import { parseAmendments } from './spec.mjs'
 import { isRefreeze } from './tdd.mjs'
 
 // Why the documents of a work item cannot be read: { file (its spec, from the root of the repository of
-// the documents), key, value } of the header value atelier does not know, or null.
+// the documents), key, value } of the header key or value atelier does not know, or null.
 export function unreadableCause(data, specFile) {
   const problem = headerProblem(data ?? {})
   return problem ? { file: specFile, ...problem } : null

@@ -51,7 +51,7 @@ export type OverviewWorkItem = {
 // know. `file`: the spec, from the root of the repository of the documents.
 export type OverviewUnreadable = {
   file: string
-  key: 'language' | 'slice'
+  key: string
   value: string
 }
 

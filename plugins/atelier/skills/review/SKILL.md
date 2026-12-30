@@ -30,7 +30,7 @@ Chaque passage du sous-agent reviewer est une **revue** ; après correction des 
 - **revue de tranche** (`slice` est un numéro) : le diff de la tranche en cours. Sa validation fait passer à la tranche suivante ;
 - **revue du chantier** (`slice` vaut `"work-item"`, après la dernière tranche d'un chantier à plusieurs tranches) : tout le diff, avec un mandat transversal ;
 - **chantier à tranche unique** (`slice` vaut `null`) : tout le diff, ligne à ligne, comme une revue de tranche ; il n'a pas de revue du chantier ;
-- **revue d'ensemble** (un `EPIC` à branche d'intégration, `integration_branch: yes`, dont tous les enfants sont clos) : tout le diff de la branche d'intégration, avec un mandat d'assemblage (cohérence entre lots, AC globaux, résolutions de conflits des fusions de la branche par défaut), sans refaire la revue ligne à ligne de chaque enfant. Un EPIC sans l'option n'a pas de revue.
+- **revue d'ensemble** (un `EPIC` à branche d'intégration, `epic_delivery: whole`, dont tous les enfants sont clos) : tout le diff de la branche d'intégration, avec un mandat d'assemblage (cohérence entre lots, AC globaux, résolutions de conflits des fusions de la branche par défaut), sans refaire la revue ligne à ligne de chaque enfant. Un EPIC sans l'option n'a pas de revue.
 
 ## 1. Contrôles
 

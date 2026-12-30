@@ -3,6 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
+import { headerProblemMessage, unknownKeyProblem } from './header.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
 import { hasIntegrationBranch, integrationBranchName, isEpicHeader } from './integration.mjs'
 
@@ -25,10 +26,25 @@ function isJudged({ directory, data }, base) {
   return hasIntegrationBranch(data) && base !== branch && !base.endsWith(`/${branch}`)
 }
 
+// A spec the pull request changes with an unknown header key cannot be read, so its work item cannot be
+// judged: an EPIC kept on a renamed key would be merged before being closed.
+function unknownKeyRefusal(workItems) {
+  const problems = workItems
+    .filter(({ specChanged }) => specChanged)
+    .flatMap(({ data, specFile }) => {
+      const problem = unknownKeyProblem(data)
+      return problem ? [headerProblemMessage(specFile, problem)] : []
+    })
+  return problems.length ? `Fusion refusée : la PR porte du code et modifie une spec illisible. ${problems.join(' ')} Corrige-la à la main avant de fusionner.` : null
+}
+
 // Why the pull request cannot be merged, or null. `codeFiles` are the code files of its net diff,
-// `workItems` ([{ directory, data (spec header in HEAD) }]) those whose directory it changes.
+// `workItems` ([{ directory, data (spec header in HEAD), specFile, specChanged }]) those whose
+// directory it changes.
 export function checkMergeRefusal({ codeFiles, workItems, base }) {
   if (codeFiles.length === 0) return null
+  const unreadable = unknownKeyRefusal(workItems)
+  if (unreadable) return unreadable
   const judged = workItems
     .filter((workItem) => isJudged(workItem, base))
     .map((workItem) => ({ id: workItemIdFromDirectoryName(workItem.directory), status: specStatus(workItem) }))

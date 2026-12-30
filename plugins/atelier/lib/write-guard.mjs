@@ -6,11 +6,12 @@ import { basename, isAbsolute, join, normalize } from 'node:path'
 import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { nonCodePaths } from './common-code-paths.mjs'
 import { configFile } from './companion.mjs'
+import { headerProblem, headerProblemMessage } from './header.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
-import { headerProblem, headerProblemMessage, sliceProblem } from './slices.mjs'
+import { sliceProblem } from './slices.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -26,7 +27,7 @@ export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
 // the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
-// directory and the next step; `integration_branch` is the base of the EPIC's children; `language` is
+// directory and the next step; `epic_delivery` decides the base of the EPIC's children; `language` is
 // the one the signed documents are written in.
 const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', INTEGRATION_FIELD, 'language']
 
@@ -35,7 +36,7 @@ function shownDocumentPath(config, path) {
   return config.mode === 'companion' && config.atelierRoot ? join(config.atelierRoot, path) : path
 }
 
-// Refusal for a signed spec with a header value atelier does not know (see headerProblem): it cannot
+// Refusal for a signed spec with a header key or value atelier does not know (see headerProblem): it cannot
 // be read, and only the user corrects it. Null when the header is readable.
 function unreadableRefusal(data, shownPath) {
   const problem = headerProblem(data)

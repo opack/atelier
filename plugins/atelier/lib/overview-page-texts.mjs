@@ -47,6 +47,7 @@ export const TEXTS = {
     abandoned: 'Abandonné',
   },
   unreadableStep: (label, key, value) => `${label} (${key} : « ${value} »)`,
+  unknownKeyStep: (label, key) => `${label} (clé inconnue : ${key})`,
   fallbackReasons: {
     'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
     'parent-cycle': (parent) => `cycle rel_parent sur ${parent}`,
