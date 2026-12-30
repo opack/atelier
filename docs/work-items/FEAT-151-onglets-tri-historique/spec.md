@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: 9b4d3de
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -350,3 +350,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-27, AC-39 : les colonnes « Chantier » et « Chantier lié » des relations ont leur bouton de filtre ; le champ au-dessus du tableau, qui cherche dans les deux, s'appelle « Chantier ou chantier lié ».
   - AC-57 : dans « Sans chantier », « Type » et « Auteur » se trient, et « Auteur » se filtre.
 - 2026-12-30 : tests rouverts (gel quitté : b5b0662) : RD70 à RD74, AC-27, AC-32, AC-36, AC-37, AC-39, AC-56, AC-57 : neuvième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
+- 2026-12-30 : tests regelés : 9b4d3de
