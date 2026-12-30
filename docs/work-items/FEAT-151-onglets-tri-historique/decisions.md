@@ -434,3 +434,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Colonnes EPIC sans boutons « ID » et « N° », proposé à l'utilisateur avec l'amendement : tous ces identifiants ont le même type, les deux tris donneraient le même ordre.
 - Relations : le champ au-dessus du tableau reste, renommé ; écarté : le remplacer par les deux champs d'en-tête, qui se croisent et ne disent jamais « d'un côté ou de l'autre ».
 - « Ouverts » reste exclusive des seuls états qu'elle réunit ; écarté : la cumuler avec eux, ce qui ne changerait aucune ligne montrée.
+
+## 2026-12-30 (Claude) : tests de la neuvième série
+- TD44 : l'exemple du tri de « Causes » reçoit un second chantier du même type, pour que « ID » vérifie aussi le numéro au sein du type.
+- TD45 : retouches de forme (import inutile, exports, en-tête de fichier).
+- Un lien suivi vers un chantier clos garde son effet : la pastille de son état est choisie seule, sans « Ouverts » ; écarté : les additionner, l'amendement ne portant que sur les clics.
