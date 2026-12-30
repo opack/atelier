@@ -311,3 +311,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - TD21, deux tests nouveaux à aérer : retenu, sans toucher à leurs assertions.
 - TD22, deux assertions gardent la mémoire du bouton « Montrer les clos » retiré : retirées, dont une figée, l'invariant positif (« Réinitialiser » pour seul autre bouton, quatre tableaux) les remplace (ADR 0058) ; écarté : ne corriger que le test nouveau.
 - Un lien vers un chantier « Clos (en attente de livraison) » masqué par un filtre vide les filtres, sans choisir de pastille : ce chantier est déjà montré à l'ouverture.
+
+## 2026-12-30 (Claude) : choix du code de la quatrième série
+- Chaque groupe de pastilles a sa ligne et son nom (`role="group"`, titre de sa colonne) ; écarté : un seul bloc mêlant états et types.
+- Les puces d'une colonne centrée restent avec leur texte ; la place de la flèche de tri est réservée des deux côtés du titre, pour qu'il soit centré sur ses cellules.
+- Libérer une pastille à 0 la rend inactive (AC-33), et le focus clavier la quitte : accepté.
