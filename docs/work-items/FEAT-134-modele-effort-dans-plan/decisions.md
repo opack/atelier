@@ -120,3 +120,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 : tranche 3, surapprentissage et écart au plan
 - OD5, commentaire de `lib/stop-hook.mjs` qui ne nommait que la spec à corriger : corrigé.
 - `lib/cli/relations.mjs` s'ajoute aux fichiers touchés, pour `planFileOf`, à côté de `specFileOf`. Écarté : la mettre dans `lib/cli/language.mjs`, son seul lecteur, parce que les deux chemins se construisent de la même façon.
+
+## 2026-12-30 : tranche 4, tests relus avant le gel
+- Le test de FEAT-62 qui fige la liste des étapes d'`overview` reçoit `plan-unreadable`. Écarté : une simple inclusion, qui ne verrait plus une étape ajoutée par erreur ; un seul code pour les deux causes, contraire à SD5.
+- La cause détaillée du plan n'entre pas dans le modèle d'`overview` : il ne porte que des codes (ADR 0024). Écarté : l'exposer, parce que personne n'en a besoin.
