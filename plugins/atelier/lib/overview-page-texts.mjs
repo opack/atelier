@@ -137,6 +137,9 @@ export const TEXTS = {
     noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : essayer « ${SHOW_CLOSED} ».`,
   },
   awaitingDelivery: 'Clos (en attente de livraison)',
+  // In a companion, what git answered of the delivery that is awaited.
+  unprovenDelivery: 'livraison non prouvée',
+  unverifiableDelivery: (cause) => `livraison non vérifiable : ${cause}`,
   shownIn: (location) => `(lu dans ${location})`,
   slice: (current, count) => `tranche ${current}/${count}${current > count ? ' (absente du plan)' : ''}`,
   readyUnavailable: (reason) => `Calcul des prêts non disponible : ${reason}`,

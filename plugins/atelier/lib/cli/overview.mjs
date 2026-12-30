@@ -8,7 +8,7 @@ import { renderOverviewPage } from '../overview-page.mjs'
 import { explorerFor } from '../list-open.mjs'
 import { fetchWarning } from '../pointer-fetch.mjs'
 import { launch } from './list-open.mjs'
-import { unverifiableWarnings } from '../delivery.mjs'
+import { deliveryLines, unverifiableWarnings } from '../delivery.mjs'
 import { deliveryProofs } from './delivery.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
@@ -61,6 +61,22 @@ function writePage(target, html) {
   } catch (error) {
     fail(`La page n’a pas pu être écrite dans ${target} : ${error.message}`)
   }
+}
+
+// Opens the page at `target`; returns what to say of it, its path included.
+async function openPage(target) {
+  const explorer = explorerFor(process.platform, process.env)
+  if (!explorer.command) {
+    return `${target}\nLa page n’a pas été ouverte : ${explorer.reason}.`
+  }
+  const { error, code } = await launch(explorer.command, target)
+  if (error) {
+    return `${target}\n${explorer.command} n’a pas pu être lancé : ${error.message}. La page n’a pas été ouverte.`
+  }
+  if (code && !explorer.ignoreExitCode) {
+    return `${target}\n${explorer.command} a échoué (code ${code}) : la page n’a pas été ouverte.`
+  }
+  return `Page ouverte : ${target}`
 }
 
 export async function commandOverview(argumentList) {
@@ -124,21 +140,6 @@ export async function commandOverview(argumentList) {
     ensureAtelierDirectory(projectRoot, config)
   }
   writePage(target, renderOverviewPage(model))
-  if (parsed.mode === 'html') {
-    console.log(target)
-    return
-  }
-  const explorer = explorerFor(process.platform, process.env)
-  if (!explorer.command) {
-    console.log(`${target}\nLa page n’a pas été ouverte : ${explorer.reason}.`)
-    return
-  }
-  const { error, code } = await launch(explorer.command, target)
-  if (error) {
-    console.log(`${target}\n${explorer.command} n’a pas pu être lancé : ${error.message}. La page n’a pas été ouverte.`)
-  } else if (code && !explorer.ignoreExitCode) {
-    console.log(`${target}\n${explorer.command} a échoué (code ${code}) : la page n’a pas été ouverte.`)
-  } else {
-    console.log(`Page ouverte : ${target}`)
-  }
+  const outcome = parsed.mode === 'html' ? target : await openPage(target)
+  console.log([outcome, ...deliveryLines(proofs)].join('\n'))
 }

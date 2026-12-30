@@ -186,3 +186,15 @@ export function unverifiableWarnings(proofs) {
     return `Livraison non vérifiable pour ${ids.join(', ')} : ${UNVERIFIABLE_CAUSES[cause]}.`
   })
 }
+
+// What the overview says of each proof after the path of its page; the causes of the unverifiable ones are
+// given by unverifiableWarnings.
+const PROOF_LABELS = { proven: 'Livraison à enregistrer', 'not-proven': 'Livraison non prouvée', unverifiable: 'Livraison non vérifiable' }
+
+// One line per case, naming its work items, `proofs` being Map id → proof.
+export function deliveryLines(proofs) {
+  return Object.entries(PROOF_LABELS).flatMap(([code, label]) => {
+    const ids = [...proofs].filter(([, proof]) => proof.code === code).map(([id]) => id)
+    return ids.length ? [`${label} pour ${ids.join(', ')}.`] : []
+  })
+}
