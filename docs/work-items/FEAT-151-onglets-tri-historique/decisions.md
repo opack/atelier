@@ -367,3 +367,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD52 : le badge du nombre est de la couleur de sa pastille, en plus foncé, comme l'utilisateur le pressent ; écarté : un badge blanc, celui de la maquette.
 - RD53 : l'âge se juge toujours à l'affichage ; la page porte tous les chantiers signés, et le script retire du tableau ceux qui avancent, avant de compter les lignes.
 - RD53 : les sous-onglets reprennent le script des onglets plutôt qu'un second mécanisme ; l'adresse `#…` désigne le sous-onglet, dont l'onglet se déduit.
+
+## 2026-12-30 (Claude) : tests de la sixième série
+- Les assertions figées sur « Réinitialiser », l'étoile dans « Identifiant », le libellé des pastilles, le tableau de tous les chantiers signés et les titres d'« Incohérences » suivent l'amendement (AC-8, AC-20, AC-28, AC-32, AC-39, AC-42 à AC-50). Deux cas disparaissent avec la ligne « Aucune incohérence », qu'ils étaient seuls à vérifier, remplacée par les phrases des sous-onglets (AC-49, AC-50).
+- « Branche introuvable » se lit dans « À l'arrêt » et vient après les dates dans les deux sens du tri, comme une date inconnue (AC-18).
+- Quand le lien « Effacer les critères ci-dessus » disparaît, le focus n'est pas déplacé ; écarté : l'envoyer à la recherche, à revoir si l'essai au clavier gêne.
+- Un filtre qui ne retient aucun chantier à l'arrêt a son propre texte, « Aucun chantier à l'arrêt » étant alors faux.
+- Le support de `<select>` a quitté les utilitaires de test avec cette réouverture : RD47 n'est plus une suite du bilan.
+
+## 2026-12-30 (Claude) : relecture des tests de la sixième série (TD30 à TD34)
+- TD30, TD31 (croix d'un champ vidé par un lien suivi, nom de la croix en toutes lettres) : retenus.
+- TD32 : la liste du champ des chantiers à l'arrêt ne propose que ceux du tableau ; écarté : y laisser les chantiers qui avancent, des choix sans aucune ligne.
+- TD33 : un test tient le texte propre d'un filtre sans résultat. TD34 : une lecture de l'ordre sans double retournement.
