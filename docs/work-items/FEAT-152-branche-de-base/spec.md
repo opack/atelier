@@ -13,9 +13,10 @@ signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086
-tests_reviewed_at: 2026-12-30
-tests_commit: fd7edc1
+tests_reviewed_at: 
+tests_commit: 
 slice: 1
+overfit_checked_at: 
 ---
 
 # FEAT-152 Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
@@ -148,3 +149,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->
 - 2026-12-29 : un EPIC `by_lot` ne compte pas comme un chantier mené sur une branche ; il ne retire pas sa protection à une base déclarée (§2, AC-17) et ne fait pas refuser un `branch_base` (AC-9). AB5 accepté : sans cela, un EPIC `by_lot` ouvert depuis `release/1.x` en retirait la protection ; spec alignée sur l'ADR 0085.
+- 2026-12-30 : tests rouverts (gel quitté : fd7edc1) : OD5, OD6 et OD7 (AC-23) : écriture de code sous une spec à clé inconnue, libellé « clé inconnue » de list et de la vue d’ensemble, édition qui introduit une clé inconnue
