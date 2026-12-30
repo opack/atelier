@@ -82,7 +82,7 @@ describe('commit-docs et la longueur des documents', () => {
   })
 
   it('n’avertit pas au seuil exact, sans compter les mots de l’en-tête ni des commentaires, et avertit au mot suivant [FEAT-145 AC-2]', () => {
-    const directory = project({ id: 'FEAT-1', relations: { note: wordsOf(50).replaceAll('\n', ' ').trim() } })
+    const directory = project({ id: 'FEAT-1', relations: { title: wordsOf(50).replaceAll('\n', ' ').trim() } })
     const comments = `<!-- ${wordsOf(5)} -->\n\n<!--\n${wordsOf(200)}\n-->\n`
     for (const name of DOCUMENTS) writeWords(directory, 'FEAT-1', name, WORD_LIMITS[name], comments)
     assert.equal(commitNamed(directory, 'FEAT-1', DOCUMENTS).stderr, '')

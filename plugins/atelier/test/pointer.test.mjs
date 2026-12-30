@@ -106,7 +106,7 @@ describe('active work item resolved by the spec header branch', () => {
 
   it('un EPIC à branche d’intégration qui déclare sa branche y est actif, et la garde refuse le code [FEAT-46 AC-12]', () => {
     const directory = repositoryOn('epic/EPIC-5-x', [
-      { id: 'EPIC-5', relations: { integration_branch: 'yes' }, files: epicPlan },
+      { id: 'EPIC-5', relations: { epic_delivery: 'whole' }, files: epicPlan },
       { id: 'FEAT-6', status: 'done', relations: { rel_parent: 'EPIC-5', branch: 'feat/FEAT-6-x' } },
       { id: 'FEAT-7', status: 'done', relations: { rel_parent: 'EPIC-5', branch: 'epic/EPIC-5-x' } },
     ])
@@ -343,7 +343,7 @@ describe('officialRuleApplies', () => {
   it('s’applique sur une branche hors compagnon, sauf à un EPIC sans branche d’intégration [FEAT-119 AC-15]', () => {
     assert.equal(officialRuleApplies({ branch: 'feat/x', header: { type: 'FEAT' } }), true)
     assert.equal(officialRuleApplies({ branch: 'feat/x' }), true)
-    assert.equal(officialRuleApplies({ branch: 'epic/x', header: { type: 'EPIC', integration_branch: 'yes' } }), true)
+    assert.equal(officialRuleApplies({ branch: 'epic/x', header: { type: 'EPIC', epic_delivery: 'whole', branch: 'epic/x' } }), true)
     assert.equal(officialRuleApplies({ branch: 'dev', header: { type: 'EPIC' } }), false)
     assert.equal(officialRuleApplies({ branch: 'feat/x', companion: true }), false)
     assert.equal(officialRuleApplies({ branch: 'HEAD' }), false)

@@ -199,7 +199,7 @@ describe('bump-version after the review', () => {
   it('monte la version quand la seule montée depuis la revue vient de la branche d’intégration de l’EPIC parent fusionnée [FEAT-114 AC-8]', () => {
     const directory = closableRepository()
     git(directory, 'switch', '-q', '-c', 'epic/EPIC-1-x', 'main')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [EPIC-1] spec')
     // The bump of another child of the EPIC, alone in its commit.

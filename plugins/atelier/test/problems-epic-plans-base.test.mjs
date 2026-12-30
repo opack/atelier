@@ -66,12 +66,12 @@ const ofEpic = (entries, epic) => entries.filter((entry) => entry.epic === epic)
 // otherwise epic/EPIC-10-x is created from main with a plan citing FEAT-11 only (FEAT-13 absent).
 function integrationWorld({ integration = true, epicBranch = 'epic/EPIC-10-x' } = {}) {
   const directory = makeRepository('main')
-  writeEpic(directory, 'EPIC-10', 'FEAT-12', { branch: epicBranch, integration_branch: 'yes' })
+  writeEpic(directory, 'EPIC-10', 'FEAT-12', { branch: epicBranch, epic_delivery: 'whole' })
   commitAll(directory)
   onBranch(directory, 'feat/FEAT-11-x', 'main', () => writeChild(directory, 'FEAT-11', 'EPIC-10'))
   onBranch(directory, 'feat/FEAT-13-x', 'main', () => writeChild(directory, 'FEAT-13', 'EPIC-10'))
   if (integration) {
-    onBranch(directory, 'epic/EPIC-10-x', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-11', { branch: epicBranch, integration_branch: 'yes' }))
+    onBranch(directory, 'epic/EPIC-10-x', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-11', { branch: epicBranch, epic_delivery: 'whole' }))
   }
   addRemote(directory, 'origin')
   git(directory, 'push', '-q', 'origin', 'main')
@@ -84,7 +84,7 @@ function integrationWorld({ integration = true, epicBranch = 'epic/EPIC-10-x' } 
 // local branch back to its previous commit: the remote ref is ahead of the local one.
 function remoteAhead(directory) {
   const before = git(directory, 'rev-parse', 'epic/EPIC-10-x').trim()
-  commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13', { integration_branch: 'yes' }))
+  commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13', { epic_delivery: 'whole' }))
   git(directory, 'push', '-q', '-u', 'origin', 'epic/EPIC-10-x')
   git(directory, 'branch', '-f', 'epic/EPIC-10-x', before)
 }
@@ -99,14 +99,14 @@ describe('atelier list --problems: plan of an EPIC with an integration branch', 
   it('ref locale en avance sur la distante : plan lu dans la locale [FEAT-89 AC-19]', () => {
     const directory = integrationWorld()
     git(directory, 'push', '-q', '-u', 'origin', 'epic/EPIC-10-x')
-    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13', { integration_branch: 'yes' }))
+    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13', { epic_delivery: 'whole' }))
     assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
   })
 
   it('refs locale et distante divergées : EPIC non vérifié, jamais lu dans la branche de référence [FEAT-89 AC-19]', () => {
     const directory = integrationWorld()
     remoteAhead(directory)
-    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-21', { integration_branch: 'yes' }))
+    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-21', { epic_delivery: 'whole' }))
     assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
   })
 
@@ -117,8 +117,8 @@ describe('atelier list --problems: plan of an EPIC with an integration branch', 
 
   it('branche d’intégration nommée d’après le dossier, jamais d’après branch: [FEAT-89 AC-19]', () => {
     const directory = integrationWorld({ epicBranch: 'epic/autre' })
-    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13', { branch: 'epic/autre', integration_branch: 'yes' }))
-    onBranch(directory, 'epic/autre', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-14', { branch: 'epic/autre', integration_branch: 'yes' }))
+    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13', { branch: 'epic/autre', epic_delivery: 'whole' }))
+    onBranch(directory, 'epic/autre', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-14', { branch: 'epic/autre', epic_delivery: 'whole' }))
     assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
   })
 })
@@ -186,7 +186,7 @@ describe('atelier list --problems: integration branch of an EPIC judged as for i
     commitAll(directory)
     onBranch(directory, 'feat/FEAT-11-x', 'main', () => writeChild(directory, 'FEAT-11', 'EPIC-10'))
     onBranch(directory, 'feat/FEAT-13-x', 'main', () => writeChild(directory, 'FEAT-13', 'EPIC-10'))
-    onBranch(directory, 'epic/EPIC-10-x', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-14', { integration_branch: 'yes' }))
+    onBranch(directory, 'epic/EPIC-10-x', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-14', { epic_delivery: 'whole' }))
     addRemote(directory, 'origin')
     git(directory, 'push', '-q', 'origin', 'main')
     git(directory, 'fetch', '-q', 'origin')
@@ -248,10 +248,10 @@ describe('atelier list --problems: diverged refs of an integration branch', () =
   it('refs divergées, chacune avec son écart : aucun des deux signalé, la distante pas plus que la locale [FEAT-89 AC-19]', () => {
     const directory = integrationWorld()
     const before = git(directory, 'rev-parse', 'epic/EPIC-10-x').trim()
-    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-22', { integration_branch: 'yes' }))
+    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-22', { epic_delivery: 'whole' }))
     git(directory, 'push', '-q', '-u', 'origin', 'epic/EPIC-10-x')
     git(directory, 'branch', '-f', 'epic/EPIC-10-x', before)
-    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-21', { integration_branch: 'yes' }))
+    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-21', { epic_delivery: 'whole' }))
     assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
   })
 })

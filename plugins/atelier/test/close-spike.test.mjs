@@ -109,7 +109,7 @@ describe('close of a SPIKE: only its documents are delivered', () => {
   it('compare un SPIKE enfant d’un EPIC à branche d’intégration à cette branche, sans signaler le code des frères [FIX-54 AC-5]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'switch', '-q', '-c', 'fix/FIX-4-x')
@@ -137,7 +137,7 @@ describe('close of a SPIKE: only its documents are delivered', () => {
     git(directory, 'remote', 'add', 'origin', directory)
     git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'switch', '-q', '-c', 'spike/SPIKE-3-x')

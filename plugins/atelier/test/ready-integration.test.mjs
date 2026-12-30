@@ -11,7 +11,7 @@ import { atelierWithEnv } from './helpers-companion.mjs'
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 const LOCAL_EPIC = `refs/heads/${EPIC_BRANCH}`
 const REMOTE_EPIC = `refs/remotes/origin/${EPIC_BRANCH}`
-const INTEGRATION = { integration_branch: 'yes' }
+const INTEGRATION = { epic_delivery: 'whole', branch: EPIC_BRANCH }
 const PLAN = { 'plan.md': '# Plan\n' }
 
 function commitAll(directory, subject = 'docs(work-items): chantiers') {

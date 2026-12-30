@@ -63,7 +63,7 @@ function assertRecordedAtHead(directory, label, id = 'FEAT-20') {
 function staleOverallReview() {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', 'epic/EPIC-1-x')
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [EPIC-1] plan')
   pointTo(directory, 'EPIC-1')

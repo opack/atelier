@@ -185,7 +185,7 @@ describe('stale EPICs: judged on their children', () => {
 
   it('EPIC à branche d’intégration : jugé aussi sur sa propre branche [FEAT-89 AC-11]', () => {
     const index = indexOf({
-      disk: [epic({ branch: 'epic/EPIC-1-integration', integration_branch: 'yes' }), child('FEAT-2', 'signed', 'feat/FEAT-2-a')],
+      disk: [epic({ branch: 'epic/EPIC-1-integration', epic_delivery: 'whole' }), child('FEAT-2', 'signed', 'feat/FEAT-2-a')],
     })
     const problems = staleOf(index, [ref('epic/EPIC-1-integration', 1), ref('feat/FEAT-2-a', 20)])
     assert.deepEqual(judged(problems, 'EPIC-1'), { id: 'EPIC-1', lastCommitAt: isoDaysAgo(1), stale: false })
@@ -238,7 +238,7 @@ describe('stale EPICs: integration branch option judged on the header of the cur
   it('arbre courant sans l’option, version montrée (branche qui la déclare) avec : sa propre branche n’est pas datée [FEAT-89 AC-11]', () => {
     const index = indexOf({
       disk: [epic(), child('FEAT-2', 'feat/FEAT-2-a')],
-      branches: { 'epic/EPIC-1-a': [epic({ integration_branch: 'yes' })] },
+      branches: { 'epic/EPIC-1-a': [epic({ epic_delivery: 'whole' })] },
     })
     const problems = staleOf(index, [ref('epic/EPIC-1-a', 1), ref('feat/FEAT-2-a', 20)])
     assert.deepEqual(judged(problems, 'EPIC-1'), { id: 'EPIC-1', lastCommitAt: isoDaysAgo(20), stale: true })
@@ -246,7 +246,7 @@ describe('stale EPICs: integration branch option judged on the header of the cur
 
   it('arbre courant avec l’option, version montrée (branche qui la déclare) sans : sa propre branche est datée [FEAT-89 AC-11]', () => {
     const index = indexOf({
-      disk: [epic({ integration_branch: 'yes' }), child('FEAT-2', 'feat/FEAT-2-a')],
+      disk: [epic({ epic_delivery: 'whole' }), child('FEAT-2', 'feat/FEAT-2-a')],
       branches: { 'epic/EPIC-1-a': [epic()] },
     })
     const problems = staleOf(index, [ref('epic/EPIC-1-a', 1), ref('feat/FEAT-2-a', 20)])

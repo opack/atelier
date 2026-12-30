@@ -47,7 +47,7 @@ function statesWorld() {
   writeWorkItem(directory, { id: 'EPIC-14' })
   writeWorkItem(directory, { id: 'FEAT-15', relations: { ...UNREADABLE, ...waiting } })
   writeWorkItem(directory, { id: 'FEAT-16', relations: UNREADABLE, files: PLAN })
-  writeWorkItem(directory, { id: 'EPIC-17', relations: { integration_branch: 'yes' }, files: PLAN })
+  writeWorkItem(directory, { id: 'EPIC-17', relations: { epic_delivery: 'whole', branch: 'epic/EPIC-17-x' }, files: PLAN })
   writeWorkItem(directory, { id: 'FEAT-18', relations: { rel_parent: 'EPIC-17' } })
   writeWorkItem(directory, { id: 'TEC-20', status: 'draft', relations: UNREADABLE })
   writeWorkItem(directory, { id: 'FEAT-22', relations: { rel_depends_on: 'FEAT-9' } })
@@ -149,7 +149,7 @@ describe('state of the work items without a reference branch', () => {
   it('l’enfant signé pas commencé d’un EPIC à branche d’intégration est prêt ou bloqué, avec sa cause, comme dans atelier list --ready [FEAT-143 AC-2]', () => {
     const directory = makeRepository('trunk')
     const parent = { rel_parent: 'EPIC-1' }
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: 'epic/EPIC-1-x' } })
     writeWorkItem(directory, { id: 'FEAT-2', relations: parent })
     writeWorkItem(directory, { id: 'FEAT-3', relations: { ...parent, rel_depends_on: 'FEAT-4' } })
     writeWorkItem(directory, { id: 'FEAT-4', files: PLAN })

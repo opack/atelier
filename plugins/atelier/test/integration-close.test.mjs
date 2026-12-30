@@ -3,14 +3,15 @@ import { describe, it } from 'node:test'
 import { nextStep } from '../lib/next-step.mjs'
 import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, setHeader, writeWorkItem } from './helpers.mjs'
 import { pointTo } from './helpers.mjs'
+import { atelierOk, commitSpec, writeReview } from './helpers.mjs'
 
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 
-// main, then the branch of EPIC-1 (signed, with `option` as integration_branch).
-function epicRepository(option = 'yes') {
+// main, then the branch of EPIC-1 (signed, with `option` as epic_delivery).
+function epicRepository(option = 'whole') {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: option }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: option }, files: epicPlan })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [EPIC-1] plan')
   pointTo(directory, 'EPIC-1') // as /atelier:new would
@@ -74,7 +75,7 @@ describe('close of an EPIC with an integration branch', () => {
   })
 
   it('un EPIC sans l’option reste exempté de revue [FEAT-21 AC-8]', () => {
-    const directory = epicRepository('no')
+    const directory = epicRepository('by_lot')
     closedChild(directory)
     const result = closeCheck(directory)
     assert.equal(result.status, 0, result.output)
@@ -190,7 +191,7 @@ describe('next step of an EPIC with an integration branch', () => {
   const epic = (data = {}) => ({
     id: 'EPIC-1',
     directory: '/p/docs/work-items/EPIC-1-x',
-    spec: { data: { status: 'signed', type: 'EPIC', tdd: 'no', integration_branch: 'yes', ...data }, body: '# x\n' },
+    spec: { data: { status: 'signed', type: 'EPIC', tdd: 'no', epic_delivery: 'whole', branch: EPIC_BRANCH, ...data }, body: '# x\n' },
     files: ['spec.md', 'plan.md'],
     plan: '# Plan\n',
   })
@@ -206,8 +207,45 @@ describe('next step of an EPIC with an integration branch', () => {
   })
 
   it('sans l’option, tous les enfants clos mènent toujours à la clôture, sans revue [FEAT-21 AC-14]', () => {
-    const step = nextStep(epic({ integration_branch: 'no' }), 'none', done)
+    const step = nextStep(epic({ epic_delivery: 'by_lot' }), 'none', done)
     assert.match(step, /\/atelier:close/)
     assert.doesNotMatch(step, /\/atelier:review/)
+  })
+})
+
+describe('close of an EPIC, by its delivery', () => {
+  function recordOverallReview(directory) {
+    writeReview(directory, 'EPIC-1', ['ensemble'])
+    atelierOk(directory, 'set-reviewed')
+    commitSpec(directory)
+  }
+
+  it('livré d’un bloc : la clôture attend la revue d’ensemble, puis passe [FEAT-152 AC-15]', () => {
+    const directory = epicRepository('whole')
+    closedChild(directory)
+    const withoutReview = closeCheck(directory)
+    assert.notEqual(withoutReview.status, 0, withoutReview.output)
+    assert.match(withoutReview.output, /Aucune revue enregistrée/)
+    assert.match(withoutReview.output, /\/atelier:review/)
+
+    recordOverallReview(directory)
+    const reviewed = closeCheck(directory)
+    assert.equal(reviewed.status, 0, reviewed.output)
+  })
+
+  it('livré d’un bloc : un enfant clos sans revue enregistrée bloque la clôture, qui le nomme [FEAT-152 AC-15]', () => {
+    const directory = epicRepository('whole')
+    closedChild(directory, { reviewed: false })
+    recordOverallReview(directory)
+    const { status, output } = closeCheck(directory)
+    assert.notEqual(status, 0, output)
+    assertLine(output, [/FEAT-2/, /reviewed_commit|revue/])
+  })
+
+  it('livré lot par lot : la clôture n’attend aucune revue d’ensemble [FEAT-152 AC-15]', () => {
+    const directory = epicRepository('by_lot')
+    closedChild(directory)
+    const { status, output } = closeCheck(directory)
+    assert.equal(status, 0, output)
   })
 })

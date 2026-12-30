@@ -14,7 +14,7 @@ describe('atelier base --json: companion mode', () => {
   it('chantier du compagnon enfant d’un EPIC à branche d’intégration : la branche d’intégration et la branche par défaut lues dans le projet, sur son remote ; l’EPIC listé depuis le compagnon [TEC-96 AC-2]', () => {
     const configDir = configDirectory()
     const companion = companionRepository(['FEAT-1'])
-    writeWorkItem(companion, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(companion, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     writeWorkItem(companion, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
     git(companion, 'add', '-A')
     commit(companion, 'docs(work-items): [EPIC-1] spec')

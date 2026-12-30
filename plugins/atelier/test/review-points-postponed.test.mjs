@@ -88,7 +88,7 @@ describe('postponed points when no slice review will follow', () => {
 
   const rows = [['RD1. Vers la 1', 'reporté (tranche 1)'], ['RD2. Vers la 4', 'reporté (tranche 4)']]
   const singleSlice = { plan: null, header: {} }
-  const epic = { id: 'EPIC-20', tdd: 'no', plan: null, header: { integration_branch: 'yes' } }
+  const epic = { id: 'EPIC-20', tdd: 'no', plan: null, header: { epic_delivery: 'whole' } }
 
   it('revue du chantier, tranche unique, revue d’ensemble d’un EPIC : tout report à une tranche est listé, quel que soit son numéro, et attend l’utilisateur [TEC-101 AC-3]', () => {
     const cases = [

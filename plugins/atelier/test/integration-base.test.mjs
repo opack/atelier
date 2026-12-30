@@ -66,7 +66,7 @@ const byId = (epics) => [...epics].sort((a, b) => a.id.localeCompare(b.id))
 // CHILD_BRANCH started from the integration branch, pointed to.
 function childOfIntegration(directory) {
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
   commitAll(directory, 'docs(work-items): [EPIC-1] spec')
   git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
   writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
@@ -226,17 +226,17 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     const directory = makeRepository('main')
     addRemote(directory, 'origin')
     // EPIC-3 is signed on main but done on its integration branch: closed. EPIC-5 has no integration branch.
-    writeWorkItem(directory, { id: 'EPIC-3', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-3', relations: { epic_delivery: 'whole', branch: 'epic/EPIC-3-x' } })
     writeWorkItem(directory, { id: 'EPIC-5' })
     commitAll(directory)
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', 'epic/EPIC-3-x')
-    writeWorkItem(directory, { id: 'EPIC-3', status: 'done', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-3', status: 'done', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-3] done')
     git(directory, 'switch', '-q', 'main')
     // EPIC-1: open, its integration branch only on the remote (not named after a local branch).
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', EPIC_BRANCH)
     git(directory, 'switch', '-q', 'main')
@@ -253,7 +253,7 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     push(directory, 'origin', 'main')
     // EPIC-1: local and origin diverged.
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', EPIC_BRANCH)
     pushAhead(directory, 'origin', EPIC_BRANCH, EPIC_BRANCH)
@@ -261,7 +261,7 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     git(directory, 'switch', '-q', 'main')
     // EPIC-7: only on fork, while the rule reads it on origin (no local branch, so no tracking).
     git(directory, 'switch', '-q', '-c', 'epic/EPIC-7-x')
-    writeWorkItem(directory, { id: 'EPIC-7', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-7', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-7] spec')
     push(directory, 'fork', 'epic/EPIC-7-x')
     git(directory, 'switch', '-q', 'main')
@@ -281,7 +281,7 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     addRemote(directory, 'origin')
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'push', '-q', '-u', 'origin', EPIC_BRANCH)
     pointTo(directory, 'EPIC-1')
@@ -311,7 +311,7 @@ describe('atelier base --json: bases without a remote, missing or without a merg
   it('enfant d’un EPIC dont la branche d’intégration n’existe ni en local ni sur son remote : pas de ref, l’erreur missing, pas de base de fusion [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
     addRemote(directory, 'origin')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
@@ -352,11 +352,11 @@ describe('atelier base --json: the version of an EPIC read on the current branch
     addRemote(directory, 'origin')
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'push', '-q', '-u', 'origin', EPIC_BRANCH)
     // The local integration branch, current, is ahead of origin: it is the ref of the rule, and EPIC-1 is done there.
-    writeWorkItem(directory, { id: 'EPIC-1', status: 'done', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', status: 'done', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] done')
 
     assert.deepEqual(baseOf(directory, '--no-parent').epics, [])
@@ -367,7 +367,7 @@ describe('atelier base --json: the version of an EPIC kept on its integration br
   it('l’option déclarée sur main mais retirée dans la version retenue de sa branche d’intégration : l’EPIC n’est pas listé [TEC-96 AC-3]', () => {
     const directory = makeRepository('main')
     addRemote(directory, 'origin')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)

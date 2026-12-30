@@ -189,13 +189,13 @@ describe('contract of atelier overview --json', () => {
 })
 
 describe('codes declared in the contract of atelier overview --json', () => {
-  it('le type porte les étapes d’un chantier, dont work-item-review, et la cause d’un chantier illisible nomme la clé language ou slice [FEAT-62 AC-13, AC-14]', () => {
+  it('le type porte les étapes d’un chantier, dont work-item-review, et la cause d’un chantier illisible nomme la clé en cause [FEAT-62 AC-13, AC-14]', () => {
     const text = readFileSync(typesPath, 'utf8')
     const codesOf = (type, key) => [...(declarationOf(text, type).match(new RegExp(`^ {2}${key}: (.*)$`, 'm'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])
     assert.deepEqual(codesOf('OverviewWorkItem', 'step').sort(), [
       'abandoned', 'build', 'done', 'draft', 'epic-abandon', 'epic-children', 'epic-close', 'plan', 'reviewed', 'tests', 'unreadable', 'work-item-review',
     ])
-    assert.deepEqual(codesOf('OverviewUnreadable', 'key').sort(), ['language', 'slice'])
+    assert.match(declarationOf(text, 'OverviewUnreadable'), /^ {2}key: string$/m)
   })
 
   it('le type porte les états d’un chantier, et ses causes ont la forme de celles d’un chantier bloqué [FEAT-143 AC-1]', () => {
