@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: 579ded5
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -275,3 +275,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
 - 2026-12-30 : tests rouverts (gel quitté : 1a96309) : RD35 à RD40, AC-8, AC-9, AC-17, AC-21, AC-37 à AC-42 : cinquième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
 - 2026-12-30 : favoris dans le tableau des chantiers, demandés par l'utilisateur pendant la cinquième série. Pourquoi : suivre quelques chantiers parmi tous demande de les rechercher un par un.
   - AC-43, AC-44 : une étoile par chantier, conservée par le navigateur, et une pastille « Favoris » qui filtre sur elle.
+- 2026-12-30 : tests regelés : 579ded5
