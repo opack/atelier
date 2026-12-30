@@ -141,3 +141,27 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Windows n'a pas été essayé.
 - Bilan de la revue : AC-9 et AC-14 couverts.
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 6 : 2026-12-30
+- Commit revu : e3f67b22ae2e91350a816d08a6e113d7a54a099e
+- Base : c71dc552067a865db8b8b642d5b1c590599f1210
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. La skill `delivered` propose une livraison que la CLI refusera | `plugins/atelier/skills/delivered/SKILL.md` | corrigé (ca833ba) |
+| RD7. « Le calcul précédent » ne désigne plus le bon calcul | `site/reference/limites.md` | corrigé (ca833ba) |
+| RD8. Consigne mal construite pour annuler une déclaration | `site/reference/limites.md` | corrigé (ca833ba) |
+| RD9. Essai d'AC-11 et AC-18 pas fait sous Windows | `spec.md` §7 | reporté (l'utilisateur fait l'essai sous Windows avant de lancer la clôture) |
+
+- Informations :
+  - Fusion avec FEAT-151 : les deux branches portent `SCHEMA_VERSION = 4` avec des contenus différents, sans conflit git ; le second fusionné doit passer à 5 (noté dans `decisions.md`).
+  - Les deux branches ouvrent une section « Mise à jour vers 0.57 » : le numéro du second est à revoir, comme `schemaVersion` dans `commandes.md` et `mises-a-jour.md`.
+  - Le site dit qu'un commit revu absent est demandé au remote ; le code ne le fait que si la récupération du remote a abouti.
+  - La spec ne dit pas que Claude peut invoquer `/atelier:delivered` d'après une phrase : accord de l'utilisateur dans `decisions.md`.
+- Bilan de la revue : AC-11 et AC-18 vérifiés sous Linux.

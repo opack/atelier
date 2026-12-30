@@ -224,7 +224,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : écrit dans la pastille, « livraison non vérifiable : <cause> » l'étirait sur 4 à 7 lignes et gonflait chaque ligne du tableau.
 - Décision : la pastille dit « Clos », le résultat se lit dessous en texte simple.
 - Écarté : tout garder dans la pastille.
-- Conséquence : FEAT-151 retravaille la même page. À la fusion du second des deux chantiers, garder pour la colonne « État » `html: stateHtml(item, e)` et le `centered: true` de FEAT-151 ; le test AC-9 de la page, qui clique sur « Montrer les clos », est à adapter si FEAT-151 a supprimé ce bouton ; `history-command`, `overview-command` et `overview-contract` ont aussi des conflits de tests.
+- Conséquence : FEAT-151 retravaille la même page. À la fusion du second des deux chantiers, garder pour la colonne « État » `html: stateHtml(item, e)` et le `centered: true` de FEAT-151 ; le test AC-9 de la page, qui clique sur « Montrer les clos », est à adapter si FEAT-151 a supprimé ce bouton ; `history-command`, `overview-command` et `overview-contract` ont aussi des conflits de tests. Les deux branches portent aussi `SCHEMA_VERSION = 4` avec des contenus différents, sans conflit git : le second fusionné passe à 5.
 
 ## 2026-12-30 : lignes de livraison de `--html` et `--open`
 - Contexte : AC-14 demande de nommer chaque chantier avec son cas, sans en fixer la forme.
