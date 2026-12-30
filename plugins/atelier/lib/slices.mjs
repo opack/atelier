@@ -7,6 +7,7 @@ import { escapeRegExp, FIXED_NAMES, matchesAny, parseFrontMatter } from './commo
 import { followUpClosingId, resolveTemplate } from './conventions.mjs'
 import { listedCriteria } from './criteria.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
+import { isEpicHeader } from './integration.mjs'
 import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
 import { noSliceProblem, planForm, tddDeclaration } from './slices-plan.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
@@ -102,8 +103,8 @@ export function sliceCriteria(workItem) {
 // for it there, for an EPIC and for a SPIKE without TDD.
 export function planChoiceOf(workItem, agent) {
   const data = workItem?.spec?.data ?? {}
-  const { model, slice } = sliceState(workItem)
-  if ((data.type ?? '').toUpperCase() === 'EPIC' || model === 'none') {
+  const { model: sliceModel, slice } = sliceState(workItem)
+  if (isEpicHeader(data) || sliceModel === 'none') {
     return null
   }
   const { slices, workItemReview } = planForm(workItem.plan, workItemVocabulary(data))
