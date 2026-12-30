@@ -7,9 +7,9 @@ import { CLOSED_STATUSES, headerOf, parseRelations } from './relations.mjs'
 
 // ---------- Integration branch ----------
 
-export const INTEGRATION_FIELD = 'epic_delivery'
+export const EPIC_DELIVERY_FIELD = 'epic_delivery'
 
-const OPTION_VALUES = ['whole', 'by_lot']
+export const EPIC_DELIVERY_VALUES = ['whole', 'by_lot']
 
 export function isEpicHeader(data) {
   return (data?.type ?? '').toUpperCase() === 'EPIC'
@@ -17,7 +17,7 @@ export function isEpicHeader(data) {
 
 // Whether the header declares the option; an absent or empty value means `by_lot`.
 export function hasIntegrationBranch(data) {
-  return isEpicHeader(data) && data?.[INTEGRATION_FIELD] === 'whole'
+  return isEpicHeader(data) && data?.[EPIC_DELIVERY_FIELD] === 'whole'
 }
 
 // Whether the work item `id` has the option in the header of the current tree, otherwise of the
@@ -26,17 +26,27 @@ export function hasIntegrationBranchHere(index, id) {
   return hasIntegrationBranch(headerOf(index.get(id)))
 }
 
+// { key, value } when an EPIC gives the option a value atelier does not know, else null: read as `by_lot`,
+// it would silently change how the EPIC is delivered. On another type nothing reads the option.
+export function epicDeliveryProblem(data) {
+  const value = data?.[EPIC_DELIVERY_FIELD]
+  if (!isEpicHeader(data) || !value || EPIC_DELIVERY_VALUES.includes(value)) {
+    return null
+  }
+  return { key: EPIC_DELIVERY_FIELD, value }
+}
+
 // Problems of the option in a spec header, as a list.
 export function integrationOptionProblems(data) {
-  const value = data?.[INTEGRATION_FIELD]
+  const value = data?.[EPIC_DELIVERY_FIELD]
   if (value === undefined || value === null || value === '') {
     return []
   }
   if (!isEpicHeader(data)) {
-    return [`En-tête : « ${INTEGRATION_FIELD} » ne concerne qu’un EPIC (type : ${data?.type || '?'}) ; retire-le.`]
+    return [`En-tête : « ${EPIC_DELIVERY_FIELD} » ne concerne qu’un EPIC (type : ${data?.type || '?'}) ; retire-le.`]
   }
-  if (!OPTION_VALUES.includes(value)) {
-    return [`En-tête : « ${INTEGRATION_FIELD} » doit valoir whole ou by_lot (valeur : « ${value} »).`]
+  if (epicDeliveryProblem(data)) {
+    return [`En-tête : « ${EPIC_DELIVERY_FIELD} » doit valoir whole ou by_lot (valeur : « ${value} »).`]
   }
   return []
 }

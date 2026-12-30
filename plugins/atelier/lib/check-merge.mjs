@@ -5,7 +5,7 @@
 import { specStatus } from './common.mjs'
 import { headerProblemMessage, unknownKeyProblem } from './header.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
-import { hasIntegrationBranch, integrationBranchName, isEpicHeader } from './integration.mjs'
+import { epicDeliveryProblem, hasIntegrationBranch, integrationBranchName, isEpicHeader } from './integration.mjs'
 
 // Names of the work item directories holding one of `files` (paths relative to the repository root).
 export function changedWorkItemDirectories(files, workItemsDir) {
@@ -26,13 +26,13 @@ function isJudged({ directory, data }, base) {
   return hasIntegrationBranch(data) && base !== branch && !base.endsWith(`/${branch}`)
 }
 
-// A spec the pull request changes with an unknown header key cannot be read, so its work item cannot be
-// judged: an EPIC kept on a renamed key would be merged before being closed.
-function unknownKeyRefusal(workItems) {
+// A spec the pull request changes with an unknown header key or EPIC delivery cannot be read, so its work
+// item cannot be judged: an EPIC kept on a renamed key or a former value would be merged before being closed.
+function unreadableSpecRefusal(workItems) {
   const problems = workItems
     .filter(({ specChanged }) => specChanged)
     .flatMap(({ data, specFile }) => {
-      const problem = unknownKeyProblem(data)
+      const problem = unknownKeyProblem(data) ?? epicDeliveryProblem(data)
       return problem ? [headerProblemMessage(specFile, problem)] : []
     })
   return problems.length ? `Fusion refusée : la PR porte du code et modifie une spec illisible. ${problems.join(' ')} Corrige-la à la main avant de fusionner.` : null
@@ -43,9 +43,9 @@ function unknownKeyRefusal(workItems) {
 // directory it changes.
 export function checkMergeRefusal({ codeFiles, workItems, base }) {
   if (codeFiles.length === 0) return null
-  const unreadable = unknownKeyRefusal(workItems)
-  if (unreadable) {
-    return unreadable
+  const unreadableRefusal = unreadableSpecRefusal(workItems)
+  if (unreadableRefusal) {
+    return unreadableRefusal
   }
   const judged = workItems
     .filter((workItem) => isJudged(workItem, base))

@@ -7,7 +7,7 @@ import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { nonCodePaths } from './common-code-paths.mjs'
 import { configFile } from './companion.mjs'
 import { headerProblem, headerProblemMessage, unknownKeyProblem } from './header.mjs'
-import { INTEGRATION_FIELD } from './integration.mjs'
+import { EPIC_DELIVERY_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
@@ -29,7 +29,7 @@ export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at
 // the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
 // directory and the next step; `epic_delivery` decides the base of the EPIC's children; `language` is
 // the one the signed documents are written in.
-const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', INTEGRATION_FIELD, 'language']
+const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', EPIC_DELIVERY_FIELD, 'language']
 
 // A document of the atelier root as the messages name it: absolute with a companion.
 function shownDocumentPath(config, path) {
@@ -103,8 +103,8 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   if (frozenChanges.includes('tdd')) {
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « tdd » ne change plus que par « atelier set-tdd <yes|no> <raison> », tracé en amendement.`
   }
-  if (frozenChanges.includes(INTEGRATION_FIELD)) {
-    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « ${INTEGRATION_FIELD} » ne change plus après la signature (les enfants de l’EPIC en dépendent). Si c’est vraiment nécessaire, abandonne cet EPIC et ouvre-en un nouveau.`
+  if (frozenChanges.includes(EPIC_DELIVERY_FIELD)) {
+    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « ${EPIC_DELIVERY_FIELD} » ne change plus après la signature (les enfants de l’EPIC en dépendent). Si c’est vraiment nécessaire, abandonne cet EPIC et ouvre-en un nouveau.`
   }
   if (frozenChanges.includes('language')) {
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « language » ne s’ajoute, ne change ni ne se retire après la signature (les documents du chantier sont écrits dans cette langue). Si c’est vraiment nécessaire, abandonne ce chantier et ouvre-en un nouveau.`
