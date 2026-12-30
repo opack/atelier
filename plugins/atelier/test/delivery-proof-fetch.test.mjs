@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
@@ -72,7 +72,7 @@ describe('reviewed commits absent from the clone, some of them unknown to the re
         reviewedAt('FEAT-4', commits.waiting), reviewedAt('FEAT-5', OTHER_UNKNOWN_COMMIT),
       ])
       const refsBefore = refsOf(world.project)
-      read = { ...overviewWithFetches(world), refsBefore, refsAfter: refsOf(world.project) }
+      read = { ...overviewWithFetches(world), project: world.project, refsBefore, refsAfter: refsOf(world.project) }
     }
     return read
   }
@@ -87,6 +87,16 @@ describe('reviewed commits absent from the clone, some of them unknown to the re
     // Holds only once the commit has been fetched.
     assert.deepEqual(deliveryIn(model, 'FEAT-2'), PROVEN)
     assert.equal(refsAfter, refsBefore)
+  })
+
+  // Git writes the objects of a small fetch one by one, the commit first: cut there, it would leave a commit without
+  // its files, never asked for again. A pack is kept whole or not at all.
+  it('commit récupéré : gardé dans un paquet avec ses fichiers, jamais comme objet isolé [FEAT-146 AC-17]', () => {
+    const { model, project } = overview()
+    const { squashed } = clientRemote().commits
+    // Holds only once the commit has been fetched.
+    assert.deepEqual(deliveryIn(model, 'FEAT-2'), PROVEN)
+    assert.equal(existsSync(join(project, '.git', 'objects', squashed.slice(0, 2), squashed.slice(2))), false, `${squashed} est un objet isolé`)
   })
 
   it('commit introuvable même sur le remote : livraison non vérifiable, cause dite une fois pour ces seuls chantiers [FEAT-146 AC-3]', () => {
