@@ -116,3 +116,27 @@ describe('write guard on the code of a signed work item with an unknown header k
     assertRefusedForKey({}, 'test/app.test.mjs', 'tests à écrire')
   })
 })
+
+describe('write guard on the base declared by a signed spec', () => {
+  // [label, header before, header after]
+  const CHANGES = [
+    ['changée', { branch_base: 'dev' }, { branch_base: 'release/1.x' }],
+    ['ajoutée', {}, { branch_base: 'release/1.x' }],
+    ['retirée', { branch_base: 'dev' }, {}],
+  ]
+
+  it('branch_base se modifie avec une entrée d’amendement [FEAT-152 AC-10]', () => {
+    for (const [label, before, after] of CHANGES) {
+      const { allowed, reason } = decideEdit(epicSpec({ header: before }), epicSpec({ header: after, entries: `${FIRST_ENTRY}${NEW_ENTRY}` }))
+      assert.equal(allowed, true, `${label} : ${reason}`)
+    }
+  })
+
+  it('sans entrée d’amendement, la modification de branch_base est refusée et l’entrée demandée [FEAT-152 AC-10]', () => {
+    for (const [label, before, after] of CHANGES) {
+      const { allowed, reason } = decideEdit(epicSpec({ header: before }), epicSpec({ header: after }))
+      assert.equal(allowed, false, label)
+      assert.match(reason, /entrée « - AAAA-MM-JJ/, label)
+    }
+  })
+})
