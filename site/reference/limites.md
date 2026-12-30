@@ -205,9 +205,9 @@ Une spec signée ne repasse jamais en brouillon : sinon, il suffirait de la repa
 
 ### La version de git
 
-La détection du code du chantier (revue obsolète, tranche vide, prochaine étape) ignore le code que la branche par défaut apporte par une fusion : seule compte la résolution de la fusion. Ce calcul utilise `git log --diff-merges=remerge`, qui ne garde d’un commit de fusion que ce qui diffère de la fusion automatique ; cette option date de git 2.36.
-
 atelier demande git 2.39 ou plus récent : la [preuve de livraison en compagnon](../projet/compagnon#livraison-chez-le-client) simule toutes ses fusions en un seul appel, `git merge-tree --stdin`, apparu dans cette version.
+
+La détection du code du chantier (revue obsolète, tranche vide, prochaine étape) ignore le code que la branche par défaut apporte par une fusion : seule compte la résolution de la fusion. Ce calcul utilise `git log --diff-merges=remerge`, qui ne garde d’un commit de fusion que ce qui diffère de la fusion automatique ; cette option date de git 2.36.
 
 Sans référence connue de la branche par défaut, ou quand la branche par défaut contient déjà des commits du chantier depuis le début (branche courante = branche par défaut, branche déjà fusionnée dans `main`, fusion de `main` en avance rapide), atelier revient au calcul précédent : une fusion de la branche par défaut compte alors comme du code du chantier, et rend la revue obsolète.
 
@@ -296,7 +296,7 @@ Cas d’une livraison non vérifiable, ou d’une recherche qui n’aboutit pas 
 Autres limites :
 
 - **Pilote de fusion du client** (`merge=ours` dans ses attributs git, par exemple) : il s’applique à la fusion simulée, et un code jamais fusionné peut passer pour livré.
-- **Déclaration** : rien ne la vérifie, et aucune commande ne l’annule. Faite par erreur, l’utilisateur retire à la main la ligne `delivered_at` de la spec, puis commite.
+- **Déclaration** : rien ne la vérifie, et aucune commande ne l’annule. Pour corriger une déclaration faite par erreur, retirer à la main la ligne `delivered_at` de la spec, puis commiter et pousser le compagnon.
 - **PR du client** : elle n’est pas lue. Rien ne distingue une PR ouverte, fermée sans fusion ou jamais créée.
 - **Fichiers laissés dans le dépôt du client** : la recherche ajoute des objets git sans référence, et une récupération coupée laisse un fichier temporaire. `git gc --prune=now` les retire.
 

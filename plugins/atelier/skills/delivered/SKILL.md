@@ -11,8 +11,10 @@ Arguments reçus : `$ARGUMENTS`
 
 La déclaration fait foi sans que rien la vérifie, et aucune commande ne l'annule : elle ne porte que sur les chantiers que l'utilisateur désigne. Rien n'est écrit chez le client.
 
-1. **Si l'utilisateur n'a pas tapé la commande lui-même** (tu l'invoques d'après une phrase), n'écris rien sans son oui. Lis la clé `delivered_at` dans l'en-tête de la spec (`atelier path <ID>` en donne le dossier) : si elle est remplie, dis que la livraison est déjà enregistrée et arrête-toi. Sinon, propose en une ligne de l'enregistrer et arrête-toi ; ne passe à l'étape 3 que sur un oui explicite à cette question.
-2. Sans identifiant dans les arguments, demande lesquels.
+1. Sans identifiant (ni dans les arguments, ni dans la phrase de l'utilisateur), demande lesquels.
+2. **Si l'utilisateur n'a pas tapé la commande lui-même** (tu l'invoques d'après une phrase), n'écris rien sans son oui :
+   - si le `mode` d'`atelier status --json` n'est pas `companion`, ne propose rien : dis en une ligne que sans compagnon « Livré » se déduit de la branche par défaut, et arrête-toi ;
+   - sinon, lis `status` et `delivered_at` dans l'en-tête de chaque spec (`atelier path <ID>` en donne le dossier). Dis lesquels ne sont pas clos (`done`) ou sont déjà enregistrés, propose en une ligne d'enregistrer les autres seulement, et arrête-toi (aucun autre : arrête-toi sans rien proposer). Ne passe à l'étape 3 que sur un oui explicite à cette question.
 3. Lance une seule fois `atelier record-delivery <ID>…` avec tous les identifiants, chacun une seule fois. En cas de refus (code non nul), rien n'est écrit : relaie le message tel quel et arrête-toi.
 4. La commande affiche le chemin de chaque spec écrite, une ligne par identifiant, dans leur ordre. Pour chaque chantier, lance :
 
