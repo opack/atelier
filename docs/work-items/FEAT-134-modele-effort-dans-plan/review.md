@@ -142,3 +142,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Bilan : plans illisibles d'autres chantiers signés à ce jour : FEAT-110, FEAT-146, FEAT-147, FEAT-151 et FEAT-152 ; la liste du §3 de la spec a vieilli.
 - Bilan de la revue : aucun point ; sur ce dépôt, seuls les chantiers signés au plan illisible changent d'étape dans `atelier list`.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 5 : 2026-12-30
+- Commit revu : e0245473fbff82bda3915241f97e8b1db72777ae
+- Base : a562d4c2c33a023df19faeca2a84b042e60f8a82
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - L'arrêt d'`agent-settings` sur un compagnon inutilisable (`decisions.md`, 2026-12-30) n'a pas de test : cas rare, hors des AC.
+  - `sliceCriteria`, `planProblems` et `checkPlanValues` (`lib/slices.mjs`) comparent encore le type EPIC à la main, alors qu'`isEpicHeader` existe : antérieur à la tranche.
+  - Tranche 6 : `planChoice` (choix du plan) et `planChoices` (valeurs parmi lesquelles choisir) ne diffèrent que d'un « s » ; la skill `plan` dira que `planChoices` ne vient pas du plan.
+- Bilan de la revue : aucun point.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
