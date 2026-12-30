@@ -82,8 +82,8 @@ function gitWithin(directory, limitMs) {
   }
 }
 
-// A read that did not end, which stops the search.
-class ReadCut extends Error {
+// A git command, read or request, that stops the search: its cause is the one of the proofs not given yet.
+class SearchCut extends Error {
   constructor(cause) {
     super(cause)
     this.proofCause = cause
@@ -111,7 +111,7 @@ function simulate(run, lots) {
 const readerOf = (run) => (gitArguments, input) => {
   const { output, cause } = run(gitArguments, input)
   if (cause) {
-    throw new ReadCut(cause)
+    throw new SearchCut(cause)
   }
   return output
 }
@@ -125,7 +125,7 @@ function fetchCommits(run, projectRoot, remote, commits) {
   for (let request = 0; request < MAX_COMMIT_FETCHES && asked.length; request += 1) {
     const { error, cause } = run(commitFetchArguments(remote, asked), undefined, env)
     if (cause === 'timeout') {
-      throw new ReadCut(cause)
+      throw new SearchCut(cause)
     }
     if (!cause) {
       return
@@ -262,7 +262,7 @@ export function deliveryProofs(projectRoot, versions, { referenceRef, remote, li
     const fetchAbsent = remote ? (commits) => fetchCommits(run, projectRoot, remote, commits) : null
     seekProofs(run, referenceRef, pending, proofs, fetchAbsent)
   } catch (error) {
-    if (!(error instanceof ReadCut)) {
+    if (!(error instanceof SearchCut)) {
       throw error
     }
     for (const { id } of pending.filter(({ id }) => !proofs.has(id))) {
