@@ -1,12 +1,14 @@
 // Delivery in a companion: the record-delivery command, which writes the delivery field of the specs and
 // prints the path of every spec it wrote, for the caller to commit; and the reads of git in the project
-// that prove a delivery (rule in ../delivery.mjs).
+// that prove a delivery (rule in ../delivery.mjs), with the request to the remote of the reviewed commits
+// that the clone lacks.
 
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES, parseBatchCheck } from '../common.mjs'
-import { ancestorsOf, awaitsProof, commitsWithFiles, deliveryRefusal, isFullHash, mergeBaseOf, newestHeldByAll, parseGraph, proofsFromSimulations, statesToTry, unverifiable } from '../delivery.mjs'
+import { ancestorsOf, awaitsProof, commitsNotCited, commitsWithFiles, deliveryRefusal, isFullHash, mergeBaseOf, newestHeldByAll, parseGraph, proofsFromSimulations, statesToTry, unverifiable } from '../delivery.mjs'
 import { parseOpenArgument } from '../list-open.mjs'
-import { findProjectRoot, requireConfig, runGit, today } from './common.mjs'
+import { commitFetchArguments } from '../remote.mjs'
+import { findProjectRoot, remoteEnv, requireConfig, runGit, today } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { requireReadableSpec } from './language.mjs'
 import { locateWorkItem } from './list-open.mjs'
@@ -52,26 +54,31 @@ export function commandRecordDelivery(argumentList) {
 
 // ---------- Proof by git ----------
 
-// Time limit of the whole search of the proofs.
+// Time limit of the whole search of the proofs, the request of the absent commits included.
 const PROOF_LIMIT_MS = 10000
+
+// Most requests of absent commits to the remote: git may name a single unknown commit per refused request.
+const MAX_COMMIT_FETCHES = 8
 
 const inputLines = (lines) => lines.map((line) => `${line}\n`).join('')
 
-// Git in `directory` until the deadline, `limitMs` from now: (arguments, standard input) → { output, cause },
-// `cause` being null, 'timeout' or 'git-failed', and `output` what git printed even then.
+// Git in `directory` until the deadline, `limitMs` from now: (arguments, standard input, environment) →
+// { output, error, cause }, `cause` being null, 'timeout' or 'git-failed', `output` what git printed even
+// then, and `error` its error output.
 function gitWithin(directory, limitMs) {
   const deadline = performance.now() + limitMs
-  return (gitArguments, input) => {
+  return (gitArguments, input, env) => {
     // Never 0, which would mean no limit.
     const timeout = Math.ceil(deadline - performance.now())
     if (timeout <= 0) {
-      return { output: '', cause: 'timeout' }
+      return { output: '', error: '', cause: 'timeout' }
     }
-    const result = runGit(directory, gitArguments, { input, timeout, maxBuffer: 256 * 1024 * 1024 })
+    const result = runGit(directory, gitArguments, { env, input, timeout, maxBuffer: 256 * 1024 * 1024 })
+    const printed = { output: result.stdout ?? '', error: result.stderr ?? '' }
     if (result.error?.code === 'ETIMEDOUT') {
-      return { output: result.stdout ?? '', cause: 'timeout' }
+      return { ...printed, cause: 'timeout' }
     }
-    return { output: result.stdout ?? '', cause: result.error || result.status !== 0 ? 'git-failed' : null }
+    return { ...printed, cause: result.error || result.status !== 0 ? 'git-failed' : null }
   }
 }
 
@@ -109,12 +116,42 @@ const readerOf = (run) => (gitArguments, input) => {
   return output
 }
 
-// Asks git for the reference branch and the reviewed commits of `pending`: { tip, present }, `tip` being
-// the present state of the branch ({ commit, tree }) and `present` the work items whose commit is found,
-// the others given their proof in `proofs`.
-function findCommits(read, referenceRef, pending, proofs) {
+// Asks `remote` for `commits`, absent from the clone, by `run` in the project `projectRoot`. A refusal fails
+// the whole request: the commits it cites are left out and the others asked again. Stops the search at the
+// deadline; any other failure leaves the commits absent.
+function fetchCommits(run, projectRoot, remote, commits) {
+  const env = remoteEnv(projectRoot)
+  let asked = commits
+  for (let request = 0; request < MAX_COMMIT_FETCHES && asked.length; request += 1) {
+    const { error, cause } = run(commitFetchArguments(remote, asked), undefined, env)
+    if (cause === 'timeout') {
+      throw new ReadCut(cause)
+    }
+    if (!cause) {
+      return
+    }
+    const others = commitsNotCited(asked, error)
+    // A failure that cites none of them would only happen again.
+    if (others.length === asked.length) {
+      return
+    }
+    asked = others
+  }
+}
+
+// Asks git for the reference branch and the reviewed commits of `pending`, those it lacks being first given
+// to `fetchAbsent` (absent when no remote is to be asked): { tip, present }, `tip` being the present state
+// of the branch ({ commit, tree }) and `present` the work items whose commit is found, the others given
+// their proof in `proofs`.
+function findCommits(read, referenceRef, pending, proofs, fetchAbsent) {
   const commits = [referenceRef, ...pending.map(({ commit }) => commit)].map((name) => `${name}^{commit}`)
-  const [tree, tip, ...found] = parseBatchCheck(read(['cat-file', '--batch-check'], inputLines([`${referenceRef}^{tree}`, ...commits])))
+  const lookUp = () => parseBatchCheck(read(['cat-file', '--batch-check'], inputLines([`${referenceRef}^{tree}`, ...commits])))
+  let [tree, tip, ...found] = lookUp()
+  const absent = pending.filter((_, position) => !found[position]).map(({ commit }) => commit)
+  if (absent.length && fetchAbsent) {
+    fetchAbsent(absent)
+    found = lookUp().slice(2)
+  }
   const present = []
   pending.forEach(({ id }, position) => {
     if (found[position]) {
@@ -182,10 +219,10 @@ function lotsToSimulate(read, graph, tip, based) {
 }
 
 // Fills `proofs` with the answer of git for every work item of `pending` ([{ id, commit }]), in a number
-// of git processes that does not grow with them (ADR 0041).
-function seekProofs(run, referenceRef, pending, proofs) {
+// of git processes that does not grow with them (ADR 0041), the requests of absent commits being bounded.
+function seekProofs(run, referenceRef, pending, proofs, fetchAbsent) {
   const read = readerOf(run)
-  const { tip, present } = findCommits(read, referenceRef, pending, proofs)
+  const { tip, present } = findCommits(read, referenceRef, pending, proofs, fetchAbsent)
   if (!present.length) {
     return
   }
@@ -201,9 +238,10 @@ function seekProofs(run, referenceRef, pending, proofs) {
 
 // The proofs of delivery of the work items of `versions` ([{ id, data }]) that await one, sought in the
 // project `projectRoot`: Map id → { code: 'proven' | 'not-proven' } or { code: 'unverifiable', cause }.
-// `referenceRef` is the full ref of the reference branch, undefined when unknown. Never throws for git:
+// `referenceRef` is the full ref of the reference branch, undefined when unknown; `remote`, the one asked
+// for the reviewed commits absent from the clone, null or undefined to ask none. Never throws for git:
 // after `limitMs`, or a failure of git, the proofs already given stand and the others are unverifiable.
-export function deliveryProofs(projectRoot, versions, { referenceRef, limitMs = PROOF_LIMIT_MS }) {
+export function deliveryProofs(projectRoot, versions, { referenceRef, remote, limitMs = PROOF_LIMIT_MS }) {
   const proofs = new Map()
   const pending = []
   for (const { id, data } of versions.filter(({ data }) => awaitsProof(data))) {
@@ -220,7 +258,9 @@ export function deliveryProofs(projectRoot, versions, { referenceRef, limitMs = 
     return proofs
   }
   try {
-    seekProofs(gitWithin(projectRoot, limitMs), referenceRef, pending, proofs)
+    const run = gitWithin(projectRoot, limitMs)
+    const fetchAbsent = remote ? (commits) => fetchCommits(run, projectRoot, remote, commits) : null
+    seekProofs(run, referenceRef, pending, proofs, fetchAbsent)
   } catch (error) {
     if (!(error instanceof ReadCut)) {
       throw error

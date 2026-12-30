@@ -101,6 +101,13 @@ export function fetchPlan({ remote, remotes, branch }) {
   return { args: ['fetch', '--quiet', '--no-prune', remote], timeout: FETCH_LIMIT_MS, reason: null, message: null }
 }
 
+// The fetch of `commits` (full hashes) from `remote`, as the arguments of git: it adds objects only. No ref is
+// created, moved or pruned (`--refmap=`: none by the configured refspecs either), FETCH_HEAD is not written, and
+// neither tags nor submodules are fetched.
+export function commitFetchArguments(remote, commits) {
+  return ['fetch', '--quiet', '--no-prune', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--refmap=', remote, ...commits]
+}
+
 // Why a fetch of `remote` did not end: `result` is { status, stderr, error } of its process. A timeout gives no message
 // of git to cite and keeps the remedy of a manual fetch; the error of git is cited, credentials masked.
 // → { outcome: 'timeout' | 'failed', message }.

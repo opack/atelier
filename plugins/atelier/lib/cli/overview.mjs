@@ -13,7 +13,7 @@ import { deliveryProofs } from './delivery.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { clearBaseRefCache, currentBranch } from './identifiers.mjs'
-import { fetchRemote } from './remote.mjs'
+import { defaultBranchRemote, fetchRemote } from './remote.mjs'
 import { readProjectRefs, readWorkItemIndex } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
 import { problemsInputs, referenceFromRefs } from './problems.mjs'
@@ -89,9 +89,13 @@ export async function commandOverview(argumentList) {
   const projectBranches = project
     ? { refs: project.branchRefs, referenceBranch: referenceFromRefs(projectRoot, project.branchRefs, project.symrefs) }
     : { refs: branchRefs, referenceBranch }
-  // In a companion, git is asked whether the code of the done work items reached the reference branch.
+  // In a companion, git is asked whether the code of the done work items reached the reference branch. The
+  // remote is asked for the commits that the clone lacks only when the fetch above reached it.
   const proofs = project
-    ? deliveryProofs(projectRoot, versions, { referenceRef: fullRefOf(project.branchRefs, projectBranches.referenceBranch) })
+    ? deliveryProofs(projectRoot, versions, {
+      referenceRef: fullRefOf(project.branchRefs, projectBranches.referenceBranch),
+      remote: fetched.outcome === 'done' ? defaultBranchRemote(projectRoot).remote : null,
+    })
     : new Map()
   for (const line of unverifiableWarnings(proofs)) {
     console.error(line)

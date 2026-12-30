@@ -69,6 +69,13 @@ export function isFullHash(value) {
   return /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(value ?? '')
 }
 
+// Those of `commits` that `message`, the error of a refused fetch, does not cite, whatever its wording. The
+// case is ignored: git cites a hash in lower case.
+export function commitsNotCited(commits, message) {
+  const cited = new Set(message.toLowerCase().match(/[0-9a-f]{40,}/g))
+  return commits.filter((commit) => !cited.has(commit.toLowerCase()))
+}
+
 // The graph printed by `git rev-list --parents`: Map commit → parents.
 export function parseGraph(output) {
   return new Map(output.split('\n').filter(Boolean).map((line) => {
