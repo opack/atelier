@@ -385,3 +385,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Choisir un sous-onglet ne fait pas défiler la page, sa barre sortirait de l'écran ; revenir à « Incohérences » par son onglet rouvre « Chantiers à l'arrêt », l'adresse portant seule le sous-onglet.
 - Les pastilles des relations ont une majuscule, les cellules du tableau restent en minuscules : elles se lisent dans la phrase de la ligne.
 - Le total de « Lignes affichées » est écrit par le script d'après les lignes présentes, pour tous les tableaux.
+
+## 2026-12-30 (Claude) : formes de la septième série d'ajustements
+- RD56 : le badge se calcule de la teinte de la pastille, assombrie et avivée ; sur une pastille foncée, une teinte bien plus sombre est donnée à part (`#660000` pour « Bloqué », choisi parmi cinq essais). Écarté : mêler la couleur à du noir, qui la grise.
+- RD59 : seul le tri par favoris se rejoue quand une étoile change ; écarté : rejouer tout tri, aucune autre colonne ne changeant sans régénération.
+- RD62 : orange pour « dépend de », violet pour « a pour parent », turquoise pour « a pour origine », rose pour « remplace » ; le style des traits du graphe reste. Écarté : reprendre des teintes d'état, qui diraient autre chose.
+- RD63 : « Effacer les tris » vide aussi les champs des en-têtes, comme demandé, et le dit au survol ; écarté : le faire dire au libellé, trop long pour l'utilisateur.
+- RD63 : une icône à petite croix, une barre rendant l'icône de tri illisible à cette taille.
