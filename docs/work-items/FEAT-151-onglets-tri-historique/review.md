@@ -214,3 +214,31 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Contraste des pastilles mesuré : 6,16 au moins (AA demande 4,5). RD26 vérifié avec une vraie barre de défilement.
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la quatrième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD26 à RD32 réalisés, sans régression. RD35 à RD41 viennent de l'utilisateur, en essayant la page corrigée.
+
+## Revue 6 : chantier : 2026-12-30
+- Commit revu : 5b792e0bd16c6370cef3dc8722680dee29b360e5
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 5 : b5546ba (RD33, RD34), 579ded5 et 7a35aa6 (tests), de1b34d (RD35 à RD41)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD42. Le site dit encore `problems` identique à la sortie de `list --problems` | `site/reference/commandes.md` | corrigé (76e2594) |
+| RD43. Cinq commentaires mal recoupés | `plugins/atelier/lib/`, `plugins/atelier/types/overview.d.ts` | corrigé (76e2594) |
+| RD44. « Sans chantier (1 derniers jours) » quand `historyDays` vaut 1 | `plugins/atelier/lib/overview-page-history.mjs` | corrigé (76e2594) |
+| RD45. Commit 2b3ffb4 au nom d'EPIC-73 et non de FEAT-151 | commit 2b3ffb4 | exception acceptée (Claude, même cas que RD3) |
+| RD46. En contraste élevé, le bouton de filtre est vide et sa marque disparaît | `plugins/atelier/lib/overview-page-table.mjs` | corrigé (76e2594) |
+| RD47. Support de `<select>` resté dans le document de test, sans usage | `plugins/atelier/test/helpers-overview-nodes.mjs` | reporté (Claude, vers les suites du bilan : une réouverture pèse plus que ces quelques lignes) |
+
+- Informations :
+  - Un EPIC saisi qui ne correspond à rien rétrécit le tableau, et le cadre se déplace sous la saisie.
+  - À 360 px de large, la liste d'un champ dépasse à droite.
+  - Avec `--html` hors du dépôt, les liens relatifs contiennent le chemin du dossier personnel : à savoir avant d'envoyer la page.
+  - Le lot 8 (page publiée) devra choisir sa propre base pour les liens « Revue » et « Bilan ».
+  - Vérifié dans Chromium ; Firefox et Safari non vérifiés, stockage local des pages `file://` compris.
+- Bilan de la revue : revue demandée par la cinquième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD33 à RD41 réalisés, sans régression. Les corrections de RD42 à RD46 n'ont pas été relues.

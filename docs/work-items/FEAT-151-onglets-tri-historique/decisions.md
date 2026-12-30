@@ -355,3 +355,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-30 (Claude) : relecture des deux tests rouverts (TD29)
 - TD29, une étoile retirée dans un onglet, ou mise dans les deux, n'est pas couverte : retenu, un test ajouté.
+
+## 2026-12-30 (Claude) : décisions de la revue 6 (RD45, RD46, RD47)
+- RD45, commit 2b3ffb4 au nom d'EPIC-73 : exception acceptée, comme RD3 ; le corriger demanderait un push forcé.
+- RD46, bouton de filtre vide en contraste élevé : corrigé par une règle de style, la marque étant une bordure (un contour se confondait avec le focus) ; écarté : documenter la limite, qui coûte autant.
+- RD47, support de `<select>` resté dans le document de test : contrairement à l'entrée « tests de la cinquième série », il n'est pas parti à la réouverture suivante ; il devient une suite du bilan. Écarté : une réouverture, une relecture et un gel pour une quinzaine de lignes mortes.
