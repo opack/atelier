@@ -278,3 +278,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD21, espace sous le bandeau : le défilement s'arrête 1rem plus bas ; écarté : une marge en haut de chaque section, qui s'ajouterait à celle de l'ouverture.
 - RD22, sélection de texte dans le panneau : « en dehors » se juge à l'enfoncement de la souris ; écarté : ignorer le clic quand une sélection est en cours. Un clic droit dehors ferme donc aussi le panneau, et activer au clavier un bouton hors du panneau ne le ferme plus. Vérifié dans Chromium, sans test nouveau, qui aurait demandé de rouvrir les tests pour un geste rare.
 - RD20, RD21 et RD22 n'ont pas été relus par une nouvelle revue.
+
+## 2026-12-30 (Claude) : formes de la troisième série d'ajustements
+- RD23 : la règle `[<ID>]` s'ajoute à `commitFormat`, qui passe d'abord ; écarté : la seule règle `[<ID>]`, qui ferait perdre son historique à un projet au format `<ID>: <description>`. Elle vaut aussi quand `commitFormat` vaut `null`.
+- RD23 : fonction à part dans `conventions.mjs`, utilisée par le seul historique ; écarté : élargir `subjectIdentifier`, dont dépendent les contrôles de commit et la numérotation.
+- RD24 : teintes vives pour « Hors chantier » et « Débrayage », claires et distinctes pour les réservations et les fusions, contraste AA.
+- RD25 : retour de `matchesIdentifier` à la forme de la saisie, sans la liste des identifiants présents ; la liste du champ garde la règle de mots.

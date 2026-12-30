@@ -146,10 +146,12 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | RD20. Un commentaire mal coupé | `plugins/atelier/lib/overview-page.mjs` | corrigé (052c1f7) |
 | RD21. Le contenu d'un onglet se colle sous le bandeau après un clic sur l'onglet | `plugins/atelier/lib/overview-page.mjs` | corrigé (052c1f7) |
 | RD22. Sélectionner du texte du panneau et relâcher la souris dehors le ferme | `plugins/atelier/lib/overview-history-script.mjs` | corrigé (052c1f7) |
+| RD23. Commits qui nomment leur chantier hors de `commitFormat` montrés « Hors chantier » (7 sur 9 ; demande de l'utilisateur) | `plugins/atelier/lib/history.mjs` | spec amendée (AC-31) |
+| RD24. Même couleur pour plusieurs types de « Sans chantier » (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-history.mjs` | spec amendée (AC-28) |
+| RD25. « feat-11 » montre aussi FEAT-111 dans le tableau (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | spec amendée (AC-20, AC-27) |
 
 - Informations :
   - Sans JavaScript, la colonne « À l'arrêt » reste vide ; la date du dernier commit et le seuil restent lisibles.
   - Les colonnes sans tri du tableau « Sans chantier » portent `aria-sort="none"`, sans effet pratique.
-  - La plupart des lignes « Hors chantier » de ce dépôt sont des PR fusionnées en squash, au titre `[<ID>] …`, que `commitFormat` ne reconnaît pas (constat de Claude dans la page) : question posée à l'utilisateur.
   - AC-1, AC-7, AC-20, AC-22, AC-24, AC-27, AC-28 et AC-30 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
-- Bilan de la revue : revue demandée par la seconde série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD15 à RD19 réalisés, sans régression.
+- Bilan de la revue : revue demandée par la seconde série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD15 à RD19 réalisés, sans régression. RD23 à RD25 viennent de l'utilisateur, en essayant la page corrigée.
