@@ -192,3 +192,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - EPIC-68 : AC-7 et « Coût en code » incomplets, renvoi à l'ADR 0006 dépassé ; laissés.
 - Bilan de la revue : aucun bloquant ; RD21 corrigé, sans seconde revue (choix de l'utilisateur, une phrase).
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-30
+- Commit revu : c22c43843d6ea998aa28a4ad956079146f48e857
+- Base : 40d6529323686db6e39d248957c7e1b94d579f13
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. La correction de RD21 coupe la règle sur la valeur invalide | `site/fondations/supervision.md` | corrigé (c2e7c21) |
+| RD23. Commentaire périmé sur la tranche d'un `SPIKE` passée à `build` | `plugins/atelier/lib/agent-settings.mjs` | corrigé (c2e7c21) |
+| RD24. Le commit `bd552f6` (amendement d'EPIC-68) ne suit pas la convention | | exception acceptée (utilisateur : l'AC-22 demande cet amendement ; la limite de `check-commits` est une suite) |
+| RD25. La section « Process » ignore le plan obligatoire | `plugins/atelier/templates/process.md`, `plugins/atelier/templates/en/process.md`, `CLAUDE.md` | corrigé (c2e7c21) |
+
+- Informations :
+  - Parcours éprouvé de bout en bout avec la CLI de la branche (`FEAT` à deux tranches, `FIX`, `SPIKE`), sauf la fin de la clôture.
+  - La clôture se lance avec `minor` : la rupture demande une version mineure, `version.onClose` vaut `patch`.
+- Bilan de la revue : aucun bloquant ; `main` est ensuite fusionné dans la branche (décision de l'utilisateur), une revue 2 porte sur les corrections et la fusion.
