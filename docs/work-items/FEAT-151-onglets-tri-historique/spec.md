@@ -14,8 +14,8 @@ rel_origin: FEAT-143
 spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
-tests_reviewed_at: 2026-12-30
-tests_commit: 579ded5
+tests_reviewed_at: 
+tests_commit: 
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -276,3 +276,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
 - 2026-12-30 : favoris dans le tableau des chantiers, demandés par l'utilisateur pendant la cinquième série. Pourquoi : suivre quelques chantiers parmi tous demande de les rechercher un par un.
   - AC-43, AC-44 : une étoile par chantier, conservée par le navigateur, et une pastille « Favoris » qui filtre sur elle.
 - 2026-12-30 : tests regelés : 579ded5
+- 2026-12-30 : tests rouverts (gel quitté : 579ded5) (Claude) : cas « clic au-dessus du tableau » (AC-39) qui clique un titre masqué par la page ; ajout des favoris de deux onglets (AC-43)

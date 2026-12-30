@@ -342,3 +342,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - TD23, TD24, TD26, TD27, TD28 (lien vers un chantier que la pastille masque, dernière étoile retirée, documents d'un chantier montré depuis sa branche, aucune liste restée à côté d'un champ, un commentaire) : retenus.
 - TD25, un favori clos croisé avec le champ « EPIC » : il reste montré, la pastille « Favoris » levant le masquage des clos comme le fait « Livré ». Écarté : une exception à « clos compris ».
 - Un favori absent d'une génération de la page garde sa place dans le stockage : son étoile revient avec lui.
+
+## 2026-12-30 (Claude) : un cas figé de la cinquième série est faux, corrigé après le code
+- Contexte : `overview-page-column-filters.test.mjs`, cas « clic au-dessus du tableau », clique le titre de la section, que la page masque dès que le script tourne (AC-1) : il échouerait avec tout code.
+- Décision : écrire d'abord tout le code, puis rouvrir les tests une seule fois ; le cas cliquera le nombre de lignes affichées. Écarté : rouvrir aussitôt, au risque de recommencer pour un autre cas que seul le code révèle.
+
+## 2026-12-30 (Claude) : choix du code de la cinquième série
+- L'entonnoir du bouton de filtre est dessiné par le style ; écarté : un SVG, qu'un test figé refuse dans une page sans graphe.
+- `historyDays` invalide se lit dans « Incohérences » de la vue d'ensemble, pas dans `atelier list --problems`, qui n'a pas d'historique.
+- RD41 : un clic sur une étoile repart de la liste conservée, pour que deux onglets de la même page ne s'effacent pas leurs favoris ; écarté : synchroniser l'affichage entre onglets.
+- Laissés en l'état : le cadre de filtre reste ouvert quand on en sort par Tab ; un `historyDays` de l'ordre du milliard fait échouer la commande.
