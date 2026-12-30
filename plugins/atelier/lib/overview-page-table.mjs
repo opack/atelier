@@ -1,7 +1,7 @@
-// What the tables of the overview page share (FEAT-143): the cells, the headers, the filter bar and the
-// lines around them. Pure: `e` (escaping) and `link` (escaping, then linking the identifiers) are given by
+// What the tables of the overview page share (FEAT-143): the cells, the headers, the counters, the filter bar
+// and the lines around them. Pure: `e` (escaping) and `link` (escaping, then linking the identifiers) are given by
 // the page. The `data-` attributes are read by `startTable` (overview-table-script.mjs), which activates the
-// controls: without it, the headers are disabled and the filter bar is hidden.
+// controls: without it, the headers and the counters are disabled and the filter bar is hidden.
 
 import { WORK_ITEM_TYPES } from './common.mjs'
 import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
@@ -11,9 +11,21 @@ export const TABLE_STYLE = [
   '.identifier,.date{white-space:nowrap}',
   '.centered{text-align:center}',
   'td ul{margin:0;padding-left:1rem}',
+  '.centered ul{padding:0;list-style-position:inside}',
+  '[data-counters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
+  // A counter takes the color of its class, neutral without one; the chosen ones are ringed and bold.
+  '.counter{font:inherit;border:1px solid #888;border-radius:1rem;padding:.1rem .6rem;background:var(--pill,#eee);color:var(--pill-text,#111);cursor:pointer}',
+  '.counter:disabled{cursor:default}',
+  // A count of zero looks inactive, unless the counter is chosen; without the script, the other disabled
+  // counters keep their color.
+  '.counter[data-count="0"][aria-pressed=false]{background:transparent;color:#595959;border-style:dashed}',
+  '.counter[aria-pressed=true]{box-shadow:0 0 0 3px #222;font-weight:bold}',
   '[data-filters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
   // The list of a field opens under it, above the table, and scrolls when it is long.
-  '.choices{position:relative;display:inline-flex;align-items:center;gap:.15rem}',
+  // Its arrow lies inside the field, on the right, where the typed text does not go.
+  '.choices{position:relative;display:inline-flex}',
+  '.choices input{padding-right:1.75rem}',
+  '.choices button{position:absolute;right:1px;top:1px;bottom:1px;width:1.5rem;padding:0;background:none;border:0;cursor:pointer}',
   '[role=listbox]{position:absolute;top:100%;left:0;z-index:1;margin:0;padding:0;list-style:none;width:max-content;max-width:min(28rem,90vw);max-height:16rem;overflow-y:auto}',
   '[role=listbox]{background:#fff;border:1px solid #555;box-shadow:0 2px 8px #0004}',
   '[role=option]{padding:.2rem .5rem;cursor:pointer}',
@@ -24,6 +36,8 @@ export const TABLE_STYLE = [
   'th button{font:inherit;color:inherit;text-align:left;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}',
   'th button:disabled{color:inherit;cursor:default}',
   'th button::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
+  // In a centered column, the same place on the other side keeps the title over its cells.
+  '.centered>button::before{content:"";display:inline-block;margin-right:.35em;border-inline:.3em solid transparent}',
   // Among several keys, the arrow is on the active one only.
   'th[aria-sort=ascending] button:not([aria-pressed=false])::after{border-bottom:.45em solid}',
   'th[aria-sort=descending] button:not([aria-pressed=false])::after{border-top:.45em solid}',
@@ -153,6 +167,24 @@ export function tableHtml({ columns, titles, rows, controls, noResult, id }, e) 
   return `<div data-table>${controls}${resultHtml(rows.length, e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
 }
 
+// The counter of the choice [value, text] of the filter `key`, inactive until the script runs.
+function counterHtml(key, [value, text], count, colors, e) {
+  const color = colors ? ` ${colors}-${e(value)}` : ''
+  const attributes = `class="counter${color}" data-counter="${key}" value="${e(value)}" data-count="${count}"`
+
+  return `<button type="button" ${attributes} aria-pressed="false" disabled>${e(text)} <span>${count}</span></button>`
+}
+
+// The counters of the filter `key`, one by choice [value, text]. `values`: the value of each row that the
+// opening would show if the counter of that value were chosen, from which it takes its number. `colors`: the
+// prefix of the class that colors a counter; neutral without it.
+export function countersHtml({ key, label, choices, values, colors }, e) {
+  const countOf = ([choice]) => values.filter((value) => value === choice).length
+  const counters = choices.map((choice) => counterHtml(key, choice, countOf(choice), colors, e))
+
+  return `<div data-counters role="group" aria-label="${e(label)}">${counters.join('')}</div>`
+}
+
 // The list of the filter `key`: a first choice that filters nothing, then the `choices` [value, text].
 function filterList({ key, label, choices }, e) {
   const options = [['', TEXTS.filters.all], ...choices].map(([value, text]) => `<option value="${e(value)}">${e(text)}</option>`)
@@ -178,13 +210,12 @@ function workItemFieldHtml({ key, label, choices }, e) {
 }
 
 // The filter bar: the field of a work item { key, label, choices } when the table has one, the `lists`
-// { key, label, choices }, the search, the `buttons` of the table (HTML), then the reset.
-export function filterBarHtml({ workItemField, lists, buttons = [] }, e) {
+// { key, label, choices }, the search, then the reset.
+export function filterBarHtml({ workItemField, lists = [] }, e) {
   const controls = [
     ...(workItemField ? [workItemFieldHtml(workItemField, e)] : []),
     ...lists.map((list) => filterList(list, e)),
     `<label>${e(TEXTS.filters.search)} <input type="search" data-search></label>`,
-    ...buttons,
     `<button type="button" data-reset>${e(TEXTS.filters.reset)}</button>`,
   ]
   return `<div data-filters hidden>${controls.join('')}</div>`

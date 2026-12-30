@@ -19,6 +19,12 @@ L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui
 | Commits sans chantier, dans `history` de `atelier overview --json` | `unattachedCount` (leur nombre) | `unattachedCommits` (leur liste, le plus récent d’abord, chacun avec `kind`) |
 | Réservation du numéro d’un chantier connu, dans `history` | comptée dans `unattachedCount` | dans les `commits` de ce chantier |
 
+La page de la vue d’ensemble change aussi, sans rien à adapter :
+
+- **filtres** : des pastilles à choix multiple remplacent les listes « État », « Type » et « Relation » ;
+- **chantiers clos** : le bouton « Montrer les clos » disparaît, les pastilles « Clos », « Livré » et « Abandonné » les montrent ;
+- **travaux en cours** : la ligne « Travaux en cours (hors EPIC) » ne figure que si le projet déclare une limite `wipLimit`.
+
 ## Mise à jour vers 0.55
 
 `atelier list --ready` ne range plus les brouillons parmi les chantiers [prêts ou bloqués](./commandes), et les travaux en cours ne comptent plus que les chantiers commencés. Rupture :

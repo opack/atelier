@@ -9,9 +9,6 @@ import { VOCABULARY } from './vocabulary.mjs'
 // A setting value as the CLI writes it (a string between quotes, anything else as JSON); a string stays as written.
 const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringify(value))
 
-// Label of the button, also quoted by the text of an empty result.
-const SHOW_CLOSED = 'Montrer les clos'
-
 // The states of a work item.
 const STATES = {
   draft: 'Brouillon',
@@ -145,8 +142,8 @@ export const TEXTS = {
       branch: 'Branche',
     },
     typeFilter: 'Type',
-    showClosed: SHOW_CLOSED,
-    noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : essayer « ${SHOW_CLOSED} ».`,
+    itemField: VOCABULARY.epicPlan.columns.workItem,
+    noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : choisir « ${STATES.done} », « ${STATES.delivered} » ou « ${STATES.abandoned} ».`,
   },
   awaitingDelivery: 'Clos (en attente de livraison)',
   shownIn: (location) => `(lu dans ${location})`,
@@ -169,7 +166,7 @@ export const TEXTS = {
     dateUnknown: 'date inconnue',
     noResult: 'Aucune suite ne correspond.',
   },
-  wip: (count, limit, reached) => `Travaux en cours (hors EPIC) : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
+  wip: (count, limit, reached) => `Travaux en cours (hors EPIC) : ${count}, limite ${limit}${reached ? ' (limite atteinte)' : ''}`,
 }
 
 // Text of `code` in a dictionary of `TEXTS`: an own entry only, never one of the prototype.

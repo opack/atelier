@@ -36,11 +36,11 @@ function signedRow(problem, { e, link }) {
     ? ['', e(texts.notFound), '']
     : [` data-stale-id="${e(problem.id)}"`, e(String(problem.lastCommitAt).slice(0, 10)), '<span data-halted-mark></span>']
 
-  return `<tr${attributes}><td class="identifier">${link(problem.id)}</td><td class="date">${lastCommit}</td><td>${mark}</td></tr>`
+  return `<tr${attributes}><td class="identifier centered">${link(problem.id)}</td><td class="date centered">${lastCommit}</td><td class="centered">${mark}</td></tr>`
 }
 
 function signedTable(stale, writers) {
-  const heads = PROBLEMS_PAGE_TEXTS.staleColumns.map((title) => `<th scope="col">${writers.e(title)}</th>`)
+  const heads = PROBLEMS_PAGE_TEXTS.staleColumns.map((title) => `<th scope="col" class="centered">${writers.e(title)}</th>`)
   const rows = stale.map((problem) => signedRow(problem, writers))
 
   return `<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`

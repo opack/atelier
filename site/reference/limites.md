@@ -288,7 +288,7 @@ L’historique de la page d’`atelier overview` (colonne « Historique » et «
 - **Dossier des chantiers déplacé** : les documents se lisent aux chemins actuels. Le commit du déplacement passe pour le premier de chaque décision antérieure.
 - **Adresses** : atelier ne lit aucune adresse de git, et réduit une adresse de forme courante trouvée dans un nom d’auteur à sa partie avant « @ ». Une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle. Le sujet d’un commit, la raison d’un débrayage, le signataire et le verdict sont montrés tels qu’écrits.
 - **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
-- **Chantiers masqués** : l’historique d’un chantier clos, livré ou abandonné se lit avec « Montrer les clos ».
+- **Chantiers masqués** : l’historique d’un chantier clos, livré ou abandonné se lit une fois sa ligne montrée, par la pastille de son état par exemple.
 - **Sans JavaScript** : la colonne « Historique » n’est pas montrée, seuls la période et « Sans chantier » se lisent.
 - **Commits sans chantier** : « Sans chantier » les liste tous, sans limite de nombre ni repli. Les réservations de numéros de la branche `atelier` n’y sont lues que si le dépôt connaît cette branche, et se reconnaissent à la seule forme de leur sujet. En compagnon, ceux des deux dépôts se mêlent sans que la page dise de quel dépôt vient chacun.
 

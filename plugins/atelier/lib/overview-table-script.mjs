@@ -81,29 +81,33 @@ export function sortRows(rows, sort) {
   return [...rows].sort(sort ? byColumn : byPosition)
 }
 
-// Whether a row { filterValues, searchedText, closed } is shown by `display` { filters, query, closedShown }.
-// `filterValues` gives the list of values of the row by filter; a filter whose value is '' filters nothing.
-// A closed row is hidden unless the closed ones are shown, a state is chosen or words are searched.
-// `helpers`: { matchesWords, normalize }, the functions above.
+// Whether a row { filterValues, searchedText, closed, workItems } is shown by `display` { filters, query,
+// workItem }. `filterValues` gives the list of values of the row by filter, and `filters` the chosen ones: the
+// row needs one of them, and a filter with none filters nothing. `workItem` is the text of the field of a work
+// item, which asks for one of the [identifier, title] of `workItems`. A closed row is hidden unless a state is
+// chosen, or words are searched or typed in that field. `helpers`: { matchesIdentifier, matchesWords,
+// normalize }, the functions above.
 export function isRowShown(row, display, helpers) {
-  const { filters, query, closedShown } = display
+  const { filters, query, workItem } = display
 
-  const searchesWords = /[\p{L}\p{N}]/u.test(query)
-  const hiddenAsClosed = row.closed && !closedShown && !filters.state && !searchesWords
+  const hasWords = (text) => /[\p{L}\p{N}]/u.test(text)
+  const asksWorkItem = hasWords(workItem)
+  const hiddenAsClosed = row.closed && !filters.state?.length && !hasWords(query) && !asksWorkItem
   if (hiddenAsClosed) {
     return false
   }
 
-  const passesFilters = Object.entries(filters).every(([key, value]) => value === '' || row.filterValues[key].includes(value))
-  return passesFilters && helpers.matchesWords(row.searchedText, query, helpers.normalize)
+  const namesWorkItem = !asksWorkItem || row.workItems.some(([id, title]) => helpers.matchesIdentifier(id, title, workItem, helpers))
+  const passesFilters = Object.entries(filters).every(([key, chosen]) => chosen.length === 0 || chosen.some((value) => row.filterValues[key].includes(value)))
+  return namesWorkItem && passesFilters && helpers.matchesWords(row.searchedText, query, helpers.normalize)
 }
 
 // Brings to life the table inside `element` (`[data-table]`): sort by the buttons `[data-sort]` of the headers
-// `[data-column]`, lists `[data-filter]`, field `[data-work-item-field]`, which keeps the rows that name the
-// asked work item in `data-work-items`, search `[data-search]`, counters `[data-counter]` (named after a
-// filter), and the buttons `[data-show-closed]` and `[data-reset]`. A table may have no counter, no field and no
-// `[data-show-closed]`. The filter bar `[data-filters]` and the buttons, inactive without this script, are
-// activated. A link to a row of the table (`#` and its id), from anywhere in the document or from the address of
+// `[data-column]`, counters `[data-counter]` (named after their filter) and lists `[data-filter]`, field
+// `[data-work-item-field]`, which keeps the rows that name the asked work item in `data-work-items`, search
+// `[data-search]` and button `[data-reset]`. A table may have no list and no field. Each counter gives the
+// number of rows that it would show. The filter bar `[data-filters]` and the buttons, inactive without this
+// script, are activated. A link to a row of the table (`#` and its id), from anywhere in the document or from the address of
 // the page, shows the row, brings it to the screen and gives it the class `reached`. `helpers`: the functions
 // exported by this module.
 export function startTable(element, helpers) {
@@ -112,13 +116,16 @@ export function startTable(element, helpers) {
   const counters = [...element.querySelectorAll('[data-counter]')]
   const searchField = element.querySelector('[data-search]')
   const workItemField = element.querySelector('[data-work-item-field]')
-  const closedButton = element.querySelector('[data-show-closed]')
   const resetButton = element.querySelector('[data-reset]')
   const shownCount = element.querySelector('[data-shown]')
   const noResult = element.querySelector('[data-no-result]')
 
   const columnOf = (header) => header.getAttribute('data-column')
   const filterKeyOf = (select) => select.getAttribute('data-filter')
+  const counterKeyOf = (counter) => counter.getAttribute('data-counter')
+  const isChosen = (counter) => counter.getAttribute('aria-pressed') === 'true'
+  const choose = (counter, chosen) => counter.setAttribute('aria-pressed', String(chosen))
+  const filterKeys = [...selects.map(filterKeyOf), ...counters.map(counterKeyOf)]
 
   // The sort buttons of the headers. Each one gives the order `name`: its column, then its key.
   const sortButtons = headers.flatMap((header, index) => [...header.querySelectorAll('[data-sort]')].map((button) => {
@@ -147,8 +154,7 @@ export function startTable(element, helpers) {
     }
 
     const filterValues = {}
-    for (const select of selects) {
-      const key = filterKeyOf(select)
+    for (const key of filterKeys) {
       filterValues[key] = (rowElement.getAttribute('data-filter-' + key) ?? '').split(' ').filter(Boolean)
     }
 
@@ -166,23 +172,37 @@ export function startTable(element, helpers) {
   const page = element.ownerDocument
   const view = page.defaultView
   let sort = null
-  let closedShown = false
 
-  // Whether `row` names the work item that the field asks for, when the table has that field.
-  function namesAskedWorkItem(row) {
-    return !workItemField || row.workItems.some(([id, title]) => helpers.matchesIdentifier(id, title, workItemField.value, helpers))
+  // What the counters, the lists and the fields ask for.
+  function askedDisplay() {
+    const filters = Object.fromEntries(filterKeys.map((key) => [key, []]))
+    for (const counter of counters.filter(isChosen)) {
+      filters[counterKeyOf(counter)].push(counter.value)
+    }
+    for (const select of selects.filter((candidate) => candidate.value !== '')) {
+      filters[filterKeyOf(select)].push(select.value)
+    }
+
+    return { filters, query: searchField.value, workItem: workItemField?.value ?? '' }
+  }
+
+  // The number of a counter leaves out the choices of its group. At zero it is inactive, unless it is chosen:
+  // it can still be released.
+  function showCount(counter, display) {
+    const filters = { ...display.filters, [counterKeyOf(counter)]: [counter.value] }
+    const count = rows.filter((row) => helpers.isRowShown(row, { ...display, filters }, helpers)).length
+
+    counter.querySelector('span').textContent = String(count)
+    counter.setAttribute('data-count', String(count))
+    counter.disabled = count === 0 && !isChosen(counter)
   }
 
   function showRows() {
-    const filters = {}
-    for (const select of selects) {
-      filters[filterKeyOf(select)] = select.value
-    }
-    const display = { filters, query: searchField.value, closedShown }
+    const display = askedDisplay()
 
     let count = 0
     for (const row of rows) {
-      const shown = namesAskedWorkItem(row) && helpers.isRowShown(row, display, helpers)
+      const shown = helpers.isRowShown(row, display, helpers)
       row.element.hidden = !shown
       count += shown ? 1 : 0
     }
@@ -190,10 +210,8 @@ export function startTable(element, helpers) {
     noResult.hidden = count > 0
 
     for (const counter of counters) {
-      const pressed = filters[counter.getAttribute('data-counter')] === counter.value
-      counter.setAttribute('aria-pressed', String(pressed))
+      showCount(counter, display)
     }
-    closedButton?.setAttribute('aria-pressed', String(closedShown))
   }
 
   function sortBy(newSort) {
@@ -218,6 +236,9 @@ export function startTable(element, helpers) {
   }
 
   function clearFilters() {
+    for (const counter of counters) {
+      choose(counter, false)
+    }
     for (const select of selects) {
       select.value = ''
     }
@@ -229,23 +250,22 @@ export function startTable(element, helpers) {
 
   function reset() {
     clearFilters()
-    closedShown = false
-
     sortBy(null)
     showRows()
   }
 
-  // A counter chooses its state in the list of the same name, or releases it when it is already chosen.
-  function toggleCounter(counter) {
-    const key = counter.getAttribute('data-counter')
-    const select = selects.find((candidate) => filterKeyOf(candidate) === key)
-    select.value = select.value === counter.value ? '' : counter.value
+  function toggle(counter) {
+    choose(counter, !isChosen(counter))
     showRows()
   }
 
-  function toggleClosed() {
-    closedShown = !closedShown
-    showRows()
+  // A closed row is shown by the counter of its state.
+  function chooseStateOf(row) {
+    for (const counter of counters) {
+      if (counterKeyOf(counter) === 'state' && row.filterValues.state.includes(counter.value)) {
+        choose(counter, true)
+      }
+    }
   }
 
   function highlight(rowElement) {
@@ -265,7 +285,7 @@ export function startTable(element, helpers) {
     if (row.element.hidden) {
       clearFilters()
       if (row.closed) {
-        closedShown = true
+        chooseStateOf(row)
       }
       showRows()
     }
@@ -292,15 +312,13 @@ export function startTable(element, helpers) {
     button.disabled = false
   }
   for (const counter of counters) {
-    counter.addEventListener('click', () => toggleCounter(counter))
-    counter.disabled = counter.getAttribute('data-count') === '0'
+    counter.addEventListener('click', () => toggle(counter))
   }
   for (const select of selects) {
     select.addEventListener('change', showRows)
   }
   searchField.addEventListener('input', showRows)
   workItemField?.addEventListener('input', showRows)
-  closedButton?.addEventListener('click', toggleClosed)
   resetButton.addEventListener('click', reset)
   // Once ended, the highlight is removed: a row shown again would play it again.
   element.addEventListener('animationend', (event) => event.target.classList.remove('reached'))

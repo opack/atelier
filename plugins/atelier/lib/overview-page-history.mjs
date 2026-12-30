@@ -39,7 +39,6 @@ export const HISTORY_PAGE_TEXTS = {
   committedOn: (day) => ` (commit du ${day})`,
   bypass: (reasons, day, author) => `débrayage : ${reasons.join(' ; ')}, le ${day}, ${author}`,
   otherCommits: (count) => `Autres commits : ${count}`,
-  commit: (subject, day, author) => `${subject}, le ${day}, ${author}`,
 }
 
 // The id of the panel, controlled by the buttons of the column « Historique ».
@@ -51,6 +50,9 @@ export const HISTORY_STYLE = [
   `#${HISTORY_PANEL_ID}{box-sizing:border-box;width:min(30rem,90vw);padding:.75rem 1rem;background:#fff;border-left:1px solid #555;box-shadow:0 0 8px #0004;overflow-wrap:anywhere}`,
   `#${HISTORY_PANEL_ID}>button{align-self:flex-end}`,
   `#${HISTORY_PANEL_ID}>div{overflow-y:auto}`,
+  `#${HISTORY_PANEL_ID} table{width:100%}`,
+  // The name of an author breaks between its words, not inside one.
+  `#${HISTORY_PANEL_ID} :is(th,td):last-child{overflow-wrap:break-word}`,
   // The types of what has no work item, one color each: the work done outside of one stands out.
   '.pill[class*=kind-]{max-width:none}',
   '.kind-other{--pill:#8a4b00;--pill-text:#fff}',
@@ -74,7 +76,6 @@ function decisionText({ date, dateFromCommit, commit, ...decision }) {
 }
 
 const bypassText = ({ commit, reasons }) => HISTORY_PAGE_TEXTS.bypass(reasons, dayOf(commit.committedAt), commit.author)
-const commitText = ({ subject, committedAt, author }) => HISTORY_PAGE_TEXTS.commit(subject, dayOf(committedAt), author)
 
 const list = (texts, link) => `<ul>${texts.map((text) => `<li>${link(text)}</li>`).join('')}</ul>`
 
@@ -86,8 +87,17 @@ export function latestActionDate({ decisions, bypasses, commits }) {
   return dates.sort().at(-1)
 }
 
+// The other commits of a work item, the most recent first as the model gives them.
+function commitsTable(commits, { e, link }) {
+  const { date, description, author } = HISTORY_PAGE_TEXTS.unattachedColumns
+  const heads = [date, description, author].map((title) => `<th scope="col">${e(title)}</th>`)
+  const rows = commits.map((commit) => `<tr><td class="date">${e(dayOf(commit.committedAt))}</td><td>${link(commit.subject)}</td><td>${e(commit.author)}</td></tr>`)
+
+  return `<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+}
+
 // The block of a work item, hidden until the panel shows it: decisions and bypasses mixed, by commit date,
-// then the other commits folded. Its heading names the panel.
+// then the other commits, unfolded. Its heading names the panel.
 function block({ id, decisions, bypasses, commits }, title, { e, link }) {
   const heading = HISTORY_PAGE_TEXTS.workItem(id, title)
   const actions = [
@@ -100,7 +110,7 @@ function block({ id, decisions, bypasses, commits }, title, { e, link }) {
     parts.push(list(actions.map(({ text }) => text), link))
   }
   if (commits.length) {
-    parts.push(`<details><summary>${e(HISTORY_PAGE_TEXTS.otherCommits(commits.length))}</summary>${list(commits.map(commitText), link)}</details>`)
+    parts.push(`<details open><summary>${e(HISTORY_PAGE_TEXTS.otherCommits(commits.length))}</summary>${commitsTable(commits, { e, link })}</details>`)
   }
   return `<div data-history-of="${e(id)}" hidden>${parts.join('')}</div>`
 }

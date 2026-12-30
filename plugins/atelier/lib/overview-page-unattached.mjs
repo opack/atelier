@@ -5,17 +5,17 @@
 // (overview-table-script.mjs).
 
 import { dayOf, HISTORY_PAGE_TEXTS } from './overview-page-history.mjs'
-import { filterBarHtml, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { countersHtml, filterBarHtml, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 import { readNumberRegistrySubject } from './registry.mjs'
 
 // The columns of the table, in order (see `tableHtml`); only the date sorts it. A row is what `rowsOf` gives.
 const COLUMNS = [
-  { key: 'date', cell: dateCell },
-  { key: 'kind', cell: kindCell, unsorted: true },
-  { key: 'commit', cell: ({ hash }, { e }) => ({ html: e(hash.slice(0, 7)), searched: true }), unsorted: true },
+  { key: 'date', cell: dateCell, centered: true },
+  { key: 'kind', cell: kindCell, unsorted: true, centered: true },
+  { key: 'commit', cell: ({ hash }, { e }) => ({ html: e(hash.slice(0, 7)), searched: true }), unsorted: true, centered: true },
   { key: 'description', cell: ({ description }, { link }) => ({ html: link(description), searched: true }), unsorted: true },
-  { key: 'author', cell: ({ author }, { e }) => ({ html: e(author), searched: true }), unsorted: true },
+  { key: 'author', cell: ({ author }, { e }) => ({ html: e(author), searched: true }), unsorted: true, centered: true },
 ]
 
 function dateCell({ committedAt }, { e }) {
@@ -45,12 +45,12 @@ function row(unattached, writers) {
   return rowHtml(unattached, COLUMNS, `data-row data-filter-kind="${writers.e(unattached.kind)}"`, writers)
 }
 
-// The list proposes the types present.
-function filterControls(rows) {
-  const present = new Set(rows.map(({ kind }) => kind))
-  const choices = Object.entries(HISTORY_PAGE_TEXTS.kinds).filter(([kind]) => present.has(kind))
+// One counter by type present, in the order of the types.
+function kindCounters(rows, e) {
+  const values = rows.map(({ kind }) => kind)
+  const choices = Object.entries(HISTORY_PAGE_TEXTS.kinds).filter(([kind]) => values.includes(kind))
 
-  return { lists: [{ key: 'kind', label: HISTORY_PAGE_TEXTS.unattachedColumns.kind, choices }] }
+  return countersHtml({ key: 'kind', label: HISTORY_PAGE_TEXTS.unattachedColumns.kind, choices, values, colors: 'kind' }, e)
 }
 
 // The table under its title; nothing without a row. `model` is the model of the overview.
@@ -61,7 +61,7 @@ export function unattachedHistoryHtml(model, writers) {
     return ''
   }
   const rows = unattached.map((one) => row(one, writers))
-  const controls = filterBarHtml(filterControls(unattached), e)
+  const controls = kindCounters(unattached, e) + filterBarHtml({}, e)
   const table = tableHtml({ columns: COLUMNS, titles: TEXTS.history.unattachedColumns, rows, controls, noResult: TEXTS.history.noUnattached }, e)
 
   return `<h3>${e(TEXTS.history.unattached)}</h3>${table}`

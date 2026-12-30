@@ -1,5 +1,5 @@
 // Section « Chantiers » of the page of the overview (FEAT-143): the single table of the work items and,
-// above it, the work in progress and the warnings of the ready section. Pure: `e` (escaping), `link`
+// above it, the limit of the work in progress and the warnings of the ready section. Pure: `e` (escaping), `link`
 // (escaping, then linking the identifiers) and `reasonText` (the text of a code of unavailability) are
 // given by the page, which avoids an import cycle; every datum of the model goes through `e` or `link`.
 // No rule of state here: the model gives it. The `data-` attributes are read by `startTable`
@@ -9,9 +9,9 @@ import { byNumber } from './list.mjs'
 import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, latestActionDate } from './overview-page-history.mjs'
 import { rowAnchor } from './overview-page-links.mjs'
 import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
-import { bulletList, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { bulletList, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml, workItemsAttribute } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
-import { countersHtml, FILTERS_STYLE, workItemsFilterBar } from './overview-page-work-items-filters.mjs'
+import { workItemsControls } from './overview-page-work-items-filters.mjs'
 
 // Row and pill colors of each state, then the rules applying them: ready and blocked stand out, the
 // closed ones are grey.
@@ -24,7 +24,6 @@ export const WORK_ITEMS_STYLE = [
   '.state-done,.state-delivered,.state-abandoned{--row:#f2f2f2;--pill:#dcdcdc;color:#4d4d4d}',
   'tr[class]{background:var(--row)}',
   '.pill{display:inline-block;box-sizing:border-box;width:max-content;max-width:7rem;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit)}',
-  FILTERS_STYLE,
 ].join('')
 
 const CLOSED_STATES = ['done', 'delivered', 'abandoned']
@@ -129,7 +128,10 @@ function row(item, writers) {
   const filterValues = `data-filter-state="${e(item.state)}" data-filter-epic="${e(item.parent.join(' '))}" data-filter-type="${e(item.type)}"`
   const closed = isClosed(item) ? ' data-closed' : ''
 
-  return rowHtml(item, COLUMNS, `id="${e(rowAnchor(item.id))}" class="state-${e(item.state)}" data-row ${filterValues}${closed}`, writers)
+  const workItem = workItemsAttribute([[item.id, item.title]], e)
+  const attributes = `id="${e(rowAnchor(item.id))}" class="state-${e(item.state)}" data-row ${workItem} ${filterValues}${closed}`
+
+  return rowHtml(item, COLUMNS, attributes, writers)
 }
 
 // The button that opens the history of the work item, dated by its last action; nothing without one.
@@ -157,12 +159,13 @@ function table(model, writers) {
     return `<p>${e(TEXTS.workItems.none)}</p>`
   }
   const rows = inDefaultOrder(withLastAction(model), model.ready).map((item) => row(item, writers))
-  const controls = countersHtml(model.workItems, e) + workItemsFilterBar(model.workItems, e)
+  const shownAtOpening = model.workItems.filter((item) => !isClosed(item))
+  const controls = workItemsControls(model.workItems, shownAtOpening, e)
 
   return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, noResult: TEXTS.workItems.noResult }, e)
 }
 
-// Warnings and work in progress of the ready section, or why it is unavailable.
+// Warnings and limit of the work in progress of the ready section, or why it is unavailable.
 function aboveTable(model, { e, link }, reasonText) {
   const unavailable = model.unavailable.find((entry) => entry.section === 'ready')
   if (unavailable) {
@@ -172,7 +175,10 @@ function aboveTable(model, { e, link }, reasonText) {
 
   const texts = warnings.map((warning) => link(sentence(TEXTS.warnings, warning.code, warning)))
 
-  return `${bulletList(texts)}<p>${e(TEXTS.wip(wip.count, wip.limit, wip.reached))}</p>`
+  // Without a limit to report, the counters of the table give the work in progress.
+  const inProgress = wip.limit === null ? '' : `<p>${e(TEXTS.wip(wip.count, wip.limit, wip.reached))}</p>`
+
+  return bulletList(texts) + inProgress
 }
 
 // The body of the section (after its heading). `model` is the model of the overview.

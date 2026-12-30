@@ -4,7 +4,7 @@
 // `startTable` (overview-table-script.mjs).
 
 import { rowAnchor } from './overview-page-links.mjs'
-import { bulletList, filterBarHtml, identifier, identifierChoices, identifierRanks, identifiersCell, rowHtml, tableHtml, titledChoices, workItemsAttribute } from './overview-page-table.mjs'
+import { bulletList, countersHtml, filterBarHtml, identifier, identifierChoices, identifierRanks, identifiersCell, rowHtml, tableHtml, titledChoices, workItemsAttribute } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { GROUPS } from './overview-page-work-items.mjs'
 import { followUpReference } from './relations.mjs'
@@ -23,11 +23,11 @@ const STATE_ORDER = ['open', ...GROUPS]
 
 // The columns of the table, in order (see `tableHtml`). A row is a follow-up with what `withOrigins` adds.
 const COLUMNS = [
-  { key: 'id', cell: referenceCell, sortKeys: ['number', 'id'] },
-  { key: 'epic', cell: (followUp, { link }) => ({ ...identifiersCell(followUp.epics, link), tieValue: followUp.lot }) },
+  { key: 'id', cell: referenceCell, sortKeys: ['number', 'id'], centered: true },
+  { key: 'epic', cell: (followUp, { link }) => ({ ...identifiersCell(followUp.epics, link), tieValue: followUp.lot }), centered: true },
   { key: 'text', cell: (followUp, { link }) => ({ html: link(followUp.text), searched: true }) },
-  { key: 'state', cell: stateCell },
-  { key: 'created', cell: createdCell },
+  { key: 'state', cell: stateCell, centered: true },
+  { key: 'created', cell: createdCell, centered: true },
 ]
 
 // The ranks of a reference by sort key (see `identifierRanks`), F2 before F10.
@@ -80,20 +80,23 @@ function row(followUp, writers) {
   return rowHtml(followUp, COLUMNS, attributes, writers)
 }
 
-// The field of the origin proposes the origins present, by number, each with its title; the lists, the EPICs
-// present, by number, and the states present.
+// One counter by state present, in the order of the states.
+function stateCounters(followUps, e) {
+  const values = followUps.map((followUp) => followUp.state)
+  const choices = Object.entries(TEXTS.followUps.states).filter(([state]) => values.includes(state))
+
+  return countersHtml({ key: 'state', label: TEXTS.followUps.columns.state, choices, values, colors: 'state' }, e)
+}
+
+// The field of the origin proposes the origins present, by number, each with its title; the list, the EPICs
+// present, by number.
 function filterControls(followUps) {
-  const titles = TEXTS.followUps.columns
   const originTitles = new Map(followUps.map((followUp) => [followUp.origin, followUp.originTitle]))
-  const presentStates = new Set(followUps.map((followUp) => followUp.state))
-  const states = Object.entries(TEXTS.followUps.states).filter(([state]) => presentStates.has(state))
+  const epics = identifierChoices(followUps.flatMap((followUp) => followUp.epics))
 
   return {
     workItemField: { key: 'origin', label: TEXTS.followUps.originField, choices: titledChoices(originTitles) },
-    lists: [
-      { key: 'epic', label: titles.epic, choices: identifierChoices(followUps.flatMap((followUp) => followUp.epics)) },
-      { key: 'state', label: titles.state, choices: states },
-    ],
+    lists: [{ key: 'epic', label: TEXTS.followUps.columns.epic, choices: epics }],
   }
 }
 
@@ -112,7 +115,7 @@ function table(model, writers) {
   const { e } = writers
   const followUps = withOrigins(model)
   const rows = followUps.map((followUp) => row(followUp, writers))
-  const controls = filterBarHtml(filterControls(followUps), e)
+  const controls = stateCounters(followUps, e) + filterBarHtml(filterControls(followUps), e)
 
   return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, noResult: TEXTS.followUps.noResult }, e)
 }
