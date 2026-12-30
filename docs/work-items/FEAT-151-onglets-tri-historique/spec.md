@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: 7a35aa6
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -277,3 +277,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-43, AC-44 : une étoile par chantier, conservée par le navigateur, et une pastille « Favoris » qui filtre sur elle.
 - 2026-12-30 : tests regelés : 579ded5
 - 2026-12-30 : tests rouverts (gel quitté : 579ded5) (Claude) : cas « clic au-dessus du tableau » (AC-39) qui clique un titre masqué par la page ; ajout des favoris de deux onglets (AC-43)
+- 2026-12-30 : tests regelés : 7a35aa6
