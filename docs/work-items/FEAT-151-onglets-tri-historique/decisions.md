@@ -284,3 +284,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD23 : fonction à part dans `conventions.mjs`, utilisée par le seul historique ; écarté : élargir `subjectIdentifier`, dont dépendent les contrôles de commit et la numérotation.
 - RD24 : teintes vives pour « Hors chantier » et « Débrayage », claires et distinctes pour les réservations et les fusions, contraste AA.
 - RD25 : retour de `matchesIdentifier` à la forme de la saisie, sans la liste des identifiants présents ; la liste du champ garde la règle de mots.
+- Un `commitFormat` invalide suit la même règle que `null` : `[<ID>]` rattache quand même.
+- Assertions figées changées : `history-command` et `history-companion-command` (sujets `[FEAT-1]` désormais rattachés) ; `overview-page-follow-ups-filters` et `overview-page-relations` (« TEC-10 » et « feat-9 » ne montrent plus rien dans le tableau) ; `overview-page-choices` (saisie « feat » au lieu de « feat-9 ») ; `architecture-embedded-scripts` (signature de `matchesIdentifier`).
