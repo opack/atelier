@@ -172,6 +172,16 @@ describe('check-merge: unknown header key', () => {
   })
 })
 
+describe('check-merge: unknown delivery of an EPIC', () => {
+  // Read as delivered by lots, the open EPIC would not be judged, and its closed child would let the code in.
+  it('refuse du code avec un enfant done et la spec modifiée d’un EPIC signed dont epic_delivery n’est pas admis, en nommant la spec et la clé [FEAT-152 AC-15, AC-23]', () => {
+    const epic = { id: 'EPIC-1', relations: { epic_delivery: 'yes' } }
+    const closedChild = { id: 'FEAT-2', status: 'done', relations: { rel_parent: 'EPIC-1' } }
+    pullRequest({ workItems: [epic, closedChild], files: CODE })
+    assertRefused([/docs\/work-items\/EPIC-1-x\/spec\.md/, /\bepic_delivery\b/])
+  })
+})
+
 describe('check-merge: what the pull request changes', () => {
   it('lit le statut dans HEAD : un chantier passé à done sans commit est refusé [FEAT-114 AC-12]', () => {
     pullRequest({ workItems: [{ id: 'FEAT-20', status: 'signed' }], files: CODE })

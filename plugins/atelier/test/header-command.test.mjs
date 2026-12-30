@@ -82,6 +82,24 @@ describe('work items with an unknown header key', () => {
   })
 })
 
+describe('EPIC with an unknown delivery', () => {
+  it('list --json le donne illisible, avec le fichier, la clé et la valeur, et lit les autres [FEAT-152 AC-16, AC-23]', () => {
+    const directory = makeWorkItemsRepository({
+      main: [
+        { id: 'EPIC-20', relations: { epic_delivery: 'yes' } },
+        { id: 'EPIC-21', relations: { epic_delivery: 'by_lot' } },
+        { id: 'FEAT-22', relations: { rel_parent: 'EPIC-20' } },
+      ],
+    })
+    const causes = listed(directory, '--all').map(({ id, unreadable = null }) => [id, unreadable])
+    assert.deepEqual(causes, [
+      ['EPIC-20', { file: specFile('EPIC-20'), key: 'epic_delivery', value: 'yes' }],
+      ['EPIC-21', null],
+      ['FEAT-22', null],
+    ])
+  })
+})
+
 describe('active work item with an unknown header key', () => {
   // FEAT-20 in slice 2, tests frozen and code committed: only its unknown key is at fault.
   function sliceWithUnknownKey() {
