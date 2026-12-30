@@ -79,12 +79,11 @@ function readRepository({ repository, root, template, documents, code }, config,
   return { repository, template, shallow, commits, decisions, attachments }
 }
 
-// commitFormat of the project, null without convention; a refused one attaches no commit of the
-// project repository and is warned.
+// commitFormat of the project, null without convention; a refused one counts as none and is warned.
 function subjectTemplate(config) {
   const { template = null, error } = resolveTemplate(config, 'commitFormat')
   if (error) {
-    console.error(`Historique : aucun commit du dépôt du projet rattaché à un chantier par son sujet. ${error}`)
+    console.error(`Historique : seul « [<ID>] », en tête du sujet ou après son préfixe, rattache un commit du dépôt du projet par son sujet. ${error}`)
   }
   return template
 }

@@ -3,7 +3,7 @@
 // signatures and verdicts are found by history-decisions.mjs, the merges by merge-commit.mjs).
 // Pure functions: no access to the disk, git or the environment.
 
-import { subjectIdentifier } from './conventions.mjs'
+import { bracketedIdentifier, subjectIdentifier } from './conventions.mjs'
 import { declaredName } from './list-versions.mjs'
 import { NUMBER_REGISTRY_ADR_TYPE, readNumberRegistrySubject } from './registry.mjs'
 import { BYPASS_TRAILER } from './write-guard.mjs'
@@ -108,18 +108,20 @@ function actionsOf({ commit, kind, decisions, id, reasons, byBranch }) {
 }
 
 // The section, from `repositories`: [{ repository ('project' or 'companion'), template (commitFormat
-// that attaches its commits, null for none), shallow (history cut by a shallow clone), commits (those
-// of the window: { hash, committedAt, parents, author, subject, message }, in the topological order of
-// git), decisions (firstDecisions of its documents, and the merges as { hash, id, kind }), attachments
-// (branchAttachments) }]. `knownIds` (has()): the known work items; the reservation of the number of one
-// is attached to it, whatever `template`. `mergesUnavailable`: why the merges cannot be read, null when
-// they can. Work items, their decisions, bypasses and commits come most recent first.
+// that attaches its commits, null for none: a `[<ID>]` announced by the subject attaches them too),
+// shallow (history cut by a shallow clone), commits (those of the window: { hash, committedAt, parents,
+// author, subject, message }, in the topological order of git), decisions (firstDecisions of its
+// documents, and the merges as { hash, id, kind }), attachments (branchAttachments) }]. `knownIds`
+// (has()): the known work items; the reservation of the number of one is attached to it, whatever
+// `template`. `mergesUnavailable`: why the merges cannot be read, null when they can. Work items, their
+// decisions, bypasses and commits come most recent first.
 export function historySection({ generatedAt, knownIds, repositories, mergesUnavailable = null }) {
   const entries = repositories.flatMap(({ repository, template, commits, decisions = [], attachments = new Map() }) => {
     const decided = Map.groupBy(decisions, ({ hash }) => hash)
     return commits.map(({ hash, committedAt, parents = [], author, subject, message = '' }) => {
       const reservation = readNumberRegistrySubject(subject)
-      const id = reservation?.id ?? (template === null ? null : subjectIdentifier(template, subject))
+      const conventional = template === null ? null : subjectIdentifier(template, subject)
+      const id = reservation?.id ?? conventional ?? bracketedIdentifier(subject)
       const commit = { repository, hash, committedAt, author: withoutAddresses(author), subject }
       // The bypasses are those of the project: a companion shows none.
       const reasons = repository === 'companion' ? [] : bypassReasons(message)

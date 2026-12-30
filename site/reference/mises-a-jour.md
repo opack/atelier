@@ -9,7 +9,7 @@ L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui
 - **`in-progress` change de sens** : il ne désigne plus toute suite citée, mais celle dont le chantier le plus avancé est en cours. Une suite reprise par un brouillon est `draft` ;
 - **JSON des suites** : les scripts qui lisent `atelier follow-ups --json` (sans numéro de version) ou `atelier overview --json` sont à adapter ;
 - **fermeture à la main** : `atelier close-follow-up` accepte désormais une suite que seuls des chantiers abandonnés reprenaient, et son refus donne l’état du chantier ;
-- **commits sans chantier** : dans la vue d’ensemble, ils ne sont plus comptés mais listés, chacun avec son type, et `history.unattachedCommits` remplace `history.unattachedCount` ; la réservation du numéro d’un chantier connu rejoint les commits de ce chantier.
+- **commits sans chantier** : dans la vue d’ensemble, ils ne sont plus comptés mais listés, chacun avec son type, et `history.unattachedCommits` remplace `history.unattachedCount` ; la réservation du numéro d’un chantier connu rejoint les commits de ce chantier, comme un commit au sujet `[<ID>] …`, même hors de `commitFormat`.
 
 | Sortie | Avant | À partir de 0.57 |
 |---|---|---|

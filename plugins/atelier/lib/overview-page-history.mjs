@@ -51,11 +51,13 @@ export const HISTORY_STYLE = [
   `#${HISTORY_PANEL_ID}{box-sizing:border-box;width:min(30rem,90vw);padding:.75rem 1rem;background:#fff;border-left:1px solid #555;box-shadow:0 0 8px #0004;overflow-wrap:anywhere}`,
   `#${HISTORY_PANEL_ID}>button{align-self:flex-end}`,
   `#${HISTORY_PANEL_ID}>div{overflow-y:auto}`,
-  // The types of what has no work item: the work done outside of one stands out.
+  // The types of what has no work item, one color each: the work done outside of one stands out.
   '.pill[class*=kind-]{max-width:none}',
   '.kind-other{--pill:#8a4b00;--pill-text:#fff}',
   '.kind-bypass{--pill:#b3261e;--pill-text:#fff}',
-  '.kind-work-item-reservation,.kind-adr-reservation,.kind-merge{--pill:#dcdcdc}',
+  '.kind-work-item-reservation{--pill:#c9dcfa}',
+  '.kind-adr-reservation{--pill:#ffe999}',
+  '.kind-merge{--pill:#dcdcdc}',
 ].join('')
 
 // The day of an ISO 8601 date in UTC (as `committedAt`), or of a day already written as such.
