@@ -170,10 +170,16 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD26. Saisir la barre de défilement de la page ferme le panneau « Historique » (effet de RD22) | `plugins/atelier/lib/overview-history-script.mjs` | corrigé (2485cc8) |
+| RD27. Filtres « État », « Type » et « Relation » en listes à une seule valeur (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs`, `overview-table-script.mjs` | spec amendée (AC-17, AC-27, AC-28, AC-32, AC-33) |
+| RD28. Pas de champ « Chantier » dans le tableau des chantiers (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items-filters.mjs` | spec amendée (AC-34) |
+| RD29. « Travaux en cours » et « Montrer les clos » font doublon avec les pastilles (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-35, AC-36) |
+| RD30. Panneau « Historique » : autres commits repliés, en puces (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-history.mjs` | spec amendée (AC-7) |
+| RD31. Flèche du champ de chantier à côté du champ (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-30) |
+| RD32. Colonnes courtes à centrer dans les suites, les incohérences et les relations (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-follow-ups.mjs`, `overview-page-unattached.mjs`, `overview-page-problems.mjs`, `overview-page-relations.mjs` | spec amendée (AC-21) |
 
 - Informations :
   - `Revert "[FEAT-1] …"` et `feat!: [FEAT-1] …`, hors de `commitFormat`, restent « Hors chantier » : conforme à AC-31, aucun cas sur ce dépôt.
   - Le bleu et le jaune des réservations sont aussi ceux d'états de chantier, dans d'autres onglets ; le libellé est toujours écrit.
   - Contraste des cinq types mesuré : 6,54 au moins (AA demande 4,5).
   - AC-7, AC-20, AC-27, AC-28 et AC-31 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
-- Bilan de la revue : revue demandée par la troisième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD20, RD21 et RD23 à RD25 réalisés, sans régression.
+- Bilan de la revue : revue demandée par la troisième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD20, RD21 et RD23 à RD25 réalisés, sans régression. RD27 à RD32 viennent de l'utilisateur, en essayant la page corrigée.

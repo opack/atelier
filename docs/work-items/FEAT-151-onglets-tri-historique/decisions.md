@@ -293,3 +293,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 (Claude) : point de la revue 4
 - RD26, barre de défilement : l'appui de la souris note seulement s'il commence dans le panneau, et le clic décide ; remplace la règle retenue pour RD22, ses effets de bord compris (un clic droit dehors ne ferme plus le panneau). Écarté : reconnaître la barre à la position de la souris. Vérifié dans Chromium, sans test nouveau.
 - RD20 à RD22 ont été relus par la revue 4 ; RD26 ne l'a pas été.
+
+## 2026-12-30 (Claude) : formes de la quatrième série d'ajustements
+- RD27 : une seule brique de pastilles pour les quatre tableaux, bâtie sur les compteurs d'état existants (`data-counter`), qui portent désormais eux-mêmes le choix ; écarté : garder les listes, masquées, derrière les pastilles.
+- RD27 : aucune pastille choisie ne filtre rien ; écarté : tout allumé au départ, qui rendrait « seulement les prêts » long à obtenir (dit à l'utilisateur avant son accord).
+- RD27 : le nombre écrit à la génération est celui que le script calcule à l'ouverture, clos masqués compris pour les types ; sans JavaScript, il reste tel quel.
+- RD27 : les pastilles d'état gardent leurs couleurs, celles de « Sans chantier » prennent celles de ses types ; celles des types de chantier et des relations sont neutres. Seules les valeurs présentes ont une pastille, sauf les états des chantiers, tous montrés comme aujourd'hui.
+- RD28 : un champ rempli montre les chantiers clos, comme la recherche ; la liste du champ les propose aussi.
+- RD29 : un lien vers une ligne masquée remet les filtres à zéro, puis choisit la pastille de son état si elle est close ; écarté : ne montrer que cette ligne, sans filtre visible qui l'explique.
+- RD30 : la date des commits du panneau reste le jour UTC ; le bloc reste repliable.
