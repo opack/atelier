@@ -233,7 +233,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | RD44. « Sans chantier (1 derniers jours) » quand `historyDays` vaut 1 | `plugins/atelier/lib/overview-page-history.mjs` | corrigé (76e2594) |
 | RD45. Commit 2b3ffb4 au nom d'EPIC-73 et non de FEAT-151 | commit 2b3ffb4 | exception acceptée (Claude, même cas que RD3) |
 | RD46. En contraste élevé, le bouton de filtre est vide et sa marque disparaît | `plugins/atelier/lib/overview-page-table.mjs` | corrigé (76e2594) |
-| RD47. Support de `<select>` resté dans le document de test, sans usage | `plugins/atelier/test/helpers-overview-nodes.mjs` | reporté (Claude, vers les suites du bilan : une réouverture pèse plus que ces quelques lignes) |
+| RD47. Support de `<select>` resté dans le document de test, sans usage | `plugins/atelier/test/helpers-overview-nodes.mjs` | corrigé (82a7ad9, à la réouverture de la sixième série) |
 | RD48. Favoris : pas de tri, étoile trop petite et de couleur terne (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-43, AC-45) |
 | RD49. Aucun moyen de vider un champ de chantier ou d'EPIC d'un clic (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-46) |
 | RD50. « Réinitialiser » semble ne valoir que pour la recherche, et efface aussi les filtres des colonnes (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-20, AC-32, AC-39, AC-44, AC-47) |
@@ -248,3 +248,28 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Le lot 8 (page publiée) devra choisir sa propre base pour les liens « Revue » et « Bilan ».
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés, stockage local des pages `file://` compris.
 - Bilan de la revue : revue demandée par la cinquième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD33 à RD41 réalisés, sans régression. Les corrections de RD42 à RD46 n'ont pas été relues. RD48 à RD53 viennent de l'utilisateur, en essayant la page corrigée.
+
+## Revue 7 : chantier : 2026-12-30
+- Commit revu : 5dfe6ff915a378a315c1832d1fd46d75fe6bc705
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 6 : 76e2594 (RD42, RD43, RD44, RD46), 82a7ad9 (tests, RD47), e532cd2 (RD48 à RD53)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD54. Deux phrases de la documentation ne suivent pas les sous-onglets d'« Incohérences » | `plugins/atelier/skills/overview/SKILL.md`, `site/reference/commandes.md` | corrigé (c399e78) |
+| RD55. RD47 dit reporté dans la revue 6, alors qu'il est traité | `review.md` | corrigé (ligne de RD47 de la revue 6) |
+
+- Informations :
+  - Sans JavaScript, la phrase des chantiers à l'arrêt précède tous les chantiers signés : prévu par la spec et dit sur le site.
+  - Les formes au singulier (1 jour) n'ont pas de test.
+  - La clé `lastCommit` de `PROBLEMS_PAGE_TEXTS` n'a plus d'appelant, dès avant cette série.
+  - Après « Effacer les critères ci-dessus » au clavier, le focus revient au corps de la page (`decisions.md`).
+  - Contraste du nombre dans son badge : 4,75 au moins (AA demande 4,5).
+  - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : revue demandée par la sixième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD42 à RD53 réalisés, sans régression.
