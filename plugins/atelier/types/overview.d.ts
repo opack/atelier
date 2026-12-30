@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 2
+  schemaVersion: 3
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
@@ -24,6 +24,14 @@ export type OverviewWorkItem = {
   title: string
   status: string
   step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'unreadable'
+  // `delivered`: done in the reference branch of a project. `done`: done in the shown version, its
+  // delivery not established. `signed`: signed and not started, not
+  // judged: its base is unknown, or it is unreadable.
+  state: 'draft' | 'ready' | 'blocked' | 'signed' | 'in-progress' | 'done' | 'delivered' | 'abandoned'
+  // Why it cannot start: for a draft and a signed work item not started, EPIC included; else empty.
+  causes: BlockingCause[]
+  // Order of the lot that cites it in the plan of its parent EPIC, or null.
+  lot: number | null
   // With the step 'unreadable' only.
   unreadable?: OverviewUnreadable
   slice: OverviewSlice | null
@@ -63,6 +71,8 @@ export type OverviewRelation = {
 export type ReadySection = {
   ready: ReadyItem[]
   blocked: BlockedItem[]
+  // Work items not signed, apart from the ready and the blocked ones (`causes` empty without cause).
+  drafts: BlockedItem[]
   wip: WipState
   warnings: ReadyWarning[]
 }
@@ -142,7 +152,7 @@ export type EpicPlanLotProblem = {
   workItems: string[]
 }
 
-// A started work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
+// A signed work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
 // than `staleDays` days old), or whose branch exists neither locally nor remotely.
 export type StaleProblem =
   | { id: string; lastCommitAt: string; stale: boolean }

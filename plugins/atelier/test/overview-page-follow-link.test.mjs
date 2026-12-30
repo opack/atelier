@@ -1,0 +1,279 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { isShown } from './helpers-overview-dom.mjs'
+import { modelOf, workItemOf } from './helpers-overview-page.mjs'
+import { openPage, rowNameOf, tableReader } from './helpers-overview-table.mjs'
+import { followLink, goBack, takeEffects } from './helpers-overview-window.mjs'
+
+// Following a link of the page of the overview to a row, hidden or not: what its table then shows, and the row
+// brought to the screen and highlighted. How the highlight looks is checked in a browser.
+
+const CLOSED = { status: 'done', step: 'done', closed: true }
+
+const followUpOf = (id, text, by = []) => ({ id, origin: id.split('/')[0], text, state: by.length ? 'in-progress' : 'open', closedAt: '2026-11-20', by })
+
+// In the default order of the page.
+const WORK_ITEMS = [
+  workItemOf('FEAT-20', { title: 'Lenteur des tests', parent: ['EPIC-2'] }),
+  workItemOf('FIX-21', { title: 'Affichage', parent: ['EPIC-2'] }),
+  workItemOf('FEAT-22', { title: 'Couleurs' }),
+  workItemOf('EPIC-2', { title: 'Vue exploitable', step: 'epic-children' }),
+  workItemOf('FEAT-30', { ...CLOSED, title: 'Lots', state: 'done', awaitingDelivery: true }),
+  workItemOf('FEAT-31', { ...CLOSED, title: 'Compteurs', state: 'done' }),
+  workItemOf('FEAT-32', { ...CLOSED, title: 'Bandeau', state: 'delivered', parent: ['EPIC-2'] }),
+  workItemOf('FEAT-34', { title: 'Hors ligne', status: 'abandoned', step: 'abandoned', closed: true }),
+]
+const FOLLOW_UPS = [
+  followUpOf('FEAT-32/F10', 'Zone de recherche'),
+  followUpOf('FEAT-31/F1', 'Durée des contrôles'),
+  followUpOf('FEAT-32/F2', 'Aide', [{ id: 'FEAT-20', branches: [] }]),
+]
+const ALL_IDS = WORK_ITEMS.map((item) => item.id)
+const SHOWN_AT_OPENING = ['FEAT-20', 'FIX-21', 'FEAT-22', 'EPIC-2', 'FEAT-30']
+
+// The reason of a bypass, always shown, cites every row of the two tables.
+const reason = [...WORK_ITEMS, ...FOLLOW_UPS].map(({ id }) => id).join(', ')
+const bypass = { worktree: '.', branch: 'main', reason, at: '2026-12-01T09:00:00Z', checkedOut: 'main', workItems: [], forgotten: null }
+const MODEL = modelOf({
+  workItems: WORK_ITEMS,
+  followUps: FOLLOW_UPS,
+  problems: { ...modelOf().problems, bypasses: [bypass] },
+})
+
+// The page opened at the anchor `hash`, with its two tables; `linkTo` gives the link that reads `text` in
+// `container`, by default the inconsistency that cites every row, and `follow` clicks it.
+function open(hash = '') {
+  const document = openPage(MODEL, { hash })
+  const citingItem = [...document.querySelectorAll('li')].find((item) => item.textContent.includes(reason))
+
+  function linkTo(text, container = citingItem) {
+    const link = [...container.querySelectorAll('a')].find((candidate) => candidate.textContent === text)
+    assert.ok(link, `aucun lien « ${text} »`)
+    return link
+  }
+
+  function follow(text, container = citingItem) {
+    const link = linkTo(text, container)
+    takeEffects(document)
+    followLink(link)
+  }
+
+  return { document, workItems: tableReader(document, 'Identifiant'), followUps: tableReader(document, 'Suite'), linkTo, follow }
+}
+
+// The names of the rows that hold `elements`, each one once.
+const rowsOf = (elements) => [...new Set(elements.map(rowNameOf).filter((name) => name !== null))]
+
+// Fails unless the last action on `document` brought the row `id`, shown, to the screen and highlighted it alone.
+function assertReached(document, id, message = id) {
+  const { scrolled, highlighted } = takeEffects(document)
+  const lastScrolled = scrolled.at(-1)
+
+  assert.ok(lastScrolled, `rien n’est amené à l’écran (${message})`)
+  assert.equal(rowNameOf(lastScrolled), id, `ligne amenée à l’écran (${message})`)
+  assert.ok(isShown(lastScrolled), `ligne masquée (${message})`)
+  assert.deepEqual(rowsOf(highlighted), [id], `ligne surlignée (${message})`)
+}
+
+describe('page of the overview: following a link to a hidden work item', () => {
+  it('vers un chantier clos masqué à l’ouverture : tous les clos sont montrés, le bouton « Montrer les clos » le dit et les masque de nouveau [FEAT-143 AC-14]', () => {
+    for (const id of ['FEAT-31', 'FEAT-32', 'FEAT-34']) {
+      const { document, workItems, follow } = open()
+      const atOpening = workItems.display()
+
+      follow(id)
+      assertReached(document, id)
+      assert.deepEqual(workItems.shownIds(), ALL_IDS)
+      assert.deepEqual(workItems.result(), [ALL_IDS.length, ALL_IDS.length])
+      assert.equal(workItems.button('Montrer les clos').getAttribute('aria-pressed'), 'true')
+
+      workItems.press('Montrer les clos')
+      assert.deepEqual(workItems.display(), atOpening)
+    }
+  })
+
+  it('vers un chantier masqué par une liste, un compteur ou la recherche : filtres et recherche sont vidés, les clos restent masqués [FEAT-143 AC-14]', () => {
+    const EXAMPLES = {
+      'liste EPIC': (table) => table.choose('EPIC', 'EPIC-2'),
+      'liste Type': (table) => table.choose('Type', 'FIX'),
+      compteur: (table) => table.clickCounter('Livré'),
+      recherche: (table) => table.search('lenteur'),
+      'liste et recherche': (table) => {
+        table.choose('EPIC', 'EPIC-2')
+        table.search('lenteur')
+      },
+    }
+
+    for (const [name, hide] of Object.entries(EXAMPLES)) {
+      const { document, workItems, follow } = open()
+      const atOpening = workItems.display()
+
+      hide(workItems)
+      assert.ok(!workItems.shownIds().includes('FEAT-22'), name)
+      follow('FEAT-22')
+      assertReached(document, 'FEAT-22', name)
+      assert.deepEqual(workItems.display(), atOpening, name)
+    }
+  })
+
+  it('vers un chantier clos masqué par un filtre : filtres vidés et clos montrés [FEAT-143 AC-14]', () => {
+    const { document, workItems, follow } = open()
+
+    workItems.choose('Type', 'FIX')
+    workItems.search('affichage')
+    follow('FEAT-32')
+    assertReached(document, 'FEAT-32')
+    assert.deepEqual(workItems.shownIds(), ALL_IDS)
+    assert.equal(workItems.searchField().value, '')
+  })
+
+  it('vers un chantier masqué par la recherche, les clos déjà montrés par le lecteur : ils le restent, que la cible soit close ou non [FEAT-143 AC-14]', () => {
+    for (const id of ['FEAT-32', 'FEAT-22']) {
+      const { document, workItems, follow } = open()
+
+      workItems.press('Montrer les clos')
+      workItems.search('lenteur')
+      assert.deepEqual(workItems.shownIds(), ['FEAT-20'], id)
+
+      follow(id)
+      assertReached(document, id)
+      assert.deepEqual(workItems.shownIds(), ALL_IDS, id)
+      assert.equal(workItems.button('Montrer les clos').getAttribute('aria-pressed'), 'true', id)
+    }
+  })
+
+  it('depuis le tableau lui-même, l’EPIC d’une ligne filtrée sur cet EPIC [FEAT-143 AC-14]', () => {
+    const { document, workItems, follow } = open()
+
+    workItems.choose('EPIC', 'EPIC-2')
+    assert.deepEqual(workItems.shownIds(), ['FEAT-20', 'FIX-21'])
+    follow('EPIC-2', workItems.cell('FEAT-20', 'EPIC'))
+    assertReached(document, 'EPIC-2')
+    assert.deepEqual(workItems.shownIds(), SHOWN_AT_OPENING)
+  })
+
+  it('le tri reste celui que le lecteur a choisi [FEAT-143 AC-14]', () => {
+    const { document, workItems, follow } = open()
+
+    workItems.sortBy('Titre')
+    const sorts = workItems.sorts()
+    workItems.search('lenteur')
+    follow('FEAT-22')
+    assertReached(document, 'FEAT-22')
+    assert.deepEqual(workItems.sorts(), sorts)
+    assert.deepEqual(workItems.shownIds(), ['FIX-21', 'FEAT-22', 'FEAT-20', 'FEAT-30', 'EPIC-2'])
+  })
+})
+
+describe('page of the overview: what following a link leaves as it is', () => {
+  it('vers une ligne déjà visible, ses filtres, sa recherche et ses clos masqués ne changent pas [FEAT-143 AC-14]', () => {
+    const EXAMPLES = [
+      { id: 'FIX-21', filter: (table) => table.choose('EPIC', 'EPIC-2') },
+      { id: 'FEAT-32', filter: (table) => table.clickCounter('Livré') },
+      { id: 'FEAT-31', filter: (table) => table.search('compteurs') },
+    ]
+
+    for (const { id, filter } of EXAMPLES) {
+      const { document, workItems, follow } = open()
+
+      filter(workItems)
+      const filtered = workItems.display()
+      follow(id)
+      assertReached(document, id)
+      assert.deepEqual(workItems.display(), filtered, id)
+    }
+  })
+
+  it('l’autre tableau garde ses filtres, sa recherche et son tri, dans les deux sens [FEAT-143 AC-14]', () => {
+    const { document, workItems, followUps, follow } = open()
+    for (const table of [workItems, followUps]) {
+      table.choose('EPIC', 'EPIC-2')
+      table.sortBy('EPIC')
+    }
+    workItems.search('lenteur')
+    followUps.search('aide')
+
+    const followUpsFiltered = followUps.display()
+    follow('FEAT-22')
+    assertReached(document, 'FEAT-22')
+    assert.deepEqual(followUps.display(), followUpsFiltered)
+
+    workItems.search('lenteur')
+    const workItemsFiltered = workItems.display()
+    follow('FEAT-31/F1')
+    assertReached(document, 'FEAT-31/F1')
+    assert.deepEqual(workItems.display(), workItemsFiltered)
+  })
+})
+
+describe('page of the overview: following a link to a follow-up', () => {
+  it('vers une suite masquée par une liste ou par la recherche : filtres et recherche sont vidés, toutes les suites montrées [FEAT-143 AC-14]', () => {
+    const EXAMPLES = {
+      liste: (table) => table.choose('Chantier d’origine', 'FEAT-32'),
+      recherche: (table) => table.search('zone'),
+    }
+
+    for (const [name, hide] of Object.entries(EXAMPLES)) {
+      const { document, followUps, follow } = open()
+      const atOpening = followUps.display()
+
+      hide(followUps)
+      assert.ok(!followUps.shownIds().includes('FEAT-31/F1'), name)
+      follow('FEAT-31/F1')
+      assertReached(document, 'FEAT-31/F1', name)
+      assert.deepEqual(followUps.display(), atOpening, name)
+    }
+  })
+})
+
+describe('page of the overview: the same link again, and the address of the page', () => {
+  it('un second clic sur le même lien amène et surligne de nouveau la ligne, masquée entre-temps ou non [FEAT-143 AC-14]', () => {
+    const { document, workItems, follow } = open()
+
+    follow('FEAT-22')
+    assertReached(document, 'FEAT-22', 'premier clic')
+
+    follow('FEAT-22')
+    assertReached(document, 'FEAT-22', 'second clic')
+
+    workItems.search('lenteur')
+    follow('FEAT-22')
+    assertReached(document, 'FEAT-22', 'clic après un nouveau filtre')
+    assert.deepEqual(workItems.shownIds(), SHOWN_AT_OPENING)
+  })
+
+  it('ouvrir la page avec l’ancre d’un chantier clos ou d’une suite mène à sa ligne [FEAT-143 AC-14]', () => {
+    for (const id of ['FEAT-32', 'FEAT-31/F1']) {
+      const anchor = open().linkTo(id).getAttribute('href')
+      const { document, workItems } = open(anchor)
+
+      assertReached(document, id)
+      assert.deepEqual(workItems.shownIds(), id === 'FEAT-32' ? ALL_IDS : SHOWN_AT_OPENING)
+    }
+  })
+
+  it('le retour en arrière mène à la ligne du lien précédent, même masquée depuis [FEAT-143 AC-14]', () => {
+    const { document, workItems, follow } = open()
+
+    follow('FEAT-22')
+    follow('FIX-21')
+    workItems.search('lenteur')
+    takeEffects(document)
+    goBack(document)
+    assertReached(document, 'FEAT-22')
+    assert.deepEqual(workItems.shownIds(), SHOWN_AT_OPENING)
+  })
+
+  it('une ancre inconnue, ou qui n’est pas celle d’une ligne, ne change rien, et les liens marchent ensuite [FEAT-143 AC-14]', () => {
+    const atOpening = open().workItems.display()
+
+    for (const hash of ['#atelier-FEAT-999', '#atelier-overview']) {
+      const { document, workItems, follow } = open(hash)
+      assert.deepEqual(rowsOf(takeEffects(document).highlighted), [], hash)
+      assert.deepEqual(workItems.display(), atOpening, hash)
+
+      follow('FEAT-32')
+      assertReached(document, 'FEAT-32', hash)
+    }
+  })
+})

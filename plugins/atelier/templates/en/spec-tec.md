@@ -22,7 +22,7 @@ Small task (ESLint rule, version bump): only sections 1, 2 and 5 are required. -
 <!-- The trigger: risk, deprecation, deadline, recurring pain, vulnerability. What happens if nothing is done. -->
 
 ## 3. Scope
-<!-- Files, services, environments involved. Out of scope. Optional for a small task. -->
+<!-- Services, environments involved; files only if they bound the scope, their list goes in plan.md. Out of scope. Optional for a small task. -->
 
 ## 4. Indirect impacts
 <!-- Any visible behavior nonetheless? Data, deployment, costs, other developers. Optional for a small task.
@@ -37,4 +37,4 @@ Format: - AC-1 : Given …, when …, then … -->
 <!-- How to undo it if it breaks in production. Optional for a small task. -->
 
 ## Amendments
-<!-- After signature: one dated entry per change to the spec. -->
+<!-- After signature: one dated entry per change to the spec. A review point is cited there in one line that stands on its own: “SDn accepted: the threshold warns without blocking”. -->

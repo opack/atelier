@@ -37,7 +37,7 @@ Un EPIC sans l’option n’a pas de revue. Un EPIC à branche d’intégration 
 
 ## 2. Relecture indépendante
 
-Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du code. Il ne modifie rien. Il reçoit la liste des ADR en vigueur et ouvre ceux qui touchent au diff. Il vérifie :
+Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du code. Il ne modifie rien. Il reçoit la liste des ADR en vigueur et ouvre ceux qui touchent au diff, ainsi que le dossier des [fichiers de référence](../projet/pret-pour-ia#les-fichiers-de-reference). Il vérifie :
 
 | Dimension | Exemples |
 |---|---|
@@ -45,10 +45,12 @@ Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du
 | Sécurité | Autorisation vérifiée côté serveur, entrées validées, aucun secret |
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
-| Maintenabilité | Conventions, duplication, code mort, sur-ingénierie, code réécrivable en plus court, test redondant, taille et rangement des fichiers (voir ci-dessous) |
+| Maintenabilité | [Clarté du code](#clarte-du-code), conventions, duplication, code mort, sur-ingénierie, code réécrivable en plus court, test redondant, taille et rangement des fichiers (voir ci-dessous) |
 | Évolutivité | Frontières entre couches, couplages, choix difficiles à défaire, contradiction avec un ADR en vigueur (bloquante), décision de portée projet non marquée (à discuter) |
 | Pièges du code généré | API inventées, dépendances ajoutées, tests affaiblis |
 | Livraison | Commits portant l’identifiant du chantier, aucun fichier hors périmètre |
+
+Dans toute revue, une modification de `docs/code-references/` dans le diff est une décision, parce que l’utilisateur seul écrit ce dossier : il la confirme, ou elle est annulée. En supervision `minimal`, l’IA tranche, comme pour toute décision (voir les [limites](../reference/limites#les-fichiers-de-reference)).
 
 Ses remarques sont classées bloquant / à discuter, avec `fichier:ligne`, et portent un identifiant stable : `RB1`, `RB2`… pour les bloquants, `RD1`, `RD2`… pour les points à discuter. La numérotation est continue sur tout le chantier, revues de tranche et du chantier confondues : un numéro n’est jamais réutilisé. Le relecteur ne compte pas lui-même : `/atelier:review` lui passe les AC à couvrir (`workItem.sliceCriteria` d’`atelier status --json`), les prochains numéros et les points à reprendre, ouverts et reportés (`atelier review-ids`). Pour un numéro attribué en cours de session (requalification, information devenue un point, relance d’un sous-agent), la skill redemande les numéros à la CLI, avec `--after` si des identifiants attribués ne sont pas encore écrits. On écrit alors « je corrige RB2, on écarte RD3 », et le bilan, la spec et les commits peuvent y renvoyer.
 
@@ -70,6 +72,19 @@ L’agent peut relever une correction directe en décision (elle touche en fait 
 Une suppression n’a pas à justifier son intérêt, seulement à prouver qu’elle ne casse rien : le code est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce son comportement et reste vert sans lui. Une réécriture plus courte et au moins aussi lisible demande la seconde preuve.
 
 Pour le relecteur et l’`overfit-checker`, une remarque prouvée est une correction directe, sans échec à démontrer ; sans preuve, une information, même dans le doute. Un point de lisibilité (nom, commentaire, forme) n’est pas concerné : il se classe comme tout autre point. Les règles sur le hors périmètre, les interfaces publiques et la relance l’emportent, et l’interdiction précise d’un ADR reste bloquante. Un test redondant n’est jamais une correction directe : information, ou décision quand son retrait est recommandé. Si une suppression ou une réécriture demandée par un point met un test au rouge, le code est rétabli et le point devient une décision.
+
+### Clarté du code
+
+Le relecteur juge la clarté à la revue de chaque tranche, ou d’un chantier à tranche unique, avec ou sans TDD. La revue du chantier et la revue d’ensemble d’un EPIC ne la jugent pas : une correction faite pendant la revue du chantier n’a donc pas de jugement de clarté.
+
+Pour chaque fonction ajoutée ou modifiée, le relecteur dit en une phrase ce qu’elle fait, à partir du code seul. S’il hésite, il cherche pourquoi : quand une des [règles de lisibilité](./implementation#les-regles-de-lisibilite) ou une référence l’explique, c’est un point ; sinon, une information.
+
+- **Contenu d’un point** : la règle ou la référence en cause, et la réécriture proposée.
+- **Portée** : ce que le diff ajoute ou dégrade. Un défaut antérieur est une information.
+- **Classement** : jamais bloquant. Correction directe quand une seule réécriture raisonnable s’impose, décision sinon, sans échec à démontrer.
+- **Retrait de code** : demander de retirer ou de fusionner un cas, une protection, un paramètre ou une valeur rendue suit la règle du [code supprimable](#code-supprimable) ; sans preuve, c’est une information. Découper ou renommer n’est pas une remarque de minimalisme.
+
+Les règles sur le hors périmètre, les interfaces publiques, les tests figés et la [relance](#relance) l’emportent. Les références montrent un style, jamais une règle métier ni une API à exiger ; ni la clarté de ces copies, ni leur duplication avec le code dont elles sont tirées ne sont jugées. Sans `README.md` des références, le relecteur le signale en information, que `/atelier:review` relaie une fois à l’utilisateur.
 
 ### Tests de chantier et preuves ponctuelles
 
@@ -109,6 +124,16 @@ Quand la correction pèse nettement plus lourd que le problème, le relecteur pr
 En `full` et `light`, l’agent présente à l’utilisateur chaque point par son identifiant suivi d’un résumé du problème, puis la correction, les deux coûts, le verdict du relecteur et son propre avis : `RD1, la liste vide plante l’affichage : je propose…, ça coûte…, sinon…, avis : …`. Une décision ou un bloquant vient en plus avec les options, une recommandation et la conséquence de chacune. Corriger n’est pas le choix par défaut, à aucun niveau : l’utilisateur tranche avec les deux coûts sous les yeux, sauf les corrections directes en supervision `light`, que l’agent fait sans demander à l’utilisateur et lui annonce en une ligne chacune, et le [retrait d’une preuve ponctuelle](#tests-de-chantier-et-preuves-ponctuelles). En `minimal`, l’IA tranche chaque point et annonce son traitement en une ligne. Les mêmes règles de présentation valent pour `spec-critic` à la [signature](./signature), où l’utilisateur tranche chaque point à tous les niveaux, et pour `overfit-checker` à l’[implémentation](./implementation), qui classe ses points comme le relecteur.
 
 La revue de l’agent précède celle de l’utilisateur, elle ne la remplace pas. Voir [Relire du code généré](../agent/revue).
+
+### Cas improbable
+
+Quand le scénario d’un point n’arrive pas dans l’usage réel du projet, le relecteur en fait un point à discuter ordinaire, avec son identifiant et son bilan, au verdict « ne pas corriger » : il ne recommande ni code, ni test, ni chantier, car un besoin supposé ne justifie pas un ajout. L’utilisateur, ou l’IA en `minimal` hors spec et ADR, garde le choix. La recherche ne change pas, seul le verdict change. La règle vaut pour `reviewer`, `overfit-checker`, `spec-critic` et `test-reviewer`, qui classe ce point en décision.
+
+Le point garde le verdict et la gravité que son bilan justifie quand :
+
+- le cas touche la sécurité ou fait perdre des données ;
+- il relève de ce qu’exigent la spec, un critère d’acceptation et ses cas limites, ou un ADR en vigueur ;
+- il se juge sans scénario d’usage : clarté, code supprimable prouvé, preuve ponctuelle encore présente.
 
 ## 3. Traiter chaque point
 
@@ -154,7 +179,9 @@ Sans règle, un relecteur relancé tire de nouvelles remarques à chaque passage
 - ne retient un point sur du code inchangé, que la revue précédente pouvait déjà voir, que s’il est bloquant. Sinon, il le cite en une ligne parmi les informations, sans identifiant : une information n’entre pas dans les tableaux de `review.md` et n’exige aucun traitement. Si l’utilisateur veut la traiter, elle devient un point nouveau, avec son numéro ;
 - ne remonte que des bloquants et des décisions : ses autres remarques sont des informations, ou des corrections de forme que l’agent fait sans nouvelle relance, contrôles au vert.
 
-Après deux revues d’une même portée, `/atelier:review` ne lance pas de troisième revue d’elle-même, à tous les niveaux. En `minimal`, l’IA donne à ce qui reste son traitement sans nouvelle revue et nomme, dans une entrée `(Claude)` de `decisions.md`, les points corrigés qui n’ont pas été relus. En `full` et `light`, elle présente à l’utilisateur ce qui reste (points sans traitement, corrections de bloquants ou de décisions non relues), avec les options : relancer une troisième revue, ou donner à ce qui reste son traitement sans nouvelle revue, puis passer à la validation. Le nombre de revues de la portée vient de la CLI (`reviewCount` d’`atelier review-ids --json`), jamais d’un décompte de l’agent. Ne comptent pas dans ce plafond : la revue refaite parce que la revue enregistrée est devenue obsolète, et celle qui relit la [correction d’une entrée contestée](#dossier-de-decisions-en-minimal).
+Un relecteur passe au plus `maxReviewPasses` fois d’affilée sur une même portée, `2` par défaut ([réglage du projet](../reference/configuration#claude-atelier-json)) : un premier passage, puis les relances. La limite vaut pour `reviewer`, `overfit-checker` et `spec-critic`. Les revues de la portée sont comptées par la CLI (`reviewCount` d’`atelier review-ids --json`), jamais par l’agent ; les passages d’`overfit-checker` et de `spec-critic`, par la commande qui les lance, depuis son début : la relancer remet le compte à zéro.
+
+À la limite, l’agent ne relance pas de lui-même. En `full` et `light`, et à tous les niveaux pour une spec ou un ADR, il présente à l’utilisateur ce qui reste (points sans traitement, corrections de bloquants ou de décisions non relues), avec les options : un passage de plus, ou le traitement de ce qui reste sans relecture. En `minimal`, pour la revue et l’implémentation, l’IA traite ce qui reste sans nouveau passage et nomme, dans une entrée `(Claude)` de `decisions.md`, les points corrigés qui n’ont pas été relus. L’utilisateur peut demander un passage de plus à tout moment. Ne comptent pas dans la limite de la revue : la revue refaite parce que la revue enregistrée est devenue obsolète, et celle qui relit la [correction d’une entrée contestée](#dossier-de-decisions-en-minimal).
 
 ## 4. Consigner, valider, passer à la suite
 
@@ -184,7 +211,7 @@ La commande refuse sans spec signée ni plan accepté, avec du code ou une spec 
 2. L’agent lance `atelier decisions --json`. Un avertissement de clone superficiel (`warning`) signale un dossier tronqué : `git fetch --unshallow`, puis relance.
 3. Quand le dossier est à présenter, l’agent lance `atelier decisions` et donne la sortie **en entier**, avertissement, défauts et dernière ligne compris, puis demande de valider, ou de contester une entrée nommée.
 
-Une **entrée contestée** devient un nouveau point `RD7. Contestation de <référence> : <grief>` au tableau « À discuter » de la dernière revue du chantier (`Challenge to <référence> : <grief>` dans un chantier en anglais), la référence étant celle de l’entrée. Le point se traite selon la réponse de l’utilisateur : c’est sa décision, sans `Claude`. L’entrée d’origine reste au dossier, annotée « contestée, voir RD7 ». Une correction de code qui en découle est relue par une revue sur son diff, hors du plafond de deux revues. Le dossier est ensuite présenté de nouveau et la validation redemandée.
+Une **entrée contestée** devient un nouveau point `RD7. Contestation de <référence> : <grief>` au tableau « À discuter » de la dernière revue du chantier (`Challenge to <référence> : <grief>` dans un chantier en anglais), la référence étant celle de l’entrée. Le point se traite selon la réponse de l’utilisateur : c’est sa décision, sans `Claude`. L’entrée d’origine reste au dossier, annotée « contestée, voir RD7 ». Une correction de code qui en découle est relue par une revue sur son diff, hors de la limite de passages. Le dossier est ensuite présenté de nouveau et la validation redemandée.
 
 ## Obsolescence de la revue
 

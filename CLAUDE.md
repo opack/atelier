@@ -8,6 +8,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
   - La page Référence > Templates inclut les fichiers de `plugins/atelier/templates/` au build : à mettre à jour si un template est ajouté ou renommé.
   - La version affichée (nav, page d'installation) est lue au build dans `plugins/atelier/.claude-plugin/plugin.json` : ne jamais la recopier à la main.
 - `docs/adr/` : les ADR acceptés (`superseded/` pour les remplacés) ; un ADR proposé vit dans `adr/` du dossier du chantier jusqu'à son acceptation par `/atelier:adr`.
+- `docs/code-references/` : copies de fichiers à imiter pour leur style (leur `README.md` dit quoi), réservées à l'utilisateur : lui seul les écrit.
 - `plugins/atelier/` : le plugin.
   - `skills/` (commandes `/atelier:*`, dont le cycle TDD `tests` puis `build`)
   - `agents/`
@@ -85,3 +86,4 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Décision prise en cours de chantier : une entrée datée dans `decisions.md`.
 - Décision de portée projet : un ADR proposé (dossier `adr/` du chantier, ligne `- Portée : projet, ADR NNNN` dans `decisions.md`), accepté par l'utilisateur via `/atelier:adr` (il passe alors dans `docs/adr/`) ; respecter les ADR en vigueur (`atelier adr list`).
 - Sujet qui couvre plusieurs livrables : un EPIC d'abord (`/atelier:new`), puis des chantiers rattachés par `rel_parent` ; les autres liens se déclarent dans l'en-tête de la spec (`rel_depends_on`, `rel_origin`, `rel_replaces`).
+- Autorisation permanente, sessions cloud comprises, sauf en mode compagnon : pousser la branche d'un chantier (celle que déclare le `branch:` de sa spec) sans demander. Elle ne vaut ni pour la branche par défaut, ni pour un push forcé, ni pour la suppression d'une branche distante.

@@ -21,7 +21,7 @@ Petite tâche (règle ESLint, montée de version) : seules les sections 1, 2 et 
 <!-- Le déclencheur : risque, dépréciation, échéance, douleur récurrente, faille. Ce qui arrive si on ne fait rien. -->
 
 ## 3. Périmètre
-<!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
+<!-- Services, environnements concernés ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Hors périmètre. Optionnel pour une petite tâche. -->
 
 ## 4. Impacts indirects
 <!-- Comportement visible malgré tout ? Données, déploiement, coûts, autres développeurs. Optionnel pour une petite tâche.
@@ -36,4 +36,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 <!-- Comment annuler si ça casse en production. Optionnel pour une petite tâche. -->
 
 ## Amendements
-<!-- Après signature : une entrée datée par modification de la spec. -->
+<!-- Après signature : une entrée datée par modification de la spec. Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->

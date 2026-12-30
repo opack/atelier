@@ -2,12 +2,13 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
-## Mise à jour vers 0.50
+## Mise à jour vers 0.57
 
 La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](../fondations/supervision) se déclarent au plan, tranche par tranche. Il n’y a ni migration ni lecture de l’ancien format. Rupture :
 
 - **clés `tdd` et `supervision` de la spec** : atelier ne les connaît plus, et refuse toute clé inconnue dans l’en-tête d’un chantier non clos, `EPIC` compris. `atelier check-spec` et `atelier sign` la refusent, `atelier status` la signale ;
 - **plan obligatoire** pour tous les types, `FIX`, `TEC` et `SPIKE` compris : sans plan accepté, ni code ni test ne s’écrivent. Chaque tranche, y compris la tranche unique, déclare son `TDD` et sa `Supervision` ;
+- **travaux en cours** : `atelier list --ready` ne compte plus un chantier signé tant que son plan n’est pas accepté, `FIX`, `TEC` et `SPIKE` compris ;
 - **preuves ponctuelles** : lues dans le plan seul ;
 - **`SPIKE` sans TDD** : il suit le cycle des autres types, et sa revue est exigée. L’arrêt `spike-without-tdd` de l’autopilot et l’argument de tranche de `/atelier:build` sont retirés ;
 - **`atelier set-tdd`** : la commande ne change que la tranche en cours, après acceptation du plan, et s’inscrit dans `decisions.md`, plus dans les amendements de la spec ;
@@ -35,6 +36,22 @@ Un chantier clos n’est pas contrôlé : il n’y a rien à y corriger. Les aut
 4. Lancer `atelier check-plan` : il nomme chaque tranche à corriger, puis écrit dans la spec le TDD et le niveau de la tranche en cours qui manquent (pendant la revue du chantier, le niveau le plus strict du plan). Commiter la spec avec le plan.
 
 Un écart qu’affiche `check-plan` entre une valeur en vigueur et le plan s’aligne par [`atelier set-tdd` ou `atelier set-supervision`](../cycle/debrayage#changer-la-conduite-en-cours-de-route).
+
+## Mise à jour vers 0.55
+
+`atelier list --ready` ne range plus les brouillons parmi les chantiers [prêts ou bloqués](./commandes), et les travaux en cours ne comptent plus que les chantiers commencés. Rupture :
+
+- **brouillons à part** : ils se lisent dans un groupe « Brouillons », et dans la clé `drafts` du JSON ;
+- **travaux en cours** : un FEAT ou un REF signé sans plan n’est plus compté. Une limite `wipLimit` réglée d’après l’ancien compte est à revoir ;
+- **livré ailleurs** : dans un projet, un chantier `done` dans la branche de référence n’est plus listé ni compté, même si l’arbre courant le montre encore signé ;
+- **modèle de la vue d’ensemble** : les scripts qui lisent `atelier overview --json` ou `atelier list --ready --json` sont à adapter.
+
+| Sortie | Avant | À partir de 0.55 |
+|---|---|---|
+| `schemaVersion` de `atelier overview --json` | 2 | 3 |
+| `ready` et `blocked` | brouillons et FEAT et REF signés sans plan | FEAT et REF signés sans plan |
+| `drafts` | absent | brouillons, chacun avec ses `causes` |
+| `wip.count` | chantiers signés pas clos | chantiers commencés pas clos |
 
 ## Mise à jour vers 0.49
 

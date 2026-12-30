@@ -34,28 +34,31 @@ Un extrait de code utile à la conclusion se recopie dans le bilan : il n’y a 
 
 ## 2. Bilan
 
-`report.md` se lit seul. Il contient :
+`report.md` se comprend seul sans porter le détail : ce qu’un autre document porte y tient en un renvoi d’une ligne (voir [une information à un seul endroit](../fondations/trace#une-information-a-un-seul-endroit)). Il contient :
 
 1. **Résumé** en trois lignes.
-2. **Livré vs spécifié** : chaque AC, son statut, le test qui le couvre.
-3. **Choix techniques** structurants.
+2. **Livré vs spécifié** : chaque AC, son statut, le test qui le couvre ; puis les écarts à la spec et, pour chaque document qui reste au-delà de son [seuil de longueur](../reference/commandes#longueur-des-documents), une ligne qui le justifie.
+3. **Choix techniques** : les seuls utiles au prochain lecteur, chacun en une ligne qui renvoie à `decisions.md` ou à un ADR.
 4. **Éléments de code principaux** : ce qu’un nouveau venu doit lire en premier.
-5. **Pistes écartées**, et pourquoi. C’est ce qui évite de refaire le chemin.
-6. **Dette assumée** : limites et raccourcis acceptés, rien à faire. Le ménage ponctuel (branche à supprimer) se fait avant la clôture et la montée de version est faite par la clôture elle-même : ni dette ni suite. Le bilan ne cite pas la nouvelle version, montée après le verdict.
-7. **Suites** : le travail ou la vérification à faire plus tard, une puce `- F1 : …` par suite (`F1`, `F2`… sans trou ; « Aucune. » s’il n’y en a pas). Une suite se cite depuis un autre chantier par `<ID>/Fn` (`FIX-22/F1`). Elle se ferme par un sous-élément `faite le AAAA-MM-JJ : …` ou `écartée le AAAA-MM-JJ : …`, ou automatiquement quand un chantier `done` la déclare dans `rel_origin: <ID>/Fn`. Dans un bilan clos, ce sous-élément est le seul changement prévu à la section « Suites ». Après la clôture, une suite n’est ni renumérotée ni supprimée : on la ferme depuis `/atelier:follow-ups` (« écarte FIX-22/F1 : raison »), qui écrit un sous-élément daté et le commite, un commit par suite, au nom du chantier d’origine, description `close <ID>/Fn` (`docs(work-items): [<ID>] close <ID>/Fn` avec la convention par défaut), sur la branche où l’on travaille (jamais la branche par défaut) ; la fermeture ne vaut ailleurs qu’une fois cette branche fusionnée. Sur la branche d’un `SPIKE`, une suite d’un autre chantier ne se ferme pas par un sous-élément (le bilan de l’autre chantier est hors du dossier du `SPIKE`, la clôture le refuse) : la citer dans le `rel_origin: <ID>/Fn` du `SPIKE`, qui la ferme quand il est `done`, ou la fermer sur une autre branche. `atelier follow-ups` (ou `/atelier:follow-ups`) liste les suites ouvertes et en cours. Ce commit porte l’identifiant du chantier d’origine : `atelier check-commits` ne le signale pas sur la branche d’un autre chantier.
-8. **Verdict de revue**, repris de `review.md` : un point par identifiant (`RB1`, `RD1`…) avec son traitement final.
+5. **Dette assumée** : limites et raccourcis acceptés, rien à faire. Le ménage ponctuel (branche à supprimer) se fait avant la clôture et la montée de version est faite par la clôture elle-même : ni dette ni suite. Le bilan ne cite pas la nouvelle version, montée après le verdict.
+6. **Suites** : le travail ou la vérification à faire plus tard, une puce `- F1 : …` par suite (`F1`, `F2`… sans trou ; « Aucune. » s’il n’y en a pas). Une suite se cite depuis un autre chantier par `<ID>/Fn` (`FIX-22/F1`). Elle se ferme par un sous-élément `faite le AAAA-MM-JJ : …` ou `écartée le AAAA-MM-JJ : …`, ou automatiquement quand un chantier `done` la déclare dans `rel_origin: <ID>/Fn`. Dans un bilan clos, ce sous-élément est le seul changement prévu à la section « Suites ». Après la clôture, une suite n’est ni renumérotée ni supprimée : on la ferme depuis `/atelier:follow-ups` (« écarte FIX-22/F1 : raison »), qui écrit un sous-élément daté et le commite, un commit par suite, au nom du chantier d’origine, description `close <ID>/Fn` (`docs(work-items): [<ID>] close <ID>/Fn` avec la convention par défaut), sur la branche où l’on travaille (jamais la branche par défaut) ; la fermeture ne vaut ailleurs qu’une fois cette branche fusionnée. Sur la branche d’un `SPIKE`, une suite d’un autre chantier ne se ferme pas par un sous-élément (le bilan de l’autre chantier est hors du dossier du `SPIKE`, la clôture le refuse) : la citer dans le `rel_origin: <ID>/Fn` du `SPIKE`, qui la ferme quand il est `done`, ou la fermer sur une autre branche. `atelier follow-ups` (ou `/atelier:follow-ups`) liste les suites ouvertes et en cours. Ce commit porte l’identifiant du chantier d’origine : `atelier check-commits` ne le signale pas sur la branche d’un autre chantier.
+7. **Verdict de revue** : un renvoi à `review.md`, puis une ligne par point accepté en exception, écarté ou ayant amendé la spec ; un point reporté vers le bilan ne figure que dans « Suites ». Viennent ensuite les lignes du verdict.
 
 Pour un `FIX`, s’y ajoute la cause réelle (confirmée ou non) et les autres endroits où le même schéma existe. Pour un `SPIKE`, la réponse à la question, l’extrait de code utile à la conclusion (le code étant retiré), et la suite `Fn` que porte chaque « autre fichier » ramené à la base.
 
 ### Preuves ponctuelles au bilan
 
-Un chantier qui a eu une [preuve ponctuelle](./tests#tests-du-projet-et-tests-de-chantier) cite, sous le tableau « Livré vs spécifié », chaque preuve retirée d’après sa trace dans `decisions.md` : `fichier › nom`, ce qu’elle prouvait, commit où elle figurait, résultat de son dernier lancement et PR qui garde ce commit. Un AC qu’elle seule couvrait la nomme comme test. Sans preuve, il n’y a rien à écrire.
+Un chantier qui a eu une [preuve ponctuelle](./tests#tests-du-projet-et-tests-de-chantier) cite, sous le tableau « Livré vs spécifié », chaque preuve retirée, une ligne par preuve, d’après sa trace dans `decisions.md` : `fichier › nom`, ce qu’elle prouvait, commit où elle figurait, résultat de son dernier lancement et PR qui garde ce commit. Un AC qu’elle seule couvrait la nomme comme test. Sans preuve, il n’y a rien à écrire.
 
 Après une fusion par squash, ce commit n’est plus dans l’historique de la branche par défaut : seule la PR le garde. Quand la PR est créée après la clôture, son lien est ajouté au bilan par un commit de documents, poussé avant la fusion. Sans PR, le bilan le dit : rien ne garantit que le commit survive.
 
 La clôture s’arrête sur une preuve encore dans la suite (retour à la [revue](./revue#tests-de-chantier-et-preuves-ponctuelles)) et sur une preuve retirée sans trace : l’utilisateur choisit alors de la faire rejouer pour compléter la trace, ou d’écrire au bilan qu’elle n’est pas tracée. Un rejeu en échec bloque la clôture. Une preuve nommée mais jamais écrite, réécrite en invariant, est signalée au bilan sans arrêt si `decisions.md` ou `review.md` le dit, ou si l’invariant qui la remplace est dans la suite ; dans le doute, elle est traitée comme retirée sans trace.
 
 Ces arrêts sont ceux de la commande `/atelier:close`. `atelier close-check` ne connaît pas les preuves ponctuelles, et aucun contrôle automatique ne vérifie la règle : la revue en répond.
+
+### Commit avant le verdict
+
+Avant de demander le verdict, `/atelier:close` commite le bilan avec les autres documents du chantier, lignes « Verdict », « Validé par » et « Date » vides (vidées si une clôture précédente les a remplies). Les [avertissements de longueur](../reference/commandes#longueur-des-documents) arrivent ainsi à temps : chaque document signalé perd ses recopies ou se justifie d’une ligne au bilan (toujours, pour une spec signée), puis les documents modifiés sont commités de nouveau, une fois. L’utilisateur relit ensuite le bilan.
 
 ## 3. Verdict
 

@@ -5,7 +5,7 @@ at the end of the table, which only the CLI writes (`atelier epic-lot`): deviati
 the comparison of planned and actual in report.md. -->
 
 ## Approach
-<!-- 2 to 5 lines: how the vision breaks down and in which order it is built, and why. -->
+<!-- 2 to 5 lines: how the vision breaks down and in which order it is built. Discarded options and reasons go in decisions.md. -->
 
 ## Batches
 <!-- One batch = one child work item to open (/atelier:new, with rel_parent: {{ID}}), deliverable on its own.

@@ -14,7 +14,7 @@ signed_at:
 <!-- Règle d'or : le comportement ne change pas. S'il change, c'est un FEAT ou un FIX. -->
 
 ## 1. Périmètre
-<!-- Modules, fichiers, couches concernés. Hors périmètre explicite. -->
+<!-- Modules, couches concernés ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Hors périmètre explicite. -->
 
 ## 2. Pourquoi maintenant
 <!-- La douleur, si possible mesurable : bugs récurrents, temps perdu, duplication, feature bloquée.
@@ -40,4 +40,4 @@ Question si manquant : peut-on découper pour que chaque étape soit fusionnable
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
-<!-- Après signature : une entrée datée par modification de la spec. -->
+<!-- Après signature : une entrée datée par modification de la spec. Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->

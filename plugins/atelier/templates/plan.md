@@ -1,7 +1,7 @@
 # Plan : {{ID}} {{TITLE}}
 
 ## Approche
-<!-- 2 à 5 lignes : la solution retenue et pourquoi elle plutôt qu'une autre. -->
+<!-- 2 à 5 lignes : la solution retenue. Options écartées et raisons vont dans decisions.md. -->
 
 ## Fichiers et couches touchés
 <!-- - chemin : rôle du changement -->

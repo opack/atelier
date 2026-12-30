@@ -147,7 +147,7 @@ export function registryRefusal(context) {
 // by default), toolName, config, workItem, candidates, branch, bypass, fileExists, existingSpec, proposedSpec,
 // committedSpec, committedSpecError, writtenPaths, stateFiles } where the specs are the parsed spec file before and after the write, and
 // in HEAD (see specWriteRefusal). With a companion (`config.mode` 'companion'), a file of the companion follows
-// the spec, state and sensitive rules and is otherwise free; a file of the project follows the sensitive
+// the spec, state, reference files and sensitive rules and is otherwise free; a file of the project follows the sensitive
 // and test paths of the companion's configuration, with only the declared free paths (and the Claude local
 // settings) free, and the work item rules for the rest. In every mode, `stateFiles` (the registry of the
 // companions, absolute, as written and canonical) and `writtenPaths` (the written file, as written and
@@ -167,6 +167,8 @@ export function decideWrite(context) {
   // How the messages cite the configuration: the companion's, absolute, with a companion.
   const configName = companionMode && config.atelierRoot ? configFile(config.atelierRoot) : '.claude/atelier.json'
   const inCompanion = companionMode && root === 'atelier'
+  // Without a companion, the project is its own atelier root.
+  const inAtelierRoot = !companionMode || inCompanion
   const matches = (patterns) => matchesAny(relativePath, patterns, config.ignoreCase)
   if (matches(config.sensitivePaths)) {
     return { allowed: false, reason: `atelier : « ${relativePath} » est un fichier sensible, jamais modifié par l’agent.` }
@@ -176,14 +178,18 @@ export function decideWrite(context) {
   if (stateGuarded) {
     return { allowed: false, reason: stateFileReason(relativePath) }
   }
-  if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
+  // Before the free paths and the bypass, which would let it through.
+  if (inAtelierRoot && matches([`${FIXED_NAMES.codeReferencesDir}/**`])) {
+    return { allowed: false, reason: `atelier : « ${relativePath} » est un fichier de référence : l’utilisateur seul écrit ce dossier. Si un changement est nécessaire, propose-le-lui.` }
+  }
+  if (inAtelierRoot && isProtectedAdrPath(relativePath, config)) {
     const { supersedes } = writingVocabulary(workItem).adr.fields
     return {
       allowed: false,
       reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (selon la ${ADR_CREATION_RECIPE}) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${supersedes} ».`,
     }
   }
-  if ((!companionMode || inCompanion) && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
+  if (inAtelierRoot && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
     const refusal = specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec ?? null, committedSpecError ?? null, shownDocumentPath(config, relativePath))
     if (refusal) {
       return { allowed: false, reason: refusal }

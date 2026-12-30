@@ -16,6 +16,7 @@ Elle s’applique avant chaque écriture par les outils d’édition de Claude C
 | 2 | **Fichier sensible** (`sensitivePaths`) | Toujours refusé, même en débrayage |
 | 3 | **État d’atelier** : `.atelier/**` | Refusé, sauf un [compagnon](../projet/compagnon) rangé sous `.atelier/` (`.atelier/companion/`) : la racine d’atelier se teste d’abord, ses documents suivent les règles ordinaires du compagnon (voir plus bas), et le reste de `.atelier/` (pointeur, débrayage) reste de l’état |
 |   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’utilisateur |
+|   | **Fichiers de référence** : `docs/code-references/**`, à la racine d’atelier. Emplacement fixe, sans réglage ; un dossier absent ou vide n’est pas une erreur (voir [Les fichiers de référence](../projet/pret-pour-ia#les-fichiers-de-reference)) | Création et modification refusées, même en débrayage : l’utilisateur seul écrit ce dossier |
 | 4 | **ADR figé** : fichier d’ADR (`NNNN-<slug>.md`) du dossier des ADR (`adrDir`, sous-dossiers compris, donc accepté ou remplacé) ou d’un `adr/rejected/` de chantier, existant ou non | Refusé, même en débrayage ; le message renvoie à `/atelier:adr` |
 |   | ADR proposé (dans `adr/` du chantier, hors `rejected/`) ; fichier qui n’est pas un ADR (`.gitkeep`) | Règles ordinaires : la suite du tableau s’applique |
 | 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `slice_supervision`, `last_slice`, `spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed` | Ne changent que par la commande `atelier` |
@@ -32,7 +33,7 @@ Elle s’applique avant chaque écriture par les outils d’édition de Claude C
 | 10 | **Plan non accepté** (`slice_supervision` vide, hors EPIC) | Code et tests refusés ; le message renvoie à `/atelier:plan` |
 | 11 | **TDD** (`slice_tdd` de la tranche en cours à `yes`, ou tests figés, ou tests rouverts à regeler quand il manque ou à la revue du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation (tests figés) : ces fichiers sont refusés |
 
-Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon) (y compris rangé sous `.atelier/companion/`, où la racine d’atelier prime sur la racine du code), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé dans tous les modes (voir ci-dessous), et la création de `.claude/atelier.json` dans le projet l’est aussi.
+Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon) (y compris rangé sous `.atelier/companion/`, où la racine d’atelier prime sur la racine du code), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, fichiers de référence, ADR figés, spec) et sont libres sinon. Le chemin `docs/code-references/` du dépôt du projet y suit les règles ordinaires. Le registre des compagnons est refusé dans tous les modes (voir ci-dessous), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
 Une spec est « non brouillon » dès qu’elle ne l’est plus dans l’un des deux : le fichier ou sa version commitée (`HEAD`). Le corps est comparé à la version commitée : l’entrée d’amendement peut donc être écrite d’abord, puis la spec modifiée en plusieurs éditions.
 
@@ -178,14 +179,15 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 | `language` | `fr` | Langue du projet : celle des nouveaux chantiers et de la section Process, `fr` ou `en` (voir [Langue des documents](#langue-des-documents)). |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. Chacun a un nom (`name`) et une commande complète (`command`), et peut déclarer une commande réduite (`reducedCommand`, voir ci-dessous). |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle, et de la commande de montée de version. |
+| `maxReviewPasses` | `2` | Nombre de passages qu’un relecteur (`reviewer`, `overfit-checker`, `spec-critic`) fait d’affilée sur une même portée avant que l’agent cesse de le relancer de lui-même (voir [Relance](../cycle/revue#relance)). Entier d’au moins 1 ; une autre valeur est signalée par `atelier review-ids --json`, et les commandes qui lancent un de ces relecteurs s’arrêtent, sans repli sur la valeur par défaut. À `1`, aucune relance n’est automatique, même après la correction d’un bloquant. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
 | `sensitivePaths` | `.env`, `.env.*`, `*.pem`, `*.key`, `**/secrets/**` | Jamais modifiables par l’agent. |
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
 | `branchFormat` | `<type>/<ID>-<slug>` | Convention de nom de branche d’un chantier (voir ci-dessous). |
 | `commitFormat` | `<prefix>(<scope>): [<ID>] <description>` | Convention de sujet de commit (voir ci-dessous). |
-| `wipLimit` | aucune | Nombre maximal de chantiers commencés (signés, pas clos, EPIC exclus). Entier strictement positif ; `atelier list --ready` affiche les travaux en cours et « limite atteinte » quand le nombre atteint la limite. Une autre valeur est ignorée, avec un avertissement sur la sortie d’erreur. |
-| `staleDays` | 14 | Nombre de jours sans commit sur la branche d’un chantier commencé au-delà duquel `atelier list --problems` et la section « Incohérences » de la page de `atelier overview` le disent à l’arrêt. Entier strictement positif ; une autre valeur est ignorée au profit de 14 (valeur par défaut), avec l’avertissement `invalid-stale-days` (sur la sortie d’erreur pour `atelier list --problems` en texte, seulement dans `warnings` avec `--json`, dans la page pour `atelier overview`). |
-| `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
+| `wipLimit` | aucune | Nombre maximal de chantiers commencés (signés qui n’attendent plus leur plan, pas clos, EPIC exclus). Entier strictement positif ; `atelier list --ready` affiche les travaux en cours et « limite atteinte » quand le nombre atteint la limite. Une autre valeur est ignorée, avec un avertissement sur la sortie d’erreur. |
+| `staleDays` | 14 | Nombre de jours sans commit sur la branche d’un chantier signé, pas clos, au-delà duquel `atelier list --problems` et la section « Incohérences » de la page de `atelier overview` le disent à l’arrêt. Entier strictement positif ; une autre valeur est ignorée au profit de 14 (valeur par défaut), avec l’avertissement `invalid-stale-days` (sur la sortie d’erreur pour `atelier list --problems` en texte, seulement dans `warnings` avec `--json`, dans la page pour `atelier overview`). |
+| `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chacun de ses groupes selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
 | `supervision` | (absent : `full`) | Défaut du [niveau souhaité](../cycle/conception#niveau-souhaite) : `full`, `light` ou `minimal`, lu à la conception seulement ; chaque tranche suit le niveau de son entrée au plan (voir [La supervision](../fondations/supervision)). `""` vaut « non déclaré ». Une autre valeur est une erreur, jamais un repli : `/atelier:plan` sans argument de niveau la refuse, `atelier status` et le démarrage de session la signalent, l’autopilot s’arrête tant que le plan reste à faire ; `atelier check-spec` et `atelier sign` n’en dépendent pas. Sans effet sur un EPIC. |
 | `version` | aucune | Où vit la version du projet et sa politique de montée (voir [Montée de version](#montee-de-version)). |
 
@@ -235,7 +237,7 @@ Une commande qui lit plusieurs chantiers (`list`, `overview`, `follow-ups`, rela
 Toute autre valeur (`de`, `EN`, vide, `null`) est refusée, avec le fichier, la valeur et les valeurs admises, jamais remplacée par le français.
 
 - **Dans la configuration** : les commandes qui se servent de la langue du projet la refusent (code 1). `atelier list`, `overview` et `follow-ups` n’en dépendent pas. `atelier status` et le démarrage de session la signalent sans échouer.
-- **Dans une spec** : le chantier est **illisible**. `check-spec`, `sign` et les commandes qui lisent ou écrivent ses documents le refusent (code 2) sans rien écrire. `list` et la vue d’ensemble lui donnent l’étape `unreadable` avec sa cause, `follow-ups` et `list --ready` le signalent sur la sortie d’erreur et traitent les autres, et l’autopilot s’arrête. Avec une langue inconnue, l’historique de la vue d’ensemble montre la signature du chantier mais aucun verdict. La correction se fait à la main par l’utilisateur quand la spec est signée : la garde la refuse à l’agent, et peut aussi refuser le code et les tests ([règle 9](#garde-d-ecriture)).
+- **Dans une spec** : le chantier est **illisible**. `check-spec`, `sign` et les commandes qui lisent ou écrivent ses documents le refusent (code 2) sans rien écrire. `list` et la vue d’ensemble lui donnent l’étape `unreadable` avec sa cause, `follow-ups` le signale sur la sortie d’erreur et traite les autres, `list --ready` le signale aussi et le classe comme le décrit la [ligne de commande](./commandes#ligne-de-commande-atelier), et l’autopilot s’arrête. Avec une langue inconnue, l’historique de la vue d’ensemble montre la signature du chantier mais aucun verdict. La correction se fait à la main par l’utilisateur quand la spec est signée : la garde la refuse à l’agent, et peut aussi refuser le code et les tests ([règle 9](#garde-d-ecriture)).
 - **Autre cause d’un chantier illisible** : une valeur de `slice`, dans l’en-tête d’une spec, qui n’est ni un numéro de tranche ni `work-item` rend le chantier illisible de la même façon. Pour `slice: chantier`, voir [Mise à jour vers 0.49](./mises-a-jour#mise-a-jour-vers-0-49).
 
 ### Consigne de langue
@@ -277,7 +279,7 @@ atelier n’impose pas ses noms de branche ni ses sujets de commit : il applique
 
 - `branchFormat` : variables `<type>` (type du chantier en minuscules), `<ID>` et `<slug>`.
 - `commitFormat` : variables `<prefix>` (`feat`, `fix`, `docs`…), `<scope>`, `<ID>` et `<description>`. Les commits de documents de chantier prennent le prefix `docs` et le scope `work-items` : `docs(work-items): [FEAT-12] spec draft` avec la valeur par défaut, `FEAT-12: spec draft` avec l’exemple ci-dessus.
-- Clé à `null` : aucune convention. atelier ne crée alors aucune branche de lui-même (`/atelier:new` propose de rester sur la branche courante ou demande un nom) et ne vérifie aucun sujet de commit (il écrit la description seule).
+- Clé à `null` : aucune convention. atelier ne compose alors aucun nom de branche (`/atelier:new` demande le nom de la branche à créer) et ne vérifie aucun sujet de commit (il écrit la description seule).
 - Un modèle sans `<ID>` est admis (`feature/<slug>`, `<prefix>: <description>`) ; l’identifiant est réservé dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs), pas par le nom de la branche ni par le sujet des commits.
 
 Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte et les variables possibles, quand :
@@ -408,6 +410,26 @@ Un hook s’exécute avant chaque prompt (`UserPromptSubmit`) et demande à Clau
 atelier garde, dans `.atelier/session-titles.json`, le dernier titre écrit pour chacune des 50 sessions les plus récentes.
 
 Dans un fil de Projet de claude.ai ou une session cloud, le renommage passe autrement : voir les [limites](./limites#le-titre-de-session).
+
+## Branche après `/atelier:new`
+
+`/atelier:new` crée la branche du chantier et laisse la copie de travail dessus. Avec un worktree par chantier, git refuse d’ouvrir cette branche dans un second worktree tant que le premier s’y trouve : l’option `switch_after_new` permet de revenir sur la **branche d’origine**, celle de `HEAD` au lancement de la commande.
+
+C’est une option du plugin, réglée par `/plugin configure atelier` et valable pour tous les projets de l’utilisateur : elle ne passe pas par `.claude/atelier.json`.
+
+| Valeur | Comportement quand `/atelier:new` a créé une branche |
+|---|---|
+| `rester` (défaut) | rester sur la branche créée |
+| `revenir` | une fois la spec commitée, revenir sur la branche d’origine |
+| `demander` | une fois la spec commitée, demander s’il faut rester ou revenir |
+
+Les paramètres `--switch` (rester) et `--no-switch` (revenir) de `/atelier:new`, ou une demande équivalente en langage naturel, l’emportent sur l’option pour cet appel ; les deux ensemble sont refusés. Une valeur d’option inconnue est ignorée, avec un avertissement.
+
+- Le retour est un `git switch` local, sans `stash` ni `--force`. Il a lieu après la tentative de push, que celle-ci ait réussi ou non.
+- Sans branche créée (branche courante gardée), la branche ne change pas et aucune question n’est posée.
+- Avec une `HEAD` détachée au lancement, ou si le `git switch` de retour échoue, la copie de travail reste sur la branche du chantier, qui est ouvert.
+- Après un retour, la spec se retouche sur la branche du chantier (son worktree), où se lance aussi `/atelier:sign`.
+- En [compagnon](../projet/compagnon), seul le dépôt du projet change de branche.
 
 ## Dépôt compagnon
 

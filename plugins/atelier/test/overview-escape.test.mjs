@@ -40,11 +40,14 @@ function trappedModel() {
     workItems: [
       workItemOf('FEAT-20', { title: trapped('titre'), branch: trapped('branche'), location: trapped('emplacement'), dependsOn: [trapped('cible')] }),
       workItemOf('FIX-23', { title: trapped('clos'), status: 'done', step: 'done', closed: true, awaitingDelivery: true }),
+      workItemOf('FEAT-50', { title: trapped('prêt'), step: 'plan', state: 'ready' }),
+      workItemOf('FEAT-51', { step: 'plan', state: 'blocked', causes: [{ cause: 'not-found', dependency: trapped('dépendance') }] }),
     ],
     relations: [{ source: 'FEAT-20', relation: 'depends-on', target: trapped('cible'), targetKnown: false }],
     ready: {
       ready: [readyItemOf('FEAT-50', { title: trapped('prêt') })],
       blocked: [readyItemOf('FEAT-51', { causes: [{ cause: 'not-found', dependency: trapped('dépendance') }] })],
+      drafts: [],
       wip: { limit: null, count: 0, reached: false },
       warnings: [{ code: 'invalid-wip-limit', value: trapped('avertissement') }, { code: 'unknown-epic', id: trapped('epic') }],
     },
@@ -112,7 +115,7 @@ describe('page of the overview with trapped texts', () => {
 })
 
 // Keys whose value is a code of the contract (kept as is in the « codes kept » variant).
-const CODE_KEYS = new Set(['step', 'mode', 'relation', 'cause', 'code', 'reason', 'section', 'generatedAt'])
+const CODE_KEYS = new Set(['step', 'state', 'mode', 'relation', 'cause', 'code', 'reason', 'section', 'generatedAt'])
 
 // `value` with every string trapped, codes included unless `keepCodes`.
 function deepTrapped(value, keepCodes, key = null) {
@@ -128,6 +131,15 @@ function deepTrapped(value, keepCodes, key = null) {
   return value
 }
 
+const EVERY_CAUSE = [
+  { cause: 'not-found', dependency: 'FEAT-90' },
+  { cause: 'abandoned', dependency: 'FEAT-91', status: 'abandoned' },
+  { cause: 'not-done', dependency: 'FEAT-92', status: 'signed' },
+  { cause: 'not-in-base', dependency: 'FEAT-93', status: 'done', branches: ['feat/FEAT-93-z'], uncommitted: true },
+  { cause: 'base-unavailable', branch: 'epic/EPIC-7-w', reason: 'missing' },
+  { cause: 'base-unavailable', branch: 'epic/EPIC-8-v', reason: 'diverged' },
+]
+
 // A model that goes through every rendering path: open, closed and awaiting work items, relations of
 // the four kinds drawn in the graph (follow-up, unknown target), every cause, every warning, an
 // unavailable section unknown to the page.
@@ -135,8 +147,9 @@ const FULL = modelOf({
   workItems: [
     workItemOf('EPIC-1', { step: 'epic-children' }),
     workItemOf('FEAT-20', { slice: { current: 2, count: 4 }, branch: 'feat/FEAT-20-x', location: 'origin/feat/FEAT-20-x', parent: ['EPIC-1'], dependsOn: ['FEAT-21'], origin: ['FEAT-45/F1'], replaces: ['FEAT-99'], createdAt: '2026-12-01' }),
-    workItemOf('FEAT-21', { status: 'draft', step: 'draft' }),
+    workItemOf('FEAT-21', { step: 'plan', state: 'ready', parent: ['EPIC-1'] }),
     workItemOf('FEAT-45', { status: 'done', step: 'done', closed: true, awaitingDelivery: true, branch: 'feat/FEAT-45-x', location: 'feat/FEAT-45-x' }),
+    workItemOf('FEAT-51', { step: 'plan', state: 'blocked', causes: EVERY_CAUSE, location: 'origin/feat/FEAT-51-x', parent: ['EPIC-1'] }),
   ],
   relations: [
     { source: 'FEAT-20', relation: 'parent', target: 'EPIC-1', targetKnown: true },
@@ -149,15 +162,9 @@ const FULL = modelOf({
     blocked: [readyItemOf('FEAT-51', {
       location: 'origin/feat/FEAT-51-x',
       parent: ['EPIC-1'],
-      causes: [
-        { cause: 'not-found', dependency: 'FEAT-90' },
-        { cause: 'abandoned', dependency: 'FEAT-91', status: 'abandoned' },
-        { cause: 'not-done', dependency: 'FEAT-92', status: 'signed' },
-        { cause: 'not-in-base', dependency: 'FEAT-93', status: 'done', branches: ['feat/FEAT-93-z'], uncommitted: true },
-        { cause: 'base-unavailable', branch: 'epic/EPIC-7-w', reason: 'missing' },
-        { cause: 'base-unavailable', branch: 'epic/EPIC-8-v', reason: 'diverged' },
-      ],
+      causes: EVERY_CAUSE,
     })],
+    drafts: [],
     wip: { limit: 2, count: 2, reached: true },
     warnings: [
       { code: 'no-reference-branch' },
@@ -217,11 +224,12 @@ describe('page of the overview with every string of the model trapped', () => {
   it('un code qui porte le nom d’une propriété d’objet est montré tel qu’écrit, jamais lu dans le prototype de TEXTS [FEAT-87 AC-7]', () => {
     const model = modelOf({
       mode: 'toString',
-      workItems: [workItemOf('FEAT-20', { step: 'constructor', dependsOn: ['FEAT-21'] }), workItemOf('FEAT-21')],
+      workItems: [workItemOf('FEAT-20', { step: 'constructor', dependsOn: ['FEAT-21'] }), workItemOf('FEAT-21'), workItemOf('FEAT-51', { step: 'plan', state: 'blocked', causes: [{ cause: 'toString', dependency: 'FEAT-90' }] })],
       relations: [{ source: 'FEAT-20', relation: 'valueOf', target: 'FEAT-21', targetKnown: true }],
       ready: {
         ready: [],
         blocked: [readyItemOf('FEAT-51', { causes: [{ cause: 'toString', dependency: 'FEAT-90' }] })],
+        drafts: [],
         wip: { limit: null, count: 0, reached: false },
         warnings: [{ code: 'hasOwnProperty' }, { code: 'base-fallback', id: 'FEAT-60', reason: 'constructor', parent: 'EPIC-61' }],
       },

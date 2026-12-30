@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { describe, it } from 'node:test'
-import { atelierBin, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, setHeader, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { atelierBin, atelierRun, commit, commitFiles, draftsWithoutCause, epicPlan, git, headOf, makeRepository, planOf, pointTo, setHeader, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // The rule of the remote (ADR 0028) applied by the commands that read a remote: the remote of a
@@ -82,18 +82,19 @@ describe('list --ready reads the remote of the rule', () => {
     pushAhead(directory, 'upstream', 'main', () => writeWorkItem(directory, { id: 'FIX-10', status: 'done' }))
 
     const result = ready(directory)
-    assert.ok(ids(result.ready).includes('FEAT-3'), JSON.stringify(result))
+    assert.ok(ids(draftsWithoutCause(result)).includes('FEAT-3'), JSON.stringify(result))
   })
 
   it('un remote sans HEAD, main ni master : branche de référence introuvable, le main local n’en tient pas lieu, le message nomme le remote [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
-    writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
+    // TEC-99 unknown: judging FEAT-3 on the local main would give it a cause.
+    writeWorkItem(directory, { id: 'FEAT-3', status: 'draft', relations: { rel_depends_on: 'TEC-99' } })
     commitAll(directory)
     addRemote(directory, 'upstream')
     push(directory, 'upstream', 'main:trunk')
 
     const result = ready(directory)
-    assert.deepEqual(result.ready, [], JSON.stringify(result))
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-3'], JSON.stringify(result))
     assert.match(result.stderr, /upstream\/main/)
     assert.doesNotMatch(result.stderr, /origin/)
   })
@@ -113,7 +114,7 @@ describe('list --ready reads the remote of the rule', () => {
     pushAhead(directory, 'fork', EPIC_BRANCH, () => writeWorkItem(directory, { id: 'FIX-4', status: 'done', files: { 'plan.md': '# Plan\n' }, relations: { branch: '' } }))
 
     const result = ready(directory)
-    assert.deepEqual(ids(result.ready), ['FEAT-2'], JSON.stringify(result))
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-2'], JSON.stringify(result))
   })
 })
 
@@ -296,14 +297,11 @@ describe('several remotes without a choice: the commands that judge refuse', () 
     addRemote(directory, 'beta')
     push(directory, 'alpha', 'main')
     push(directory, 'beta', 'main')
-    // FIX-4 done in the local integration branch only: reading it without a chosen remote would judge FEAT-2 ready.
-    git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'FIX-4', status: 'done', files: { 'plan.md': '# Plan\n' }, relations: { branch: '' } })
-    commitAll(directory, 'docs(work-items): [FIX-4] done')
-    git(directory, 'switch', '-q', 'main')
+    // FIX-4 not done in the local integration branch: reading it without a chosen remote would give FEAT-2 a cause.
+    git(directory, 'branch', '-q', EPIC_BRANCH)
 
     const result = ready(directory)
-    assert.ok(!ids(result.ready).includes('FEAT-2'), JSON.stringify(result))
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-2'], JSON.stringify(result))
     assert.match(result.stderr, /alpha/)
     assert.match(result.stderr, /beta/)
   })

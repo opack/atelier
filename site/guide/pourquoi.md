@@ -23,7 +23,7 @@ Le principe d’atelier : aucun agent n’est fiable par défaut. On contraint c
 3. Quand c’est pertinent, les tests sont écrits d’abord, commités, puis figés pendant l’implémentation.
 4. L’agent avance par petites tranches, avec des contrôles automatiques qu’il ne peut pas ignorer.
 5. Un agent relecteur indépendant passe le travail en revue, puis l’utilisateur rend le verdict.
-6. Un bilan garde les choix faits et les pistes écartées, versionné avec le code.
+6. Les choix faits et les options écartées restent versionnés avec le code, et un bilan résume le chantier.
 
 ## Méthode d’abord, outil ensuite
 

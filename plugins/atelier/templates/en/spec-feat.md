@@ -21,7 +21,7 @@ Questions if missing: what user problem, observed where? What happens if nothing
 Questions if missing: what is out of scope? What is the smallest useful version? -->
 
 ## 3. Technical notes
-<!-- Files / layers involved, constraints, dependencies. Optional. -->
+<!-- Constraints, dependencies; files only if they bound the scope, their list goes in plan.md. Optional. -->
 
 ## 4. Open questions
 <!-- Questions to settle before or during design. Answers go in decisions.md. Optional. -->
@@ -44,4 +44,4 @@ Questions if missing: who can read / write what, and where is authorization chec
 <!-- Datasets, accounts, cases to reproduce. Optional. -->
 
 ## Amendments
-<!-- After signature: one dated entry per change to the spec (date, what, why). -->
+<!-- After signature: one dated entry per change to the spec (date, what, why). A review point is cited there in one line that stands on its own: “SDn accepted: the threshold warns without blocking”. -->

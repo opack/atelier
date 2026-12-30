@@ -3,6 +3,7 @@
 // The old `Statut` line of the first ADRs is never read.
 
 import { FIXED_NAMES, escapeRegExp } from './common.mjs'
+import { countWords, hideComments } from './document-length.mjs'
 import { VOCABULARIES, VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 const ADR_FILE_NAME = /^\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$/
@@ -93,12 +94,6 @@ export function formatAdrList(entries) {
 const WORD_LIMIT = 1500
 const COLON = '[\\s\u00a0\u202f]*:'
 
-// Text without its HTML comments; the line breaks inside them are kept, so that line `n` of the result
-// is line `n` of the original.
-function hideComments(text) {
-  return text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''))
-}
-
 function fieldPattern(label) {
   return new RegExp(`^- ${escapeRegExp(label)}${COLON}(.*)$`)
 }
@@ -173,7 +168,7 @@ export function checkAdrForm(text, number, vocabulary = VOCABULARY) {
       problems.push(`Section « ${title} » absente ou vide (hors commentaires).`)
     }
   }
-  const words = hideComments(text).split(/\s+/).filter(Boolean).length
+  const words = countWords(text)
   if (words > WORD_LIMIT) {
     problems.push(`${words} mots : au plus ${WORD_LIMIT.toLocaleString('fr-FR').replace(/[  ]/g, ' ')} (hors commentaires).`)
   }

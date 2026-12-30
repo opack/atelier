@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { formatReady, readyReport } from '../lib/ready.mjs'
 import { buildWorkItemIndex } from '../lib/relations.mjs'
 import { versionFacts } from '../lib/work-item-facts.mjs'
-import { commit, git, makeRepository, writeWorkItem } from './helpers.mjs'
+import { commit, draftsWithCauses, draftsWithoutCause, git, makeRepository, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // Configuration of `atelier list --ready`: the work-in-progress limit (`wipLimit`) and the priority
@@ -42,12 +42,12 @@ function report(index, config) {
 const ids = (items) => items.map((item) => item.id)
 
 describe('work in progress of --ready', () => {
-  // Started: TEC-60, TEC-61 and FEAT-62 (signed without plan). Not counted: EPIC-63 (signed),
+  // Started: TEC-60 and TEC-61. Not counted: FEAT-62 (signed without plan), EPIC-63 (signed),
   // FIX-64 (signed on main, done on its unmerged branch, the shown version), FIX-65 (done), FIX-66 (draft).
   const index = indexOf({
     main: [
-      version('TEC-60', 'signed'),
-      version('TEC-61', 'signed'),
+      version('TEC-60', 'signed', planAccepted),
+      version('TEC-61', 'signed', planAccepted),
       version('FEAT-62', 'signed', {}, { plan: false }),
       version('EPIC-63', 'signed'),
       version('FIX-64', 'signed'),
@@ -57,21 +57,21 @@ describe('work in progress of --ready', () => {
     'fix/FIX-64-x': [version('FIX-64', 'done', { branch: 'fix/FIX-64-x' })],
   })
 
-  it('wipLimit déclaré : nombre de commencés (signés, pas clos, EPIC exclus, version montrée) et limite ; limite atteinte quand le nombre l’atteint ou la dépasse [FEAT-86 AC-9]', () => {
-    assert.deepEqual(report(index, { wipLimit: 4 }).wip, { limit: 4, count: 3, reached: false })
-    assert.deepEqual(report(index, { wipLimit: 3 }).wip, { limit: 3, count: 3, reached: true })
-    assert.deepEqual(report(index, { wipLimit: 2 }).wip, { limit: 2, count: 3, reached: true })
+  it('wipLimit déclaré : nombre de commencés (signés qui n’attendent plus leur plan, pas clos, EPIC exclus, version montrée) et limite ; limite atteinte quand le nombre l’atteint ou la dépasse [FEAT-86 AC-9]', () => {
+    assert.deepEqual(report(index, { wipLimit: 3 }).wip, { limit: 3, count: 2, reached: false })
+    assert.deepEqual(report(index, { wipLimit: 2 }).wip, { limit: 2, count: 2, reached: true })
+    assert.deepEqual(report(index, { wipLimit: 1 }).wip, { limit: 1, count: 2, reached: true })
     assert.deepEqual(report(index, { wipLimit: 3 }).warnings, [])
   })
 
   it('texte : la ligne des travaux en cours en tête, « limite atteinte » seulement quand elle l’est [FEAT-86 AC-9]', () => {
-    assert.equal(formatReady(report(index, { wipLimit: 3 })).split(/\r?\n/)[0], 'Travaux en cours : 3 / 3 (limite atteinte)')
-    assert.equal(formatReady(report(index, { wipLimit: 4 })).split(/\r?\n/)[0], 'Travaux en cours : 3 / 4')
+    assert.equal(formatReady(report(index, { wipLimit: 2 })).split(/\r?\n/)[0], 'Travaux en cours : 2 / 2 (limite atteinte)')
+    assert.equal(formatReady(report(index, { wipLimit: 3 })).split(/\r?\n/)[0], 'Travaux en cours : 2 / 3')
   })
 
   it('sans wipLimit : rien des travaux en cours dans le texte ; JSON avec limit null, reached false et le nombre [FEAT-86 AC-9]', () => {
     const result = report(index, {})
-    assert.deepEqual(result.wip, { limit: null, count: 3, reached: false })
+    assert.deepEqual(result.wip, { limit: null, count: 2, reached: false })
     assert.deepEqual(result.warnings, [])
     assert.doesNotMatch(formatReady(result), /Travaux en cours/)
   })
@@ -84,7 +84,7 @@ describe('work in progress of --ready', () => {
   for (const value of [0, -1, 2.5, '3', true, null]) {
     it(`wipLimit ${JSON.stringify(value)} : ignoré comme s’il n’était pas déclaré, avertissement invalid-wip-limit avec la valeur [FEAT-86 AC-10]`, () => {
       const result = report(index, { wipLimit: value })
-      assert.deepEqual(result.wip, { limit: null, count: 3, reached: false })
+      assert.deepEqual(result.wip, { limit: null, count: 2, reached: false })
       assert.deepEqual(result.warnings, [{ code: 'invalid-wip-limit', value }])
       assert.doesNotMatch(formatReady(result), /Travaux en cours/)
     })
@@ -117,15 +117,15 @@ describe('order of --ready by EPIC priority', () => {
 
   it('rang du premier EPIC ancêtre listé, puis numéro, puis identifiant ; sans EPIC listé après, par numéro ; casse ignorée, premier rang d’un doublon, cycle sans blocage [FEAT-86 AC-11]', () => {
     const result = report(index, { epicPriority: ['EPIC-7', 'epic-5', 'epic-7'] })
-    assert.deepEqual(ids(result.ready), ['FEAT-12', 'TEC-20', 'FIX-8', 'FEAT-40', 'FEAT-52'])
-    assert.deepEqual(ids(result.blocked), ['FIX-12', 'FEAT-74', 'FIX-1', 'FIX-3'])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-12', 'TEC-20', 'FIX-8', 'FEAT-40', 'FEAT-52'])
+    assert.deepEqual(ids(draftsWithCauses(result)), ['FIX-12', 'FEAT-74', 'FIX-1', 'FIX-3'])
   })
 
   for (const config of [{}, { epicPriority: [] }]) {
     it(`${JSON.stringify(config)} : tous triés par numéro, puis identifiant [FEAT-86 AC-11]`, () => {
       const result = report(index, config)
-      assert.deepEqual(ids(result.ready), ['FIX-8', 'FEAT-12', 'TEC-20', 'FEAT-40', 'FEAT-52'])
-      assert.deepEqual(ids(result.blocked), ['FIX-1', 'FIX-3', 'FIX-12', 'FEAT-74'])
+      assert.deepEqual(ids(draftsWithoutCause(result)), ['FIX-8', 'FEAT-12', 'TEC-20', 'FEAT-40', 'FEAT-52'])
+      assert.deepEqual(ids(draftsWithCauses(result)), ['FIX-1', 'FIX-3', 'FIX-12', 'FEAT-74'])
       assert.deepEqual(result.warnings, [])
     })
   }
@@ -136,16 +136,16 @@ describe('order of --ready by EPIC priority', () => {
       { code: 'unknown-epic', id: 'EPIC-99' },
       { code: 'unknown-epic', id: 'FEAT-40' },
     ])
-    assert.deepEqual(ids(result.ready), ['FIX-8', 'FEAT-12', 'TEC-20', 'FEAT-40', 'FEAT-52'])
-    assert.deepEqual(ids(result.blocked), ['FEAT-74', 'FIX-1', 'FIX-3', 'FIX-12'])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FIX-8', 'FEAT-12', 'TEC-20', 'FEAT-40', 'FEAT-52'])
+    assert.deepEqual(ids(draftsWithCauses(result)), ['FEAT-74', 'FIX-1', 'FIX-3', 'FIX-12'])
   })
 
   for (const value of ['EPIC-5', ['EPIC-5', 3], ['EPIC-99', 3], { 'EPIC-5': 1 }, null]) {
     it(`epicPriority ${JSON.stringify(value)} : ignoré en entier, avertissement invalid-epic-priority avec la valeur, aucun unknown-epic [FEAT-86 AC-12]`, () => {
       const result = report(index, { epicPriority: value })
       assert.deepEqual(result.warnings, [{ code: 'invalid-epic-priority', value }])
-      assert.deepEqual(ids(result.ready), ['FIX-8', 'FEAT-12', 'TEC-20', 'FEAT-40', 'FEAT-52'])
-      assert.deepEqual(ids(result.blocked), ['FIX-1', 'FIX-3', 'FIX-12', 'FEAT-74'])
+      assert.deepEqual(ids(draftsWithoutCause(result)), ['FIX-8', 'FEAT-12', 'TEC-20', 'FEAT-40', 'FEAT-52'])
+      assert.deepEqual(ids(draftsWithCauses(result)), ['FIX-1', 'FIX-3', 'FIX-12', 'FEAT-74'])
     })
   }
 })
@@ -175,7 +175,7 @@ describe('atelier list --ready with the configuration of the project', () => {
     assert.equal(text.stdout.split(/\r?\n/)[0], 'Travaux en cours : 2 / 2 (limite atteinte)')
     assert.equal(text.stderr, '')
     const result = JSON.parse(run(directory, '--json').stdout)
-    assert.deepEqual(ids(result.ready), ['FEAT-30', 'FIX-2'])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-30', 'FIX-2'])
     assert.deepEqual(result.wip, { limit: 2, count: 2, reached: true })
     assert.deepEqual(result.warnings, [])
   })
@@ -194,7 +194,7 @@ describe('atelier list --ready with the configuration of the project', () => {
       { code: 'invalid-wip-limit', value: 2.5 },
       { code: 'unknown-epic', id: 'EPIC-99' },
     ])
-    assert.deepEqual(ids(result.ready), ['FEAT-30', 'FIX-2'])
+    assert.deepEqual(ids(draftsWithoutCause(result)), ['FEAT-30', 'FIX-2'])
   })
 
   it('epicPriority qui n’est pas une liste de chaînes : message clair sur la sortie d’erreur nommant la clé, code 0 [FEAT-86 AC-12]', () => {
@@ -203,6 +203,6 @@ describe('atelier list --ready with the configuration of the project', () => {
     assert.equal(result.status, 0, result.output)
     assert.match(result.stderr, /epicPriority/)
     assert.deepEqual(JSON.parse(result.stdout).warnings, [{ code: 'invalid-epic-priority', value: 'EPIC-5' }])
-    assert.deepEqual(ids(JSON.parse(result.stdout).ready), ['FIX-2', 'FEAT-30'])
+    assert.deepEqual(ids(draftsWithoutCause(JSON.parse(result.stdout))), ['FIX-2', 'FEAT-30'])
   })
 })

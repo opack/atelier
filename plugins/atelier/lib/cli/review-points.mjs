@@ -3,12 +3,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FIXED_NAMES } from '../common.mjs'
-import { nextReviewIds, parseReviewIdsArguments, parseReviewPoints, postponedPoints } from '../review-points.mjs'
+import { nextReviewIds, parseReviewIdsArguments, parseReviewPoints, postponedPoints, resolveMaxReviewPasses } from '../review-points.mjs'
 import { reviewValidation } from '../review-points-validation.mjs'
 import { currentReviewScope } from '../review-sections.mjs'
 import { supervisionInForce } from '../supervision.mjs'
 import { reviewSummary } from './review.mjs'
-import { requireWorkItemVocabulary } from './language.mjs'
+import { configFileLabel, requireWorkItemVocabulary } from './language.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 
@@ -34,7 +34,8 @@ export function commandReviewIds(argumentList) {
     const { supervision, supervisionProblem } = supervisionInForce(workItem.spec.data)
     const reviewState = workItem.spec?.data.reviewed_commit ? reviewSummary(projectRoot, config, workItem).reviewState : null
     const validation = reviewValidation({ workItem, supervision, supervisionProblem, reviewState })
-    console.log(JSON.stringify({ ...ids, postponed, ...validation }, null, 2))
+    const passLimit = resolveMaxReviewPasses(config, configFileLabel(projectRoot, config))
+    console.log(JSON.stringify({ ...ids, postponed, ...validation, ...passLimit }, null, 2))
     return
   }
   const next = Object.entries(ids.next).map(([prefix, number]) => `${prefix}${number}`).join(', ')

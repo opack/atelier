@@ -36,4 +36,4 @@ Format: - AC-1 : Given …, when …, then … -->
 <!-- What the EPIC does not cover, even though it might be expected there. -->
 
 ## Amendments
-<!-- After signature: one dated entry per change to the spec. -->
+<!-- After signature: one dated entry per change to the spec. A review point is cited there in one line that stands on its own: “SDn accepted: the threshold warns without blocking”. -->

@@ -2,8 +2,9 @@
 // one (computed from the shown version alone) and the output of the list.
 // Pure functions: no access to the disk, git or the environment.
 
-import { WORK_ITEM_TYPES, normalize, specStatus } from './common.mjs'
+import { WORK_ITEM_TYPES, specStatus } from './common.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
+import { normalize } from './overview-table-script.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
 import { needsPlan, sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'

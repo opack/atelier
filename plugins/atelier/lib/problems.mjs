@@ -47,12 +47,12 @@ export function staleDaysOf(config) {
   return { staleDays: STALE_DAYS, warnings: [{ code: 'invalid-stale-days', value }] }
 }
 
-// Stale work items, sorted by number then identifier: each started work item (signed, not closed,
+// Stale work items, sorted by number then identifier: each signed work item (not closed,
 // in the version shown by `atelier list`) is judged as
 // - { id, lastCommitAt (ISO 8601), stale }: the most recent last commit of the local ref and the
 //   remote ref of its branch; stale when more than `staleDays` days older than `generatedAt`;
 // - { id, code: 'branch-not-found' }: no ref for its branch, or an empty `branch:`.
-// An EPIC is judged on its started direct children that are not EPICs (and on its own branch when
+// An EPIC is judged on its signed direct children that are not EPICs (and on its own branch when
 // it has an integration branch, judged on the header of the current tree, otherwise of the first
 // branch, as integrationEpics does; the date is that of the branch declared by the version shown);
 // without any date, it is not reported.
@@ -66,17 +66,16 @@ export function staleProblems(index, { currentBranch, refs, staleDays, generated
     dates.set(name, Math.max(dates.get(name) ?? 0, date))
   }
   const dateOf = (branch) => (branch && dates.has(branch) ? dates.get(branch) : null)
-  const started = shownVersions(index, currentBranch).filter((version) => specStatus({ data: version.data }) === 'signed')
-  const startedById = new Map(started.map((version) => [version.id, version]))
+  const signed = shownVersions(index, currentBranch).filter((version) => specStatus({ data: version.data }) === 'signed')
   const judged = (id, date) => ({ id, lastCommitAt: new Date(date * 1000).toISOString(), stale: isStale(new Date(date * 1000).toISOString(), generatedAt, staleDays) })
   const problems = []
-  for (const { id, data } of started) {
+  for (const { id, data } of signed) {
     if (!isEpicHeader(data)) {
       const date = dateOf(data.branch)
       problems.push(date === null ? { id, code: 'branch-not-found' } : judged(id, date))
       continue
     }
-    const childDates = started
+    const childDates = signed
       .filter((child) => !isEpicHeader(child.data) && parentsOf(index, child.id, parseRelations(child.data).parent).includes(id))
       .map((child) => dateOf(child.data.branch))
     if (hasIntegrationBranchHere(index, id)) {
