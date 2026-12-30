@@ -120,7 +120,7 @@ Repères pour recommander :
 
 « Non » ne veut pas dire « aucun test » : des tests peuvent être ajoutés là où ils ont de la valeur, simplement sans phase imposée. Pas de test pour le principe.
 
-Ce `tdd` du chantier est la valeur par défaut des tranches : le plan pourra déclarer chaque tranche « TDD : oui » ou « TDD : non ».
+Ce `tdd` du chantier est la valeur par défaut des tranches : le plan le déclare pour chaque tranche (ligne « TDD » de son tableau : oui ou non).
 
 Enregistre la réponse : `atelier set-tdd yes` ou `atelier set-tdd no [raison]`.
 
