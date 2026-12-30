@@ -379,3 +379,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - TD30, TD31 (croix d'un champ vidé par un lien suivi, nom de la croix en toutes lettres) : retenus.
 - TD32 : la liste du champ des chantiers à l'arrêt ne propose que ceux du tableau ; écarté : y laisser les chantiers qui avancent, des choix sans aucune ligne.
 - TD33 : un test tient le texte propre d'un filtre sans résultat. TD34 : une lecture de l'ordre sans double retournement.
+
+## 2026-12-30 (Claude) : choix du code de la sixième série
+- La croix d'un champ reste atteinte par Tab, contrairement à la flèche, que la touche du bas remplace ; écarté : la retirer de l'ordre de tabulation.
+- Choisir un sous-onglet ne fait pas défiler la page, sa barre sortirait de l'écran ; revenir à « Incohérences » par son onglet rouvre « Chantiers à l'arrêt », l'adresse portant seule le sous-onglet.
+- Les pastilles des relations ont une majuscule, les cellules du tableau restent en minuscules : elles se lisent dans la phrase de la ligne.
+- Le total de « Lignes affichées » est écrit par le script d'après les lignes présentes, pour tous les tableaux.
