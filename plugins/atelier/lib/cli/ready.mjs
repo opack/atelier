@@ -54,12 +54,12 @@ export function integrationResolver(projectRoot, refNames, branch, remotesGetter
   }
 }
 
-// Whether a base (see workItemBase) cannot be used, asked once for each declaration or unreadable EPIC and
+// Whether a base (see workItemBase) cannot be used, asked once for each declaration or unreadable spec and
 // said then on the standard error.
 function unusableBaseReader(projectRoot, config) {
   const judged = new Map()
   return (base) => {
-    const source = base.unreadableEpic?.id ?? (base.declared && `${base.declared.key}\0${base.declared.value}`)
+    const source = base.unreadableSpec?.id ?? (base.declared && `${base.declared.key}\0${base.declared.value}`)
     if (!source) {
       return false
     }
@@ -74,9 +74,9 @@ function unusableBaseReader(projectRoot, config) {
   }
 }
 
-// The ready report of an index already built, the states of all its work items and the reference
-// branch used (null when unknown). The warnings are written on the standard error. Shared by
-// `list --ready` and `overview`.
+// The ready report of an index already built, the states of all its work items, the reference branch
+// used (null when unknown) and whether a base asked for was unavailable. The warnings are written on
+// the standard error. Shared by `list --ready` and `overview`.
 export function readyOfIndex(projectRoot, config, branch, index, refs) {
   if (!branch) {
     console.error('Branche courante sans commit : fais un premier commit avant de lancer cette commande.')
@@ -93,7 +93,7 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
   // Base of a candidate: the integration branch of an ancestor EPIC, otherwise the reference branch
   // (null when unknown, or when the base of the candidate cannot be used: it is not judged). In a
   // companion project the base is the branch of the companion.
-  const baseOf = ({ id, parent, header }) => {
+  const candidateBase = ({ id, parent, header }) => {
     if (config.mode !== 'companion') {
       const base = workItemBase(index, parent, null, projectDeclared, headerDeclaredBase(header))
       if (base.epic) {
@@ -107,6 +107,12 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
       }
     }
     return reference ? { ref: reference } : null
+  }
+  let baseUnavailable = false
+  const baseOf = (candidate) => {
+    const base = candidateBase(candidate)
+    baseUnavailable ||= !base
+    return base
   }
   if (!reference) {
     warnings.push({ code: 'no-reference-branch' })
@@ -122,11 +128,11 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
       console.error(configWarningMessage(warning))
     }
   }
-  return { report, states, referenceBranch: reference ?? null, remoteByBranch, integrationOf }
+  return { report, states, referenceBranch: reference ?? null, remoteByBranch, integrationOf, baseUnavailable }
 }
 
 export function commandReady(projectRoot, config, options, branch, index, refs) {
-  const { report, remoteByBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const { report, remoteByBranch, baseUnavailable } = readyOfIndex(projectRoot, config, branch, index, refs)
   warnUnreadable(projectRoot, config, shownVersions(index, branch))
-  console.log(options.json ? JSON.stringify(report, null, 2) : formatReady(report, remoteByBranch))
+  console.log(options.json ? JSON.stringify(report, null, 2) : formatReady(report, remoteByBranch, baseUnavailable))
 }

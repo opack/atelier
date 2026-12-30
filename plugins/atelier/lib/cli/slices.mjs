@@ -54,9 +54,9 @@ export function refsToExclude(projectRoot, from, baseRefs) {
 }
 
 // Files delivered by the current slice, committed since its start: `slice_base`, or for the first
-// slice the merge base with the work item's base (see baseRefOf); null (no check) without one. See withoutAtelierWrites and
-// deliveredFiles for what counts; for a slice declared without code deliverable, the documents of the
-// work item's folder count too (see sliceDocumentFiles).
+// slice the merge base with the work item's base (see baseRefOf); null (no check) without one. See
+// withoutAtelierWrites and deliveredFiles for what counts; for a slice declared without code
+// deliverable, the documents of the work item's folder count too (see sliceDocumentFiles).
 // Throws when a named base cannot be resolved. `index` reuses an index of work items
 // already built.
 export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null) {

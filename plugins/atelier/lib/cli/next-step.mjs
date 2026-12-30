@@ -164,8 +164,8 @@ export function readStatus(options) {
   if (base?.warning) {
     console.error(base.warning)
   }
-  // Nothing is said for a closed work item: its base may have been deleted once delivered (ADR 0081).
-  const baseProblem = base && !CLOSED_STATUSES.includes(workItem.spec.data.status)
+  // Silent for a closed work item (its base may be deleted, ADR 0081) and an unreadable one (the next step says it).
+  const baseProblem = base && !unreadable && !CLOSED_STATUSES.includes(workItem.spec.data.status)
     ? baseProblemOf(projectRoot, config, base)
     : null
   if (baseProblem) {

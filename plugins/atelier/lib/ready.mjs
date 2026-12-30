@@ -129,11 +129,10 @@ function stateOf({ status, step, delivered, started, causesOf }) {
 // { states, report }. `states`: Map id → { state, causes }, EPIC included. `report`: { ready, blocked,
 // drafts, wip, warnings }, EPIC excluded (a warning may still name one).
 // - `index`: index of the known work items (buildWorkItemIndex) and `currentBranch`;
-// - `baseOf({ id, parent, header })` (parent: the one that fixes the base, or null; header: that of the
-//   shown version): { ref } (a branch of
-//   the index, or `currentBranch` for its committed version), { unavailable: { branch, reason } },
-//   or null when the base is unknown (a signed candidate is then `signed`, neither ready nor blocked,
-//   a draft has no cause);
+// - `baseOf({ id, parent, header })` (parent: the one that fixes the base, or null; header: that of
+//   the shown version): { ref } (a branch of the index, or `currentBranch` for its committed version),
+//   { unavailable: { branch, reason } }, or null when the base is unknown (a signed candidate is then
+//   `signed`, neither ready nor blocked, a draft has no cause);
 // - `referenceBranch`: the branch of a project (a ref as for `baseOf`) where a `done` work item is
 //   delivered, whatever its shown version says; null when unknown, and for a companion;
 // - `config`: the raw `wipLimit` and `epicPriority` of the project (validated here, an invalid value is
@@ -282,16 +281,18 @@ function sectionsLines(sections, remotes) {
 // Text of the report: the work in progress (when a limit is declared), then the ready work items,
 // the blocked ones and the drafts; an empty section takes one line, no work item not started takes one line.
 // `remotes`: remote read for each integration branch (branch → remote), for the action of a diverged one.
-export function formatReady({ ready, blocked, drafts, wip, warnings = [] }, remotes = {}) {
+// `baseUnavailable`: a work item was not judged for want of its base, which the report does not say.
+export function formatReady({ ready, blocked, drafts, wip, warnings = [] }, remotes = {}, baseUnavailable = false) {
   const sections = []
   const line = wipLine(wip)
   if (line) {
     sections.push([line])
   }
   if (!ready.length && !blocked.length && !drafts.length) {
-    // Without a reference branch nothing was judged: do not claim there is nothing to judge.
-    const unjudged = warnings.some((warning) => warning.code === 'no-reference-branch')
-    sections.push([unjudged ? 'Aucun chantier jugé : branche de référence introuvable.' : 'Aucun chantier non commencé.'])
+    // Without a base nothing was judged: do not claim there is nothing to judge.
+    const nothingListed = baseUnavailable ? 'Aucun chantier jugé : base indisponible.' : 'Aucun chantier non commencé.'
+    const noReference = warnings.some((warning) => warning.code === 'no-reference-branch')
+    sections.push([noReference ? 'Aucun chantier jugé : branche de référence introuvable.' : nothingListed])
   } else {
     const [readyLines, blockedLines, draftLines] = sectionsLines([ready, blocked, drafts], remotes)
     sections.push(ready.length ? ['Prêts', ...readyLines] : ['Prêts : aucun'])

@@ -34,7 +34,7 @@ import { withoutVersionBumps } from './version-bump.mjs'
 
 // What git says about the review recorded in the spec (see reviewProblems in lib/review.mjs).
 // Any git error makes the review stale rather than failing. Code brought by a merge of the default
-// branch or of the integration branch of the work item's EPIC does not count, only the resolution of
+// branch or of the named base of the work item (see namedBaseOf) does not count, only the resolution of
 // the merge does. For a SPIKE whose work item review is recorded, files brought back to the base are
 // excluded too (see withoutSpikeRevertedFiles), as are those changed only by commits that bump the
 // version (see withoutVersionBumps). `index` reuses an index of work items already built.

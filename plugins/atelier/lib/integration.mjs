@@ -125,19 +125,26 @@ export function fallbackReasonText(reason, parent, detail = null) {
   return text(parent, detail)
 }
 
+// Base made unavailable by the unreadable spec of `id` (the work item or one of its parents), `unreadable`
+// being its cause (see unreadableCause): no branch, never that of another rule.
+export function baseHiddenBy(id, unreadable) {
+  return { branch: null, epic: null, warning: null, unreadableSpec: { id, unreadable } }
+}
+
 // Base of a work item declaring `ownDeclared` (see headerDeclaredBase), whose parent is `parentId` (null
 // without parent), the first that applies: its own declaration; what the closest ancestor EPIC that fixes
 // a base gives, following `rel_parent` from the parent (its integration branch when it is delivered as a
 // whole, else its declaration); the base of the project, `projectDeclared` (see declaredBase), else
-// `defaultBranch` (null when unknown). An EPIC is not its own ancestor. An unreadable EPIC met on the way
-// gives no branch, never that of the next rule. A parent missing from the index or a `rel_parent` cycle
-// gives the base of the project and a warning. `index` comes from buildWorkItemIndex.
-// Returns { branch, epic, warning, fallback, declared, unreadableEpic }: `epic` is the EPIC whose
+// `defaultBranch` (null when unknown). An EPIC is not its own ancestor. An unreadable parent met on the way,
+// whatever its type says, gives no branch, never that of the next rule. A parent missing from the index
+// or a `rel_parent` cycle gives the base of the project and a warning. `index` comes from
+// buildWorkItemIndex.
+// Returns { branch, epic, warning, fallback, declared, unreadableSpec }: `epic` is the EPIC whose
 // integration branch is the base, else null; `declared` (absent when the base is not a declared one) is the
 // declaration that gives `branch`; `fallback` ({ reason, parent }, absent without fallback) says why the
 // base of the project was taken: the reason (`parent-not-found`, `parent-cycle`,
-// `epic-directory-not-found`) and the parent at fault; `unreadableEpic` ({ id, unreadable }, see
-// unreadableCause; absent otherwise) is the EPIC that makes the base unavailable.
+// `epic-directory-not-found`) and the parent at fault; `unreadableSpec` (absent otherwise) says which
+// unreadable spec makes the base unavailable (see baseHiddenBy).
 export function workItemBase(index, parentId, defaultBranch, projectDeclared = null, ownDeclared = null) {
   const declaredBy = (declared) => ({ branch: declared.branch, epic: null, warning: null, declared })
   if (ownDeclared) {
@@ -163,11 +170,12 @@ export function workItemBase(index, parentId, defaultBranch, projectDeclared = n
     if (!data) {
       return fallback('parent-not-found', current)
     }
+    // Judged before the type, which an unreadable header may well not give.
+    const unreadable = unreadableOf(entry)
+    if (unreadable) {
+      return baseHiddenBy(current, unreadable)
+    }
     if (isEpicHeader(data)) {
-      const unreadable = unreadableOf(entry)
-      if (unreadable) {
-        return { branch: null, epic: null, warning: null, unreadableEpic: { id: current, unreadable } }
-      }
       if (hasIntegrationBranch(data)) {
         if (!entry.directory) {
           return fallback('epic-directory-not-found', current)

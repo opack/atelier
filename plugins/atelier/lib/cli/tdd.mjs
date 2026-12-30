@@ -42,8 +42,8 @@ function uncommittedTestFiles(projectRoot, config) {
 }
 
 // Test files changed by the work item itself since `base` (its commits and the resolution of its
-// merges): files brought by a merge of the default branch, or of the integration branch of the
-// work item's EPIC (`baseRefs`), do not count (see codeFilesSince).
+// merges): files brought by a merge of the default branch, or of the named base of the work item
+// (`baseRefs`, see namedBaseRefs), do not count (see codeFilesSince).
 function workItemTestFiles(projectRoot, config, base, baseRefs, to = 'HEAD') {
   return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs, to))]
     .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
@@ -70,8 +70,8 @@ function candidatesDiff(projectRoot, base, candidates, to = 'HEAD') {
 // branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
 // after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
-// `workItem` gives the integration branch whose merges do not count either; for a SPIKE whose work
-// item review is recorded, files brought back to the base are excluded too (see
+// `workItem` gives the named base (see namedBaseOf) whose merges do not count either; for a SPIKE
+// whose work item review is recorded, files brought back to the base are excluded too (see
 // withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
 export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
   let committed
