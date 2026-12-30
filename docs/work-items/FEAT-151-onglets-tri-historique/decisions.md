@@ -302,3 +302,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD28 : un champ rempli montre les chantiers clos, comme la recherche ; la liste du champ les propose aussi.
 - RD29 : un lien vers une ligne masquée remet les filtres à zéro, puis choisit la pastille de son état si elle est close ; écarté : ne montrer que cette ligne, sans filtre visible qui l'explique.
 - RD30 : la date des commits du panneau reste le jour UTC ; le bloc reste repliable.
+
+## 2026-12-30 (Claude) : assertions figées changées par la quatrième série
+- Les tests des listes « État », « Type », « Relation », des nombres fixes, du choix unique, de « Montrer les clos », de « Travaux en cours » sans limite et des autres commits repliés suivent l'amendement (AC-7, AC-17, AC-27, AC-28, AC-32, AC-33, AC-35, AC-36). Deux cas disparaissent avec ce qu'ils vérifiaient : l'accord entre pastille et liste « État », et le bouton « Montrer les clos ».
+- Une saisie sans aucun mot (« - ») dans le champ « Chantier » ne montre pas les clos, comme dans la recherche.
+
+## 2026-12-30 (Claude) : relecture des tests de la quatrième série (TD21, TD22)
+- TD21, deux tests nouveaux à aérer : retenu, sans toucher à leurs assertions.
+- TD22, deux assertions gardent la mémoire du bouton « Montrer les clos » retiré : retirées, dont une figée, l'invariant positif (« Réinitialiser » pour seul autre bouton, quatre tableaux) les remplace (ADR 0058) ; écarté : ne corriger que le test nouveau.
+- Un lien vers un chantier « Clos (en attente de livraison) » masqué par un filtre vide les filtres, sans choisir de pastille : ce chantier est déjà montré à l'ouverture.
