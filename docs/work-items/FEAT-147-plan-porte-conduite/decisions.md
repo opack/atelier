@@ -268,3 +268,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `agent-settings` ne lit la configuration du projet que pour `planner` ; un `--recommended-effort` inconnu est une erreur d'usage (code 1).
 - Les preuves ponctuelles se lisent au plan même s'il n'a pas de section « Tranches ». Écarté : garder cette condition, qui servait à choisir entre le plan et la spec.
 - `checkSpecParts` devient `checkSpecInHeaderLanguage` (refactorisation) : la variante nommée que `lib/cli/` appelle. Écarté : `checkSpec(text, null)` aux deux appels.
+
+## 2026-12-30 : tranche 5, nettoyage des tests (RD7)
+- Contexte : la revue de la tranche a trouvé des données de test qui portaient encore `tdd` dans l'en-tête, oubliées par D18. Dernière tranche en TDD, donc dernière réouverture prévue.
+- Décision : une seule réouverture nettoie tout, sauf `next-step`, `next-step-command` et `list-step`, qui s'en servent comme paramètre. Écarté : reporter à la tranche 7, où des tests changeraient sans trace ; ne rien faire.
+- `test-reviewer` a signalé deux oublis de plus (`plan`, `pointer-use-fetch`), traités de même.
+- Dans `templates.test.mjs`, `branch` et `status` remplacent `tdd` : la clé y provoque un écart entre les versions française et anglaise.
