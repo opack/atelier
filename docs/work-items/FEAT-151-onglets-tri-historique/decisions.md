@@ -360,3 +360,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD45, commit 2b3ffb4 au nom d'EPIC-73 : exception acceptée, comme RD3 ; le corriger demanderait un push forcé.
 - RD46, bouton de filtre vide en contraste élevé : corrigé par une règle de style, la marque étant une bordure (un contour se confondait avec le focus) ; écarté : documenter la limite, qui coûte autant.
 - RD47, support de `<select>` resté dans le document de test : contrairement à l'entrée « tests de la cinquième série », il n'est pas parti à la réouverture suivante ; il devient une suite du bilan. Écarté : une réouverture, une relecture et un gel pour une quinzaine de lignes mortes.
+
+## 2026-12-30 (Claude) : formes de la sixième série d'ajustements
+- RD48 : le tri lit l'étoile au moment du clic sur l'en-tête, seul rang qui ne vienne pas de la génération ; écarté : déplacer la ligne dès l'étoile cliquée, sous la souris.
+- RD50 : le lien ne remet à zéro que ce qui est au-dessus du tableau ; suivre un lien vers une ligne masquée libère toujours tous les filtres, ceux des en-têtes compris (AC-3).
+- RD52 : le badge du nombre est de la couleur de sa pastille, en plus foncé, comme l'utilisateur le pressent ; écarté : un badge blanc, celui de la maquette.
+- RD53 : l'âge se juge toujours à l'affichage ; la page porte tous les chantiers signés, et le script retire du tableau ceux qui avancent, avant de compter les lignes.
+- RD53 : les sous-onglets reprennent le script des onglets plutôt qu'un second mécanisme ; l'adresse `#…` désigne le sous-onglet, dont l'onglet se déduit.

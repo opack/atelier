@@ -234,6 +234,12 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | RD45. Commit 2b3ffb4 au nom d'EPIC-73 et non de FEAT-151 | commit 2b3ffb4 | exception acceptée (Claude, même cas que RD3) |
 | RD46. En contraste élevé, le bouton de filtre est vide et sa marque disparaît | `plugins/atelier/lib/overview-page-table.mjs` | corrigé (76e2594) |
 | RD47. Support de `<select>` resté dans le document de test, sans usage | `plugins/atelier/test/helpers-overview-nodes.mjs` | reporté (Claude, vers les suites du bilan : une réouverture pèse plus que ces quelques lignes) |
+| RD48. Favoris : pas de tri, étoile trop petite et de couleur terne (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-43, AC-45) |
+| RD49. Aucun moyen de vider un champ de chantier ou d'EPIC d'un clic (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-46) |
+| RD50. « Réinitialiser » semble ne valoir que pour la recherche, et efface aussi les filtres des colonnes (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-20, AC-32, AC-39, AC-44, AC-47) |
+| RD51. Bouton d'un filtre actif rempli de noir (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-39) |
+| RD52. Dans une pastille, le nombre se lit comme la suite du libellé (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-48) |
+| RD53. « Incohérences » mêle chantiers à l'arrêt, chantiers qui avancent et commits sans chantier (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-problems.mjs` | spec amendée (AC-8, AC-28, AC-42, AC-49, AC-50) |
 
 - Informations :
   - Un EPIC saisi qui ne correspond à rien rétrécit le tableau, et le cadre se déplace sous la saisie.
@@ -241,4 +247,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Avec `--html` hors du dépôt, les liens relatifs contiennent le chemin du dossier personnel : à savoir avant d'envoyer la page.
   - Le lot 8 (page publiée) devra choisir sa propre base pour les liens « Revue » et « Bilan ».
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés, stockage local des pages `file://` compris.
-- Bilan de la revue : revue demandée par la cinquième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD33 à RD41 réalisés, sans régression. Les corrections de RD42 à RD46 n'ont pas été relues.
+- Bilan de la revue : revue demandée par la cinquième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD33 à RD41 réalisés, sans régression. Les corrections de RD42 à RD46 n'ont pas été relues. RD48 à RD53 viennent de l'utilisateur, en essayant la page corrigée.
