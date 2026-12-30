@@ -165,3 +165,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Le site dit qu'un commit revu absent est demandé au remote ; le code ne le fait que si la récupération du remote a abouti.
   - La spec ne dit pas que Claude peut invoquer `/atelier:delivered` d'après une phrase : accord de l'utilisateur dans `decisions.md`.
 - Bilan de la revue : AC-11 et AC-18 vérifiés sous Linux.
+
+## Revue 2 : tranche 6 : 2026-12-30
+- Commit revu : b37203ce115514bc7d5bbf4e756795e8531eea6d
+- Base : c71dc552067a865db8b8b642d5b1c590599f1210
+- Corrections depuis la revue 1 : ca833ba
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. Le site décrit l'ancienne condition de proposition de `/atelier:delivered` | `site/reference/commandes.md`, `site/projet/compagnon.md` | corrigé (c88eb8e) |
+
+- Informations :
+  - Un chantier clos sans rien à livrer (SPIKE, EPIC sans branche d'intégration), cité dans une phrase, est proposé puis refusé par la CLI avec un message clair, sans rien écrire.
+  - Hors compagnon, une phrase sans identifiant peut amener une question inutile avant l'explication.
+- Bilan de la revue : RD6, RD7 et RD8 réglés ; RD10 corrigé pour la forme, sans nouvelle relance.
