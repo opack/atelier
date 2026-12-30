@@ -4,7 +4,7 @@ type: EPIC
 title: Travailler avec atelier sur n'importe quel dépôt
 status: signed
 tdd: no              # un EPIC n'implémente rien : toujours no
-integration_branch: no
+epic_delivery: by_lot
 created_at: 2026-11-21
 signed_by: Opack
 signed_at: 2026-11-26
@@ -118,3 +118,4 @@ Règles associées :
 - 2026-11-30 : FEAT-46 (lot 1) : un chantier clos désigné par le pointeur reste lisible par `status` quand rien d'autre n'est actif (la clôture lit `baseBranch` après `set-status done`) ; le refus de `atelier use` pour code non commité ne vaut que pour un changement de chantier (la migration et `/atelier:new` ne quittent aucun chantier) ; le repli ignore les EPIC sans branche d'intégration, que seul le pointeur rend actifs. Aucun AC ne change.
 - 2026-12-10 : lot 7 (FEAT-111) : le dépôt compagnon peut aussi vivre dans un dossier du projet ignoré par git (`.atelier/companion/` de la copie principale par défaut), pas seulement ailleurs sur le disque ; il n'est un répertoire additionnel que hors de l'arbre de la copie. Vision et cadre « Dépôt compagnon » ajustés (dont la liste des fichiers locaux tolérés), aucun AC ne change. Cause : SD7 et SD19 de la relecture de FEAT-111, accord de Didier.
 - 2026-12-23 : lot 4 (FEAT-62) : la langue des documents se fixe par chantier, la configuration du projet n'en donnant que le défaut (ADR 0056 proposé) ; la règle SD7 (pas de changement de langue tant qu'un chantier est ouvert) et le contrôle envisagé en SD12 tombent, et les valeurs d'en-tête rejoignent les identifiants non traduits de SD8 (ADR 0057 proposé). Vision, cadre « Langues » et hors périmètre ajustés, aucun AC ne change. Cause : une langue unique par projet rend l'historique illisible dès qu'elle change.
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.

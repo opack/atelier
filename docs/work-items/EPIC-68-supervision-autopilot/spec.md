@@ -5,7 +5,7 @@ title: Supervision ajustable et autopilot
 status: signed
 tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-68-supervision-autopilot
-integration_branch: no  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
+epic_delivery: by_lot
 created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-04
@@ -139,3 +139,4 @@ Le reviewer, le relecteur de tests et l'overfit-checker classent chaque point (c
 - 2026-12-08 : AC-1, cas du projet `minimal` et de la spec `light`, pour que le niveau du projet reste distinct du défaut `full` (FEAT-74, RD45 de la revue 3 du chantier).
 - 2026-12-10 : l'autopilot pose les décisions et reprend seul (§1, AC-5, « Autopilot » du §4), au lieu de se débrayer à chaque arrêt : chaque étape tourne dans un sous-agent d'étape neuf, qui rend la sollicitation à la session principale ; l'autopilot la pose à l'utilisateur, reprend le sous-agent avec sa réponse et continue, comme une équipe qui a posé sa question au product owner ; l'utilisateur peut débrayer dans sa réponse (langage naturel ou `/atelier:autopilot stop`). Décision de l'utilisateur pendant le cadrage de FEAT-79 (lot 3) : le débrayage à chaque arrêt lui coûtait une relance par décision, et la session principale garde ainsi l'historique du chantier.
 - 2026-12-11 : l'autopilot lance aussi la revue du chantier et va jusqu'à la clôture (§1, AC-5, AC-10, « Autopilot » du §4) : il ne s'arrête plus avant elle ; sa validation reste humaine et lui est posée comme toute décision. Décision de l'utilisateur pendant la relecture de l'ADR 0046 (FEAT-79) : l'autopilot gère tout sauf la signature, l'acceptation d'un ADR et la clôture ; s'arrêter avant un lancement qui n'engage aucune décision ne protège rien, depuis que chaque étape tourne dans un sous-agent neuf.
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
