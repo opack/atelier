@@ -92,7 +92,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD4. Plus aucun test ne protège le signalement d'un commentaire non refermé qui masque les preuves nommées dans la spec | `plugins/atelier/test/decisions-proofs.test.mjs:238`, `plugins/atelier/lib/decisions.mjs:97` | reporté (tranche 4), avec ses tests, pour éviter une troisième réouverture ; le code est juste |
+| RD4. Plus aucun test ne protège le signalement d'un commentaire non refermé qui masque les preuves nommées dans la spec | `plugins/atelier/test/decisions-proofs.test.mjs:238`, `plugins/atelier/lib/decisions.mjs:97` | test ajouté (cf8cd6b), reporté de la tranche 3 |
 | RD5. `shownSpecPath` nomme aussi le chemin du plan | `plugins/atelier/lib/cli/language.mjs:15` | corrigé (fb5e3fb) |
 
 - Informations :
@@ -121,3 +121,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `shownDocumentFile` a un nom proche de `shownDocumentPath` (`lib/write-guard.mjs:34`, privée) : sans risque aujourd'hui.
 - Bilan de la revue : RD5 réglé, aucun point nouveau.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 4 : 2026-12-30
+- Commit revu : c6b7bd9ad2fdeebde9628bda39a7255585d720ed
+- Base : 68e1917e774fb93138969d746fc9e18c4fd06574
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD4, repris de la tranche 3, est réglé.
+  - Tranche 7 : l'étape `plan-unreadable` manque dans `site/reference/commandes.md` (lignes 41 et 44) et `site/reference/configuration.md` (lignes 240 et 241).
+  - Bilan : plans illisibles d'autres chantiers signés à ce jour : FEAT-110, FEAT-146, FEAT-147, FEAT-151 et FEAT-152 ; la liste du §3 de la spec a vieilli.
+- Bilan de la revue : aucun point ; sur ce dépôt, seuls les chantiers signés au plan illisible changent d'étape dans `atelier list`.
