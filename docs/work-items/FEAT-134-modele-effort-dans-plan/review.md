@@ -79,3 +79,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Le contrat de `planForm` dit que `tdd` vaut `null` « when not declared » ; c'est aussi le cas d'une valeur refusée.
 - Bilan de la revue : RD2 réglé, aucun point nouveau.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 3 : 2026-12-30
+- Commit revu : b9f986015eee586b5e2e160dde1397f56af095a8
+- Base : 09c831ae95e77e535129ecf14a84e65ec21158ed
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Plus aucun test ne protège le signalement d'un commentaire non refermé qui masque les preuves nommées dans la spec | `plugins/atelier/test/decisions-proofs.test.mjs:238`, `plugins/atelier/lib/decisions.mjs:97` | reporté (tranche 4), avec ses tests, pour éviter une troisième réouverture ; le code est juste |
+| RD5. `shownSpecPath` nomme aussi le chemin du plan | `plugins/atelier/lib/cli/language.mjs:15` | corrigé (fb5e3fb) |
+
+- Informations :
+  - Un chantier abandonné en tranche 1, au plan à l'ancienne forme, affiche « TDD : oui » là où un plan lisible n'affiche rien ; seul cas du dépôt : FEAT-124. Conforme à AC-9.
+  - Tranche 4 : `lib/list.mjs:38` et `lib/overview-page-work-items.mjs:82` lisent `key` et `value` de `unreadable`, absents quand la cause est le plan.
+  - Tranche 7 : `site/agent/autopilot.md:85` (absente de la liste du §3), `site/reference/commandes.md` (seconde forme de `unreadable`) et `site/reference/configuration.md` (lignes 59, 240 et 241) décrivent encore un chantier illisible par sa seule spec.
+  - Le texte réel est « est illisible, plan à corriger à la main », là où AC-9 cite « plan illisible » : même sens.
+- Bilan de la revue : aucun bloquant ; AC-7 et AC-9 couverts, hors les parts des tranches 4 et 5.
