@@ -7,6 +7,7 @@ import * as deliveryReads from '../lib/cli/delivery.mjs'
 import * as delivery from '../lib/delivery.mjs'
 import { commitFiles, git, headOf, makeWorkItemsRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { clientRepository, clientWithDecoys, companionRepository, configDirectory, inClient, reachHttpsLocally, writeRegistry } from './helpers-companion.mjs'
+import { CLIENT, UNKNOWN_COMMIT, develop, squashMerge, followed, reviewedAt, deliveryIn, PROVEN, NOT_PROVEN, unverifiable, unverifiableLines } from './helpers-delivery.mjs'
 import { overviewOf } from './helpers-overview.mjs'
 import { embeddedModel } from './helpers-overview-page.mjs'
 
@@ -14,60 +15,14 @@ import { embeddedModel } from './helpers-overview-page.mjs'
 // (ADR 0078), sought by `atelier overview` in a companion: merging the reviewed commit would change nothing
 // there, now or in a past state that this commit does not already hold.
 
-const CLIENT = 'github.com/client/app'
-const UNKNOWN_COMMIT = '0123456789abcdef0123456789abcdef01234567'
-
 // The text of a file of nine lines, `changes` giving the ones to replace ({ number: text }).
 const nineLines = (changes = {}) => Array.from({ length: 9 }, (_, index) => `${changes[index + 1] ?? `ligne ${index + 1}`}\n`).join('')
 
 // Moves the reference branch of the project, as its clone knows it, to its local `main`.
 const publishMain = (project) => git(project, 'update-ref', 'refs/remotes/origin/main', 'main')
 
-// One commit per entry of `commits` ({ path: content }) on `branch`, created from `main` unless it exists;
-// `main` is left checked out. Returns the last commit, the one a review would record.
-function develop(project, branch, ...commits) {
-  const known = git(project, 'branch', '--list', branch).trim() !== ''
-  git(project, 'switch', '-q', ...(known ? [branch] : ['-c', branch, 'main']))
-  commits.forEach((files, index) => commitFiles(project, files, `feat: ${branch} ${index + 1}`))
-  const reviewed = headOf(project)
-  git(project, 'switch', '-q', 'main')
-  return reviewed
-}
-
-function squashMerge(project, branch) {
-  git(project, 'merge', '-q', '--squash', branch)
-  commitFiles(project, {}, `feat: ${branch} (squash)`)
-}
-
-// The companion of `project`, holding `workItems` (specs, `reviewed_commit` and the like in `relations`),
-// and `run`, the CLI in the project.
-function followed(project, workItems) {
-  const configDir = configDirectory()
-  const companion = companionRepository([], { branchFormat: null })
-  workItems.forEach((workItem) => writeWorkItem(companion, workItem))
-  commitFiles(companion, {}, 'docs(work-items): [FEAT-1] work items')
-  writeRegistry(configDir, { [CLIENT]: companion })
-  return { project, companion, run: (...cliArguments) => inClient(project, configDir, ...cliArguments) }
-}
-
-const reviewedAt = (id, commit) => ({ id, status: 'done', relations: { reviewed_commit: commit } })
-
 // The same work item as `deliveryProofs` takes it: its identifier and the header of its spec.
 const versionOf = (id, commit) => ({ id, data: { id, type: 'FEAT', status: 'done', reviewed_commit: commit } })
-
-// The [state, delivery] of the work item `id` of `model`.
-function deliveryIn(model, id) {
-  const workItem = model.workItems.find((candidate) => candidate.id === id)
-  assert.ok(workItem, `${id} absent du modèle`)
-  return [workItem.state, workItem.delivery]
-}
-
-const PROVEN = ['delivered', { code: 'proven' }]
-const NOT_PROVEN = ['done', { code: 'not-proven' }]
-const unverifiable = (cause) => ['done', { code: 'unverifiable', cause }]
-
-// The lines of the error output that say a delivery could not be verified.
-const unverifiableLines = ({ stderr }) => stderr.split(/\r?\n/).filter((line) => /non vérifiable/.test(line))
 
 // What seeking a proof must leave untouched in a repository: branches and other refs, index, files.
 const stateOf = (directory) => ({
