@@ -87,6 +87,12 @@ L'en-tête des colonnes d'identifiants porte deux boutons, « N° » et « ID »
 - L'en-tête reste accessible quand aucune ligne ne correspond, et « Réinitialiser » vide aussi ces champs.
 - Dans « Relations », le champ « Chantier » reste au-dessus du tableau : il cherche dans deux colonnes à la fois.
 
+**Favoris.** Dans « Chantiers », une étoile devant chaque identifiant met le chantier en favori ou l'en retire.
+- Une pastille « ★ Favoris », avec son nombre, ne montre que les favoris, clos compris. Elle se croise avec les pastilles d'état et de type, les champs et la recherche (favoris en cours, favoris d'un EPIC…).
+- Les favoris sont conservés par le navigateur, sur ce poste, pour la page de ce projet : ils survivent au rechargement et à une nouvelle génération de la page au même endroit. Ils ne sont ni partagés ni écrits dans le dépôt.
+- Si le navigateur refuse de les conserver, l'étoile marche jusqu'à la fermeture de la page.
+- Retirer l'étoile d'un chantier pendant que la pastille est choisie le retire aussitôt du tableau. « Réinitialiser » libère la pastille, sans toucher aux étoiles.
+
 **Documents d'un chantier.** Dans « Chantiers », une colonne « Documents » donne les liens « Revue » et « Bilan », chacun vers le fichier du chantier (`review.md`, `report.md`), ouvert dans un nouvel onglet du navigateur.
 - Un lien n'existe que si le fichier existe dans l'arbre courant : un chantier qui ne vit que sur une autre branche n'en a pas.
 - Le chemin est relatif à la page : les liens valent sur le poste qui l'a générée, pas dans une copie envoyée ailleurs. Le navigateur montre le texte du fichier, sans mise en forme.
@@ -200,6 +206,8 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-40 : Étant donné un chantier avec revue et bilan dans l'arbre courant, un avec revue seule et un sur une autre branche, quand la page est écrite, à son emplacement par défaut ou ailleurs (`--html`), alors le premier a deux liens qui mènent à ses fichiers, le deuxième un et le dernier aucun ; dans un compagnon, ils mènent aux fichiers du compagnon ; `atelier overview --json` donne ces fichiers.
 - [ ] AC-41 : Étant donné un chantier lu dans une autre branche, quand la page est générée, alors la colonne « Branche » ne montre que le nom de sa branche et la provenance est donnée au survol ; sans nom de branche, la provenance est montrée.
 - [ ] AC-42 : Étant donné un chantier dont les actions ont 10, 60 et 120 jours, quand la page est générée sans réglage, alors son panneau donne les deux premières et l'en-tête dit « 90 jours » ; avec `historyDays: 180`, il donne les trois, et l'en-tête et le titre « Sans chantier » disent 180 ; avec une valeur qui n'est pas un entier strictement positif, la période reste de 90 jours et la valeur est signalée.
+- [ ] AC-43 : Étant donné la page ouverte, quand l'utilisateur met en favori un chantier en cours et un chantier livré, puis la recharge ou ouvre une nouvelle génération au même emplacement, alors leurs étoiles sont toujours là, annoncées comme choisies ; la page d'un autre projet, ouverte dans le même navigateur, ne les a pas ; un stockage refusé ou illisible n'empêche ni la page ni l'étoile de marcher.
+- [ ] AC-44 : Étant donné ces deux favoris, quand la pastille « Favoris » est choisie, alors eux seuls sont montrés, le livré compris ; avec « En cours », seul le premier l'est ; retirer son étoile l'ôte du tableau et le nombre baisse ; « Réinitialiser » libère la pastille et garde les étoiles ; sans favori, la pastille est inactive.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -265,3 +273,5 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-41 : dans la colonne « Branche », la provenance se lit au survol.
   - AC-8, AC-9, AC-42 : la période de l'historique passe de 30 à 90 jours, réglable par `historyDays`, et se lit dans l'en-tête de la colonne. Pourquoi : la limite de 30 jours tenait à la longueur de l'ancienne section, pas au temps de calcul ; une limite reste utile à un projet ancien (EPIC-73, amendé le même jour).
 - 2026-12-30 : tests rouverts (gel quitté : 1a96309) : RD35 à RD40, AC-8, AC-9, AC-17, AC-21, AC-37 à AC-42 : cinquième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
+- 2026-12-30 : favoris dans le tableau des chantiers, demandés par l'utilisateur pendant la cinquième série. Pourquoi : suivre quelques chantiers parmi tous demande de les rechercher un par un.
+  - AC-43, AC-44 : une étoile par chantier, conservée par le navigateur, et une pastille « Favoris » qui filtre sur elle.
