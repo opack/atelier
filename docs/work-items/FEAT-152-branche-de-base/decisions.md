@@ -169,3 +169,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `list --ready` ne juge pas les chantiers basés sur une base indisponible et le dit sur la sortie d'erreur. Écarté : un nouveau code d'avertissement, qui les ferait aussi apparaître dans la vue d'ensemble.
 - Les fonctions `integrationBranchOf`, `integrationOfBase` et `integrationRefsOf` deviennent `namedBaseOf`, `namedBaseFrom` et `namedBaseRefs`. Écarté : garder des noms devenus faux.
 - Conséquence : `status --json` garde le nom déclaré dans `baseBranch` quand la branche manque, `null` quand la valeur est invalide. `branchBase` n'entre dans `DEFAULT_CONFIG` qu'en tranche 8, avec sa documentation.
+
+## 2026-12-30 (Claude) : lecture de `branch_base` et des EPIC ancêtres
+- Tout problème d'en-tête d'un EPIC ancêtre (langue et tranche comprises) rend la base de ses enfants indisponible. Écarté : se limiter à la clé inconnue et à `epic_delivery`, parce qu'AC-23 suit le traitement d'une langue inconnue.
+- Un champ `branch_base:` vide ne déclare rien, contrairement à `"branchBase": ""` : les templates laissent leurs champs vides.
+- Conséquence : `atelier base --json` et `new-tests` rendent trois motifs nouveaux, `base-invalid`, `base-missing` et `epic-unreadable`, à documenter en tranche 8.
+- Jusqu'à la tranche 5, `list --ready` juge encore dans la branche de référence un chantier dont la `branch_base` est lisible. En compagnon, il ne signale pas de base indisponible : il lit la branche du compagnon.
