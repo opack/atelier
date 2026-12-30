@@ -45,7 +45,7 @@ const EXAMPLES = {
       embeddedModules.get('overview-table-script.mjs').exported.startTable(table.section.querySelector('[data-table]'), rowsHelpers)
       startChoices(document, rowsHelpers)
 
-      const choices = table.choicesOf('Chantier')
+      const choices = table.choicesOf('Chantier ou chantier lié')
       const actions = [
         () => choices.pressArrow(),
         () => choices.type('feat-9'),
@@ -205,6 +205,7 @@ const EXAMPLES = {
         () => table.sortBy('Lot'),
         () => table.sortBy('Lot'),
         () => table.clickCounter('Livré'),
+        () => table.clickCounter('En cours'),
         () => table.clickCounter('Ouverts'),
         () => table.clickCounter('FEAT'),
         () => table.typeIn('EPIC', 'EPIC-1'),

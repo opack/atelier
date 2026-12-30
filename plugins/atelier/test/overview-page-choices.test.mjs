@@ -2,17 +2,17 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { clickWithMouse, isShown } from './helpers-overview-dom.mjs'
 import { openFollowUp } from './helpers-overview-follow-ups.mjs'
-import { accessibleName } from './helpers-overview-history.mjs'
+import { accessibleName, commitOf, historyModelOf } from './helpers-overview-history.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { focusOn, pressKey, removeFocus } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { followLink, openTabOf } from './helpers-overview-window.mjs'
 
-// The fields of the tables of the work items, of the follow-ups and of the relations: the list that each one opens,
-// the choice made in it with the mouse or the keyboard, and the cross that empties it. Which rows a text keeps:
-// overview-page-work-items-filters.test.mjs, overview-page-epic-field.test.mjs,
-// overview-page-follow-ups-filters.test.mjs and overview-page-relations.test.mjs. The frame that holds a field:
-// overview-page-column-filters.test.mjs. How the list looks is checked in a browser.
+// The fields of the tables of the work items, of the follow-ups and of the relations, and « Auteur » in « Sans
+// chantier »: the list that each one opens, the choice made in it with the mouse or the keyboard, and the cross that
+// empties it. Which rows a text keeps: overview-page-work-items-filters.test.mjs, overview-page-epic-field.test.mjs,
+// overview-page-follow-ups-filters.test.mjs, overview-page-relations.test.mjs and overview-page-unattached.test.mjs.
+// The frame that holds a field: overview-page-column-filters.test.mjs. How the list looks is checked in a browser.
 
 const TITLES = { 'FIX-8': 'Affichage', 'FEAT-91': 'Popup', 'FEAT-92': 'Tri', 'TEC-101': 'Mesure de la page' }
 const ALL_CHOICES = Object.entries(TITLES)
@@ -29,7 +29,7 @@ const MODEL = modelOf({
 // The tables that have the field, by the title of their first column, with the rows of FEAT-92.
 const WORK_ITEMS = { firstColumn: 'Identifiant', label: 'Chantier', rowsOfFeat92: ['FEAT-92'] }
 const FOLLOW_UPS = { firstColumn: 'Suite', label: 'Chantier d’origine', rowsOfFeat92: ['FEAT-92/F1'] }
-const RELATIONS = { firstColumn: 'Chantier', label: 'Chantier', rowsOfFeat92: ['TEC-101'] }
+const RELATIONS = { firstColumn: 'Chantier', label: 'Chantier ou chantier lié', rowsOfFeat92: ['TEC-101'] }
 
 function open({ firstColumn, label } = FOLLOW_UPS) {
   const document = openPage(MODEL)
@@ -216,11 +216,15 @@ describe('page of the overview: the list of the field of a work item', () => {
 })
 
 describe('page of the overview: the cross of a field', () => {
-  // Every row is of FEAT-20 or of FIX-8, and names one EPIC of its own. FIX-8 waits for FEAT-20, which resumes its
-  // follow-up.
+  // Every row is of FEAT-20 or of FIX-8, and names one EPIC of its own; FIX-8 waits for FEAT-20, which resumes its
+  // follow-up. Those of the commits without any work item are of Zoé or of Yann.
   const waitingForFeat20 = { state: 'blocked', step: 'plan', causes: [{ cause: 'not-done', dependency: 'FEAT-20', status: 'signed' }] }
   const resumedByFeat20 = { state: 'in-progress', by: [{ id: 'FEAT-20', state: 'in-progress', branches: [] }] }
-  const model = modelOf({
+  const unattachedCommits = [
+    commitOf('2026-12-07T10:00:00.000Z', { author: 'Zoé', kind: 'other' }),
+    commitOf('2026-12-06T10:00:00.000Z', { author: 'Yann', kind: 'other' }),
+  ]
+  const model = historyModelOf({ unattachedCommits }, {
     workItems: [workItemOf('FEAT-20', { parent: ['EPIC-7'] }), workItemOf('FIX-8', { parent: ['EPIC-12'], ...waitingForFeat20 })],
     followUps: [openFollowUp('FEAT-20/F1', 'texte', '2026-11-20'), { ...openFollowUp('FIX-8/F1', 'texte', '2026-11-20'), ...resumedByFeat20 }],
     relations: [
@@ -236,7 +240,10 @@ describe('page of the overview: the cross of a field', () => {
     { firstColumn: 'Suite', label: 'Chantier d’origine', typed: 'fix-8', keptRow: 'FIX-8/F1', filterColumn: 'Suite' },
     { firstColumn: 'Suite', label: 'EPIC', typed: 'epic-12', keptRow: 'FIX-8/F1', filterColumn: 'EPIC' },
     { firstColumn: 'Suite', label: 'Traitée par', typed: 'feat-20', keptRow: 'FIX-8/F1', filterColumn: 'Traitée par' },
-    { firstColumn: 'Chantier', label: 'Chantier', typed: 'fix-8', keptRow: 'FIX-8' },
+    { firstColumn: 'Chantier', label: 'Chantier ou chantier lié', typed: 'fix-8', keptRow: 'FIX-8' },
+    { firstColumn: 'Chantier', label: 'Chantier', typed: 'fix-8', keptRow: 'FIX-8', filterColumn: 'Chantier' },
+    { firstColumn: 'Chantier', label: 'Chantier lié', typed: 'epic-12', keptRow: 'FIX-8', filterColumn: 'Chantier lié' },
+    { firstColumn: 'Date', label: 'Auteur', typed: 'zoe', keptRow: '2026-12-07', filterColumn: 'Auteur' },
   ]
 
   it('elle n’est montrée que si le champ est rempli ; activée, elle le vide, retire son filtre et y laisse le focus [FEAT-151 AC-46]', () => {

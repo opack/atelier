@@ -54,9 +54,8 @@ function openWithFavorites(options) {
   const table = open(options)
   table.pressStar('FEAT-20')
   // The delivered one is hidden at the opening.
-  table.clickCounter('Livré')
+  table.clickCounter('Ouverts')
   table.pressStar('FIX-23')
-  table.clickCounter('Livré')
   return table
 }
 

@@ -61,6 +61,7 @@ describe('page of the overview: field « EPIC »', () => {
     const table = tableReader(openPage(MODEL), 'Identifiant')
 
     table.typeIn('EPIC', 'EPIC-7')
+    table.clickCounter('Ouverts')
     table.clickCounter('Livré')
     assert.deepEqual(table.shownIds(), ['FEAT-24'])
   })

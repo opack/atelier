@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { click, clickWithMouse, isShown } from './helpers-overview-dom.mjs'
 import { openFollowUp } from './helpers-overview-follow-ups.mjs'
-import { accessibleName } from './helpers-overview-history.mjs'
-import { modelOf, workItemOf } from './helpers-overview-page.mjs'
+import { accessibleName, commitOf, historyModelOf } from './helpers-overview-history.mjs'
+import { workItemOf } from './helpers-overview-page.mjs'
 import { focusOn, pressKey } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { followLink, openTabOf } from './helpers-overview-window.mjs'
@@ -12,9 +12,14 @@ import { followLink, openTabOf } from './helpers-overview-window.mjs'
 // of that column. What a field keeps and proposes: overview-page-choices.test.mjs and the tests of the filters of
 // each table. How the button and the frame look is checked in a browser.
 
-// FEAT-20 waits for FEAT-21, which resumes its follow-up.
+// FEAT-20 waits for FEAT-21, which resumes its follow-up. Zoé committed once without any work item, and Yann too.
 const blockedBy = (dependency) => ({ state: 'blocked', step: 'plan', causes: [{ cause: 'not-done', dependency, status: 'signed' }] })
-const MODEL = modelOf({
+const MODEL = historyModelOf({
+  unattachedCommits: [
+    commitOf('2026-12-07T10:00:00.000Z', { author: 'Zoé', kind: 'other' }),
+    commitOf('2026-12-06T10:00:00.000Z', { author: 'Yann', kind: 'other' }),
+  ],
+}, {
   workItems: [
     workItemOf('EPIC-7', { title: 'Vue exploitable', step: 'epic-children' }),
     workItemOf('FEAT-20', { parent: ['EPIC-7'], ...blockedBy('FEAT-21') }),
@@ -24,10 +29,13 @@ const MODEL = modelOf({
     { ...openFollowUp('FEAT-20/F1', 'texte', '2026-11-20'), state: 'blocked', by: [{ id: 'FEAT-21', state: 'blocked', branches: [] }] },
     openFollowUp('FEAT-21/F1', 'texte', '2026-11-20'),
   ],
-  relations: [{ source: 'FEAT-20', relation: 'parent', target: 'EPIC-7', targetKnown: true }],
+  relations: [
+    { source: 'FEAT-20', relation: 'parent', target: 'EPIC-7', targetKnown: true },
+    { source: 'FEAT-21', relation: 'depends-on', target: 'FEAT-90', targetKnown: false },
+  ],
 })
 
-// The columns that have a field, by table: its label, a text that keeps the row of FEAT-20 alone, and the choice
+// The columns that have a field, by table: its label, a text that keeps the row `keptRow` alone, and the choice
 // that this text proposes.
 const COLUMNS = [
   { firstColumn: 'Identifiant', column: 'Identifiant', label: 'Chantier', typed: 'feat-20', choice: 'FEAT-20', keptRow: 'FEAT-20' },
@@ -36,7 +44,12 @@ const COLUMNS = [
   { firstColumn: 'Suite', column: 'Suite', label: 'Chantier d’origine', typed: 'feat-20', choice: 'FEAT-20', keptRow: 'FEAT-20/F1' },
   { firstColumn: 'Suite', column: 'EPIC', label: 'EPIC', typed: 'exploitable', choice: 'EPIC-7', keptRow: 'FEAT-20/F1' },
   { firstColumn: 'Suite', column: 'Traitée par', label: 'Traitée par', typed: 'feat-21', choice: 'FEAT-21', keptRow: 'FEAT-20/F1' },
+  { firstColumn: 'Chantier', column: 'Chantier', label: 'Chantier', typed: 'feat-20', choice: 'FEAT-20', keptRow: 'FEAT-20' },
+  { firstColumn: 'Chantier', column: 'Chantier lié', label: 'Chantier lié', typed: 'exploitable', choice: 'EPIC-7', keptRow: 'FEAT-20' },
+  { firstColumn: 'Date', column: 'Auteur', label: 'Auteur', typed: 'zoe', choice: 'Zoé', keptRow: '2026-12-07' },
 ]
+// A column of each table whose cells have no link.
+const COLUMN_WITHOUT_LINK = new Map([['Identifiant', 'État'], ['Suite', 'État'], ['Chantier', 'Relation'], ['Date', 'Type']])
 
 // The filter of a column, its tab open: its button and its field, shown when its frame is open.
 function openColumn({ firstColumn, column, label }, options) {
@@ -71,7 +84,7 @@ describe('page of the overview: field in the header of a column', () => {
       Échap: { close: ({ document }) => ['Escape', 'Escape'].forEach((key) => pressKey(document, key)), refocuses: true },
       'choix au clic': { close: ({ choices }, { choice }) => choices.choose(choice), chooses: true, refocuses: true },
       'choix au clavier': { close: ({ document }) => ['ArrowDown', 'Enter'].forEach((key) => pressKey(document, key)), chooses: true, refocuses: true },
-      'clic dans le tableau': { close: ({ table }, { keptRow }) => clickWithMouse(table.cell(keptRow, 'État')) },
+      'clic dans le tableau': { close: ({ table }, { firstColumn, keptRow }) => clickWithMouse(table.cell(keptRow, COLUMN_WITHOUT_LINK.get(firstColumn))) },
       'clic au-dessus du tableau': { close: ({ table }) => clickWithMouse(table.section.querySelector('[aria-live]')) },
     }
 
@@ -153,10 +166,10 @@ describe('page of the overview: field in the header of a column', () => {
     }
   })
 
-  it('dans « Relations », le champ est au-dessus du tableau, montré sans rien ouvrir [FEAT-151 AC-39]', () => {
+  it('dans « Relations », le champ qui cherche dans les deux colonnes est au-dessus du tableau, montré sans rien ouvrir [FEAT-151 AC-39]', () => {
     const table = tableReader(openPage(MODEL), 'Chantier')
     openTabOf(table.section)
-    const field = table.suggestionField('Chantier')
+    const field = table.suggestionField('Chantier ou chantier lié')
 
     assert.equal(isShown(field), true)
     assert.equal(field.closest('table'), null)
@@ -168,14 +181,14 @@ describe('page of the overview: mark of a column that filters', () => {
     for (const place of COLUMNS) {
       const { table, button } = openColumn(place)
       const nameWithoutFilter = accessibleName(button)
-      const otherColumn = place.column === 'EPIC' ? place.firstColumn : 'EPIC'
+      const otherColumns = COLUMNS.filter(({ firstColumn, column }) => firstColumn === place.firstColumn && column !== place.column).map(({ column }) => column)
       assert.equal(isMarked(button), false, place.column)
 
       for (const typed of ['fea', place.typed]) {
         table.typeIn(place.label, typed)
         assert.equal(isMarked(button), true, `${place.column}, « ${typed} »`)
         assert.ok(accessibleName(button).includes(typed), accessibleName(button))
-        assert.equal(isMarked(table.filterButton(otherColumn)), false, `${otherColumn} marquée`)
+        assert.deepEqual(otherColumns.filter((column) => isMarked(table.filterButton(column))), [], `marquées avec ${place.column}`)
       }
 
       table.choicesOf(place.label).choose(place.choice)

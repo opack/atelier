@@ -9,6 +9,8 @@ import { openPage, openWorkItems, tableReader } from './helpers-overview-table.m
 const COLUMNS = ['Favoris', 'Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Historique', 'Avancement', 'Causes', 'Branche', 'Documents']
 // Every column sorts but the last one, whose cells hold links.
 const SORTED_COLUMNS = COLUMNS.slice(0, -1)
+// The texts of the sort buttons of `column`.
+const sortTextsOf = (column) => (['Identifiant', 'Causes'].includes(column) ? ['ID', 'N°'] : [column])
 const CLOSED = { status: 'done', step: 'done', closed: true }
 const UNREADABLE = { step: 'unreadable', unreadable: { file: 'docs/work-items/FEAT-1-x/spec.md', key: 'language', value: 'de' } }
 
@@ -141,34 +143,44 @@ describe('page of the overview: sort of the work items by a header', () => {
     assert.deepEqual(descending, [...bySteps.toReversed(), 'FEAT-10'])
   })
 
-  it('par Titre, Causes et Branche : ordre de leur texte, les vides à la fin dans les deux sens [FEAT-143 AC-8]', () => {
-    const waitingFor = (dependency) => ({ state: 'blocked', step: 'plan', causes: [{ cause: 'not-found', dependency }] })
+  it('par Titre et Branche : ordre de leur texte, les vides à la fin dans les deux sens [FEAT-143 AC-8]', () => {
     const workItems = [
-      workItemOf('FEAT-1', { title: 'Zone', ...waitingFor('FEAT-91') }),
-      workItemOf('FEAT-2', { title: 'Écran', branch: 'feat/b', ...waitingFor('FEAT-92') }),
-      workItemOf('FEAT-3', { title: 'Eau', branch: 'feat/a', ...waitingFor('FEAT-90') }),
-      workItemOf('FEAT-4', { title: 'aide', branch: 'feat/c', state: 'blocked', step: 'plan' }),
+      workItemOf('FEAT-1', { title: 'Zone' }),
+      workItemOf('FEAT-2', { title: 'Écran', branch: 'feat/b' }),
+      workItemOf('FEAT-3', { title: 'Eau', branch: 'feat/a' }),
+      workItemOf('FEAT-4', { title: 'aide', branch: 'feat/c' }),
     ]
     const sortsOf = (column) => ordersOf(openTable(workItems), column).slice(1)
 
     assert.deepEqual(sortsOf('Titre'), [['FEAT-4', 'FEAT-3', 'FEAT-2', 'FEAT-1'], ['FEAT-1', 'FEAT-2', 'FEAT-3', 'FEAT-4']])
-    assert.deepEqual(sortsOf('Causes'), [['FEAT-3', 'FEAT-1', 'FEAT-2', 'FEAT-4'], ['FEAT-2', 'FEAT-1', 'FEAT-3', 'FEAT-4']])
     assert.deepEqual(sortsOf('Branche'), [['FEAT-3', 'FEAT-2', 'FEAT-4', 'FEAT-1'], ['FEAT-4', 'FEAT-2', 'FEAT-3', 'FEAT-1']])
   })
 
-  it('par Causes et Branche : les numéros écrits dans le texte se comparent comme des nombres [FEAT-143 AC-8]', () => {
-    const waitingFor = (dependency) => ({ state: 'blocked', step: 'plan', causes: [{ cause: 'not-found', dependency }] })
+  it('par Branche : les numéros écrits dans le texte se comparent comme des nombres [FEAT-143 AC-8]', () => {
+    const table = openTable([workItemOf('FEAT-1', { branch: 'feat/FEAT-100-page' }), workItemOf('FEAT-2', { branch: 'feat/FEAT-86-suites' })])
+    const [, ascending, descending] = ordersOf(table, 'Branche')
+
+    assert.deepEqual(ascending, ['FEAT-2', 'FEAT-1'])
+    assert.deepEqual(descending, ['FEAT-1', 'FEAT-2'])
+  })
+
+  it('par Causes : « N° » suit le numéro du premier chantier cité, « ID » son type puis son numéro ; sans cause, ou sans chantier cité, à la fin dans les deux sens [FEAT-151 AC-37]', () => {
+    const waitingFor = (dependency) => ({ cause: 'not-done', dependency, status: 'signed' })
+    // It names a branch, not a work item.
+    const missingBase = { cause: 'base-unavailable', branch: 'epic/EPIC-7-vue', reason: 'missing' }
+    const blockedBy = (...causes) => ({ state: 'blocked', step: 'plan', causes })
     const workItems = [
-      workItemOf('FEAT-1', { branch: 'feat/FEAT-100-page', ...waitingFor('FEAT-100') }),
-      workItemOf('FEAT-2', { branch: 'feat/FEAT-86-suites', ...waitingFor('FEAT-86') }),
+      workItemOf('FEAT-1', blockedBy(missingBase)),
+      workItemOf('FEAT-2', blockedBy()),
+      workItemOf('FEAT-3', blockedBy(waitingFor('FEAT-74'), waitingFor('FIX-5'))),
+      workItemOf('FEAT-4', blockedBy(missingBase, waitingFor('FIX-8'))),
+      workItemOf('FEAT-5', blockedBy(waitingFor('FEAT-9'))),
     ]
+    const ordersBy = (key) => ordersOf(openTable(workItems), 'Causes', 2, key).slice(1)
+    const citingNone = ['FEAT-1', 'FEAT-2']
 
-    for (const column of ['Causes', 'Branche']) {
-      const [, ascending, descending] = ordersOf(openTable(workItems), column)
-
-      assert.deepEqual(ascending, ['FEAT-2', 'FEAT-1'], column)
-      assert.deepEqual(descending, ['FEAT-1', 'FEAT-2'], column)
-    }
+    assert.deepEqual(ordersBy('N°'), [['FEAT-4', 'FEAT-5', 'FEAT-3', ...citingNone], ['FEAT-3', 'FEAT-5', 'FEAT-4', ...citingNone]])
+    assert.deepEqual(ordersBy('ID'), [['FEAT-5', 'FEAT-3', 'FEAT-4', ...citingNone], ['FEAT-4', 'FEAT-3', 'FEAT-5', ...citingNone]])
   })
 
   it('aria-sort dit la colonne triée et son sens, « none » pour les autres et dans l’ordre par défaut [FEAT-143 AC-8]', () => {
@@ -219,11 +231,11 @@ describe('page of the overview: headers of the table of the work items', () => {
   const model = modelOf({ workItems: [workItemOf('FEAT-1')] })
   const buttonTexts = (buttons) => buttons.map((button) => button.textContent.trim())
 
-  it('chaque en-tête porte le nom de la colonne sur son bouton de tri, devant les siens pour Identifiant, ou seul pour Documents, dans une cellule qui porte aria-sort [FEAT-143 AC-22]', () => {
+  it('chaque en-tête porte le nom de la colonne sur son bouton de tri, devant les siens pour Identifiant et Causes, ou seul pour Documents, dans une cellule qui porte aria-sort [FEAT-143 AC-22]', () => {
     const table = tableReader(openPage(model, { withScript: false }), 'Identifiant')
 
     assert.deepEqual([...table.headers.keys()], COLUMNS)
-    assert.deepEqual(COLUMNS.map((column) => buttonTexts(table.sortButtons(column))), [['Favoris'], ['ID', 'N°'], ...SORTED_COLUMNS.slice(2).map((column) => [column]), []])
+    assert.deepEqual(COLUMNS.map((column) => buttonTexts(table.sortButtons(column))), [...SORTED_COLUMNS.map(sortTextsOf), []])
     assert.deepEqual(table.sorts(), COLUMNS.map(() => 'none'))
   })
 
@@ -232,7 +244,7 @@ describe('page of the overview: headers of the table of the work items', () => {
       const table = tableReader(openPage(model, { withScript }), 'Identifiant')
       const disabledButtons = COLUMNS.flatMap(table.sortButtons).filter((button) => button.disabled)
 
-      assert.deepEqual(buttonTexts(disabledButtons), withScript ? [] : ['Favoris', 'ID', 'N°', ...SORTED_COLUMNS.slice(2)])
+      assert.deepEqual(buttonTexts(disabledButtons), withScript ? [] : SORTED_COLUMNS.flatMap(sortTextsOf))
     }
   })
 })

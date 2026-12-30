@@ -221,6 +221,7 @@ describe('page of the overview: closed work items', () => {
   it('un filtre d’état montre les clos qu’il retient, avec ou sans recherche ; un mot du titre seul n’en montre aucun [FEAT-151 AC-36]', () => {
     const table = openWorkItems(MODEL)
 
+    table.clickCounter('Ouverts')
     table.clickCounter('Livré')
     assertShown(table, ['FEAT-32', 'FIX-33'])
 
@@ -228,6 +229,7 @@ describe('page of the overview: closed work items', () => {
     table.clickCounter('Clos')
     assertShown(table, ['FEAT-30', 'FEAT-31'])
 
+    table.clickCounter('Clos')
     table.clickCounter('Ouverts')
     table.search('colore')
     assertShown(table, [])
@@ -236,7 +238,7 @@ describe('page of the overview: closed work items', () => {
     assertShown(table, ['FEAT-32'])
 
     table.search(' - ')
-    table.clickCounter('Ouverts')
+    table.clickCounter('Livré')
     assertShown(table, SHOWN_AT_OPENING, 'une recherche sans aucun mot ne montre pas les clos')
   })
 
@@ -251,11 +253,12 @@ describe('page of the overview: closed work items', () => {
     assertShown(table, ['FIX-21'])
   })
 
-  it('les compteurs « Clos », « Livré » et « Abandonné », choisis ensemble, montrent tous les clos et eux seuls ; libérés, les ouverts sont montrés aussi [FEAT-151 AC-36]', () => {
+  it('les compteurs « Clos », « Livré » et « Abandonné », choisis ensemble sans « Ouverts », montrent tous les clos et eux seuls ; libérés, les ouverts sont montrés aussi [FEAT-151 AC-36]', () => {
     const table = openWorkItems(MODEL)
     const clickClosedStates = () => ['Clos', 'Livré', 'Abandonné'].forEach(table.clickCounter)
     assertShown(table, SHOWN_AT_OPENING)
 
+    table.clickCounter('Ouverts')
     clickClosedStates()
     assertShown(table, ['FEAT-30', 'FEAT-31', 'FEAT-32', 'FIX-33', 'FEAT-34'])
 
@@ -298,7 +301,7 @@ describe('page of the overview: field « Chantier » of the work items', () => {
 
   it('il se cumule avec les compteurs, l’EPIC et la recherche [FEAT-151 AC-34]', () => {
     const EXAMPLES = [
-      { narrow: (table) => table.clickCounter('Livré'), ids: ['FEAT-32'] },
+      { narrow: (table) => ['Ouverts', 'Livré'].forEach(table.clickCounter), ids: ['FEAT-32'] },
       { narrow: (table) => table.typeIn('EPIC', 'EPIC-12'), ids: ['FEAT-22', 'FEAT-24'] },
       { narrow: (table) => table.search('lenteur'), ids: ['FEAT-20', 'FEAT-22', 'FEAT-24'] },
     ]

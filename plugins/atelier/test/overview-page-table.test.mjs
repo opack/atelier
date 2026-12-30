@@ -166,8 +166,8 @@ describe('page of the overview: clearing what filters above a table', () => {
     const EXAMPLES = [
       { firstColumn: WORK_ITEMS, criteria: [search, counter('Ouverts'), counter('Prêt'), counter('FEAT')], others: [field('Chantier'), field('EPIC')], sort: ['Titre'] },
       { firstColumn: FOLLOW_UPS, criteria: [search, counter('Ouverte')], others: [field('Chantier d’origine')], sort: ['Suite', 'N°'] },
-      { firstColumn: UNATTACHED, criteria: [search, counter('Fusion')], others: [], sort: ['Date'] },
-      { firstColumn: RELATIONS, criteria: [search, counter('Dépend de'), field('Chantier')], others: [], sort: ['Relation'] },
+      { firstColumn: UNATTACHED, criteria: [search, counter('Fusion')], others: [field('Auteur')], sort: ['Date'] },
+      { firstColumn: RELATIONS, criteria: [search, counter('Dépend de'), field('Chantier ou chantier lié')], others: [field('Chantier'), field('Chantier lié')], sort: ['Relation'] },
     ]
 
     for (const { firstColumn, criteria, others, sort } of EXAMPLES) {
@@ -215,12 +215,12 @@ describe('page of the overview: clearing what filters above a table', () => {
     table.sortBy('Chantier lié', 'N°')
     const withoutCriteria = table.display()
 
-    table.typeIn('Chantier', 'FIX-22')
+    table.typeIn('Chantier ou chantier lié', 'FIX-22')
     table.clickCounter('Remplace')
     assert.deepEqual(table.shownIds(), ['TEC-24'])
 
     table.reset()
-    assert.equal(table.suggestionField('Chantier').value, '')
+    assert.equal(table.suggestionField('Chantier ou chantier lié').value, '')
     assert.deepEqual(table.display(), withoutCriteria)
   })
 
@@ -247,8 +247,8 @@ describe('page of the overview: clearing the sort and the fields of the headers'
   const EXAMPLES = [
     { open: () => openTable(WORK_ITEMS), sort: ['Identifiant', 'N°'], headerFields: ['Chantier', 'EPIC', 'Causes'], above: [counter('En cours'), search('epic')] },
     { open: () => openTable(FOLLOW_UPS), sort: ['Suite', 'ID'], headerFields: ['Chantier d’origine', 'EPIC', 'Traitée par'], above: [counter('Ouverte'), search('fix')] },
-    { open: () => openTable(UNATTACHED), sort: ['Date'], headerFields: [], above: [counter('Hors chantier'), search('chore')] },
-    { open: () => openTable(RELATIONS), sort: ['Relation'], headerFields: [], above: [counter('Dépend de'), counter('Remplace'), field('Chantier', 'FIX-22')] },
+    { open: () => openTable(UNATTACHED), sort: ['Date'], headerFields: ['Auteur'], above: [counter('Hors chantier'), search('chore')] },
+    { open: () => openTable(RELATIONS), sort: ['Relation'], headerFields: ['Chantier', 'Chantier lié'], above: [counter('Dépend de'), counter('Remplace'), field('Chantier ou chantier lié', 'FIX-22')] },
     { open: openHalted, sort: ['Dernier commit'], headerFields: ['Chantier'], above: [] },
   ]
 
@@ -340,7 +340,7 @@ describe('page of the overview: number of rows of a counter', () => {
       { firstColumn: WORK_ITEMS, narrow: (table) => table.typeIn('EPIC', 'EPIC-7'), counts: { Ouverts: 2, 'En cours': 1, Prêt: 1, Livré: 1, FEAT: 2 } },
       { firstColumn: WORK_ITEMS, narrow: (table) => table.search('lenteur'), counts: { Ouverts: 1, 'En cours': 1, Livré: 1, FEAT: 1 } },
       { firstColumn: WORK_ITEMS, narrow: (table) => table.typeIn('Chantier', 'FEAT-25'), counts: { Livré: 1 } },
-      { firstColumn: WORK_ITEMS, narrow: (table) => table.clickCounter('Livré'), counts: { ...statesAtOpening, FEAT: 1, TEC: 1 } },
+      { firstColumn: WORK_ITEMS, narrow: (table) => ['Ouverts', 'Livré'].forEach(table.clickCounter), counts: { ...statesAtOpening, FEAT: 1, TEC: 1 } },
       { firstColumn: WORK_ITEMS, narrow: (table) => table.clickCounter('Ouverts'), counts: { ...statesAtOpening, EPIC: 1, FEAT: 3, FIX: 2, TEC: 1 } },
       { firstColumn: WORK_ITEMS, narrow: (table) => table.clickCounter('FEAT'), counts: { Ouverts: 2, 'En cours': 1, Prêt: 1, Livré: 1, ...typesAtOpening } },
       { firstColumn: FOLLOW_UPS, narrow: () => {}, counts: { Ouverte: 2, Brouillon: 1, Prêt: 1 } },
@@ -348,7 +348,7 @@ describe('page of the overview: number of rows of a counter', () => {
       { firstColumn: UNATTACHED, narrow: () => {}, counts: { 'Hors chantier': 2, Débrayage: 1, Fusion: 1 } },
       { firstColumn: UNATTACHED, narrow: (table) => table.search('main'), counts: { 'Hors chantier': 1, Fusion: 1 } },
       { firstColumn: RELATIONS, narrow: () => {}, counts: { 'A pour parent': 2, 'Dépend de': 1, Remplace: 1 } },
-      { firstColumn: RELATIONS, narrow: (table) => table.typeIn('Chantier', 'FIX-22'), counts: { 'Dépend de': 1, Remplace: 1 } },
+      { firstColumn: RELATIONS, narrow: (table) => table.typeIn('Chantier ou chantier lié', 'FIX-22'), counts: { 'Dépend de': 1, Remplace: 1 } },
     ]
 
     for (const [index, { firstColumn, narrow, counts }] of EXAMPLES.entries()) {

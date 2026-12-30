@@ -76,7 +76,7 @@ function assertReached(document, id, message = id) {
 }
 
 describe('page of the overview: following a link to a hidden work item', () => {
-  it('vers un chantier clos masqué à l’ouverture : le compteur de son état remplace « Ouverts », qui, choisi de nouveau, masque les clos [FEAT-151 AC-36]', () => {
+  it('vers un chantier clos masqué à l’ouverture : le compteur de son état remplace « Ouverts » ; lui libéré et « Ouverts » choisi de nouveau, les clos sont masqués [FEAT-151 AC-36]', () => {
     const EXAMPLES = [
       { id: 'FEAT-31', state: 'Clos', shownIds: ['FEAT-30', 'FEAT-31'] },
       { id: 'FEAT-32', state: 'Livré', shownIds: ['FEAT-32'] },
@@ -93,6 +93,7 @@ describe('page of the overview: following a link to a hidden work item', () => {
       assert.deepEqual(workItems.result(), [shownIds.length, WORK_ITEMS.length])
       assert.deepEqual(workItems.pressedCounters(), [state])
 
+      workItems.clickCounter(state)
       workItems.clickCounter('Ouverts')
       assert.deepEqual(workItems.display(), atOpening)
     }
@@ -102,7 +103,7 @@ describe('page of the overview: following a link to a hidden work item', () => {
     const EXAMPLES = {
       'champ « EPIC »': (table) => table.typeIn('EPIC', 'EPIC-2'),
       'compteur d’un type': (table) => table.clickCounter('FIX'),
-      'compteur d’un état': (table) => table.clickCounter('Livré'),
+      'compteur d’un état': (table) => ['Ouverts', 'Livré'].forEach(table.clickCounter),
       recherche: (table) => table.search('lenteur'),
       'champ et recherche': (table) => {
         table.typeIn('EPIC', 'EPIC-2')

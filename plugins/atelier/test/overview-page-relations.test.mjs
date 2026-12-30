@@ -10,6 +10,8 @@ import { openPage, tableReader } from './helpers-overview-table.mjs'
 const WORK_ITEM = 'Chantier'
 const RELATION = 'Relation'
 const LINKED_WORK_ITEM = 'Chantier lié'
+// The label of the field above the table; each of the two columns has a field named after it in its header.
+const EITHER_WORK_ITEM = 'Chantier ou chantier lié'
 
 const relationOf = (source, relation, target, fields = {}) => ({ source, relation, target, targetKnown: true, ...fields })
 
@@ -156,7 +158,7 @@ describe('page of the overview: colors of the relations', () => {
 })
 
 describe('page of the overview: filters of the relations', () => {
-  it('le champ « Chantier » retient les relations où le chantier est d’un côté ou de l’autre : un identifiant exact, sinon des mots de l’identifiant et du titre d’un même chantier [FEAT-151 AC-27]', () => {
+  it('le champ « Chantier ou chantier lié » retient les relations où le chantier est d’un côté ou de l’autre : un identifiant exact, sinon des mots de l’identifiant et du titre d’un même chantier [FEAT-151 AC-27]', () => {
     const table = openRelations()
     const EXAMPLES = [
       ['TEC-1', [TO_ORIGIN, TO_DEPENDENCY]],
@@ -172,12 +174,12 @@ describe('page of the overview: filters of the relations', () => {
     ]
 
     for (const [typed, rows] of EXAMPLES) {
-      table.typeIn(WORK_ITEM, typed)
+      table.typeIn(EITHER_WORK_ITEM, typed)
       assertShown(table, rows, `saisie « ${typed} »`)
     }
   })
 
-  it('le champ « Chantier » propose chaque chantier des relations montrées une fois, par numéro, avec son titre, vide pour un chantier introuvable [FEAT-151 AC-27]', () => {
+  it('le champ « Chantier ou chantier lié » propose chaque chantier des relations montrées une fois, par numéro, avec son titre, vide pour un chantier introuvable [FEAT-151 AC-27]', () => {
     const closed = { status: 'done', step: 'done', closed: true }
     const withoutRelation = workItemOf('FEAT-3')
     const workItems = [...WORK_ITEMS, withoutRelation, workItemOf('FIX-30', closed), workItemOf('FIX-31', closed)]
@@ -185,7 +187,7 @@ describe('page of the overview: filters of the relations', () => {
     const relations = [...RELATIONS, relationOf('FIX-30', 'depends-on', 'FIX-31')]
     const table = relationsOf(openPage(modelOf({ workItems, relations })))
 
-    assert.deepEqual(table.suggestions(WORK_ITEM), [
+    assert.deepEqual(table.suggestions(EITHER_WORK_ITEM), [
       ['TEC-1', 'Durée des contrôles'],
       ['EPIC-7', 'Vue exploitable'],
       ['FIX-8', 'Affichage'],
@@ -196,11 +198,58 @@ describe('page of the overview: filters of the relations', () => {
     ])
   })
 
-  it('le filtre par relation, la recherche et le champ « Chantier » se cumulent ; « Effacer les filtres » rend toutes les lignes [FEAT-151 AC-27]', () => {
+  it('le champ de l’en-tête de « Chantier » ou de « Chantier lié » ne retient que les relations où le chantier est de ce côté [FEAT-151 AC-27]', () => {
+    const EXAMPLES = [
+      { typed: 'TEC-1', rows: { [WORK_ITEM]: [TO_DEPENDENCY], [LINKED_WORK_ITEM]: [TO_ORIGIN] } },
+      { typed: 'tec-101', rows: { [WORK_ITEM]: [TO_REPLACED], [LINKED_WORK_ITEM]: [] } },
+      { typed: 'FEAT-900', rows: { [WORK_ITEM]: [], [LINKED_WORK_ITEM]: [TO_MISSING] } },
+      { typed: 'affichage', rows: { [WORK_ITEM]: [TO_ORIGIN], [LINKED_WORK_ITEM]: [TO_REPLACED] } },
+      { typed: '', rows: { [WORK_ITEM]: ALL_ROWS, [LINKED_WORK_ITEM]: ALL_ROWS } },
+    ]
+
+    for (const column of [WORK_ITEM, LINKED_WORK_ITEM]) {
+      const table = openRelations()
+      for (const { typed, rows } of EXAMPLES) {
+        table.typeIn(column, typed)
+        assertShown(table, rows[column], `${column}, saisie « ${typed} »`)
+      }
+    }
+  })
+
+  it('les champs des deux en-têtes se croisent, entre eux et avec celui du dessus [FEAT-151 AC-27]', () => {
+    const table = openRelations()
+
+    table.typeIn(WORK_ITEM, 'FEAT-74')
+    assertShown(table, [TO_PARENT, TO_MISSING])
+    table.typeIn(LINKED_WORK_ITEM, 'EPIC-7')
+    assertShown(table, [TO_PARENT])
+    table.typeIn(EITHER_WORK_ITEM, 'FEAT-900')
+    assertShown(table, [])
+  })
+
+  it('le champ d’un en-tête ne propose que les chantiers de sa colonne, chacun une fois, par numéro, avec son titre [FEAT-151 AC-27]', () => {
+    const table = openRelations()
+
+    assert.deepEqual(table.suggestions(WORK_ITEM), [
+      ['TEC-1', 'Durée des contrôles'],
+      ['FIX-8', 'Affichage'],
+      ['FEAT-74', 'Onglets'],
+      ['TEC-101', 'Mesure de la page'],
+    ])
+    assert.deepEqual(table.suggestions(LINKED_WORK_ITEM), [
+      ['TEC-1', 'Durée des contrôles'],
+      ['EPIC-7', 'Vue exploitable'],
+      ['FIX-8', 'Affichage'],
+      ['FEAT-9', 'Recherche par date'],
+      ['FEAT-900', ''],
+    ])
+  })
+
+  it('le filtre par relation, la recherche et le champ « Chantier ou chantier lié » se cumulent ; « Effacer les filtres » rend toutes les lignes [FEAT-151 AC-27]', () => {
     const byRelation = (table) => table.clickCounter('Dépend de')
     const byWords = (table) => table.search('feat')
     const byOtherWords = (table) => table.search('tec')
-    const byWorkItem = (table) => table.typeIn(WORK_ITEM, 'TEC-1')
+    const byWorkItem = (table) => table.typeIn(EITHER_WORK_ITEM, 'TEC-1')
     const EXAMPLES = [
       { filters: [byRelation], rows: [TO_MISSING, TO_DEPENDENCY] },
       { filters: [byWords], rows: [TO_PARENT, TO_MISSING, TO_DEPENDENCY] },
@@ -227,7 +276,7 @@ describe('page of the overview: filters of the relations', () => {
     const workItems = [workItemOf('TEC-1', { title: trap }), workItemOf('FEAT-9')]
     const document = openPage(modelOf({ workItems, relations: [relationOf('TEC-1', 'depends-on', 'FEAT-9')] }))
 
-    assert.deepEqual(relationsOf(document).suggestions(WORK_ITEM), [['TEC-1', trap], ['FEAT-9', 'Titre de FEAT-9']])
+    assert.deepEqual(relationsOf(document).suggestions(EITHER_WORK_ITEM), [['TEC-1', trap], ['FEAT-9', 'Titre de FEAT-9']])
     assert.equal(document.querySelectorAll('img, [onerror], [role="listbox"] a').length, 0)
   })
 })

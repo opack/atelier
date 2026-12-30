@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { isShownInSection } from './helpers-overview-dom.mjs'
+import { accessibleName } from './helpers-overview-history.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { openPage, openWorkItems, tableReader } from './helpers-overview-table.mjs'
 
 // The counter « Ouverts » of the table of the work items, the one that hides the closed ones: chosen when the page
-// opens, it gives way to the states and they give way to it. The other counters:
+// opens, it adds up with the closed states; it and the states that it gathers replace each other. The other counters:
 // overview-page-work-items-filters.test.mjs and overview-page-table.test.mjs; the favorites:
 // overview-page-favorites.test.mjs; a link to a closed work item: overview-page-follow-link.test.mjs.
 
@@ -29,6 +30,8 @@ const OPEN_IDS = ['FEAT-20', 'FEAT-21', 'TEC-27', 'FEAT-22']
 const DELIVERED_IDS = ['FIX-24', 'FEAT-25']
 
 const OPEN = 'Ouverts'
+// The states that it gathers.
+const GATHERED = ['Brouillon', 'Prêt', 'Bloqué', 'Signé', 'En cours']
 
 // Fails unless `table` shows the rows `ids`, the counters `chosen` being the only ones chosen.
 function assertFiltered(table, chosen, ids, message) {
@@ -45,22 +48,75 @@ describe('page of the overview: counter of the open work items', () => {
     assert.deepEqual(labels.slice(labels.indexOf(OPEN)).slice(0, 2), [OPEN, 'Brouillon'])
   })
 
-  it('un état choisi le remplace, et lui tous les états choisis ; aucun des deux choisi, tous les chantiers sont montrés [FEAT-151 AC-36]', () => {
-    const table = openWorkItems(MODEL)
-    const STEPS = [
-      { click: 'Livré', chosen: ['Livré'], ids: DELIVERED_IDS },
-      { click: 'Prêt', chosen: ['Prêt', 'Livré'], ids: ['FEAT-21', ...DELIVERED_IDS] },
-      { click: OPEN, chosen: [OPEN], ids: OPEN_IDS },
-      { click: OPEN, chosen: [], ids: ALL_IDS },
-      { click: OPEN, chosen: [OPEN], ids: OPEN_IDS },
-      { click: 'Clos', chosen: ['Clos'], ids: ['FEAT-22', 'FEAT-23'] },
-      { click: 'Clos', chosen: [], ids: ALL_IDS },
+  it('« Clos », « Livré » ou « Abandonné » choisi s’ajoute à lui ; lui libéré, seuls les chantiers de cet état sont montrés [FEAT-151 AC-32, AC-36]', () => {
+    const EXAMPLES = [
+      { state: 'Clos', ids: ['FEAT-22', 'FEAT-23'], withOpen: [...OPEN_IDS, 'FEAT-23'] },
+      { state: 'Livré', ids: DELIVERED_IDS, withOpen: [...OPEN_IDS, ...DELIVERED_IDS] },
+      { state: 'Abandonné', ids: ['TEC-26'], withOpen: [...OPEN_IDS, 'TEC-26'] },
     ]
 
-    for (const [index, { click, chosen, ids }] of STEPS.entries()) {
-      table.clickCounter(click)
-      assertFiltered(table, chosen, ids, `clic ${index + 1}, « ${click} »`)
+    for (const { state, ids, withOpen } of EXAMPLES) {
+      const table = openWorkItems(MODEL)
+
+      table.clickCounter(state)
+      assertFiltered(table, [OPEN, state], withOpen)
+      table.clickCounter(OPEN)
+      assertFiltered(table, [state], ids)
+      table.clickCounter(OPEN)
+      assertFiltered(table, [OPEN, state], withOpen)
     }
+  })
+
+  it('chaque état qu’il réunit le remplace, et lui tous ceux-là ; ni l’un ni l’autre ne libère un état clos [FEAT-151 AC-36]', () => {
+    // In the default order of the page.
+    const openItemByState = {
+      'En cours': workItemOf('FEAT-30', { state: 'in-progress' }),
+      Prêt: workItemOf('FEAT-31', { state: 'ready' }),
+      Bloqué: workItemOf('FEAT-32', { state: 'blocked' }),
+      Signé: workItemOf('FEAT-33', { state: 'signed' }),
+      Brouillon: workItemOf('FEAT-34', { state: 'draft' }),
+    }
+    const closedStates = ['Clos', 'Livré', 'Abandonné']
+    const closedIds = ['FEAT-23', 'FIX-24', 'TEC-26']
+    const workItems = [...Object.values(openItemByState), ...WORK_ITEMS.filter(({ id }) => closedIds.includes(id))]
+    const table = openWorkItems(modelOf({ workItems }))
+    closedStates.forEach(table.clickCounter)
+
+    for (const state of GATHERED) {
+      table.clickCounter(state)
+      assertFiltered(table, [state, ...closedStates], [openItemByState[state].id, ...closedIds])
+      table.clickCounter(OPEN)
+      assertFiltered(table, [OPEN, ...closedStates], workItems.map(({ id }) => id))
+    }
+
+    GATHERED.forEach(table.clickCounter)
+    assert.deepEqual(table.pressedCounters(), [...GATHERED, ...closedStates])
+    table.clickCounter(OPEN)
+    assert.deepEqual(table.pressedCounters(), [OPEN, ...closedStates])
+  })
+
+  it('libéré, sans aucun état choisi, il laisse montrer tous les chantiers ; choisi de nouveau, les seuls ouverts [FEAT-151 AC-36]', () => {
+    const table = openWorkItems(MODEL)
+
+    table.clickCounter(OPEN)
+    assertFiltered(table, [], ALL_IDS)
+    table.clickCounter(OPEN)
+    assertFiltered(table, [OPEN], OPEN_IDS)
+  })
+
+  it('il partage avec les seuls états qu’il réunit un groupe à eux, dont un lecteur d’écran annonce le nom [FEAT-151 AC-56]', () => {
+    const table = openWorkItems(MODEL)
+    const group = table.counter(OPEN).button.closest('[role="group"]')
+    const buttons = [...group.querySelectorAll('button')]
+    const labels = table.counters().filter(({ button }) => buttons.includes(button)).map(({ label }) => label)
+    assert.deepEqual(labels, [OPEN, ...GATHERED])
+
+    // A group is not named by its texts, which `accessibleName` falls back on.
+    assert.ok(group.hasAttribute('aria-label') || group.hasAttribute('aria-labelledby'), 'groupe sans nom')
+    const name = accessibleName(group)
+    const otherGroups = [...table.section.querySelectorAll('[role="group"]')].filter((other) => other !== group)
+    assert.match(name, /\p{L}/u)
+    assert.ok(!otherGroups.map(accessibleName).includes(name), `nom d’un autre groupe : ${name}`)
   })
 
   it('un type choisi se croise avec lui et le laisse choisi [FEAT-151 AC-32]', () => {
@@ -97,7 +153,7 @@ describe('page of the overview: counter of the open work items', () => {
       assert.deepEqual([table.counter(OPEN).count, table.counter('Livré').count], [0, 1], name)
 
       table.clickCounter('Livré')
-      assertFiltered(table, ['Livré'], ['FEAT-25'], name)
+      assertFiltered(table, [OPEN, 'Livré'], ['FEAT-25'], name)
     }
   })
 
