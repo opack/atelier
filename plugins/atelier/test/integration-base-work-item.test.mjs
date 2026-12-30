@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { assertLine, atelierOk, commitFiles, git, planOf, pointTo, writeWorkItem } from './helpers.mjs'
+import { atelierRun } from './helpers.mjs'
 import { advanceRemoteBranch, baseOf, baseOfWorkItem, jsonOf, repositoryWithBases, startWork, unavailableMessage } from './helpers-base.mjs'
 
 // The base of a work item, the first rule that applies: its own `branch_base`, what its closest ancestor EPIC
@@ -183,6 +184,71 @@ describe('base of the children of an unreadable EPIC', () => {
         const { ready } = jsonOf(directory, 'list', '--ready', '--json')
         assert.deepEqual(ready.map((workItem) => workItem.id), ['FEAT-3', 'FEAT-6'])
       })
+    })
+  }
+
+  // Without its `type`, nothing but its place in the chain says that the parent is an EPIC.
+  it('un parent dont la clé type est mal écrite rend aussi la base de son enfant indisponible [FEAT-152 AC-23]', () => {
+    const directory = repositoryWithBases({ config: PROJECT, workItems: [{ id: 'FEAT-2', relations: { rel_parent: 'EPIC-1' } }] })
+    startWork(directory, { id: 'FEAT-2' })
+    const misspelledSpec = '---\nid: EPIC-1\ntyp: EPIC\ntitle: Essai\nstatus: signed\nbranch_base: release/1.x\n---\n\n# EPIC-1\n'
+    commitFiles(directory, { 'docs/work-items/EPIC-1-x/spec.md': misspelledSpec })
+
+    const namesFault = [/EPIC-1-x\/spec\.md/, /\btyp\b/]
+    assertLine(unavailableMessage(baseOf(directory)), namesFault)
+    assertLine(atelierOk(directory, 'status'), namesFault)
+    assert.deepEqual(jsonOf(directory, 'list', '--ready', '--json').ready, [])
+    assert.equal(atelierRun(directory, 'list', '--ready').stdout.trim(), 'Aucun chantier jugé : base indisponible.')
+  })
+})
+
+describe('base of a work item whose own spec is unreadable', () => {
+  // [key at fault, header of FEAT-3]: a base declared next to the fault is not read either.
+  const UNREADABLE_HEADERS = [
+    ['base_branch', { base_branch: 'release/1.x' }],
+    ['integration_branch', { integration_branch: 'no', branch_base: 'release/1.x' }],
+    ['language', { language: 'xx', branch_base: 'release/1.x' }],
+  ]
+
+  for (const [key, header] of UNREADABLE_HEADERS) {
+    it(`${key} : base --json, check-commits et status ne donnent pas d’autre base, la spec et la clé étant nommées [FEAT-152 AC-23]`, () => {
+      const directory = repositoryWithBases({ config: PROJECT, workItems: [{ id: 'FEAT-3', relations: header }] })
+      startWork(directory, { id: 'FEAT-3' })
+
+      const report = baseOf(directory)
+      const message = unavailableMessage(report)
+      assertLine(message, [/FEAT-3-x\/spec\.md/, new RegExp(`\\b${key}\\b`)])
+      assert.equal(report.base.error.reason, 'spec-unreadable')
+
+      const checkCommits = atelierRun(directory, 'check-commits')
+      assert.notEqual(checkCommits.status, 0)
+      assert.ok(checkCommits.output.includes(message), checkCommits.output)
+
+      assert.equal(statusOf(directory).baseBranch, null)
+    })
+  }
+})
+
+describe('reason of an unavailable base', () => {
+  const directory = repositoryWithBases({ config: PROJECT, workItems: [
+    { id: 'EPIC-1', relations: { integration_branch: 'no' } },
+    { id: 'FEAT-2', relations: { branch_base: 'dev..x' } },
+    { id: 'FEAT-3', relations: { branch_base: 'release/2.x' } },
+    { id: 'FEAT-4', relations: { rel_parent: 'EPIC-1' } },
+  ] })
+  startWork(directory)
+
+  for (const { situation, id, reason, criterion } of [
+    { situation: 'nom de branche invalide', id: 'FEAT-2', reason: 'base-invalid', criterion: 'AC-5' },
+    { situation: 'branche absente du remote', id: 'FEAT-3', reason: 'base-missing', criterion: 'AC-5' },
+    { situation: 'EPIC parent illisible', id: 'FEAT-4', reason: 'spec-unreadable', criterion: 'AC-23' },
+  ]) {
+    it(`${situation} : base --json et new-tests --json donnent le motif ${reason} [FEAT-152 ${criterion}]`, () => {
+      assert.equal(baseOfWorkItem(directory, id).error.reason, reason)
+
+      const newTests = atelierRun(directory, 'new-tests', '--json')
+      assert.equal(newTests.status, 2, newTests.output)
+      assert.equal(JSON.parse(newTests.stdout).error.reason, reason)
     })
   }
 })

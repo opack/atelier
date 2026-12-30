@@ -108,6 +108,50 @@ describe('base declared by the project that cannot be used', () => {
       assertLine(atelierOk(directory, 'status'), reportsMissing)
       assert.notEqual(jsonOf(directory, 'status', '--json').workItem.baseBranch, 'main')
     })
+
+    it('list --ready dit que rien n’a été jugé, pas qu’il n’y a rien à commencer [FEAT-152 AC-3]', () => {
+      const { status, stdout, output } = atelierRun(directory, 'list', '--ready')
+      assert.equal(status, 0, output)
+      assert.equal(stdout.trim(), 'Aucun chantier jugé : base indisponible.')
+    })
+
+    it('list --ready --json rend un rapport vide, sans avertissement de plus [FEAT-152 AC-3]', () => {
+      assert.deepEqual(jsonOf(directory, 'list', '--ready', '--json'), {
+        ready: [],
+        blocked: [],
+        drafts: [],
+        wip: { limit: null, count: 0, reached: false },
+        warnings: [],
+      })
+    })
+  })
+
+  it('sans chantier à juger, list --ready dit qu’aucun n’est à commencer, même si la base manque [FEAT-152 AC-3]', () => {
+    const directory = repositoryWithBases({ config: { branchBase: 'develop' }, workItems: [{ id: 'FEAT-3', status: 'done' }] })
+    startWork(directory)
+
+    assert.equal(atelierOk(directory, 'list', '--ready').trim(), 'Aucun chantier non commencé.')
+  })
+
+  it('avec plusieurs remotes sans origin, elle n’est lue sur aucun d’eux, même s’ils la portent tous [FEAT-152 AC-3]', () => {
+    const directory = projectDeclaring('dev')
+    git(directory, 'remote', 'add', 'fork', directory)
+    advanceRemoteBranch(directory, 'fork', 'dev')
+
+    const report = baseOf(directory)
+    assertLine(unavailableMessage(report), [...namesDeclaration('dev'), /upstream/, /fork/])
+    assert.deepEqual([report.base.remote, report.base.error.reason], [null, 'remote-unchosen'])
+  })
+
+  it('absente d’un dépôt sans remote, elle est signalée sans git fetch à lancer [FEAT-152 AC-3]', () => {
+    const directory = projectDeclaring('develop')
+    git(directory, 'remote', 'remove', 'upstream')
+
+    const report = baseOf(directory)
+    const message = unavailableMessage(report)
+    assertLine(message, namesDeclaration('develop'))
+    assert.doesNotMatch(message, /git fetch/)
+    assert.deepEqual([report.base.remote, report.base.error.reason], [null, 'base-missing'])
   })
 
   // Passed alone to git, `-dev` would be read as an option. An emptied key is not an absent one: taken as such,
