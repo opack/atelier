@@ -324,7 +324,11 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| Aucun | | |
+| RD70. « Ouverts » et « Livré » ne peuvent pas se choisir ensemble (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | spec amendée (AC-32, AC-36) |
+| RD71. Rien ne montre quels états « Ouverts » réunit (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items-filters.mjs` | spec amendée (AC-56) |
+| RD72. « Causes » ne se trie ni par ID ni par numéro (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-37) |
+| RD73. « Chantier » et « Chantier lié » des relations sans filtre d'en-tête (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-relations.mjs` | spec amendée (AC-27, AC-39) |
+| RD74. « Type » et « Auteur » de « Sans chantier » sans tri, « Auteur » sans filtre (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-unattached.mjs` | spec amendée (AC-57) |
 
 - Informations :
   - Libérer le dernier état choisi montre tous les chantiers, sans revenir à « Ouverts » : prévu par la spec.
@@ -332,4 +336,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Une ligne de commentaire de `overview-table-script.mjs` dépasse la largeur de ses voisines ; dans la skill, « champ « Causes » de même » est loin de ce qu'il rappelle.
   - `overview-page-table.test.mjs` est à 400 lignes juste.
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
-- Bilan de la revue : revue demandée par la huitième série d'ajustements de l'utilisateur, sur son seul diff ; aucun point ; RD66 à RD69 réalisés, sans régression.
+- Bilan de la revue : revue demandée par la huitième série d'ajustements de l'utilisateur, sur son seul diff ; aucun point du relecteur ; RD66 à RD69 réalisés, sans régression. RD70 à RD74 viennent de l'utilisateur, à la demande de validation.

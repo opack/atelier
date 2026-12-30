@@ -46,6 +46,7 @@ Menés pendant cette revue (RD9 à RD13), sans tranche de plus : atelier ne sait
 - Sixième série (RD48 à RD53) : colonne « Favoris » triable ; croix des champs ; lien « Effacer les critères ci-dessus » ; marque d'un filtre actif ; badge des pastilles ; sous-onglets d'« Incohérences », dont le tableau des chantiers à l'arrêt passe par la brique commune des tableaux : AC-8, AC-20, AC-28, AC-32, AC-39, AC-42 à AC-50.
 - Septième série (RD56 à RD65) : badges, centrages et fond des en-têtes ; ordre « ID », « N° » et bouton de filtre sous le titre ; sous-titres des sous-onglets ; tri par favoris suivi aussitôt ; « À propos » en tableau ; couleurs des relations, graphe compris ; lien « Effacer les tris » ; colonnes « Historique » et « Causes » : AC-10, AC-21, AC-24, AC-32, AC-39, AC-42, AC-44, AC-45, AC-47 à AC-49, AC-51 à AC-54.
 - Huitième série (RD67 à RD69) : pastille « Ouverts » choisie à l'ouverture ; boutons de filtre de « Causes » et « Traitée par » ; en-têtes et « Documents » centrés : AC-21, AC-32, AC-34, AC-36, AC-38, AC-39, AC-44, AC-47, AC-55.
+- Neuvième série (RD70 à RD74) : « Ouverts » cumulable avec les états clos, dans un cadre avec les états qu'elle réunit ; tri de « Causes » par ID et numéro ; filtres d'en-tête des relations ; tri de « Type » et d'« Auteur », filtre d'« Auteur » : AC-27, AC-32, AC-36, AC-37, AC-39, AC-56, AC-57.
 - Documentation : skill `overview`, `site/reference/` (commandes, limites, mises à jour).
 
 ## Preuves ponctuelles

@@ -429,3 +429,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD68 : chaque ligne liste dans un seul attribut ce que cherchent ses champs, par nom de champ. Les cadres de « Causes » et « Traitée par » s'ouvrent vers la gauche, par le style ; écarté : mesurer leur place en script.
 - RD69 : la flèche de tri se pose dans la marge de la cellule, sans place réservée ; centrer les en-têtes faisait sinon défiler la page à 1280 px.
 - Un test figé cliquait sur « Ouverts » à 0 et non choisie, donc inactive (AC-33) : tests rouverts pour vider la recherche d'abord ; écarté : rendre cette pastille toujours active, contre l'AC-33.
+
+## 2026-12-30 (Claude) : formes de la neuvième série d'ajustements
+- Colonnes EPIC sans boutons « ID » et « N° », proposé à l'utilisateur avec l'amendement : tous ces identifiants ont le même type, les deux tris donneraient le même ordre.
+- Relations : le champ au-dessus du tableau reste, renommé ; écarté : le remplacer par les deux champs d'en-tête, qui se croisent et ne disent jamais « d'un côté ou de l'autre ».
+- « Ouverts » reste exclusive des seuls états qu'elle réunit ; écarté : la cumuler avec eux, ce qui ne changerait aucune ligne montrée.
