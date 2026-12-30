@@ -22,15 +22,15 @@ L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui
 La page de la vue d’ensemble change aussi, sans rien à adapter :
 
 - **filtres** : des pastilles à choix multiple remplacent les listes « État », « Type » et « Relation » ;
-- **chantiers clos** : le bouton « Montrer les clos » disparaît. Une pastille « Ouverts », choisie à l’ouverture, les écarte ; les pastilles « Clos », « Livré » et « Abandonné » les montrent, et aucune pastille choisie montre tout. La recherche et les champs ne les montrent plus d’office ;
+- **chantiers clos** : le bouton « Montrer les clos » disparaît. Une pastille « Ouverts », choisie à l’ouverture, les écarte ; les pastilles « Clos », « Livré » et « Abandonné » les montrent, seules ou avec « Ouverts », et aucune pastille choisie montre tout. Un cadre réunit « Ouverts » et les états qu’elle couvre. La recherche et les champs ne les montrent plus d’office ;
 - **travaux en cours** : la ligne « Travaux en cours (hors EPIC) » ne figure que si le projet déclare une limite `wipLimit` ;
 - **suites** : le chantier qui reprend une suite a sa colonne, « Traitée par » ;
-- **champs** : un champ « EPIC » remplace la liste « EPIC » ; les champs s’ouvrent par un bouton de filtre dans l’en-tête de leur colonne, y compris « Causes » et « Traitée par » ;
+- **champs** : un champ « EPIC » remplace la liste « EPIC » ; les champs s’ouvrent par un bouton de filtre dans l’en-tête de leur colonne, y compris « Causes », « Traitée par », les colonnes « Chantier » et « Chantier lié » des relations et « Auteur » ; dans « Relations », le champ du dessus s’appelle « Chantier ou chantier lié » ;
 - **historique** : la période passe de 30 à 90 jours, réglable par [`historyDays`](./configuration#claude-atelier-json), et se lit dans l’en-tête de la colonne ;
 - **chantiers** : une colonne « Documents » mène à la revue et au bilan, des favoris se choisissent par une étoile, dans une colonne triable, et la provenance d’une branche se lit au survol ;
 - **pastilles** : le nombre se lit dans un badge à part ; chaque relation a sa couleur, dans les pastilles, les lignes et les traits du graphe ;
 - **remise à zéro** : le lien « Effacer les filtres » remplace « Réinitialiser » et ne touche plus aux champs ni aux tris des en-têtes, qu’efface « Effacer les tris » ; une croix vide chaque champ ;
-- **tris** : les boutons d’un identifiant se lisent « ID » puis « N° » ; sous le tri par favoris, une étoile replace aussitôt sa ligne ;
+- **tris** : les boutons d’un identifiant se lisent « ID » puis « N° » ; « Causes » se trie de même, par le premier chantier cité ; « Type » et « Auteur » se trient dans « Sans chantier » ; sous le tri par favoris, une étoile replace aussitôt sa ligne ;
 - **présentation** : les en-têtes des tableaux ont un fond, ceux des colonnes sont centrés, comme les liens « Revue » et « Bilan », « À propos » est un tableau, et chaque cause d’un chantier est à la ligne, sans puces ;
 - **incohérences** : deux sous-onglets, « Chantiers à l’arrêt », qui ne montre plus les chantiers signés qui avancent, et « Sans chantier ».
 

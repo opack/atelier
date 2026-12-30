@@ -60,7 +60,7 @@ const COLUMNS = [
   // Without the script, the history cannot be opened: the column stays hidden.
   { key: 'history', cell: historyCell, centered: true, attributes: ' data-history-column hidden' },
   { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
-  { key: 'causes', cell: causesCell },
+  { key: 'causes', cell: causesCell, sortKeys: ['id', 'number'] },
   { key: 'branch', cell: branchCell },
   { key: 'documents', cell: documentsCell, unsorted: true, centered: true },
 ]
@@ -164,7 +164,8 @@ function causesCell(item, { link }) {
   // A line by cause; the space keeps their words apart in the searched text.
   const lines = causes.map((cause) => `<div class="cause">${cause}</div>`)
 
-  return { html: lines.join(' '), searched: true }
+  // Sorted by the first work item that the causes cite.
+  return { html: lines.join(' '), sortValues: identifierRanks(citedByCauses(item)[0]), searched: true }
 }
 
 function row(item, titles, writers) {
@@ -203,7 +204,8 @@ function table(model, writers) {
   const titles = new Map(model.workItems.map((item) => [item.id, item.title]))
   const rows = inDefaultOrder(withLastAction(model), model.ready).map((item) => row(item, titles, writers))
   const shownAtOpening = model.workItems.filter((item) => !isClosed(item))
-  const controls = workItemsControls(model.workItems, { shownAtOpening, stateValues }, e)
+  const openStates = Object.keys(TEXTS.states).filter((state) => !CLOSED_STATES.includes(state))
+  const controls = workItemsControls(model.workItems, { shownAtOpening, stateValues, openStates }, e)
   const extras = { ...workItemsHeaderFields(model.workItems, titles, e), history: historyWindowHtml(model.history, writers) }
 
   return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, extras, headerFields: true, noResult: TEXTS.workItems.noResult }, e)

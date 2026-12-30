@@ -5,25 +5,28 @@
 // (overview-table-script.mjs).
 
 import { dayOf, HISTORY_PAGE_TEXTS } from './overview-page-history.mjs'
-import { countersHtml, filterBarHtml, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { columnFilterHtml, countersHtml, filterBarHtml, namedAttribute, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 import { readNumberRegistrySubject } from './registry.mjs'
 
-// The columns of the table, in order (see `tableHtml`); only the date sorts it. A row is what `rowsOf` gives.
+// The columns of the table, in order (see `tableHtml`). A row is what `rowsOf` gives.
 const COLUMNS = [
   { key: 'date', cell: dateCell, centered: true },
-  { key: 'kind', cell: kindCell, unsorted: true, centered: true },
+  { key: 'kind', cell: kindCell, centered: true },
   { key: 'commit', cell: ({ hash }, { e }) => ({ html: e(hash.slice(0, 7)), searched: true }), unsorted: true, centered: true },
   { key: 'description', cell: ({ description }, { link }) => ({ html: link(description), searched: true }), unsorted: true },
-  { key: 'author', cell: ({ author }, { e }) => ({ html: e(author), searched: true }), unsorted: true, centered: true },
+  { key: 'author', cell: ({ author }, { e }) => ({ html: e(author), searched: true }), centered: true },
 ]
 
 function dateCell({ committedAt }, { e }) {
   return { html: `<span class="date">${e(dayOf(committedAt))}</span>`, sortValue: Date.parse(committedAt) }
 }
 
+// Sorted in the order of the types, that of their counters.
 function kindCell({ kind }, { e }) {
-  return { html: `<span class="pill kind-${e(kind)}">${e(HISTORY_PAGE_TEXTS.kinds[kind])}</span>`, searched: true }
+  const html = `<span class="pill kind-${e(kind)}">${e(HISTORY_PAGE_TEXTS.kinds[kind])}</span>`
+
+  return { html, sortValue: Object.keys(HISTORY_PAGE_TEXTS.kinds).indexOf(kind), searched: true }
 }
 
 // A reservation is read as what it reserves, any other commit as its subject.
@@ -42,7 +45,10 @@ function rowsOf({ unattachedBypasses, unattachedCommits }) {
 }
 
 function row(unattached, writers) {
-  return rowHtml(unattached, COLUMNS, `data-row data-filter-kind="${writers.e(unattached.kind)}"`, writers)
+  const { e } = writers
+  const named = namedAttribute({ author: [[unattached.author, '']] }, e)
+
+  return rowHtml(unattached, COLUMNS, `data-row ${named} data-filter-kind="${e(unattached.kind)}"`, writers)
 }
 
 // One counter by type present, in the order of the types.
@@ -51,6 +57,14 @@ function kindCounters(rows, e) {
   const choices = Object.entries(HISTORY_PAGE_TEXTS.kinds).filter(([kind]) => values.includes(kind))
 
   return countersHtml({ key: 'kind', label: HISTORY_PAGE_TEXTS.unattachedColumns.kind, choices, values, colors: 'kind' }, e)
+}
+
+// The field of the header « Auteur » proposes each author once, in alphabetical order.
+function authorField(rows, e) {
+  const authors = [...new Set(rows.map(({ author }) => author))].sort((a, b) => a.localeCompare(b))
+  const choices = authors.map((author) => [author, ''])
+
+  return columnFilterHtml({ key: 'unattached-author', kind: 'author', label: TEXTS.history.unattachedColumns.author, choices }, e)
 }
 
 // The sentence of what the table shows, then the table; without a row, the sentence that says so. `model` is
@@ -64,7 +78,9 @@ export function unattachedHistoryHtml(model, writers) {
   }
   const rows = unattached.map((one) => row(one, writers))
   const controls = kindCounters(unattached, e) + filterBarHtml({}, e)
-  const table = tableHtml({ columns: COLUMNS, titles: TEXTS.history.unattachedColumns, rows, controls, noResult: TEXTS.history.noUnattached }, e)
+  const extras = { author: authorField(unattached, e) }
+  const { unattachedColumns, noUnattached } = TEXTS.history
+  const table = tableHtml({ columns: COLUMNS, titles: unattachedColumns, rows, controls, extras, headerFields: true, noResult: noUnattached }, e)
 
   return sentence + table
 }

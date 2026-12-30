@@ -111,6 +111,8 @@ export const TEXTS = {
   // The table of the relations.
   relationsTable: {
     columns: { source: VOCABULARY.epicPlan.columns.workItem, relation: 'Relation', target: 'Chantier lié' },
+    // The field above the table, which looks in the two columns of work items.
+    eitherField: 'Chantier ou chantier lié',
     noResult: 'Aucune relation ne correspond.',
   },
   problems: PROBLEMS_PAGE_TEXTS,
@@ -156,6 +158,7 @@ export const TEXTS = {
     typeFilter: 'Type',
     // The counter of the work items that are not closed.
     openFilter: 'Ouverts',
+    openGroup: 'États réunis par « Ouverts »',
     itemField: VOCABULARY.epicPlan.columns.workItem,
     noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : choisir « ${STATES.done} », « ${STATES.delivered} » ou « ${STATES.abandoned} ».`,
   },

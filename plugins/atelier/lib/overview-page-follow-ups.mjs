@@ -72,9 +72,8 @@ const citersOf = ({ by }) => by.map((citer) => citer.id)
 function citersCell({ by }, { link }) {
   const citers = by.map((citer) => identifier(citer.id, link))
   const html = citers.length > 1 ? bulletList(citers) : citers.join('')
-  const sortValues = by.length ? identifierRanks(by[0].id) : { number: null, id: null }
 
-  return { html, sortValues }
+  return { html, sortValues: identifierRanks(by[0]?.id) }
 }
 
 function row(followUp, titles, writers) {

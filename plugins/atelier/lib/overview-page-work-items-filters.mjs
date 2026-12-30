@@ -12,15 +12,15 @@ export const OPEN_FILTER_VALUE = 'open'
 // The counter of the favorites, then « Ouverts » and one by state, in the order of the states, and one by type
 // present. No favorite is known before the script reads them. A state counts all its work items, which choosing
 // it shows; a type, only `shownAtOpening`, those of « Ouverts ». `stateValues` gives the values of the filter of
-// the states that a work item has.
-function workItemsCounters(workItems, { shownAtOpening, stateValues }, e) {
+// the states that a work item has; `openStates`, the states that « Ouverts » gathers.
+function workItemsCounters(workItems, { shownAtOpening, stateValues, openStates }, e) {
   const types = WORK_ITEM_TYPES.filter((type) => workItems.some((item) => item.type === type))
   const favoritesTitle = TEXTS.workItems.columns.favorite
   const favorites = { key: 'favorite', label: favoritesTitle, choices: [['yes', favoritesTitle]], values: [], starred: true }
   const states = {
     key: 'state',
     label: TEXTS.workItems.columns.state,
-    opening: [OPEN_FILTER_VALUE, TEXTS.workItems.openFilter],
+    opening: { choice: [OPEN_FILTER_VALUE, TEXTS.workItems.openFilter], label: TEXTS.workItems.openGroup, gathers: openStates },
     choices: Object.entries(TEXTS.states),
     values: workItems.flatMap(stateValues),
     colors: 'state',

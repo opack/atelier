@@ -3,7 +3,7 @@
 // which avoids an import cycle; every datum of the model goes through one of them. The `data-` attributes are
 // read by `startTable` (overview-table-script.mjs).
 
-import { countersHtml, filterBarHtml, identifier, identifierRanks, namedAttribute, rowHtml, tableHtml, titledChoices } from './overview-page-table.mjs'
+import { citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, namedAttribute, namedItems, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 
 // One color per relation: that of its pills (`--pill`), of its rows (`--row`) and of its lines in the graph
@@ -50,8 +50,12 @@ function relationRows({ nodes, edges }) {
 
 function row(relation, titles, writers) {
   const { e } = writers
-  const workItems = [relation.source, relation.target].map((id) => [id, titles.get(id)])
-  const attributes = `class="relation-${e(relation.relation)}" data-row ${namedAttribute({ workItem: workItems }, e)} data-filter-relation="${e(relation.relation)}"`
+  const named = {
+    workItem: namedItems([relation.source, relation.target], titles),
+    source: namedItems([relation.source], titles),
+    target: namedItems([relation.target], titles),
+  }
+  const attributes = `class="relation-${e(relation.relation)}" data-row ${namedAttribute(named, e)} data-filter-relation="${e(relation.relation)}"`
 
   return rowHtml(relation, COLUMNS, attributes, writers)
 }
@@ -67,11 +71,21 @@ function relationCounters(relations, e) {
 }
 
 // The field, above the table since it looks in two columns, proposes the work items of the relations shown.
-function filterControls(relations, titles) {
-  const named = relations.flatMap(({ source, target }) => [source, target])
-  const choices = titledChoices(new Map(named.map((id) => [id, titles.get(id)])))
+function eitherField(relations, titles) {
+  const ids = relations.flatMap(({ source, target }) => [source, target])
 
-  return { field: { key: 'relation', kind: 'workItem', label: TEXTS.relationsTable.columns.source, choices } }
+  return citedField({ key: 'relation', kind: 'workItem', label: TEXTS.relationsTable.eitherField }, ids, titles)
+}
+
+// The fields of the headers, by column key: each one proposes the work items of its column.
+function headerFields(relations, titles, e) {
+  const fieldOf = (column) => {
+    const ids = relations.map((relation) => relation[column])
+    const field = { key: `relation-${column}`, kind: column, label: TEXTS.relationsTable.columns[column] }
+    return columnFilterHtml(citedField(field, ids, titles), e)
+  }
+
+  return { source: fieldOf('source'), target: fieldOf('target') }
 }
 
 // The table of the relations of `layout`, under the `id` by which the graph refers to it. `model` is the
@@ -83,8 +97,9 @@ export function relationsTableHtml(layout, model, writers, id) {
   // A work item that is not found has no title.
   const titles = new Map(layout.nodes.map((node) => [node.id, ownTitles.get(node.id) ?? '']))
   const rows = relations.map((relation) => row(relation, titles, writers))
-  const controls = relationCounters(relations, e) + filterBarHtml(filterControls(relations, titles), e)
+  const controls = relationCounters(relations, e) + filterBarHtml({ field: eitherField(relations, titles) }, e)
+  const extras = headerFields(relations, titles, e)
   const { columns, noResult } = TEXTS.relationsTable
 
-  return tableHtml({ columns: COLUMNS, titles: columns, rows, controls, noResult, id }, e)
+  return tableHtml({ columns: COLUMNS, titles: columns, rows, controls, extras, headerFields: true, noResult, id }, e)
 }

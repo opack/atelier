@@ -31,6 +31,10 @@ export const TABLE_STYLE = [
   '.counter[data-count="0"][aria-pressed=false]{background:transparent;color:#595959;border-style:dashed}',
   '.counter[data-count="0"][aria-pressed=false] [data-badge]{background:#e8e8e8;color:inherit}',
   '.counter[aria-pressed=true]{box-shadow:0 0 0 3px #222;font-weight:bold}',
+  // The frame around the opening counter and those that it gathers, more marked when it is chosen. Its negative
+  // margins, border included, leave its counters level with those outside it.
+  '[data-gathering]{display:flex;flex-wrap:wrap;align-items:center;gap:inherit;border:1px solid #999;border-radius:1.3rem;padding:.3rem .4rem;margin:calc(-.3rem - 1px) 0}',
+  '[data-gathering]:has([data-opening][aria-pressed=true]){background:#e9e9e9;border-color:#222}',
   '[data-filters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
   // The star of a favorite, on their counter as on a row: gold, ringed by a darker line.
   '.gold-star,.star[aria-pressed=true]::before{color:#ffc400;-webkit-text-stroke:1px #8a6100}',
@@ -68,6 +72,8 @@ export const TABLE_STYLE = [
   'th[aria-sort=descending] button[data-sort]:not([aria-pressed=false])::after{border-top:.45em solid}',
   // Several keys sit under the title of their column and look like buttons, as the filter button does.
   '.sort-keys{display:flex;gap:.25rem;margin-top:.2rem;font-weight:normal}',
+  // Their cell gives them its padding: with three buttons, they would widen the table.
+  'th:has(>.sort-keys){padding-inline:.25rem}',
   '.centered .sort-keys{justify-content:center}',
   '.sort-keys>button[data-sort],.filter-button{box-sizing:border-box;height:1.6rem;min-width:2.6rem;border:1px solid #888;border-radius:.25rem;padding:0 .25rem;background:#fff}',
   '.sort-keys>button[data-sort]::after{margin-left:.2em}',
@@ -87,7 +93,7 @@ export const TABLE_STYLE = [
   '.filter-frame{position:absolute;top:100%;left:0;z-index:1;margin-top:.25rem;padding:.5rem;font-weight:normal;text-align:left}',
   '.filter-frame label{white-space:nowrap}',
   // Near the right edge of the page, the frame of a column and its list open leftwards.
-  ':is(th[data-column=causes],th[data-column=by]) :is(.filter-frame,[role=listbox]){left:auto;right:0}',
+  ':is(th[data-column=causes],th[data-column=by],th[data-column=author]) :is(.filter-frame,[role=listbox]){left:auto;right:0}',
   '.filter-frame{color:#111;background:#fff;border:1px solid #555;box-shadow:0 2px 8px #0004}',
   // The row that a link leads to is highlighted for a while: `startTable` gives it the class. The highlight
   // fades out, at once when the reader asks for less motion.
@@ -153,7 +159,7 @@ export function namedAttribute(named, e) {
   return `data-named="${e(JSON.stringify(named))}"`
 }
 
-// The field { key, kind, label } of a column that cites work items or EPICs: it proposes each one of `ids` once.
+// The field { key, kind, label } that proposes each work item or EPIC of `ids` once, with its title.
 export function citedField({ key, kind, label }, ids, titles) {
   return { key, kind, label, choices: titledChoices(new Map(namedItems(ids, titles))) }
 }
@@ -257,29 +263,40 @@ function counterHtml(key, [value, text], count, { colors, starred, opening }, e)
   return `<button type="button" ${attributes} aria-pressed="false" disabled>${star}${e(text)} <span data-badge>${count}</span></button>`
 }
 
+// A group of counters that a screen reader names `label`; `attribute`: what the style and the script know it by.
+function counterGroupHtml(attribute, label, content, e) {
+  return `<div ${attribute} role="group" aria-label="${e(label)}">${content.join('')}</div>`
+}
+
 // The counters of the filter `key`, one by choice [value, text]. `values`: the value of each row that the
 // opening would show if the counter of that value were chosen, from which it takes its number. `colors`: the
 // prefix of the class that colors a counter; neutral without it. `starred`: a star before each text. `opening`:
-// a choice written before the others, neutral, that the script chooses when the page opens; it and the others
-// replace each other.
+// { choice, label, gathers }, a choice written first, neutral, that the script chooses when the page opens. It
+// and the choices of the values `gathers` are in a group of their own, named `label`, where it and they replace
+// each other.
 export function countersHtml({ key, label, choices, values, colors, starred, opening }, e) {
   const countOf = ([choice]) => values.filter((value) => value === choice).length
   const counterOf = (choice, look) => counterHtml(key, choice, countOf(choice), look, e)
-  const openingCounters = opening ? [counterOf(opening, { opening: true })] : []
-  const counters = [...openingCounters, ...choices.map((choice) => counterOf(choice, { colors, starred }))]
+  const countersOf = (chosen) => chosen.map((choice) => counterOf(choice, { colors, starred }))
+  if (!opening) {
+    return counterGroupHtml('data-counters', label, countersOf(choices), e)
+  }
+  const isGathered = ([value]) => opening.gathers.includes(value)
+  const gathering = [counterOf(opening.choice, { opening: true }), ...countersOf(choices.filter(isGathered))]
+  const content = [counterGroupHtml('data-gathering', opening.label, gathering, e), ...countersOf(choices.filter((choice) => !isGathered(choice)))]
 
-  return `<div data-counters role="group" aria-label="${e(label)}">${counters.join('')}</div>`
+  return counterGroupHtml('data-counters', label, content, e)
 }
 
 // One choice of the list of a field: the identifier of a work item and its title, when it has one; `attributes`:
 // its own, already written.
-function choiceHtml(listId, [id, title, attributes = ''], e) {
+function choiceHtml(optionId, [id, title, attributes = ''], e) {
   const named = title ? ` · ${e(title)}` : ''
 
-  return `<li role="option" id="${listId}-${e(id)}" aria-selected="false" data-choice="${e(id)}"${attributes}>${identifier(id, e)}${named}</li>`
+  return `<li role="option" id="${optionId}" aria-selected="false" data-choice="${e(id)}"${attributes}>${identifier(id, e)}${named}</li>`
 }
 
-// The field { key, kind, label, choices } of a work item or of an EPIC: it takes any text and proposes the
+// The field { key, kind, label, choices } of a work item, of an EPIC or of an author: it takes any text and proposes the
 // `choices` [identifier, title, attributes?] in a list of the page, which `startChoices`
 // (overview-choices-script.mjs) opens.
 // `key` names that list; `kind` is the name under which the rows list what the text is compared to (see
@@ -290,7 +307,9 @@ function fieldHtml({ key, kind, label, choices }, e) {
   const field = `<input type="text" role="combobox" aria-controls="${listId}" aria-expanded="false" aria-autocomplete="list" autocomplete="off" data-work-item-field data-field="${kind}">`
   const arrow = `<button type="button" tabindex="-1" aria-controls="${listId}" aria-label="${e(TEXTS.filters.choices)}">▾</button>`
   const cross = `<button type="button" data-clear aria-label="${e(TEXTS.filters.clearField)}" hidden>×</button>`
-  const list = `<ul role="listbox" id="${listId}" aria-label="${e(label)}" hidden>${choices.map((choice) => choiceHtml(listId, choice, e)).join('')}</ul>`
+  // The id of an option is made of its rank: a choice may hold spaces, which an id cannot.
+  const options = choices.map((choice, rank) => choiceHtml(`${listId}-${rank}`, choice, e))
+  const list = `<ul role="listbox" id="${listId}" aria-label="${e(label)}" hidden>${options.join('')}</ul>`
 
   return `<span class="choices" data-choices><label>${e(label)} ${field}</label>${cross}${arrow}${list}</span>`
 }

@@ -11,10 +11,10 @@
 // something to clear. Each counter gives the number of rows that it would show. A `change` sent from a row has its
 // values read again; the row moves only if what the table is sorted by changed, and the control that sent the
 // event keeps the focus. The filter bar `[data-filters]` and the buttons, inactive without this script, are
-// activated. The counter `[data-opening]`, if any, is chosen when the table starts; it and the others of its
-// filter replace each other. A link to a row of the table (`#` and its id), from anywhere in the document or from the address of
-// the page, shows the row, brings it to the screen and gives it the class `reached`. `helpers`: the functions
-// exported by overview-rows-script.mjs.
+// activated. The counter `[data-opening]`, if any, is chosen when the table starts; it and the other counters
+// of its group `[data-gathering]` replace each other. A link to a row of the table (`#` and its id), from
+// anywhere in the document or from the address of the page, shows the row, brings it to the screen and gives it
+// the class `reached`. `helpers`: the functions exported by overview-rows-script.mjs.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
   const counters = [...element.querySelectorAll('[data-counter]')]
@@ -217,16 +217,16 @@ export function startTable(element, helpers) {
     sortBy(null)
   }
 
-  // The opening counter and the others of its filter replace each other.
+  // The opening counter and those that it gathers, written with it in its group, replace each other.
   function toggle(counter) {
     const chosen = !isChosen(counter)
     choose(counter, chosen)
-    if (!chosen) {
+    const group = counter.closest('[data-gathering]')
+    if (!chosen || !group) {
       return
     }
-    for (const other of counters) {
-      const replaced = other !== counter && counterKeyOf(other) === counterKeyOf(counter) && (isOpening(counter) || isOpening(other))
-      if (replaced) {
+    for (const other of group.querySelectorAll('[data-counter]')) {
+      if (other !== counter && (isOpening(counter) || isOpening(other))) {
         choose(other, false)
       }
     }
