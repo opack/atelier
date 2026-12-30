@@ -18,9 +18,14 @@ Valeurs recommandées de la version installée :
 Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du plus fort au plus faible :
 
 1. **l’argument de la commande**, pour cet appel : `/atelier:build opus`, `/atelier:review medium`, `/atelier:plan opus`, `/atelier:build opus high` ;
-2. **l’option de l’utilisateur**, réglée une fois pour tous ses projets avec `/plugin configure atelier` (`implementer_model`, `reviewer_effort`…). Une option laissée sur `recommandé (…)` (ou vide) suit la valeur recommandée de la version installée.
-3. **la valeur recommandée** du tableau.
+2. **le [plan](../cycle/conception#modele-et-effort-dans-le-plan)** du chantier actif : la ligne « Agent `<nom>` » de la tranche en cours, ou de « Revue du chantier » pendant cette revue ;
+3. **l’option de l’utilisateur**, réglée une fois pour tous ses projets avec `/plugin configure atelier` (`implementer_model`, `reviewer_effort`…). Une option laissée sur `recommandé (…)` (ou vide) suit la valeur recommandée de la version installée ;
+4. **la valeur recommandée** du tableau.
 
-Dans `/atelier:build`, l’argument ne règle qu’`implementer` : `overfit-checker` suit l’option de l’utilisateur ou la valeur recommandée. De même `test-reviewer` et `test-writer` ne se règlent que par leurs options (`test_reviewer_model`, `test_reviewer_effort`, `test_writer_model`, `test_writer_effort`) : l’argument de `/atelier:write-tests` est la raison d’une réouverture, pas un réglage. `step-runner` ne se règle aussi que par ses options (`step_runner_model`, `step_runner_effort`) : `/atelier:autopilot` n’accepte que `stop`. Quand l’imbrication des sous-agents est coupée, l’autopilot n’utilise pas `step-runner` : voir [le mode direct](./autopilot#le-mode-direct).
+Quand le plan écarte une option réglée à une autre valeur, un avertissement nomme l’option et les deux valeurs.
+
+Le plan ne règle rien pour `planner`, `spec-critic` et `step-runner`. Il n’intervient pas non plus sans chantier actif, sans plan, pour un EPIC, pour un `SPIKE` sans TDD ni pour une tranche absente du plan. Dans un chantier à tranche unique, les choix de la tranche 1 s’appliquent. L’autopilot en profite sans réglage : ses étapes lancent les mêmes commandes.
+
+Dans `/atelier:build`, l’argument ne règle qu’`implementer` : `overfit-checker` suit le plan, l’option ou la valeur recommandée. De même `test-reviewer` et `test-writer` n’ont pas d’argument : celui de `/atelier:write-tests` est la raison d’une réouverture, pas un réglage. `step-runner` ne se règle que par ses options (`step_runner_model`, `step_runner_effort`) : `/atelier:autopilot` n’accepte que `stop`. Quand l’imbrication des sous-agents est coupée, l’autopilot n’utilise pas `step-runner` : voir [le mode direct](./autopilot#le-mode-direct).
 
 Avant de lancer un sous-agent, la commande annonce ce qu’elle utilise et d’où vient chaque valeur, par exemple « implementer : sonnet / medium (recommandé) ».

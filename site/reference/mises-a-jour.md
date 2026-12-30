@@ -2,6 +2,59 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
+## Mise à jour vers 0.57
+
+Les tranches du plan changent de [forme](../cycle/conception#la-forme-dans-plan-md), et le plan peut régler le [modèle et l’effort](../cycle/conception#modele-et-effort-dans-le-plan) des sous-agents. L’ancienne forme n’est ni lue ni convertie. Rupture :
+
+- **chantiers signés** : un plan à l’ancienne forme est [illisible](./configuration#plan-illisible), et le chantier n’avance plus tant qu’il n’est pas repris ;
+- **chantiers clos** : l’étape et le texte affichés sont les mêmes qu’avant, mais `atelier decisions` y refuse l’ancienne forme. Le nombre de tranches des sorties JSON peut changer ;
+- **chantiers abandonnés** : la tranche en cours ne s’affiche plus ;
+- **codes JSON** : les scripts qui lisent ces sorties sont à adapter. `schemaVersion` de `atelier overview --json` ne change pas.
+
+| Sortie | Avant | À partir de 0.57 |
+|---|---|---|
+| Étape de `atelier list --json` et `overview --json` | pas de code pour un plan | `plan-unreadable` |
+| `workItem.unreadable` de `atelier status --json` | `{ file, key, value }` | ou `{ file, problems }` pour un plan |
+| `sources` de `atelier agent-settings` | `argument`, `user`, `recommended` | et `plan` |
+| `atelier agent-settings planner` | sans `planChoices` | avec `planChoices` |
+
+Les plans ouverts se reprennent à la main :
+
+1. après la mise à jour, repérer les chantiers « plan illisible » par `atelier list`, sur chaque branche et dans les [compagnons](../projet/compagnon) ;
+2. sur chacun (`/atelier:use <ID>`), réécrire la section « Tranches » en gardant les numéros. La raison d’une tranche sans TDD passe en « Détail » de la ligne « TDD », « sans livrable de code » devient « Livrable : sans code », et les liens test ↔ critère d’un compagnon se placent sous le tableau de leur tranche ;
+3. vérifier par `atelier check-plan`, puis commiter par `atelier commit-docs`.
+
+Avant :
+
+```markdown
+## Tranches
+1. Export CSV — AC couverts : AC-3, AC-4 — TDD : oui
+   - Colonnes reprises de l’écran de liste.
+2. Journal de l’essai — TDD : non (rien à tester) — sans livrable de code
+```
+
+Après :
+
+```markdown
+## Tranches
+
+### 1. Export CSV
+
+| Champ       | Valeur     | Détail |
+|-------------|------------|--------|
+| AC couverts | AC-3, AC-4 |        |
+| TDD         | oui        |        |
+
+- Colonnes reprises de l’écran de liste.
+
+### 2. Journal de l’essai
+
+| Champ    | Valeur    | Détail        |
+|----------|-----------|---------------|
+| TDD      | non       | rien à tester |
+| Livrable | sans code |               |
+```
+
 ## Mise à jour vers 0.55
 
 `atelier list --ready` ne range plus les brouillons parmi les chantiers [prêts ou bloqués](./commandes), et les travaux en cours ne comptent plus que les chantiers commencés. Rupture :

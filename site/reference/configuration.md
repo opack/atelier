@@ -30,7 +30,7 @@ Elle s’applique avant chaque écriture par les outils d’édition de Claude C
 | 6 | **Chemins libres** (`freePaths`) | Autorisés |
 | 7 | **Débrayage actif** sur la branche | Autorisé |
 | 8 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
-| 9 | **Chantier signé [illisible](#langue-inconnue)** : `slice` inconnu, ou `language` inconnue quand la garde doit lire le plan ou une réouverture des tests | Code et tests refusés, jusqu’à la correction de la spec à la main par l’utilisateur |
+| 9 | **Chantier signé à la spec [illisible](#langue-inconnue)** : `slice` inconnu, ou `language` inconnue quand la garde doit lire le plan ou une réouverture des tests | Code et tests refusés, jusqu’à la correction de la spec à la main par l’utilisateur |
 | 10 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
 
 Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon) (y compris rangé sous `.atelier/companion/`, où la racine d’atelier prime sur la racine du code), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, fichiers de référence, ADR figés, spec) et sont libres sinon. Le chemin `docs/code-references/` du dépôt du projet y suit les règles ordinaires. Le registre des compagnons est refusé dans tous les modes (voir ci-dessous), et la création de `.claude/atelier.json` dans le projet l’est aussi.
@@ -56,7 +56,7 @@ Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
    Les contrôles tournent dans l’ordre de la configuration, le premier échec arrête la série, et le message cite la commande réellement lancée. Un passage n’est un vert complet que si toutes les commandes lancées étaient complètes ; sinon, c’est un vert réduit, qui ne vaut pas pour `atelier checks`, `close-check` ni `set-status done` : ils lancent alors les commandes complètes. Voir [La commande réduite](../guide/commande-reduite).
 6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec est montré à l’utilisateur une seule fois. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
-Quand le chantier actif est [illisible](#langue-inconnue), la phase vient du seul en-tête de sa spec, les contrôles du projet tournent comme d’ordinaire et le message nomme la spec à corriger.
+Quand le chantier actif est [illisible](#langue-inconnue), la phase vient du seul en-tête de sa spec, les contrôles du projet tournent comme d’ordinaire et le message nomme la spec à corriger. Avec un [plan illisible](#plan-illisible), la spec reste lue en entier et le message nomme le plan.
 
 En cas d’erreur, ce hook ne bloque pas, mais signale l’erreur.
 
@@ -93,7 +93,7 @@ atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · sup
 Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests
 ```
 
-- **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos », « illisible » pour un chantier dont la spec porte une [valeur inconnue](#langue-inconnue)…), les avertissements « débrayage » et « revue obsolète », puis la branche.
+- **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos », « illisible » pour un chantier dont la spec porte une [valeur inconnue](#langue-inconnue) ou dont le [plan est illisible](#plan-illisible)…), les avertissements « débrayage » et « revue obsolète », puis la branche.
 - **Niveau de supervision** : pour un chantier hors EPIC, un segment « supervision complète », « supervision légère » ou « supervision minimale » suit la phase ; « supervision invalide » quand il ne peut pas être résolu ; le segment passe en avertissement quand la spec ou la configuration a un problème de supervision. Un EPIC ou un chantier sans spec n’en affiche pas.
 - **Fork** : un segment « fork de `<branche>` », en avertissement, quand le chantier est mené en fork (`use --here`) : `<branche>` est le `branch:` de l’arbre courant.
 - **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
@@ -238,13 +238,33 @@ Toute autre valeur (`de`, `EN`, vide, `null`) est refusée, avec le fichier, la 
 
 - **Dans la configuration** : les commandes qui se servent de la langue du projet la refusent (code 1). `atelier list`, `overview` et `follow-ups` n’en dépendent pas. `atelier status` et le démarrage de session la signalent sans échouer.
 - **Dans une spec** : le chantier est **illisible**. `check-spec`, `sign` et les commandes qui lisent ou écrivent ses documents le refusent (code 2) sans rien écrire. `list` et la vue d’ensemble lui donnent l’étape `unreadable` avec sa cause, `follow-ups` le signale sur la sortie d’erreur et traite les autres, `list --ready` le signale aussi et le classe comme le décrit la [ligne de commande](./commandes#ligne-de-commande-atelier), et l’autopilot s’arrête. Avec une langue inconnue, l’historique de la vue d’ensemble montre la signature du chantier mais aucun verdict. La correction se fait à la main par l’utilisateur quand la spec est signée : la garde la refuse à l’agent, et peut aussi refuser le code et les tests ([règle 9](#garde-d-ecriture)).
-- **Autre cause d’un chantier illisible** : une valeur de `slice`, dans l’en-tête d’une spec, qui n’est ni un numéro de tranche ni `work-item` rend le chantier illisible de la même façon. Pour `slice: chantier`, voir [Mise à jour vers 0.49](./mises-a-jour#mise-a-jour-vers-0-49).
+- **Autre cause d’un chantier illisible** : une valeur de `slice`, dans l’en-tête d’une spec, qui n’est ni un numéro de tranche ni `work-item` rend le chantier illisible de la même façon. Pour `slice: chantier`, voir [Mise à jour vers 0.49](./mises-a-jour#mise-a-jour-vers-0-49). Un plan mal formé a ses propres effets : voir [Plan illisible](#plan-illisible).
 
 ### Consigne de langue
 
 Les skills d’atelier sont écrites en français et citent des titres français. Pour un chantier en anglais, atelier donne à l’agent une **consigne de langue** : la langue des documents, des commits et de la PR, et la correspondance entre les titres, colonnes et mots-clés français et ceux à écrire. Pour un chantier en français, elle tient en une ligne, qui annule une consigne donnée plus tôt dans la session. Sans chantier actif, elle suit la langue du projet ; avec une langue inconnue, aucune n’est donnée. La consigne pour l’anglais demande aussi d’écrire en anglais tout autre texte français recopié dans un document, dont la raison de validation d’une revue, sauf les noms de tests, les chemins et les références, recopiés tels quels ; la CLI continue d’afficher ses textes en français.
 
 Elle est donnée au démarrage de la session et par `atelier use`, et se lit dans `atelier status --json` (`languageInstruction`). Les skills la transmettent aux sous-agents `planner`, `spec-critic` et `test-reviewer`. Un `git switch` lancé hors d’atelier ne la redonne pas : voir [Garanties et limites](./limites#la-langue-des-documents).
+
+## Plan illisible
+
+Un plan est **illisible** quand les tranches ne peuvent pas en être lues sans risque d’en perdre :
+
+- sa section « Tranches » a au moins un problème de [forme](../cycle/conception#la-forme-dans-plan-md) : aucune tranche ; titre de niveau 3 inconnu ; sous-section sans tableau juste sous son titre ; en-tête de tableau différent ; ligne qui n’a pas trois cellules ; champ inconnu ou répété ; valeur vide ou hors domaine ; sous-agent, modèle ou effort non admis ; champ autre que « Agent » dans « Revue du chantier » ; TDD non déclaré ; numérotation trouée ou en double ;
+- ou, avec ou sans cette section, un commentaire HTML ou un bloc de code n’est jamais refermé : il masque toute la suite.
+
+Un seul problème suffit. La couverture des critères n’en fait pas partie : [`atelier check-plan`](./commandes#ligne-de-commande-atelier) seul la contrôle. Un EPIC et un `SPIKE` sans TDD, sans tranches à lire, ne sont pas concernés. Un plan sans section « Tranches », comme celui qui ne porte que les liens test ↔ critère d’un [compagnon](../projet/compagnon), reste lisible.
+
+**Effets sur un chantier signé** :
+
+- `atelier status` nomme `plan.md`, la sous-section et l’élément fautif ; la prochaine étape est de corriger le plan, sans commande, et l’autopilot s’arrête ;
+- `list` et la vue d’ensemble donnent l’étape `plan-unreadable` (« plan illisible »), sans numéro de tranche.
+
+**Commandes refusées**, avec le même message, sans rien écrire ni rendre de valeur de repli : `freeze-tests`, `reopen-tests`, `new-tests`, `set-tdd`, `set-reviewed`, `record-review`, `review-ids`, `decisions`, `close-check`, `set-status done`, et `agent-settings` pour un sous-agent réglable par le plan. Elles le refusent pour tout chantier qui n’est plus un brouillon, clos compris. `check-plan`, `commit-docs`, `adr` et `set-status abandoned` restent permises.
+
+L’étape et le texte affichés d’un chantier clos ne dépendent pas de son plan. Un chantier abandonné n’affiche plus de tranche en cours.
+
+**Correction** : reprendre la section « Tranches » à la main d’après le message, vérifier par `atelier check-plan`, puis commiter par `atelier commit-docs`.
 
 ## Commande réduite d’un contrôle
 
@@ -297,7 +317,7 @@ La branche d’intégration d’un EPIC (`epic/<ID>-<slug>`) ne suit pas `branch
 
 ## Modèle et effort des sous-agents
 
-Ce sont des options du plugin, réglées par `/plugin configure atelier` et valables pour tous les projets de l’utilisateur : elles ne passent pas par `.claude/atelier.json`. Pour chaque sous-agent, une option règle le modèle et une autre l’effort. L’ordre de résolution (argument de la commande, option, valeur recommandée) est décrit dans [Les sous-agents](../agent/modes).
+Ce sont des options du plugin, réglées par `/plugin configure atelier` et valables pour tous les projets de l’utilisateur : elles ne passent pas par `.claude/atelier.json`. Pour chaque sous-agent, une option règle le modèle et une autre l’effort. L’ordre de résolution (argument de la commande, [plan du chantier](../cycle/conception#modele-et-effort-dans-le-plan), option, valeur recommandée) est décrit dans [Les sous-agents](../agent/modes) : un choix du plan l’emporte sur l’option.
 
 | Option | Valeurs possibles |
 |---|---|
@@ -322,7 +342,7 @@ Les valeurs recommandées de la version installée sont dans [Les sous-agents](.
 
 Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la valeur recommandée.
 
-`step_runner_*` règle le sous-agent d’étape de [l’autopilot](../agent/autopilot) (`opus` / `high` recommandés) : `/atelier:autopilot` le résout une fois par lancement et n’accepte aucun argument de réglage (seulement `stop`). `test_writer_*` règle l’auteur des tests de `/atelier:write-tests` (`opus` / `high` recommandés), lancé neuf à chaque passage ; l’argument de cette commande est la raison d’une réouverture, jamais un réglage. Pour ces deux sous-agents, seules les options et la valeur recommandée entrent donc dans la résolution.
+`step_runner_*` règle le sous-agent d’étape de [l’autopilot](../agent/autopilot) (`opus` / `high` recommandés) : `/atelier:autopilot` le résout une fois par lancement et n’accepte aucun argument de réglage (seulement `stop`). `test_writer_*` règle l’auteur des tests de `/atelier:write-tests` (`opus` / `high` recommandés), lancé neuf à chaque passage ; l’argument de cette commande est la raison d’une réouverture, jamais un réglage. Sans argument pour ces deux sous-agents, la résolution se limite, pour `test_writer_*`, au plan, aux options et à la valeur recommandée et, pour `step_runner_*`, aux options et à la valeur recommandée.
 
 ## Titre de session
 

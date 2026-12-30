@@ -302,7 +302,7 @@ Une raison libre (`atelier bypass on`, `atelier set-tdd no`, `atelier reopen-tes
 
 Quand les variables d’environnement `CLAUDE_CODE_EFFORT_LEVEL` ou `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` sont définies, elles l’emportent sur la résolution d’atelier : le modèle ou l’effort annoncé par la commande n’est alors pas celui utilisé.
 
-Un modèle non disponible pour l’organisation de l’utilisateur fait échouer l’appel : la commande s’arrête et indique quoi changer (l’argument ou l’option).
+Un modèle non disponible pour l’organisation de l’utilisateur fait échouer l’appel : la commande s’arrête et indique quoi changer (l’argument, la ligne « Agent » du plan ou l’option).
 
 ### La qualité de l’implémentation
 
