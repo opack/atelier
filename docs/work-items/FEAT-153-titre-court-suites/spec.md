@@ -2,13 +2,13 @@
 id: FEAT-153
 type: FEAT
 title: Titre court pour chaque suite de bilan
-status: draft
+status: signed
 tdd: yes
 supervision: minimal  # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-153-titre-court-suites
 created_at: 2026-12-29
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-30
 rel_depends_on: FEAT-151
 rel_origin: FEAT-151
 spec_reviewed_at: 2026-12-29
