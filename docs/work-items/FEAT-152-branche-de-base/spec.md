@@ -13,10 +13,11 @@ signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086
-tests_reviewed_at: 2026-12-30
-tests_commit: e175ef2
-slice: 1
-overfit_checked_at: 2026-12-30
+tests_reviewed_at: 
+tests_commit: 
+slice: 2
+overfit_checked_at: 
+slice_base: 1c353d46c7c63ae1045cbeb06af5f8fa20db5b15
 ---
 
 # FEAT-152 Choisir la branche de base d'un projet, d'un EPIC et d'un chantier

@@ -53,3 +53,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Une valeur non admise a deux formulations : `headerProblemMessage` et `integrationOptionProblems`, que `status --json` rend dans `specProblems`.
   - `headerProblemMessage` traite toute clé connue autre que `language` et `epic_delivery` comme `slice` : à revoir si `branch_base` reçoit un contrôle de valeur (tranche 2 ou 4).
 - Bilan de la revue : RB1, RD1 et RD2 réglés, aucun point nouveau.
+- Validée par : utilisateur (supervision light, mais 2 point(s) attendent l’utilisateur)
