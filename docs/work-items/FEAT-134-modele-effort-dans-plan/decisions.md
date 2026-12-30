@@ -111,3 +111,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-29 : tranche 3, un test de FEAT-82 réécrit
 - `decisions` refuse un plan au commentaire jamais refermé (AC-7), alors que FEAT-82 (AC-5) le signalait dans le dossier : son test vérifie maintenant ce refus, parce que l'intention reste qu'aucune preuve ponctuelle ne soit masquée en silence. Écartés : retirer le test ; excepter `decisions` d'AC-7, parce que le dossier pourrait oublier des tranches masquées (RD1).
+
+## 2026-12-29 : tranche 3, qui refuse un plan illisible
+- `status`, les hooks et le titre ne s'arrêtent que sur un chantier signé ; les commandes d'AC-7 refusent pour tout chantier qui n'est plus un brouillon. Écarté : la même condition partout, parce que `decisions` doit refuser un chantier clos (AC-9) dont l'affichage ne change pas.
+- Un chantier abandonné n'affiche plus de tranche, que son plan se lise ou non. Écarté : ne la masquer que pour un plan illisible, parce qu'il faudrait analyser le plan d'un chantier clos à chaque affichage.
+- Le message tient sur une ligne, problèmes à la suite. Écarté : une liste à puces, parce qu'elle casserait le bandeau.
+
+## 2026-12-30 : tranche 3, surapprentissage et écart au plan
+- OD5, commentaire de `lib/stop-hook.mjs` qui ne nommait que la spec à corriger : corrigé.
+- `lib/cli/relations.mjs` s'ajoute aux fichiers touchés, pour `planFileOf`, à côté de `specFileOf`. Écarté : la mettre dans `lib/cli/language.mjs`, son seul lecteur, parce que les deux chemins se construisent de la même façon.
