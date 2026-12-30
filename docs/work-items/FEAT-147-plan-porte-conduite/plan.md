@@ -44,6 +44,8 @@ Aucune. Deux invariants durables en tranche 5 : toute clé d'en-tête lue ou éc
 - Tranche 5 : à la réouverture, retirer de `slices.test.mjs` les imports inutilisés `atelierRun` et `writeReview`.
 - Tranche 7 : après `set-tdd`, `write-tests` ne demande plus de corriger `plan.md` ni d'écrire l'entrée de `decisions.md`, que la commande écrit (ADR 0071) ; ajouter `set-supervision` aux commandes interdites d'`implementer` et de `test-writer`.
 - Tranche 8 : `site/reference/commandes.md` ne dit plus que `set-tdd` rend la tranche reprise.
+- Tranche 8 : la page des mises à jour donne la marche à suivre pour retirer une clé inconnue de l'en-tête (le message de `check-spec` y renvoie) ; `site/reference/commandes.md` cite `--recommended-effort` et le niveau souhaité d'`agent-settings planner`.
+- Tranches 6 à 8, textes devenus faux avec la tranche 5 : skills `new` (questions sur le TDD et la supervision), `sign` (niveau fixé à la signature), `plan` (`tdd` du chantier), `build`, `write-tests`, `review`, `close` (`tdd` du chantier, preuves « ou la spec, sans plan ») ; agents `implementer` et `planner` ; site : configuration, limites, supervision, types, chantier et pages du cycle.
 - Tranche 6 : en `minimal`, `plan` écrit une entrée `(Claude)` dans `decisions.md` pour toute tranche sans TDD qu'elle décide ; sans elle, une revue en `light` ou `full` ne présente pas ce choix (conséquence de D13).
 - Tranche 7 : `review` lit `warning` en plus de `toPresent` : un clone superficiel peut tronquer le dossier.
 - Tranches 6 et 7 : textes devenus faux avec la tranche 4 : `new` lance `set-tdd` sur un brouillon, ce qui est refusé (6) ; `amend`, `build` et `write-tests` disent que `set-tdd` trace un amendement dans la spec (7).
