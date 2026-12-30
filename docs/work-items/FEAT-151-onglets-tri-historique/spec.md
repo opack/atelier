@@ -14,8 +14,8 @@ rel_origin: FEAT-143
 spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
-tests_reviewed_at: 2026-12-30
-tests_commit: 1a96309
+tests_reviewed_at: 
+tests_commit: 
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -50,12 +50,13 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - Le bouton ouvre un panneau latéral avec le contenu actuel du bloc de ce chantier, dans son ordre actuel : décisions et débrayages, du plus récent au plus ancien, puis les autres commits, dépliés à l'ouverture, dans un tableau Date, Description, Auteur.
 - Le panneau n'est pas modal. Il se ferme par son bouton, par Échap (qui ferme d'abord la popup d'un identifiant, si elle est ouverte), quand on clique en dehors, quand un lien est suivi ou quand on change d'onglet ; ouvrir celui d'un autre chantier remplace son contenu (SD5).
 - La colonne se trie par la date de la dernière action.
-- Ce qui n'est rattaché à aucun chantier (débrayages, commits) se lit à la fin d'« Incohérences », sous le titre « Sans chantier (30 derniers jours) », sans compter comme une incohérence (SD4). C'est un tableau, du plus récent au plus ancien : Date, Type, Commit (identifiant court), Description, Auteur, avec tri par date, pastilles par type et recherche.
+- Ce qui n'est rattaché à aucun chantier (débrayages, commits) se lit à la fin d'« Incohérences », sous le titre « Sans chantier (90 derniers jours) », la même période, sans compter comme une incohérence (SD4). C'est un tableau, du plus récent au plus ancien : Date, Type, Commit (identifiant court), Description, Auteur, avec tri par date, pastilles par type et recherche.
 - Les types : « Réservation de chantier », « Réservation d'ADR », « Fusion » (commit de fusion), « Débrayage » et « Hors chantier » pour le reste. Chaque type a sa couleur ; « Hors chantier » et « Débrayage » ressortent.
 - La réservation d'un chantier connu n'y figure pas : elle est dans l'historique de ce chantier.
 - Un commit est rattaché à un chantier connu par `commitFormat`, sinon par `[<ID>]` en tête de son message ou juste après un préfixe `type(portée): ` (portée facultative). C'est la forme du titre d'une PR, que garde une fusion en un seul commit. `atelier check-commits` ne change pas : il juge toujours selon `commitFormat`.
 - Dans le même onglet, les chantiers signés se lisent aussi dans un tableau : Chantier, Dernier commit, À l'arrêt. Les autres incohérences, rares et sans forme commune, restent des phrases.
-- La période couverte se lit au-dessus du tableau, avec les mentions « Historique incomplet » ou « Fusions non disponibles » : une cellule vide ne doit pas passer pour une absence d'action (SB2).
+- La période couvre les 90 derniers jours, réglables par projet (`historyDays` de `.claude/atelier.json`, un nombre entier de jours). Une valeur invalide est ignorée et signalée comme celle de `staleDays`.
+- La période se lit en petit sous le titre de la colonne (« 90 jours »), ses dates exactes au survol, et plus en haut de la page. Seules les mentions « Historique incomplet » ou « Fusions non disponibles » s'y lisent encore, quand il y a lieu : une cellule vide ne doit pas passer pour une absence d'action (SB2).
 - Les chantiers clos restent masqués à l'ouverture, leur historique aussi : les pastilles « Clos », « Livré » et « Abandonné » les donnent (SD7).
 
 **Tri des tableaux.**
@@ -68,13 +69,29 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 L'en-tête des colonnes d'identifiants porte deux boutons, « N° » et « ID », chacun croissant, décroissant, puis ordre par défaut. Pour une suite, le numéro de la suite départage dans les deux cas (F2 avant F10). Seul le bouton de la clé active porte la flèche du tri (SD6). Les autres colonnes gardent leur tri.
 
-**Pastilles de filtre.** Elles remplacent les listes déroulantes « État », « Type » et « Relation » : état et type dans « Chantiers », état dans « Suites ouvertes », type dans « Sans chantier », relation dans « Relations ». La liste « EPIC » reste.
+**Pastilles de filtre.** Elles remplacent les listes déroulantes « État », « Type » et « Relation » : état et type dans « Chantiers », état dans « Suites ouvertes », type dans « Sans chantier », relation dans « Relations ».
 - Un clic choisit une pastille, un second la libère. Plusieurs pastilles d'un groupe s'additionnent (Prêt et Bloqué : les deux) ; deux groupes se croisent (Prêt, et FEAT ou FIX). Sans pastille choisie, le groupe ne filtre rien.
 - Chacune porte le nombre de lignes qu'elle montrerait, compte tenu de tous les autres filtres mais pas des pastilles de son groupe : avec tous les types sauf EPIC, « En cours » compte les travaux en cours hors EPIC. À zéro, elle est inactive, sauf si elle est choisie.
 - Le bouton « Montrer les clos » disparaît : choisir « Clos », « Livré » ou « Abandonné » montre leurs chantiers. Suivre un lien vers un chantier clos masqué choisit la pastille de son état.
 - La ligne « Travaux en cours (hors EPIC) » disparaît, sauf si le projet déclare une limite (`wipLimit`), qu'elle est seule à signaler.
 
 **Champ « Chantier » du tableau des chantiers.** Même champ que « Chantier d'origine », sur l'identifiant et le titre de chaque ligne. Rempli, il montre aussi les chantiers clos, comme la recherche.
+
+**Champ « EPIC ».** Dans « Chantiers » et « Suites ouvertes », il remplace la liste déroulante et marche comme un champ de chantier, sur l'identifiant et le titre des EPIC présents. Comme la liste avant lui, il ne montre pas les chantiers clos.
+
+**Liste d'un champ.** Chaque choix s'y lit « FEAT-151 · Onglets, tri… », l'identifiant séparé du titre par un point médian.
+
+**Filtre dans l'en-tête.** Les champs quittent la barre de filtres : l'en-tête d'Identifiant et d'EPIC (« Chantiers »), de Suite et d'EPIC (« Suites ouvertes ») porte un bouton à icône de filtre, de la taille des boutons « N° » et « ID ».
+- Il ouvre sous l'en-tête un petit cadre avec le champ, prêt à la saisie. Un choix dans la liste, Échap ou un clic en dehors le ferme ; ce qui est écrit continue de filtrer.
+- Tant que le champ est rempli, le bouton est marqué et son nom dit ce qui est demandé : un filtre fermé ne doit pas passer inaperçu.
+- L'en-tête reste accessible quand aucune ligne ne correspond, et « Réinitialiser » vide aussi ces champs.
+- Dans « Relations », le champ « Chantier » reste au-dessus du tableau : il cherche dans deux colonnes à la fois.
+
+**Documents d'un chantier.** Dans « Chantiers », une colonne « Documents » donne les liens « Revue » et « Bilan », chacun vers le fichier du chantier (`review.md`, `report.md`), ouvert dans un nouvel onglet du navigateur.
+- Un lien n'existe que si le fichier existe dans l'arbre courant : un chantier qui ne vit que sur une autre branche n'en a pas.
+- Le chemin est relatif à la page : les liens valent sur le poste qui l'a générée, pas dans une copie envoyée ailleurs. Le navigateur montre le texte du fichier, sans mise en forme.
+
+**Branche.** La colonne ne montre que le nom de la branche ; la provenance (« lu dans origin/… ») se lit au survol.
 
 **État d'une suite.** Il vient du chantier qui la reprend (`rel_origin: <ID>/Fn`), dans la page comme dans `atelier follow-ups`, par une seule règle :
 
@@ -90,7 +107,7 @@ L'en-tête des colonnes d'identifiants porte deux boutons, « N° » et « ID »
 - Sans branche de référence connue, un chantier signé et pas commencé donne « signé », ni prêt ni bloqué ; la commande répond toujours et montre les avertissements du calcul des prêts (SD3).
 
 **Tableau des suites.**
-- L'état est une pastille, avec les libellés et les couleurs du tableau des chantiers, plus « Ouverte ». Le chantier qui reprend la suite est cité à côté, sans sa branche, qui se lit dans sa ligne. Une liste à puces, chaque chantier avec sa pastille, ne sert que s'ils sont plusieurs.
+- L'état est une pastille, avec les libellés et les couleurs du tableau des chantiers, plus « Ouverte ». Le chantier qui reprend la suite est dans la colonne suivante, « Traitée par », sans sa branche, qui se lit dans sa ligne ; triable par numéro ou par ID. Une liste à puces ne sert que s'ils sont plusieurs ; l'état de chacun se lit dans sa popup.
 - La ligne prend la couleur de son état, comme dans le tableau des chantiers ; une suite ouverte n'en a pas.
 - Les colonnes « Chantier d'origine » et « Close le » disparaissent. Dans l'identifiant d'une suite (TEC-1/F2), la partie TEC-1 mène à la ligne de ce chantier et ouvre sa popup.
 - Une colonne « Créée le », triable, donne la date de clôture du chantier d'origine : c'est son bilan qui crée la suite.
@@ -106,7 +123,7 @@ L'en-tête des colonnes d'identifiants porte deux boutons, « N° » et « ID »
 
 **Mise en forme.** Colonnes centrées, en-têtes compris :
 - chantiers : Identifiant, EPIC, Lot et État ;
-- suites : Suite, EPIC, État et Créée le ;
+- suites : Suite, EPIC, État, Traitée par et Créée le ;
 - incohérences : toutes celles des chantiers signés, et toutes celles de « Sans chantier » sauf Description ;
 - relations : toutes.
 
@@ -114,6 +131,7 @@ Sans JavaScript, les cinq sections sont montrées à la suite et le bandeau port
 
 Hors périmètre :
 - le rafraîchissement de la page, automatique ou par bouton : exclu par EPIC-73 (§5), à traiter dans un chantier à part après amendement de l'EPIC ;
+- le contenu des documents dans la page elle-même, mis en forme : à porter par un autre chantier ;
 - le graphe des relations (FEAT-117, dont la spec, qui dit la liste « inchangée », sera à amender : la référence devient le tableau) ;
 - un titre court par suite : il change le format des bilans, dans un chantier à part, qui le montrera aussi dans cette page ;
 - la règle de fermeture des suites (sauf le cas de l'abandon, ci-dessus), et l'arbre où chaque commande les juge (arbre courant pour `atelier follow-ups`, branche de référence pour la page).
@@ -147,8 +165,8 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-5 : Étant donné une section non disponible, quand son onglet est ouvert, alors il montre la raison.
 - [ ] AC-6 : Étant donné un chantier qui a des actions sur la période et un autre qui n'en a aucune, quand la page est générée, alors la colonne « Historique » du premier porte un bouton daté de sa dernière action, celle du second est vide, et la page n'a plus ni section ni onglet « Historique ». La date est celle du commit.
 - [ ] AC-7 : Étant donné ce bouton, quand il est activé, alors un panneau montre les décisions et débrayages du chantier, du plus récent au plus ancien, puis ses autres commits, visibles sans rien déplier, dans un tableau Date, Description, Auteur ; Échap ou son bouton le ferme et rend le focus au bouton d'origine ; suivre un lien, changer d'onglet ou cliquer hors du panneau le ferme, sans déplacer le focus vers le bouton d'origine ; popup ouverte, un premier Échap ne ferme qu'elle.
-- [ ] AC-8 : Étant donné des débrayages et des commits sans chantier, quand la page est générée, alors ils se lisent dans l'onglet « Incohérences » sous « Sans chantier (30 derniers jours) », et « Aucune incohérence » s'affiche toujours s'il n'y en a pas ; sans aucun, ce titre est absent. Chacun y est une ligne du tableau Date (UTC), Type, Commit, Description, Auteur, du plus récent au plus ancien.
-- [ ] AC-9 : Étant donné un historique incomplet, ou dont les fusions ne sont pas disponibles, quand la page est générée, alors la période et la mention correspondante se lisent au-dessus du tableau des chantiers, sans rien ouvrir ; historique complet, la période seule.
+- [ ] AC-8 : Étant donné des débrayages et des commits sans chantier, quand la page est générée, alors ils se lisent dans l'onglet « Incohérences » sous « Sans chantier (90 derniers jours) », et « Aucune incohérence » s'affiche toujours s'il n'y en a pas ; sans aucun, ce titre est absent. Chacun y est une ligne du tableau Date (UTC), Type, Commit, Description, Auteur, du plus récent au plus ancien.
+- [ ] AC-9 : Étant donné un historique incomplet, ou dont les fusions ne sont pas disponibles, quand la page est générée, alors la mention correspondante se lit au-dessus du tableau des chantiers, sans rien ouvrir ; historique complet, rien ne s'y lit. Dans les deux cas, la période se lit dans l'en-tête de la colonne « Historique ».
 - [ ] AC-10 : Étant donné FIX-8, FEAT-74 et FEAT-9, quand la colonne Identifiant est triée par numéro croissant, alors l'ordre est FIX-8, FEAT-9, FEAT-74 ; par ID croissant, FEAT-9, FEAT-74, FIX-8. Même règle pour Suite et pour les deux chantiers d'une relation, FEAT-9/F2 venant avant FEAT-9/F10. Le bouton de la clé active est le seul à porter la flèche et à être annoncé comme actif.
 - [ ] AC-11 : Étant donné des chantiers de deux EPIC avec et sans lot, quand la colonne EPIC est triée dans un sens puis dans l'autre, alors les EPIC s'inversent, les lots restent croissants dans chaque EPIC, les chantiers sans lot les suivent, et les chantiers sans EPIC restent en dernier ; de même pour les suites, par le lot de leur chantier d'origine.
 - [ ] AC-12 : Étant donné les deux tableaux, quand la colonne État est triée, alors l'ordre est celui de FEAT-143 pour les chantiers, et le même, précédé de « Ouverte », pour les suites.
@@ -156,7 +174,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-14 : Étant donné une suite reprise par un chantier `done` sur sa seule branche, quand les deux commandes sont lancées depuis la branche de référence, alors son état est `done` ; une fois le chantier fusionné, elle n'est plus listée.
 - [ ] AC-15 : Étant donné une suite reprise par un seul chantier, abandonné sur sa seule branche, quand les deux commandes sont lancées depuis la branche de référence, alors son état est `open` et `atelier close-follow-up` accepte de la fermer ; reprise par un brouillon, la fermeture est refusée avec un message qui donne l'état « brouillon ».
 - [ ] AC-16 : Étant donné une branche en retard sur la branche de référence, où un chantier qui reprend une suite est livré, quand `atelier follow-ups --json` y est lancée, alors la suite est `delivered` ; sans branche de référence, la commande répond, et une suite reprise par un chantier signé et pas commencé est `signed`.
-- [ ] AC-17 : Étant donné une suite ouverte, une reprise par un brouillon et une par deux chantiers, quand la page est générée, alors leurs états sont des pastilles aux libellés des chantiers, le chantier est cité sans branche, et seule la troisième a une liste à puces ; les pastilles d'état ne proposent que les états présents.
+- [ ] AC-17 : Étant donné une suite ouverte, une reprise par un brouillon et une par deux chantiers, quand la page est générée, alors leurs états sont des pastilles aux libellés des chantiers, la colonne « État » ne contient que la pastille, le chantier est cité sans branche dans « Traitée par », vide pour la première, et seule la troisième a une liste à puces ; les pastilles d'état ne proposent que les états présents.
 - [ ] AC-18 : Étant donné le tableau des suites, quand la page est générée, alors la date de clôture du chantier d'origine se lit dans la colonne « Créée le », qui se trie, les dates inconnues en dernier, et le tableau n'a plus de colonne « Chantier d'origine ».
 - [ ] AC-19 : Étant donné la popup d'un chantier qui a des relations, quand elle s'ouvre, alors chacun de ses libellés commence par une majuscule.
 - [ ] AC-20 : Étant donné le champ « Chantier d'origine », quand l'utilisateur saisit un identifiant, un numéro ou un mot du titre, alors seules les suites des chantiers d'origine correspondants sont montrées ; la saisie exacte « TEC-1 » ne montre pas les suites de TEC-101 ; « feat-9 », sans suite de FEAT-9, n'en montre aucune, et la liste du champ propose FEAT-91 et FEAT-92 ; vidé ou réinitialisé, il ne filtre plus ; ses suggestions donnent identifiant et titre.
@@ -176,6 +194,12 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-34 : Étant donné le tableau des chantiers, quand l'utilisateur remplit son champ « Chantier », alors seules les lignes correspondantes sont montrées, closes comprises, selon les règles d'AC-20 et d'AC-30.
 - [ ] AC-35 : Étant donné un projet sans `wipLimit`, quand la page est générée, alors « Travaux en cours (hors EPIC) » n'y est pas ; avec une limite, la ligne donne le compte, la limite et si elle est atteinte.
 - [ ] AC-36 : Étant donné des chantiers ouverts, livrés et abandonnés, quand la page s'ouvre, alors seuls les ouverts sont montrés et il n'y a pas de bouton « Montrer les clos » ; « Livré » choisi, seuls les livrés le sont ; quand un lien vers un chantier livré masqué est suivi, alors sa ligne est montrée et la pastille « Livré » est choisie.
+- [ ] AC-37 : Étant donné des suites reprises par FIX-8 et FEAT-74 et une suite ouverte, quand la colonne « Traitée par » est triée, alors FIX-8 vient avant FEAT-74 par numéro, après par ID, et la suite ouverte en dernier.
+- [ ] AC-38 : Étant donné des chantiers et des suites rattachés à EPIC-7 et EPIC-73, quand l'utilisateur écrit « EPIC-7 » dans un champ « EPIC », alors seules les lignes d'EPIC-7 sont montrées, sans les chantiers clos ; un mot du titre d'un EPIC montre ses lignes ; il n'y a plus de liste déroulante « EPIC » ; dans la liste de tout champ, l'identifiant et le titre sont séparés par « · », et le choix n'écrit que l'identifiant.
+- [ ] AC-39 : Étant donné les colonnes à filtre, quand l'utilisateur active le bouton de filtre de l'une, alors son champ s'ouvre et reçoit le focus ; Échap, un choix ou un clic en dehors le ferme sans retirer le filtre ; le bouton est marqué, et son nom donne la saisie, tant que le champ est rempli ; quand aucune ligne ne correspond, le champ reste accessible ; Échap ferme la liste d'abord, puis le cadre.
+- [ ] AC-40 : Étant donné un chantier avec revue et bilan dans l'arbre courant, un avec revue seule et un sur une autre branche, quand la page est écrite, à son emplacement par défaut ou ailleurs (`--html`), alors le premier a deux liens qui mènent à ses fichiers, le deuxième un et le dernier aucun ; dans un compagnon, ils mènent aux fichiers du compagnon ; `atelier overview --json` donne ces fichiers.
+- [ ] AC-41 : Étant donné un chantier lu dans une autre branche, quand la page est générée, alors la colonne « Branche » ne montre que le nom de sa branche et la provenance est donnée au survol ; sans nom de branche, la provenance est montrée.
+- [ ] AC-42 : Étant donné un chantier dont les actions ont 10, 60 et 120 jours, quand la page est générée sans réglage, alors son panneau donne les deux premières et l'en-tête dit « 90 jours » ; avec `historyDays: 180`, il donne les trois, et l'en-tête et le titre « Sans chantier » disent 180 ; avec une valeur qui n'est pas un entier strictement positif, la période reste de 90 jours et la valeur est signalée.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -233,3 +257,11 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-30 : la flèche d'un champ de chantier est dans le champ, et non à côté.
 - 2026-12-30 : tests rouverts (gel quitté : 0263b46) : RD27 à RD32, AC-7, AC-17, AC-21, AC-27, AC-28, AC-30, AC-32 à AC-36 : quatrième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
 - 2026-12-30 : tests regelés : 1a96309
+- 2026-12-30 : cinquième série d'ajustements demandés par l'utilisateur à la revue du chantier. Pourquoi : la liste « EPIC » ne tiendra pas quand les EPIC se multiplieront, l'état d'une suite mêle deux informations, et la page doit donner accès à la vie du projet.
+  - AC-17, AC-37 : le chantier qui reprend une suite a sa colonne, « Traitée par ».
+  - AC-38 : la liste « EPIC » devient un champ, comme celui des chantiers ; dans la liste d'un champ, un point médian sépare l'identifiant du titre.
+  - AC-39 : les champs passent dans l'en-tête de leur colonne, sous un bouton de filtre.
+  - AC-40 : une colonne « Documents » mène à la revue et au bilan de chaque chantier.
+  - AC-41 : dans la colonne « Branche », la provenance se lit au survol.
+  - AC-8, AC-9, AC-42 : la période de l'historique passe de 30 à 90 jours, réglable par `historyDays`, et se lit dans l'en-tête de la colonne. Pourquoi : la limite de 30 jours tenait à la longueur de l'ancienne section, pas au temps de calcul ; une limite reste utile à un projet ancien (EPIC-73, amendé le même jour).
+- 2026-12-30 : tests rouverts (gel quitté : 1a96309) : RD35 à RD40, AC-8, AC-9, AC-17, AC-21, AC-37 à AC-42 : cinquième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
