@@ -8,7 +8,7 @@ import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
 import { workItemVocabulary } from '../language.mjs'
-import { configFileLabel, requireReadableSpec, shownSpecPath } from './language.mjs'
+import { configFileLabel, requireReadableSpec, shownDocumentFile } from './language.mjs'
 import { findProjectRoot, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { lotWarningFor } from './epic-lots.mjs'
@@ -21,7 +21,7 @@ export function updateSpec(projectRoot, config, values) {
   const workItem = requireActiveWorkItem(projectRoot, config)
   const specPath = join(workItem.directory, FIXED_NAMES.spec)
   // Before the first write: the amendment that may follow needs the language of the spec.
-  requireReadableSpec(workItem.spec.data, shownSpecPath(projectRoot, config, specPath))
+  requireReadableSpec(workItem.spec.data, shownDocumentFile(projectRoot, config, specPath))
   writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
   return { workItem, specPath }
 }
@@ -89,7 +89,7 @@ export function commandSign() {
     process.exit(2)
   }
   const specFile = join(workItem.directory, FIXED_NAMES.spec)
-  requireReadableSpec(workItem.spec.data, shownSpecPath(projectRoot, config, specFile))
+  requireReadableSpec(workItem.spec.data, shownDocumentFile(projectRoot, config, specFile))
   const text = readFileSync(specFile, 'utf8')
   // A configuration problem is not a gap of the spec: reported apart, the signature is refused all the same.
   const { problems: gaps, configProblem } = specProblems(projectRoot, config, text)
@@ -115,5 +115,5 @@ export function commandSign() {
     signed_by: signer,
     signed_at: today(),
   })
-  console.log(shownSpecPath(projectRoot, config, specPath))
+  console.log(shownDocumentFile(projectRoot, config, specPath))
 }

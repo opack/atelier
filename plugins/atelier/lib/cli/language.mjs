@@ -10,22 +10,22 @@ import { headerProblem, headerProblemMessage } from '../slices.mjs'
 import { unreadableCause, unreadablePlanCause } from '../work-item-facts.mjs'
 import { planFileOf, specFileOf } from './relations.mjs'
 
-// The path of the spec as the commands show it: relative to the atelier root, absolute in a companion
-// (the documents are outside the project, where the agent works).
-export function shownSpecPath(projectRoot, config, specPath) {
-  return config.mode === 'companion' ? specPath : toProjectRelativePath(atelierRootOf(projectRoot, config), specPath)
+// The path of a document of the work item as the commands show it: relative to the atelier root, absolute
+// in a companion (the documents are outside the project, where the agent works).
+export function shownDocumentFile(projectRoot, config, documentPath) {
+  return config.mode === 'companion' ? documentPath : toProjectRelativePath(atelierRootOf(projectRoot, config), documentPath)
 }
 
 // The vocabulary of the documents of the work item, for a command about to read them: an unreadable
 // one (see headerProblem) is refused first, with the spec named.
 export function requireWorkItemVocabulary(projectRoot, config, workItem) {
   const data = workItem.spec?.data ?? {}
-  requireReadableSpec(data, shownSpecPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec)))
+  requireReadableSpec(data, shownDocumentFile(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec)))
   return workItemVocabulary(data)
 }
 
-// Why the documents of the active work item cannot be read (see unreadableCause), or those of a signed
-// one whose plan cannot (see unreadablePlanCause), or null. A closed work item is shown as before.
+// Why the active work item cannot be read, or null: an unreadable spec (see unreadableCause) or, once the
+// spec is signed, an unreadable plan (see unreadablePlanCause). A closed work item is shown as before.
 export function activeUnreadable(config, workItem) {
   if (!workItem?.spec) {
     return null
@@ -41,10 +41,10 @@ function activePlanCause(config, workItem) {
   return unreadablePlanCause(workItem.spec.data, workItem.plan, planFileOf(config, basename(workItem.directory)))
 }
 
-// What a message says of an unreadable work item: its spec or its plan, named as shownSpecPath does, to
+// What a message says of an unreadable work item: its spec or its plan, named as shownDocumentFile does, to
 // be corrected by hand. On one line, for the status band.
 export function unreadableText(projectRoot, config, id, { file, problems, ...headerValue }) {
-  const shownPath = shownSpecPath(projectRoot, config, join(atelierRootOf(projectRoot, config), file))
+  const shownPath = shownDocumentFile(projectRoot, config, join(atelierRootOf(projectRoot, config), file))
   return problems
     ? `${id} est illisible, plan à corriger à la main : ${shownPath} : ${problems.join(' ')}`
     : `${id} est illisible, spec à corriger à la main : ${headerProblemMessage(shownPath, headerValue)}`
@@ -100,7 +100,7 @@ export function requireReadableSpec(data, shownPath) {
 }
 
 // How the configuration file is named in the configuration problems (supervision, language) shown by
-// status: relative to the project, absolute in a companion (see shownSpecPath).
+// status: relative to the project, absolute in a companion (see shownDocumentFile).
 export function configFileLabel(projectRoot, config) {
   const file = configFile(atelierRootOf(projectRoot, config))
   return config.mode === 'companion' ? file : toProjectRelativePath(atelierRootOf(projectRoot, config), file)
