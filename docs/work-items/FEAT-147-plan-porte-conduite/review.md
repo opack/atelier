@@ -96,3 +96,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `freeze-tests` garde `set-tdd no <raison>` : voulu, une tranche de code sans TDD donne sa raison (ADR 0071).
 - Bilan de la revue : aucun bloquant ; RD4 et RD5 corrigés, sans seconde revue (choix de l'utilisateur, textes affichés).
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 5 : 2026-12-30
+- Commit revu : c6bd704832399222b00f1c31ffa39bfb9fe3ca89
+- Base : d9f3284f850bd10ecb87b5d55f6d3acf7a77a2e4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. `record` garde un paramètre `file` qui ne varie plus | `plugins/atelier/lib/decisions-slices.mjs:84` | corrigé (2fe00c8) |
+| RD7. Des restes de l'ancien format ne se nettoient qu'en rouvrant les tests | `plugins/atelier/lib/write-guard.mjs:23`, `plugins/atelier/test/` | corrigé (513897e, 2fe00c8) |
+
+- Informations :
+  - Sur les specs du dépôt, seules `tdd` et `supervision` sont inconnues ; `status` les signale sur 7 EPIC ouverts et sur ce chantier, sans effet sur la prochaine étape.
+  - La page des mises à jour ne donne pas encore la marche à suivre pour retirer une clé, et `site/reference/commandes.md` ne cite ni `--recommended-effort` ni le niveau souhaité : tranche 8.
+  - `/atelier:new` fait encore écrire `supervision` dans la spec, que `sign` refuse désormais : tranche 6.
+- Bilan de la revue : aucun bloquant ; RD6 et RD7 corrigés, sans seconde revue (choix de l'utilisateur). Tests rouverts pour RD7, relus et regelés ; nouveau passage de surapprentissage sans point.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
