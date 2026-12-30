@@ -42,15 +42,21 @@ function titleOf(header) {
 }
 const isPressed = (button) => button.getAttribute('aria-pressed') === 'true'
 
-// The name of the row that holds `element`: the text of its first cell, or null outside the rows of a table.
+// The title of the column that names the rows of `table`: the first one, but the one of the stars.
+const namingTitleOf = (table) => [...table.querySelectorAll('th')].map(titleOf).find((title) => title !== 'Favoris')
+
+// The name of a row, from its cells in order: the first text that they have. A star has none.
+const nameIn = (cells) => cells.map(textOf).find((text) => text !== '')
+
+// The name of the row that holds `element`, or null outside the rows of a table.
 export function rowNameOf(element) {
   const row = element.closest('tbody tr')
-  return row ? textOf(row.querySelector('td')) : null
+  return row ? nameIn([...row.querySelectorAll('td')]) : null
 }
 
-// The links inside `element`, in order: [text, name of the row that the link leads to].
+// The links inside `element` that are not tabs, in order: [text, name of the row that the link leads to].
 export function linksIn(element) {
-  return [...element.querySelectorAll('a')].map((link) => {
+  return [...element.querySelectorAll('a')].filter((link) => !link.closest('[data-tabs]')).map((link) => {
     const href = link.getAttribute('href') ?? ''
     const target = href.startsWith('#') ? element.ownerDocument.getElementById(decodeURIComponent(href.slice(1))) : null
     assert.ok(target, `lien « ${link.textContent} » sans cible dans la page : ${href}`)
@@ -70,10 +76,10 @@ function only(elements, name) {
   return elements[0]
 }
 
-// The table whose first header reads `firstColumn`, with the counters and the filters of its section.
+// The table whose rows are named by the column `firstColumn`, with the counters and the filters of its section.
 export function tableReader(document, firstColumn) {
   const tables = [...document.querySelectorAll('table')]
-  const table = only(tables.filter((candidate) => titleOf(candidate.querySelector('th') ?? candidate) === firstColumn), `tableau « ${firstColumn} »`)
+  const table = only(tables.filter((candidate) => namingTitleOf(candidate) === firstColumn), `tableau « ${firstColumn} »`)
   const section = table.closest('section')
 
   const headers = new Map([...table.querySelectorAll('thead th')].map((header) => [titleOf(header), header]))
@@ -89,7 +95,7 @@ export function tableReader(document, firstColumn) {
   const suggestionField = (label) => only(inputs().filter((input) => isWorkItemField(input) && labelOf(input, section) === label), `champ à suggestions « ${label} »`)
   const counter = (label) => only(counters().filter((candidate) => candidate.label === label), `compteur « ${label} »`)
   const button = (text) => only(buttonsOutsideTable().filter((candidate) => textOf(candidate) === text), `bouton « ${text} »`)
-  const resetButton = () => button('Réinitialiser')
+  const resetButton = () => button('Effacer les critères ci-dessus')
 
   function assertColumn(column) {
     assert.ok(headers.has(column), `colonne « ${column} » absente : ${[...headers.keys()].join(' | ')}`)
@@ -118,16 +124,16 @@ export function tableReader(document, firstColumn) {
     .map((row) => [...row.querySelectorAll('td')])
     .filter((cells) => cells.length === headers.size)
 
-  // The cell of the column `column` in the row whose first cell reads `id`, shown or not.
+  // The cell of the column `column` in the row named `id`, shown or not.
   function cell(id, column) {
     assertColumn(column)
     const row = only([...table.querySelectorAll('tbody tr')].filter((candidate) => rowNameOf(candidate) === id), `ligne « ${id} »`)
     return row.querySelectorAll('td')[[...headers.keys()].indexOf(column)]
   }
 
-  // What each cell of the shown row whose first cell reads `id` shows, by column.
+  // What each cell of the shown row named `id` shows, by column.
   function cellsOf(id) {
-    const cells = only(cellsOfShownRows().filter(([first]) => textOf(first) === id), `ligne « ${id} »`)
+    const cells = only(cellsOfShownRows().filter((candidates) => nameIn(candidates) === id), `ligne « ${id} »`)
     return Object.fromEntries([...headers.keys()].map((column, index) => [column, shownText(cells[index])]))
   }
 
@@ -171,7 +177,7 @@ export function tableReader(document, firstColumn) {
     suggestions,
     choicesOf,
 
-    shownIds: () => cellsOfShownRows().map((cells) => textOf(cells[0])),
+    shownIds: () => cellsOfShownRows().map(nameIn),
     // What the shown rows show: the text of each cell.
     shownRows: () => cellsOfShownRows().map((cells) => cells.map(shownText)),
     cellsOf,
@@ -186,7 +192,7 @@ export function tableReader(document, firstColumn) {
     label: (control) => labelOf(control, section),
     // All that the reader can change.
     display: () => ({
-      ids: cellsOfShownRows().map((cells) => textOf(cells[0])),
+      ids: cellsOfShownRows().map(nameIn),
       result: textOf(liveRegion()),
       sorts: [...headers.values()].map((header) => header.getAttribute('aria-sort')),
       typed: inputs().map((input) => input.value),

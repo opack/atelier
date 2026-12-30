@@ -138,19 +138,19 @@ describe('window of the history set by the project', () => {
       historyDays: historyOf(directory).history.historyDays,
       activeDaysAgo: [...visibleText(elementWith(html, 'data-history-of="FEAT-1"')).matchAll(/il y a (\d+) jours/g)].map(([, days]) => Number(days)),
       header: visibleText(elementWith(html, 'data-column="history"')),
-      unattachedTitle: /Sans chantier \([^)]*\)/.exec(problems)?.[0],
+      unattachedDays: Number(/Commits des (\d+) derniers jours/.exec(problems)?.[1]),
       ignoredSetting: /historyDays (\S+) ignoré/.exec(problems)?.[1],
     }
   }
-  const BY_DEFAULT = { historyDays: 90, activeDaysAgo: [10, 60], header: 'Historique 90 jours', unattachedTitle: 'Sans chantier (90 derniers jours)', ignoredSetting: undefined }
+  const BY_DEFAULT = { historyDays: 90, activeDaysAgo: [10, 60], header: 'Historique 90 jours', unattachedDays: 90, ignoredSetting: undefined }
 
-  it('90 jours sans réglage, sinon le nombre de jours de historyDays : actions, en-tête de la colonne et titre « Sans chantier » [FEAT-151 AC-42]', () => {
+  it('90 jours sans réglage, sinon le nombre de jours de historyDays : actions, en-tête de la colonne et phrase de « Sans chantier » [FEAT-151 AC-42]', () => {
     assert.deepEqual(readHistory({}), BY_DEFAULT)
     assert.deepEqual(readHistory({ historyDays: 180 }), {
       historyDays: 180,
       activeDaysAgo: [10, 60, 120],
       header: 'Historique 180 jours',
-      unattachedTitle: 'Sans chantier (180 derniers jours)',
+      unattachedDays: 180,
       ignoredSetting: undefined,
     })
   })

@@ -92,7 +92,7 @@ const EXAMPLES = {
         const document = openPage(modelOf({ workItems }), { withScript: false, storage })
         startFavorites(document)
         const table = tableReader(document, 'Identifiant')
-        const starOf = (workItemId) => table.cell(workItemId, 'Identifiant').querySelector('button[aria-pressed]')
+        const starOf = (workItemId) => table.cell(workItemId, 'Favoris').querySelector('button[aria-pressed]')
 
         click(starOf(id))
         return workItems.map((item) => item.id).filter((workItemId) => starOf(workItemId).getAttribute('aria-pressed') === 'true')
@@ -151,15 +151,11 @@ const EXAMPLES = {
       return haltedWorkItems(stale, 14, DAYS.last)
     },
     markHalted: (markHalted) => {
-      const mark = { textContent: '' }
-      const none = { hidden: false }
-      const movedItems = []
-      const list = { firstChild: null, insertBefore: (item) => movedItems.push(item.getAttribute('data-stale-id')) }
-      const item = { getAttribute: () => 'FEAT-1', querySelector: () => mark, parentNode: list }
-      const document = { querySelectorAll: () => [item], querySelector: () => none }
+      const stale = [{ id: 'FEAT-1', lastCommitAt: DAYS.tenth }, { id: 'FEAT-2', lastCommitAt: DAYS.last }, { id: 'FEAT-3', code: 'branch-not-found' }]
+      const document = openPage(modelOf({ problems: { ...modelOf().problems, stale } }), { withScript: false })
 
-      markHalted(document, [{ id: 'FEAT-1', age: 20 }], { before: 'arrêt : ', after: ' jours' })
-      return { mark, none, movedItems }
+      markHalted(document, [{ id: 'FEAT-1', lastCommitAt: DAYS.tenth, age: 21 }], { before: 'arrêt : ', after: ' jours' })
+      return tableReader(document, 'Chantier').shownRows()
     },
   },
   'overview-table-script.mjs': {

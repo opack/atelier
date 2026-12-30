@@ -3,8 +3,9 @@ import { clickWithMouse, isShown, typeText } from './helpers-overview-dom.mjs'
 import { focusOn } from './helpers-overview-popup.mjs'
 
 // The field of a work item or of an EPIC of the overview page as its reader uses it: its arrow and the list of
-// what it proposes, tied to it by `aria-controls` (ARIA pattern `combobox`). A field may be in the frame that the
-// filter button of a column opens: that button controls the frame.
+// what it proposes, tied to it by `aria-controls` (ARIA pattern `combobox`), and its cross, the other button of its
+// `[data-choices]`, which empties it. A field may be in the frame that the filter button of a column opens: that
+// button controls the frame.
 
 const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
 
@@ -46,6 +47,12 @@ export function choicesReader(field) {
     return button
   }
 
+  function cross() {
+    const buttons = [...field.closest('[data-choices]').querySelectorAll('button')].filter((button) => button !== arrow())
+    assert.equal(buttons.length, 1, 'une croix attendue à côté de la flèche du champ')
+    return buttons[0]
+  }
+
   function optionOf(id) {
     const option = shownOptions().find((candidate) => choiceOf(candidate)[0] === id)
     assert.ok(option, `choix « ${id} » absent : ${shownOptions().map((candidate) => candidate.textContent).join(' | ')}`)
@@ -66,6 +73,7 @@ export function choicesReader(field) {
     shownTexts: () => shownOptions().map(textOf),
     shownIds: () => shownOptions().map((option) => choiceOf(option)[0]),
     activeId,
+    cross,
 
     pressArrow: () => {
       showField(field)

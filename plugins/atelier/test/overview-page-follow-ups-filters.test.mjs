@@ -90,20 +90,24 @@ describe('page of the overview: filters of the follow-ups', () => {
     assert.equal(table.saysNoResult(), false)
   })
 
-  it('la remise à zéro rend l’affichage d’ouverture : filtres, recherche et tri [FEAT-143 AC-12]', () => {
+  it('« Effacer les critères ci-dessus » libère les compteurs et vide la recherche, et garde les champs des en-têtes et le tri [FEAT-143 AC-12]', () => {
     const table = openFollowUps()
-    const atOpening = displayOf(table)
 
     table.sortBy('Suite', 'N°')
     table.clickCounter('Ouverte')
     assertShown(table, ['FEAT-9/F1', 'FEAT-14/F1', 'FIX-22/F3', 'FIX-22/F10', 'SPIKE-30/F1'])
+    table.clickCounter('Ouverte')
     table.typeIn('Chantier d’origine', 'FIX-22')
     table.typeIn('EPIC', 'EPIC-12')
+    const withoutCriteria = displayOf(table)
+
+    table.clickCounter('Ouverte')
     table.search('zone')
     assertShown(table, ['FIX-22/F10'])
 
     table.reset()
-    assert.deepEqual(displayOf(table), atOpening)
+    assertShown(table, ['FIX-22/F2', 'FIX-22/F3', 'FIX-22/F10'])
+    assert.deepEqual(displayOf(table), withoutCriteria)
   })
 })
 
@@ -119,7 +123,7 @@ describe('page of the overview: the field of the origin of the follow-ups', () =
   ]
   const openTable = () => followUpsOf(openPage(modelOf({ workItems, followUps })))
 
-  it('un identifiant ne montre que les suites de ce chantier ; un numéro ou des mots, celles des origines qui les portent ; vidé ou remis à zéro, il ne filtre plus [FEAT-151 AC-20]', () => {
+  it('un identifiant ne montre que les suites de ce chantier ; un numéro ou des mots, celles des origines qui les portent ; vidé, il ne filtre plus [FEAT-151 AC-20]', () => {
     const table = openTable()
     const all = table.shownIds()
     const EXAMPLES = [
@@ -139,11 +143,6 @@ describe('page of the overview: the field of the origin of the follow-ups', () =
       table.typeIn(ORIGIN, typed)
       assert.deepEqual(table.shownIds(), ids, `saisie « ${typed} »`)
     }
-
-    table.typeIn(ORIGIN, 'TEC-1')
-    table.reset()
-    assert.equal(table.suggestionField(ORIGIN).value, '')
-    assert.deepEqual(table.shownIds(), all)
   })
 
   it('un identifiant sans suite n’en montre aucune, même quand il commence celui d’autres chantiers, que la liste du champ propose toujours [FEAT-151 AC-20]', () => {

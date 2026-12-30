@@ -31,7 +31,7 @@ const TABLES = [
 ]
 
 describe('page of the overview: field « EPIC »', () => {
-  it('un identifiant ne montre que les lignes de cet EPIC, un numéro ou des mots celles des EPIC qui les portent, sans les chantiers clos ; vidé ou remis à zéro, il ne filtre plus [FEAT-151 AC-38]', () => {
+  it('un identifiant ne montre que les lignes de cet EPIC, un numéro ou des mots celles des EPIC qui les portent, sans les chantiers clos ; vidé, il ne filtre plus [FEAT-151 AC-38]', () => {
     const EXAMPLES = [
       ['EPIC-7', ['FEAT-20', 'FEAT-23']],
       ['epic-73', ['FEAT-22']],
@@ -53,11 +53,6 @@ describe('page of the overview: field « EPIC »', () => {
         assert.deepEqual(table.shownIds(), ids.map(rowOf), `${firstColumn}, saisie « ${typed} »`)
       }
       table.typeIn('EPIC', '')
-      assert.deepEqual(table.shownIds(), atOpening, firstColumn)
-
-      table.typeIn('EPIC', 'EPIC-7')
-      table.reset()
-      assert.equal(table.suggestionField('EPIC').value, '')
       assert.deepEqual(table.shownIds(), atOpening, firstColumn)
     }
   })

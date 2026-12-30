@@ -6,8 +6,8 @@ import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { browserStorage, followLink } from './helpers-overview-window.mjs'
 
-// The favorites of the table of the work items: the star of each row, kept by the browser for this page, and the
-// counter that shows them alone. How a star looks is checked in a browser.
+// The favorites of the table of the work items: the star of each row, in a column of its own that sorts, kept by the
+// browser for this page, and the counter that shows them alone. How a star looks is checked in a browser.
 
 const DELIVERED = { status: 'done', step: 'done', closed: true }
 
@@ -27,12 +27,14 @@ const PATHNAME = '/home/ada/projet/.atelier/overview.html'
 const STORAGE_KEY = `atelier-favorites:${PATHNAME}`
 
 const FAVORITES = '★ Favoris'
+// The column of the stars.
+const COLUMN = 'Favoris'
 
 // The table of the work items of the page of `model` at PATHNAME, with its stars.
 function open({ model = MODEL, pathname = PATHNAME, ...options } = {}) {
   const table = tableReader(openPage(model, { pathname, ...options }), 'Identifiant')
   const starOf = (id) => {
-    const star = table.cell(id, 'Identifiant').querySelector('button[aria-pressed]')
+    const star = table.cell(id, COLUMN).querySelector('button[aria-pressed]')
     assert.ok(star, `étoile de ${id} absente`)
     return star
   }
@@ -166,6 +168,48 @@ describe('page of the overview: stars of the work items', () => {
   })
 })
 
+describe('page of the overview: column of the favorites', () => {
+  it('l’étoile a sa propre colonne, la première, à part de l’identifiant [FEAT-151 AC-45]', () => {
+    const table = open()
+
+    assert.equal([...table.headers.keys()][0], COLUMN)
+    for (const { id } of WORK_ITEMS) {
+      assert.equal(table.cell(id, 'Identifiant').querySelectorAll('button').length, 0, id)
+    }
+  })
+
+  it('un premier clic sur l’en-tête met les favoris en tête, un deuxième en fin, un troisième rend l’ordre par défaut ; mises avant ou retrouvées à l’ouverture, les étoiles comptent [FEAT-151 AC-45]', () => {
+    const storage = browserStorage()
+    const table = open({ storage })
+    table.pressStar('FEAT-21')
+    table.pressStar('FEAT-22')
+
+    for (const [name, page] of Object.entries({ 'étoiles mises': table, 'page rechargée': open({ storage }) })) {
+      const orders = [1, 2, 3].map(() => {
+        page.sortBy(COLUMN)
+        return page.shownIds()
+      })
+      assert.deepEqual(orders, [['FEAT-21', 'FEAT-22', 'FEAT-20'], ['FEAT-20', 'FEAT-21', 'FEAT-22'], SHOWN_AT_OPENING], name)
+    }
+  })
+
+  it('mettre ou retirer une étoile ne déplace aucune ligne ; le tri suivant en tient compte [FEAT-151 AC-45]', () => {
+    const table = open()
+
+    table.pressStar('FEAT-22')
+    assert.deepEqual(table.shownIds(), SHOWN_AT_OPENING, 'avant tout tri')
+
+    table.sortBy(COLUMN)
+    assert.deepEqual(table.shownIds(), ['FEAT-22', 'FEAT-20', 'FEAT-21'])
+    table.pressStar('FEAT-22')
+    table.pressStar('FEAT-21')
+    assert.deepEqual(table.shownIds(), ['FEAT-22', 'FEAT-20', 'FEAT-21'], 'étoiles changées, tableau trié')
+
+    table.sortBy(COLUMN)
+    assert.deepEqual(table.shownIds(), ['FEAT-20', 'FEAT-22', 'FEAT-21'])
+  })
+})
+
 describe('page of the overview: counter of the favorites', () => {
   it('premier de la rangée, il ne montre que les favoris, clos compris, avec leur nombre ; libéré, il ne filtre plus [FEAT-151 AC-44]', () => {
     const table = openWithFavorites()
@@ -220,7 +264,7 @@ describe('page of the overview: counter of the favorites', () => {
     assert.equal(table.counter(FAVORITES).button.disabled, true)
   })
 
-  it('« Réinitialiser » libère la pastille et garde les étoiles [FEAT-151 AC-44]', () => {
+  it('« Effacer les critères ci-dessus » libère la pastille et garde les étoiles [FEAT-151 AC-44]', () => {
     const table = openWithFavorites()
 
     table.clickCounter(FAVORITES)

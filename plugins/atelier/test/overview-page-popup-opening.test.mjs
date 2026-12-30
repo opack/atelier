@@ -39,7 +39,8 @@ const MODEL = modelOf({
 })
 
 const identifierOf = (workItems, id) => workItems.cell(id, 'Identifiant').querySelector('[aria-describedby]')
-const linksOf = (document) => [...document.querySelector('main').querySelectorAll('a')]
+// The links to the rows, not the tabs.
+const linksOf = (document) => [...document.querySelector('main').querySelectorAll('a')].filter((link) => !link.closest('[data-tabs]'))
 
 // The page of MODEL: the identifiers of three rows, a place without identifier, and `shownId`, the work item
 // that the popup shows, or null when it is hidden.

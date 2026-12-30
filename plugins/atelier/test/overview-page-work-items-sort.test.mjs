@@ -6,7 +6,7 @@ import { openPage, openWorkItems, tableReader } from './helpers-overview-table.m
 // Sort of the table of the work items by its headers: the script of the page is run on the generated
 // page, then the headers are clicked as a reader does.
 
-const COLUMNS = ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Historique', 'Avancement', 'Causes', 'Branche', 'Documents']
+const COLUMNS = ['Favoris', 'Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Historique', 'Avancement', 'Causes', 'Branche', 'Documents']
 // Every column sorts but the last one, whose cells hold links.
 const SORTED_COLUMNS = COLUMNS.slice(0, -1)
 const CLOSED = { status: 'done', step: 'done', closed: true }
@@ -190,15 +190,16 @@ describe('page of the overview: sort of the work items by a header', () => {
     ])
   })
 
-  it('seul le bouton de la clé du tri est annoncé comme actif ; une autre clé repart en croissant, une colonne sans choix de clé et la remise à zéro n’en laissent aucun [FEAT-151 AC-10]', () => {
+  it('seul le bouton de la clé du tri est annoncé comme actif ; une autre clé repart en croissant, une colonne sans choix de clé n’en laisse aucun, « Effacer les critères ci-dessus » le garde [FEAT-151 AC-10]', () => {
     const table = openTable([workItemOf('FEAT-1'), workItemOf('FEAT-2')])
-    const identifierSort = () => [table.sorts()[0], table.activeSorts()]
+    const identifierSort = () => [table.sorts()[COLUMNS.indexOf('Identifiant')], table.activeSorts()]
     const observed = [identifierSort()]
 
     for (const button of [['Identifiant', 'N°'], ['Identifiant', 'N°'], ['Identifiant', 'ID'], ['Titre'], ['Identifiant', 'ID']]) {
       table.sortBy(...button)
       observed.push(identifierSort())
     }
+    table.search('titre')
     table.reset()
     observed.push(identifierSort())
 
@@ -209,7 +210,7 @@ describe('page of the overview: sort of the work items by a header', () => {
       ['ascending', [['Identifiant', 'ID']]],
       ['none', []],
       ['ascending', [['Identifiant', 'ID']]],
-      ['none', []],
+      ['ascending', [['Identifiant', 'ID']]],
     ])
   })
 })
@@ -222,7 +223,7 @@ describe('page of the overview: headers of the table of the work items', () => {
     const table = tableReader(openPage(model, { withScript: false }), 'Identifiant')
 
     assert.deepEqual([...table.headers.keys()], COLUMNS)
-    assert.deepEqual(COLUMNS.map((column) => buttonTexts(table.sortButtons(column))), [['N°', 'ID'], ...SORTED_COLUMNS.slice(1).map((column) => [column]), []])
+    assert.deepEqual(COLUMNS.map((column) => buttonTexts(table.sortButtons(column))), [['Favoris'], ['N°', 'ID'], ...SORTED_COLUMNS.slice(2).map((column) => [column]), []])
     assert.deepEqual(table.sorts(), COLUMNS.map(() => 'none'))
   })
 
@@ -231,7 +232,7 @@ describe('page of the overview: headers of the table of the work items', () => {
       const table = tableReader(openPage(model, { withScript }), 'Identifiant')
       const disabledButtons = COLUMNS.flatMap(table.sortButtons).filter((button) => button.disabled)
 
-      assert.deepEqual(buttonTexts(disabledButtons), withScript ? [] : ['N°', 'ID', ...SORTED_COLUMNS.slice(1)])
+      assert.deepEqual(buttonTexts(disabledButtons), withScript ? [] : ['Favoris', 'N°', 'ID', ...SORTED_COLUMNS.slice(2)])
     }
   })
 })

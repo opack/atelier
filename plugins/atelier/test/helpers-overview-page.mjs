@@ -117,14 +117,14 @@ const cellTexts = (rowHtml) => [...rowHtml.matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<
 const classesOf = (rowHtml) => (rowHtml.match(/^<tr\b[^>]*\bclass=["']([^"']*)["']/i)?.[1] ?? '').split(/\s+/).filter(Boolean)
 
 // The table of the work items of `html`: { columns, rows: [{ id, classes, cells }], textAbove }, in the
-// order of the page. It is the single table whose first column is « Identifiant » (fails otherwise).
+// order of the page. It is the single table that has a column « Identifiant » (fails otherwise).
 // `cells`: visible text by column. A row that does not fill every column (a message) is left out.
 // `textAbove`: visible text of its section before the table.
 export function workItemsTable(html) {
   const tables = [...html.matchAll(/<table\b[\s\S]*?<\/table>/gi)]
     .map((match) => ({ start: match.index, rowsHtml: match[0].match(/<tr\b[\s\S]*?<\/tr>/gi) ?? [] }))
     .map(({ start, rowsHtml }) => ({ start, columns: headerTitles(rowsHtml[0] ?? ''), bodyRowsHtml: rowsHtml.slice(1) }))
-    .filter(({ columns }) => columns[0] === 'Identifiant')
+    .filter(({ columns }) => columns.includes('Identifiant'))
   assert.equal(tables.length, 1, `un seul tableau de chantiers attendu, ${tables.length} trouvé(s)`)
 
   const [{ start, columns, bodyRowsHtml }] = tables
@@ -132,7 +132,7 @@ export function workItemsTable(html) {
     .map((rowHtml) => ({ classes: classesOf(rowHtml), texts: cellTexts(rowHtml) }))
     .filter(({ texts }) => texts.length === columns.length)
     .map(({ classes, texts }) => ({
-      id: texts[0],
+      id: texts[columns.indexOf('Identifiant')],
       classes,
       cells: Object.fromEntries(columns.map((column, position) => [column, texts[position]])),
     }))
@@ -164,9 +164,23 @@ function embeddedModel(html) {
 
 export { decodeEntities, embeddedModel, foldedBlocks, modelOf, readyItemOf, rowText, rowsNaming, unfolded, visibleText, workItemOf }
 
-// The `<section>` of `html` whose `<h2>` reads `title` (fails when there is none or more than one).
+// The element of `html` whose start tag, `<tag …>`, is at `start`, whole: with those of the same tag inside it.
+function wholeElementAt(html, start, tag) {
+  let depth = 0
+  for (const { index, 0: sameTag } of html.slice(start).matchAll(new RegExp(`</?${tag}\\b[^>]*>`, 'gi'))) {
+    depth += sameTag.startsWith('</') ? -1 : 1
+    if (depth === 0) {
+      return html.slice(start, start + index + sameTag.length)
+    }
+  }
+  assert.fail(`élément <${tag}> non refermé`)
+}
+
+// The `<section>` of `html` whose `<h2>` reads `title`, with the sections inside it (fails when there is none or
+// more than one).
 function sectionTitled(html, title) {
-  const sections = (html.match(/<section\b[\s\S]*?<\/section>/gi) ?? []).filter((section) => {
+  const starts = [...html.matchAll(/<section\b/gi)].map(({ index }) => index)
+  const sections = starts.map((start) => wholeElementAt(html, start, 'section')).filter((section) => {
     const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)
     return heading && visibleText(heading[1]) === title
   })
@@ -180,14 +194,7 @@ export function elementWith(html, attribute) {
   assert.equal(startTags.length, 1, `un élément ${attribute} attendu, ${startTags.length} trouvé(s)`)
 
   const [{ index: start, 1: tag }] = startTags
-  let depth = 0
-  for (const { index, 0: sameTag } of html.slice(start).matchAll(new RegExp(`</?${tag}\\b[^>]*>`, 'gi'))) {
-    depth += sameTag.startsWith('</') ? -1 : 1
-    if (depth === 0) {
-      return html.slice(start, start + index + sameTag.length)
-    }
-  }
-  assert.fail(`élément ${attribute} non refermé`)
+  return wholeElementAt(html, start, tag)
 }
 
 // The `<svg>` elements of `html`, whole.

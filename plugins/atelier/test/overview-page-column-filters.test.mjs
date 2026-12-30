@@ -179,22 +179,22 @@ describe('page of the overview: mark of a column that filters', () => {
     }
   })
 
-  it('vidé par la remise à zéro ou par un lien suivi vers une ligne masquée, le champ ne marque plus son bouton [FEAT-151 AC-39]', () => {
+  it('gardé par « Effacer les critères ci-dessus », le champ marque toujours son bouton ; vidé par un lien suivi vers une ligne masquée, il ne le marque plus [FEAT-151 AC-39]', () => {
     const { table } = openColumn(COLUMNS[0])
     const buttons = ['Identifiant', 'EPIC'].map(table.filterButton)
     const namesWithoutFilter = buttons.map(accessibleName)
     const linkToEpic = table.cell('FEAT-20', 'EPIC').querySelector('a')
-    const WAYS_TO_CLEAR = { 'remise à zéro': () => table.reset(), 'lien suivi': () => followLink(linkToEpic) }
 
-    for (const [name, clear] of Object.entries(WAYS_TO_CLEAR)) {
-      table.typeIn('Chantier', 'feat')
-      table.typeIn('EPIC', 'EPIC-7')
-      assert.deepEqual(buttons.map(isMarked), [true, true], `avant : ${name}`)
+    table.typeIn('Chantier', 'feat')
+    table.typeIn('EPIC', 'EPIC-7')
+    table.search('titre')
+    table.reset()
+    assert.deepEqual(table.shownIds(), ['FEAT-20'])
+    assert.deepEqual(buttons.map(isMarked), [true, true])
 
-      clear()
-      assert.deepEqual(table.shownIds(), ['FEAT-20', 'FEAT-21', 'EPIC-7'], name)
-      assert.deepEqual(buttons.map(isMarked), [false, false], name)
-      assert.deepEqual(buttons.map(accessibleName), namesWithoutFilter, name)
-    }
+    followLink(linkToEpic)
+    assert.deepEqual(table.shownIds(), ['FEAT-20', 'FEAT-21', 'EPIC-7'])
+    assert.deepEqual(buttons.map(isMarked), [false, false])
+    assert.deepEqual(buttons.map(accessibleName), namesWithoutFilter)
   })
 })

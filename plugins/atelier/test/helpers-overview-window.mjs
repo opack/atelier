@@ -80,10 +80,11 @@ function goTo(page, hash) {
   }
 }
 
-// Opens the tab of the section that holds `element`, when another one is open, as a reader does to see it.
+// Opens the tab of the section that holds `element`, or its sub-tab inside another section, when it is not shown,
+// as a reader does to see it.
 export function openTabOf(element) {
   const section = element.closest('section')
-  if (section?.hidden) {
+  if (section && !isShown(section)) {
     const tab = element.ownerDocument.querySelector(`[data-tabs] [href="#${section.getAttribute('id')}"]`)
     assert.ok(tab, `aucun onglet ne mène à la section de : ${element.textContent}`)
     followLink(tab)

@@ -144,8 +144,8 @@ describe('page of the overview: filters of the relations', () => {
     ])
   })
 
-  it('le filtre par relation, la recherche et le champ « Chantier » se cumulent ; la remise à zéro rend toutes les lignes [FEAT-151 AC-27]', () => {
-    const byRelation = (table) => table.clickCounter('dépend de')
+  it('le filtre par relation, la recherche et le champ « Chantier » se cumulent ; « Effacer les critères ci-dessus » rend toutes les lignes [FEAT-151 AC-27]', () => {
+    const byRelation = (table) => table.clickCounter('Dépend de')
     const byWords = (table) => table.search('feat')
     const byOtherWords = (table) => table.search('tec')
     const byWorkItem = (table) => table.typeIn(WORK_ITEM, 'TEC-1')
@@ -166,7 +166,7 @@ describe('page of the overview: filters of the relations', () => {
       assertShown(table, rows, `exemple ${index + 1}`)
 
       table.reset()
-      assertShown(table, ALL_ROWS, `exemple ${index + 1}, remise à zéro`)
+      assertShown(table, ALL_ROWS, `exemple ${index + 1}, critères effacés`)
     }
   })
 

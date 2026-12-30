@@ -14,7 +14,6 @@ import {
   TestControl,
   TestElement,
   TestLink,
-  TestSelect,
   TestText,
 } from './helpers-overview-nodes.mjs'
 import { decodeEntities } from './helpers-overview-page.mjs'
@@ -27,11 +26,11 @@ export { isShown, isShownInSection }
 // - document: getElementById, querySelector, querySelectorAll, addEventListener, activeElement, defaultView
 //   (the window, see helpers-overview-window.mjs);
 // - element: getAttribute, hasAttribute, setAttribute, removeAttribute, classList (add, remove), hidden,
-//   textContent, localName, parentNode, firstChild, ownerDocument, insertBefore, appendChild, closest,
+//   textContent, localName, parentNode, firstChild, ownerDocument, insertBefore, appendChild, remove, closest,
 //   querySelector, querySelectorAll, addEventListener, dispatchEvent (an `Event` of the window), scrollIntoView,
 //   focus, click, and to place it, without any layout here: offsetWidth, getBoundingClientRect (all zeros), style
 //   (left and top, apart from the attribute);
-// - button, input, select and option only: disabled, value; link only: hash, read only;
+// - button and input only: disabled, value; link only: hash, read only;
 // - list given by querySelectorAll: index, length, forEach, iteration (not the other methods of an array);
 // - event: type, target, preventDefault; for a click, a press of the mouse or a key, altKey, ctrlKey, metaKey and
 //   shiftKey, not pressed; for the pointer and the focus, relatedTarget; for a key, key. It bubbles up to the window.
@@ -44,7 +43,7 @@ const VOID_TAGS = ['br', 'hr', 'img', 'input', 'link', 'meta']
 
 // ---------- Reading of the HTML ----------
 
-const CLASS_OF_TAG = { a: TestLink, button: TestControl, input: TestControl, option: TestControl, select: TestSelect }
+const CLASS_OF_TAG = { a: TestLink, button: TestControl, input: TestControl }
 
 function elementOf(tag, attributesHtml) {
   assert.match(attributesHtml, /^(?:\s+[^\s="'/]+(?:="[^"]*")?)*\s*\/?$/, `attributs de <${tag}> non lus par le document de test`)
@@ -104,7 +103,7 @@ export function shownText(node) {
       return current.textContent
     }
     const { tag, nodes } = current[INTERNAL]
-    if (current.hidden || tag === 'select' || current.getAttribute('role') === 'listbox') {
+    if (current.hidden || current.getAttribute('role') === 'listbox') {
       return ' '
     }
     const text = nodes.map(textOf).join('')

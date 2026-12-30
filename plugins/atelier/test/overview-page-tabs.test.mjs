@@ -5,12 +5,12 @@ import { activityOf, commitOf, historyModelOf } from './helpers-overview-history
 import { modelOf, NOT_FETCHED_WARNING, workItemOf } from './helpers-overview-page.mjs'
 import { focusOn, pressKey } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
-import { tabsReader } from './helpers-overview-tabs.mjs'
+import { HALTED_TAB, problemTabsReader, tabsReader, UNATTACHED_TAB } from './helpers-overview-tabs.mjs'
 import { goBack, takeEffects } from './helpers-overview-window.mjs'
 
 // The tabs of the page of the overview: one section shown at a time, chosen with the mouse, the keyboard or the
-// address of the page. A link that opens the tab of a row: overview-page-follow-link.test.mjs. The bar that
-// stays visible at the top of the window is checked in a browser.
+// address of the page, and the two sub-tabs of « Incohérences ». A link that opens the tab of a row:
+// overview-page-follow-link.test.mjs. The bar that stays visible at the top of the window is checked in a browser.
 
 const NAMES = ['Chantiers', 'Suites ouvertes', 'Incohérences', 'Relations', 'À propos']
 const MODEL = modelOf({ workItems: [workItemOf('FEAT-20')] })
@@ -150,6 +150,88 @@ describe('page of the overview: the tab kept by the address', () => {
     assertOpened(tabs, 'Incohérences', 'premier retour')
     goBack(document)
     assertOpened(tabs, 'Chantiers', 'retour à l’ouverture')
+  })
+})
+
+describe('page of the overview: the sub-tabs of « Incohérences »', () => {
+  const PROBLEMS = 'Incohérences'
+  const SUB_TABS = [HALTED_TAB, UNATTACHED_TAB]
+
+  function openProblems(options) {
+    const { document, tabs } = open(options)
+    return { document, tabs, subTabs: problemTabsReader(document) }
+  }
+
+  it('à l’ouverture de l’onglet, « Chantiers à l’arrêt » est choisi ; à la souris, chacun ne montre que sa partie, dans le même onglet [FEAT-151 AC-49]', () => {
+    const { tabs, subTabs } = openProblems()
+    assert.deepEqual(subTabs.names, SUB_TABS)
+
+    tabs.open(PROBLEMS)
+    assertOpened(subTabs, HALTED_TAB, 'à l’ouverture')
+    for (const name of [UNATTACHED_TAB, HALTED_TAB]) {
+      subTabs.open(name)
+      assertOpened(subTabs, name)
+      assertOpened(tabs, PROBLEMS, name)
+    }
+  })
+
+  it('au clavier, les flèches, Début et Fin passent de l’un à l’autre, qui reçoit le focus ; Tab n’atteint que celui qui est ouvert [FEAT-151 AC-49]', () => {
+    const { document, tabs, subTabs } = openProblems()
+    const STEPS = [
+      ['ArrowRight', UNATTACHED_TAB],
+      ['ArrowRight', HALTED_TAB],
+      ['ArrowLeft', UNATTACHED_TAB],
+      ['Home', HALTED_TAB],
+      ['End', UNATTACHED_TAB],
+    ]
+
+    tabs.open(PROBLEMS)
+    focusOn(subTabs.tab(HALTED_TAB))
+    for (const [key, name] of STEPS) {
+      pressKey(document, key)
+      assertOpened(subTabs, name, `${key} vers ${name}`)
+      assertOpened(tabs, PROBLEMS, `${key} vers ${name}`)
+      assert.equal(subTabs.focusedTab(), name, `focus après ${key}`)
+      assert.deepEqual(subTabs.tabsReachedByKey(), [name], `Tab après ${key}`)
+    }
+  })
+
+  it('chacun est annoncé comme un onglet relié à sa partie [FEAT-151 AC-49]', () => {
+    const { subTabs } = openProblems()
+
+    for (const name of SUB_TABS) {
+      const subTab = subTabs.tab(name)
+      const panel = subTabs.sectionOf(name)
+      assert.equal(subTab.getAttribute('role'), 'tab', name)
+      assert.ok(subTab.closest('[role="tablist"]'), `« ${name} » hors d’une liste d’onglets`)
+      assert.equal(subTab.getAttribute('aria-controls'), panel.getAttribute('id'), name)
+      assert.equal(panel.getAttribute('role'), 'tabpanel', name)
+    }
+  })
+
+  it('recharger la page rouvre l’onglet et son sous-onglet, et le retour en arrière, le précédent [FEAT-151 AC-49]', () => {
+    for (const name of SUB_TABS) {
+      const { document, subTabs } = openProblems()
+      subTabs.open(name)
+
+      const reloaded = openProblems({ hash: document.defaultView.location.hash })
+      assertOpened(reloaded.tabs, PROBLEMS, name)
+      assertOpened(reloaded.subTabs, name)
+    }
+
+    const { document, tabs, subTabs } = openProblems()
+    subTabs.open(UNATTACHED_TAB)
+    tabs.open('Relations')
+    goBack(document)
+    assertOpened(tabs, PROBLEMS, 'retour')
+    assertOpened(subTabs, UNATTACHED_TAB, 'retour')
+  })
+
+  it('sans le script, les deux parties se lisent à la suite, sans rien d’annoncé comme un onglet [FEAT-151 AC-49]', () => {
+    const { subTabs } = openProblems({ withScript: false })
+
+    assert.deepEqual(subTabs.shownSections(), SUB_TABS)
+    assert.ok(SUB_TABS.every((name) => !subTabs.tab(name).hasAttribute('role')))
   })
 })
 

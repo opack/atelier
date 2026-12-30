@@ -190,30 +190,23 @@ describe('page of the overview: filters of the work items', () => {
     assertShown(table, ['FIX-21', 'FEAT-20', 'FEAT-23'])
   })
 
-  it('la remise à zéro rend l’affichage d’ouverture : filtres, recherche et tri [FEAT-143 AC-9]', () => {
+  it('« Effacer les critères ci-dessus » libère les compteurs et vide la recherche, et garde le champ de l’en-tête et le tri [FEAT-143 AC-9]', () => {
     const table = openWorkItems(MODEL)
-    const display = () => ({
-      ids: table.shownIds(),
-      result: table.result(),
-      sorts: table.sorts(),
-      epic: table.suggestionField('EPIC').value,
-      searched: table.searchField().value,
-      pressed: table.pressedCounters(),
-    })
-    const atOpening = display()
+    table.typeIn('EPIC', 'EPIC-2')
+    table.sortBy('Titre')
+    const withoutCriteria = table.display()
 
     table.clickCounter('Livré')
-    table.typeIn('EPIC', 'EPIC-2')
     table.clickCounter('FEAT')
     table.search('bandeau')
-    table.sortBy('Lot')
     assertShown(table, ['FEAT-32'])
 
     table.reset()
-    assert.deepEqual(display(), atOpening)
+    assertShown(table, ['FEAT-24', 'FIX-21', 'FEAT-20', 'FEAT-23'])
+    assert.deepEqual(table.display(), withoutCriteria)
 
     table.clickCounter('Livré')
-    assertShown(table, ['FEAT-32', 'FIX-33'], 'après la remise à zéro, un compteur filtre seul')
+    assertShown(table, ['FEAT-32'], 'critères effacés, un compteur ne se croise plus qu’avec le champ')
   })
 })
 
@@ -272,7 +265,7 @@ describe('page of the overview: closed work items', () => {
 describe('page of the overview: field « Chantier » of the work items', () => {
   const FIELD = 'Chantier'
 
-  it('un identifiant ne montre que ce chantier, un numéro ou des mots, ceux dont l’identifiant ou le titre les porte, clos compris ; vidé ou remis à zéro, il ne filtre plus [FEAT-151 AC-34]', () => {
+  it('un identifiant ne montre que ce chantier, un numéro ou des mots, ceux dont l’identifiant ou le titre les porte, clos compris ; vidé, il ne filtre plus [FEAT-151 AC-34]', () => {
     const table = openWorkItems(MODEL)
     const EXAMPLES = [
       ['FEAT-20', ['FEAT-20']],
@@ -294,11 +287,6 @@ describe('page of the overview: field « Chantier » of the work items', () => {
       table.typeIn(FIELD, typed)
       assertShown(table, ids, `saisie « ${typed} »`)
     }
-
-    table.typeIn(FIELD, 'FEAT-32')
-    table.reset()
-    assert.equal(table.suggestionField(FIELD).value, '')
-    assertShown(table, SHOWN_AT_OPENING)
   })
 
   it('il se cumule avec les compteurs, l’EPIC et la recherche [FEAT-151 AC-34]', () => {
@@ -327,7 +315,6 @@ describe('page of the overview: field « Chantier » of the work items', () => {
 
 describe('page of the overview: table of the work items with and without its script', () => {
   const readWith = (withScript) => tableReader(openPage(MODEL, { withScript }), 'Identifiant')
-  const barOf = (table) => [table.searchField(), table.resetButton()]
   const fieldsOf = (table) => ['EPIC', 'Chantier'].map(table.suggestionField)
 
   it('sans le script, toutes les lignes et tous les compteurs sont là, les compteurs désactivés, sans texte d’absence de résultat [FEAT-143 AC-17]', () => {
@@ -342,8 +329,8 @@ describe('page of the overview: table of the work items with and without its scr
   it('la barre de filtres et les champs sont masqués tant que le script n’a pas tourné [FEAT-143 AC-17]', () => {
     const withoutScript = readWith(false)
 
-    assert.deepEqual([...barOf(withoutScript), ...fieldsOf(withoutScript)].filter(isShown), [])
-    assert.ok(barOf(readWith(true)).every(isShown), 'commande encore masquée après le script')
+    assert.deepEqual([withoutScript.searchField(), withoutScript.resetButton(), ...fieldsOf(withoutScript)].filter(isShown), [])
+    assert.ok(isShown(readWith(true).searchField()), 'recherche encore masquée après le script')
   })
 
   it('la feuille de style masque tout élément « hidden », quelle que soit la règle qui l’affiche [FEAT-143 AC-17]', () => {

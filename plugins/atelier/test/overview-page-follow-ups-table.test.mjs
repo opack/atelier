@@ -174,12 +174,13 @@ describe('page of the overview: the table of the follow-ups beside the one of th
     const followUpsFiltered = displayOf(followUps)
     workItems.sortBy('Titre')
     workItems.typeIn('EPIC', 'EPIC-7')
+    const workItemsWithoutCriteria = displayOf(workItems)
     workItems.search('mesure')
     assert.deepEqual(workItems.shownIds(), ['FEAT-40'])
     assert.deepEqual(displayOf(followUps), followUpsFiltered)
 
     workItems.reset()
-    assert.deepEqual(displayOf(workItems), workItemsAtOpening)
+    assert.deepEqual(displayOf(workItems), workItemsWithoutCriteria)
     assert.deepEqual(displayOf(followUps), followUpsFiltered)
   })
 
@@ -207,22 +208,20 @@ describe('page of the overview: the table of the follow-ups beside the one of th
     }
   })
 
-  it('les chantiers à l’arrêt sont marqués dans la page aux deux tableaux [FEAT-143 AC-12]', () => {
+  it('les chantiers à l’arrêt, et eux seuls, sont marqués dans la page aux deux tableaux [FEAT-143 AC-12]', () => {
     const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
     const stale = [{ id: 'FEAT-40', lastCommitAt: daysAgo(3.5), stale: false }, { id: 'FEAT-41', lastCommitAt: daysAgo(20.5), stale: true }]
     const document = openPage({ ...MODEL, problems: { ...MODEL.problems, stale } })
-    const markOf = (id) => document.querySelector(`[data-stale-id="${id}"] [data-halted-mark]`).textContent
+    const marks = [...document.querySelectorAll('[data-stale-id] [data-halted-mark]')].map((mark) => mark.textContent)
 
     assert.deepEqual(followUpsOf(document).shownIds(), ALL_IDS)
     assert.deepEqual(workItemsOf(document).shownIds(), ['FEAT-40', 'FEAT-41'])
-    assert.equal(markOf('FEAT-41'), `${TEXTS.problems.haltedBefore}20${TEXTS.problems.haltedAfter}`)
-    assert.equal(markOf('FEAT-40'), '')
+    assert.deepEqual(marks, [`${TEXTS.problems.haltedBefore}20${TEXTS.problems.haltedAfter}`])
   })
 })
 
 describe('page of the overview: table of the follow-ups with and without its script', () => {
   const readWith = (withScript) => followUpsOf(openPage(MODEL, { withScript }))
-  const barOf = (table) => [table.searchField(), table.resetButton()]
 
   it('sans le script, toutes les suites sont là, sans texte d’absence de résultat [FEAT-143 AC-12]', () => {
     const table = readWith(false)
@@ -235,10 +234,9 @@ describe('page of the overview: table of the follow-ups with and without its scr
     for (const withScript of [false, true]) {
       const table = readWith(withScript)
       const activeButtons = COLUMNS.flatMap(table.sortButtons).filter((button) => !button.disabled).map((button) => button.textContent.trim())
-      const shownControls = barOf(table).filter(isShown)
 
       assert.deepEqual(activeButtons, withScript ? SORT_BUTTONS : [])
-      assert.equal(shownControls.length, withScript ? 2 : 0)
+      assert.equal(isShown(table.searchField()), withScript)
       assert.deepEqual(FIELDS.map(table.suggestionField).filter(isShown), [])
     }
   })

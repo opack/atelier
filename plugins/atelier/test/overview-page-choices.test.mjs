@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { clickWithMouse } from './helpers-overview-dom.mjs'
+import { clickWithMouse, isShown } from './helpers-overview-dom.mjs'
 import { openFollowUp } from './helpers-overview-follow-ups.mjs'
+import { accessibleName } from './helpers-overview-history.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { focusOn, pressKey, removeFocus } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
-import { openTabOf } from './helpers-overview-window.mjs'
+import { followLink, openTabOf } from './helpers-overview-window.mjs'
 
 // The fields of the tables of the work items, of the follow-ups and of the relations: the list that each one opens,
-// and the choice made in it with the mouse or the keyboard. Which rows a text keeps:
+// the choice made in it with the mouse or the keyboard, and the cross that empties it. Which rows a text keeps:
 // overview-page-work-items-filters.test.mjs, overview-page-epic-field.test.mjs,
 // overview-page-follow-ups-filters.test.mjs and overview-page-relations.test.mjs. The frame that holds a field:
 // overview-page-column-filters.test.mjs. How the list looks is checked in a browser.
@@ -113,8 +114,8 @@ describe('page of the overview: the list of the field of a work item', () => {
     assert.equal(choices.isOpen(), false)
   })
 
-  it('ouverte par la flèche, elle suit ce que le champ contient, après un choix comme après la remise à zéro du tableau [FEAT-151 AC-30]', () => {
-    const { document, table, choices } = open()
+  it('ouverte par la flèche, elle suit ce que le champ contient, après un choix comme après « Effacer les critères ci-dessus », qui vide un champ placé au-dessus du tableau [FEAT-151 AC-30]', () => {
+    const { document, table, choices } = open(RELATIONS)
 
     choices.type('feat-9')
     choices.choose('FEAT-92')
@@ -211,5 +212,72 @@ describe('page of the overview: the list of the field of a work item', () => {
       assert.equal(choices.isOpen(), false, name)
       assert.ok(document.activeElement === table.filterButton('Identifiant'), `focus ailleurs que sur le bouton de filtre : ${name}`)
     }
+  })
+})
+
+describe('page of the overview: the cross of a field', () => {
+  // Every row is of FEAT-20 or of FIX-8, and names one EPIC of its own.
+  const model = modelOf({
+    workItems: [workItemOf('FEAT-20', { parent: ['EPIC-7'] }), workItemOf('FIX-8', { parent: ['EPIC-12'] })],
+    followUps: ['FEAT-20/F1', 'FIX-8/F1'].map((id) => openFollowUp(id, 'texte', '2026-11-20')),
+    relations: [
+      { source: 'FEAT-20', relation: 'parent', target: 'EPIC-7', targetKnown: false },
+      { source: 'FIX-8', relation: 'parent', target: 'EPIC-12', targetKnown: false },
+    ],
+  })
+  // `typed` keeps the row `keptRow` alone; `filterColumn`: the column whose header holds the field, if one does.
+  const FIELDS = [
+    { firstColumn: 'Identifiant', label: 'Chantier', typed: 'fix-8', keptRow: 'FIX-8', filterColumn: 'Identifiant' },
+    { firstColumn: 'Identifiant', label: 'EPIC', typed: 'epic-12', keptRow: 'FIX-8', filterColumn: 'EPIC' },
+    { firstColumn: 'Suite', label: 'Chantier d’origine', typed: 'fix-8', keptRow: 'FIX-8/F1', filterColumn: 'Suite' },
+    { firstColumn: 'Suite', label: 'EPIC', typed: 'epic-12', keptRow: 'FIX-8/F1', filterColumn: 'EPIC' },
+    { firstColumn: 'Chantier', label: 'Chantier', typed: 'fix-8', keptRow: 'FIX-8' },
+  ]
+
+  it('elle n’est montrée que si le champ est rempli ; activée, elle le vide, retire son filtre et y laisse le focus [FEAT-151 AC-46]', () => {
+    for (const { firstColumn, label, typed, keptRow, filterColumn } of FIELDS) {
+      const document = openPage(model)
+      const table = tableReader(document, firstColumn)
+      const atOpening = table.shownIds()
+      const choices = table.choicesOf(label)
+      const place = `${firstColumn}, ${label}`
+      assert.equal(isShown(choices.cross()), false, `champ vide : ${place}`)
+      assert.match(accessibleName(choices.cross()), /\p{L}/u, place)
+
+      choices.type(typed)
+      assert.deepEqual([isShown(choices.cross()), table.shownIds()], [true, [keptRow]], `champ rempli : ${place}`)
+
+      clickWithMouse(choices.cross())
+      assert.equal(choices.field.value, '', place)
+      assert.deepEqual(table.shownIds(), atOpening, place)
+      assert.ok(isShown(choices.field) && document.activeElement === choices.field, `focus hors du champ : ${place}`)
+      assert.equal(isShown(choices.cross()), false, `champ vidé : ${place}`)
+      if (filterColumn) {
+        assert.equal(table.filterButton(filterColumn).hasAttribute('data-filtering'), false, `bouton encore marqué : ${place}`)
+      }
+    }
+  })
+
+  it('elle suit le champ : montrée après un choix dans la liste, masquée quand « Effacer les critères ci-dessus » le vide [FEAT-151 AC-46]', () => {
+    const { table, choices } = open(RELATIONS)
+
+    choices.pressArrow()
+    choices.choose('FEAT-92')
+    assert.equal(isShown(choices.cross()), true)
+
+    table.reset()
+    assert.equal(isShown(choices.cross()), false)
+  })
+
+  it('vidé par un lien suivi vers une ligne masquée, le champ n’a plus de croix [FEAT-151 AC-46]', () => {
+    const document = openPage(model)
+    const workItems = tableReader(document, 'Identifiant')
+    const linkToFeat20 = tableReader(document, 'Chantier').cell('FEAT-20', 'Chantier').querySelector('a')
+
+    workItems.typeIn('Chantier', 'fix-8')
+    followLink(linkToFeat20)
+    const choices = workItems.choicesOf('Chantier')
+    assert.equal(choices.field.value, '')
+    assert.equal(isShown(choices.cross()), false)
   })
 })

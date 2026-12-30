@@ -138,6 +138,8 @@ export class TestElement {
     return node
   }
 
+  remove() { detach(this) }
+
   closest(selector) {
     let element = this
     while (element && !matches(element, selector)) {
@@ -163,7 +165,7 @@ export class TestLink extends TestElement {
   }
 }
 
-// A button, an input or an option.
+// A button or an input.
 export class TestControl extends TestElement {
   get disabled() { return this.hasAttribute('disabled') }
   set disabled(value) { setFlag(this, 'disabled', value) }
@@ -174,11 +176,7 @@ export class TestControl extends TestElement {
     }
   }
 
-  get value() {
-    const { tag, typedText } = this[INTERNAL]
-    const textWithoutValue = tag === 'option' ? this.textContent.trim() : ''
-    return typedText ?? this.getAttribute('value') ?? textWithoutValue
-  }
+  get value() { return this[INTERNAL].typedText ?? this.getAttribute('value') ?? '' }
 
   // What is typed in an input does not change its attribute.
   set value(value) {
@@ -187,15 +185,6 @@ export class TestControl extends TestElement {
     } else {
       this.setAttribute('value', value)
     }
-  }
-}
-
-// Its value is the one of its chosen option: at first the one marked `selected`, else the first one.
-export class TestSelect extends TestControl {
-  get value() { return chosenOption(this)?.value ?? '' }
-  set value(value) {
-    const options = [...this.querySelectorAll('option')]
-    this[INTERNAL].chosen = options.find((option) => option.value === String(value)) ?? null
   }
 }
 
@@ -250,19 +239,17 @@ function detach(node) {
   }
 }
 
-export function chosenOption(select) {
-  const { chosen } = select[INTERNAL]
-  return chosen === undefined ? select.querySelector('option[selected]') ?? select.querySelector('option') : chosen
-}
-
 export function isShown(element) {
   return element.closest('[hidden]') === null
 }
 
-// Whether `element` is shown once the tab of its section is open.
+// Whether `element` is shown once the tab of its section is open, and the sub-tab of the section inside it.
 export function isShownInSection(element) {
-  const hiddenAncestor = element.closest('[hidden]')
-  return hiddenAncestor === null || hiddenAncestor.localName === 'section'
+  let hiddenAncestor = element.closest('[hidden]')
+  while (hiddenAncestor?.localName === 'section') {
+    hiddenAncestor = hiddenAncestor.parentNode.closest('[hidden]')
+  }
+  return hiddenAncestor === null
 }
 
 // ---------- Events and focus ----------
@@ -320,7 +307,7 @@ export function moveFocus(page, target) {
   sendMove({ previous, next: target, left: 'focusout', entered: 'focusin' })
 }
 
-const FOCUSABLE_TAGS = ['button', 'input', 'select', 'summary']
+const FOCUSABLE_TAGS = ['button', 'input', 'summary']
 
 export function isFocusable(element) {
   const isActive = isShown(element) && !element.hasAttribute('disabled')
