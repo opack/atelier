@@ -14,8 +14,8 @@ rel_origin: FEAT-143
 spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
-tests_reviewed_at: 2026-12-30
-tests_commit: 7a35aa6
+tests_reviewed_at: 
+tests_commit: 
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -302,3 +302,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-39 : le bouton d'un filtre actif n'est plus rempli de noir.
   - AC-48 : dans une pastille, le nombre a son propre badge.
   - AC-8, AC-28, AC-42, AC-49, AC-50 : « Incohérences » a deux sous-onglets ; le tableau des chantiers signés ne montre plus que ceux à l'arrêt, et se trie et se filtre.
+- 2026-12-30 : tests rouverts (gel quitté : 7a35aa6) : RD48 à RD53, AC-8, AC-20, AC-28, AC-32, AC-39, AC-42 à AC-50 : sixième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
