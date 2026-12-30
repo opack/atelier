@@ -439,3 +439,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - TD44 : l'exemple du tri de « Causes » reçoit un second chantier du même type, pour que « ID » vérifie aussi le numéro au sein du type.
 - TD45 : retouches de forme (import inutile, exports, en-tête de fichier).
 - Un lien suivi vers un chantier clos garde son effet : la pastille de son état est choisie seule, sans « Ouverts » ; écarté : les additionner, l'amendement ne portant que sur les clics.
+
+## 2026-12-30 (Claude) : code de la neuvième série
+- RD70 : « Ouverts » remplace les pastilles écrites avec elle dans son groupe (`data-gathering`), celui que montre le cadre ; écarté : une liste de noms d'états dans le script commun.
+- RD72 : les en-têtes à boutons de tri ont une marge latérale réduite, les trois boutons de « Causes » faisant sinon défiler la page à 1280 px ; écarté : rétrécir les boutons partout.
+- RD73 : le cadre de « Chantier lié » s'ouvre vers la droite, où il tient ; seul celui d'« Auteur » rejoint ceux qui s'ouvrent vers la gauche.
+- RD74 : l'`id` d'un choix de liste est formé de son rang, un nom d'auteur pouvant contenir des espaces ; écarté : nettoyer le nom, deux noms pouvant alors donner le même `id`.
