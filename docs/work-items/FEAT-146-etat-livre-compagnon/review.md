@@ -95,3 +95,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Points à contrôler vérifiés : échéance commune, coupure rendue `timeout`, tri des hash sans tenir compte de la casse, contrôle du hash avant git, aucune référence créée, clone superficiel intact.
   - Ni Windows, ni git 2.39, ni un vrai hébergeur (ssh, https) n'ont été essayés.
 - Bilan de la revue : AC-17 couvert ; AC-3 couvert avec la tranche 3.
+
+## Revue 2 : tranche 4 : 2026-12-30
+- Commit revu : 135959c4b27e2962a49cc723c609df50024d9f50
+- Base : db999eeaeb622200d4065d9c656feba308b52f1d
+- Corrections depuis la revue 1 : d66fce6, dde9db4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Une coupure juste à la fin d'une récupération peut laisser un fichier `.keep` à côté d'un paquet complet, que `git gc --prune=now` ne retire pas : sans effet sur les résultats.
+  - De mémoire, avant git 2.43, un `transfer.unpackLimit` réglé par l'utilisateur l'emporterait sur l'option de RD2 : pas essayé, aucun usage connu.
+  - Ni Windows, ni git 2.39, ni un vrai hébergeur n'ont été essayés.
+- Bilan de la revue : RD2 et RD3 réglés ; sur 89 récupérations coupées, aucun commit incomplet.
+- Validée par : utilisateur (supervision light, mais 2 point(s) attendent l’utilisateur)
