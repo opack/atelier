@@ -164,13 +164,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : le tester en tranche 5, parce que le signalement naît dans la tranche 2.
 - Conséquence : l'exception s'écrit avec le code qui signale la base indisponible.
 
-## 2026-12-30 (Claude) : lecture et signalement de `branchBase`
+## 2026-12-30 : lecture et signalement de `branchBase`
 - La ref lue est seule exclue de la revue : des commits locaux non poussés sur la branche de base restent comptés. Écarté : exclure aussi la branche locale du même nom.
 - `list --ready` ne juge pas les chantiers basés sur une base indisponible et le dit sur la sortie d'erreur. Écarté : un nouveau code d'avertissement, qui les ferait aussi apparaître dans la vue d'ensemble.
 - Les fonctions `integrationBranchOf`, `integrationOfBase` et `integrationRefsOf` deviennent `namedBaseOf`, `namedBaseFrom` et `namedBaseRefs`. Écarté : garder des noms devenus faux.
 - Conséquence : `status --json` garde le nom déclaré dans `baseBranch` quand la branche manque, `null` quand la valeur est invalide. `branchBase` n'entre dans `DEFAULT_CONFIG` qu'en tranche 8, avec sa documentation.
 
-## 2026-12-30 (Claude) : lecture de `branch_base` et des EPIC ancêtres
+## 2026-12-30 : lecture de `branch_base` et des EPIC ancêtres
 - Tout problème d'en-tête d'un EPIC ancêtre (langue et tranche comprises) rend la base de ses enfants indisponible. Écarté : se limiter à la clé inconnue et à `epic_delivery`, parce qu'AC-23 suit le traitement d'une langue inconnue.
 - Un champ `branch_base:` vide ne déclare rien, contrairement à `"branchBase": ""` : les templates laissent leurs champs vides.
 - Conséquence : `atelier base --json` et `new-tests` rendent trois motifs nouveaux, `base-invalid`, `base-missing` et `epic-unreadable`, à documenter en tranche 8.
@@ -181,7 +181,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD12 accepté : la base d'un chantier dont la propre spec est illisible est indisponible (`base --json`, `check-commits`, `baseBranch` à `null` dans `status`), comme celle des enfants d'un EPIC illisible. Écarté : refuser ces commandes, parce que `base --json` rend toujours du JSON ; ne rien faire, parce qu'une faute sur `branch_base` donnerait la base du projet en silence.
 - Conséquence : le motif `epic-unreadable` devient `spec-unreadable`, à documenter en tranche 8.
 
-## 2026-12-30 (Claude) : corrections directes du premier passage d'overfit-checker (tranche 2)
+## 2026-12-30 : corrections directes du premier passage d'overfit-checker (tranche 2)
 - OD9 corrigé : un parent illisible rend la base indisponible même quand son `type` n'est pas lu ; il était sauté en silence.
 - OD10, test ajouté : motifs d'erreur, plusieurs remotes sans `origin`, dépôt sans remote.
 - OD13 corrigé : commentaires qui ne citaient que la branche d'intégration.
@@ -189,3 +189,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 : tests renforcés à la relecture du regel de la tranche 2
 - La base d'une spec illisible est aussi testée avec une `language` inconnue. Écarté : s'en tenir aux clés inconnues, parce que la règle vaut pour toute cause d'illisibilité.
 - Le texte « Aucun chantier jugé : base indisponible. » est aussi vérifié sous un EPIC illisible. Écarté : un test séparé, qui demanderait un dépôt git de plus.
+
+## 2026-12-30 : un faux blocage en fin de tour est accepté sous une spec illisible
+- OD15, exception acceptée : quand la spec est illisible, que des tests sont figés et qu'une fusion de la base a modifié un test existant, le hook de fin de tour prend ces changements pour des tests figés modifiés. Cas improbable, échec visible, qui disparaît dès que la spec est corrigée.
+- Écarté : ne pas juger les tests figés tant que la spec est illisible, ou lire quand même la base pour ce calcul, parce que le cas ne vaut pas un cycle de tests de plus.
+
+## 2026-12-30 : base indisponible, où vit la règle
+- La règle d'OD12 vit dans `workItemBaseOf` : elle vaut pour toutes les commandes qui lisent la base du chantier actif. Écarté : la traiter commande par commande.
+- OD11 : le texte « base indisponible » vaut pour toute base demandée et non obtenue, branche d'intégration sans remote choisi comprise.
+- OD14 corrigé : un commentaire citait encore l'ancien nom `unreadableEpic`.
