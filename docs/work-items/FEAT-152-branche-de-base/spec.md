@@ -14,7 +14,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: e175ef2
 slice: 1
 overfit_checked_at: 
 ---
@@ -152,3 +152,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2026-12-30 : tests rouverts (gel quitté : fd7edc1) : OD5, OD6 et OD7 (AC-23) : écriture de code sous une spec à clé inconnue, libellé « clé inconnue » de list et de la vue d’ensemble, édition qui introduit une clé inconnue
 - 2026-12-30 : tests regelés : 152b4bd
 - 2026-12-30 : tests rouverts (gel quitté : 152b4bd) : RB1 (AC-23, AC-16, AC-15) : une valeur inconnue d’epic_delivery est lue en silence comme by_lot
+- 2026-12-30 : tests regelés : e175ef2
