@@ -306,3 +306,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Ligne de base des liens d'effacement identique à celle de « Lignes affichées » (mesurée) ; contraste du nombre dans son badge : 5,72 au moins.
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la septième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD54 à RD65 réalisés, sans régression.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
