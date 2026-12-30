@@ -10,7 +10,7 @@ import { openPage, tableReader } from './helpers-overview-table.mjs'
 // of the work items. Its sort: overview-page-follow-ups-sort.test.mjs; its filters:
 // overview-page-follow-ups-filters.test.mjs.
 
-const LISTS = ['EPIC', 'État']
+const LISTS = ['EPIC']
 const SORT_BUTTONS = ['N°', 'ID', 'EPIC', 'Texte', 'État', 'Créée le']
 
 const workItemsOf = (document) => tableReader(document, 'Identifiant')
@@ -150,13 +150,11 @@ describe('page of the overview: content of the table of the follow-ups', () => {
     assert.equal(document.querySelectorAll('img, [onerror]').length, 0)
   })
 
-  it('toutes les suites sont montrées à l’ouverture, sans compteur ni bouton « Montrer les clos » [FEAT-143 AC-12]', () => {
+  it('toutes les suites sont montrées à l’ouverture, sans compteur choisi [FEAT-143 AC-12]', () => {
     const table = openFollowUps()
-    const buttonTexts = [...table.section.querySelectorAll('button')].map((button) => button.textContent.trim())
 
     assertShown(table, ALL_IDS)
-    assert.deepEqual(table.counters(), [])
-    assert.ok(!buttonTexts.includes('Montrer les clos'), buttonTexts.join(' | '))
+    assert.deepEqual(table.pressedCounters(), [])
   })
 })
 

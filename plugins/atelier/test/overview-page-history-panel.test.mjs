@@ -125,7 +125,7 @@ const linkIn = (element, text) => [...element.querySelectorAll('a')].find((link)
 const expandedState = (button) => button.getAttribute('aria-expanded')
 
 describe('page of the overview: opening the panel of the history', () => {
-  it('le bouton montre les décisions et débrayages du chantier, du plus récent au plus ancien, puis ses autres commits repliés [FEAT-151 AC-7]', () => {
+  it('le bouton montre les décisions et débrayages du chantier, du plus récent au plus ancien, puis ses autres commits, visibles sans rien déplier [FEAT-151 AC-7]', () => {
     const { history } = open()
     assert.equal(history.isOpen(), false, 'panneau ouvert avec la page')
 
@@ -134,9 +134,8 @@ describe('page of the overview: opening the panel of the history', () => {
     assert.deepEqual(history.shownIds(), ['FEAT-20'])
     assertInOrder(shownText(history.panel), ['FEAT-20', 'Lenteur des tests', 'serveur arrêté', 'Opack', 'essai client', 'reprise de FIX-21'])
 
-    const isFolded = (text) => [...history.panel.querySelectorAll('li')].find((item) => item.textContent.includes(text)).closest('details') !== null
-    assert.deepEqual(['serveur arrêté', 'Opack', 'essai client', 'reprise de FIX-21'].map(isFolded), [false, false, false, true])
-    assert.equal(history.panel.querySelectorAll('details[open]').length, 0)
+    const foldedElements = [...history.panel.querySelectorAll('details')].filter((element) => !element.hasAttribute('open'))
+    assert.deepEqual(foldedElements.map(shownText), [])
   })
 
   it('le panneau, non modal, prend le focus et porte le nom du chantier ; le bouton annonce qu’il l’a ouvert [FEAT-151 AC-7]', () => {

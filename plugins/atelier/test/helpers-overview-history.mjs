@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { click, isShown } from './helpers-overview-dom.mjs'
+import { click, isShown, shownText } from './helpers-overview-dom.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { focusOn } from './helpers-overview-popup.mjs'
 import { tableReader } from './helpers-overview-table.mjs'
@@ -57,6 +57,16 @@ export function accessibleName(element) {
   const namingTexts = namingIds.map((id) => element.ownerDocument.getElementById(id)?.textContent ?? '')
   const name = namingTexts.join(' ') || (element.getAttribute('aria-label') ?? element.textContent)
   return name.replace(/\s+/g, ' ').trim()
+}
+
+// The table of the other commits in `block`, the block of a work item, shown or not: its titles, then the cells of
+// each of its rows.
+export function commitsTableOf(block) {
+  const rows = [...block.querySelectorAll('table tr')]
+  assert.ok(rows.length > 0, `aucun tableau des autres commits : ${block.textContent}`)
+  const [titles, ...commits] = rows.map((row) => [...row.querySelectorAll('th, td')].map(shownText))
+
+  return { titles, commits }
 }
 
 // The panel of the history in `document`, and the buttons of the column « Historique » that open it.

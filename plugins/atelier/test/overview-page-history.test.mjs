@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
-import { shownText } from './helpers-overview-dom.mjs'
-import { activityOf, assertInOrder, bypassOf, commitOf, historyModelOf, inTimeZone, mergeOf, signatureOf, verdictOf } from './helpers-overview-history.mjs'
+import { documentOf, shownText } from './helpers-overview-dom.mjs'
+import { activityOf, assertInOrder, bypassOf, commitOf, commitsTableOf, historyModelOf, inTimeZone, mergeOf, signatureOf, verdictOf } from './helpers-overview-history.mjs'
 import { elementWith, foldedBlocks, sectionTitled, unfolded, visibleText, workItemOf, workItemsTable } from './helpers-overview-page.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { tabsReader } from './helpers-overview-tabs.mjs'
@@ -108,22 +108,47 @@ describe('history of the page: blocks', () => {
     }
   })
 
-  it('les autres commits dans un bloc replié dont le titre donne leur nombre, chacun avec son sujet, son auteur et sa date ; pas de repli sans autre commit [FEAT-90 AC-16]', () => {
+  it('les autres commits dans un bloc déplié dont le titre donne leur nombre, chacun avec son sujet, son auteur et sa date ; pas de bloc sans autre commit [FEAT-90 AC-16]', () => {
     const commits = ['2026-12-07', '2026-12-06', '2026-12-05'].map((day, index) => commitOf(`${day}T10:00:00.000Z`, { author: `Auteur${index}`, subject: `feat(x): étape ${index}` }))
     const decisions = [signatureOf('2026-12-04', commitOf('2026-12-04T10:00:00.000Z'))]
     const block = blockOf(pageOf({ workItems: [activityOf('FEAT-20', { decisions, commits })] }), 'FEAT-20')
-    const folded = foldedBlocks(block)
-    assert.equal(folded.length, 1, 'un seul repli attendu')
-    assert.doesNotMatch(folded[0], /<details\b[^>]*\bopen\b/i, 'replié par défaut')
-    assert.match(visibleText(folded[0].match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i)?.[1] ?? ''), /\b3\b/, 'nombre de commits absent du titre du repli')
-    assertInOrder(visibleText(folded[0]), commits.map(({ subject }) => subject))
+    const commitsBlocks = foldedBlocks(block)
+
+    assert.equal(commitsBlocks.length, 1, 'un seul repli attendu')
+    const [commitsBlock] = commitsBlocks
+    assert.match(commitsBlock, /<details\b[^>]*\bopen\b/i, 'déplié par défaut')
+    assert.match(visibleText(commitsBlock.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i)?.[1] ?? ''), /\b3\b/, 'nombre de commits absent du titre du repli')
+
+    assertInOrder(visibleText(commitsBlock), commits.map(({ subject }) => subject))
     for (const { author, committedAt } of commits) {
-      assert.ok(visibleText(folded[0]).includes(author), `auteur ${author} absent`)
-      assert.ok(visibleText(folded[0]).includes(committedAt.slice(0, 10)), `date ${committedAt} absente`)
+      assert.ok(visibleText(commitsBlock).includes(author), `auteur ${author} absent`)
+      assert.ok(visibleText(commitsBlock).includes(committedAt.slice(0, 10)), `date ${committedAt} absente`)
     }
+
     assert.match(visibleText(unfolded(block)), /Opack/)
     assert.doesNotMatch(visibleText(unfolded(block)), /étape/)
+
     assert.deepEqual(foldedBlocks(blockOf(pageOf({ workItems: [activityOf('FEAT-20', { decisions })] }), 'FEAT-20')), [])
+  })
+})
+
+describe('history of the page: other commits of a work item', () => {
+  it('ils sont les lignes d’un tableau Date, Description et Auteur, du plus récent au plus ancien, la date étant le jour UTC [FEAT-151 AC-7]', () => {
+    const commits = [
+      commitOf('2026-12-07T00:30:00.000Z', { subject: 'feat: tri', author: 'Yann' }),
+      commitOf('2026-12-06T23:30:00.000Z', { subject: 'test: tri', author: 'Ada' }),
+    ]
+    const model = historyModelOf({ workItems: [activityOf('FEAT-20', { commits })] })
+
+    for (const zone of ['Pacific/Kiritimati', 'America/Los_Angeles']) {
+      const document = inTimeZone(zone, () => documentOf(renderOverviewPage(model)))
+      const block = document.querySelector('[data-history-of="FEAT-20"]')
+
+      assert.deepEqual(commitsTableOf(block), {
+        titles: ['Date', 'Description', 'Auteur'],
+        commits: [['2026-12-07', 'feat: tri', 'Yann'], ['2026-12-06', 'test: tri', 'Ada']],
+      }, zone)
+    }
   })
 })
 
@@ -301,15 +326,15 @@ describe('history of the page: what has no work item', () => {
     assert.equal(new Set(colors).size, colors.length, `couleur partagée : ${JSON.stringify([...colorByType])}`)
   })
 
-  it('le filtre ne montre que les lignes du type choisi, la recherche celles qui portent les mots, et la date se trie dans les deux sens [FEAT-151 AC-8, AC-28]', () => {
+  it('le compteur d’un type ne montre que ses lignes, la recherche celles qui portent les mots, et la date se trie dans les deux sens [FEAT-151 AC-8, AC-28]', () => {
     const table = openUnattached()
     const shownDays = () => table.shownRows().map(([day]) => day)
 
     for (const row of ALL_ROWS) {
-      table.choose('Type', row[1])
+      table.clickCounter(row[1])
       assert.deepEqual(table.shownRows(), [row], row[1])
+      table.clickCounter(row[1])
     }
-    table.reset()
     table.search('revue')
     assert.deepEqual(table.shownRows(), [ADR_RESERVATION])
 

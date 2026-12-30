@@ -65,6 +65,7 @@ function displayOf(table) {
     result: table.result(),
     sorts: table.sorts(),
     choices: [...table.section.querySelectorAll('select')].map((select) => select.value),
+    pressed: table.pressedCounters(),
     typed: [...table.section.querySelectorAll('input')].map((input) => input.value),
   }
 }

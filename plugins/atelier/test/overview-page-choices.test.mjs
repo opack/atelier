@@ -7,10 +7,10 @@ import { focusOn, pressKey, removeFocus } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { openTabOf } from './helpers-overview-window.mjs'
 
-// The field of a work item, above the tables of the follow-ups and of the relations: the list that it opens, and
+// The field of a work item, above the tables of the work items, of the follow-ups and of the relations: the list that it opens, and
 // the choice made in it with the mouse or the keyboard. Which rows a text keeps:
-// overview-page-follow-ups-filters.test.mjs and overview-page-relations.test.mjs. How the list looks is checked
-// in a browser.
+// overview-page-work-items-filters.test.mjs, overview-page-follow-ups-filters.test.mjs and
+// overview-page-relations.test.mjs. How the list looks is checked in a browser.
 
 const TITLES = { 'FIX-8': 'Affichage', 'FEAT-91': 'Popup', 'FEAT-92': 'Tri', 'TEC-101': 'Mesure de la page' }
 const ALL_CHOICES = Object.entries(TITLES)
@@ -24,7 +24,8 @@ const MODEL = modelOf({
   ],
 })
 
-// The two tables that have the field, by the title of their first column, with the rows of FEAT-92.
+// The tables that have the field, by the title of their first column, with the rows of FEAT-92.
+const WORK_ITEMS = { firstColumn: 'Identifiant', label: 'Chantier', rowsOfFeat92: ['FEAT-92'] }
 const FOLLOW_UPS = { firstColumn: 'Suite', label: 'Chantier d’origine', rowsOfFeat92: ['FEAT-92/F1'] }
 const RELATIONS = { firstColumn: 'Chantier', label: 'Chantier', rowsOfFeat92: ['TEC-101'] }
 
@@ -175,5 +176,28 @@ describe('page of the overview: the list of the field of a work item', () => {
 
     pressKey(document, 'Escape')
     assert.equal(field.getAttribute('aria-expanded'), 'false')
+  })
+
+  it('dans le tableau des chantiers, la flèche ouvre la même liste, écrire la réduit, et un choix, au clic ou au clavier, remplit le champ et filtre le tableau [FEAT-151 AC-34]', () => {
+    const WAYS_TO_CHOOSE = {
+      clic: ({ choices }) => choices.choose('FEAT-92'),
+      clavier: ({ document }) => ['ArrowDown', 'ArrowDown', 'Enter'].forEach((key) => pressKey(document, key)),
+    }
+
+    for (const [name, chooseFeat92] of Object.entries(WAYS_TO_CHOOSE)) {
+      const page = open(WORK_ITEMS)
+      const { document, table, choices } = page
+      choices.pressArrow()
+      assert.deepEqual(choices.shownChoices(), ALL_CHOICES)
+
+      choices.type('feat-9')
+      assert.deepEqual(choices.shownIds(), ['FEAT-91', 'FEAT-92'])
+
+      chooseFeat92(page)
+      assert.equal(choices.field.value, 'FEAT-92', name)
+      assert.deepEqual(table.shownIds(), WORK_ITEMS.rowsOfFeat92, name)
+      assert.equal(choices.isOpen(), false, name)
+      assert.ok(document.activeElement === choices.field, `focus sorti du champ : ${name}`)
+    }
   })
 })

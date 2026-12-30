@@ -29,7 +29,6 @@ const FOLLOW_UPS = [
   followUpOf('FEAT-31/F1', 'Durée des contrôles'),
   followUpOf('FEAT-32/F2', 'Aide', [{ id: 'FEAT-20', state: 'in-progress', branches: [] }]),
 ]
-const ALL_IDS = WORK_ITEMS.map((item) => item.id)
 const SHOWN_AT_OPENING = ['FEAT-20', 'FIX-21', 'FEAT-22', 'EPIC-2', 'FEAT-30']
 
 // The reason of a bypass, always shown, cites every row of the two tables.
@@ -77,18 +76,24 @@ function assertReached(document, id, message = id) {
 }
 
 describe('page of the overview: following a link to a hidden work item', () => {
-  it('vers un chantier clos masqué à l’ouverture : tous les clos sont montrés, le bouton « Montrer les clos » le dit et les masque de nouveau [FEAT-143 AC-14]', () => {
-    for (const id of ['FEAT-31', 'FEAT-32', 'FEAT-34']) {
+  it('vers un chantier clos masqué à l’ouverture : le compteur de son état est choisi, et le libérer masque de nouveau les clos [FEAT-151 AC-36]', () => {
+    const EXAMPLES = [
+      { id: 'FEAT-31', state: 'Clos', shownIds: ['FEAT-30', 'FEAT-31'] },
+      { id: 'FEAT-32', state: 'Livré', shownIds: ['FEAT-32'] },
+      { id: 'FEAT-34', state: 'Abandonné', shownIds: ['FEAT-34'] },
+    ]
+
+    for (const { id, state, shownIds } of EXAMPLES) {
       const { document, workItems, follow } = open()
       const atOpening = workItems.display()
 
       follow(id)
       assertReached(document, id)
-      assert.deepEqual(workItems.shownIds(), ALL_IDS)
-      assert.deepEqual(workItems.result(), [ALL_IDS.length, ALL_IDS.length])
-      assert.equal(workItems.button('Montrer les clos').getAttribute('aria-pressed'), 'true')
+      assert.deepEqual(workItems.shownIds(), shownIds)
+      assert.deepEqual(workItems.result(), [shownIds.length, WORK_ITEMS.length])
+      assert.deepEqual(workItems.pressedCounters(), [state])
 
-      workItems.press('Montrer les clos')
+      workItems.clickCounter(state)
       assert.deepEqual(workItems.display(), atOpening)
     }
   })
@@ -96,8 +101,8 @@ describe('page of the overview: following a link to a hidden work item', () => {
   it('vers un chantier masqué par une liste, un compteur ou la recherche : filtres et recherche sont vidés, les clos restent masqués [FEAT-143 AC-14]', () => {
     const EXAMPLES = {
       'liste EPIC': (table) => table.choose('EPIC', 'EPIC-2'),
-      'liste Type': (table) => table.choose('Type', 'FIX'),
-      compteur: (table) => table.clickCounter('Livré'),
+      'compteur d’un type': (table) => table.clickCounter('FIX'),
+      'compteur d’un état': (table) => table.clickCounter('Livré'),
       recherche: (table) => table.search('lenteur'),
       'liste et recherche': (table) => {
         table.choose('EPIC', 'EPIC-2')
@@ -117,30 +122,46 @@ describe('page of the overview: following a link to a hidden work item', () => {
     }
   })
 
-  it('vers un chantier clos masqué par un filtre : filtres vidés et clos montrés [FEAT-143 AC-14]', () => {
+  it('vers un chantier clos masqué par un filtre : filtres vidés, et le seul compteur de son état choisi [FEAT-143 AC-14]', () => {
     const { document, workItems, follow } = open()
 
-    workItems.choose('Type', 'FIX')
+    workItems.clickCounter('FIX')
     workItems.search('affichage')
     follow('FEAT-32')
     assertReached(document, 'FEAT-32')
-    assert.deepEqual(workItems.shownIds(), ALL_IDS)
+    assert.deepEqual(workItems.shownIds(), ['FEAT-32'])
+    assert.deepEqual(workItems.pressedCounters(), ['Livré'])
     assert.equal(workItems.searchField().value, '')
   })
 
-  it('vers un chantier masqué par la recherche, les clos déjà montrés par le lecteur : ils le restent, que la cible soit close ou non [FEAT-143 AC-14]', () => {
-    for (const id of ['FEAT-32', 'FEAT-22']) {
+  it('vers un chantier masqué par la recherche, des clos déjà montrés par le lecteur : leur compteur est libéré, celui de la cible choisi si elle est close [FEAT-143 AC-14]', () => {
+    const EXAMPLES = [
+      { id: 'FEAT-32', shownIds: ['FEAT-32'], pressed: ['Livré'] },
+      { id: 'FEAT-22', shownIds: SHOWN_AT_OPENING, pressed: [] },
+    ]
+
+    for (const { id, shownIds, pressed } of EXAMPLES) {
       const { document, workItems, follow } = open()
 
-      workItems.press('Montrer les clos')
-      workItems.search('lenteur')
-      assert.deepEqual(workItems.shownIds(), ['FEAT-20'], id)
+      workItems.clickCounter('Clos')
+      workItems.search('compteurs')
+      assert.deepEqual(workItems.shownIds(), ['FEAT-31'], id)
 
       follow(id)
       assertReached(document, id)
-      assert.deepEqual(workItems.shownIds(), ALL_IDS, id)
-      assert.equal(workItems.button('Montrer les clos').getAttribute('aria-pressed'), 'true', id)
+      assert.deepEqual(workItems.shownIds(), shownIds, id)
+      assert.deepEqual(workItems.pressedCounters(), pressed, id)
     }
+  })
+
+  it('vers un chantier masqué par le champ « Chantier » : le champ est vidé [FEAT-151 AC-34]', () => {
+    const { document, workItems, follow } = open()
+    const atOpening = workItems.display()
+
+    workItems.typeIn('Chantier', 'FIX-21')
+    follow('FEAT-22')
+    assertReached(document, 'FEAT-22')
+    assert.deepEqual(workItems.display(), atOpening)
   })
 
   it('depuis le tableau lui-même, l’EPIC d’une ligne filtrée sur cet EPIC [FEAT-143 AC-14]', () => {
@@ -250,7 +271,7 @@ describe('page of the overview: the same link again, and the address of the page
       const { document, workItems } = open(anchor)
 
       assertReached(document, id)
-      assert.deepEqual(workItems.shownIds(), id === 'FEAT-32' ? ALL_IDS : SHOWN_AT_OPENING)
+      assert.deepEqual(workItems.shownIds(), id === 'FEAT-32' ? ['FEAT-32'] : SHOWN_AT_OPENING)
     }
   })
 

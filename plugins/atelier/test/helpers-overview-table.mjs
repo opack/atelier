@@ -6,8 +6,9 @@ import { chooseOption, chosenOption, click, documentOf, isShownInSection, shownT
 import { pageScripts } from './helpers-overview-page.mjs'
 import { openTabOf, openWindow, scrollToAnchor } from './helpers-overview-window.mjs'
 
-// A table of the overview page as its reader uses it: what is shown, and the counters, the sort buttons, the
-// lists, the fields and the search found by their texts; and the links of the page, by the row they lead to.
+// A table of the overview page as its reader uses it: what is shown, and the counters (the filters by state, by
+// type or by relation), the sort buttons, the lists, the fields and the search found by their texts; and the links
+// of the page, by the row they lead to.
 // A gesture opens the tab of the table first; a reading says what the table shows once its tab is open.
 
 // The document of the page of `model`, opened at the anchor `hash`, its script run with the window and the
@@ -67,7 +68,7 @@ export function tableReader(document, firstColumn) {
 
   const headers = new Map([...table.querySelectorAll('thead th')].map((header) => [titleOf(header), header]))
   const buttonsOutsideTable = () => [...section.querySelectorAll('button')].filter((button) => !button.closest('table'))
-  // A counter is shown and reads the label of its state and a number, in any order.
+  // A counter is shown and reads the label of what it filters on and a number, in any order.
   const counters = () => buttonsOutsideTable()
     .filter((button) => isShownInSection(button) && /\d/.test(textOf(button)))
     .map((button) => ({ button, label: textOf(button).replace(/[\d\s:()]+/g, ' ').trim(), count: Number(/\d+/.exec(textOf(button))[0]) }))
@@ -79,9 +80,7 @@ export function tableReader(document, firstColumn) {
   const suggestionField = (label) => only(inputs().filter((input) => isWorkItemField(input) && labelOf(input, section) === label), `champ à suggestions « ${label} »`)
   const counter = (label) => only(counters().filter((candidate) => candidate.label === label), `compteur « ${label} »`)
   const button = (text) => only(buttonsOutsideTable().filter((candidate) => textOf(candidate) === text), `bouton « ${text} »`)
-  // Its text is free: the only button that is neither a counter, nor « Montrer les clos », nor the arrow of a field.
-  const isArrow = (candidate) => candidate.hasAttribute('aria-controls')
-  const resetButton = () => only(buttonsOutsideTable().filter((candidate) => !/\d|Montrer les clos/.test(textOf(candidate)) && !isArrow(candidate)), 'bouton de remise à zéro')
+  const resetButton = () => button('Réinitialiser')
 
   function assertColumn(column) {
     assert.ok(headers.has(column), `colonne « ${column} » absente : ${[...headers.keys()].join(' | ')}`)
@@ -134,7 +133,6 @@ export function tableReader(document, firstColumn) {
     headers,
     counters,
     counter,
-    button,
     resetButton,
     sortButtons,
     list,
@@ -171,7 +169,6 @@ export function tableReader(document, firstColumn) {
 
     sortBy: gesture((column, key) => click(sortButton(column, key))),
     clickCounter: gesture((label) => click(counter(label).button)),
-    press: gesture((text) => click(button(text))),
     reset: gesture(() => click(resetButton())),
     choose: gesture((label, option) => chooseOption(list(label), option)),
     // Back to the first option, which filters nothing.

@@ -8,32 +8,31 @@ import { openPage } from './helpers-overview-table.mjs'
 // page, then the reader chooses and types.
 
 describe('page of the overview: filters of the follow-ups', () => {
-  it('les listes proposent les origines et les EPIC présents par numéro, et les deux états, après un choix qui ne filtre pas [FEAT-143 AC-12]', () => {
+  it('le champ propose les origines présentes par numéro, la liste les EPIC présents par numéro après un choix qui ne filtre pas, les compteurs les deux états [FEAT-143 AC-12]', () => {
     const table = openFollowUps()
-    const choicesOf = (label) => table.choices(label).slice(1)
 
     assert.deepEqual(table.suggestions('Chantier d’origine').map(([id]) => id), ['TEC-1', 'FEAT-9', 'FEAT-14', 'FIX-22', 'SPIKE-30'])
-    assert.deepEqual(choicesOf('EPIC'), ['EPIC-5', 'EPIC-12'])
-    assert.deepEqual(choicesOf('État').sort(), ['En cours', 'Ouverte'])
+    assert.deepEqual(table.choices('EPIC').slice(1), ['EPIC-5', 'EPIC-12'])
+    assert.deepEqual(table.counters().map(({ label }) => label).sort(), ['En cours', 'Ouverte'])
 
-    table.choose('État', 'En cours')
+    table.clickCounter('En cours')
     assertShown(table, ['TEC-1/F2', 'FIX-22/F2'])
-    table.release('État')
+    table.clickCounter('En cours')
     assertShown(table, ALL_IDS)
   })
 
-  it('la liste des états ne propose que ceux du tableau, chacun une fois [FEAT-151 AC-17]', () => {
+  it('les compteurs ne proposent que les états du tableau, chacun une fois [FEAT-151 AC-17]', () => {
     const table = followUpsOf(openPage(modelOf({ followUps: followUpsInStates(['draft', 'ready', 'draft']) })))
-    assert.deepEqual(table.choices('État').slice(1).sort(), ['Brouillon', 'Prêt'])
+    assert.deepEqual(table.counters().map(({ label }) => label).sort(), ['Brouillon', 'Prêt'])
 
-    table.choose('État', 'Brouillon')
+    table.clickCounter('Brouillon')
     assert.deepEqual(table.shownIds(), ['FIX-1/F1', 'FIX-3/F1'])
   })
 
   it('origine, EPIC, état et recherche se cumulent, avec le nombre de lignes sur le total [FEAT-143 AC-12]', () => {
     const byOrigin = (table) => table.typeIn('Chantier d’origine', 'FIX-22')
     const byEpic = (table) => table.choose('EPIC', 'EPIC-12')
-    const byState = (table) => table.choose('État', 'Ouverte')
+    const byState = (table) => table.clickCounter('Ouverte')
     const byWords = (table) => table.search('recherche')
     // Each filter of a group is left out in turn: every one of them counts.
     const EXAMPLES = [
@@ -78,7 +77,7 @@ describe('page of the overview: filters of the follow-ups', () => {
     }
   })
 
-  it('sans aucune ligne, un texte le dit, sans parler de clos masqués, et disparaît dès qu’une ligne revient [FEAT-143 AC-12]', () => {
+  it('sans aucune ligne, un texte le dit et disparaît dès qu’une ligne revient [FEAT-143 AC-12]', () => {
     const table = openFollowUps()
     assert.equal(table.saysNoResult(), false)
 
@@ -86,7 +85,6 @@ describe('page of the overview: filters of the follow-ups', () => {
     table.choose('EPIC', 'EPIC-5')
     assertShown(table, [])
     assert.equal(table.saysNoResult(), true)
-    assert.doesNotMatch(table.section.textContent, /Montrer les clos/)
 
     table.release('EPIC')
     assert.equal(table.saysNoResult(), false)
@@ -97,7 +95,7 @@ describe('page of the overview: filters of the follow-ups', () => {
     const atOpening = displayOf(table)
 
     table.sortBy('Suite', 'N°')
-    table.choose('État', 'Ouverte')
+    table.clickCounter('Ouverte')
     assertShown(table, ['FEAT-9/F1', 'FEAT-14/F1', 'FIX-22/F3', 'FIX-22/F10', 'SPIKE-30/F1'])
     table.typeIn('Chantier d’origine', 'FIX-22')
     table.choose('EPIC', 'EPIC-12')

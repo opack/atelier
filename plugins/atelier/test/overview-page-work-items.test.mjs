@@ -315,16 +315,15 @@ describe('page of the overview: work in progress and warnings above the table', 
     assert.ok(text.includes('EPIC-77'), text)
   })
 
-  it('les travaux en cours, et la limite seulement quand elle existe [FEAT-87 AC-5]', () => {
+  it('les travaux en cours et leur limite, seulement quand le projet en déclare une [FEAT-151 AC-35]', () => {
     const withLimit = textAboveTable({ wip: { limit: 3, count: 2, reached: false } })
     assert.match(withLimit, /travaux en cours/i)
     assert.match(withLimit, /\b2\b/)
     assert.match(withLimit, /\b3\b/)
     assert.match(withLimit, /limite/i)
+
     const withoutLimit = textAboveTable({ wip: { limit: null, count: 4, reached: false } })
-    assert.match(withoutLimit, /travaux en cours/i)
-    assert.match(withoutLimit, /\b4\b/)
-    assert.doesNotMatch(withoutLimit, /limite/i)
+    assert.doesNotMatch(withoutLimit, /travaux en cours|limite/i)
   })
 
   it('« limite atteinte » seulement quand la limite des travaux en cours est atteinte [FEAT-87 AC-5]', () => {

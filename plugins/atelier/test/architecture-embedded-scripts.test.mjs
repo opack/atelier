@@ -142,14 +142,14 @@ const EXAMPLES = {
       return [null, ...sorts].map((sort) => sortRows(rows, sort))
     },
     isRowShown: (isRowShown, helpers) => {
-      const open = { filterValues: { state: ['ready'], epic: ['EPIC-1', 'EPIC-2'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', closed: false }
-      const closed = { filterValues: { state: ['delivered'], epic: [], type: ['FIX'] }, searchedText: 'FIX-2 Revue', closed: true }
-      const noFilter = { filters: { state: '', epic: '', type: '' }, query: '', closedShown: false }
+      const open = { filterValues: { state: ['ready'], epic: ['EPIC-1', 'EPIC-2'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', closed: false, workItems: [['FEAT-1', 'Revue']] }
+      const closed = { filterValues: { state: ['delivered'], epic: [], type: ['FIX'] }, searchedText: 'FIX-2 Revue', closed: true, workItems: [['FIX-2', 'Revue']] }
+      const noFilter = { filters: { state: [], epic: [], type: [] }, query: '', workItem: '' }
       const displays = [
         noFilter,
-        { ...noFilter, closedShown: true },
         { ...noFilter, query: 'revue' },
-        ...[{ state: 'delivered' }, { epic: 'EPIC-2' }, { type: 'FIX' }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
+        { ...noFilter, workItem: 'FIX-2' },
+        ...[{ state: ['ready', 'delivered'] }, { epic: ['EPIC-2'] }, { type: ['FIX'] }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
       ]
       return displays.map((display) => [open, closed].map((row) => isRowShown(row, display, helpers)))
     },
@@ -162,8 +162,8 @@ const EXAMPLES = {
       const actions = [
         () => table.sortBy('Lot'),
         () => table.sortBy('Lot'),
-        () => table.press('Montrer les clos'),
         () => table.clickCounter('Livré'),
+        () => table.clickCounter('FIX'),
         () => table.clickCounter('Livré'),
         () => table.choose('EPIC', 'EPIC-1'),
         () => table.search('zzz'),
