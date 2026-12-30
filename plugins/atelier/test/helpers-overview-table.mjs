@@ -1,22 +1,29 @@
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
-import { choicesReader } from './helpers-overview-choices.mjs'
-import { chooseOption, chosenOption, click, documentOf, isShownInSection, shownText, shownTexts, typeText } from './helpers-overview-dom.mjs'
+import { choicesReader, fieldsOpenedBy, showField } from './helpers-overview-choices.mjs'
+import { click, documentOf, isShownInSection, shownText, shownTexts, typeText } from './helpers-overview-dom.mjs'
 import { pageScripts } from './helpers-overview-page.mjs'
-import { openTabOf, openWindow, scrollToAnchor } from './helpers-overview-window.mjs'
+import { browserStorage, openTabOf, openWindow, scrollToAnchor } from './helpers-overview-window.mjs'
 
 // A table of the overview page as its reader uses it: what is shown, and the counters (the filters by state, by
-// type or by relation), the sort buttons, the lists, the fields and the search found by their texts; and the links
+// type or by relation), the sort buttons, the fields and the search found by their texts; and the links
 // of the page, by the row they lead to.
 // A gesture opens the tab of the table first; a reading says what the table shows once its tab is open.
 
-// The document of the page of `model`, opened at the anchor `hash`, its script run with the window and the
-// document alone, unless `withScript` is false.
-export function openPage(model, { withScript = true, hash = '' } = {}) {
+// The document of the page of `model`, opened at the anchor `hash` of the file `pathname`, its script run with the
+// window and the document alone, unless `withScript` is false. `storage`: what the browser has kept, nothing by
+// default; `readStorage` replaces it for a browser that refuses it (see openWindow).
+export function openPage(model, {
+  withScript = true,
+  hash = '',
+  pathname = '/projet/.atelier/overview.html',
+  storage = browserStorage(),
+  readStorage = () => storage,
+} = {}) {
   const html = renderOverviewPage(model)
   const document = documentOf(html)
-  const window = openWindow(document, hash)
+  const window = openWindow(document, { pathname, hash, readStorage })
 
   for (const code of withScript ? pageScripts(html) : []) {
     vm.runInNewContext(code, { window, document })
@@ -27,9 +34,12 @@ export function openPage(model, { withScript = true, hash = '' } = {}) {
 
 const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
 
-// The title of a column: the first text of its header, which its sort buttons may follow. A header hidden
-// without the script has no such button.
-const titleOf = (header) => shownTexts(header)[0] ?? textOf(header)
+// The title of a column: the text of the button that sorts by it, else the first text of its header, which other
+// buttons may follow. A header hidden without the script has the first form.
+function titleOf(header) {
+  const sortButton = header.querySelector('[data-sort="value"]')
+  return sortButton ? textOf(sortButton) : shownTexts(header)[0] ?? textOf(header)
+}
 const isPressed = (button) => button.getAttribute('aria-pressed') === 'true'
 
 // The name of the row that holds `element`: the text of its first cell, or null outside the rows of a table.
@@ -73,7 +83,6 @@ export function tableReader(document, firstColumn) {
     .filter((button) => isShownInSection(button) && /\d/.test(textOf(button)))
     .map((button) => ({ button, label: textOf(button).replace(/[\d\s:()]+/g, ' ').trim(), count: Number(/\d+/.exec(textOf(button))[0]) }))
 
-  const list = (label) => only([...section.querySelectorAll('select')].filter((select) => labelOf(select, section) === label), `liste « ${label} »`)
   const inputs = () => [...section.querySelectorAll('input')]
   const isWorkItemField = (input) => input.hasAttribute('data-work-item-field')
   const searchField = () => only(inputs().filter((input) => !isWorkItemField(input)), 'champ de recherche')
@@ -88,11 +97,19 @@ export function tableReader(document, firstColumn) {
 
   function sortButtons(column) {
     assertColumn(column)
-    return [...headers.get(column).querySelectorAll('button')]
+    return [...headers.get(column).querySelectorAll('[data-sort]')]
   }
 
   // `key`: the text of the button; the title of the column when it has only one.
   const sortButton = (column, key = column) => only(sortButtons(column).filter((candidate) => textOf(candidate) === key), `bouton de tri « ${key} » de « ${column} »`)
+
+  // The button of the header of `column` that opens the frame of its field.
+  function filterButton(column) {
+    assertColumn(column)
+    const buttons = [...headers.get(column).querySelectorAll('button[aria-controls]')]
+    return only(buttons.filter((button) => fieldsOpenedBy(button).length > 0), `bouton de filtre de « ${column} »`)
+  }
+
   const liveRegion = () => only([...section.querySelectorAll('[aria-live]')].filter(isShownInSection), 'zone aria-live montrée')
 
   // The rows that fill every column (not a message), in the order of the page.
@@ -114,12 +131,25 @@ export function tableReader(document, firstColumn) {
     return Object.fromEntries([...headers.keys()].map((column, index) => [column, shownText(cells[index])]))
   }
 
+  // The list of the field `label` and its gestures, the field shown.
+  function choicesOf(label) {
+    const field = suggestionField(label)
+    openTabOf(section)
+    showField(field)
+    return choicesReader(field)
+  }
+
   // The suggestions of the field `label`, in order, once its arrow has opened them: [identifier, title].
   function suggestions(label) {
-    openTabOf(section)
-    const choices = choicesReader(suggestionField(label))
+    const choices = choicesOf(label)
     choices.pressArrow()
     return choices.shownChoices()
+  }
+
+  function typeIn(label, text) {
+    const field = suggestionField(label)
+    showField(field)
+    typeText(field, text)
   }
 
   // `act` as the reader does it: once the tab of the table is open.
@@ -135,12 +165,11 @@ export function tableReader(document, firstColumn) {
     counter,
     resetButton,
     sortButtons,
-    list,
+    filterButton,
     searchField,
     suggestionField,
     suggestions,
-    // The list of the field `label` and its gestures, once the tab of the table is open.
-    choicesOf: (label) => choicesReader(suggestionField(label)),
+    choicesOf,
 
     shownIds: () => cellsOfShownRows().map((cells) => textOf(cells[0])),
     // What the shown rows show: the text of each cell.
@@ -154,15 +183,12 @@ export function tableReader(document, firstColumn) {
     // The sort buttons announced as active: [column, key].
     activeSorts: () => [...headers.keys()].flatMap((column) => sortButtons(column).filter(isPressed).map((active) => [column, textOf(active)])),
     pressedCounters: () => counters().filter((candidate) => candidate.button.getAttribute('aria-pressed') === 'true').map(({ label }) => label),
-    choices: (label) => [...list(label).querySelectorAll('option')].map(textOf),
-    chosen: (label) => textOf(chosenOption(list(label))),
     label: (control) => labelOf(control, section),
     // All that the reader can change.
     display: () => ({
       ids: cellsOfShownRows().map((cells) => textOf(cells[0])),
       result: textOf(liveRegion()),
       sorts: [...headers.values()].map((header) => header.getAttribute('aria-sort')),
-      choices: [...section.querySelectorAll('select')].map((select) => textOf(chosenOption(select))),
       typed: inputs().map((input) => input.value),
       pressedButtons: [...section.querySelectorAll('[aria-pressed="true"]')].map(textOf),
     }),
@@ -170,10 +196,7 @@ export function tableReader(document, firstColumn) {
     sortBy: gesture((column, key) => click(sortButton(column, key))),
     clickCounter: gesture((label) => click(counter(label).button)),
     reset: gesture(() => click(resetButton())),
-    choose: gesture((label, option) => chooseOption(list(label), option)),
-    // Back to the first option, which filters nothing.
-    release: gesture((label) => chooseOption(list(label), textOf(list(label).querySelector('option')))),
-    typeIn: gesture((label, text) => typeText(suggestionField(label), text)),
+    typeIn: gesture(typeIn),
     search: gesture((text) => typeText(searchField(), text)),
   }
 }

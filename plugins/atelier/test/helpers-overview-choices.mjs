@@ -2,14 +2,33 @@ import assert from 'node:assert/strict'
 import { clickWithMouse, isShown, typeText } from './helpers-overview-dom.mjs'
 import { focusOn } from './helpers-overview-popup.mjs'
 
-// The field of a work item of the overview page as its reader uses it: its arrow and the list of the work items that
-// it proposes, tied to it by `aria-controls` (ARIA pattern `combobox`).
+// The field of a work item or of an EPIC of the overview page as its reader uses it: its arrow and the list of
+// what it proposes, tied to it by `aria-controls` (ARIA pattern `combobox`). A field may be in the frame that the
+// filter button of a column opens: that button controls the frame.
+
+const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
 
 // What the option of a work item says: [identifier, title], whatever separates them.
 function choiceOf(option) {
-  const text = option.textContent.replace(/\s+/g, ' ').trim()
+  const text = textOf(option)
   const [id] = text.split(' ')
   return [id, text.slice(id.length).replace(/^[\s:·–—]+/, '')]
+}
+
+// The fields of the frame that `button` controls: none for a button that opens something else.
+export function fieldsOpenedBy(button) {
+  const frame = button.ownerDocument.getElementById(button.getAttribute('aria-controls'))
+  return [...(frame?.querySelectorAll('input') ?? [])]
+}
+
+// Shows `field`, its tab open: a reader opens its frame first when it is closed.
+export function showField(field) {
+  if (!isShown(field)) {
+    const buttons = [...field.ownerDocument.querySelectorAll('button[aria-controls]')]
+    const button = buttons.find((candidate) => fieldsOpenedBy(candidate).includes(field))
+    assert.ok(button, 'champ masqué, sans bouton de filtre qui l’ouvre')
+    clickWithMouse(button)
+  }
 }
 
 // `field`: the input. What is under a tab is read once that tab is open.
@@ -43,12 +62,18 @@ export function choicesReader(field) {
     field,
     isOpen: () => isShown(list),
     shownChoices: () => shownOptions().map(choiceOf),
+    // The choices as they read.
+    shownTexts: () => shownOptions().map(textOf),
     shownIds: () => shownOptions().map((option) => choiceOf(option)[0]),
     activeId,
 
-    pressArrow: () => clickWithMouse(arrow()),
+    pressArrow: () => {
+      showField(field)
+      clickWithMouse(arrow())
+    },
     choose: (id) => clickWithMouse(optionOf(id)),
     type: (text) => {
+      showField(field)
       focusOn(field)
       typeText(field, text)
     },

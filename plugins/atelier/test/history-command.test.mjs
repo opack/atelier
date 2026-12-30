@@ -22,11 +22,12 @@ describe('atelier overview --json, history section', () => {
     const { history, model } = historyOf(directory)
     assert.equal(model.schemaVersion, 4)
     assert.equal(history.until, NOW)
-    assert.equal(history.since, beforeNow(30))
+    assert.equal(history.since, beforeNow(90))
     const [commit] = attachedCommits(history, 'FEAT-1')
     assert.match(commit?.committedAt ?? '', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
     assert.equal(Date.parse(commit.committedAt), Date.parse(inWindow.at))
     assert.deepEqual(history, {
+      historyDays: 90,
       since: history.since,
       until: history.until,
       incomplete: false,
@@ -46,7 +47,7 @@ describe('atelier overview --json, history section', () => {
     const directory = historyRepository()
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
-    commitAt(directory, 'docs(work-items): [FEAT-2] brouillon', { at: beforeNow(40) })
+    commitAt(directory, 'docs(work-items): [FEAT-2] brouillon', { at: beforeNow(100) })
     commitAt(directory, 'docs(work-items): [FEAT-1] brouillon', inWindow)
     const { history, model } = historyOf(directory)
     assert.deepEqual(model.workItems.map(({ id }) => id).sort(), ['FEAT-1', 'FEAT-2', 'FEAT-3'], 'la fixture doit porter trois chantiers connus')
@@ -57,7 +58,7 @@ describe('atelier overview --json, history section', () => {
     const directory = historyRepository()
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
-    commitAt(directory, 'chore: brouillons', { at: beforeNow(40) })
+    commitAt(directory, 'chore: brouillons', { at: beforeNow(100) })
     // Created in an order that is neither the one of the dates nor its reverse.
     commitAt(directory, 'docs(work-items): [FEAT-3] il y a 4 jours', { at: beforeNow(4) })
     commitAt(directory, 'docs(work-items): [FEAT-2] il y a 3 jours', { at: beforeNow(3) })
@@ -83,10 +84,10 @@ describe('atelier overview --json, history section', () => {
 const withOffset = (iso, hours) => new Date(Date.parse(iso) + hours * 3600 * 1000).toISOString().replace('.000Z', `${hours < 0 ? '-' : '+'}0${Math.abs(hours)}:00`)
 
 describe('window of the history', () => {
-  it('30 jours moins une seconde dedans, 30 jours plus une seconde dehors, selon la date de commit et jamais la date d’auteur, même quand le commit trop ancien descend de l’autre [FEAT-90 AC-2]', () => {
+  it('90 jours moins une seconde dedans, 90 jours plus une seconde dehors, selon la date de commit et jamais la date d’auteur, même quand le commit trop ancien descend de l’autre [FEAT-90 AC-2]', () => {
     const directory = historyRepository()
-    const inside = { at: beforeNow(30, -1), authoredAt: beforeNow(50) }
-    const outside = { at: beforeNow(30, 1), authoredAt: beforeNow(5) }
+    const inside = { at: beforeNow(90, -1), authoredAt: beforeNow(110) }
+    const outside = { at: beforeNow(90, 1), authoredAt: beforeNow(5) }
     commitAt(directory, 'docs(work-items): [FEAT-1] dedans', inside)
     commitAt(directory, 'non rattaché, dedans', inside)
     commitAt(directory, 'docs(work-items): [FEAT-1] dehors', outside)
@@ -98,9 +99,9 @@ describe('window of the history', () => {
 
   it('dates de commit avec un décalage horaire : la fenêtre compare les instants, pas les textes [FEAT-90 AC-2]', () => {
     const directory = historyRepository()
-    const inside = { at: withOffset(beforeNow(30, -1), -5) }
-    const outside = { at: withOffset(beforeNow(30, 1), 5) }
-    assert.ok(inside.at < beforeNow(30) && outside.at > beforeNow(30), 'la fixture doit inverser l’ordre des textes')
+    const inside = { at: withOffset(beforeNow(90, -1), -5) }
+    const outside = { at: withOffset(beforeNow(90, 1), 5) }
+    assert.ok(inside.at < beforeNow(90) && outside.at > beforeNow(90), 'la fixture doit inverser l’ordre des textes')
     commitAt(directory, 'docs(work-items): [FEAT-1] dedans', inside)
     assert.equal(git(directory, 'log', '-1', '--format=%cI').trim(), inside.at, 'la fixture doit garder le décalage')
     commitAt(directory, 'non rattaché, dedans', inside)
@@ -119,6 +120,45 @@ describe('window of the history', () => {
     const { history } = historyOf(directory)
     assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] avant'])
     assert.deepEqual(unattachedSubjects(history), [])
+  })
+})
+
+describe('window of the history set by the project', () => {
+  // What the page and the model of a project of configuration `config` say of a work item active 10, 60 and 120 days ago.
+  function readHistory(config) {
+    const directory = historyRepository(config)
+    commitAt(directory, 'chore: outillage', inWindow)
+    for (const days of [120, 60, 10]) {
+      commitAt(directory, `docs(work-items): [FEAT-1] il y a ${days} jours`, { at: beforeNow(days) })
+    }
+    const html = historyPageOf(directory)
+    const problems = visibleText(sectionTitled(html, 'Incohérences'))
+
+    return {
+      historyDays: historyOf(directory).history.historyDays,
+      activeDaysAgo: [...visibleText(elementWith(html, 'data-history-of="FEAT-1"')).matchAll(/il y a (\d+) jours/g)].map(([, days]) => Number(days)),
+      header: visibleText(elementWith(html, 'data-column="history"')),
+      unattachedTitle: /Sans chantier \([^)]*\)/.exec(problems)?.[0],
+      ignoredSetting: /historyDays (\S+) ignoré/.exec(problems)?.[1],
+    }
+  }
+  const BY_DEFAULT = { historyDays: 90, activeDaysAgo: [10, 60], header: 'Historique 90 jours', unattachedTitle: 'Sans chantier (90 derniers jours)', ignoredSetting: undefined }
+
+  it('90 jours sans réglage, sinon le nombre de jours de historyDays : actions, en-tête de la colonne et titre « Sans chantier » [FEAT-151 AC-42]', () => {
+    assert.deepEqual(readHistory({}), BY_DEFAULT)
+    assert.deepEqual(readHistory({ historyDays: 180 }), {
+      historyDays: 180,
+      activeDaysAgo: [10, 60, 120],
+      header: 'Historique 180 jours',
+      unattachedTitle: 'Sans chantier (180 derniers jours)',
+      ignoredSetting: undefined,
+    })
+  })
+
+  it('historyDays qui n’est pas un entier strictement positif : 90 jours, et la valeur est signalée dans « Incohérences » [FEAT-151 AC-42]', () => {
+    for (const historyDays of [0, -30, 1.5, '180', null]) {
+      assert.deepEqual(readHistory({ historyDays }), { ...BY_DEFAULT, ignoredSetting: JSON.stringify(historyDays) })
+    }
   })
 })
 

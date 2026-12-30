@@ -125,7 +125,7 @@ describe('signatures of the history', () => {
   it('signature dans un commit dont le sujet nomme un autre chantier : montrée sous le chantier signé, commit ni rattaché à l’autre ni compté non rattaché [FEAT-90 AC-4, AC-10]', () => {
     const directory = historyRepository()
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
-    commitAt(directory, 'chore: brouillon', { at: beforeNow(40) })
+    commitAt(directory, 'chore: brouillon', { at: beforeNow(100) })
     writeSigned(directory, 'FEAT-1')
     const signed = commitAt(directory, 'docs(work-items): [FEAT-2] suite', { at: beforeNow(10) })
     const { history, model } = historyOf(directory)
@@ -233,7 +233,7 @@ describe('first commit of a decision', () => {
   }
   for (const [label, bringBack] of Object.entries(returns)) {
     it(`signature hors fenêtre ${label} dans la fenêtre : aucune signature montrée pour ce chantier [FEAT-90 AC-8]`, () => {
-      const { directory } = signedOnBranch(40)
+      const { directory } = signedOnBranch(100)
       bringBack(directory)
       const recent = signAt(directory, 'FEAT-2', 8)
       const { history } = historyOf(directory)

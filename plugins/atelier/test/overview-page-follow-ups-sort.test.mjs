@@ -125,6 +125,23 @@ describe('page of the overview: sort of the follow-ups by a header', () => {
     assert.deepEqual(statesSorted, [byProgress, byProgress.toReversed()])
   })
 
+  it('par Traitée par : « N° » suit le numéro du chantier, « ID » son type puis son numéro, les suites ouvertes à la fin dans les deux sens [FEAT-151 AC-37]', () => {
+    const resumedBy = (id, citer) => ({ ...openFollowUp(id, 'texte', '2026-11-20'), state: 'in-progress', by: [{ id: citer, state: 'in-progress', branches: [] }] })
+    const model = modelOf({
+      followUps: [openFollowUp('TEC-1/F1', 'texte', '2026-11-20'), resumedBy('TEC-1/F2', 'FEAT-74'), resumedBy('TEC-1/F3', 'FIX-8')],
+    })
+    const citersSorted = (key) => {
+      const table = followUpsOf(openPage(model))
+      return ['ascending', 'descending'].map(() => {
+        table.sortBy('Traitée par', key)
+        return table.shownIds().map((id) => table.cellsOf(id)['Traitée par'])
+      })
+    }
+
+    assert.deepEqual(citersSorted('N°'), [['FIX-8', 'FEAT-74', ''], ['FEAT-74', 'FIX-8', '']])
+    assert.deepEqual(citersSorted('ID'), [['FEAT-74', 'FIX-8', ''], ['FIX-8', 'FEAT-74', '']])
+  })
+
   it('« Créée le » montre la date de clôture du chantier d’origine et trie par elle, l’inconnue en dernier dans les deux sens [FEAT-151 AC-18]', () => {
     const table = openFollowUps()
     const shownDates = () => table.shownIds().map((id) => table.cellsOf(id)['Créée le'])

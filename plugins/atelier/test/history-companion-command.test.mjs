@@ -35,7 +35,7 @@ function emptyProject() {
 function clientProject() {
   const project = emptyProject()
   writeFileSync(join(project, 'README.md'), '# Client\n')
-  commitAt(project, 'chore: init', { at: beforeNow(60) })
+  commitAt(project, 'chore: init', { at: beforeNow(200) })
   publishMain(project)
   return project
 }
@@ -137,7 +137,7 @@ describe('bypasses of a project followed by a companion', () => {
   // Makes FEAT-1 name the branch feature/login of the project, out of the window.
   function nameLoginBranch(companion) {
     writeWorkItem(companion, { id: 'FEAT-1', status: 'draft', relations: { branch: 'feature/login' } })
-    commitAt(companion, 'docs(work-items): [FEAT-1] branche', { at: beforeNow(40) })
+    commitAt(companion, 'docs(work-items): [FEAT-1] branche', { at: beforeNow(100) })
   }
 
   it('débrayages du dépôt du projet rattachés par ses propres branches ; sans chantier quand sa propre branche par défaut les contient, même si sa branche locale du même nom est en retard [FEAT-90 AC-15]', () => {

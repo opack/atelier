@@ -43,10 +43,10 @@ function commitAt(directory, subject, options) {
 }
 
 // A repository on `main` with the configuration `config` and the draft work item FEAT-1, in one commit
-// made 60 days before NOW (outside the window).
+// made 200 days before NOW (outside the window, even set to 180 days).
 function historyRepository(config = {}) {
   const directory = temporaryDirectory('atelier-history-')
-  const old = { at: beforeNow(60) }
+  const old = { at: beforeNow(200) }
   gitAt(directory, old, 'init', '-q', '-b', 'main')
   mkdirSync(join(directory, '.claude'))
   writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', ...config }))

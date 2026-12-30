@@ -5,14 +5,14 @@ import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { openPage } from './helpers-overview-table.mjs'
 
 // Filters and search of the table of the open follow-ups: the script of the page is run on the generated
-// page, then the reader chooses and types.
+// page, then the reader clicks and types.
 
 describe('page of the overview: filters of the follow-ups', () => {
-  it('le champ propose les origines présentes par numéro, la liste les EPIC présents par numéro après un choix qui ne filtre pas, les compteurs les deux états [FEAT-143 AC-12]', () => {
+  it('les champs proposent les origines et les EPIC présents par numéro, les compteurs les deux états [FEAT-143 AC-12]', () => {
     const table = openFollowUps()
 
     assert.deepEqual(table.suggestions('Chantier d’origine').map(([id]) => id), ['TEC-1', 'FEAT-9', 'FEAT-14', 'FIX-22', 'SPIKE-30'])
-    assert.deepEqual(table.choices('EPIC').slice(1), ['EPIC-5', 'EPIC-12'])
+    assert.deepEqual(table.suggestions('EPIC').map(([id]) => id), ['EPIC-5', 'EPIC-12'])
     assert.deepEqual(table.counters().map(({ label }) => label).sort(), ['En cours', 'Ouverte'])
 
     table.clickCounter('En cours')
@@ -31,7 +31,7 @@ describe('page of the overview: filters of the follow-ups', () => {
 
   it('origine, EPIC, état et recherche se cumulent, avec le nombre de lignes sur le total [FEAT-143 AC-12]', () => {
     const byOrigin = (table) => table.typeIn('Chantier d’origine', 'FIX-22')
-    const byEpic = (table) => table.choose('EPIC', 'EPIC-12')
+    const byEpic = (table) => table.typeIn('EPIC', 'EPIC-12')
     const byState = (table) => table.clickCounter('Ouverte')
     const byWords = (table) => table.search('recherche')
     // Each filter of a group is left out in turn: every one of them counts.
@@ -82,11 +82,11 @@ describe('page of the overview: filters of the follow-ups', () => {
     assert.equal(table.saysNoResult(), false)
 
     table.typeIn('Chantier d’origine', 'FIX-22')
-    table.choose('EPIC', 'EPIC-5')
+    table.typeIn('EPIC', 'EPIC-5')
     assertShown(table, [])
     assert.equal(table.saysNoResult(), true)
 
-    table.release('EPIC')
+    table.typeIn('EPIC', '')
     assert.equal(table.saysNoResult(), false)
   })
 
@@ -98,7 +98,7 @@ describe('page of the overview: filters of the follow-ups', () => {
     table.clickCounter('Ouverte')
     assertShown(table, ['FEAT-9/F1', 'FEAT-14/F1', 'FIX-22/F3', 'FIX-22/F10', 'SPIKE-30/F1'])
     table.typeIn('Chantier d’origine', 'FIX-22')
-    table.choose('EPIC', 'EPIC-12')
+    table.typeIn('EPIC', 'EPIC-12')
     table.search('zone')
     assertShown(table, ['FIX-22/F10'])
 

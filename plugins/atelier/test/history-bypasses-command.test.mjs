@@ -74,8 +74,8 @@ describe('bypasses of the history', () => {
   it('débrayages du plus récent au plus ancien, seulement ceux de la fenêtre ; un débrayage compte dans l’activité de son chantier [FEAT-90 AC-11]', () => {
     const directory = historyRepository()
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
-    commitAt(directory, 'docs(work-items): [FEAT-2] spec', { at: beforeNow(40) })
-    bypassAt(directory, 'fix(page): [FEAT-1] hors fenêtre', 35)
+    commitAt(directory, 'docs(work-items): [FEAT-2] spec', { at: beforeNow(100) })
+    bypassAt(directory, 'fix(page): [FEAT-1] hors fenêtre', 95)
     bypassAt(directory, 'fix(page): [FEAT-1] ancien', 12)
     bypassAt(directory, 'sans identifiant, ancien', 11)
     commitAt(directory, 'fix(page): [FEAT-2] ordinaire', { at: beforeNow(8) })
@@ -126,7 +126,7 @@ describe('bypasses attached by the decisions of their commit', () => {
   it('l’identifiant du sujet passe avant les décisions du commit, qui passent avant la branche qui le contient [FEAT-90 AC-11]', () => {
     const directory = historyRepository()
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
-    commitAt(directory, 'docs(work-items): [FEAT-3] spec', { at: beforeNow(40) })
+    commitAt(directory, 'docs(work-items): [FEAT-3] spec', { at: beforeNow(100) })
     startBranch(directory, 'FEAT-1')
     writeSigned(directory, 'FEAT-2')
     bypassAt(directory, 'signe FEAT-2', 10)
@@ -225,7 +225,7 @@ describe('bypasses attached by the branch that contains their commit', () => {
   it('commitFormat null : un sujet sans « [<ID>] » ne rattache rien, la branche rattache toujours [FEAT-90 AC-11]', () => {
     const directory = historyRepository({ commitFormat: null })
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
-    commitAt(directory, 'brouillon', { at: beforeNow(40) })
+    commitAt(directory, 'brouillon', { at: beforeNow(100) })
     startBranch(directory, 'FEAT-1')
     bypassAt(directory, 'fix: FEAT-2 cité, correctif', 10)
     const { history } = historyOf(directory)

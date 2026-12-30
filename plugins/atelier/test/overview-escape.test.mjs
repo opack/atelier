@@ -38,9 +38,11 @@ function trappedModel() {
   return modelOf({
     referenceBranch: trapped('ref'),
     workItems: [
-      workItemOf('FEAT-20', { title: trapped('titre'), branch: trapped('branche'), location: trapped('emplacement'), dependsOn: [trapped('cible')] }),
+      // With a branch, the location is read in an attribute.
+      workItemOf('FEAT-20', { title: trapped('titre'), branch: trapped('branche'), location: trapped('survol'), dependsOn: [trapped('cible')] }),
       workItemOf('FIX-23', { title: trapped('clos'), status: 'done', step: 'done', closed: true, awaitingDelivery: true }),
-      workItemOf('FEAT-50', { title: trapped('prêt'), step: 'plan', state: 'ready' }),
+      // Without a branch, its location is shown.
+      workItemOf('FEAT-50', { title: trapped('prêt'), step: 'plan', state: 'ready', location: trapped('emplacement') }),
       workItemOf('FEAT-51', { step: 'plan', state: 'blocked', causes: [{ cause: 'not-found', dependency: trapped('dépendance') }] }),
     ],
     relations: [{ source: 'FEAT-20', relation: 'depends-on', target: trapped('cible'), targetKnown: false }],

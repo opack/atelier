@@ -32,6 +32,7 @@ function workItemOf(id, fields = {}) {
     origin: [],
     replaces: [],
     createdAt: null,
+    documents: { review: null, report: null },
     ...fields,
   }
 }
@@ -49,7 +50,7 @@ function modelOf(fields = {}) {
     ready: { ready: [], blocked: [], drafts: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
     followUps: [],
     problems: { duplicates: [], stale: [], bypasses: [], epicPlans: [], staleDays: 14, warnings: [] },
-    history: { since: '2026-11-08T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCommits: [], workItems: [], unattachedBypasses: [] },
+    history: { historyDays: 90, since: '2026-09-09T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCommits: [], workItems: [], unattachedBypasses: [] },
     unavailable: [],
     ...fields,
   }
@@ -96,10 +97,10 @@ function unfolded(html) {
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// The table rows (`<tr>`) of `html` whose visible text names `id` as a whole word.
+// The rows of the tables of `html`, headers left out, whose visible text names `id` as a whole word.
 function rowsNaming(html, id) {
   const word = new RegExp(`(^|[^A-Za-z0-9-])${escapeRegExp(id)}($|[^A-Za-z0-9-])`)
-  return (html.match(/<tr\b[\s\S]*?<\/tr>/gi) ?? []).filter((row) => word.test(visibleText(row)))
+  return (html.match(/<tr\b[\s\S]*?<\/tr>/gi) ?? []).filter((row) => /<td\b/i.test(row) && word.test(visibleText(row)))
 }
 
 // The visible text of the single row of `id` (fails when there is none or more than one).
@@ -109,7 +110,7 @@ function rowText(html, id) {
   return visibleText(rows[0])
 }
 
-// The title of each header of a row: its first text, which its sort buttons may follow.
+// The title of each header of a row: its first text, which its buttons may follow.
 const headerTitles = (rowHtml) => [...rowHtml.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)]
   .map(([, header]) => header.split(/<[^>]*>/).map(visibleText).find((text) => text !== '') ?? '')
 const cellTexts = (rowHtml) => [...rowHtml.matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((match) => visibleText(match[2]))

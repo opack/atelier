@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import {
-  chosenOption,
   descendantsOf,
   emit,
   INTERNAL,
@@ -20,7 +19,7 @@ import {
 } from './helpers-overview-nodes.mjs'
 import { decodeEntities } from './helpers-overview-page.mjs'
 
-export { chosenOption, isShown, isShownInSection }
+export { isShown, isShownInSection }
 
 // A small document read from the HTML of the overview page, to run its script under node (ADR 0034: no
 // test runs in a browser). What it offers behaves as in a browser; anything else fails and names what is
@@ -38,8 +37,7 @@ export { chosenOption, isShown, isShownInSection }
 //   shiftKey, not pressed; for the pointer and the focus, relatedTarget; for a key, key. It bubbles up to the window.
 // Selectors: those of helpers-overview-selectors.mjs. The nodes and the events: helpers-overview-nodes.mjs.
 //
-// For the tests: documentOf reads the page; click, clickWithMouse, chooseOption and typeText act as a reader
-// does, as do the gestures of helpers-overview-popup.mjs and helpers-overview-window.mjs; isShown, shownText and
+// For the tests: documentOf reads the page; click, clickWithMouse and typeText act as a reader does, as do the gestures of helpers-overview-popup.mjs and helpers-overview-window.mjs; isShown, shownText and
 // shownTexts say what the reader sees, isShownInSection what a tab shows once open.
 
 const VOID_TAGS = ['br', 'hr', 'img', 'input', 'link', 'meta']
@@ -158,20 +156,6 @@ export function clickWithMouse(element) {
   }
   if (isShown(pressed)) {
     emit(pressed, 'click', NO_MODIFIER_KEY)
-  }
-}
-
-// Choosing the option that is already chosen does nothing.
-export function chooseOption(select, text) {
-  const options = [...select.querySelectorAll('option')]
-  const option = options.find((candidate) => candidate.textContent.trim() === text)
-  assert.ok(option, `option « ${text} » absente : ${options.map((candidate) => candidate.textContent).join(' | ')}`)
-  assert.ok(isShown(select) && !select.disabled && !option.disabled, `option « ${text} » masquée ou désactivée`)
-
-  if (option !== chosenOption(select)) {
-    select[INTERNAL].chosen = option
-    emit(select, 'input')
-    emit(select, 'change')
   }
 }
 

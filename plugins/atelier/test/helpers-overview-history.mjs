@@ -20,7 +20,7 @@ export const bypassOf = (commit, ...reasons) => ({ commit, reasons })
 // A work item of `history.workItems`; `fields` replaces the empty defaults.
 export const activityOf = (id, fields = {}) => ({ id, decisions: [], bypasses: [], commits: [], ...fields })
 
-// A model whose `history` has `fields` in place of the defaults (30 days before 2026-12-08 18:30 UTC, no action).
+// A model whose `history` has `fields` in place of the defaults (90 days before 2026-12-08 18:30 UTC, no action).
 export function historyModelOf(fields = {}, modelFields = {}) {
   const { history } = modelOf()
   return modelOf({ workItems: [workItemOf('FEAT-20')], history: { ...history, ...fields }, ...modelFields })

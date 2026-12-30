@@ -7,10 +7,11 @@ import { focusOn, pressKey, removeFocus } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { openTabOf } from './helpers-overview-window.mjs'
 
-// The field of a work item, above the tables of the work items, of the follow-ups and of the relations: the list that it opens, and
-// the choice made in it with the mouse or the keyboard. Which rows a text keeps:
-// overview-page-work-items-filters.test.mjs, overview-page-follow-ups-filters.test.mjs and
-// overview-page-relations.test.mjs. How the list looks is checked in a browser.
+// The fields of the tables of the work items, of the follow-ups and of the relations: the list that each one opens,
+// and the choice made in it with the mouse or the keyboard. Which rows a text keeps:
+// overview-page-work-items-filters.test.mjs, overview-page-epic-field.test.mjs,
+// overview-page-follow-ups-filters.test.mjs and overview-page-relations.test.mjs. The frame that holds a field:
+// overview-page-column-filters.test.mjs. How the list looks is checked in a browser.
 
 const TITLES = { 'FIX-8': 'Affichage', 'FEAT-91': 'Popup', 'FEAT-92': 'Tri', 'TEC-101': 'Mesure de la page' }
 const ALL_CHOICES = Object.entries(TITLES)
@@ -75,6 +76,17 @@ describe('page of the overview: the list of the field of a work item', () => {
         assert.deepEqual(table.shownIds(), place.rowsOfFeat92, place.label)
         assert.equal(choices.isOpen(), false, place.label)
       }
+    }
+  })
+
+  it('chaque choix se lit « identifiant · titre », et n’écrit que l’identifiant dans le champ [FEAT-151 AC-38]', () => {
+    for (const place of [WORK_ITEMS, FOLLOW_UPS, RELATIONS]) {
+      const { choices } = open(place)
+
+      choices.pressArrow()
+      assert.deepEqual(choices.shownTexts(), ALL_CHOICES.map(([id, title]) => `${id} · ${title}`), place.label)
+      choices.choose('TEC-101')
+      assert.equal(choices.field.value, 'TEC-101', place.label)
     }
   })
 
@@ -178,7 +190,7 @@ describe('page of the overview: the list of the field of a work item', () => {
     assert.equal(field.getAttribute('aria-expanded'), 'false')
   })
 
-  it('dans le tableau des chantiers, la flèche ouvre la même liste, écrire la réduit, et un choix, au clic ou au clavier, remplit le champ et filtre le tableau [FEAT-151 AC-34]', () => {
+  it('dans le tableau des chantiers, la flèche ouvre la même liste, écrire la réduit, et un choix, au clic ou au clavier, remplit le champ, filtre le tableau et rend le focus au bouton de filtre [FEAT-151 AC-34]', () => {
     const WAYS_TO_CHOOSE = {
       clic: ({ choices }) => choices.choose('FEAT-92'),
       clavier: ({ document }) => ['ArrowDown', 'ArrowDown', 'Enter'].forEach((key) => pressKey(document, key)),
@@ -197,7 +209,7 @@ describe('page of the overview: the list of the field of a work item', () => {
       assert.equal(choices.field.value, 'FEAT-92', name)
       assert.deepEqual(table.shownIds(), WORK_ITEMS.rowsOfFeat92, name)
       assert.equal(choices.isOpen(), false, name)
-      assert.ok(document.activeElement === choices.field, `focus sorti du champ : ${name}`)
+      assert.ok(document.activeElement === table.filterButton('Identifiant'), `focus ailleurs que sur le bouton de filtre : ${name}`)
     }
   })
 })

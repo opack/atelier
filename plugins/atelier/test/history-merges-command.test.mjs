@@ -112,7 +112,7 @@ describe('merges of the history', () => {
 
   it('commit de fusion de la fenêtre qui apporte une clôture plus ancienne qu’elle : la fusion est montrée à ce commit [FEAT-90 AC-7]', () => {
     const directory = historyRepository()
-    workOnBranch(directory, 'FEAT-1', { signed: 45, closed: 40 })
+    workOnBranch(directory, 'FEAT-1', { signed: 105, closed: 100 })
     const merged = mergeBranch(directory, 'FEAT-1', 'commit de fusion', 5)
     const { history } = historyOf(directory)
     assert.deepEqual(kindsOf(history, 'FEAT-1'), [['merge', merged]])
@@ -135,8 +135,8 @@ describe('merges of the history', () => {
 
   it('chantier fusionné avant la fenêtre et retouché dedans : aucune fusion montrée, à côté d’un chantier fusionné dans la fenêtre [FEAT-90 AC-7]', () => {
     const directory = historyRepository()
-    workOnBranch(directory, 'FEAT-1', { signed: 50, closed: 45 })
-    mergeBranch(directory, 'FEAT-1', 'squash', 40)
+    workOnBranch(directory, 'FEAT-1', { signed: 110, closed: 105 })
+    mergeBranch(directory, 'FEAT-1', 'squash', 100)
     writeSigned(directory, 'FEAT-1', { status: 'done', body: 'Texte retouché.\n' })
     commitAt(directory, 'docs(work-items): [FEAT-1] retouche', { at: beforeNow(10) })
     const signature = workOnBranch(directory, 'FEAT-2', { signed: 9, closed: 8 })

@@ -62,20 +62,19 @@ function otherButtonsOf(table) {
 }
 
 describe('page of the overview: counters that filter a table', () => {
-  it('chaque tableau a un compteur par état, par type ou par relation, « EPIC » pour seule liste et « Réinitialiser » pour seul autre bouton [FEAT-151 AC-32, AC-36]', () => {
+  it('chaque tableau a un compteur par état, par type ou par relation, et « Réinitialiser » pour seul autre bouton ; celui des chantiers, un compteur des favoris [FEAT-151 AC-32, AC-36]', () => {
     const EVERY_STATE = ['Abandonné', 'Bloqué', 'Brouillon', 'Clos', 'En cours', 'Livré', 'Prêt', 'Signé']
     const EXAMPLES = [
-      { firstColumn: WORK_ITEMS, counters: [...EVERY_STATE, 'EPIC', 'FEAT', 'FIX', 'TEC'], lists: ['EPIC'] },
-      { firstColumn: FOLLOW_UPS, counters: ['Brouillon', 'Ouverte', 'Prêt'], lists: ['EPIC'] },
-      { firstColumn: UNATTACHED, counters: ['Débrayage', 'Fusion', 'Hors chantier'], lists: [] },
-      { firstColumn: RELATIONS, counters: ['a pour parent', 'dépend de', 'remplace'], lists: [] },
+      { firstColumn: WORK_ITEMS, counters: ['★ Favoris', ...EVERY_STATE, 'EPIC', 'FEAT', 'FIX', 'TEC'] },
+      { firstColumn: FOLLOW_UPS, counters: ['Brouillon', 'Ouverte', 'Prêt'] },
+      { firstColumn: UNATTACHED, counters: ['Débrayage', 'Fusion', 'Hors chantier'] },
+      { firstColumn: RELATIONS, counters: ['a pour parent', 'dépend de', 'remplace'] },
     ]
 
-    for (const { firstColumn, counters, lists } of EXAMPLES) {
+    for (const { firstColumn, counters } of EXAMPLES) {
       const table = openTable(firstColumn)
 
       assert.deepEqual(table.counters().map(({ label }) => label).sort(), [...counters].sort(), firstColumn)
-      assert.deepEqual([...table.section.querySelectorAll('select')].map(table.label), lists, firstColumn)
       assert.deepEqual(otherButtonsOf(table), ['Réinitialiser'], firstColumn)
     }
   })
@@ -160,7 +159,7 @@ describe('page of the overview: number of rows of a counter', () => {
     const typesAtOpening = { EPIC: 1, FEAT: 2, FIX: 2 }
     const EXAMPLES = [
       { firstColumn: WORK_ITEMS, narrow: () => {}, counts: { ...statesAtOpening, ...typesAtOpening } },
-      { firstColumn: WORK_ITEMS, narrow: (table) => table.choose('EPIC', 'EPIC-7'), counts: { 'En cours': 1, Prêt: 1, Livré: 1, FEAT: 2 } },
+      { firstColumn: WORK_ITEMS, narrow: (table) => table.typeIn('EPIC', 'EPIC-7'), counts: { 'En cours': 1, Prêt: 1, Livré: 1, FEAT: 2 } },
       { firstColumn: WORK_ITEMS, narrow: (table) => table.search('lenteur'), counts: { 'En cours': 1, Livré: 1, FEAT: 1, TEC: 1 } },
       { firstColumn: WORK_ITEMS, narrow: (table) => table.typeIn('Chantier', 'FEAT-25'), counts: { Livré: 1, FEAT: 1 } },
       { firstColumn: WORK_ITEMS, narrow: (table) => table.clickCounter('Livré'), counts: { ...statesAtOpening, FEAT: 1, TEC: 1 } },
@@ -210,7 +209,7 @@ describe('page of the overview: centered columns', () => {
 
   it('les colonnes courtes de chaque tableau, en-têtes compris, et elles seules [FEAT-151 AC-21]', () => {
     assertCentered(openTable(WORK_ITEMS), ['Identifiant', 'EPIC', 'Lot', 'État'])
-    assertCentered(openTable(FOLLOW_UPS), ['Suite', 'EPIC', 'État', 'Créée le'])
+    assertCentered(openTable(FOLLOW_UPS), ['Suite', 'EPIC', 'État', 'Traitée par', 'Créée le'])
     assertCentered(openTable(UNATTACHED), ['Date', 'Type', 'Commit', 'Auteur'])
     assertCentered(openTable(RELATIONS), ['Chantier', 'Relation', 'Chantier lié'])
 

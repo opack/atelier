@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { TEXTS } from '../lib/overview-page.mjs'
-import { isShown } from './helpers-overview-dom.mjs'
+import { isShown, shownText } from './helpers-overview-dom.mjs'
 import { ALL_IDS, assertShown, COLUMNS, displayOf, FOLLOW_UPS, followUpsInStates, followUpsOf, MODEL, openFollowUp, openFollowUps, WORK_ITEMS } from './helpers-overview-follow-ups.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
@@ -10,8 +10,8 @@ import { openPage, tableReader } from './helpers-overview-table.mjs'
 // of the work items. Its sort: overview-page-follow-ups-sort.test.mjs; its filters:
 // overview-page-follow-ups-filters.test.mjs.
 
-const LISTS = ['EPIC']
-const SORT_BUTTONS = ['N°', 'ID', 'EPIC', 'Texte', 'État', 'Créée le']
+const FIELDS = ['Chantier d’origine', 'EPIC']
+const SORT_BUTTONS = ['N°', 'ID', 'EPIC', 'Texte', 'État', 'N°', 'ID', 'Créée le']
 
 const workItemsOf = (document) => tableReader(document, 'Identifiant')
 
@@ -61,16 +61,16 @@ describe('page of the overview: content of the table of the follow-ups', () => {
     }
   })
 
-  it('l’état d’une suite en cours nomme chaque chantier qui la traite, sans ses branches [FEAT-143 AC-12]', () => {
+  it('« Traitée par » nomme chaque chantier qui traite la suite, sans ses branches, et rien pour une suite ouverte [FEAT-143 AC-12]', () => {
     const table = openFollowUps()
-    const stateOf = (id) => table.cellsOf(id)['État']
-
-    assert.equal(stateOf('FEAT-9/F1'), 'Ouverte')
-    assert.match(stateOf('FIX-22/F2'), /^En cours\b.*FEAT-41\b/)
-    assert.match(stateOf('TEC-1/F2'), /^En cours\b.*FEAT-40\b.*FEAT-41\b/)
-    for (const id of ['FIX-22/F2', 'TEC-1/F2']) {
-      assert.doesNotMatch(stateOf(id), /feat\/|branche de référence/)
+    const stateAndCiters = (id) => {
+      const cells = table.cellsOf(id)
+      return [cells['État'], cells['Traitée par']]
     }
+
+    assert.deepEqual(stateAndCiters('FEAT-9/F1'), ['Ouverte', ''])
+    assert.deepEqual(stateAndCiters('FIX-22/F2'), ['En cours', 'FEAT-41'])
+    assert.deepEqual(stateAndCiters('TEC-1/F2'), ['En cours', 'FEAT-40 FEAT-41'])
   })
 
   it('l’état d’une suite reprise porte le libellé de celui du chantier, « Ouverte » pour celle que personne ne reprend [FEAT-151 AC-17]', () => {
@@ -88,16 +88,13 @@ describe('page of the overview: content of the table of the follow-ups', () => {
     const table = followUpsOf(openPage(modelOf({ followUps })))
 
     for (const { id, state } of followUps) {
-      // Not `\b`, which does not see the end of a word after « é ».
-      assert.match(table.cellsOf(id)['État'], new RegExp(`^${LABELS[state]}( |$)`), state)
+      assert.equal(table.cellsOf(id)['État'], LABELS[state], state)
     }
   })
 
-  it('l’état est une pastille, puis le chantier qui reprend la suite, sans sa branche ; à plusieurs, une liste à puces où chacun a la sienne [FEAT-151 AC-17]', () => {
+  it('l’état n’est qu’une pastille ; le chantier qui reprend la suite est cité dans « Traitée par », sans pastille ni branche, dans une liste à puces quand ils sont plusieurs [FEAT-151 AC-17]', () => {
     const DRAFT = { id: 'FEAT-50', state: 'draft', branches: ['feat/FEAT-50-x'] }
     const IN_PROGRESS = { id: 'FEAT-51', state: 'in-progress', branches: [] }
-    const DRAFT_PILL = ['Brouillon', 'state-draft']
-    const IN_PROGRESS_PILL = ['En cours', 'state-in-progress']
     const table = followUpsOf(openPage(modelOf({
       workItems: [workItemOf('FEAT-50', { status: 'draft', step: 'draft' }), workItemOf('FEAT-51')],
       followUps: [
@@ -106,16 +103,19 @@ describe('page of the overview: content of the table of the follow-ups', () => {
         { ...openFollowUp('FIX-1/F3', 'texte', '2026-11-20'), state: 'in-progress', by: [DRAFT, IN_PROGRESS] },
       ],
     })))
-    const [open, resumedByOne, resumedByTwo] = ['FIX-1/F1', 'FIX-1/F2', 'FIX-1/F3'].map((id) => table.cell(id, 'État'))
-    const listItems = [...resumedByTwo.querySelectorAll('li')].map((item) => [item.querySelector('a').textContent, pillsIn(item)])
+    const EXPECTED = [
+      { id: 'FIX-1/F1', pill: ['Ouverte', 'state-open'], citers: '', listed: [] },
+      { id: 'FIX-1/F2', pill: ['Brouillon', 'state-draft'], citers: 'FEAT-50', listed: [] },
+      { id: 'FIX-1/F3', pill: ['En cours', 'state-in-progress'], citers: 'FEAT-50 FEAT-51', listed: ['FEAT-50', 'FEAT-51'] },
+    ]
 
-    assert.deepEqual(pillsIn(open), [['Ouverte', 'state-open']])
-    assert.deepEqual(pillsIn(resumedByOne), [DRAFT_PILL])
-    assert.equal(table.cellsOf('FIX-1/F2')['État'], 'Brouillon FEAT-50')
-    assert.deepEqual(pillsIn(resumedByTwo), [IN_PROGRESS_PILL, DRAFT_PILL, IN_PROGRESS_PILL])
-    assert.deepEqual(listItems, [['FEAT-50', [DRAFT_PILL]], ['FEAT-51', [IN_PROGRESS_PILL]]])
+    for (const { id, pill, citers, listed } of EXPECTED) {
+      const [state, resumedBy] = ['État', 'Traitée par'].map((column) => table.cell(id, column))
+      const listItems = [...resumedBy.querySelectorAll('li')].map((item) => item.textContent.trim())
 
-    assert.equal(open.querySelectorAll('li').length + resumedByOne.querySelectorAll('li').length, 0, 'liste à puces sans plusieurs chantiers')
+      assert.deepEqual([shownText(state), pillsIn(state)], [pill[0], [pill]], id)
+      assert.deepEqual([shownText(resumedBy), pillsIn(resumedBy), listItems], [citers, [], listed], id)
+    }
     assert.doesNotMatch(table.section.textContent, /feat\//)
   })
 
@@ -139,14 +139,14 @@ describe('page of the overview: content of the table of the follow-ups', () => {
     assert.deepEqual(colorsIn(followUpsOf(document), 'Suite', followUps), [null, ...workItemColors])
   })
 
-  it('un état qui contient du HTML se lit tel quel dans les pastilles, sans rien interpréter [FEAT-151 AC-23]', () => {
+  it('un état qui contient du HTML se lit tel quel dans la pastille, sans rien interpréter [FEAT-151 AC-23]', () => {
     const trap = '"></span><img src=x onerror="FEAT-86"> & fin'
     const document = openPage(modelOf({
       followUps: [{ ...openFollowUp('FIX-1/F1', 'texte', '2026-11-20'), state: trap, by: ['FEAT-50', 'FEAT-51'].map((id) => ({ id, state: trap, branches: [] })) }],
     }))
     const pillTexts = pillsIn(followUpsOf(document).cell('FIX-1/F1', 'État')).map(([text]) => text)
 
-    assert.deepEqual(pillTexts, [trap, trap, trap])
+    assert.deepEqual(pillTexts, [trap])
     assert.equal(document.querySelectorAll('img, [onerror]').length, 0)
   })
 
@@ -166,14 +166,14 @@ describe('page of the overview: the table of the follow-ups beside the one of th
 
     const workItemsAtOpening = displayOf(workItems)
     followUps.sortBy('EPIC')
-    followUps.choose('EPIC', 'EPIC-12')
+    followUps.typeIn('EPIC', 'EPIC-12')
     followUps.search('recherche')
     assertShown(followUps, ['FIX-22/F10', 'FIX-22/F2', 'FEAT-14/F1'])
     assert.deepEqual(displayOf(workItems), workItemsAtOpening)
 
     const followUpsFiltered = displayOf(followUps)
     workItems.sortBy('Titre')
-    workItems.choose('EPIC', 'EPIC-7')
+    workItems.typeIn('EPIC', 'EPIC-7')
     workItems.search('mesure')
     assert.deepEqual(workItems.shownIds(), ['FEAT-40'])
     assert.deepEqual(displayOf(followUps), followUpsFiltered)
@@ -222,7 +222,7 @@ describe('page of the overview: the table of the follow-ups beside the one of th
 
 describe('page of the overview: table of the follow-ups with and without its script', () => {
   const readWith = (withScript) => followUpsOf(openPage(MODEL, { withScript }))
-  const barOf = (table) => [...LISTS.map(table.list), table.suggestionField('Chantier d’origine'), table.searchField(), table.resetButton()]
+  const barOf = (table) => [table.searchField(), table.resetButton()]
 
   it('sans le script, toutes les suites sont là, sans texte d’absence de résultat [FEAT-143 AC-12]', () => {
     const table = readWith(false)
@@ -231,27 +231,27 @@ describe('page of the overview: table of the follow-ups with and without its scr
     assert.equal(table.saysNoResult(), false)
   })
 
-  it('la barre de filtres est masquée et les boutons de tri désactivés tant que le script n’a pas tourné [FEAT-143 AC-12]', () => {
+  it('la barre de filtres et les champs sont masqués et les boutons de tri désactivés tant que le script n’a pas tourné [FEAT-143 AC-12]', () => {
     for (const withScript of [false, true]) {
       const table = readWith(withScript)
       const activeButtons = COLUMNS.flatMap(table.sortButtons).filter((button) => !button.disabled).map((button) => button.textContent.trim())
       const shownControls = barOf(table).filter(isShown)
 
       assert.deepEqual(activeButtons, withScript ? SORT_BUTTONS : [])
-      assert.equal(shownControls.length, withScript ? LISTS.length + 3 : 0)
+      assert.equal(shownControls.length, withScript ? 2 : 0)
+      assert.deepEqual(FIELDS.map(table.suggestionField).filter(isShown), [])
     }
   })
 
-  it('chaque liste, le champ d’origine et la recherche ont une étiquette, et aucun id n’est en double dans la page [FEAT-143 AC-12]', () => {
+  it('les champs et la recherche ont une étiquette, et aucun id n’est en double dans la page [FEAT-143 AC-12]', () => {
     const document = openPage({ ...MODEL, relations: [{ source: 'FEAT-40', relation: 'depends-on', target: 'FEAT-41', targetKnown: true }] })
     const table = followUpsOf(document)
-    const listLabels = [...table.section.querySelectorAll('select')].map(table.label)
-    const fieldLabels = [...table.section.querySelectorAll('input')].map(table.label)
+    const searchLabel = table.label(table.searchField())
+    const fieldLabels = [...table.section.querySelectorAll('input, select')].map(table.label).filter((label) => label !== searchLabel)
     const ids = [...document.querySelectorAll('[id]')].map((element) => element.getAttribute('id'))
 
-    assert.deepEqual(listLabels.sort(), [...LISTS].sort())
-    assert.ok(fieldLabels.includes('Chantier d’origine'), fieldLabels.join(' | '))
-    assert.notEqual(table.label(table.searchField()), '')
+    assert.deepEqual(fieldLabels.sort(), FIELDS)
+    assert.notEqual(searchLabel, '')
     assert.deepEqual(ids.filter((id, index) => ids.indexOf(id) !== index), [])
   })
 })

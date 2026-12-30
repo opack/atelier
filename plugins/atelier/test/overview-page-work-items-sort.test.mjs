@@ -6,7 +6,9 @@ import { openPage, openWorkItems, tableReader } from './helpers-overview-table.m
 // Sort of the table of the work items by its headers: the script of the page is run on the generated
 // page, then the headers are clicked as a reader does.
 
-const COLUMNS = ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Historique', 'Avancement', 'Causes', 'Branche']
+const COLUMNS = ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Historique', 'Avancement', 'Causes', 'Branche', 'Documents']
+// Every column sorts but the last one, whose cells hold links.
+const SORTED_COLUMNS = COLUMNS.slice(0, -1)
 const CLOSED = { status: 'done', step: 'done', closed: true }
 const UNREADABLE = { step: 'unreadable', unreadable: { file: 'docs/work-items/FEAT-1-x/spec.md', key: 'language', value: 'de' } }
 
@@ -216,11 +218,11 @@ describe('page of the overview: headers of the table of the work items', () => {
   const model = modelOf({ workItems: [workItemOf('FEAT-1')] })
   const buttonTexts = (buttons) => buttons.map((button) => button.textContent.trim())
 
-  it('chaque en-tête porte le nom de la colonne sur son bouton de tri, ou devant les siens pour Identifiant, dans une cellule qui porte aria-sort [FEAT-143 AC-22]', () => {
+  it('chaque en-tête porte le nom de la colonne sur son bouton de tri, devant les siens pour Identifiant, ou seul pour Documents, dans une cellule qui porte aria-sort [FEAT-143 AC-22]', () => {
     const table = tableReader(openPage(model, { withScript: false }), 'Identifiant')
 
     assert.deepEqual([...table.headers.keys()], COLUMNS)
-    assert.deepEqual(COLUMNS.map((column) => buttonTexts(table.sortButtons(column))), [['N°', 'ID'], ...COLUMNS.slice(1).map((column) => [column])])
+    assert.deepEqual(COLUMNS.map((column) => buttonTexts(table.sortButtons(column))), [['N°', 'ID'], ...SORTED_COLUMNS.slice(1).map((column) => [column]), []])
     assert.deepEqual(table.sorts(), COLUMNS.map(() => 'none'))
   })
 
@@ -229,7 +231,7 @@ describe('page of the overview: headers of the table of the work items', () => {
       const table = tableReader(openPage(model, { withScript }), 'Identifiant')
       const disabledButtons = COLUMNS.flatMap(table.sortButtons).filter((button) => button.disabled)
 
-      assert.deepEqual(buttonTexts(disabledButtons), withScript ? [] : ['N°', 'ID', ...COLUMNS.slice(1)])
+      assert.deepEqual(buttonTexts(disabledButtons), withScript ? [] : ['N°', 'ID', ...SORTED_COLUMNS.slice(1)])
     }
   })
 })

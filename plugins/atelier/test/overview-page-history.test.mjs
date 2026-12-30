@@ -7,13 +7,13 @@ import { elementWith, foldedBlocks, sectionTitled, unfolded, visibleText, workIt
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { tabsReader } from './helpers-overview-tabs.mjs'
 
-// The history in the page of the overview (FEAT-90): its window above the table of the work items, the block of
+// The history in the page of the overview (FEAT-90): its window in the header of its column, the block of
 // each work item, and what has no work item, at the end of « Incohérences ». Rendered from a given model
 // (`history` of the contract), without a repository. The column and the panel that show a block:
 // overview-page-history-panel.test.mjs.
 
 const PROBLEMS = 'Incohérences'
-const UNATTACHED = 'Sans chantier (30 derniers jours)'
+const UNATTACHED = 'Sans chantier (90 derniers jours)'
 
 const TOOLING_COMMIT = commitOf('2026-12-03T10:00:00.000Z', { subject: 'chore: outillage', kind: 'other' })
 
@@ -37,18 +37,26 @@ function unattachedText(html) {
 // What the page says above the table of the work items, without unfolding.
 const textAboveTable = (html) => workItemsTable(unfolded(html)).textAbove
 
+// The window in the header of the column « Historique »: what it shows, and what its title adds on hover.
+function windowInHeader(fields) {
+  const header = tableReader(openPage(historyModelOf(fields)), 'Identifiant').headers.get('Historique')
+  const titled = header.querySelector('[title]')
+  assert.ok(titled, `aucun titre au survol dans l’en-tête : ${shownText(header)}`)
+
+  return { shown: shownText(header), onHover: titled.getAttribute('title') }
+}
+
 // What the block of FEAT-20 shows without unfolding, when `decision` is its only action.
 const decisionText = (decision) => visibleText(unfolded(blockOf(pageOf({ workItems: [activityOf('FEAT-20', { decisions: [decision] })] }), 'FEAT-20')))
 
 const occurrences = (text, part) => text.split(part).length - 1
 
 describe('history of the page: window and counts', () => {
-  it('aucune section n’est consacrée à l’historique, dont les bornes se lisent au-dessus du tableau des chantiers [FEAT-90 AC-16]', () => {
-    const html = pageOf()
-    const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((match) => visibleText(match[1]))
+  it('aucune section n’est consacrée à l’historique, dont les bornes se lisent au survol de l’en-tête de sa colonne [FEAT-90 AC-16]', () => {
+    const headings = [...pageOf().matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((match) => visibleText(match[1]))
     const place = headings.indexOf(PROBLEMS)
     assert.deepEqual(headings.slice(place), [PROBLEMS, 'Relations', 'À propos'], headings.join(' | '))
-    assertInOrder(textAboveTable(html), ['2026-11-08', '2026-12-08'])
+    assertInOrder(windowInHeader({}).onHover, ['2026-09-09', '2026-12-08'])
   })
 
   it('sans aucune action, ni bloc ni nombre de commits non rattachés [FEAT-90 AC-16]', () => {
@@ -67,6 +75,17 @@ describe('history of the page: window and counts', () => {
       assert.match(unattachedText(pageOf({ ...shown, unattachedCommits: [TOOLING_COMMIT] })), /chore: outillage/)
     }
     assert.deepEqual(problemTitles(pageOf({ workItems, unattachedCommits: [] })), [])
+  })
+})
+
+describe('history of the page: a window set by the project', () => {
+  it('le nombre de jours du modèle se lit dans l’en-tête de la colonne et dans le titre « Sans chantier » [FEAT-151 AC-8, AC-42]', () => {
+    const fields = { historyDays: 180, since: '2026-06-11T18:30:00.000Z', unattachedCommits: [TOOLING_COMMIT] }
+    const { shown, onHover } = windowInHeader(fields)
+
+    assert.equal(shown, 'Historique 180 jours')
+    assertInOrder(onHover, ['2026-06-11', '2026-12-08'])
+    assert.deepEqual(problemTitles(pageOf(fields)), ['Sans chantier (180 derniers jours)'])
   })
 })
 
@@ -225,9 +244,10 @@ describe('history of the page: incomplete history, merges not available', () => 
     assert.doesNotMatch(visibleText(pageOf({ workItems })), /non disponible/i)
   })
 
-  it('la période et ses mentions se lisent au-dessus du tableau sans rien ouvrir ; historique complet, la période seule [FEAT-151 AC-9]', () => {
+  it('ses mentions se lisent au-dessus du tableau sans rien ouvrir, et rien quand il est complet ; la période se lit toujours dans l’en-tête de la colonne, ses dates au survol [FEAT-151 AC-9]', () => {
     const INCOMPLETE = /historique incomplet/i
     const NO_MERGES = /fusions non disponibles/i
+    const ABOUT_HISTORY = /historique|fusions/i
     const EXAMPLES = [
       { fields: {}, mentions: [] },
       { fields: { incomplete: true }, mentions: [INCOMPLETE] },
@@ -239,8 +259,12 @@ describe('history of the page: incomplete history, merges not available', () => 
       const table = openPage(historyModelOf(fields)).querySelector('[data-table]')
       const [aboveTable] = shownText(table.closest('section')).split(shownText(table))
 
-      assertInOrder(aboveTable, ['2026-11-08', '2026-12-08'])
       assert.deepEqual([INCOMPLETE, NO_MERGES].filter((mention) => mention.test(aboveTable)), mentions, aboveTable)
+      assert.equal(ABOUT_HISTORY.test(aboveTable), mentions.length > 0, aboveTable)
+
+      const { shown, onHover } = windowInHeader(fields)
+      assert.equal(shown, 'Historique 90 jours')
+      assertInOrder(onHover, ['2026-09-09', '2026-12-08'])
     }
     assert.equal(textAboveTable(pageOf()), textAboveTable(pageOf({ workItems })), 'texte différent avec et sans action')
   })

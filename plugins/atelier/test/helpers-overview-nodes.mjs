@@ -153,7 +153,8 @@ export class TestElement {
 }
 
 export class TestLink extends TestElement {
-  get hash() { return this.getAttribute('href') ?? '' }
+  // The part of its address from `#`: empty for a link to a file.
+  get hash() { return /#.*$/.exec(this.getAttribute('href') ?? '')?.[0] ?? '' }
 
   click() {
     if (emit(this, 'click', NO_MODIFIER_KEY)) {

@@ -98,14 +98,14 @@ describe('page of the overview: following a link to a hidden work item', () => {
     }
   })
 
-  it('vers un chantier masqué par une liste, un compteur ou la recherche : filtres et recherche sont vidés, les clos restent masqués [FEAT-143 AC-14]', () => {
+  it('vers un chantier masqué par le champ « EPIC », un compteur ou la recherche : filtres et recherche sont vidés, les clos restent masqués [FEAT-143 AC-14]', () => {
     const EXAMPLES = {
-      'liste EPIC': (table) => table.choose('EPIC', 'EPIC-2'),
+      'champ « EPIC »': (table) => table.typeIn('EPIC', 'EPIC-2'),
       'compteur d’un type': (table) => table.clickCounter('FIX'),
       'compteur d’un état': (table) => table.clickCounter('Livré'),
       recherche: (table) => table.search('lenteur'),
-      'liste et recherche': (table) => {
-        table.choose('EPIC', 'EPIC-2')
+      'champ et recherche': (table) => {
+        table.typeIn('EPIC', 'EPIC-2')
         table.search('lenteur')
       },
     }
@@ -167,7 +167,7 @@ describe('page of the overview: following a link to a hidden work item', () => {
   it('depuis le tableau lui-même, l’EPIC d’une ligne filtrée sur cet EPIC [FEAT-143 AC-14]', () => {
     const { document, workItems, follow } = open()
 
-    workItems.choose('EPIC', 'EPIC-2')
+    workItems.typeIn('EPIC', 'EPIC-2')
     assert.deepEqual(workItems.shownIds(), ['FEAT-20', 'FIX-21'])
     follow('EPIC-2', workItems.cell('FEAT-20', 'EPIC'))
     assertReached(document, 'EPIC-2')
@@ -190,7 +190,7 @@ describe('page of the overview: following a link to a hidden work item', () => {
 describe('page of the overview: what following a link leaves as it is', () => {
   it('vers une ligne déjà visible, ses filtres, sa recherche et ses clos masqués ne changent pas [FEAT-143 AC-14]', () => {
     const EXAMPLES = [
-      { id: 'FIX-21', filter: (table) => table.choose('EPIC', 'EPIC-2') },
+      { id: 'FIX-21', filter: (table) => table.typeIn('EPIC', 'EPIC-2') },
       { id: 'FEAT-32', filter: (table) => table.clickCounter('Livré') },
       { id: 'FEAT-31', filter: (table) => table.search('compteurs') },
     ]
@@ -209,7 +209,7 @@ describe('page of the overview: what following a link leaves as it is', () => {
   it('l’autre tableau garde ses filtres, sa recherche et son tri, dans les deux sens [FEAT-143 AC-14]', () => {
     const { document, workItems, followUps, follow } = open()
     for (const table of [workItems, followUps]) {
-      table.choose('EPIC', 'EPIC-2')
+      table.typeIn('EPIC', 'EPIC-2')
       table.sortBy('EPIC')
     }
     workItems.search('lenteur')
@@ -229,9 +229,9 @@ describe('page of the overview: what following a link leaves as it is', () => {
 })
 
 describe('page of the overview: following a link to a follow-up', () => {
-  it('vers une suite masquée par une liste, par le champ d’origine ou par la recherche : filtres et recherche sont vidés, toutes les suites montrées [FEAT-143 AC-14]', () => {
+  it('vers une suite masquée par un champ ou par la recherche : filtres et recherche sont vidés, toutes les suites montrées [FEAT-143 AC-14]', () => {
     const EXAMPLES = {
-      liste: (table) => table.choose('EPIC', 'EPIC-2'),
+      'champ « EPIC »': (table) => table.typeIn('EPIC', 'EPIC-2'),
       'champ d’origine': (table) => table.typeIn('Chantier d’origine', 'FEAT-32'),
       recherche: (table) => table.search('zone'),
     }

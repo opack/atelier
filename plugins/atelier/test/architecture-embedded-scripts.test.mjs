@@ -6,11 +6,11 @@ import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { modelOf, pageScripts } from './helpers-overview-page.mjs'
 import { workItemOf } from './helpers-overview-page.mjs'
 import { activityOf, commitOf, historyModelOf, historyReader } from './helpers-overview-history.mjs'
-import { followUpsOf, openFollowUp } from './helpers-overview-follow-ups.mjs'
+import { click, clickWithMouse, isShown } from './helpers-overview-dom.mjs'
 import { focusOn, hover, popupContent, popupOf, pressKey } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
 import { tabsReader } from './helpers-overview-tabs.mjs'
-import { goBack } from './helpers-overview-window.mjs'
+import { browserStorage, goBack } from './helpers-overview-window.mjs'
 import { readSource } from './helpers.mjs'
 
 // Rules of the JavaScript embedded in the overview page (ADR 0034): it comes from the modules
@@ -38,13 +38,14 @@ const EXAMPLES = {
     startChoices: (startChoices) => {
       // The list follows the rule of words of the tables, whose script filters the rows on what the field holds.
       const tableHelpers = embeddedModules.get('overview-table-script.mjs').exported
-      const followUps = ['FEAT-91/F1', 'FEAT-92/F1', 'TEC-101/F1'].map((id) => openFollowUp(id, 'texte', '2026-11-20'))
-      const document = openPage(modelOf({ followUps }), { withScript: false })
-      const table = followUpsOf(document)
+      // The field of the relations is not in the frame of a column, which another module opens.
+      const relations = ['FEAT-91', 'FEAT-92', 'TEC-101'].map((source) => ({ source, relation: 'depends-on', target: 'FIX-8', targetKnown: true }))
+      const document = openPage(modelOf({ relations }), { withScript: false })
+      const table = tableReader(document, 'Chantier')
       tableHelpers.startTable(table.section.querySelector('[data-table]'), tableHelpers)
       startChoices(document, tableHelpers)
 
-      const choices = table.choicesOf('Chantier d’origine')
+      const choices = table.choicesOf('Chantier')
       const actions = [
         () => choices.pressArrow(),
         () => choices.type('feat-9'),
@@ -59,6 +60,45 @@ const EXAMPLES = {
         act()
         return { choices: choices.shownIds(), active: choices.activeId(), typed: choices.field.value, rows: table.shownIds() }
       })
+    },
+  },
+  'overview-column-filters-script.mjs': {
+    startColumnFilters: (startColumnFilters) => {
+      const workItems = [workItemOf('FEAT-20', { parent: ['EPIC-1'] })]
+      const document = openPage(modelOf({ workItems }), { withScript: false })
+      startColumnFilters(document)
+
+      const table = tableReader(document, 'Identifiant')
+      const fields = ['Chantier', 'EPIC'].map(table.suggestionField)
+      const actions = [
+        () => clickWithMouse(table.filterButton('Identifiant')),
+        () => clickWithMouse(table.filterButton('EPIC')),
+        () => pressKey(document, 'Escape'),
+        () => clickWithMouse(table.filterButton('EPIC')),
+        () => clickWithMouse(document.querySelector('h2')),
+      ]
+      return actions.map((act) => {
+        act()
+        return { shown: fields.map(isShown), focused: fields.indexOf(document.activeElement) }
+      })
+    },
+  },
+  'overview-favorites-script.mjs': {
+    startFavorites: (startFavorites) => {
+      const workItems = ['FEAT-20', 'FEAT-9'].map((id) => workItemOf(id))
+      const storage = browserStorage()
+      // Starts the stars of the page, presses the one of `id`, and returns the starred work items.
+      const starredAfterPressing = (id) => {
+        const document = openPage(modelOf({ workItems }), { withScript: false, storage })
+        startFavorites(document)
+        const table = tableReader(document, 'Identifiant')
+        const starOf = (workItemId) => table.cell(workItemId, 'Identifiant').querySelector('button[aria-pressed]')
+
+        click(starOf(id))
+        return workItems.map((item) => item.id).filter((workItemId) => starOf(workItemId).getAttribute('aria-pressed') === 'true')
+      }
+
+      return ['FEAT-20', 'FEAT-9', 'FEAT-20'].map(starredAfterPressing)
     },
   },
   'overview-history-script.mjs': {
@@ -142,20 +182,24 @@ const EXAMPLES = {
       return [null, ...sorts].map((sort) => sortRows(rows, sort))
     },
     isRowShown: (isRowShown, helpers) => {
-      const open = { filterValues: { state: ['ready'], epic: ['EPIC-1', 'EPIC-2'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', closed: false, workItems: [['FEAT-1', 'Revue']] }
-      const closed = { filterValues: { state: ['delivered'], epic: [], type: ['FIX'] }, searchedText: 'FIX-2 Revue', closed: true, workItems: [['FIX-2', 'Revue']] }
-      const noFilter = { filters: { state: [], epic: [], type: [] }, query: '', workItem: '' }
+      const epics = [['EPIC-1', 'Vue'], ['EPIC-2', 'Page']]
+      const open = { filterValues: { favorite: [], state: ['ready'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', closed: false, workItems: [['FEAT-1', 'Revue']], epics }
+      const closed = { filterValues: { favorite: ['yes'], state: ['delivered'], type: ['FIX'] }, searchedText: 'FIX-2 Revue', closed: true, workItems: [['FIX-2', 'Revue']], epics }
+      const noFilter = { filters: { favorite: [], state: [], type: [] }, query: '', workItem: '', epic: '' }
       const displays = [
         noFilter,
         { ...noFilter, query: 'revue' },
         { ...noFilter, workItem: 'FIX-2' },
-        ...[{ state: ['ready', 'delivered'] }, { epic: ['EPIC-2'] }, { type: ['FIX'] }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
+        { ...noFilter, epic: 'page' },
+        ...[{ favorite: ['yes'] }, { state: ['ready', 'delivered'] }, { type: ['FIX'] }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
       ]
       return displays.map((display) => [open, closed].map((row) => isRowShown(row, display, helpers)))
     },
     startTable: (startTable, helpers) => {
       const workItems = [workItemOf('FEAT-20', { parent: ['EPIC-1'], lot: 2 }), workItemOf('FEAT-9'), workItemOf('FIX-23', { status: 'done' })]
       const document = openPage(modelOf({ workItems }), { withScript: false })
+      // Opens the frame of the field « EPIC », which filters the rows.
+      embeddedModules.get('overview-column-filters-script.mjs').exported.startColumnFilters(document)
       startTable(document.querySelector('[data-table]'), helpers)
 
       const table = tableReader(document, 'Identifiant')
@@ -165,7 +209,7 @@ const EXAMPLES = {
         () => table.clickCounter('Livré'),
         () => table.clickCounter('FIX'),
         () => table.clickCounter('Livré'),
-        () => table.choose('EPIC', 'EPIC-1'),
+        () => table.typeIn('EPIC', 'EPIC-1'),
         () => table.search('zzz'),
         () => table.reset(),
       ]

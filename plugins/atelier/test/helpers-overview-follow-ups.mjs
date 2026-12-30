@@ -5,7 +5,7 @@ import { openTabOf } from './helpers-overview-window.mjs'
 
 // Shared by the tests of the table of the open follow-ups: the page given to them, and what its reader sees.
 
-const COLUMNS = ['Suite', 'EPIC', 'Texte', 'État', 'Créée le']
+const COLUMNS = ['Suite', 'EPIC', 'Texte', 'État', 'Traitée par', 'Créée le']
 const DONE = { status: 'done', step: 'done', closed: true }
 
 const openFollowUp = (id, text, closedAt) => ({ id, origin: id.split('/')[0], text, state: 'open', closedAt, by: [] })
@@ -64,7 +64,6 @@ function displayOf(table) {
     ids: table.shownIds(),
     result: table.result(),
     sorts: table.sorts(),
-    choices: [...table.section.querySelectorAll('select')].map((select) => select.value),
     pressed: table.pressedCounters(),
     typed: [...table.section.querySelectorAll('input')].map((input) => input.value),
   }

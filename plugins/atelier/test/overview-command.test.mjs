@@ -7,7 +7,7 @@ import { commitAll, overviewOf, overviewWorld, run } from './helpers-overview.mj
 // repository. The keys and the codes are the contract (ADR 0024).
 
 const TOP_LEVEL_KEYS = ['fetch', 'followUps', 'generatedAt', 'history', 'mode', 'problems', 'ready', 'referenceBranch', 'relations', 'schemaVersion', 'unavailable', 'workItems']
-const WORK_ITEM_KEYS = ['awaitingDelivery', 'branch', 'causes', 'closed', 'createdAt', 'dependsOn', 'id', 'location', 'lot', 'origin', 'parent', 'replaces', 'slice', 'state', 'status', 'step', 'title', 'type']
+const WORK_ITEM_KEYS = ['awaitingDelivery', 'branch', 'causes', 'closed', 'createdAt', 'dependsOn', 'documents', 'id', 'location', 'lot', 'origin', 'parent', 'replaces', 'slice', 'state', 'status', 'step', 'title', 'type']
 
 // `atelier list --all --json`, parsed (exit code 0 checked).
 function listedAll(directory) {
