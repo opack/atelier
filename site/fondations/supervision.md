@@ -37,7 +37,7 @@ La spec ne porte aucun niveau. Il prend trois formes :
 
 Une tranche suit son niveau en vigueur, de l’écriture des tests à la validation de sa revue. La revue du chantier prend le plus strict des niveaux déclarés au plan. Dans un chantier à tranche unique, la revue unique suit le niveau de sa tranche, et l’utilisateur la valide. En cours de route, [`atelier set-supervision`](../cycle/debrayage#supervision-en-vigueur) change le niveau de la tranche en cours ou de la revue du chantier ; seul l’utilisateur en décide, l’IA peut le proposer.
 
-- Au plan, dans la configuration, dans l’en-tête de la spec et pour `atelier set-supervision`, une valeur hors de `full`, `light`, `minimal` (la casse compte) est une erreur, jamais un repli. Dans l’argument de `/atelier:plan`, un mot inconnu est ignoré avec un avertissement. En vigueur, elle arrête les commandes d’étape jusqu’à son remplacement par `atelier set-supervision`.
+- Au plan, dans la configuration, dans l’en-tête de la spec et pour `atelier set-supervision`, une valeur hors de `full`, `light`, `minimal` (la casse compte) est une erreur, jamais un repli. En vigueur, elle arrête les commandes d’étape jusqu’à son remplacement par `atelier set-supervision`. Dans l’argument de `/atelier:plan`, un mot inconnu est ignoré avec un avertissement.
 - Un défaut du projet invalide ne change rien à un niveau en vigueur valide. Il reste signalé par `atelier status`, empêche de résoudre un niveau souhaité sans argument, et n’arrête l’[autopilot](../agent/autopilot) que si le plan reste à faire.
 - Un `EPIC` n’a pas de niveau : ses enfants n’en héritent pas, et il se conduit comme en `full`.
 

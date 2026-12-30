@@ -18,7 +18,7 @@ export const AGENT_DEFAULTS = {
   'test-writer': { model: 'opus', effort: 'high' },
 }
 
-// Agents whose command takes other arguments (the slice of a SPIKE for build).
+// Agents whose skill handles the leftover words itself: build stops on a mistyped model or effort.
 const AGENTS_WITH_REST = new Set(['implementer'])
 
 const SOURCE = { argument: 'argument', user: 'user', default: 'recommended' }

@@ -21,6 +21,8 @@ La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](..
 | `atelier decisions --json` | clé `toPresent` ajoutée |
 | `atelier agent-settings planner` | clé `supervision` (`level`, `source`) ajoutée |
 
+Dans la section « Process » du `CLAUDE.md` de chaque projet, remplacer la ligne « Pas de modification de code tant que… » par celle de `atelier template process` : elle exige désormais aussi un plan accepté.
+
 Un chantier clos n’est pas contrôlé : il n’y a rien à y corriger. Les autres chantiers sont à reprendre sur leur branche, [compagnons](../projet/compagnon) compris.
 
 **Brouillon** : retirer les deux clés de l’en-tête.
