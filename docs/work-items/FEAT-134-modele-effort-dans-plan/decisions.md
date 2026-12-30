@@ -132,3 +132,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-30 : tranche 5, valeurs données au planner
 - `agent-settings planner` rend une seule clé de plus, `planChoices` (`recommended`, `models`, `efforts`). Écarté : trois clés à la racine, trop proches de `model` et `effort` ; une liste par sous-agent, qui répéterait cinq fois les valeurs admises.
+
+## 2026-12-30 : tranche 5, quand `agent-settings` ne peut pas lire le plan
+- Pour un sous-agent réglable, une configuration mal formée ou un compagnon inutilisable arrête la commande avec sa raison ; sans atelier, elle répond comme avant. Écarté : continuer avec l'option, parce que les choix du plan seraient ignorés en silence.
+- Le refus d'un plan illisible vaut aussi pour un chantier clos encore actif, et un brouillon n'est pas refusé : la même règle que les autres commandes (tranche 3). Écarté : une règle propre à cette commande.
