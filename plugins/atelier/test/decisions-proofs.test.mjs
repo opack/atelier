@@ -245,4 +245,11 @@ describe('atelier decisions: what would hide one-off proofs', () => {
     assertNamesPlan(stderr, [/commentaire HTML non refermé/i])
     assert.equal(stdout, '')
   })
+
+  it('sans plan, un commentaire HTML non refermé dans la section des preuves de la spec est signalé au dossier, en première catégorie [FEAT-82 AC-5]', () => {
+    const { directory } = frozenRepository({ [OLD]: proofTest() }, { specSection: sectionOf('<!-- à compléter\n', item(PROOF)) })
+    const { category, problems } = entryOf(decisionsOf(directory), 'spec.md')
+    assert.equal(category, 1)
+    assert.match(problems.join('\n'), /non refermé/)
+  })
 })
