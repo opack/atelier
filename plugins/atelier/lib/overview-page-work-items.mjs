@@ -79,10 +79,7 @@ function stateText(item) {
 
 // What git answered of an awaited delivery, in a companion (`delivery` is null in a project); '' when
 // it tells nothing.
-function deliveryDetail({ state, awaitingDelivery, delivery }) {
-  if (state !== 'done' || !awaitingDelivery) {
-    return ''
-  }
+function deliveryDetail({ delivery }) {
   if (delivery?.code === 'not-proven') {
     return TEXTS.unprovenDelivery
   }
