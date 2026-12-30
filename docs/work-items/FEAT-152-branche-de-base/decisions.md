@@ -124,3 +124,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `check-merge` ne juge que les clés inconnues. Écarté : une valeur inconnue de `language` ou de `slice`, hors de cette décision.
 - L'historique de la vue d'ensemble ne contrôle que la langue. Écarté : y appliquer le contrôle des clés, parce qu'il relit d'anciennes versions, qui portent légitimement `integration_branch`.
 - Une spec qui cumule plusieurs problèmes signale la langue, puis la tranche, puis la clé inconnue.
+
+## 2026-12-30 : la garde refuse une édition qui introduit une clé d'en-tête inconnue dans une spec signée
+- OD7 accepté : le refus nomme la clé, et l'agent corrige aussitôt.
+- Écarté : laisser l'agent retirer une clé absente de la version commitée, parce que ce serait une exception permanente dans la garde.
+- Conséquence : l'agent ne peut plus rendre lui-même une spec signée illisible.
+
+## 2026-12-30 (Claude) : points de surapprentissage de la tranche 1
+- OD5 corrigé, clé inconnue et écriture de code : la garde refuse d'écrire du code ou un test sous une spec active à clé inconnue.
+- OD6 test ajouté, libellé « clé inconnue » : vérifié dans la sortie texte de `list` et dans la page de la vue d'ensemble.
+
+## 2026-12-30 : les tests du libellé « clé inconnue » couvrent une clé avec et sans valeur
+- OD8 accepté : les deux tests d'affichage parcourent les trois specs illisibles du jeu de données.
+- Écarté : ne corriger que les titres, parce que le cas courant (`integration_branch: no`) resterait sans protection.
