@@ -84,7 +84,8 @@ describe('atelier decisions: the decisions of the AI', () => {
 describe('atelier decisions without a decision of the AI', () => {
   it('à tous les niveaux, dit que le dossier est vide, même avec des points corrigés et des entrées sans marqueur [FEAT-82 AC-9]', () => {
     for (const supervision of [null, 'full', 'light', 'minimal']) {
-      const directory = decisionsRepository({ supervision })
+      const directory = decisionsRepository()
+      setHeader(directory, ID, { slice_supervision: supervision ?? '' })
       commitDocuments(directory, 3, {
         'review.md': reviewOf({ blocking: [['RB1. Panne', 'corrigé (aaa1111)']] }),
         'decisions.md': journalOf(journalEntry('format de sortie', ['Écarté : XML, parce que verbeux'])),
@@ -159,8 +160,7 @@ describe('atelier decisions: whether the dossier is to be presented', () => {
   it('sans aucune décision, à présenter en minimal seulement, d’après le niveau en vigueur de la revue du chantier ou de la revue unique [FEAT-147 AC-12]', () => {
     for (const review of [SINGLE, WHOLE]) {
       for (const [level, expected] of [['minimal', true], ['light', false], ['full', false]]) {
-        // Another level in the `supervision` field of the spec, which is not read.
-        const directory = atReview(level, { review, supervision: expected ? 'full' : 'minimal' })
+        const directory = atReview(level, { review })
         const { entries, toPresent } = decisionsOf(directory)
         assert.deepEqual({ entries, toPresent }, { entries: [], toPresent: expected }, `${level}, ${JSON.stringify(review)}`)
       }

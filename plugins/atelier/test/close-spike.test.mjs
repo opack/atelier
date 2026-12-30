@@ -3,9 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, makeWorkItemsRepository, pointTo, setHeader, writeWorkItem } from './helpers.mjs'
-import { atelierBin, threeSlices } from './helpers.mjs'
-import { atelierOk, commitSpec, planOf, writeReview } from './helpers.mjs'
+import { assertLine, atelierBin, atelierOk, atelierRun, commit, commitFiles, commitSpec, epicPlan, git, headOf, makeRepository, makeWorkItemsRepository, planOf, pointTo, setHeader, threeSlices, writeReview, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // Folder of the ADR read from the configuration, never the default one: the guard must read it there.
@@ -219,7 +217,7 @@ function reviewedTddSpike() {
   commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
   const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
   commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n', [PLAN_PATH]: threeSlices }, 'feat(explore): [SPIKE-20] explore')
-  setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: 'work-item', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
+  setHeader(directory, 'SPIKE-20', { slice: 'work-item', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
   return directory
 }
 
@@ -314,7 +312,7 @@ describe('frozen tests of a SPIKE before the review of the work item', () => {
       commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
       const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
       commitFiles(directory, { [PLAN_PATH]: threeSlices }, 'docs(work-items): [SPIKE-20] plan')
-      setHeader(directory, 'SPIKE-20', { tdd: 'yes', tests_commit: testsCommit, ...header })
+      setHeader(directory, 'SPIKE-20', { tests_commit: testsCommit, ...header })
       commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'test/explore.test.mjs': null, 'test/kept.test.mjs': KEPT_TEST }, 'feat(explore): [SPIKE-20] explore')
       const changed = atelierRun(directory, 'tests-changed')
       assert.notEqual(changed.status, 0, `slice ${header.slice}\n${changed.output}`)
@@ -333,7 +331,7 @@ describe('close of a SPIKE with a single slice: code removed after the review', 
     commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
     const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
     commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n' }, 'feat(explore): [SPIKE-20] explore')
-    setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: '1', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
+    setHeader(directory, 'SPIKE-20', { slice: '1', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
     commitFiles(directory, backToBase, 'chore(explore): [SPIKE-20] remove exploration code')
     accepted(directory, 'retrait après la revue, tranche unique')
     const changed = atelierRun(directory, 'tests-changed')

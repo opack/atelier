@@ -15,7 +15,6 @@ function facts({ workItem = {}, ...rest } = {}) {
       title: 'Essai',
       type: 'FEAT',
       status: 'signed',
-      tdd: 'yes',
       testDrivenPhase: 'writing-tests',
       testsCommit: null,
       slice: 1,

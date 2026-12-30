@@ -62,7 +62,7 @@ describe('autopilot: step commands it runs', () => {
   })
 
   it('lance l’étape d’un SPIKE en TDD sur une tranche sans TDD et à sa revue du chantier sans tests figés [FEAT-79 AC-1, AC-5]', () => {
-    const spike = { id: 'SPIKE-4', type: 'SPIKE', tdd: 'yes', testDrivenPhase: 'none', testsCommit: null }
+    const spike = { id: 'SPIKE-4', type: 'SPIKE', testDrivenPhase: 'none', testsCommit: null }
     for (const [label, input, command] of [
       ['tranche « TDD : non »', facts({ workItem: { ...spike, slice: 2, sliceCount: 2, sliceTdd: 'no', codeCommitted: false }, nextCommand: '/atelier:build' }), '/atelier:build'],
       ['revue du chantier sans tests figés', facts({ workItem: { ...spike, slice: 'work-item', sliceCount: 2, sliceTdd: null, codeCommitted: true }, nextCommand: '/atelier:review' }), '/atelier:review'],
@@ -232,7 +232,7 @@ describe('autopilot: proposed ADR', () => {
       ['sans commande désignée', { nextCommand: null }],
       ['chantier clos', { workItem: { status: 'done' }, nextCommand: null }],
       ['EPIC', { workItem: { type: 'EPIC', testDrivenPhase: 'none' } }],
-      ['SPIKE sans TDD', { workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none' }, nextCommand: '/atelier:build' }],
+      ['SPIKE sans TDD', { workItem: { type: 'SPIKE', testDrivenPhase: 'none' }, nextCommand: '/atelier:build' }],
       ['supervision illisible', { workItem: { supervision: null, supervisionProblem: 'illisible' } }],
     ]) {
       const proposedAdrs = ['0047-regle.md', '0012-autre.md', '0047-meme-numero.md']
@@ -344,7 +344,7 @@ describe('autopilot: other stops', () => {
       ['supervision illisible sur un brouillon', facts({ workItem: { status: 'draft', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:sign' }), stop('supervision-invalid')],
       ['EPIC à la supervision illisible', facts({ workItem: { type: 'EPIC', testDrivenPhase: 'none', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:close' }), stop('epic')],
       ['chantier clos à la supervision illisible', facts({ workItem: { status: 'done', supervision: null, supervisionProblem: 'illisible' }, nextCommand: null }), stop('closed')],
-      ['SPIKE sans TDD à la supervision illisible', facts({ workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:build' }), stop('supervision-invalid')],
+      ['SPIKE sans TDD à la supervision illisible', facts({ workItem: { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:build' }), stop('supervision-invalid')],
       ['brouillon avec un ADR proposé', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign', proposedAdrs: adr }), stop('reserved-command', '/atelier:sign')],
     ]) {
       assertDecision(autopilotDecision(input), expected, label)
@@ -375,7 +375,7 @@ describe('autopilot: other stops', () => {
   })
 
   it('mène un SPIKE dont les tranches sont sans TDD comme les autres types, jusqu’à la clôture [FEAT-147 AC-3]', () => {
-    const workItem = { id: 'SPIKE-4', type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: 1, sliceCount: 2, sliceTdd: 'no' }
+    const workItem = { id: 'SPIKE-4', type: 'SPIKE', testDrivenPhase: 'none', slice: 1, sliceCount: 2, sliceTdd: 'no' }
     for (const command of ['/atelier:plan', '/atelier:build', '/atelier:review']) {
       assertDecision(autopilotDecision(facts({ workItem, nextCommand: command })), run(command), command)
     }

@@ -3,9 +3,8 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { applyToolEdit, parseFrontMatter } from '../lib/common.mjs'
-import { decide, makeWorkItemsRepository, signedWorkItem, threeSlices, workItemDirectoryOf } from './helpers.mjs'
+import { decide, headOf, makeWorkItemsRepository, setHeader, signedWorkItem, threeSlices, workItemDirectoryOf } from './helpers.mjs'
 import { configDirectory, hookIn } from './helpers-companion.mjs'
-import { headOf, setHeader } from './helpers.mjs'
 import { englishPlan } from './helpers-language.mjs'
 
 // The write guard on the documents of a work item in another language than French, and on `language` itself.
@@ -20,7 +19,7 @@ const bodyEdit = { old_string: 'Initial text.', new_string: 'Corrected text.' }
 const entryEdit = { old_string: FIRST_ENTRY, new_string: `${FIRST_ENTRY}${NEW_ENTRY}` }
 
 const specOf = ({ status = 'signed', language = '', body }) =>
-  `---\nid: FEAT-12\ntype: FEAT\ntitle: Budget\nstatus: ${status}\n${language}tdd: yes\nsigned_by: Ana\n---\n# FEAT-12\n\n${body}`
+  `---\nid: FEAT-12\ntype: FEAT\ntitle: Budget\nstatus: ${status}\n${language}signed_by: Ana\n---\n# FEAT-12\n\n${body}`
 
 // The decision on a write that turns the committed spec `current` into `proposed`.
 function decideOn(current, proposed, toolName = 'MultiEdit') {

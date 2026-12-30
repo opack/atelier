@@ -6,7 +6,7 @@ import { decide } from './helpers.mjs'
 describe('slice fields written by the command', () => {
   it('le hook refuse que l’agent écrive ou modifie slice, slice_base ou last_slice [FEAT-7 AC-5]', () => {
     const relativePath = 'docs/work-items/FEAT-20-x/spec.md'
-    const signedText = '---\nid: FEAT-20\ntype: FEAT\ntitle: X\nstatus: signed\ntdd: yes\nslice: 2\n---\n# FEAT-20\n'
+    const signedText = '---\nid: FEAT-20\ntype: FEAT\ntitle: X\nstatus: signed\nslice: 2\n---\n# FEAT-20\n'
     for (const [field, newValue] of [['slice', 'slice: 3'], ['slice_base', 'slice: 2\nslice_base: abc'], ['last_slice', 'slice: 2\nlast_slice: 3']]) {
       const proposed = applyToolEdit(signedText, 'Edit', { old_string: 'slice: 2', new_string: newValue })
       const decision = decide({
@@ -24,7 +24,7 @@ describe('slice fields written by the command', () => {
 describe('slice TDD written by the command', () => {
   it('le hook refuse que l’agent change ou retire slice_tdd d’une spec signée [FIX-20 AC-8]', () => {
     const relativePath = 'docs/work-items/FIX-20-x/spec.md'
-    const signedText = '---\nid: FIX-20\ntype: FIX\ntitle: X\nstatus: signed\ntdd: yes\nslice: 2\nslice_tdd: yes\n---\n# FIX-20\n'
+    const signedText = '---\nid: FIX-20\ntype: FIX\ntitle: X\nstatus: signed\nslice: 2\nslice_tdd: yes\n---\n# FIX-20\n'
     for (const newValue of ['slice_tdd: no', 'slice_tdd:']) {
       const proposed = applyToolEdit(signedText, 'Edit', { old_string: 'slice_tdd: yes', new_string: newValue })
       const decision = decide({

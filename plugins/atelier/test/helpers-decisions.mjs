@@ -54,10 +54,10 @@ function commitDocuments(directory, day, documents) {
 
 // Work item with a single slice in TDD, on its branch: draft committed on day 1 with `drafted` documents, signed on
 // day 2 (`signed: false` leaves the draft).
-function decisionsRepository({ supervision = 'minimal', drafted = {}, signed = true } = {}) {
+function decisionsRepository({ drafted = {}, signed = true } = {}) {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', `feat/${ID}-x`)
-  writeWorkItem(directory, { id: ID, status: 'draft', tdd: 'yes', relations: supervision ? { supervision } : {}, files: drafted })
+  writeWorkItem(directory, { id: ID, status: 'draft', files: drafted })
   pointTo(directory, ID)
   commitOnDay(directory, 1)
   if (signed) {

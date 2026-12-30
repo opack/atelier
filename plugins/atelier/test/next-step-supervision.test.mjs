@@ -2,13 +2,11 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import * as specModule from '../lib/spec.mjs'
-import { atelierOk, makeWorkItemsRepository } from './helpers.mjs'
-import { planNotAccepted } from './helpers.mjs'
+import { SUPERVISION_LABELS } from '../lib/supervision.mjs'
+import { atelierOk, makeWorkItemsRepository, planNotAccepted } from './helpers.mjs'
 
 const ALLOWED = ['full', 'light', 'minimal']
-const { SUPERVISION_LABELS } = specModule
-const LEVEL_NAMES = Object.values(SUPERVISION_LABELS ?? {})
+const LEVEL_NAMES = Object.values(SUPERVISION_LABELS)
 
 // A repository on the branch of work item `id` (header fields `header`),
 // its configuration holding `config` (written as JSON, so `null` stays `null`).
@@ -95,7 +93,7 @@ describe('supervision level shown by status, the session start and the band', ()
 
 describe('supervision problem kept apart from the spec gaps', () => {
   it('une spec valide et une configuration invalide : le démarrage de session donne le niveau de la spec et le problème de la configuration [FEAT-74 AC-3]', () => {
-    const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'max' })
+    const directory = repositoryOf('TEC-40', { slice_supervision: 'minimal' }, { supervision: 'max' })
     const text = sessionStart(directory)
     assert.ok(text.includes(SUPERVISION_LABELS?.minimal), text)
     assert.ok(!text.includes(SUPERVISION_LABELS?.invalid), text)
@@ -109,7 +107,7 @@ describe('supervision problem kept apart from the spec gaps', () => {
   })
 
   it('quand tout est valide, le texte de status n’a pas de ligne dédiée au problème de supervision [FEAT-74 AC-5]', () => {
-    const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'full' })
+    const directory = repositoryOf('TEC-40', { slice_supervision: 'minimal' }, { supervision: 'full' })
     assert.equal(statusJson(directory).workItem.supervisionProblem, null)
     const lines = linesOf(statusText(directory))
     assert.ok(!lines.some((line) => line.includes('.claude/atelier.json') || ALLOWED.every((allowed) => line.includes(allowed))), lines.join('\n'))
@@ -128,13 +126,12 @@ describe('level in force shown by status, the session start and the band', () =>
   ]
 
   it('les trois donnent le niveau en vigueur, et lui seul, quel que soit le défaut du projet [FEAT-147 AC-15]', () => {
-    // `other`: a `supervision` field in the header, which is not read.
-    for (const [level, other, config] of [
-      ['full', 'minimal', { supervision: 'minimal' }],
-      ['light', 'full', {}],
-      ['minimal', 'full', { supervision: 'full' }],
+    for (const [level, config] of [
+      ['full', { supervision: 'minimal' }],
+      ['light', {}],
+      ['minimal', { supervision: 'full' }],
     ]) {
-      const directory = repositoryOf('TEC-40', { slice_supervision: level, supervision: other }, config)
+      const directory = repositoryOf('TEC-40', { slice_supervision: level }, config)
       const { supervision, supervisionProblem } = statusJson(directory).workItem
       assert.deepEqual({ supervision, supervisionProblem }, { supervision: level, supervisionProblem: null }, level)
       for (const [output, text] of shownTexts(directory)) {
@@ -162,7 +159,6 @@ describe('level in force shown by status, the session start and the band', () =>
     for (const [label, header] of [
       ['brouillon', { status: 'draft', ...planNotAccepted }],
       ['signé, plan pas encore accepté', planNotAccepted],
-      ['signé, avec un champ supervision', { ...planNotAccepted, supervision: 'light' }],
     ]) {
       for (const projectDefault of ['minimal', 'max']) {
         const directory = repositoryOf('TEC-40', header, { supervision: projectDefault })

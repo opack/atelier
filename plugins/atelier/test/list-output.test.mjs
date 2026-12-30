@@ -106,7 +106,7 @@ describe('atelier list --json', () => {
       { id: 'TEC-22', status: 'done' },
     ],
   })
-  commitFiles(directory, { 'docs/work-items/FEAT-23-x/spec.md': '---\nid: FEAT-23\ntype: FEAT\ntitle: Sans statut\ntdd: yes\n---\n\n# FEAT-23\n' })
+  commitFiles(directory, { 'docs/work-items/FEAT-23-x/spec.md': '---\nid: FEAT-23\ntype: FEAT\ntitle: Sans statut\n---\n\n# FEAT-23\n' })
 
   it('un tableau d’objets { id, type, title, status, step, stepLabel, location, path, parent } [FEAT-35 AC-13]', () => {
     const workItems = listed(directory)
@@ -183,7 +183,7 @@ describe('type of a chantier: its header, the prefix of its identifier when the 
       { id: 'FEAT-2' },
     ],
   })
-  commitFiles(directory, { 'docs/work-items/EPIC-3-x/spec.md': '---\nid: EPIC-3\ntitle: Sans type\nstatus: signed\ntdd: no\n---\n\n# EPIC-3\n' })
+  commitFiles(directory, { 'docs/work-items/EPIC-3-x/spec.md': '---\nid: EPIC-3\ntitle: Sans type\nstatus: signed\n---\n\n# EPIC-3\n' })
 
   it('un type en minuscules dans l’en-tête est le même type, pour la colonne, le filtre et l’étape [FEAT-35 AC-7]', () => {
     const feat = listed(directory).find((workItem) => workItem.id === 'FEAT-1')

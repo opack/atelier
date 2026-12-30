@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, reviewTextOf, specData, specFileText, tracedSlice, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
-import { planNotAccepted } from './helpers.mjs'
+import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planNotAccepted, planOf, pointTo, reviewTextOf, specData, specFileText, tracedSlice, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
 
 // `atelier set-reviewed` requires, in review.md, a `## Revue …` section whose title carries the scope
 // under review: `tranche N` for slice N, `chantier` for the review of the whole work item and for a

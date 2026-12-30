@@ -2,12 +2,11 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { DEFAULT_CONFIG, escapeRegExp } from '../lib/common.mjs'
+import { escapeRegExp } from '../lib/common.mjs'
 import { amendmentsDiffer, appendAmendmentEntry, checkSpec, parseAmendments } from '../lib/spec.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { assertLine, atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, makeSlicedRepository, makeWorkItemsRepository, runCli, setHeader, specData, specFileText, specText, temporaryDirectory } from './helpers.mjs'
-import { pseudoVocabulary } from './helpers-language.mjs'
-import { PROJECT_LANGUAGES, englishReportOf, setProjectLanguage } from './helpers-language.mjs'
+import { englishReportOf, PROJECT_LANGUAGES, pseudoVocabulary, setProjectLanguage } from './helpers-language.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
 const ENGLISH_SECTIONS = {
@@ -277,7 +276,7 @@ describe('amendments read and written in the language of the spec', () => {
 describe('spec in a pseudo-language', () => {
   // What reading and writing a spec must do with any vocabulary, given the functions that do it.
   function assertSpecInPseudoLanguage(functions) {
-    const check = (type, body) => functions.checkSpec(draftText(type, body), DEFAULT_CONFIG, pseudoVocabulary)
+    const check = (type, body) => functions.checkSpec(draftText(type, body), pseudoVocabulary)
     for (const [type, sections] of Object.entries(pseudoVocabulary.sections)) {
       const titles = Object.values(sections)
       assert.deepEqual(check(type, bodyOf(titles)), [], type)
@@ -312,7 +311,7 @@ describe('spec in a pseudo-language', () => {
     assertSpecInPseudoLanguage(functions) // so that each failure below comes from its fabricated fault
     // Each fault with the wrong result it gives: the one the failed assertion received.
     const faults = {
-      'titres français en dur': [{ checkSpec: (text, config) => checkSpec(text, config, VOCABULARIES.fr) }, FRENCH_SECTIONS.FEAT.map(absent)],
+      'titres français en dur': [{ checkSpec: (text) => checkSpec(text, VOCABULARIES.fr) }, FRENCH_SECTIONS.FEAT.map(absent)],
       'titre suivi de \\b': [{ checkSpec: checkSpecWithWordBoundary }, [absent('Sí')]],
       'libellé seul aux lettres du français': [{ checkSpec: checkSpecWithFrenchLetters }, []],
       'section écrite en dur': [
@@ -333,14 +332,14 @@ describe('spec in a pseudo-language', () => {
   })
 
   // A title that ends with a letter is recognized only before a `\b`: the headings it misses are renamed.
-  function checkSpecWithWordBoundary(text, config, vocabulary) {
+  function checkSpecWithWordBoundary(text, vocabulary) {
     const required = Object.values(vocabulary.sections).flatMap(Object.values).filter((title) => /\p{L}$/u.test(title))
     const missed = (heading) => required.some((title) => heading.startsWith(title) && !new RegExp(`^${escapeRegExp(title)}\\b`).test(heading))
-    return checkSpec(text.replace(/^(## \d+\. )(.*)$/gm, (line, number, heading) => (missed(heading) ? `${number}-` : line)), config, vocabulary)
+    return checkSpec(text.replace(/^(## \d+\. )(.*)$/gm, (line, number, heading) => (missed(heading) ? `${number}-` : line)), vocabulary)
   }
 
   // A label alone is recognized only with the letters of French: any other one counts as content.
-  function checkSpecWithFrenchLetters(text, config, vocabulary) {
-    return checkSpec(text.replace(/^- (.+?) ?:$/gm, (line, label) => (/^[A-Za-zÀ-ÿ' /]+$/.test(label) ? line : `${line} x`)), config, vocabulary)
+  function checkSpecWithFrenchLetters(text, vocabulary) {
+    return checkSpec(text.replace(/^- (.+?) ?:$/gm, (line, label) => (/^[A-Za-zÀ-ÿ' /]+$/.test(label) ? line : `${line} x`)), vocabulary)
   }
 })

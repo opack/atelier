@@ -18,7 +18,7 @@ function uncoveredCriteria(body) {
   return problems.filter((problem) => /aucune tranche/.test(problem)).map((problem) => problem.match(/^\S+/)[0])
 }
 
-const feat = (criteria) => `---\nid: FEAT-40\ntype: FEAT\ntitle: Essai\nstatus: draft\ntdd: yes\n---\n\n# FEAT-40 Essai\n\n## 4. Critères d'acceptation\n${criteria}\n`
+const feat = (criteria) => `---\nid: FEAT-40\ntype: FEAT\ntitle: Essai\nstatus: draft\n---\n\n# FEAT-40 Essai\n\n## 4. Critères d'acceptation\n${criteria}\n`
 const noCriterionProblems = (text) => checkSpec(text).filter((problem) => /aucun critère numéroté/.test(problem))
 
 describe('critères d’acceptation de la spec', () => {

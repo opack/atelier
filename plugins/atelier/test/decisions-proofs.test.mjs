@@ -1,20 +1,18 @@
 import assert from 'node:assert/strict'
-import { appendFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, commitFiles, commitSpec, headOf, setHeader, specData, workItemDirectoryOf } from './helpers.mjs'
+import { atelierOk, commitFiles, commitSpec, headOf, setHeader, specData } from './helpers.mjs'
 import { decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf } from './helpers-decisions.mjs'
 
 // The one-off proofs (« preuves ponctuelles ») read by `atelier decisions` (FEAT-82): named in the section
-// `## Preuves ponctuelles` of the plan, or of the spec without a plan, one item per proof holding `fichier › nom` in
-// inline code. The lines of a proof removed as a whole are not lost; every other line still is, in the second category.
+// `## Preuves ponctuelles` of the plan, one item per proof holding `fichier › nom` in inline code. The lines of a proof
+// removed as a whole are not lost; every other line still is, in the second category.
 // Contract of the JSON: see helpers-decisions.mjs, and decisions-frozen-tests.test.mjs for the second category. Here:
 //   category 2, lines lost in the file of a removed proof without belonging to it (imports, fixtures): `reason` also
 //     holds « non rattaché », the proof as `fichier › nom`, and these lines, not those of the proof. A line lost in
 //     another file is cited by that file only, without « non rattaché » nor the proof.
 //   category 4, proof that no marked entry of decisions.md cites, whether it is removed, still there or not written yet:
 //     `reference` « fichier › nom » as the plan writes it, `reason` holding what it proves, `commit` that of its item in
-//     the plan (or the spec), and the only one of `problems` is « non marqué Claude », as for a point of review.md.
+//     the plan, and the only one of `problems` is « non marqué Claude », as for a point of review.md.
 //     An entry cites a proof by `fichier › nom` in its title or its body; the trace of a removal has no marker.
 
 const ID = 'FEAT-20'
@@ -37,7 +35,7 @@ const suite = (title, ...tests) => `describe('${title}', () => {\n${tests.join('
 const item = (proof, proves = 'L’ancien nom a disparu') => `- ${proves} : \`${proof}\` — écrite en tranche 1, retirée en tranche 2\n`
 // The comment of templates/plan.md, whose example is not a proof.
 const COMMENT = "<!-- Tests qui ne valident que ce chantier (migration, renommage, forme retirée, valeurs d'avant un REF) et qui ne se réécrivent pas en invariant durable : retirés de la suite avant la revue de la dernière tranche qui livre du code. « Aucune. » s'il n'y en a pas.\n- <ce qu'elle prouve> : `fichier › nom` — écrite en tranche N, retirée en tranche M -->\n"
-const sectionOf = (...items) => `\n## Preuves ponctuelles\n${COMMENT}${items.join('') || 'Aucune.\n'}`
+const sectionOf = (...items) => `\n## Preuves ponctuelles\n${COMMENT}${items.join('')}`
 const planOf = (...items) => `# Plan : ${ID}\n\n## Tranches\n${['oui', 'non (réglage)', 'non (script)'].map((tdd, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${tdd}\n`).join('')}${sectionOf(...items)}\n## Risques et points d'attention\n- aucun\n`
 
 // The entry of decisions.md by which the AI names a proof, and the trace written before its removal, without a marker.
@@ -49,12 +47,11 @@ function freeze(directory) {
   commitSpec(directory)
 }
 
-// Work item in TDD whose slice 1 froze `tests`. `plan` and `journal`: plan.md and decisions.md, none when null;
-// `specSection`: added to the spec. `drafted`: the commit that wrote these documents.
-function frozenRepository(tests, { plan = null, journal = null, specSection = '' } = {}) {
-  const directory = decisionsRepository({ signed: false, drafted: { ...(plan && { 'plan.md': plan }), ...(journal && { 'decisions.md': journal }) } })
+// Work item in TDD whose slice 1 froze `tests`. `plan` and `journal`: plan.md and decisions.md, no decisions.md when
+// null. `drafted`: the commit that wrote these documents.
+function frozenRepository(tests, { plan, journal = null }) {
+  const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': plan, ...(journal && { 'decisions.md': journal }) } })
   const drafted = headOf(directory)
-  if (specSection) appendFileSync(join(workItemDirectoryOf(directory, ID), 'spec.md'), specSection)
   setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'yes', tests_reviewed_at: '2026-01-03' })
   commitFiles(directory, tests, 'test: one')
   freeze(directory)
@@ -139,14 +136,6 @@ describe('atelier decisions: a one-off proof removed as a whole', () => {
       const { reason } = decisions.entries.find((entry) => entry.category === 2)
       for (const text of ['non rattaché', PROOF, ...imports]) assert.ok(reason.includes(text), `${way} : « ${text} » absent de « ${reason} »`)
       assert.ok(!reason.includes(GONE.trim()), `${way} : ligne de la preuve citée dans « ${reason} »`)
-    }
-  })
-
-  it('elle se lit dans la spec sans plan ; dès que le plan a ses tranches, lui seul fait foi [FEAT-82 AC-5, AC-6]', () => {
-    for (const [label, plan, isRead] of [['sans plan', null, true], ['plan qui ne la nomme pas', planOf(), false]]) {
-      const { directory } = frozenRepository({ [OLD]: `${proofTest()}\n${lasting}` }, { plan, journal: journalOf(trace(PROOF)), specSection: sectionOf(item(PROOF)) })
-      const reference = reopen(directory, { [OLD]: lasting })
-      assert.deepEqual(summary(decisionsOf(directory)), [isRead ? [4, PROOF] : [2, reference]], label)
     }
   })
 })

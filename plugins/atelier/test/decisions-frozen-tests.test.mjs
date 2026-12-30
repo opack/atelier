@@ -13,8 +13,7 @@ import { commitDocuments, decisionsOf, decisionsRepository, entryOf, referencesO
 //     A reopening before the first freeze of the slice, or during the review below, left the start of the slice or of the
 //     review: it also holds what was lost from there to its amendment.
 //   slice without TDD, from its start to its end: `reference` « tranche N », `reason` holding the one the plan gives,
-//     `commit` that of its line of the plan. In a work item signed `tdd: no`, plan or not, `commit` is that of the
-//     `signed_at` line and no reason is owed. Every test present at the start of the slice counts, even never frozen by
+//     `commit` that of its line of the plan. Every test present at the start of the slice counts, even never frozen by
 //     the work item (tests of the project before it). The slice is in category 3 too, its tests being code.
 //   review of the work item after a last slice without TDD: `reference` « revue du chantier », `commit` always null,
 //     without the defect « pas encore commitée ». Only when no reopening was made during this review.
@@ -283,25 +282,18 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
   })
 
   it('un test du projet antérieur au chantier compte dès la première tranche sans TDD, même si aucun test n’a été figé [FEAT-82 AC-6]', () => {
-    for (const [label, drafted, header] of [
-      ['première tranche d’un chantier en TDD', { 'plan.md': planOf('non (réglage)', 'oui') }, { tdd: 'yes', slice_tdd: 'no' }],
-      ['chantier sans TDD, avec un plan', { 'plan.md': planOf('non', 'non') }, { tdd: 'no', slice_tdd: 'no' }],
-      ['chantier sans TDD ni plan', {}, { tdd: 'no', slice_tdd: 'no' }],
-    ]) {
-      const directory = decisionsRepository({ signed: false, drafted })
-      const planned = headOf(directory)
-      mergeFromMain(directory, { [ONE]: `${check(1)}\n${check(2)}`, [TWO]: check(3) })
-      setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', ...header })
-      const signed = headOf(directory)
-      commitFiles(directory, { [ONE]: check(1), [TWO]: `${check(3)}\n${check(4)}` }, 'feat: one')
-      const decisions = decisionsOf(directory)
-      assert.deepEqual(referencesOf(decisions, 2), ['tranche 1'], label)
-      const entry = lossOf(decisions, 'tranche 1')
-      assertFiles(entry, [ONE], [TWO])
-      assert.equal(entry.commit, header.tdd === 'no' ? signed : planned, label)
-      assert.deepEqual(entry.problems, [], label)
-      if (header.tdd === 'yes') assert.ok(entry.reason.includes('réglage'), entry.reason)
-    }
+    const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': planOf('non (réglage)', 'oui') } })
+    const planned = headOf(directory)
+    mergeFromMain(directory, { [ONE]: `${check(1)}\n${check(2)}`, [TWO]: check(3) })
+    setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'no' })
+    commitFiles(directory, { [ONE]: check(1), [TWO]: `${check(3)}\n${check(4)}` }, 'feat: one')
+    const decisions = decisionsOf(directory)
+    assert.deepEqual(referencesOf(decisions, 2), ['tranche 1'])
+    const entry = lossOf(decisions, 'tranche 1')
+    assertFiles(entry, [ONE], [TWO])
+    assert.equal(entry.commit, planned)
+    assert.deepEqual(entry.problems, [])
+    assert.ok(entry.reason.includes('réglage'), entry.reason)
   })
 
   it('un test changé par la seule fusion de la branche par défaut n’est pas cité [FEAT-82 AC-6]', () => {

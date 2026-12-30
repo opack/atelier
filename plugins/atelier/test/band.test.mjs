@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { bandFooter, bandLines } from '../lib/band.mjs'
-import * as specModule from '../lib/spec.mjs'
-import { atelier, atSliceTwo, git, temporaryDirectory, commit, makeRepository } from './helpers.mjs'
-import { makeSlicedRepository, planNotAccepted, setHeader } from './helpers.mjs'
-
-const { SUPERVISION_LABELS } = specModule
+import { SUPERVISION_LABELS } from '../lib/supervision.mjs'
+import { atelier, atSliceTwo, git, temporaryDirectory, commit, makeRepository, makeSlicedRepository, planNotAccepted, setHeader } from './helpers.mjs'
 
 // A `atelier status --json` summary, as `commandStatus` builds it, with only what the band reads.
 function summaryOf({ workItem = {}, ...rest } = {}) {
@@ -216,10 +213,9 @@ describe('supervision segment of the band', () => {
     assert.deepEqual(supervisionSegments({ supervision: null, supervisionProblem: 'problème' }), [{ text: SUPERVISION_LABELS?.invalid, tone: 'warning' }])
   })
 
-  it('n’affiche rien pour un EPIC, même avec un problème de configuration, ni pour un chantier sans spec [FEAT-74 AC-4, AC-5]', () => {
+  it('n’affiche rien pour un EPIC, ni pour un chantier sans spec [FEAT-74 AC-4, AC-5]', () => {
     const epic = { type: 'EPIC', status: 'signed', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null }
     assert.deepEqual(supervisionSegments({ ...epic, supervisionProblem: null }), [])
-    assert.deepEqual(supervisionSegments({ ...epic, supervisionProblem: 'problème' }), [])
     const withoutSpec = { title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null, supervision: null, supervisionProblem: null }
     assert.deepEqual(supervisionSegments(withoutSpec), [])
   })
