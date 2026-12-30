@@ -287,3 +287,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 : reconception, une tranche qui garde son niveau n'est pas un écart (RD10)
 - Contexte : assouplir la suite d'un chantier (`/atelier:plan light` sur un plan en `full`) faisait redemander l'accord pour chaque tranche déjà acceptée, tranches finies comprises.
 - Décision : seuls un niveau changé et le niveau d'une tranche ajoutée se comparent au niveau souhaité. Écarté : une consigne de plus au `planner` ; ne rien faire.
+
+## 2026-12-30 (Claude) : tranche 7, textes après le plan
+- Contexte : choix faits à la rédaction. L'utilisateur a demandé le commit avant de les avoir vus ; ils lui sont présentés avec la revue de la tranche.
+- La page « Débrayage » réunit l'urgence et les changements de conduite (`set-supervision`, `set-tdd`). Écarté : garder « Urgence : le débrayage », qui ne couvre pas les deux commandes.
+- `build`, `write-tests` et `review` portent le même paragraphe sur le niveau en vigueur. Écarté : un renvoi à une seule skill, chacune étant lue seule.
+- Un niveau absent sans problème cité renvoie à `/atelier:plan`. Écarté : proposer `set-supervision`, que la CLI refuse sans plan accepté.
+- Un `SPIKE` garde deux règles : ni passe de refactorisation, ni preuve ponctuelle. Rien dans la spec ni dans les ADR ne les change.
+- L'ancre `#dossier-de-decisions-en-minimal` est conservée sous le titre « Dossier de décisions ». Écarté : la renommer avant la tranche 8, dont les pages la citent.
+- `lib/next-step.mjs` affiche toujours « sans TDD pour ce chantier » pour un chantier à tranche unique, texte vérifié par `next-step.test.mjs`. Écarté : le changer dans une tranche de textes.
+- Page ajoutée au périmètre : `projet/compagnon.md`, qui décrivait un chantier sans plan.
