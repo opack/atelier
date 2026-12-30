@@ -124,3 +124,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 : tranche 4, tests relus avant le gel
 - Le test de FEAT-62 qui fige la liste des étapes d'`overview` reçoit `plan-unreadable`. Écarté : une simple inclusion, qui ne verrait plus une étape ajoutée par erreur ; un seul code pour les deux causes, contraire à SD5.
 - La cause détaillée du plan n'entre pas dans le modèle d'`overview` : il ne porte que des codes (ADR 0024). Écarté : l'exposer, parce que personne n'en a besoin.
+
+## 2026-12-30 : tranche 4, plan illisible dans la liste
+- `versionFacts` porte un fait distinct, `planUnreadable`. Écarté : réutiliser `unreadable`, parce que ses lecteurs attendent une clé d'en-tête et écartent le chantier de leurs calculs.
+- Un chantier au plan illisible reste compté « en cours » par `atelier list --ready`, comme avant. Écarté : ne plus le juger, parce que son plan existe et que rien ne le demande.
+- OD6, `planProblems` de `lib/work-item-facts.mjs` portait le nom d'une fonction de `lib/slices.mjs` au sens plus large : corrigé, renommée `planFormProblems`.
