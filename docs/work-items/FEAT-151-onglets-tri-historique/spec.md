@@ -14,8 +14,8 @@ rel_origin: FEAT-143
 spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
-tests_reviewed_at: 2026-12-30
-tests_commit: 82a7ad9
+tests_reviewed_at: 
+tests_commit: 
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -322,3 +322,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-21, AC-42 : la colonne « Historique » est centrée et sa période s'écrit « (90 derniers jours) ».
   - AC-54 : la colonne « Causes » n'a plus de puces.
   - AC-49 : la phrase d'un sous-onglet se lit comme un sous-titre.
+- 2026-12-30 : tests rouverts (gel quitté : 82a7ad9) : RD56 à RD65, AC-10, AC-21, AC-24, AC-32, AC-39, AC-42, AC-44, AC-45, AC-47 à AC-49, AC-51 à AC-54 : septième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
