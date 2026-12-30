@@ -143,3 +143,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : accepter ou reporter, parce que garder `yes` en renommant la clé serait lu en silence comme une livraison lot par lot.
 - Conséquence : le champ posé sur un chantier qui n'est pas un EPIC reste jugé par `check-spec` seul. Cette valeur se signale après la langue, la tranche et la clé inconnue.
 - AC-23 n'est pas amendé : cette entrée et l'ADR 0037 portent la règle. La base des enfants d'un tel EPIC, indisponible comme pour une clé inconnue, est à tester en tranche 2.
+
+## 2026-12-30 : la tranche 2 n'est pas scindée
+- Contexte : le plan demandait d'en décider avant de la commencer.
+- Écarté : séparer `branchBase` et `branch_base`, parce que cela coûterait un cycle complet de plus.
+- Conséquence : deux commits de code dans la même tranche, comme prévu au plan.
