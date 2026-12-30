@@ -14,7 +14,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: 8f30c84
 slice: 2
 overfit_checked_at: 
 slice_base: 1c353d46c7c63ae1045cbeb06af5f8fa20db5b15
@@ -155,3 +155,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2026-12-30 : tests rouverts (gel quitté : 152b4bd) : RB1 (AC-23, AC-16, AC-15) : une valeur inconnue d’epic_delivery est lue en silence comme by_lot
 - 2026-12-30 : tests regelés : e175ef2
 - 2026-12-30 : tests rouverts (gel quitté : f0710cb) : OD9 à OD12 : parent illisible au type non lu, motifs de base indisponible, texte de list --ready sans chantier jugé, base d’une spec illisible
+- 2026-12-30 : tests regelés : 8f30c84

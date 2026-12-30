@@ -185,3 +185,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD9 corrigé : un parent illisible rend la base indisponible même quand son `type` n'est pas lu ; il était sauté en silence.
 - OD10, test ajouté : motifs d'erreur, plusieurs remotes sans `origin`, dépôt sans remote.
 - OD13 corrigé : commentaires qui ne citaient que la branche d'intégration.
+
+## 2026-12-30 : tests renforcés à la relecture du regel de la tranche 2
+- La base d'une spec illisible est aussi testée avec une `language` inconnue. Écarté : s'en tenir aux clés inconnues, parce que la règle vaut pour toute cause d'illisibilité.
+- Le texte « Aucun chantier jugé : base indisponible. » est aussi vérifié sous un EPIC illisible. Écarté : un test séparé, qui demanderait un dépôt git de plus.
