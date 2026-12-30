@@ -324,11 +324,11 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD70. « Ouverts » et « Livré » ne peuvent pas se choisir ensemble (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | spec amendée (AC-32, AC-36) |
-| RD71. Rien ne montre quels états « Ouverts » réunit (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items-filters.mjs` | spec amendée (AC-56) |
-| RD72. « Causes » ne se trie ni par ID ni par numéro (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-37) |
-| RD73. « Chantier » et « Chantier lié » des relations sans filtre d'en-tête (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-relations.mjs` | spec amendée (AC-27, AC-39) |
-| RD74. « Type » et « Auteur » de « Sans chantier » sans tri, « Auteur » sans filtre (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-unattached.mjs` | spec amendée (AC-57) |
+| RD70. « Ouverts » et « Livré » ne peuvent pas se choisir ensemble (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (84f7ff6), spec amendée (AC-32, AC-36) |
+| RD71. Rien ne montre quels états « Ouverts » réunit (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items-filters.mjs` | corrigé (84f7ff6), spec amendée (AC-56) |
+| RD72. « Causes » ne se trie ni par ID ni par numéro (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | corrigé (84f7ff6), spec amendée (AC-37) |
+| RD73. « Chantier » et « Chantier lié » des relations sans filtre d'en-tête (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-relations.mjs` | corrigé (84f7ff6), spec amendée (AC-27, AC-39) |
+| RD74. « Type » et « Auteur » de « Sans chantier » sans tri, « Auteur » sans filtre (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-unattached.mjs` | corrigé (84f7ff6), spec amendée (AC-57) |
 
 - Informations :
   - Libérer le dernier état choisi montre tous les chantiers, sans revenir à « Ouverts » : prévu par la spec.
@@ -337,3 +337,27 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `overview-page-table.test.mjs` est à 400 lignes juste.
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la huitième série d'ajustements de l'utilisateur, sur son seul diff ; aucun point du relecteur ; RD66 à RD69 réalisés, sans régression. RD70 à RD74 viennent de l'utilisateur, à la demande de validation.
+
+## Revue 10 : chantier : 2026-12-30
+- Commit revu : b2979cfed1d293630f8b1e02546e39d7960dda01
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 9 : 9b4d3de (tests), 84f7ff6 (RD70 à RD74)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD75. L'en-tête du script des listes de choix ignore le champ « Auteur » | `plugins/atelier/lib/overview-choices-script.mjs` | corrigé (f2a43de) |
+
+- Informations :
+  - À 1280 px, le haut du cadre d'« Ouverts » est à 2 ou 3 px du trait du bandeau ; plus étroit, la rangée se replie et reste utilisable.
+  - En couleurs forcées, le cadre reste visible mais n'est pas plus marqué quand « Ouverts » est choisie ; son libellé en gras le dit.
+  - L'onglet « Relations » défile en largeur à cause du graphe, comme avant cette série.
+  - Un nom d'auteur en forme d'identifiant (« claude-2 ») se cherche par égalité exacte, comme dans les autres champs.
+  - `overview-page-table.test.mjs` est à 400 lignes juste.
+  - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : revue demandée par la neuvième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision, une correction de forme sur des commentaires ; RD70 à RD74 réalisés, sans régression.
