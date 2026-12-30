@@ -4,7 +4,7 @@
 // `startTable` (overview-table-script.mjs).
 
 import { rowAnchor } from './overview-page-links.mjs'
-import { bulletList, columnFilterHtml, countersHtml, epicField, epicsAttribute, filterBarHtml, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml, titledChoices, workItemsAttribute } from './overview-page-table.mjs'
+import { bulletList, citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml, titledChoices } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { GROUPS } from './overview-page-work-items.mjs'
 import { followUpReference } from './relations.mjs'
@@ -66,6 +66,8 @@ function stateCell({ state }, { e }) {
   return { html: `<span class="pill state-${e(state)}">${e(text)}</span>`, sortValue: STATE_ORDER.indexOf(state) }
 }
 
+const citersOf = ({ by }) => by.map((citer) => citer.id)
+
 // The work items that resume the follow-up, sorted by the first one; a list when there are several.
 function citersCell({ by }, { link }) {
   const citers = by.map((citer) => identifier(citer.id, link))
@@ -77,9 +79,8 @@ function citersCell({ by }, { link }) {
 
 function row(followUp, titles, writers) {
   const { e } = writers
-  const workItem = workItemsAttribute([[followUp.origin, followUp.originTitle]], e)
-  const epics = epicsAttribute(followUp.epics, titles, e)
-  const attributes = `id="${e(rowAnchor(followUp.id))}" class="state-${e(followUp.state)}" data-row ${workItem} ${epics} data-filter-state="${e(followUp.state)}"`
+  const named = { workItem: [[followUp.origin, followUp.originTitle]], epic: namedItems(followUp.epics, titles), citer: namedItems(citersOf(followUp), titles) }
+  const attributes = `id="${e(rowAnchor(followUp.id))}" class="state-${e(followUp.state)}" data-row ${namedAttribute(named, e)} data-filter-state="${e(followUp.state)}"`
 
   return rowHtml(followUp, COLUMNS, attributes, writers)
 }
@@ -93,15 +94,19 @@ function stateCounters(followUps, e) {
 }
 
 // The fields of the headers, by column key: that of the origin proposes the origins present, by number, each
-// with its title; « EPIC », the EPICs of the rows.
+// with its title; « EPIC », the EPICs of the rows; « Traitée par », the work items that resume one.
 function headerFields(followUps, titles, e) {
   const originTitles = new Map(followUps.map((followUp) => [followUp.origin, followUp.originTitle]))
   const originField = { key: 'origin', kind: 'workItem', label: TEXTS.followUps.originField, choices: titledChoices(originTitles) }
   const epics = followUps.flatMap((followUp) => followUp.epics)
+  const epicField = { key: 'origin-epic', kind: 'epic', label: TEXTS.followUps.columns.epic }
+  const citers = followUps.flatMap(citersOf)
+  const citerField = { key: 'origin-citer', kind: 'citer', label: TEXTS.followUps.columns.by }
 
   return {
     id: columnFilterHtml(originField, e),
-    epic: columnFilterHtml(epicField('origin-epic', epics, titles, TEXTS.followUps.columns.epic), e),
+    epic: columnFilterHtml(citedField(epicField, epics, titles), e),
+    by: columnFilterHtml(citedField(citerField, citers, titles), e),
   }
 }
 

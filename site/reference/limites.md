@@ -288,7 +288,7 @@ L’historique de la page d’`atelier overview` (colonne « Historique » et so
 - **Dossier des chantiers déplacé** : les documents se lisent aux chemins actuels. Le commit du déplacement passe pour le premier de chaque décision antérieure.
 - **Adresses** : atelier ne lit aucune adresse de git, et réduit une adresse de forme courante trouvée dans un nom d’auteur à sa partie avant « @ ». Une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle. Le sujet d’un commit, la raison d’un débrayage, le signataire et le verdict sont montrés tels qu’écrits.
 - **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
-- **Chantiers masqués** : l’historique d’un chantier clos, livré ou abandonné se lit une fois sa ligne montrée, par la pastille de son état par exemple.
+- **Chantiers masqués** : l’historique d’un chantier clos, livré ou abandonné se lit une fois sa ligne montrée, par la pastille de son état par exemple, qui remplace « Ouverts ».
 - **Sans JavaScript** : la colonne « Historique », période comprise, n’est pas montrée ; seul « Sans chantier » se lit.
 - **Chantiers à l’arrêt sans JavaScript** : l’âge se jugeant à l’affichage, le tableau montre alors tous les chantiers signés, avec la date de leur dernier commit, y compris ceux qui avancent.
 - **Navigateurs** : les couleurs des badges des pastilles utilisent les couleurs relatives CSS, et demandent Chrome ou Edge 122, Firefox 128 ou Safari 18 ; un navigateur plus ancien montre les nombres sans le fond de leur badge.

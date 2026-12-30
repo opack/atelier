@@ -1,110 +1,9 @@
-// Sort, search, filters and followed links of the tables of the overview page; `normalize` is also used by
-// the CLI. No import: the page embeds these functions as text (String(fn)), so each one stands alone, without
-// free variables.
-
-// `text` as it is compared: without accents, case or surrounding spaces.
-export function normalize(text) {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim()
-}
-
-// Whether each word of `query` starts a word of `text`, in any order; true when `query` has no word.
-// Every character other than a letter or a digit separates two words. `normalize` is the function above.
-export function matchesWords(text, query, normalize) {
-  const separator = /[^\p{L}\p{N}]+/u
-  const wordsOf = (value) => normalize(value).split(separator).filter((word) => word !== '')
-
-  const textWords = wordsOf(text)
-  return wordsOf(query).every((typed) => textWords.some((word) => word.startsWith(typed)))
-}
-
-// Whether the work item `id`, of title `title`, is one that `query` asks for. A query shaped as an
-// identifier names that work item only (`TEC-1`, not `TEC-101`); any other one follows the rule of
-// `matchesWords` on the identifier and the title. `helpers`: { matchesWords, normalize }, the functions above.
-export function matchesIdentifier(id, title, query, helpers) {
-  const typed = helpers.normalize(query)
-  const identifierShape = /^[a-z]+-\d+$/
-  if (identifierShape.test(typed)) {
-    return typed === helpers.normalize(id)
-  }
-  return helpers.matchesWords(id + ' ' + title, query, helpers.normalize)
-}
-
-// The sort that a click on the button of the order `column` gives, after `sort`: ascending, descending, then
-// null, the default order. A sort is { column, direction }, `direction` being a value of `aria-sort`.
-export function nextSort(sort, column) {
-  if (sort?.column !== column) {
-    return { column, direction: 'ascending' }
-  }
-  if (sort.direction === 'ascending') {
-    return { column, direction: 'descending' }
-  }
-  return null
-}
-
-// A new list of the rows { position, values, tieValues } in the order of `sort`; null gives the default
-// order, the one of `position`. The values of a column are numbers or texts, or null for an empty cell; the
-// numbers inside texts are compared as numbers. Empty cells stay last in both directions. Rows of equal
-// values follow their `tieValues` (numbers, optional), ascending in both directions, those without one last,
-// then the default order.
-export function sortRows(rows, sort) {
-  const byPosition = (a, b) => a.position - b.position
-
-  function byTie(a, b) {
-    const first = a.tieValues?.[sort.column] ?? null
-    const second = b.tieValues?.[sort.column] ?? null
-    if (first === null || second === null) {
-      return (first === null) - (second === null)
-    }
-    return first - second
-  }
-
-  const amongEquals = (a, b) => byTie(a, b) || byPosition(a, b)
-
-  function byColumn(a, b) {
-    const first = a.values[sort.column]
-    const second = b.values[sort.column]
-    if (first === null || second === null) {
-      return (first === null) - (second === null) || amongEquals(a, b)
-    }
-
-    const ascendingOrder = typeof first === 'number'
-      ? first - second
-      : first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true })
-    const order = sort.direction === 'descending' ? -ascendingOrder : ascendingOrder
-    return order || amongEquals(a, b)
-  }
-
-  return [...rows].sort(sort ? byColumn : byPosition)
-}
-
-// Whether a row { filterValues, searchedText, closed, workItems, epics } is shown by `display` { filters,
-// query, workItem, epic }. `filterValues` gives the list of values of the row by filter, and `filters` the
-// chosen ones: the row needs one of them, and a filter with none filters nothing. `workItem` is the text of the
-// field of a work item, which asks for one of the [identifier, title] of `workItems`; `epic`, that of the field
-// « EPIC », for one of `epics`. A closed row is hidden unless a state or the favorites are chosen, or words are
-// searched or typed in the field of a work item. `helpers`: { matchesIdentifier, matchesWords, normalize }, the
-// functions above.
-export function isRowShown(row, display, helpers) {
-  const { filters, query, workItem, epic } = display
-
-  const hasWords = (text) => /[\p{L}\p{N}]/u.test(text)
-  const showsClosed = filters.state?.length || filters.favorite?.length || hasWords(query) || hasWords(workItem)
-  if (row.closed && !showsClosed) {
-    return false
-  }
-
-  const isNamed = (typed, named) => !hasWords(typed) || named.some(([id, title]) => helpers.matchesIdentifier(id, title, typed, helpers))
-  const passesFilters = Object.entries(filters).every(([key, chosen]) => chosen.length === 0 || chosen.some((value) => row.filterValues[key].includes(value)))
-  return isNamed(workItem, row.workItems) && isNamed(epic, row.epics) && passesFilters && helpers.matchesWords(row.searchedText, query, helpers.normalize)
-}
+// The live tables of the overview page: sort, filters, search and followed links. No import: the page embeds these
+// functions as text (String(fn)), so each one stands alone, without free variables.
 
 // Brings to life the table inside `element` (`[data-table]`): sort by the buttons `[data-sort]` of the headers
 // `[data-column]`, counters `[data-counter]` (named after their filter), fields `[data-work-item-field]` (their
-// `data-field` naming what they ask: the rows name it in `data-work-items` or `data-epics`), search
+// `data-field` naming what they ask: the rows list it under that name in `data-named`), search
 // `[data-search]` and buttons `[data-reset]` and `[data-clear-sorts]`. A table may have no counter, field, search
 // nor `[data-reset]`. A filled field shows its cross `[data-clear]` and, in a header, marks the filter button of
 // its column. The button `[data-reset]` clears what filters above the table (counters, search, fields outside the
@@ -112,9 +11,10 @@ export function isRowShown(row, display, helpers) {
 // something to clear. Each counter gives the number of rows that it would show. A `change` sent from a row has its
 // values read again; the row moves only if what the table is sorted by changed, and the control that sent the
 // event keeps the focus. The filter bar `[data-filters]` and the buttons, inactive without this script, are
-// activated. A link to a row of the table (`#` and its id), from anywhere in the document or from the address of
+// activated. The counter `[data-opening]`, if any, is chosen when the table starts; it and the others of its
+// filter replace each other. A link to a row of the table (`#` and its id), from anywhere in the document or from the address of
 // the page, shows the row, brings it to the screen and gives it the class `reached`. `helpers`: the functions
-// exported by this module.
+// exported by overview-rows-script.mjs.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
   const counters = [...element.querySelectorAll('[data-counter]')]
@@ -132,6 +32,8 @@ export function startTable(element, helpers) {
   const counterKeyOf = (counter) => counter.getAttribute('data-counter')
   const isChosen = (counter) => counter.getAttribute('aria-pressed') === 'true'
   const choose = (counter, chosen) => counter.setAttribute('aria-pressed', String(chosen))
+  const isOpening = (counter) => counter.hasAttribute('data-opening')
+  const openingCounter = counters.find(isOpening)
   const filterKeys = counters.map(counterKeyOf)
 
   // The sort buttons of the headers. Each one gives the order `name`: its column, then its key.
@@ -176,12 +78,9 @@ export function startTable(element, helpers) {
     const filterValues = readFilterValues(rowElement)
     const searchedCells = cells.filter((cell) => cell.hasAttribute('data-searched'))
     const searchedText = searchedCells.map((cell) => cell.textContent).join(' ')
-    const closed = rowElement.hasAttribute('data-closed')
+    const named = JSON.parse(rowElement.getAttribute('data-named') ?? '{}')
 
-    const workItems = JSON.parse(rowElement.getAttribute('data-work-items') ?? '[]')
-    const epics = JSON.parse(rowElement.getAttribute('data-epics') ?? '[]')
-
-    return { element: rowElement, position, values, tieValues, filterValues, searchedText, closed, workItems, epics }
+    return { element: rowElement, position, values, tieValues, filterValues, searchedText, named }
   }
 
   const rows = [...element.querySelectorAll('[data-row]')].map(readRow)
@@ -200,7 +99,7 @@ export function startTable(element, helpers) {
     }
     const typed = Object.fromEntries(fields.map((field) => [field.getAttribute('data-field'), field.value]))
 
-    return { filters, query: searchField?.value ?? '', workItem: '', epic: '', ...typed }
+    return { filters, query: searchField?.value ?? '', typed }
   }
 
   // The number of a counter leaves out the choices of its group. At zero it is inactive, unless it is chosen:
@@ -318,13 +217,30 @@ export function startTable(element, helpers) {
     sortBy(null)
   }
 
-  // A closed row is shown by the counter of its state.
-  function chooseStateOf(row) {
-    for (const counter of counters) {
-      if (counterKeyOf(counter) === 'state' && row.filterValues.state.includes(counter.value)) {
-        choose(counter, true)
+  // The opening counter and the others of its filter replace each other.
+  function toggle(counter) {
+    const chosen = !isChosen(counter)
+    choose(counter, chosen)
+    if (!chosen) {
+      return
+    }
+    for (const other of counters) {
+      const replaced = other !== counter && counterKeyOf(other) === counterKeyOf(counter) && (isOpening(counter) || isOpening(other))
+      if (replaced) {
+        choose(other, false)
       }
     }
+  }
+
+  // Under the filter of the opening counter, chooses the first counter that shows `row`: the opening one, written
+  // first, else that of the value of the row.
+  function chooseCounterShowing(row) {
+    if (!openingCounter) {
+      return
+    }
+    const key = counterKeyOf(openingCounter)
+    const showing = counters.find((counter) => counterKeyOf(counter) === key && row.filterValues[key].includes(counter.value))
+    choose(showing, true)
   }
 
   function highlight(rowElement) {
@@ -345,9 +261,7 @@ export function startTable(element, helpers) {
       // The fields of the headers too: the row must be shown.
       clearCriteria()
       empty(headerFields)
-      if (row.closed) {
-        chooseStateOf(row)
-      }
+      chooseCounterShowing(row)
       showRows()
     }
     highlight(row.element)
@@ -374,7 +288,7 @@ export function startTable(element, helpers) {
   }
   for (const counter of counters) {
     counter.addEventListener('click', () => {
-      choose(counter, !isChosen(counter))
+      toggle(counter)
       showRows()
     })
   }
@@ -393,6 +307,9 @@ export function startTable(element, helpers) {
   const filterBar = element.querySelector('[data-filters]')
   if (filterBar) {
     filterBar.hidden = false
+  }
+  if (openingCounter) {
+    choose(openingCounter, true)
   }
   // The browser may have kept the values of the fields.
   showRows()

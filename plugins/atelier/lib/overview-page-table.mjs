@@ -54,13 +54,15 @@ export const TABLE_STYLE = [
   '[role=option]{padding:.2rem .5rem;cursor:pointer}',
   '[role=option]:hover{background:#eef4fd}',
   '[role=option][aria-selected=true]{background:#0b57d0;color:#fff}',
-  // The sort buttons of the headers look like their text. The arrow of the sort follows aria-sort; its place
-  // is kept beside the label, so that sorting does not change the width of a column.
+  // The sort buttons of the headers look like their text. The arrow of the sort follows aria-sort; in a button
+  // of a key, its place is kept beside the label, so that sorting does not change its width.
   'th button[data-sort]{font:inherit;color:inherit;text-align:left;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}',
   'th button[data-sort]:disabled{color:inherit;cursor:default}',
   'th button[data-sort]::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
-  // In a centered column, the same place on the other side keeps the title over its cells.
-  '.centered>button[data-sort]::before{content:"";display:inline-block;margin-right:.35em;border-inline:.3em solid transparent}',
+  // Where the title of a column is its sort button, the arrow takes no width: it lies beside the title, within the
+  // padding of the cell, so that the title stays centered and no column is widened for it.
+  'th>button[data-sort]{position:relative}',
+  'th>button[data-sort]::after{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:1px;border-inline-width:.22em}',
   // Among several keys, the arrow is on the active one only.
   'th[aria-sort=ascending] button[data-sort]:not([aria-pressed=false])::after{border-bottom:.45em solid}',
   'th[aria-sort=descending] button[data-sort]:not([aria-pressed=false])::after{border-top:.45em solid}',
@@ -84,6 +86,8 @@ export const TABLE_STYLE = [
   'th>.column-filter{display:block;width:max-content;margin:.2rem auto 0}',
   '.filter-frame{position:absolute;top:100%;left:0;z-index:1;margin-top:.25rem;padding:.5rem;font-weight:normal;text-align:left}',
   '.filter-frame label{white-space:nowrap}',
+  // Near the right edge of the page, the frame of a column and its list open leftwards.
+  ':is(th[data-column=causes],th[data-column=by]) :is(.filter-frame,[role=listbox]){left:auto;right:0}',
   '.filter-frame{color:#111;background:#fff;border:1px solid #555;box-shadow:0 2px 8px #0004}',
   // The row that a link leads to is highlighted for a while: `startTable` gives it the class. The highlight
   // fades out, at once when the reader asks for less motion.
@@ -137,25 +141,21 @@ export function titledChoices(titles) {
   return identifierChoices([...titles.keys()]).map(([id]) => [id, titles.get(id)])
 }
 
-// The attribute of a row that the field of a work item reads: `workItems`, the [identifier, title] that the
-// row names.
-export function workItemsAttribute(workItems, e) {
-  return `data-work-items="${e(JSON.stringify(workItems))}"`
+// The [identifier, title] of the work items or EPICs `ids`: `titles` gives the title by identifier; one that is
+// not in the model has none.
+export function namedItems(ids, titles) {
+  return ids.map((id) => [id, titles.get(id) ?? ''])
 }
 
-// The same for the field « EPIC »: the EPICs `ids` of the row, whose titles `titles` gives by identifier; an
-// EPIC that is not in the model has none.
-export function epicsAttribute(ids, titles, e) {
-  const epics = ids.map((id) => [id, titles.get(id) ?? ''])
-
-  return `data-epics="${e(JSON.stringify(epics))}"`
+// The attribute of a row that the fields read: `named` gives, by name of field, the [identifier, title] that the
+// row lists under it.
+export function namedAttribute(named, e) {
+  return `data-named="${e(JSON.stringify(named))}"`
 }
 
-// The field « EPIC » of a table { key, kind, label, choices }, which proposes each EPIC of `ids` once.
-export function epicField(key, ids, titles, label) {
-  const choices = titledChoices(new Map(ids.map((id) => [id, titles.get(id) ?? ''])))
-
-  return { key, kind: 'epic', label, choices }
+// The field { key, kind, label } of a column that cites work items or EPICs: it proposes each one of `ids` once.
+export function citedField({ key, kind, label }, ids, titles) {
+  return { key, kind, label, choices: titledChoices(new Map(namedItems(ids, titles))) }
 }
 
 // What the header and the cells of a column share; `attributes`: its own, already written.
@@ -211,7 +211,7 @@ function headerContent({ sortKeys, unsorted, starTitle }, title, extra, e) {
 }
 
 function headerHtml(column, title, extra, e) {
-  return `<th scope="col"${columnAttributes(column)} aria-sort="none" data-column="${column.key}">${headerContent(column, title, extra, e)}</th>`
+  return `<th scope="col"${columnAttributes({ ...column, centered: true })} aria-sort="none" data-column="${column.key}">${headerContent(column, title, extra, e)}</th>`
 }
 
 // A button that clears, written hidden; `attributes`: its own, already written.
@@ -247,9 +247,10 @@ export function tableHtml({ columns, titles, rows, controls, noResult, id, extra
 }
 
 // The counter of the choice [value, text] of the filter `key`, inactive until the script runs.
-function counterHtml(key, [value, text], count, { colors, starred }, e) {
+function counterHtml(key, [value, text], count, { colors, starred, opening }, e) {
   const color = colors ? ` ${colors}-${e(value)}` : ''
-  const attributes = `class="counter${color}" data-counter="${key}" value="${e(value)}" data-count="${count}"`
+  const chosenAtOpening = opening ? ' data-opening' : ''
+  const attributes = `class="counter${color}" data-counter="${key}" value="${e(value)}" data-count="${count}"${chosenAtOpening}`
 
   const star = starred ? '<span class="gold-star">★</span> ' : ''
 
@@ -258,10 +259,14 @@ function counterHtml(key, [value, text], count, { colors, starred }, e) {
 
 // The counters of the filter `key`, one by choice [value, text]. `values`: the value of each row that the
 // opening would show if the counter of that value were chosen, from which it takes its number. `colors`: the
-// prefix of the class that colors a counter; neutral without it. `starred`: a star before each text.
-export function countersHtml({ key, label, choices, values, colors, starred }, e) {
+// prefix of the class that colors a counter; neutral without it. `starred`: a star before each text. `opening`:
+// a choice written before the others, neutral, that the script chooses when the page opens; it and the others
+// replace each other.
+export function countersHtml({ key, label, choices, values, colors, starred, opening }, e) {
   const countOf = ([choice]) => values.filter((value) => value === choice).length
-  const counters = choices.map((choice) => counterHtml(key, choice, countOf(choice), { colors, starred }, e))
+  const counterOf = (choice, look) => counterHtml(key, choice, countOf(choice), look, e)
+  const openingCounters = opening ? [counterOf(opening, { opening: true })] : []
+  const counters = [...openingCounters, ...choices.map((choice) => counterOf(choice, { colors, starred }))]
 
   return `<div data-counters role="group" aria-label="${e(label)}">${counters.join('')}</div>`
 }
@@ -277,7 +282,8 @@ function choiceHtml(listId, [id, title, attributes = ''], e) {
 // The field { key, kind, label, choices } of a work item or of an EPIC: it takes any text and proposes the
 // `choices` [identifier, title, attributes?] in a list of the page, which `startChoices`
 // (overview-choices-script.mjs) opens.
-// `key` names that list; `kind` ('workItem' or 'epic') says which identifiers of a row the text is compared to.
+// `key` names that list; `kind` is the name under which the rows list what the text is compared to (see
+// `namedAttribute`).
 // The arrow is left out of the tab order: the down arrow key opens the list from the field.
 function fieldHtml({ key, kind, label, choices }, e) {
   const listId = `atelier-${key}-choices`

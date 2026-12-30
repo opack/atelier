@@ -10,6 +10,7 @@ import * as columnFiltersScript from './overview-column-filters-script.mjs'
 import * as favoritesScript from './overview-favorites-script.mjs'
 import * as historyScript from './overview-history-script.mjs'
 import * as popupScript from './overview-popup-script.mjs'
+import * as rowsScript from './overview-rows-script.mjs'
 import * as script from './overview-script.mjs'
 import * as tableScript from './overview-table-script.mjs'
 import * as tabsScript from './overview-tabs-script.mjs'
@@ -232,7 +233,7 @@ const STYLE = 'body{font-family:system-ui,sans-serif;margin:0 1.5rem 1.5rem;line
 function pageScript() {
   // The object that gives to a function of the page the functions that `module` exports.
   const helpersOf = (module) => `{ ${Object.keys(module).join(', ')} }`
-  const functions = [script, tableScript, choicesScript, columnFiltersScript, favoritesScript, popupScript, historyScript, tabsScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
+  const functions = [script, rowsScript, tableScript, choicesScript, columnFiltersScript, favoritesScript, popupScript, historyScript, tabsScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
   const run = `
 (function () {
   // Before the popup: Escape closes the panel only when the popup is not open.
@@ -247,9 +248,9 @@ function pageScript() {
   startFavorites(document)
   // Before the lists of the fields: Escape closes a frame only when its list is closed.
   startColumnFilters(document)
-  var tableHelpers = ${helpersOf(tableScript)}
-  document.querySelectorAll('[data-table]').forEach(function (element) { startTable(element, tableHelpers) })
-  startChoices(document, tableHelpers)
+  var rowHelpers = ${helpersOf(rowsScript)}
+  document.querySelectorAll('[data-table]').forEach(function (element) { startTable(element, rowHelpers) })
+  startChoices(document, rowHelpers)
 
   var popupHelpers = ${helpersOf(popupScript)}
   startPopup(document, model.relations, popupHelpers)

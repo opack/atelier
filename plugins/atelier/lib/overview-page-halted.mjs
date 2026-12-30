@@ -5,7 +5,7 @@
 // (overview-table-script.mjs) reads the `data-` attributes.
 
 import { dayOf } from './overview-page-history.mjs'
-import { columnFilterHtml, identifier, identifierRanks, rowHtml, tableHtml, titledChoices, workItemsAttribute } from './overview-page-table.mjs'
+import { columnFilterHtml, identifier, identifierRanks, namedAttribute, rowHtml, tableHtml, titledChoices } from './overview-page-table.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 
 // The columns of the table, in order (see `tableHtml`). A row is a signed work item of the model.
@@ -34,9 +34,9 @@ function haltedCell({ code, lastCommitAt }, { e }) {
 function row(signed, titles, writers) {
   const { e } = writers
   const staleId = signed.code ? '' : ` data-stale-id="${e(signed.id)}"`
-  const workItem = workItemsAttribute([[signed.id, titles.get(signed.id)]], e)
+  const named = namedAttribute({ workItem: [[signed.id, titles.get(signed.id)]] }, e)
 
-  return rowHtml(signed, COLUMNS, `data-row${staleId} ${workItem}`, writers)
+  return rowHtml(signed, COLUMNS, `data-row${staleId} ${named}`, writers)
 }
 
 // The field of the header « Chantier »; a choice that may leave the page names its work item.

@@ -154,6 +154,8 @@ export const TEXTS = {
     },
     favorite: (id) => `Favori : ${id}`,
     typeFilter: 'Type',
+    // The counter of the work items that are not closed.
+    openFilter: 'Ouverts',
     itemField: VOCABULARY.epicPlan.columns.workItem,
     noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : choisir « ${STATES.done} », « ${STATES.delivered} » ou « ${STATES.abandoned} ».`,
   },

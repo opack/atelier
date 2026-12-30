@@ -92,7 +92,7 @@ export function latestActionDate({ decisions, bypasses, commits }) {
 // The other commits of a work item, the most recent first as the model gives them.
 function commitsTable(commits, { e, link }) {
   const { date, description, author } = HISTORY_PAGE_TEXTS.unattachedColumns
-  const heads = [date, description, author].map((title) => `<th scope="col">${e(title)}</th>`)
+  const heads = [date, description, author].map((title) => `<th scope="col" class="centered">${e(title)}</th>`)
   const rows = commits.map((commit) => `<tr><td class="date">${e(dayOf(commit.committedAt))}</td><td>${link(commit.subject)}</td><td>${e(commit.author)}</td></tr>`)
 
   return `<table><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`

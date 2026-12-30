@@ -6,7 +6,7 @@
 // choices `[data-choice]` whose words the field holds. A choice, by click or by the arrow keys and Enter, is
 // written in the field, which then sends `input`; the cross `[data-clear]` empties it the same way and gives it
 // the focus. Escape, or the focus leaving the field, closes the list.
-// `helpers`: { matchesWords, normalize }, those of overview-table-script.mjs.
+// `helpers`: { matchesWords, normalize }, those of overview-rows-script.mjs.
 export function startChoices(document, helpers) {
   function startField(field) {
     const list = document.getElementById(field.getAttribute('aria-controls'))

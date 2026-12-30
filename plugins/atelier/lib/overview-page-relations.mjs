@@ -3,7 +3,7 @@
 // which avoids an import cycle; every datum of the model goes through one of them. The `data-` attributes are
 // read by `startTable` (overview-table-script.mjs).
 
-import { countersHtml, filterBarHtml, identifier, identifierRanks, rowHtml, tableHtml, titledChoices, workItemsAttribute } from './overview-page-table.mjs'
+import { countersHtml, filterBarHtml, identifier, identifierRanks, namedAttribute, rowHtml, tableHtml, titledChoices } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 
 // One color per relation: that of its pills (`--pill`), of its rows (`--row`) and of its lines in the graph
@@ -51,7 +51,7 @@ function relationRows({ nodes, edges }) {
 function row(relation, titles, writers) {
   const { e } = writers
   const workItems = [relation.source, relation.target].map((id) => [id, titles.get(id)])
-  const attributes = `class="relation-${e(relation.relation)}" data-row ${workItemsAttribute(workItems, e)} data-filter-relation="${e(relation.relation)}"`
+  const attributes = `class="relation-${e(relation.relation)}" data-row ${namedAttribute({ workItem: workItems }, e)} data-filter-relation="${e(relation.relation)}"`
 
   return rowHtml(relation, COLUMNS, attributes, writers)
 }

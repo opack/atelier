@@ -10,9 +10,9 @@ import { byNumber } from './list.mjs'
 import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, historyWindowHtml, latestActionDate } from './overview-page-history.mjs'
 import { rowAnchor, urlPathOf } from './overview-page-links.mjs'
 import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
-import { bulletList, epicsAttribute, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml, workItemsAttribute } from './overview-page-table.mjs'
+import { bulletList, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
-import { workItemsControls, workItemsHeaderFields } from './overview-page-work-items-filters.mjs'
+import { citedByCauses, OPEN_FILTER_VALUE, workItemsControls, workItemsHeaderFields } from './overview-page-work-items-filters.mjs'
 
 // Row and pill colors of each state, then the rules applying them: ready and blocked stand out, the
 // closed ones are grey.
@@ -35,6 +35,8 @@ export const WORK_ITEMS_STYLE = [
   // The title of the column of the stars is a star; its text is kept, unseen.
   '.star-title>span{font-size:0}',
   '.star-title>span::before{content:"\\2605";font-size:1.25rem}',
+  // Its column is narrow: the sort arrow touches the star, to stay within the cell.
+  '.star-title[data-sort]::after{margin-left:0}',
   // The window of the history sits under the title of its column.
   '.window{display:block;white-space:nowrap;font-weight:normal;font-size:.85em}',
   '.cause+.cause{margin-top:.25rem}',
@@ -60,7 +62,7 @@ const COLUMNS = [
   { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
   { key: 'causes', cell: causesCell },
   { key: 'branch', cell: branchCell },
-  { key: 'documents', cell: documentsCell, unsorted: true },
+  { key: 'documents', cell: documentsCell, unsorted: true, centered: true },
 ]
 
 // The star of the work item, sorted as that of no favorite: the script, which knows them, says which ones are.
@@ -120,10 +122,13 @@ function progressRank(item) {
   return STEP_ORDER.indexOf(step) * SLICE_SPAN + (item.slice?.current ?? 0)
 }
 
-// Closed for the table: hidden by default. A work item that awaits its delivery is not.
+// Closed for the table: left out of « Ouverts ». A work item that awaits its delivery is not.
 function isClosed(item) {
   return CLOSED_STATES.includes(item.state) && !(item.state === 'done' && item.awaitingDelivery)
 }
+
+// The values of the filter of the states that the row of a work item has.
+const stateValues = (item) => (isClosed(item) ? [item.state] : [item.state, OPEN_FILTER_VALUE])
 
 // The name of the branch, which tells on hover where the shown version was read when it is not in the current
 // tree; without a name, that place is shown.
@@ -164,12 +169,9 @@ function causesCell(item, { link }) {
 
 function row(item, titles, writers) {
   const { e } = writers
-  const filterValues = `data-filter-favorite="" data-filter-state="${e(item.state)}" data-filter-type="${e(item.type)}"`
-  const closed = isClosed(item) ? ' data-closed' : ''
-
-  const workItem = workItemsAttribute([[item.id, item.title]], e)
-  const epics = epicsAttribute(item.parent, titles, e)
-  const attributes = `id="${e(rowAnchor(item.id))}" class="state-${e(item.state)}" data-row ${workItem} ${epics} ${filterValues}${closed}`
+  const filterValues = `data-filter-favorite="" data-filter-state="${e(stateValues(item).join(' '))}" data-filter-type="${e(item.type)}"`
+  const named = { workItem: [[item.id, item.title]], epic: namedItems(item.parent, titles), cause: namedItems(citedByCauses(item), titles) }
+  const attributes = `id="${e(rowAnchor(item.id))}" class="state-${e(item.state)}" data-row ${namedAttribute(named, e)} ${filterValues}`
 
   return rowHtml(item, COLUMNS, attributes, writers)
 }
@@ -201,7 +203,7 @@ function table(model, writers) {
   const titles = new Map(model.workItems.map((item) => [item.id, item.title]))
   const rows = inDefaultOrder(withLastAction(model), model.ready).map((item) => row(item, titles, writers))
   const shownAtOpening = model.workItems.filter((item) => !isClosed(item))
-  const controls = workItemsControls(model.workItems, shownAtOpening, e)
+  const controls = workItemsControls(model.workItems, { shownAtOpening, stateValues }, e)
   const extras = { ...workItemsHeaderFields(model.workItems, titles, e), history: historyWindowHtml(model.history, writers) }
 
   return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, extras, headerFields: true, noResult: TEXTS.workItems.noResult }, e)
