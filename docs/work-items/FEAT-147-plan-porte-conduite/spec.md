@@ -159,3 +159,4 @@ Dépôts git de fixture : chantier de chaque type signé sans plan ; chantier à
 - 2026-12-29 : tests regelés : 33ecfa8
 - 2026-12-29 : tests rouverts (gel quitté : 33ecfa8) : ajouter les tests d'OD12 (preuve ponctuelle non citée) et d'OD13 (tranche sans TDD au code introuvable), AC-12
 - 2026-12-29 : tests regelés : 29ed387
+- 2026-12-30 : tests rouverts (gel quitté : d9f3284f850bd10ecb87b5d55f6d3acf7a77a2e4) : tests existants qui lisent tdd et supervision dans la spec ou la résolution à la signature, contredits par AC-13 et AC-14 ; regroupement signé sans TDD (D12) ; preuves ponctuelles lues dans la spec (D19)

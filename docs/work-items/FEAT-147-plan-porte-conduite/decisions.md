@@ -246,3 +246,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : RD4 (option A, choisie par l'utilisateur) devait changer le défaut dès que le plan ne déclare pas « TDD : non ». Un test figé (`decisions-language.test.mjs`, FEAT-62 AC-6) s'y oppose pour un plan anglais qui écrit « non ».
 - Choix : le nouveau texte ne s'affiche que si le plan déclare « TDD : oui ». Écarté : rouvrir ce test.
 - Conséquence : une tranche dont le plan ne dit rien de lisible sur le TDD garde l'ancien message.
+
+## 2026-12-30 : tranche 5, réouverture des tests et formes
+- Contexte : retirer `tdd` et `supervision` de la spec contredit 76 tests figés (prototype jetable). Choix de l'utilisateur, option A partout.
+- D17 : une seule réouverture, qui retire et adapte les tests contredits. Écarté : décider test par test.
+- D18 : les tests restés verts dont l'en-tête garde `tdd` sont nettoyés dans la même réouverture. Écarté : les laisser montrer un format périmé.
+- D19 : la lecture des preuves ponctuelles dans la spec est retirée dans cette tranche, avec la section « Preuves ponctuelles » des templates `spec-ref` et `spec-tec`. Écarté : attendre la tranche 7, sans TDD.
+- D20 : `atelier agent-settings planner` rend le niveau souhaité dans une clé à part, `"supervision": { "level", "source" }`, `source` valant `argument`, `project` ou `recommended`. Écarté : le mêler à `sources`.
+- D21 : sur un EPIC sans argument, `level` et `source` valent `null`, même si le défaut du projet est invalide ; `status` signale toujours ce défaut. Écarté : refuser.
+- D22 : le signalement d'une clé inconnue donne l'adresse complète de la page des mises à jour du site ; un test vérifie que la page existe. Écarté : le nom de la page seul.
+- Une clé inconnue fait sortir `check-spec` et `sign` en code 2 ; `status` la signale sans échouer, et elle n'arrête pas l'autopilot.
