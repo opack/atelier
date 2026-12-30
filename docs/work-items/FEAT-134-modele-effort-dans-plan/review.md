@@ -163,3 +163,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Tranche 6 : `planChoice` (choix du plan) et `planChoices` (valeurs parmi lesquelles choisir) ne diffèrent que d'un « s » ; la skill `plan` dira que `planChoices` ne vient pas du plan.
 - Bilan de la revue : aucun point.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 6 : 2026-12-30
+- Commit revu : e67fe4fb887fab79f20afaaf846f3f04244ed6d9
+- Base : e0245473fbff82bda3915241f97e8b1db72777ae
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. L'interdiction de changer un modèle ou un effort ne disait pas qu'elle couvre l'ajout et le retrait | skills/build/SKILL.md:154, skills/review/SKILL.md:98 | corrigé (8e2aaf2) |
+| RD7. En compagnon, les liens test ↔ critère écrits « sous la tranche » pouvaient précéder le tableau et rendre le plan illisible | skills/write-tests/SKILL.md:66, skills/build/SKILL.md:166, agents/test-writer.md:26 | corrigé (8e2aaf2) |
+
+- Informations :
+  - RD7 était une information du relecteur ; l'utilisateur a choisi de la traiter.
+  - Reconception en `minimal` : l'IA peut valider, avec le nouveau plan, un choix pour une tranche qui n'en avait pas ; conforme à l'ADR 0062.
+  - Tranche 7 : la forme de « sans livrable » et « sans code » est à vérifier dans `site/cycle/conception.md`, `site/cycle/revue.md`, `site/reference/commandes.md` et `site/projet/compagnon.md`.
+  - Des commentaires de `lib/slices.mjs`, `lib/cli/slices.mjs`, `lib/next-step.mjs` et `lib/review.mjs` disent « without code deliverable » : antérieurs, hors d'AC-17.
+- Bilan de la revue : deux points, corrigés.
