@@ -163,3 +163,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le §2 de la spec ne veut aucun signalement pour un chantier clos dont la base a disparu ; AC-29 (tranche 5) ne cite pas `status`.
 - Écarté : le tester en tranche 5, parce que le signalement naît dans la tranche 2.
 - Conséquence : l'exception s'écrit avec le code qui signale la base indisponible.
+
+## 2026-12-30 (Claude) : lecture et signalement de `branchBase`
+- La ref lue est seule exclue de la revue : des commits locaux non poussés sur la branche de base restent comptés. Écarté : exclure aussi la branche locale du même nom.
+- `list --ready` ne juge pas les chantiers basés sur une base indisponible et le dit sur la sortie d'erreur. Écarté : un nouveau code d'avertissement, qui les ferait aussi apparaître dans la vue d'ensemble.
+- Les fonctions `integrationBranchOf`, `integrationOfBase` et `integrationRefsOf` deviennent `namedBaseOf`, `namedBaseFrom` et `namedBaseRefs`. Écarté : garder des noms devenus faux.
+- Conséquence : `status --json` garde le nom déclaré dans `baseBranch` quand la branche manque, `null` quand la valeur est invalide. `branchBase` n'entre dans `DEFAULT_CONFIG` qu'en tranche 8, avec sa documentation.
