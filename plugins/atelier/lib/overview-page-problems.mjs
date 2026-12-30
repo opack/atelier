@@ -19,7 +19,6 @@ export const PROBLEMS_PAGE_TEXTS = {
   bypasses: 'Débrayages',
   epicPlans: EPIC_PLAN_TEXTS.title,
   notFound: PROBLEMS_SHARED_TEXTS.notFound,
-  lastCommit: PROBLEMS_SHARED_TEXTS.lastCommit,
   haltedColumns: { id: VOCABULARY.epicPlan.columns.workItem, lastCommit: 'Dernier commit', halted: 'À l’arrêt' },
   // Around the number of days, in the column « À l’arrêt ».
   haltedBefore: 'depuis ',

@@ -105,21 +105,26 @@ export function isRowShown(row, display, helpers) {
 // Brings to life the table inside `element` (`[data-table]`): sort by the buttons `[data-sort]` of the headers
 // `[data-column]`, counters `[data-counter]` (named after their filter), fields `[data-work-item-field]` (their
 // `data-field` naming what they ask: the rows name it in `data-work-items` or `data-epics`), search
-// `[data-search]` and button `[data-reset]`. A table may have no counter, field, search nor button. A filled
-// field shows its cross `[data-clear]` and, in a header, marks the filter button of its column. The button
-// `[data-reset]` clears what filters above the table (counters, search, fields outside the headers) and is only
-// shown when there is something to clear. Each counter gives the number of rows that it would show. A `change`
-// sent from a row has its values read again, without moving it. The filter bar `[data-filters]` and the
-// buttons, inactive without this script, are activated. A link to a row of the table (`#` and its id), from
-// anywhere in the document or from the address of the page, shows the row, brings it to the screen and gives it
-// the class `reached`. `helpers`: the functions exported by this module.
+// `[data-search]` and buttons `[data-reset]` and `[data-clear-sorts]`. A table may have no counter, field,
+// search nor button. A filled field shows its cross `[data-clear]` and, in a header, marks the filter button of
+// its column. The button `[data-reset]` clears what filters above the table (counters, search, fields outside
+// the headers); `[data-clear-sorts]`, the sort and the fields of the headers. Each one is only shown when there
+// is something to clear. Each counter gives the number of rows that it would show. A `change` sent from a row
+// has its values read again; the row moves only if what the table is sorted by changed, and the control that
+// sent the event keeps the focus. The filter bar `[data-filters]` and the buttons, inactive without this script,
+// are activated. A link to a row of the table (`#` and its id), from anywhere in the document or from the
+// address of the page, shows the row, brings it to the screen and gives it the class `reached`. `helpers`: the
+// functions exported by this module.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
   const counters = [...element.querySelectorAll('[data-counter]')]
   const searchField = element.querySelector('[data-search]')
   const fields = [...element.querySelectorAll('[data-work-item-field]')]
-  const fieldsAbove = fields.filter((field) => !field.closest('[data-column-filter]'))
+  const headerFields = [...element.querySelectorAll('[data-column-filter] [data-work-item-field]')]
+  // What filters above the table.
+  const controlsAbove = [searchField, ...fields.filter((field) => !headerFields.includes(field))].filter(Boolean)
   const resetButton = element.querySelector('[data-reset]')
+  const clearSortsButton = element.querySelector('[data-clear-sorts]')
   const shownCount = element.querySelector('[data-shown]')
   const noResult = element.querySelector('[data-no-result]')
 
@@ -227,12 +232,6 @@ export function startTable(element, helpers) {
     }
   }
 
-  // Whether something filters above the table, which the button clears.
-  function hasCriteria() {
-    const isTyped = [searchField, ...fieldsAbove].some((field) => field && field.value !== '')
-    return isTyped || counters.some(isChosen)
-  }
-
   function showRows() {
     const display = askedDisplay()
 
@@ -251,17 +250,25 @@ export function startTable(element, helpers) {
     for (const field of fields) {
       markField(field)
     }
+    // Each button that clears is shown when it has something to clear.
     if (resetButton) {
-      resetButton.hidden = !hasCriteria()
+      resetButton.hidden = !controlsAbove.some((control) => control.value !== '') && !counters.some(isChosen)
     }
+    clearSortsButton.hidden = sort === null && headerFields.every((field) => field.value === '')
   }
 
   function readChangedRow(event) {
     const rowElement = event.target.closest('[data-row]')
     const changed = rows.find((row) => row.element === rowElement)
     if (changed) {
+      const sortedValue = changed.values[sort?.column]
       Object.assign(changed, readSortValues(rowElement), { filterValues: readFilterValues(rowElement) })
       showRows()
+      if (changed.values[sort?.column] !== sortedValue) {
+        sortBy(sort)
+        // Moving the row takes the focus away from the control that sent the event.
+        event.target.focus({ preventScroll: true })
+      }
     }
   }
 
@@ -284,25 +291,20 @@ export function startTable(element, helpers) {
         button.setAttribute('aria-pressed', String(active))
       }
     }
+    showRows()
+  }
+
+  function empty(controls) {
+    for (const control of controls) {
+      control.value = ''
+    }
   }
 
   function clearCriteria() {
     for (const counter of counters) {
       choose(counter, false)
     }
-    for (const field of [searchField, ...fieldsAbove]) {
-      if (field) {
-        field.value = ''
-      }
-    }
-  }
-
-  // The fields of the headers too: a row that a link leads to must be shown.
-  function clearFilters() {
-    clearCriteria()
-    for (const field of fields) {
-      field.value = ''
-    }
+    empty(controlsAbove)
   }
 
   function reset() {
@@ -310,9 +312,10 @@ export function startTable(element, helpers) {
     showRows()
   }
 
-  function toggle(counter) {
-    choose(counter, !isChosen(counter))
-    showRows()
+  // The default order, and the fields of the headers empty; what filters above the table stays.
+  function clearSorts() {
+    empty(headerFields)
+    sortBy(null)
   }
 
   // A closed row is shown by the counter of its state.
@@ -339,7 +342,9 @@ export function startTable(element, helpers) {
       return
     }
     if (row.element.hidden) {
-      clearFilters()
+      // The fields of the headers too: the row must be shown.
+      clearCriteria()
+      empty(headerFields)
       if (row.closed) {
         chooseStateOf(row)
       }
@@ -368,7 +373,10 @@ export function startTable(element, helpers) {
     button.disabled = false
   }
   for (const counter of counters) {
-    counter.addEventListener('click', () => toggle(counter))
+    counter.addEventListener('click', () => {
+      choose(counter, !isChosen(counter))
+      showRows()
+    })
   }
   element.addEventListener('change', readChangedRow)
   searchField?.addEventListener('input', showRows)
@@ -376,6 +384,7 @@ export function startTable(element, helpers) {
     field.addEventListener('input', showRows)
   }
   resetButton?.addEventListener('click', reset)
+  clearSortsButton.addEventListener('click', clearSorts)
   // Once ended, the highlight is removed: a row shown again would play it again.
   element.addEventListener('animationend', (event) => event.target.classList.remove('reached'))
   page.addEventListener('click', followLinkToSameAddress)

@@ -10,7 +10,7 @@ import { TEXTS } from './overview-page-texts.mjs'
 
 // The columns of the table, in order (see `tableHtml`). A row is a signed work item of the model.
 const COLUMNS = [
-  { key: 'id', cell: ({ id }, { link }) => ({ html: identifier(id, link), sortValues: identifierRanks(id) }), sortKeys: ['number', 'id'], centered: true },
+  { key: 'id', cell: ({ id }, { link }) => ({ html: identifier(id, link), sortValues: identifierRanks(id) }), sortKeys: ['id', 'number'], centered: true },
   { key: 'lastCommit', cell: lastCommitCell, centered: true },
   { key: 'halted', cell: haltedCell, centered: true },
 ]
@@ -56,7 +56,7 @@ function table(stale, workItems, writers) {
   const extras = { id: headerField(stale, titles, e) }
   const { haltedColumns, noHaltedResult } = TEXTS.problems
 
-  const html = tableHtml({ columns: COLUMNS, titles: haltedColumns, rows, controls: '', extras, noResult: noHaltedResult }, e)
+  const html = tableHtml({ columns: COLUMNS, titles: haltedColumns, rows, controls: '', extras, headerFields: true, noResult: noHaltedResult }, e)
 
   return `<div data-halted-table>${html}</div>`
 }

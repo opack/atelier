@@ -18,23 +18,31 @@ export const TABLE_STYLE = [
   // Several groups on one row: the last one wraps inside what the others leave.
   '.counter-row{display:flex;align-items:flex-start;gap:1rem}',
   // A counter takes the color of its class, neutral without one; the chosen ones are ringed and bold.
-  '.counter{font:inherit;border:1px solid #888;border-radius:1rem;padding:.1rem .25rem .1rem .6rem;background:var(--pill,#eee);color:var(--pill-text,#111);cursor:pointer}',
-  // Its number is a badge of its own, in a darker shade of the color of the counter. The border, transparent,
-  // shows in forced colors, which drop the backgrounds.
-  '.counter [data-badge]{display:inline-block;box-sizing:border-box;min-width:1.6em;margin-left:.4em;padding:0 .35em;border:1px solid transparent;border-radius:1rem;font-size:.8em;line-height:1.5;background:color-mix(in srgb,var(--pill,#eee) 88%,#000)}',
+  '.counter{display:inline-flex;align-items:center;gap:.5em;font:inherit;line-height:1.35;border:1px solid #888;border-radius:1rem;padding:.15rem .3rem .15rem .65rem;background:var(--pill,#eee);color:var(--pill-text,#111);cursor:pointer}',
+  // Its number is a badge of its own, in a darker and more vivid shade of the color of the counter; a color
+  // already dark gives its own shade in `--badge`. Its text box is trimmed to the digits, from their top to their
+  // baseline, so that equal paddings center them whatever the font. The border, transparent, shows in forced
+  // colors, which drop the backgrounds.
+  '.counter [data-badge]{display:inline-block;box-sizing:border-box;min-width:1.6em;padding:.4em .35em;text-align:center;text-box:trim-both cap alphabetic;border:1px solid transparent;border-radius:1rem;font-size:.8em;font-weight:600;line-height:1}',
+  '.counter [data-badge]{background:var(--badge,oklch(from var(--pill,#eee) calc(l - .13) calc(c * 1.8) h));color:var(--pill-text,#111)}',
   '.counter:disabled{cursor:default}',
   // A count of zero looks inactive, unless the counter is chosen; without the script, the other disabled
   // counters keep their color.
   '.counter[data-count="0"][aria-pressed=false]{background:transparent;color:#595959;border-style:dashed}',
-  '.counter[data-count="0"][aria-pressed=false] [data-badge]{background:#e8e8e8}',
+  '.counter[data-count="0"][aria-pressed=false] [data-badge]{background:#e8e8e8;color:inherit}',
   '.counter[aria-pressed=true]{box-shadow:0 0 0 3px #222;font-weight:bold}',
   '[data-filters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
   // The star of a favorite, on their counter as on a row: gold, ringed by a darker line.
   '.gold-star,.star[aria-pressed=true]::before{color:#ffc400;-webkit-text-stroke:1px #8a6100}',
-  // The line of the number of rows shown, with what clears the criteria, which looks like a link.
+  // The line of the number of rows shown, with the buttons that clear, which look like links, on its baseline.
   '.result-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;margin:.75rem 0}',
   '.result-line p{margin:0}',
-  '.clear-criteria{font:inherit;padding:0;background:none;border:0;color:LinkText;text-decoration:underline;cursor:pointer}',
+  '.clear-criteria{display:inline-flex;align-items:baseline;gap:.35em;font:inherit;line-height:inherit;padding:0;background:none;border:0;color:LinkText;text-decoration:underline;cursor:pointer}',
+  // Their icons are drawn by their style: a funnel, or the arrow and the lines of a sort, each with a small
+  // cross at its bottom right.
+  '.clear-criteria::before{content:"";align-self:center;width:16px;height:16px;background:currentColor}',
+  '[data-reset]::before{clip-path:path("M0 1H13L8 7.5V14L5 12V7.5ZM10 11L11 10L13 12L15 10L16 11L14 13L16 15L15 16L13 14L11 16L10 15L12 13Z")}',
+  '[data-clear-sorts]::before{clip-path:path("M2.7 1H4.3V10H6.8L3.5 14.5L.2 10H2.7ZM8 2H16V3.8H8ZM8 6H13V7.8H8ZM10 11L11 10L13 12L15 10L16 11L14 13L16 15L15 16L13 14L11 16L10 15L12 13Z")}',
   // The list of a field opens under it, above the table, and scrolls when it is long.
   // Its arrow and its cross lie inside the field, on the right, where the typed text does not go.
   '.choices{position:relative;display:inline-flex}',
@@ -59,20 +67,21 @@ export const TABLE_STYLE = [
   // Several keys sit under the title of their column and look like buttons, as the filter button does.
   '.sort-keys{display:flex;gap:.25rem;margin-top:.2rem;font-weight:normal}',
   '.centered .sort-keys{justify-content:center}',
-  '.sort-keys>button[data-sort],.filter-button{box-sizing:border-box;height:1.6rem;min-width:2.6rem;border:1px solid #888;border-radius:.25rem;padding:0 .25rem}',
+  '.sort-keys>button[data-sort],.filter-button{box-sizing:border-box;height:1.6rem;min-width:2.6rem;border:1px solid #888;border-radius:.25rem;padding:0 .25rem;background:#fff}',
   '.sort-keys>button[data-sort]::after{margin-left:.2em}',
-  '.filter-button{vertical-align:middle;color:inherit;background:none;cursor:pointer}',
+  '.filter-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:inherit;cursor:pointer}',
   '.filter-button:disabled{cursor:default}',
   // Its funnel is drawn by its style.
-  '.filter-button::before{content:"";display:inline-block;width:.75rem;height:.75rem;background:currentColor;clip-path:polygon(0 0,100% 0,62% 45%,62% 100%,38% 82%,38% 45%)}',
+  '.filter-button::before{content:"";width:.75rem;height:.75rem;background:currentColor;clip-path:polygon(0 0,100% 0,62% 45%,62% 100%,38% 82%,38% 45%)}',
   // A column that filters: the funnel and a thicker border turn blue, on a pale ground.
   '.filter-button[data-filtering]{color:#1558b0;border:2px solid #1558b0;background:#e3eefc}',
   // Forced colors drop the backgrounds and the shadows: the funnel keeps the color of the text of a button, and
   // the mark is a thick border, the outline being left to the focus.
-  '@media (forced-colors:active){.filter-button::before{forced-color-adjust:none;background:ButtonText}.filter-button[data-filtering]{border:3px solid}}',
+  '@media (forced-colors:active){.filter-button::before,.clear-criteria::before{forced-color-adjust:none;background:ButtonText}.filter-button[data-filtering]{border:3px solid}}',
   // The frame of a field opens under its button, above the table.
   '.column-filter{display:inline-block;position:relative}',
-  'th>.column-filter{margin-left:.35rem}',
+  // Alone beside a title, the filter button sits under it, as beside sort keys.
+  'th>.column-filter{display:block;width:max-content;margin:.2rem auto 0}',
   '.filter-frame{position:absolute;top:100%;left:0;z-index:1;margin-top:.25rem;padding:.5rem;font-weight:normal;text-align:left}',
   '.filter-frame label{white-space:nowrap}',
   '.filter-frame{color:#111;background:#fff;border:1px solid #555;box-shadow:0 2px 8px #0004}',
@@ -205,25 +214,36 @@ function headerHtml(column, title, extra, e) {
   return `<th scope="col"${columnAttributes(column)} aria-sort="none" data-column="${column.key}">${headerContent(column, title, extra, e)}</th>`
 }
 
-// The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
-// `clearable`: beside it, outside what is announced, the button that clears what filters above the table.
-function resultHtml(total, clearable, e) {
-  const count = `${e(TEXTS.filters.shown)} <span data-shown>${total}</span> ${e(TEXTS.filters.outOf)} <span data-total>${total}</span>`
-  const reset = clearable ? ` <button type="button" class="clear-criteria" data-reset hidden>${e(TEXTS.filters.reset)}</button>` : ''
+// A button that clears, written hidden; `attributes`: its own, already written.
+function clearButtonHtml(attributes, text, e) {
+  return `<button type="button" class="clear-criteria" ${attributes} hidden>${e(text)}</button>`
+}
 
-  return `<div class="result-line"><p aria-live="polite" aria-atomic="true">${count}</p>${reset}</div>`
+// The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
+// Beside it, outside what is announced, the buttons that clear: what filters above the table, when it is
+// `clearable`, then the sort and, with `headerFields`, the fields of the headers, which its hover text says.
+function resultHtml(total, { clearable, headerFields }, e) {
+  const count = `${e(TEXTS.filters.shown)} <span data-shown>${total}</span> ${e(TEXTS.filters.outOf)} <span data-total>${total}</span>`
+  const hover = headerFields ? ` title="${e(TEXTS.filters.clearSortsAndFields)}"` : ''
+  const buttons = [
+    ...(clearable ? [clearButtonHtml('data-reset', TEXTS.filters.reset, e)] : []),
+    clearButtonHtml(`data-clear-sorts${hover}`, TEXTS.filters.clearSorts, e),
+  ]
+
+  return `<div class="result-line"><p aria-live="polite" aria-atomic="true">${count}</p> ${buttons.join(' ')}</div>`
 }
 
 // A table with, above it, its controls and the number of rows shown. `columns`: in order,
 // { key, cell, sortKeys?, unsorted?, centered?, attributes?, starTitle? }, `sortKeys` naming the keys of
 // `TEXTS.sortKeys` that sort it, `starTitle` showing a star for its title, `cell` giving the content of a cell
 // (see `cellHtml`); `titles`: the title of each column by key; `id`: that of the table, when something refers to
-// it. `extras`: by column key, what follows the title in a header, already written.
-export function tableHtml({ columns, titles, rows, controls, noResult, id, extras = {} }, e) {
+// it. `extras`: by column key, what follows the title in a header, already written; `headerFields`: whether
+// some of them are fields.
+export function tableHtml({ columns, titles, rows, controls, noResult, id, extras = {}, headerFields = false }, e) {
   const heads = columns.map((column) => headerHtml(column, titles[column.key], extras[column.key] ?? '', e))
   const table = `<table${id ? ` id="${id}"` : ''}><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
 
-  return `<div data-table>${controls}${resultHtml(rows.length, controls !== '', e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
+  return `<div data-table>${controls}${resultHtml(rows.length, { clearable: controls !== '', headerFields }, e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
 }
 
 // The counter of the choice [value, text] of the filter `key`, inactive until the script runs.

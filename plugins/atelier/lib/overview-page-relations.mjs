@@ -6,15 +6,31 @@
 import { countersHtml, filterBarHtml, identifier, identifierRanks, rowHtml, tableHtml, titledChoices, workItemsAttribute } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 
+// One color per relation: that of its pills (`--pill`), of its rows (`--row`) and of its lines in the graph
+// (`--line`, dark enough on white). A relation is always written too.
+export const RELATIONS_STYLE = [
+  '.relation-parent{--pill:#ddd0f7;--row:#f7f3fd;--line:#7a4fd0}',
+  '.relation-depends-on{--pill:#ffd2ab;--row:#fff5ec;--line:#d9660a}',
+  '.relation-origin{--pill:#b5e6e0;--row:#effaf8;--line:#0f8a7e}',
+  '.relation-replaces{--pill:#f8c6dc;--row:#fdf1f6;--line:#c2317a}',
+  '.pill[class*=relation-]{max-width:none}',
+  'line[class]{stroke:var(--line,#444)}',
+  'marker path[class]{fill:var(--line,#444)}',
+].join('')
+
 // The columns of the table, in order (see `tableHtml`). A row is a relation with what `relationRows` adds.
 const COLUMNS = [
-  { key: 'source', cell: ({ source }, { link }) => workItemCell(source, identifier(source, link)), sortKeys: ['number', 'id'], centered: true },
-  { key: 'relation', cell: ({ words }, { e }) => ({ html: e(words), searched: true }), centered: true },
-  { key: 'target', cell: targetCell, sortKeys: ['number', 'id'], centered: true },
+  { key: 'source', cell: ({ source }, { link }) => workItemCell(source, identifier(source, link)), sortKeys: ['id', 'number'], centered: true },
+  { key: 'relation', cell: relationCell, centered: true },
+  { key: 'target', cell: targetCell, sortKeys: ['id', 'number'], centered: true },
 ]
 
 function workItemCell(id, html) {
   return { html, sortValues: identifierRanks(id), searched: true }
+}
+
+function relationCell({ relation, words }, { e }) {
+  return { html: `<span class="pill relation-${e(relation)}">${e(words)}</span>`, searched: true }
 }
 
 // The linked work item, then what is said of it: not found, and the follow-up it was born from.
@@ -35,7 +51,7 @@ function relationRows({ nodes, edges }) {
 function row(relation, titles, writers) {
   const { e } = writers
   const workItems = [relation.source, relation.target].map((id) => [id, titles.get(id)])
-  const attributes = `data-row ${workItemsAttribute(workItems, e)} data-filter-relation="${e(relation.relation)}"`
+  const attributes = `class="relation-${e(relation.relation)}" data-row ${workItemsAttribute(workItems, e)} data-filter-relation="${e(relation.relation)}"`
 
   return rowHtml(relation, COLUMNS, attributes, writers)
 }
@@ -47,7 +63,7 @@ function relationCounters(relations, e) {
   const present = new Map(relations.map(({ relation, words }) => [relation, capitalized(words)]))
   const values = relations.map(({ relation }) => relation)
 
-  return countersHtml({ key: 'relation', label: TEXTS.relationsTable.columns.relation, choices: [...present], values }, e)
+  return countersHtml({ key: 'relation', label: TEXTS.relationsTable.columns.relation, choices: [...present], values, colors: 'relation' }, e)
 }
 
 // The field, above the table since it looks in two columns, proposes the work items of the relations shown.

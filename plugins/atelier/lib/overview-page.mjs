@@ -19,7 +19,7 @@ import { HISTORY_STYLE, historyNotesHtml, historyPanelHtml } from './overview-pa
 import { linkWriter } from './overview-page-links.mjs'
 import { POPUP_STYLE, popupHtml } from './overview-page-popup.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
-import { relationsTableHtml } from './overview-page-relations.mjs'
+import { RELATIONS_STYLE, relationsTableHtml } from './overview-page-relations.mjs'
 import { TABLE_STYLE } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { unattachedHistoryHtml } from './overview-page-unattached.mjs'
@@ -78,7 +78,12 @@ const fillOf = (status) => (Object.hasOwn(STATUS_FILLS, status) ? STATUS_FILLS[s
 const ARROW_ID = 'atelier-arrow'
 const GRAPH_ID = 'atelier-graph'
 const RELATIONS_ID = 'atelier-relations'
-const line = (x1, y1, x2, y2, code) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#444" stroke-width="1.5"${dashOf(code) ? ` stroke-dasharray="${dashOf(code)}"` : ''} marker-end="url(#${ARROW_ID})"/>`
+// Forced colors keep the fills of a graph: the texts of its legend, on the ground of the page, take its color.
+// Those of its nodes stay on their light fill.
+const GRAPH_STYLE = `@media (forced-colors:active){#${GRAPH_ID}>text{fill:CanvasText}}`
+const line = (x1, y1, x2, y2, code) => `<line class="relation-${e(code)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="1.5"${dashOf(code) ? ` stroke-dasharray="${dashOf(code)}"` : ''} marker-end="url(#${ARROW_ID}-${e(code)})"/>`
+// An arrowhead per relation: a marker does not take the color of its line in every browser.
+const arrowMarker = (code) => `<marker id="${ARROW_ID}-${e(code)}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="relation-${e(code)}" d="M0 0L10 5L0 10z"/></marker>`
 // Point where the segment from the center of `from` to the center of `to` leaves the rectangle of `to` (its border, so the arrow stays above the node).
 function borderPoint(cx, cy, tx, ty) {
   const dx = tx - cx
@@ -99,6 +104,8 @@ function graphSvg(layout, model) {
   const columns = Math.max(...layout.nodes.map((node) => node.column)) + 1
   const ranks = Math.max(...layout.nodes.map((node) => node.rank)) + 1
   const codes = Object.keys(TEXTS.relations)
+  // A code without words has its arrowhead too.
+  const arrowCodes = new Set([...codes, ...layout.edges.map((edge) => edge.relation)])
   const legendTop = NODE.margin * 2 + ranks * NODE.height + (ranks - 1) * NODE.gapY
   const width = Math.max(NODE.margin * 2 + columns * NODE.width + (columns - 1) * NODE.gapX, 260)
   const height = legendTop + codes.length * NODE.legendRow + NODE.margin
@@ -117,7 +124,7 @@ function graphSvg(layout, model) {
     const top = legendTop + row * NODE.legendRow
     return `${line(NODE.margin, top + 8, NODE.margin + 40, top + 8, code)}<text x="${NODE.margin + 48}" y="${top + 12}" font-size="12">${e(TEXTS.relations[code])}</text>`
   })
-  return `<svg xmlns="http://www.w3.org/2000/svg" id="${GRAPH_ID}" role="img" aria-describedby="${RELATIONS_ID}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${e(TEXTS.graphTitle)}</title><defs><marker id="${ARROW_ID}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker></defs>${lines.join('')}${nodes.join('')}${legend.join('')}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" id="${GRAPH_ID}" role="img" aria-describedby="${RELATIONS_ID}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${e(TEXTS.graphTitle)}</title><defs>${[...arrowCodes].map(arrowMarker).join('')}</defs>${lines.join('')}${nodes.join('')}${legend.join('')}</svg>`
 }
 
 function relationsContent(model, { link }) {
@@ -133,10 +140,15 @@ function relationsContent(model, { link }) {
 
 // What the page says of itself: when and from what it was written.
 function aboutContent(model) {
-  const reference = model.referenceBranch === null ? TEXTS.noReferenceBranch : TEXTS.referenceBranch(model.referenceBranch)
-  const facts = [TEXTS.generatedAt(utcDate(model.generatedAt)), textOf(TEXTS.mode, model.mode) ?? model.mode, reference]
+  const texts = TEXTS.about
+  const facts = [
+    [texts.generatedAt, utcDate(model.generatedAt)],
+    [texts.mode, textOf(texts.modes, model.mode) ?? model.mode],
+    [texts.referenceBranch, model.referenceBranch ?? texts.noReferenceBranch],
+  ]
+  const rows = facts.map(([heading, value]) => `<tr><th scope="row">${e(heading)}</th><td>${e(value)}</td></tr>`)
 
-  return `<h2>${e(TEXTS.sections.about)}</h2>${facts.map((fact) => `<p>${e(fact)}</p>`).join('')}`
+  return `<h2>${e(TEXTS.sections.about)}</h2><table><tbody>${rows.join('')}</tbody></table>`
 }
 
 // Sections drawn by the page, in order, each one opened by its tab; an unavailable one is drawn in its own
@@ -200,16 +212,18 @@ const TABS_STYLE = [
   'body>[data-tabs] a{color:inherit;padding:.25rem .75rem;border:1px solid transparent}',
   'body>[data-tabs] a[aria-selected=true]{font-weight:bold;text-decoration:none;border-color:#888;box-shadow:inset 0 -3px #222}',
   // The sub-tabs, quieter: joined boxes, the open one on a grey ground, bold, with a thick line under it.
-  '.sub-tabs{display:flex;margin:.75rem 0}',
+  '.sub-tabs{display:flex;margin:.75rem 0 0}',
   '.sub-tabs a{color:#333;padding:.2rem .75rem;border:1px solid #888;margin-right:-1px}',
   '.sub-tabs a[role=tab]{text-decoration:none}',
   '.sub-tabs a[aria-selected=true]{font-weight:bold;color:#111;background:#eee;border-bottom:3px solid #222;padding-bottom:calc(.2rem - 2px)}',
   '[data-tabs] a:focus-visible{outline:2px solid #0b57d0;outline-offset:-2px}',
+  // The sentence of a sub-section reads as the subtitle of its tab, right under it.
+  'section section>p:first-child{font-style:italic;color:#444;margin:.35rem 0 1rem}',
   // A sub-section that the address leads to leaves its bar in sight.
   'section section{scroll-margin-top:3.5rem}',
 ].join('')
 
-const STYLE = 'body{font-family:system-ui,sans-serif;margin:0 1.5rem 1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
+const STYLE = 'body{font-family:system-ui,sans-serif;margin:0 1.5rem 1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}th{background:#e4e9f0}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
 
 // The one executable script: the functions of the embedded modules as written there, then the code that
 // starts the panel of the history and the tabs, judges the age at the display date and marks the halted items
@@ -250,7 +264,7 @@ export function renderOverviewPage(model, { documentsBase = '' } = {}) {
   const sections = SECTIONS.map((section) => sectionHtml(section, model, writers))
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>
-<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABS_STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}${HISTORY_STYLE}${POPUP_STYLE}</style></head>
+<html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABS_STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}${RELATIONS_STYLE}${GRAPH_STYLE}${HISTORY_STYLE}${POPUP_STYLE}</style></head>
 <body>
 ${tabsBar(SECTIONS.map(({ key, anchor }) => ({ anchor, title: TEXTS.sections[key] })), TEXTS.tabs)}
 <main>${incompleteWarning(model)}${sections.join('')}</main>

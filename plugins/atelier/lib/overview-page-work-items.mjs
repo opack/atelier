@@ -17,8 +17,8 @@ import { workItemsControls, workItemsHeaderFields } from './overview-page-work-i
 // Row and pill colors of each state, then the rules applying them: ready and blocked stand out, the
 // closed ones are grey.
 export const WORK_ITEMS_STYLE = [
-  '.state-ready{--row:#e3f5e5;--pill:#1b6e2e;--pill-text:#fff}',
-  '.state-blocked{--row:#fde5e3;--pill:#b3261e;--pill-text:#fff}',
+  '.state-ready{--row:#e3f5e5;--pill:#1b6e2e;--pill-text:#fff;--badge:#00390f}',
+  '.state-blocked{--row:#fde5e3;--pill:#b3261e;--pill-text:#fff;--badge:#660000}',
   '.state-in-progress{--row:#eef4fd;--pill:#c9dcfa}',
   '.state-signed{--row:#f5f1fc;--pill:#ddd1f5}',
   '.state-draft{--row:#fffae6;--pill:#ffe999}',
@@ -37,6 +37,7 @@ export const WORK_ITEMS_STYLE = [
   '.star-title>span::before{content:"\\2605";font-size:1.25rem}',
   // The window of the history sits under the title of its column.
   '.window{display:block;white-space:nowrap;font-weight:normal;font-size:.85em}',
+  '.cause+.cause{margin-top:.25rem}',
 ].join('')
 
 const CLOSED_STATES = ['done', 'delivered', 'abandoned']
@@ -49,13 +50,13 @@ const SLICE_SPAN = 1000
 // The columns of the table, in order (see `tableHtml`); their titles are `TEXTS.workItems.columns`.
 const COLUMNS = [
   { key: 'favorite', cell: favoriteCell, centered: true, starTitle: true },
-  { key: 'id', cell: idCell, sortKeys: ['number', 'id'], centered: true },
+  { key: 'id', cell: idCell, sortKeys: ['id', 'number'], centered: true },
   { key: 'title', cell: (item, { link }) => ({ html: link(item.title), searched: true }) },
   { key: 'epic', cell: (item, { link }) => ({ ...identifiersCell(item.parent, link), tieValue: item.lot, searched: true }), centered: true },
   { key: 'lot', cell: (item, { e }) => ({ html: e(item.lot ?? ''), sortValue: item.lot }), centered: true },
   { key: 'state', cell: (item, { e }) => ({ html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) }), centered: true },
   // Without the script, the history cannot be opened: the column stays hidden.
-  { key: 'history', cell: historyCell, attributes: ' data-history-column hidden' },
+  { key: 'history', cell: historyCell, centered: true, attributes: ' data-history-column hidden' },
   { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
   { key: 'causes', cell: causesCell },
   { key: 'branch', cell: branchCell },
@@ -155,7 +156,10 @@ function sentence(dictionary, code, datum) {
 function causesCell(item, { link }) {
   const causes = item.causes.map((cause) => link(sentence(TEXTS.causes, cause.cause, cause)))
 
-  return { html: bulletList(causes), searched: true }
+  // A line by cause; the space keeps their words apart in the searched text.
+  const lines = causes.map((cause) => `<div class="cause">${cause}</div>`)
+
+  return { html: lines.join(' '), searched: true }
 }
 
 function row(item, titles, writers) {
@@ -200,7 +204,7 @@ function table(model, writers) {
   const controls = workItemsControls(model.workItems, shownAtOpening, e)
   const extras = { ...workItemsHeaderFields(model.workItems, titles, e), history: historyWindowHtml(model.history, writers) }
 
-  return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, extras, noResult: TEXTS.workItems.noResult }, e)
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, extras, headerFields: true, noResult: TEXTS.workItems.noResult }, e)
 }
 
 // Warnings and limit of the work in progress of the ready section, or why it is unavailable.

@@ -29,10 +29,14 @@ const { abandoned, ...RESUMED_STATES } = STATES
 export const TEXTS = {
   title: 'Vue d’ensemble',
   lang: 'fr',
-  generatedAt: (date) => `Généré le ${date}`,
-  mode: { project: 'Mode : projet', companion: 'Mode : compagnon' },
-  referenceBranch: (branch) => `Branche de référence : ${branch}`,
-  noReferenceBranch: 'Aucune branche de référence',
+  // The table of the section « À propos »: the heading of each row, then the values that are not data.
+  about: {
+    generatedAt: 'Généré le',
+    mode: 'Mode',
+    referenceBranch: 'Branche de référence',
+    modes: { project: 'Projet', companion: 'Compagnon' },
+    noReferenceBranch: 'Aucune',
+  },
   notFetched: 'Le remote n’a pas été récupéré : cette page est peut-être incomplète.',
   steps: {
     draft: 'brouillon',
@@ -120,7 +124,10 @@ export const TEXTS = {
   // What the bars of the two tables share.
   filters: {
     search: 'Recherche',
-    reset: 'Effacer les critères ci-dessus',
+    reset: 'Effacer les filtres',
+    clearSorts: 'Effacer les tris',
+    // On hover, in a table whose headers have fields.
+    clearSortsAndFields: 'Rend l’ordre par défaut et vide aussi les champs de filtre des colonnes',
     choices: 'Liste des choix',
     clearField: 'Vider le champ',
     fieldButton: (label) => `Filtre « ${label} »`,

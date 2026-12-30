@@ -23,11 +23,11 @@ const STATE_ORDER = ['open', ...GROUPS]
 
 // The columns of the table, in order (see `tableHtml`). A row is a follow-up with what `withOrigins` adds.
 const COLUMNS = [
-  { key: 'id', cell: referenceCell, sortKeys: ['number', 'id'], centered: true },
+  { key: 'id', cell: referenceCell, sortKeys: ['id', 'number'], centered: true },
   { key: 'epic', cell: (followUp, { link }) => ({ ...identifiersCell(followUp.epics, link), tieValue: followUp.lot }), centered: true },
   { key: 'text', cell: (followUp, { link }) => ({ html: link(followUp.text), searched: true }) },
   { key: 'state', cell: stateCell, centered: true },
-  { key: 'by', cell: citersCell, sortKeys: ['number', 'id'], centered: true },
+  { key: 'by', cell: citersCell, sortKeys: ['id', 'number'], centered: true },
   { key: 'created', cell: createdCell, centered: true },
 ]
 
@@ -124,7 +124,7 @@ function table(model, writers) {
   const controls = stateCounters(followUps, e) + filterBarHtml({}, e)
   const extras = headerFields(followUps, titles, e)
 
-  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, extras, noResult: TEXTS.followUps.noResult }, e)
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, extras, headerFields: true, noResult: TEXTS.followUps.noResult }, e)
 }
 
 // The content of the section: its heading gives the number of follow-ups.

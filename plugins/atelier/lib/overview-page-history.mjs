@@ -8,7 +8,7 @@
 import { VOCABULARY } from './vocabulary.mjs'
 
 export const HISTORY_PAGE_TEXTS = {
-  days: (count) => `${count} jour${count > 1 ? 's' : ''}`,
+  period: (days) => (days === 1 ? '(dernier jour)' : `(${days} derniers jours)`),
   window: (since, until) => `Actions du ${since} au ${until}`,
   incomplete: 'Historique incomplet : dans un clone superficiel, des commits et des décisions peuvent manquer.',
   unavailable: {
@@ -57,8 +57,8 @@ export const HISTORY_STYLE = [
   `#${HISTORY_PANEL_ID} :is(th,td):last-child{overflow-wrap:break-word}`,
   // The types of what has no work item, one color each: the work done outside of one stands out.
   '.pill[class*=kind-]{max-width:none}',
-  '.kind-other{--pill:#8a4b00;--pill-text:#fff}',
-  '.kind-bypass{--pill:#b3261e;--pill-text:#fff}',
+  '.kind-other{--pill:#8a4b00;--pill-text:#fff;--badge:#4a2300}',
+  '.kind-bypass{--pill:#b3261e;--pill-text:#fff;--badge:#660000}',
   '.kind-work-item-reservation{--pill:#c9dcfa}',
   '.kind-adr-reservation{--pill:#ffe999}',
   '.kind-merge{--pill:#dcdcdc}',
@@ -126,11 +126,11 @@ export function historyPanelHtml(model, { e, link }) {
   return `<div id="${HISTORY_PANEL_ID}" role="dialog" tabindex="-1" hidden>${closeButton}${blocks.join('')}</div>`
 }
 
-// The number of days of the window, its bounds on hover: what follows the title of the column.
+// The period of the window, its bounds on hover: what follows the title of the column.
 export function historyWindowHtml({ historyDays, since, until }, { e, utcDate }) {
   const bounds = HISTORY_PAGE_TEXTS.window(utcDate(since), utcDate(until))
 
-  return ` <span class="window" title="${e(bounds)}">${e(HISTORY_PAGE_TEXTS.days(historyDays))}</span>`
+  return ` <span class="window" title="${e(bounds)}">${e(HISTORY_PAGE_TEXTS.period(historyDays))}</span>`
 }
 
 // What the history may miss.
