@@ -22,6 +22,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
    - Conversion des specs après l'acceptation de l'ADR 0080 et l'accord de l'utilisateur sur le diff complet, en un seul commit au sujet de FEAT-152.
 2. Base du projet (`branchBase`), base du chantier (`branch_base`) et chaîne des ancêtres — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-10, AC-23 — TDD : oui
    - AC-10 pour `branch_base` ; AC-23 pour la base des enfants d'un EPIC illisible.
+   - `list --ready` signale dès cette tranche une base indisponible (AC-3, AC-23), sans juger dans une autre branche ; le jugement des dépendances dans `branch_base` reste en tranche 5.
    - Deux commits de code : `branchBase`, puis `branch_base`. Même coupure si la tranche doit être scindée, à décider avant de la commencer.
 3. EPIC `whole` : base des enfants lue dans son `branch` officiel ; seule la fusion de la base du chantier laisse la revue à jour — AC couverts : AC-12, AC-13, AC-14, AC-15, AC-22 — TDD : oui
    - Le plan d'un EPIC `by_lot` se lit dans la base de cet EPIC.

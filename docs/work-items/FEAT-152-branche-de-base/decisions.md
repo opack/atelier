@@ -148,3 +148,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le plan demandait d'en décider avant de la commencer.
 - Écarté : séparer `branchBase` et `branch_base`, parce que cela coûterait un cycle complet de plus.
 - Conséquence : deux commits de code dans la même tranche, comme prévu au plan.
+
+## 2026-12-30 : `list --ready` signale la base indisponible dès la tranche 2
+- Contexte : AC-3 et AC-23 sont de la tranche 2, mais le plan ne touchait `list --ready` qu'en tranche 5.
+- Écarté : reporter les trois tests en tranche 5, parce que `list --ready` jugerait entre-temps en silence dans une autre branche.
+- Conséquence : `ready` est modifié dès la tranche 2 ; le jugement des dépendances dans `branch_base` reste en tranche 5.
+
+## 2026-12-30 : une `branchBase` vide ou qui n'est pas du texte est invalide
+- Contexte : la spec ne disait pas si `"branchBase": ""` vaut une clé absente ou un nom invalide (AC-3).
+- Écarté : la traiter comme absente, parce qu'une clé vidée par erreur donnerait `main` en silence ; ne rien trancher.
+- Conséquence : seule la clé absente vaut « sans réglage » ; `""` et `42` rendent la base indisponible, avec un message qui nomme `branchBase`.
+
+## 2026-12-30 : le silence sur un chantier clos se vérifie dans `status` dès la tranche 2
+- Contexte : le §2 de la spec ne veut aucun signalement pour un chantier clos dont la base a disparu ; AC-29 (tranche 5) ne cite pas `status`.
+- Écarté : le tester en tranche 5, parce que le signalement naît dans la tranche 2.
+- Conséquence : l'exception s'écrit avec le code qui signale la base indisponible.
