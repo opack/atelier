@@ -88,9 +88,9 @@ const record = (reference, reason, problems, file, lines, category = CATEGORY.sl
 
 // The records of `slices`: { number, unknown, lost } for each slice without TDD that changed code,
 // or whose code cannot be known; `lost` holds its test files that lost a line (see
-// lostFilesReason). One record per slice, held by its line of the plan. Each slice that lost test
-// lines has its own record of them too, held by the same line. The record of code that cannot be
-// known is for the user (`forUser`, see isToPresent).
+// lostFilesReason). One record per slice, held by its line of the plan. Each slice that lost test lines
+// has its own record of them too, held by the same line. The record of code that cannot be known is for
+// the user (`forUser`, see isToPresent).
 export function sliceRecords({ slices, planText }, vocabulary = VOCABULARY) {
   if (!slices.length) {
     return []

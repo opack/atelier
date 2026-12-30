@@ -39,7 +39,8 @@ export function commandAgentSettings([agent, ...rest]) {
   if (Object.hasOwn(values, 'recommendedEffort') && !EFFORTS.includes(values.recommendedEffort)) {
     usage(`Effort recommandé inconnu : ${values.recommendedEffort}.`)
   }
-  const result = resolveAgentSettings(agent, { ...values, ...(agent === 'planner' && planContext()) })
+  const context = agent === 'planner' ? planContext() : {}
+  const result = resolveAgentSettings(agent, { ...values, ...context })
   if (result.refusal) {
     console.error(`atelier : ${result.refusal}`)
     process.exit(2)

@@ -90,7 +90,7 @@ export function hideCode(text) {
 }
 
 // The problems of a spec text, read in the language of its header.
-export function checkSpecParts(text) {
+export function checkSpecInHeaderLanguage(text) {
   return checkSpec(text, null)
 }
 

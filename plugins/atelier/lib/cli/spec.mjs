@@ -6,7 +6,7 @@ import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativ
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
-import { appendAmendmentEntry, checkSpecParts } from '../spec.mjs'
+import { appendAmendmentEntry, checkSpecInHeaderLanguage } from '../spec.mjs'
 import { workItemVocabulary } from '../language.mjs'
 import { requireReadableSpec, shownSpecPath } from './language.mjs'
 import { findProjectRoot, loadConfigOrFail, requireConfig, today } from './common.mjs'
@@ -33,7 +33,7 @@ export function appendAmendment(specPath, entry) {
 
 // Spec problems, relations included when atelier is installed: { problems, notes }.
 function specProblems(projectRoot, config, text, tree = null) {
-  const problems = checkSpecParts(text)
+  const problems = checkSpecInHeaderLanguage(text)
   const { data } = parseFrontMatter(text)
   if (!hasRelations(data)) {
     return { problems, notes: [] }

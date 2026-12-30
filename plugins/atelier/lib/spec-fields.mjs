@@ -26,4 +26,5 @@ export function unknownFieldProblems(data) {
     .map((key) => `En-tête : clé « ${key} » inconnue d’atelier. Retire-la, par amendement si la spec est signée (voir ${UPDATES_PAGE_URL}).`)
 }
 
+// Told apart by the address of the updates page, which only these problems give.
 export const isUnknownFieldProblem = (problem) => problem.includes(UPDATES_PAGE_URL)

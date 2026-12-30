@@ -14,7 +14,7 @@ import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { hasTrace, reviewTraces } from '../review-traces.mjs'
 import { needsPlan, sliceCriteria, sliceLabel } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
-import { checkSpecParts } from '../spec.mjs'
+import { checkSpecInHeaderLanguage } from '../spec.mjs'
 import { isUnknownFieldProblem } from '../spec-fields.mjs'
 import { configSupervisionProblem, supervisionInForce, supervisionLabel } from '../supervision.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -111,7 +111,7 @@ function supervisionFacts(projectRoot, config, workItem) {
   return { ...inForce, supervisionDefaultProblem }
 }
 
-const specGaps = (workItem) => checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'))
+const specProblemsOf = (workItem) => checkSpecInHeaderLanguage(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'))
 
 // The slices of the work item as the summaries show them: none read for an unreadable one.
 function shownSlicePosition(workItem, unreadable) {
@@ -201,7 +201,7 @@ export function readStatus(options) {
           baseEpic: base?.epic ?? null,
           files: workItem.files,
           ...supervisionFacts(projectRoot, config, workItem),
-          specProblems: workItem.spec ? specGaps(workItem) : [],
+          specProblems: workItem.spec ? specProblemsOf(workItem) : [],
         }
       : null,
     checksProblems: reducedCommandProblems(config),

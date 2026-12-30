@@ -48,10 +48,15 @@ function parseArgument(args, levels) {
   const rest = []
   for (const word of String(args ?? '').split(/\s+/).filter(Boolean)) {
     const lower = word.toLowerCase()
-    if (MODELS.includes(lower)) found.model.push(lower)
-    else if (EFFORTS.includes(lower)) found.effort.push(lower)
-    else if (levels.includes(lower)) found.level.push(lower)
-    else rest.push(word)
+    if (MODELS.includes(lower)) {
+      found.model.push(lower)
+    } else if (EFFORTS.includes(lower)) {
+      found.effort.push(lower)
+    } else if (levels.includes(lower)) {
+      found.level.push(lower)
+    } else {
+      rest.push(word)
+    }
   }
   return { found, rest: rest.join(' ') }
 }
@@ -63,47 +68,57 @@ function argumentRefusal(kind, values) {
   return `Argument : plusieurs ${label} différents (${distinct.join(', ')}). Indique-en un seul.`
 }
 
+function refusedSettings(refusal, { rest = '', warnings = [] } = {}) {
+  return { model: null, effort: null, sources: { model: null, effort: null }, rest, warnings, refusal }
+}
+
+// The model and the effort, each with its source: the argument, else the user option, else the recommended value.
+function chosenSettings(found, user, recommended) {
+  const settings = { sources: {} }
+  for (const kind of ['model', 'effort']) {
+    if (found[kind].length) {
+      settings[kind] = found[kind][0]
+      settings.sources[kind] = SOURCE.argument
+    } else if (user[kind]) {
+      settings[kind] = user[kind]
+      settings.sources[kind] = SOURCE.user
+    } else {
+      settings[kind] = recommended[kind]
+      settings.sources[kind] = SOURCE.default
+    }
+  }
+  return settings
+}
+
 // `recommendedEffort` replaces the default effort of the agent. `epic`, `config` and `configLabel` (the
 // work item and the project of the plan) only matter to the planner.
 export function resolveAgentSettings(agent, { userModel, userEffort, args, recommendedEffort, epic, config, configLabel } = {}) {
   const defaults = Object.hasOwn(AGENT_DEFAULTS, agent) ? AGENT_DEFAULTS[agent] : null
   if (!defaults) {
-    return { model: null, effort: null, sources: { model: null, effort: null }, rest: '', warnings: [], refusal: `Sous-agent inconnu : ${agent} (connus : ${Object.keys(AGENT_DEFAULTS).join(', ')}).` }
+    return refusedSettings(`Sous-agent inconnu : ${agent} (connus : ${Object.keys(AGENT_DEFAULTS).join(', ')}).`)
   }
   const warnings = []
-  const levels = agent === 'planner' ? SUPERVISION_LEVELS : []
+  const isPlanner = agent === 'planner'
+  const levels = isPlanner ? SUPERVISION_LEVELS : []
   const { found, rest } = parseArgument(args, levels)
-  const refused = (refusal) => ({ model: null, effort: null, sources: { model: null, effort: null }, rest, warnings, refusal })
   const refusal = argumentRefusal('model', found.model) ?? argumentRefusal('effort', found.effort) ?? argumentRefusal('level', found.level)
   if (refusal) {
-    return refused(refusal)
+    return refusedSettings(refusal, { rest, warnings })
   }
-  const wished = levels.length ? wishedSupervision({ argument: found.level[0], config, configLabel, epic }) : null
+  const wished = isPlanner ? wishedSupervision({ argument: found.level[0], config, configLabel, epic }) : null
   if (wished?.refusal) {
-    return refused(wished.refusal)
+    return refusedSettings(wished.refusal, { rest, warnings })
   }
   const user = {
     model: userValue(agent, 'model', userModel, MODELS, warnings),
     effort: userValue(agent, 'effort', userEffort, EFFORTS, warnings),
   }
   const recommended = { model: defaults.model, effort: recommendedEffort ?? defaults.effort }
-  const result = { sources: {} }
-  for (const kind of ['model', 'effort']) {
-    if (found[kind].length) {
-      result[kind] = found[kind][0]
-      result.sources[kind] = SOURCE.argument
-    } else if (user[kind]) {
-      result[kind] = user[kind]
-      result.sources[kind] = SOURCE.user
-    } else {
-      result[kind] = recommended[kind]
-      result.sources[kind] = SOURCE.default
-    }
-  }
+  const settings = chosenSettings(found, user, recommended)
   if (rest && !AGENTS_WITH_REST.has(agent)) {
-    const level = levels.length ? `un niveau (${levels.join(', ')}), ` : ''
+    const level = isPlanner ? `un niveau (${levels.join(', ')}), ` : ''
     warnings.push(`Argument « ${rest} » ignoré : seuls ${level}un modèle (${MODELS.join(', ')}) et un effort (${EFFORTS.join(', ')}) sont attendus.`)
   }
   const supervision = wished && { supervision: { level: wished.level, source: wished.source } }
-  return { model: result.model, effort: result.effort, sources: result.sources, ...supervision, rest, warnings, refusal: null }
+  return { ...settings, ...supervision, rest, warnings, refusal: null }
 }

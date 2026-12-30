@@ -1,6 +1,7 @@
-// The one-off proofs of a work item in the dossier of decisions: their reading in the plan, those no entry of the AI cites (fourth category), and the lines of the ones removed as a
-// whole, which are not lost assertions (second category). Atelier does not know the test runner: a
-// proof is found by its exact name and delimited by indentation, and in doubt nothing is exempted.
+// The one-off proofs of a work item in the dossier of decisions: their reading in the plan, those no
+// entry of the AI cites (fourth category), and the lines of the ones removed as a whole, which are not
+// lost assertions (second category). Atelier does not know the test runner: a proof is found by its
+// exact name and delimited by indentation, and in doubt nothing is exempted.
 // Pure functions: the disk and git are read by cli/decisions.mjs.
 
 import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
@@ -46,11 +47,11 @@ function proofItems(text, vocabulary = VOCABULARY) {
   return items
 }
 
-// The one-off proofs of a work item, each with the `item` that names it, and the document that holds
-// them: the plan.
+// The one-off proofs of a work item, each with the `item` that names it, and the plan that holds them.
 export function oneOffProofs(planText, vocabulary = VOCABULARY) {
   const named = proofItems(planText, vocabulary).flatMap((item) => proofsNamedIn(item.text).map((proof) => ({ ...proof, item })))
-  return { file: FIXED_NAMES.plan, text: planText, proofs: [...new Map(named.map((proof) => [`${proof.file}${SEPARATOR}${proof.name}`, proof])).values()] }
+  const byFileAndName = new Map(named.map((proof) => [`${proof.file}${SEPARATOR}${proof.name}`, proof]))
+  return { file: FIXED_NAMES.plan, text: planText, proofs: [...byFileAndName.values()] }
 }
 
 // The records of the proofs that no marked entry of decisions.md cites, removed or not.

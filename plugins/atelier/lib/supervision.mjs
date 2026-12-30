@@ -7,7 +7,7 @@ import { isEpicHeader } from './integration.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 export const SUPERVISION_LEVELS = ['full', 'light', 'minimal']
-export const DEFAULT_SUPERVISION = 'full'
+const DEFAULT_SUPERVISION = 'full'
 
 // The strictest of `levels` (SUPERVISION_LEVELS goes from the strictest to the loosest), null without any.
 export const strictestLevel = (levels) => SUPERVISION_LEVELS.find((level) => levels.includes(level)) ?? null
