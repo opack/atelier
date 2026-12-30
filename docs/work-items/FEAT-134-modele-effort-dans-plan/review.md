@@ -101,3 +101,22 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Tranche 7 : `site/agent/autopilot.md:85` (absente de la liste du §3), `site/reference/commandes.md` (seconde forme de `unreadable`) et `site/reference/configuration.md` (lignes 59, 240 et 241) décrivent encore un chantier illisible par sa seule spec.
   - Le texte réel est « est illisible, plan à corriger à la main », là où AC-9 cite « plan illisible » : même sens.
 - Bilan de la revue : aucun bloquant ; AC-7 et AC-9 couverts, hors les parts des tranches 4 et 5.
+
+## Revue 2 : tranche 3 : 2026-12-30
+- Commit revu : 9490b49dfa05e74fbb65a0dcbb93de7e1efdac7c
+- Base : 09c831ae95e77e535129ecf14a84e65ec21158ed
+- Corrections depuis la revue 1 : fb5e3fb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `shownDocumentFile` a un nom proche de `shownDocumentPath` (`lib/write-guard.mjs:34`, privée) : sans risque aujourd'hui.
+- Bilan de la revue : RD5 réglé, aucun point nouveau.
