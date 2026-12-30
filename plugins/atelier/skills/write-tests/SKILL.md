@@ -63,7 +63,7 @@ Dans le doute, en `full` et `light`, demande à l'utilisateur avant de modifier 
 
 **Délégation.** Les étapes 1 et 2 (écrire les tests, vérifier qu'ils échouent) sont confiées à un sous-agent `atelier:test-writer` neuf, lancé neuf à chaque passage dans ces étapes, y compris après une réouverture. Ses règles d'écriture (étiquette hors compagnon, lien test ↔ critère dans `plan.md` en compagnon, selon le type, rangement, preuves ponctuelles, échec pour la bonne raison) sont dans `agents/test-writer.md`, seule source : tu ne les recopies pas, tu en vérifies le résultat. Tu ne les exécutes pas toi-même.
 
-En compagnon (`mode` de `atelier status --json` vaut `companion`), c'est toi qui écris dans le `plan.md` du chantier, sous la tranche, les lignes `- AC-x : fichier › nom du test` que `test-writer` rend ; un chantier sans `plan.md` en reçoit un, fichier nu créé pour ces seules lignes, sans le template ni section « Tranches » (il reste un chantier à tranche unique).
+En compagnon (`mode` de `atelier status --json` vaut `companion`), c'est toi qui écris dans le `plan.md` du chantier, sous le tableau de la tranche, les lignes `- AC-x : fichier › nom du test` que `test-writer` rend ; un chantier sans `plan.md` en reçoit un, fichier nu créé pour ces seules lignes, sans le template ni section « Tranches » (il reste un chantier à tranche unique).
 
 Modèle et effort du sous-agent : lance
 
