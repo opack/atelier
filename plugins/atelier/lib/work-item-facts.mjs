@@ -16,15 +16,20 @@ export function unreadableCause(data, specFile) {
   return problem ? { file: specFile, ...problem } : null
 }
 
-// Why the slices of a work item cannot be read from its plan: { file (the plan, from the root of the
-// repository of the documents), problems (of its form, see planForm) }, or null. An EPIC and a SPIKE
-// without TDD have no slices to read. The status does not count, and the header must be readable.
-// `planFile` only names the plan in the cause.
-export function unreadablePlanCause(data, planText, planFile) {
+// The problems of form (see planForm) that keep the slices of a work item from being read from its
+// plan. An EPIC and a SPIKE without TDD have no slices to read. The status does not count, and the
+// header must be readable.
+function planFormProblems(data, planText) {
   if (isEpicHeader(data) || isSpikeWithoutTdd(data)) {
-    return null
+    return []
   }
-  const { problems } = planForm(planText, workItemVocabulary(data))
+  return planForm(planText, workItemVocabulary(data)).problems
+}
+
+// Why the slices of a work item cannot be read from its plan: { file (the plan, from the root of the
+// repository of the documents), problems (see planFormProblems) }, or null.
+export function unreadablePlanCause(data, planText, planFile) {
+  const problems = planFormProblems(data, planText)
   return problems.length ? { file: planFile, problems } : null
 }
 
@@ -34,7 +39,7 @@ export function unreadablePlanCause(data, planText, planFile) {
 // (`lots`, lotsOfPlan; null for another work item) and the files. The documents are read in the
 // language of the header; an unreadable work item has its cause (`unreadable`, see unreadableCause,
 // `specFile` being its spec) and nothing read from them. `planUnreadable`: the work item is signed and
-// its slices cannot be read from its plan (see unreadablePlanCause; the cause is not kept).
+// its slices cannot be read from its plan (see planFormProblems).
 export function versionFacts({ data, specBody, planText, files, specFile }) {
   const header = data ?? {}
   const unreadable = unreadableCause(header, specFile)
@@ -46,7 +51,7 @@ export function versionFacts({ data, specBody, planText, files, specFile }) {
     data: header,
     sliceCount: planSliceCount(planText, vocabulary),
     refreezing: isRefreeze(parseAmendments(specBody ?? '', vocabulary).entries, vocabulary),
-    planUnreadable: header.status === 'signed' && unreadablePlanCause(header, planText) !== null,
+    planUnreadable: header.status === 'signed' && planFormProblems(header, planText).length > 0,
     lots: isEpicHeader(data) ? lotsOfPlan(planText, vocabulary) : null,
     files: files ?? [],
   }
