@@ -183,3 +183,27 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Contraste des cinq types mesuré : 6,54 au moins (AA demande 4,5).
   - AC-7, AC-20, AC-27, AC-28 et AC-31 vérifiés dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la troisième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ; RD20, RD21 et RD23 à RD25 réalisés, sans régression. RD27 à RD32 viennent de l'utilisateur, en essayant la page corrigée.
+
+## Revue 5 : chantier : 2026-12-30
+- Commit revu : dd4a554ea36d5a0056acd01cd8629fa1d8ddb808
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 4 : 2485cc8 (RD26), 1a96309 (tests), 8077866 (RD27 à RD32)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD33. Commentaire de `startTable` mal coupé | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (b5546ba) |
+| RD34. Le clic en dehors, qui ferme le panneau, manque à la ligne d'`atelier overview` | `site/reference/commandes.md` | corrigé (b5546ba) |
+
+- Informations :
+  - Le texte sans résultat de « Chantiers » conseille les pastilles closes même quand elles sont à 0.
+  - À 360 px de large, la colonne Description du panneau est étroite et coupe des mots.
+  - `overview-page-work-items.test.mjs` compte 395 lignes : à scinder au prochain ajout.
+  - Contraste des pastilles mesuré : 6,16 au moins (AA demande 4,5). RD26 vérifié avec une vraie barre de défilement.
+  - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : revue demandée par la quatrième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD26 à RD32 réalisés, sans régression.
