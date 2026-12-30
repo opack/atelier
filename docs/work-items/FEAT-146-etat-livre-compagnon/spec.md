@@ -13,12 +13,12 @@ rel_parent: EPIC-14
 rel_depends_on: FEAT-143
 spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068, 0078, 0079
-slice_tdd: yes
-tests_reviewed_at: 2026-12-30
-tests_commit: 5111ef4
-slice: 5
-overfit_checked_at: 2026-12-30
-slice_base: 135959c4b27e2962a49cc723c609df50024d9f50
+slice_tdd: no
+tests_reviewed_at: 
+tests_commit: 
+slice: 6
+overfit_checked_at: 
+slice_base: c71dc552067a865db8b8b642d5b1c590599f1210
 ---
 
 # FEAT-146 État « Livré » d'un chantier en mode compagnon

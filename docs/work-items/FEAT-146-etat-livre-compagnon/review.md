@@ -117,3 +117,27 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Ni Windows, ni git 2.39, ni un vrai hébergeur n'ont été essayés.
 - Bilan de la revue : RD2 et RD3 réglés ; sur 89 récupérations coupées, aucun commit incomplet.
 - Validée par : utilisateur (supervision light, mais 2 point(s) attendent l’utilisateur)
+
+## Revue 1 : tranche 5 : 2026-12-30
+- Commit revu : c71dc552067a865db8b8b642d5b1c590599f1210
+- Base : 135959c4b27e2962a49cc723c609df50024d9f50
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Les issues « commande d'ouverture absente » et « commande en échec » de `--open`, sans test propre, ont été provoquées : le chemin, la raison, puis les livraisons s'affichent.
+  - La popup d'un identifiant reprend le texte de la cellule sans séparateur : « Clos livraison non prouvée ».
+  - Un chantier non vérifiable est nommé sur la sortie standard, sans la cause, et sur la sortie d'erreur, avec la cause : en tranche 6, la skill `overview` ne doit le dire qu'une fois.
+  - Tranche 6 : la skill `overview` finit encore par « N'ajoute rien d'autre », et `site/reference/commandes.md` ne décrit pas les lignes après le chemin.
+  - Fusion simulée avec FEAT-151 : les conflits sont ceux de `decisions.md`.
+  - Windows n'a pas été essayé.
+- Bilan de la revue : AC-9 et AC-14 couverts.
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
