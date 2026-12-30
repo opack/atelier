@@ -185,3 +185,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Tranche 7 : la forme de « sans livrable » et « sans code » est à vérifier dans `site/cycle/conception.md`, `site/cycle/revue.md`, `site/reference/commandes.md` et `site/projet/compagnon.md`.
   - Des commentaires de `lib/slices.mjs`, `lib/cli/slices.mjs`, `lib/next-step.mjs` et `lib/review.mjs` disent « without code deliverable » : antérieurs, hors d'AC-17.
 - Bilan de la revue : deux points, corrigés.
+
+## Revue 2 : tranche 6 : 2026-12-30
+- Commit revu : 9982d368e4c7a3ac8b8da80781114ad1b25e9ddd
+- Base : e0245473fbff82bda3915241f97e8b1db72777ae
+- Corrections depuis la revue 1 : 8e2aaf2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Tranche 7 : `site/cycle/tests.md:50` et `site/projet/compagnon.md:117` disent encore « sous la tranche » (suite de RD7).
+- Bilan de la revue : RD6 et RD7 réglés, aucun point nouveau.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)

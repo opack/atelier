@@ -15,9 +15,9 @@ slice_tdd: no
 adrs_reviewed: 0062
 tests_reviewed_at: 
 tests_commit: 
-slice: 6
+slice: 7
 overfit_checked_at: 
-slice_base: e0245473fbff82bda3915241f97e8b1db72777ae
+slice_base: 9982d368e4c7a3ac8b8da80781114ad1b25e9ddd
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan
