@@ -208,3 +208,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : donner à la récupération une part de l'échéance (une règle de plus, peu de preuves sauvées dans un clone cloud neuf) ; ne rien demander dans un clone superficiel (perd les commits récents et contredit un test figé).
 - Conséquence : limite et remèdes (`git fetch --unshallow`, enregistrer les livraisons) à écrire sur le site en tranche 6.
 - OD5 : exception acceptée (par Opack : aucun faux « Livré », limite documentée).
+
+## 2026-12-30 : deux limites de la récupération sont documentées, pas corrigées (RD4, RD5)
+- Contexte : revue de la tranche 4. Une récupération coupée laisse un fichier temporaire dans le `.git` du client (RD4) ; dans un clone partiel, git demande lui-même les commits absents un par un, hors du plafond de huit (RD5).
+- Écarté : supprimer ces fichiers (atelier effacerait dans le `.git` du client, au risque de viser une autre récupération) ; `GIT_NO_LAZY_FETCH` (sans usage connu, ignoré par certaines versions de git, pas essayé).
+- Conséquence : une phrase chacune sur le site, en tranche 6. Depuis RD2, le fichier temporaire vaut aussi pour les petites récupérations.
+- Second passage d'`overfit-checker`, après RD2 : aucun point. Sans l'option, 22 coupures sur 43 laissaient un commit incomplet ; avec elle, aucune sur 47.

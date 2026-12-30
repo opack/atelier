@@ -85,10 +85,10 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD2. Une récupération coupée laisse un commit incomplet, et toutes les preuves restent en « échec de git » | `lib/remote.mjs:107` | |
-| RD3. Cinq imports devenus inutiles | `test/delivery-proof.test.mjs:8` | |
-| RD4. Chaque ouverture coupée laisse un paquet partiel dans le dépôt du client | `lib/cli/delivery.mjs:123` | |
-| RD5. Dans un clone partiel, git demande les commits absents un par un, hors du plafond de huit | `lib/cli/delivery.mjs:145` | |
+| RD2. Une récupération coupée laisse un commit incomplet, et toutes les preuves restent en « échec de git » | `lib/remote.mjs:107` | corrigé (dde9db4), test ajouté (d66fce6) |
+| RD3. Cinq imports devenus inutiles | `test/delivery-proof.test.mjs:8` | corrigé (d66fce6) |
+| RD4. Chaque ouverture coupée laisse un paquet partiel dans le dépôt du client | `lib/cli/delivery.mjs:123` | exception acceptée (par Opack : aucun résultat faux ; limite à écrire sur le site en tranche 6) |
+| RD5. Dans un clone partiel, git demande les commits absents un par un, hors du plafond de huit | `lib/cli/delivery.mjs:145` | exception acceptée (par Opack : aucun usage connu de clone partiel ; limite à écrire sur le site en tranche 6) |
 
 - Informations :
   - Sous Windows, près de 800 commits absents feraient dépasser la longueur de la ligne de commande : loin de l'usage connu.
