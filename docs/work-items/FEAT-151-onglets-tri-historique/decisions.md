@@ -414,3 +414,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD67 : « Effacer les filtres » libère aussi « Ouverts » ; écarté : revenir à l'ouverture, qui laisserait un filtre après « effacer ».
 - RD68 : un champ d'en-tête nomme lui-même ce qu'il cherche dans les lignes, au lieu d'un cas par colonne dans le script.
 - `overview-table-script.mjs`, à 400 lignes, est scindé : filtrage et tri des lignes (fonctions pures) d'un côté, tableau vivant de l'autre ; les exemples des scripts embarqués suivent.
+
+## 2026-12-30 (Claude) : tests de la huitième série
+- Les assertions figées sur les clos montrés d'office, l'effet d'aucune pastille choisie, « Effacer les filtres », la pastille choisie après un lien et les en-têtes centrés suivent l'amendement (AC-21, AC-32, AC-34, AC-36, AC-38, AC-44, AC-47, AC-55). Le test FEAT-143 AC-10 qui montrait un clos par une recherche est réécrit sous FEAT-151 AC-36.
+- RD67 : « Ouverts » garde la couleur neutre des types, qu'aucun test ne fixe ; écarté : la valeur `opened`, trop proche d'`open`, ou l'orange de « Ouverte », état d'une suite.
+- `overview-table-script.test.mjs` devient `overview-rows-script.test.mjs`, à l'identique, avec les fonctions qu'il teste.
+
+## 2026-12-30 (Claude) : relecture des tests de la huitième série (TD40 à TD43)
+- TD40 à TD42 (un brouillon parmi les ouverts, un test à sa place, un nom de variable) : retenus.
+- TD43 : l'exemple de `startTable` choisit « Livré », « Ouverts », puis « FEAT », pour que chaque geste agisse ; écarté : le laisser, avec un clic sur une pastille inactive.
