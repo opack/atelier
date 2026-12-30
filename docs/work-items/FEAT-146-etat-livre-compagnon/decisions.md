@@ -232,8 +232,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : une ligne par chantier ; répéter l'affichage dans chacune des issues ; séparer les deux familles de `TEXTS.causes`, sans besoin ici.
 - Conséquence : les issues « commande absente » et « commande en échec » n'ont pas de test propre.
 
-## 2026-12-30 : `/atelier:delivered` est réservée à l'utilisateur
-- Contexte : la spec ne dit pas qui peut lancer la skill ; rien ne vérifie la déclaration et aucune commande ne l'annule.
-- Décision : `disable-model-invocation: true`, comme `sign`, `close` et `adr`. `/atelier:overview` suit les étapes de la skill en lisant son fichier, sur un oui.
-- Écarté : la laisser invocable par Claude, qui pourrait déclarer un chantier livré sur une phrase mal comprise.
-- Conséquence : une déclaration faite par erreur se corrige à la main dans la spec, ce que dit le site. Les limites de la livraison sont dans `reference/limites.md`, avec un renvoi depuis « Le dépôt compagnon ».
+## 2026-12-30 : Claude propose d'enregistrer une livraison quand l'utilisateur l'affirme
+- Contexte : une skill réservée à la frappe (`disable-model-invocation`) est invisible pour Claude, qui ne peut pas la suggérer sur « ça y est, FEAT-12 est livré ».
+- Décision : `/atelier:delivered` est invocable par Claude. Sur une telle phrase, elle vérifie que la livraison n'est pas déjà enregistrée, la propose, et n'écrit que sur un oui. Tapée, elle écrit sans question.
+- Écarté : la skill verrouillée, avec un rappel ajouté par le hook de début de session (code de hook, tests, spec à amender) ; aucune suggestion.
+- Conséquence : la protection est une consigne, plus un verrou. Huit phrases dites à deux modèles, hypothèses et questions comprises : aucune déclaration écrite sans oui. Une déclaration faite par erreur se corrige à la main dans la spec.
+
+## 2026-12-30 (Claude) : limites de la livraison dans `reference/limites.md`
+- Contexte : `projet/compagnon.md` a sa propre section « Limites ».
+- Décision : les limites de la livraison sont dans `reference/limites.md`, comme le prévoit le plan, avec un renvoi depuis le compagnon.
+- Écarté : les écrire dans `projet/compagnon.md`.
