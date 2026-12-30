@@ -10,7 +10,7 @@ import { openPage, tableReader } from './helpers-overview-table.mjs'
 // of the work items. Its sort: overview-page-follow-ups-sort.test.mjs; its filters:
 // overview-page-follow-ups-filters.test.mjs.
 
-const FIELDS = ['Chantier d’origine', 'EPIC']
+const FIELDS = ['Chantier d’origine', 'EPIC', 'Traitée par']
 const SORT_BUTTONS = ['ID', 'N°', 'EPIC', 'Texte', 'État', 'ID', 'N°', 'Créée le']
 
 const workItemsOf = (document) => tableReader(document, 'Identifiant')
@@ -174,6 +174,7 @@ describe('page of the overview: the table of the follow-ups beside the one of th
     const followUpsFiltered = displayOf(followUps)
     workItems.sortBy('Titre')
     workItems.typeIn('EPIC', 'EPIC-7')
+    workItems.clickCounter('Ouverts')
     const workItemsWithoutCriteria = displayOf(workItems)
     workItems.search('mesure')
     assert.deepEqual(workItems.shownIds(), ['FEAT-40'])

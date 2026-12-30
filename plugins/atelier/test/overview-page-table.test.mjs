@@ -66,10 +66,10 @@ function otherButtonsOf(table) {
 }
 
 describe('page of the overview: counters that filter a table', () => {
-  it('chaque tableau a un compteur par état, par type ou par relation, et « Effacer les filtres » puis « Effacer les tris » pour seuls autres boutons ; celui des chantiers, un compteur des favoris [FEAT-151 AC-32, AC-36]', () => {
+  it('chaque tableau a un compteur par état, par type ou par relation, et « Effacer les filtres » puis « Effacer les tris » pour seuls autres boutons ; celui des chantiers, un compteur des favoris et un des ouverts [FEAT-151 AC-32, AC-36]', () => {
     const EVERY_STATE = ['Abandonné', 'Bloqué', 'Brouillon', 'Clos', 'En cours', 'Livré', 'Prêt', 'Signé']
     const EXAMPLES = [
-      { firstColumn: WORK_ITEMS, counters: ['★ Favoris', ...EVERY_STATE, 'EPIC', 'FEAT', 'FIX', 'TEC'] },
+      { firstColumn: WORK_ITEMS, counters: ['★ Favoris', 'Ouverts', ...EVERY_STATE, 'EPIC', 'FEAT', 'FIX', 'TEC'] },
       { firstColumn: FOLLOW_UPS, counters: ['Brouillon', 'Ouverte', 'Prêt'] },
       { firstColumn: UNATTACHED, counters: ['Débrayage', 'Fusion', 'Hors chantier'] },
       { firstColumn: RELATIONS, counters: ['A pour parent', 'Dépend de', 'Remplace'] },
@@ -83,10 +83,10 @@ describe('page of the overview: counters that filter a table', () => {
     }
   })
 
-  it('deux compteurs d’un groupe montrent les lignes de l’un et de l’autre, en libérer un retire les siennes ; aucun choisi ou « Effacer les filtres » ne filtre plus, et chacun est annoncé choisi ou non [FEAT-151 AC-32]', () => {
+  it('deux compteurs d’un groupe montrent les lignes de l’un et de l’autre, en libérer un retire les siennes ; aucun choisi ou « Effacer les filtres » ne filtre plus, clos compris, et chacun est annoncé choisi ou non [FEAT-151 AC-32]', () => {
     const EXAMPLES = [
       { firstColumn: WORK_ITEMS, first: ['Prêt', ['FEAT-21', 'FIX-22']], second: ['Bloqué', ['FIX-23']], together: ['FEAT-21', 'FIX-22', 'FIX-23'] },
-      { firstColumn: WORK_ITEMS, first: ['FEAT', ['FEAT-20', 'FEAT-21']], second: ['EPIC', ['EPIC-7']], together: ['FEAT-20', 'FEAT-21', 'EPIC-7'] },
+      { firstColumn: WORK_ITEMS, first: ['FEAT', ['FEAT-20', 'FEAT-21', 'FEAT-25']], second: ['EPIC', ['EPIC-7']], together: ['FEAT-20', 'FEAT-21', 'EPIC-7', 'FEAT-25'] },
       { firstColumn: FOLLOW_UPS, first: ['Ouverte', ['FIX-1/F1', 'FIX-3/F1']], second: ['Brouillon', ['FIX-2/F1']], together: ['FIX-1/F1', 'FIX-2/F1', 'FIX-3/F1'] },
       { firstColumn: UNATTACHED, first: ['Hors chantier', ['2026-12-06', '2026-12-04']], second: ['Débrayage', ['2026-12-05']], together: ['2026-12-06', '2026-12-05', '2026-12-04'] },
       { firstColumn: RELATIONS, first: ['A pour parent', ['FEAT-21', 'FIX-23']], second: ['Dépend de', ['FIX-22']], together: ['FEAT-21', 'FIX-22', 'FIX-23'] },
@@ -94,7 +94,10 @@ describe('page of the overview: counters that filter a table', () => {
 
     for (const { firstColumn, first: [first, rowsOfFirst], second: [second, rowsOfSecond], together } of EXAMPLES) {
       const table = openTable(firstColumn)
-      const atOpening = table.shownIds()
+      assert.deepEqual(table.pressedCounters(), firstColumn === WORK_ITEMS ? ['Ouverts'] : [], `à l’ouverture : ${firstColumn}`)
+      table.pressedCounters().forEach(table.clickCounter)
+      const everyRow = table.shownIds()
+      assert.equal(everyRow.length, table.result().at(-1), `lignes sans compteur choisi : ${firstColumn}`)
       // Fails unless the rows `ids` are shown and the counters `chosen` alone are announced as chosen.
       function assertFiltered(ids, chosen) {
         const step = `${firstColumn}, choisis : ${chosen.join(', ')}`
@@ -103,7 +106,7 @@ describe('page of the overview: counters that filter a table', () => {
         assert.deepEqual(table.shownIds(), ids, step)
         assert.deepEqual(announced, announced.map(([label]) => [label, String(chosen.includes(label))]), step)
       }
-      assertFiltered(atOpening, [])
+      assertFiltered(everyRow, [])
 
       table.clickCounter(first)
       assertFiltered(rowsOfFirst, [first])
@@ -112,12 +115,12 @@ describe('page of the overview: counters that filter a table', () => {
       table.clickCounter(first)
       assertFiltered(rowsOfSecond, [second])
       table.clickCounter(second)
-      assertFiltered(atOpening, [])
+      assertFiltered(everyRow, [])
 
       table.clickCounter(first)
       table.clickCounter(second)
       table.reset()
-      assertFiltered(atOpening, [])
+      assertFiltered(everyRow, [])
     }
   })
 
@@ -161,7 +164,7 @@ describe('page of the overview: clearing what filters above a table', () => {
     const counter = (label) => ({ fill: (table) => table.clickCounter(label), empty: (table) => table.clickCounter(label) })
     const field = (label) => ({ fill: (table) => table.typeIn(label, 'feat'), empty: (table) => table.typeIn(label, '') })
     const EXAMPLES = [
-      { firstColumn: WORK_ITEMS, criteria: [search, counter('Prêt'), counter('FEAT')], others: [field('Chantier'), field('EPIC')], sort: ['Titre'] },
+      { firstColumn: WORK_ITEMS, criteria: [search, counter('Ouverts'), counter('Prêt'), counter('FEAT')], others: [field('Chantier'), field('EPIC')], sort: ['Titre'] },
       { firstColumn: FOLLOW_UPS, criteria: [search, counter('Ouverte')], others: [field('Chantier d’origine')], sort: ['Suite', 'N°'] },
       { firstColumn: UNATTACHED, criteria: [search, counter('Fusion')], others: [], sort: ['Date'] },
       { firstColumn: RELATIONS, criteria: [search, counter('Dépend de'), field('Chantier')], others: [], sort: ['Relation'] },
@@ -169,7 +172,8 @@ describe('page of the overview: clearing what filters above a table', () => {
 
     for (const { firstColumn, criteria, others, sort } of EXAMPLES) {
       const table = openTable(firstColumn)
-      assert.equal(isOffered(table), false, `à l’ouverture : ${firstColumn}`)
+      assert.equal(isOffered(table), firstColumn === WORK_ITEMS, `à l’ouverture : ${firstColumn}`)
+      table.pressedCounters().forEach(table.clickCounter)
 
       for (const [index, { fill, empty }] of criteria.entries()) {
         fill(table)
@@ -189,8 +193,9 @@ describe('page of the overview: clearing what filters above a table', () => {
     table.typeIn('EPIC', 'EPIC-7')
     table.sortBy('Identifiant', 'N°')
     table.sortBy('Identifiant', 'N°')
+    table.clickCounter('Ouverts')
     const withoutCriteria = table.display()
-    assert.deepEqual(table.shownIds(), ['FEAT-21', 'FEAT-20'])
+    assert.deepEqual(table.shownIds(), ['FEAT-25', 'FEAT-21', 'FEAT-20'])
 
     table.clickCounter('Prêt')
     table.clickCounter('En cours')
@@ -240,8 +245,8 @@ describe('page of the overview: clearing the sort and the fields of the headers'
   const field = (label, text) => (table) => table.typeIn(label, text)
   // `above`: gestures that filter above the table and leave several rows.
   const EXAMPLES = [
-    { open: () => openTable(WORK_ITEMS), sort: ['Identifiant', 'N°'], headerFields: ['Chantier', 'EPIC'], above: [counter('En cours'), search('epic')] },
-    { open: () => openTable(FOLLOW_UPS), sort: ['Suite', 'ID'], headerFields: ['Chantier d’origine', 'EPIC'], above: [counter('Ouverte'), search('fix')] },
+    { open: () => openTable(WORK_ITEMS), sort: ['Identifiant', 'N°'], headerFields: ['Chantier', 'EPIC', 'Causes'], above: [counter('En cours'), search('epic')] },
+    { open: () => openTable(FOLLOW_UPS), sort: ['Suite', 'ID'], headerFields: ['Chantier d’origine', 'EPIC', 'Traitée par'], above: [counter('Ouverte'), search('fix')] },
     { open: () => openTable(UNATTACHED), sort: ['Date'], headerFields: [], above: [counter('Hors chantier'), search('chore')] },
     { open: () => openTable(RELATIONS), sort: ['Relation'], headerFields: [], above: [counter('Dépend de'), counter('Remplace'), field('Chantier', 'FIX-22')] },
     { open: openHalted, sort: ['Dernier commit'], headerFields: ['Chantier'], above: [] },
@@ -309,14 +314,14 @@ describe('page of the overview: number of rows of a counter', () => {
       workItems: [workItemOf('FEAT-1'), workItemOf('FEAT-2'), workItemOf('EPIC-3', { step: 'epic-children' }), workItemOf('FIX-4', READY)],
     }))
     const isDisabled = (label) => table.counter(label).button.disabled
-    assert.deepEqual(countsOf(table), { 'En cours': 3, Prêt: 1, EPIC: 1, FEAT: 2, FIX: 1 })
+    assert.deepEqual(countsOf(table), { Ouverts: 4, 'En cours': 3, Prêt: 1, EPIC: 1, FEAT: 2, FIX: 1 })
 
     table.clickCounter('FEAT')
     table.clickCounter('FIX')
-    assert.deepEqual(countsOf(table), { 'En cours': 2, Prêt: 1, EPIC: 1, FEAT: 2, FIX: 1 })
+    assert.deepEqual(countsOf(table), { Ouverts: 3, 'En cours': 2, Prêt: 1, EPIC: 1, FEAT: 2, FIX: 1 })
 
     table.clickCounter('Prêt')
-    assert.deepEqual(countsOf(table), { 'En cours': 2, Prêt: 1, FIX: 1 })
+    assert.deepEqual(countsOf(table), { Ouverts: 3, 'En cours': 2, Prêt: 1, FIX: 1 })
     assert.deepEqual(['FEAT', 'EPIC', 'FIX'].map(isDisabled), [false, true, false])
 
     table.clickCounter('FEAT')
@@ -327,16 +332,17 @@ describe('page of the overview: number of rows of a counter', () => {
     assert.equal(isDisabled('FEAT'), false, 'des lignes de nouveau')
   })
 
-  it('chacun donne le nombre de lignes qu’il montrerait avec tous les autres filtres, sans ceux de son groupe : un type ne compte les clos que si l’un d’eux les montre [FEAT-151 AC-33]', () => {
-    const statesAtOpening = { 'En cours': 2, Prêt: 2, Bloqué: 1, Livré: 2 }
+  it('chacun donne le nombre de lignes qu’il montrerait avec tous les autres filtres, sans ceux de son groupe : sous « Ouverts », un type ne compte pas les clos [FEAT-151 AC-33]', () => {
+    const statesAtOpening = { Ouverts: 5, 'En cours': 2, Prêt: 2, Bloqué: 1, Livré: 2 }
     const typesAtOpening = { EPIC: 1, FEAT: 2, FIX: 2 }
     const EXAMPLES = [
       { firstColumn: WORK_ITEMS, narrow: () => {}, counts: { ...statesAtOpening, ...typesAtOpening } },
-      { firstColumn: WORK_ITEMS, narrow: (table) => table.typeIn('EPIC', 'EPIC-7'), counts: { 'En cours': 1, Prêt: 1, Livré: 1, FEAT: 2 } },
-      { firstColumn: WORK_ITEMS, narrow: (table) => table.search('lenteur'), counts: { 'En cours': 1, Livré: 1, FEAT: 1, TEC: 1 } },
-      { firstColumn: WORK_ITEMS, narrow: (table) => table.typeIn('Chantier', 'FEAT-25'), counts: { Livré: 1, FEAT: 1 } },
+      { firstColumn: WORK_ITEMS, narrow: (table) => table.typeIn('EPIC', 'EPIC-7'), counts: { Ouverts: 2, 'En cours': 1, Prêt: 1, Livré: 1, FEAT: 2 } },
+      { firstColumn: WORK_ITEMS, narrow: (table) => table.search('lenteur'), counts: { Ouverts: 1, 'En cours': 1, Livré: 1, FEAT: 1 } },
+      { firstColumn: WORK_ITEMS, narrow: (table) => table.typeIn('Chantier', 'FEAT-25'), counts: { Livré: 1 } },
       { firstColumn: WORK_ITEMS, narrow: (table) => table.clickCounter('Livré'), counts: { ...statesAtOpening, FEAT: 1, TEC: 1 } },
-      { firstColumn: WORK_ITEMS, narrow: (table) => table.clickCounter('FEAT'), counts: { 'En cours': 1, Prêt: 1, Livré: 1, ...typesAtOpening } },
+      { firstColumn: WORK_ITEMS, narrow: (table) => table.clickCounter('Ouverts'), counts: { ...statesAtOpening, EPIC: 1, FEAT: 3, FIX: 2, TEC: 1 } },
+      { firstColumn: WORK_ITEMS, narrow: (table) => table.clickCounter('FEAT'), counts: { Ouverts: 2, 'En cours': 1, Prêt: 1, Livré: 1, ...typesAtOpening } },
       { firstColumn: FOLLOW_UPS, narrow: () => {}, counts: { Ouverte: 2, Brouillon: 1, Prêt: 1 } },
       { firstColumn: FOLLOW_UPS, narrow: (table) => table.typeIn('Chantier d’origine', 'FIX-3'), counts: { Ouverte: 1 } },
       { firstColumn: UNATTACHED, narrow: () => {}, counts: { 'Hors chantier': 2, Débrayage: 1, Fusion: 1 } },
@@ -369,19 +375,20 @@ describe('page of the overview: number of rows of a counter', () => {
 describe('page of the overview: centered columns', () => {
   const isCentered = (cell) => (cell.getAttribute('class') ?? '').split(' ').includes('centered')
 
-  // Fails unless the header and every row of `table` have the class `centered` in the columns `titles`, and there only.
+  // Fails unless `table` has the class `centered` on every header, and on its cells in the columns `titles` only.
   function assertCentered(table, titles) {
     const columns = [...table.headers.keys()]
     const headers = [...table.headers.values()]
     const rows = [...headers[0].closest('table').querySelectorAll('tbody tr')].map((row) => [...row.querySelectorAll('td')])
 
-    for (const cells of [headers, ...rows]) {
+    assert.ok(headers.every(isCentered), `en-tête pas centré : ${columns.join(', ')}`)
+    for (const cells of rows) {
       assert.deepEqual(columns.filter((_, index) => isCentered(cells[index])), titles, `tableau ${columns.join(', ')}`)
     }
   }
 
-  it('les colonnes courtes de chaque tableau, en-têtes compris, et elles seules [FEAT-151 AC-21]', () => {
-    assertCentered(openTable(WORK_ITEMS), ['Favoris', 'Identifiant', 'EPIC', 'Lot', 'État', 'Historique'])
+  it('tous les en-têtes de chaque tableau, et le contenu des seules colonnes courtes [FEAT-151 AC-21]', () => {
+    assertCentered(openTable(WORK_ITEMS), ['Favoris', 'Identifiant', 'EPIC', 'Lot', 'État', 'Historique', 'Documents'])
     assertCentered(openTable(FOLLOW_UPS), ['Suite', 'EPIC', 'État', 'Traitée par', 'Créée le'])
     assertCentered(openTable(UNATTACHED), ['Date', 'Type', 'Commit', 'Auteur'])
     assertCentered(openTable(RELATIONS), ['Chantier', 'Relation', 'Chantier lié'])

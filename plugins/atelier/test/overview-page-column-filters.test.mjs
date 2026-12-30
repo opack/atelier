@@ -12,13 +12,18 @@ import { followLink, openTabOf } from './helpers-overview-window.mjs'
 // of that column. What a field keeps and proposes: overview-page-choices.test.mjs and the tests of the filters of
 // each table. How the button and the frame look is checked in a browser.
 
+// FEAT-20 waits for FEAT-21, which resumes its follow-up.
+const blockedBy = (dependency) => ({ state: 'blocked', step: 'plan', causes: [{ cause: 'not-done', dependency, status: 'signed' }] })
 const MODEL = modelOf({
   workItems: [
     workItemOf('EPIC-7', { title: 'Vue exploitable', step: 'epic-children' }),
-    workItemOf('FEAT-20', { parent: ['EPIC-7'] }),
-    workItemOf('FEAT-21'),
+    workItemOf('FEAT-20', { parent: ['EPIC-7'], ...blockedBy('FEAT-21') }),
+    workItemOf('FEAT-21', blockedBy('FEAT-90')),
   ],
-  followUps: ['FEAT-20/F1', 'FEAT-21/F1'].map((id) => openFollowUp(id, 'texte', '2026-11-20')),
+  followUps: [
+    { ...openFollowUp('FEAT-20/F1', 'texte', '2026-11-20'), state: 'blocked', by: [{ id: 'FEAT-21', state: 'blocked', branches: [] }] },
+    openFollowUp('FEAT-21/F1', 'texte', '2026-11-20'),
+  ],
   relations: [{ source: 'FEAT-20', relation: 'parent', target: 'EPIC-7', targetKnown: true }],
 })
 
@@ -27,8 +32,10 @@ const MODEL = modelOf({
 const COLUMNS = [
   { firstColumn: 'Identifiant', column: 'Identifiant', label: 'Chantier', typed: 'feat-20', choice: 'FEAT-20', keptRow: 'FEAT-20' },
   { firstColumn: 'Identifiant', column: 'EPIC', label: 'EPIC', typed: 'exploitable', choice: 'EPIC-7', keptRow: 'FEAT-20' },
+  { firstColumn: 'Identifiant', column: 'Causes', label: 'Causes', typed: 'feat-21', choice: 'FEAT-21', keptRow: 'FEAT-20' },
   { firstColumn: 'Suite', column: 'Suite', label: 'Chantier d’origine', typed: 'feat-20', choice: 'FEAT-20', keptRow: 'FEAT-20/F1' },
   { firstColumn: 'Suite', column: 'EPIC', label: 'EPIC', typed: 'exploitable', choice: 'EPIC-7', keptRow: 'FEAT-20/F1' },
+  { firstColumn: 'Suite', column: 'Traitée par', label: 'Traitée par', typed: 'feat-21', choice: 'FEAT-21', keptRow: 'FEAT-20/F1' },
 ]
 
 // The filter of a column, its tab open: its button and its field, shown when its frame is open.

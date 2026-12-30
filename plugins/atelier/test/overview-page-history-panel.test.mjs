@@ -121,6 +121,7 @@ function open(model = PANEL_MODEL) {
   return { document, history: historyReader(document), tabs: tabsReader(document), hasFocus }
 }
 
+const isCentered = (header) => (header.getAttribute('class') ?? '').split(' ').includes('centered')
 const linkIn = (element, text) => [...element.querySelectorAll('a')].find((link) => link.textContent === text)
 const expandedState = (button) => button.getAttribute('aria-expanded')
 
@@ -182,6 +183,13 @@ describe('page of the overview: opening the panel of the history', () => {
       assert.ok(text.includes(trap(label)), `« ${label} » absent ou altéré : ${text}`)
     }
     assert.equal(document.querySelectorAll('img, b, [onerror]').length, 0)
+  })
+
+  it('les en-têtes de colonne du tableau des autres commits sont centrés [FEAT-151 AC-21]', () => {
+    const headers = [...open().history.panel.querySelectorAll('thead th')]
+
+    assert.ok(headers.length > 0, 'aucun en-tête de colonne dans le panneau')
+    assert.deepEqual(headers.filter((header) => !isCentered(header)).map((header) => header.textContent), [])
   })
 })
 

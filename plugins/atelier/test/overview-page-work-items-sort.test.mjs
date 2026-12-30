@@ -113,8 +113,8 @@ describe('page of the overview: sort of the work items by a header', () => {
       workItemOf('EPIC-20', { state: 'in-progress', step: 'epic-children' }),
       workItemOf('EPIC-21', { state: 'draft', status: 'draft', step: 'draft' }),
     ])
-    // A word that every title has: the search shows the closed ones too.
-    table.search('titre')
+    // Released, it lets the closed ones be shown too.
+    table.clickCounter('Ouverts')
     const [, ascending, descending] = ordersOf(table, 'État')
 
     assert.deepEqual(ascending, ['FEAT-8', 'EPIC-20', 'FEAT-7', 'FEAT-6', 'FEAT-5', 'FEAT-4', 'EPIC-21', 'FEAT-3', 'FEAT-2', 'FEAT-1'])

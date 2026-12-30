@@ -216,10 +216,13 @@ describe('page of the overview: the list of the field of a work item', () => {
 })
 
 describe('page of the overview: the cross of a field', () => {
-  // Every row is of FEAT-20 or of FIX-8, and names one EPIC of its own.
+  // Every row is of FEAT-20 or of FIX-8, and names one EPIC of its own. FIX-8 waits for FEAT-20, which resumes its
+  // follow-up.
+  const waitingForFeat20 = { state: 'blocked', step: 'plan', causes: [{ cause: 'not-done', dependency: 'FEAT-20', status: 'signed' }] }
+  const resumedByFeat20 = { state: 'in-progress', by: [{ id: 'FEAT-20', state: 'in-progress', branches: [] }] }
   const model = modelOf({
-    workItems: [workItemOf('FEAT-20', { parent: ['EPIC-7'] }), workItemOf('FIX-8', { parent: ['EPIC-12'] })],
-    followUps: ['FEAT-20/F1', 'FIX-8/F1'].map((id) => openFollowUp(id, 'texte', '2026-11-20')),
+    workItems: [workItemOf('FEAT-20', { parent: ['EPIC-7'] }), workItemOf('FIX-8', { parent: ['EPIC-12'], ...waitingForFeat20 })],
+    followUps: [openFollowUp('FEAT-20/F1', 'texte', '2026-11-20'), { ...openFollowUp('FIX-8/F1', 'texte', '2026-11-20'), ...resumedByFeat20 }],
     relations: [
       { source: 'FEAT-20', relation: 'parent', target: 'EPIC-7', targetKnown: false },
       { source: 'FIX-8', relation: 'parent', target: 'EPIC-12', targetKnown: false },
@@ -229,8 +232,10 @@ describe('page of the overview: the cross of a field', () => {
   const FIELDS = [
     { firstColumn: 'Identifiant', label: 'Chantier', typed: 'fix-8', keptRow: 'FIX-8', filterColumn: 'Identifiant' },
     { firstColumn: 'Identifiant', label: 'EPIC', typed: 'epic-12', keptRow: 'FIX-8', filterColumn: 'EPIC' },
+    { firstColumn: 'Identifiant', label: 'Causes', typed: 'feat-20', keptRow: 'FIX-8', filterColumn: 'Causes' },
     { firstColumn: 'Suite', label: 'Chantier d’origine', typed: 'fix-8', keptRow: 'FIX-8/F1', filterColumn: 'Suite' },
     { firstColumn: 'Suite', label: 'EPIC', typed: 'epic-12', keptRow: 'FIX-8/F1', filterColumn: 'EPIC' },
+    { firstColumn: 'Suite', label: 'Traitée par', typed: 'feat-20', keptRow: 'FIX-8/F1', filterColumn: 'Traitée par' },
     { firstColumn: 'Chantier', label: 'Chantier', typed: 'fix-8', keptRow: 'FIX-8' },
   ]
 

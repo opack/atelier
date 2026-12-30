@@ -76,7 +76,7 @@ function assertReached(document, id, message = id) {
 }
 
 describe('page of the overview: following a link to a hidden work item', () => {
-  it('vers un chantier clos masqué à l’ouverture : le compteur de son état est choisi, et le libérer masque de nouveau les clos [FEAT-151 AC-36]', () => {
+  it('vers un chantier clos masqué à l’ouverture : le compteur de son état remplace « Ouverts », qui, choisi de nouveau, masque les clos [FEAT-151 AC-36]', () => {
     const EXAMPLES = [
       { id: 'FEAT-31', state: 'Clos', shownIds: ['FEAT-30', 'FEAT-31'] },
       { id: 'FEAT-32', state: 'Livré', shownIds: ['FEAT-32'] },
@@ -93,7 +93,7 @@ describe('page of the overview: following a link to a hidden work item', () => {
       assert.deepEqual(workItems.result(), [shownIds.length, WORK_ITEMS.length])
       assert.deepEqual(workItems.pressedCounters(), [state])
 
-      workItems.clickCounter(state)
+      workItems.clickCounter('Ouverts')
       assert.deepEqual(workItems.display(), atOpening)
     }
   })
@@ -134,10 +134,12 @@ describe('page of the overview: following a link to a hidden work item', () => {
     assert.equal(workItems.searchField().value, '')
   })
 
-  it('vers un chantier masqué par la recherche, des clos déjà montrés par le lecteur : leur compteur est libéré, celui de la cible choisi si elle est close [FEAT-143 AC-14]', () => {
+  it('vers un chantier masqué par la recherche, des clos déjà montrés par le lecteur : leur compteur est libéré, celui de la cible choisi si elle est close, « Ouverts » sinon [FEAT-143 AC-14]', () => {
     const EXAMPLES = [
       { id: 'FEAT-32', shownIds: ['FEAT-32'], pressed: ['Livré'] },
-      { id: 'FEAT-22', shownIds: SHOWN_AT_OPENING, pressed: [] },
+      { id: 'FEAT-22', shownIds: SHOWN_AT_OPENING, pressed: ['Ouverts'] },
+      // Closed, awaiting its delivery: it is among the open ones.
+      { id: 'FEAT-30', shownIds: SHOWN_AT_OPENING, pressed: ['Ouverts'] },
     ]
 
     for (const { id, shownIds, pressed } of EXAMPLES) {
@@ -192,7 +194,14 @@ describe('page of the overview: what following a link leaves as it is', () => {
     const EXAMPLES = [
       { id: 'FIX-21', filter: (table) => table.typeIn('EPIC', 'EPIC-2') },
       { id: 'FEAT-32', filter: (table) => table.clickCounter('Livré') },
-      { id: 'FEAT-31', filter: (table) => table.search('compteurs') },
+      {
+        id: 'FEAT-31',
+        // Closed, and shown without any counter chosen.
+        filter: (table) => {
+          table.clickCounter('Ouverts')
+          table.search('compteurs')
+        },
+      },
     ]
 
     for (const { id, filter } of EXAMPLES) {

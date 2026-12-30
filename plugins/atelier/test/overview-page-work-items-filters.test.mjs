@@ -39,7 +39,7 @@ const ALL_IDS = WORK_ITEMS.map((item) => item.id)
 const SHOWN_AT_OPENING = ['FEAT-20', 'FIX-21', 'FEAT-22', 'FEAT-23', 'FEAT-24', 'TEC-25', 'EPIC-2', 'FEAT-30']
 
 // At the opening: a state counts its closed work items, which it would show, a type only those that are shown.
-const STATE_COUNTS = { Brouillon: 0, Prêt: 1, Bloqué: 1, Signé: 0, 'En cours': 5, Clos: 2, Livré: 2, Abandonné: 1 }
+const STATE_COUNTS = { Ouverts: 8, Brouillon: 0, Prêt: 1, Bloqué: 1, Signé: 0, 'En cours': 5, Clos: 2, Livré: 2, Abandonné: 1 }
 const TYPE_COUNTS = { EPIC: 1, FEAT: 5, FIX: 1, TEC: 1 }
 const COUNTS = { '★ Favoris': 0, ...STATE_COUNTS, ...TYPE_COUNTS }
 const countsOf = (table) => Object.fromEntries(table.counters().map(({ label, count }) => [label, count]))
@@ -59,7 +59,7 @@ describe('page of the overview: counters of the work items', () => {
     table.clickCounter('FIX')
     table.search('lenteur')
     assert.deepEqual(table.shownIds(), ['FIX-21'])
-    assert.deepEqual(countsOf(table), { ...noRow, 'En cours': 1, FEAT: 3, FIX: 1 })
+    assert.deepEqual(countsOf(table), { ...noRow, Ouverts: 1, 'En cours': 1, FEAT: 3, FIX: 1 })
   })
 
   it('cliquer un compteur ne montre que son état, en cliquer un autre l’ajoute, le recliquer le retire [FEAT-143 AC-7]', () => {
@@ -75,7 +75,7 @@ describe('page of the overview: counters of the work items', () => {
     assertShown(table, ['FEAT-32', 'FIX-33'])
 
     table.clickCounter('Livré')
-    assertShown(table, SHOWN_AT_OPENING)
+    assertShown(table, ALL_IDS)
   })
 
   it('les compteurs choisis, et eux seuls, sont enfoncés, jusqu’à ce qu’un second clic les libère [FEAT-143 AC-7]', () => {
@@ -86,7 +86,7 @@ describe('page of the overview: counters of the work items', () => {
       table.clickCounter(label)
       observed.push(table.pressedCounters())
     }
-    assert.deepEqual(observed, [[], ['Prêt'], ['Prêt', 'Bloqué'], ['Bloqué'], []])
+    assert.deepEqual(observed, [['Ouverts'], ['Prêt'], ['Prêt', 'Bloqué'], ['Bloqué'], []])
   })
 
   it('seuls les compteurs à zéro ne se cliquent pas [FEAT-143 AC-7]', () => {
@@ -106,7 +106,7 @@ describe('page of the overview: counters of the work items', () => {
 })
 
 describe('page of the overview: filters of the work items', () => {
-  it('les compteurs proposent les favoris, les huit états et les types présents ; le champ « EPIC », les EPIC présents par numéro [FEAT-143 AC-9]', () => {
+  it('les compteurs proposent les favoris, les ouverts, les huit états et les types présents ; le champ « EPIC », les EPIC présents par numéro [FEAT-143 AC-9]', () => {
     const table = openWorkItems(MODEL)
     const labels = table.counters().map(({ label }) => label)
 
@@ -194,6 +194,7 @@ describe('page of the overview: filters of the work items', () => {
     const table = openWorkItems(MODEL)
     table.typeIn('EPIC', 'EPIC-2')
     table.sortBy('Titre')
+    table.clickCounter('Ouverts')
     const withoutCriteria = table.display()
 
     table.clickCounter('Livré')
@@ -202,7 +203,7 @@ describe('page of the overview: filters of the work items', () => {
     assertShown(table, ['FEAT-32'])
 
     table.reset()
-    assertShown(table, ['FEAT-24', 'FIX-21', 'FEAT-20', 'FEAT-23'])
+    assertShown(table, ['FEAT-32', 'FEAT-24', 'FIX-21', 'FEAT-20', 'FEAT-23'])
     assert.deepEqual(table.display(), withoutCriteria)
 
     table.clickCounter('Livré')
@@ -217,7 +218,7 @@ describe('page of the overview: closed work items', () => {
     assertShown(table, SHOWN_AT_OPENING)
   })
 
-  it('un filtre d’état ou un mot du titre montre les clos qu’il retient [FEAT-143 AC-10]', () => {
+  it('un filtre d’état montre les clos qu’il retient, avec ou sans recherche ; un mot du titre seul n’en montre aucun [FEAT-151 AC-36]', () => {
     const table = openWorkItems(MODEL)
 
     table.clickCounter('Livré')
@@ -227,13 +228,14 @@ describe('page of the overview: closed work items', () => {
     table.clickCounter('Clos')
     assertShown(table, ['FEAT-30', 'FEAT-31'])
 
-    table.clickCounter('Clos')
+    table.clickCounter('Ouverts')
     table.search('colore')
+    assertShown(table, [])
+
+    table.clickCounter('Livré')
     assertShown(table, ['FEAT-32'])
 
-    table.search('')
-    assertShown(table, SHOWN_AT_OPENING)
-
+    table.clickCounter('Ouverts')
     table.search(' - ')
     assertShown(table, SHOWN_AT_OPENING, 'une recherche sans aucun mot ne montre pas les clos')
   })
@@ -249,7 +251,7 @@ describe('page of the overview: closed work items', () => {
     assertShown(table, ['FIX-21'])
   })
 
-  it('les compteurs « Clos », « Livré » et « Abandonné », choisis ensemble, montrent tous les clos et eux seuls ; libérés, les masquent de nouveau [FEAT-151 AC-36]', () => {
+  it('les compteurs « Clos », « Livré » et « Abandonné », choisis ensemble, montrent tous les clos et eux seuls ; libérés, les ouverts sont montrés aussi [FEAT-151 AC-36]', () => {
     const table = openWorkItems(MODEL)
     const clickClosedStates = () => ['Clos', 'Livré', 'Abandonné'].forEach(table.clickCounter)
     assertShown(table, SHOWN_AT_OPENING)
@@ -258,15 +260,14 @@ describe('page of the overview: closed work items', () => {
     assertShown(table, ['FEAT-30', 'FEAT-31', 'FEAT-32', 'FIX-33', 'FEAT-34'])
 
     clickClosedStates()
-    assertShown(table, SHOWN_AT_OPENING)
+    assertShown(table, ALL_IDS)
   })
 })
 
 describe('page of the overview: field « Chantier » of the work items', () => {
   const FIELD = 'Chantier'
 
-  it('un identifiant ne montre que ce chantier, un numéro ou des mots, ceux dont l’identifiant ou le titre les porte, clos compris ; vidé, il ne filtre plus [FEAT-151 AC-34]', () => {
-    const table = openWorkItems(MODEL)
+  it('un identifiant ne montre que ce chantier, un numéro ou des mots, ceux dont l’identifiant ou le titre les porte, parmi les lignes que montrent les compteurs ; vidé, il ne filtre plus [FEAT-151 AC-34]', () => {
     const EXAMPLES = [
       ['FEAT-20', ['FEAT-20']],
       ['feat-32', ['FEAT-32']],
@@ -279,13 +280,19 @@ describe('page of the overview: field « Chantier » of the work items', () => {
       ['epic-12', []],
       ['rapide', []],
       // As in the search, a text without any word asks for nothing.
-      [' - ', SHOWN_AT_OPENING],
-      ['', SHOWN_AT_OPENING],
+      [' - ', ALL_IDS],
+      ['', ALL_IDS],
     ]
+    const tableUnderOpen = openWorkItems(MODEL)
+    const wholeTable = openWorkItems(MODEL)
+    wholeTable.clickCounter('Ouverts')
 
     for (const [typed, ids] of EXAMPLES) {
-      table.typeIn(FIELD, typed)
-      assertShown(table, ids, `saisie « ${typed} »`)
+      tableUnderOpen.typeIn(FIELD, typed)
+      assertShown(tableUnderOpen, ids.filter((id) => SHOWN_AT_OPENING.includes(id)), `sous « Ouverts », saisie « ${typed} »`)
+
+      wholeTable.typeIn(FIELD, typed)
+      assertShown(wholeTable, ids, `aucun compteur choisi, saisie « ${typed} »`)
     }
   })
 
@@ -293,7 +300,7 @@ describe('page of the overview: field « Chantier » of the work items', () => {
     const EXAMPLES = [
       { narrow: (table) => table.clickCounter('Livré'), ids: ['FEAT-32'] },
       { narrow: (table) => table.typeIn('EPIC', 'EPIC-12'), ids: ['FEAT-22', 'FEAT-24'] },
-      { narrow: (table) => table.search('compteurs'), ids: ['FEAT-31'] },
+      { narrow: (table) => table.search('lenteur'), ids: ['FEAT-20', 'FEAT-22', 'FEAT-24'] },
     ]
 
     for (const { narrow, ids } of EXAMPLES) {
@@ -344,7 +351,7 @@ describe('page of the overview: table of the work items with and without its scr
     const table = readWith(true)
     const labels = [...table.section.querySelectorAll('input, select')].map(table.label)
 
-    assert.deepEqual(labels.filter((label) => label !== table.label(table.searchField())).sort(), ['Chantier', 'EPIC'])
+    assert.deepEqual(labels.filter((label) => label !== table.label(table.searchField())).sort(), ['Causes', 'Chantier', 'EPIC'])
     assert.notEqual(table.label(table.searchField()), '')
     assert.deepEqual(table.result(), [SHOWN_AT_OPENING.length, ALL_IDS.length])
   })

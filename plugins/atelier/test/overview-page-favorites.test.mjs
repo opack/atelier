@@ -20,6 +20,7 @@ const WORK_ITEMS = [
   workItemOf('FEAT-24', { ...DELIVERED, title: 'Compteurs' }),
 ]
 const MODEL = modelOf({ workItems: WORK_ITEMS })
+const ALL_IDS = WORK_ITEMS.map(({ id }) => id)
 const SHOWN_AT_OPENING = ['FEAT-20', 'FEAT-21', 'FEAT-22']
 
 const PATHNAME = '/home/ada/projet/.atelier/overview.html'
@@ -48,7 +49,7 @@ function open({ model = MODEL, pathname = PATHNAME, ...options } = {}) {
   }
 }
 
-// The table with a work item in progress and a delivered one as favorites.
+// The table with a work item in progress and a delivered one as favorites, no counter chosen: every row is shown.
 function openWithFavorites(options) {
   const table = open(options)
   table.pressStar('FEAT-20')
@@ -237,7 +238,7 @@ describe('page of the overview: counter of the favorites', () => {
   it('premier de la rangée, il ne montre que les favoris, clos compris, avec leur nombre ; libéré, il ne filtre plus [FEAT-151 AC-44]', () => {
     const table = openWithFavorites()
     assert.equal(table.counters()[0].label, FAVORITES)
-    assert.deepEqual([table.favoritesCount(), table.shownIds()], [2, SHOWN_AT_OPENING])
+    assert.deepEqual([table.favoritesCount(), table.shownIds()], [2, ALL_IDS])
 
     table.clickCounter(FAVORITES)
     assert.deepEqual(table.shownIds(), ['FEAT-20', 'FIX-23'])
@@ -245,7 +246,22 @@ describe('page of the overview: counter of the favorites', () => {
     assert.deepEqual(table.pressedCounters(), [FAVORITES])
 
     table.clickCounter(FAVORITES)
-    assert.deepEqual(table.shownIds(), SHOWN_AT_OPENING)
+    assert.deepEqual(table.shownIds(), ALL_IDS)
+  })
+
+  it('sous « Ouverts », il ne montre et ne compte que les favoris ouverts ; « Ouverts » libérée, tous les favoris, et eux seuls [FEAT-151 AC-44]', () => {
+    const table = openWithFavorites()
+    const STEPS = [
+      { counters: ['Ouverts', FAVORITES], ids: ['FEAT-20'] },
+      { counters: ['Ouverts'], ids: ['FEAT-20', 'FIX-23'] },
+      { counters: ['En cours'], ids: ['FEAT-20'] },
+      { counters: ['Livré', 'En cours'], ids: ['FIX-23'] },
+    ]
+
+    for (const { counters, ids } of STEPS) {
+      counters.forEach(table.clickCounter)
+      assert.deepEqual([table.shownIds(), table.favoritesCount()], [ids, ids.length], `après : ${counters.join(', ')}`)
+    }
   })
 
   it('il se croise avec les états, les types, les champs et la recherche, et les nombres en tiennent compte [FEAT-151 AC-44]', () => {
@@ -283,7 +299,7 @@ describe('page of the overview: counter of the favorites', () => {
     assert.equal(table.counter(FAVORITES).button.disabled, false)
 
     table.clickCounter(FAVORITES)
-    assert.deepEqual(table.shownIds(), SHOWN_AT_OPENING)
+    assert.deepEqual(table.shownIds(), ALL_IDS)
     assert.equal(table.counter(FAVORITES).button.disabled, true)
   })
 
@@ -292,7 +308,7 @@ describe('page of the overview: counter of the favorites', () => {
 
     table.clickCounter(FAVORITES)
     table.reset()
-    assert.deepEqual([table.pressedCounters(), table.shownIds()], [[], SHOWN_AT_OPENING])
+    assert.deepEqual([table.pressedCounters(), table.shownIds()], [[], ALL_IDS])
     assert.deepEqual([table.starredIds(), table.favoritesCount()], [['FEAT-20', 'FIX-23'], 2])
   })
 
@@ -307,7 +323,7 @@ describe('page of the overview: counter of the favorites', () => {
 
     followLink(table.cell('FEAT-20', 'EPIC').querySelector('a'))
     assert.deepEqual(table.shownIds(), shownAtOpening)
-    assert.deepEqual(table.pressedCounters(), [])
+    assert.deepEqual(table.pressedCounters(), ['Ouverts'])
     assert.deepEqual(table.starredIds(), ['FEAT-20'])
   })
 
@@ -324,7 +340,7 @@ describe('page of the overview: counter of the favorites', () => {
     openWithFavorites({ storage }).clickCounter(FAVORITES)
 
     const reopened = open({ storage })
-    assert.deepEqual([reopened.pressedCounters(), reopened.shownIds()], [[], SHOWN_AT_OPENING])
-    assert.equal(reopened.favoritesCount(), 2)
+    assert.deepEqual([reopened.pressedCounters(), reopened.shownIds()], [['Ouverts'], SHOWN_AT_OPENING])
+    assert.deepEqual([reopened.starredIds(), reopened.favoritesCount()], [['FEAT-20', 'FIX-23'], 1])
   })
 })

@@ -65,6 +65,14 @@ describe('page of the overview: field « EPIC »', () => {
     assert.deepEqual(table.shownIds(), ['FEAT-24'])
   })
 
+  it('sans aucun compteur choisi, il montre toutes les lignes de l’EPIC, closes comprises [FEAT-151 AC-38]', () => {
+    const table = tableReader(openPage(MODEL), 'Identifiant')
+
+    table.typeIn('EPIC', 'EPIC-7')
+    table.clickCounter('Ouverts')
+    assert.deepEqual(table.shownIds(), ['FEAT-20', 'FEAT-23', 'FEAT-24'])
+  })
+
   it('il propose par numéro chaque EPIC des lignes du tableau, une fois, avec son titre ; un choix n’écrit que l’identifiant et filtre le tableau [FEAT-151 AC-38]', () => {
     for (const { firstColumn, rowOf } of TABLES) {
       const table = tableReader(openPage(MODEL), firstColumn)

@@ -37,13 +37,13 @@ const EXAMPLES = {
   'overview-choices-script.mjs': {
     startChoices: (startChoices) => {
       // The list follows the rule of words of the tables, whose script filters the rows on what the field holds.
-      const tableHelpers = embeddedModules.get('overview-table-script.mjs').exported
+      const rowsHelpers = embeddedModules.get('overview-rows-script.mjs').exported
       // The field of the relations is not in the frame of a column, which another module opens.
       const relations = ['FEAT-91', 'FEAT-92', 'TEC-101'].map((source) => ({ source, relation: 'depends-on', target: 'FIX-8', targetKnown: true }))
       const document = openPage(modelOf({ relations }), { withScript: false })
       const table = tableReader(document, 'Chantier')
-      tableHelpers.startTable(table.section.querySelector('[data-table]'), tableHelpers)
-      startChoices(document, tableHelpers)
+      embeddedModules.get('overview-table-script.mjs').exported.startTable(table.section.querySelector('[data-table]'), rowsHelpers)
+      startChoices(document, rowsHelpers)
 
       const choices = table.choicesOf('Chantier')
       const actions = [
@@ -158,7 +158,7 @@ const EXAMPLES = {
       return tableReader(document, 'Chantier').shownRows()
     },
   },
-  'overview-table-script.mjs': {
+  'overview-rows-script.mjs': {
     normalize: (normalize) => normalize(' Référence '),
     matchesWords: (matchesWords, { normalize }) => ['revue shell', 'plan', ''].map((query) => matchesWords('Shells et revues', query, normalize)),
     matchesIdentifier: (matchesIdentifier, helpers) => {
@@ -178,33 +178,35 @@ const EXAMPLES = {
       return [null, ...sorts].map((sort) => sortRows(rows, sort))
     },
     isRowShown: (isRowShown, helpers) => {
+      // By name of field: what a row names, and what is typed.
       const epics = [['EPIC-1', 'Vue'], ['EPIC-2', 'Page']]
-      const open = { filterValues: { favorite: [], state: ['ready'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', closed: false, workItems: [['FEAT-1', 'Revue']], epics }
-      const closed = { filterValues: { favorite: ['yes'], state: ['delivered'], type: ['FIX'] }, searchedText: 'FIX-2 Revue', closed: true, workItems: [['FIX-2', 'Revue']], epics }
-      const noFilter = { filters: { favorite: [], state: [], type: [] }, query: '', workItem: '', epic: '' }
+      const open = { filterValues: { favorite: [], state: ['ready', 'open'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', named: { workItem: [['FEAT-1', 'Revue']], epic: epics } }
+      const closed = { filterValues: { favorite: ['yes'], state: ['delivered'], type: ['FIX'] }, searchedText: 'FIX-2 Revue', named: { workItem: [['FIX-2', 'Revue']], epic: epics } }
+      const noFilter = { filters: { favorite: [], state: [], type: [] }, query: '', typed: { workItem: '', epic: '' } }
       const displays = [
         noFilter,
         { ...noFilter, query: 'revue' },
-        { ...noFilter, workItem: 'FIX-2' },
-        { ...noFilter, epic: 'page' },
-        ...[{ favorite: ['yes'] }, { state: ['ready', 'delivered'] }, { type: ['FIX'] }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
+        ...[{ workItem: 'FIX-2' }, { epic: 'page' }].map((typed) => ({ ...noFilter, typed: { ...noFilter.typed, ...typed } })),
+        ...[{ favorite: ['yes'] }, { state: ['open'] }, { state: ['ready', 'delivered'] }, { type: ['FIX'] }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
       ]
       return displays.map((display) => [open, closed].map((row) => isRowShown(row, display, helpers)))
     },
-    startTable: (startTable, helpers) => {
+  },
+  'overview-table-script.mjs': {
+    startTable: (startTable) => {
       const workItems = [workItemOf('FEAT-20', { parent: ['EPIC-1'], lot: 2 }), workItemOf('FEAT-9'), workItemOf('FIX-23', { status: 'done' })]
       const document = openPage(modelOf({ workItems }), { withScript: false })
       // Opens the frame of the field « EPIC », which filters the rows.
       embeddedModules.get('overview-column-filters-script.mjs').exported.startColumnFilters(document)
-      startTable(document.querySelector('[data-table]'), helpers)
+      startTable(document.querySelector('[data-table]'), embeddedModules.get('overview-rows-script.mjs').exported)
 
       const table = tableReader(document, 'Identifiant')
       const actions = [
         () => table.sortBy('Lot'),
         () => table.sortBy('Lot'),
         () => table.clickCounter('Livré'),
-        () => table.clickCounter('FIX'),
-        () => table.clickCounter('Livré'),
+        () => table.clickCounter('Ouverts'),
+        () => table.clickCounter('FEAT'),
         () => table.typeIn('EPIC', 'EPIC-1'),
         () => table.search('zzz'),
         () => table.reset(),
