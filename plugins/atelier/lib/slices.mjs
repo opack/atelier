@@ -97,6 +97,23 @@ export function sliceCriteria(workItem) {
   return specCriteria(workItem.spec.body)
 }
 
+// The choice of the plan for `agent` where the work item stands, the slice in progress or the review of
+// the whole work item: { model, effort }, null for the one not chosen. Null when the plan chooses nothing
+// for it there, for an EPIC and for a SPIKE without TDD.
+export function planChoiceOf(workItem, agent) {
+  const data = workItem?.spec?.data ?? {}
+  const { model, slice } = sliceState(workItem)
+  if ((data.type ?? '').toUpperCase() === 'EPIC' || model === 'none') {
+    return null
+  }
+  const { slices, workItemReview } = planForm(workItem.plan, workItemVocabulary(data))
+  // A work item with a single slice is in slice 1, which sliceState does not number.
+  const agents = slice === WORK_ITEM_REVIEW
+    ? workItemReview.agents
+    : slices.find(({ number }) => number === (slice ?? 1))?.agents
+  return agents?.[agent] ?? null
+}
+
 // Problems of the plan of a work item, read in its language, checked by `atelier check-plan` before
 // the plan is committed: those of its form (see planForm), no slice, a TDD slice without criteria
 // or without code, a criterion of the spec covered by no slice, a criterion cited but absent from

@@ -1,5 +1,5 @@
-// Model and effort of the atelier subagents: resolved from the command argument,
-// then the user's plugin option, then the default. Pure logic, no I/O.
+// Model and effort of the atelier subagents: resolved from the command argument, then the choice of
+// the plan, then the user's plugin option, then the default. Pure logic, no I/O.
 
 import { isUnsetOption } from './common.mjs'
 
@@ -20,10 +20,18 @@ export const AGENT_DEFAULTS = {
 // Agents whose model and effort a plan may set, for a slice or for the review of the work item.
 export const PLAN_AGENTS = ['implementer', 'overfit-checker', 'reviewer', 'test-writer', 'test-reviewer']
 
+// What the planner is given to choose from. It compares with the recommended values, not with the
+// options of the user: the plan is committed and applies to everyone.
+export const PLAN_CHOICES = {
+  recommended: Object.fromEntries(PLAN_AGENTS.map((agent) => [agent, AGENT_DEFAULTS[agent]])),
+  models: MODELS,
+  efforts: EFFORTS,
+}
+
 // Agents whose command takes other arguments (the slice of a SPIKE for build).
 const AGENTS_WITH_REST = new Set(['implementer'])
 
-const SOURCE = { argument: 'argument', user: 'user', default: 'recommended' }
+const SOURCE = { argument: 'argument', plan: 'plan', user: 'user', default: 'recommended' }
 
 // Besides an unset option, "recommandé (…)" follows the recommended value, whatever is in the parentheses.
 function isUnset(value) {
@@ -40,6 +48,11 @@ function userValue(agent, kind, value, allowed, warnings) {
   if (allowed.includes(normalized)) return normalized
   warnings.push(`Option ${optionName(agent, kind)} : valeur « ${String(value).trim()} » inconnue, ignorée (valeurs possibles : ${allowed.join(', ')}).`)
   return null
+}
+
+// Whoever takes over a work item is told that their own preference does not apply.
+function setAsideWarning(agent, kind, optionValue, planValue) {
+  return `Option ${optionName(agent, kind)} : valeur « ${optionValue} » écartée, le plan choisit « ${planValue} ».`
 }
 
 function parseArgument(args) {
@@ -61,7 +74,8 @@ function argumentRefusal(kind, values) {
   return `Argument : plusieurs ${label} différents (${distinct.join(', ')}). Indique-en un seul.`
 }
 
-export function resolveAgentSettings(agent, { userModel, userEffort, args } = {}) {
+// `planChoice`: { model, effort } chosen by the plan for this subagent, null for the one not chosen.
+export function resolveAgentSettings(agent, { userModel, userEffort, args, planChoice } = {}) {
   const defaults = Object.hasOwn(AGENT_DEFAULTS, agent) ? AGENT_DEFAULTS[agent] : null
   if (!defaults) {
     return { model: null, effort: null, sources: { model: null, effort: null }, rest: '', warnings: [], refusal: `Sous-agent inconnu : ${agent} (connus : ${Object.keys(AGENT_DEFAULTS).join(', ')}).` }
@@ -81,6 +95,12 @@ export function resolveAgentSettings(agent, { userModel, userEffort, args } = {}
     if (found[kind].length) {
       result[kind] = found[kind][0]
       result.sources[kind] = SOURCE.argument
+    } else if (planChoice?.[kind]) {
+      result[kind] = planChoice[kind]
+      result.sources[kind] = SOURCE.plan
+      if (user[kind] && user[kind] !== planChoice[kind]) {
+        warnings.push(setAsideWarning(agent, kind, user[kind], planChoice[kind]))
+      }
     } else if (user[kind]) {
       result[kind] = user[kind]
       result.sources[kind] = SOURCE.user
