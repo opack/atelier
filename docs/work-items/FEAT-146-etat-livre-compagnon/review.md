@@ -207,3 +207,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Les causes de blocage disent « pas livrée » pour « pas `done` », texte antérieur au chantier, alors que « Livré » a maintenant un autre sens en compagnon.
   - Le site dit qu'un commit revu absent est demandé au remote ; le code ne le fait que si la récupération du remote a abouti.
 - Bilan de la revue : critères couverts, six tranches cohérentes entre elles. Reste l'essai d'AC-11 et AC-18 sous Windows (RD9), avant la clôture.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
