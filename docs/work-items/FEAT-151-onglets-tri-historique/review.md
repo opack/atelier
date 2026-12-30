@@ -298,9 +298,9 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD66. Un commentaire dit facultatif le bouton « Effacer les tris », que le script exige | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (6df0b14) |
-| RD67. À l'ouverture, les chantiers clos sont masqués sans qu'aucune pastille ne le montre (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | spec amendée (AC-32, AC-34, AC-36, AC-38, AC-44, AC-47) |
-| RD68. « Causes » et « Traitée par » citent des chantiers sans pouvoir être filtrées (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-55) |
-| RD69. En-têtes de colonne et liens de « Documents » non centrés (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-21) |
+| RD67. À l'ouverture, les chantiers clos sont masqués sans qu'aucune pastille ne le montre (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (a896a04), spec amendée (AC-32, AC-34, AC-36, AC-38, AC-44, AC-47) |
+| RD68. « Causes » et « Traitée par » citent des chantiers sans pouvoir être filtrées (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | corrigé (a896a04), spec amendée (AC-55) |
+| RD69. En-têtes de colonne et liens de « Documents » non centrés (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | corrigé (a896a04), spec amendée (AC-21) |
 
 - Informations :
   - Sous le tri par favoris, la ligne d'une étoile cliquée peut partir hors de l'écran ; au clavier, la tabulation repart de sa nouvelle place (conforme à l'AC-45).
@@ -310,3 +310,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la septième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD54 à RD65 réalisés, sans régression. RD67 à RD69 viennent de l'utilisateur, après sa validation, que l'amendement rend obsolète.
 - Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
+
+## Revue 9 : chantier : 2026-12-30
+- Commit revu : 9656d61cf418ee73f2564fba277b788de740809d
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 8 : 6df0b14 (RD66), 6f188e3 et b5b0662 (tests), a896a04 (RD67 à RD69)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Libérer le dernier état choisi montre tous les chantiers, sans revenir à « Ouverts » : prévu par la spec.
+  - Le tableau des chantiers demande 1213 px de large quand les clos sont montrés ; en dessous, la page défile. L'onglet « Relations » défile à cause du graphe, comme avant cette série.
+  - Une ligne de commentaire de `overview-table-script.mjs` dépasse la largeur de ses voisines ; dans la skill, « champ « Causes » de même » est loin de ce qu'il rappelle.
+  - `overview-page-table.test.mjs` est à 400 lignes juste.
+  - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
+- Bilan de la revue : revue demandée par la huitième série d'ajustements de l'utilisateur, sur son seul diff ; aucun point ; RD66 à RD69 réalisés, sans régression.
