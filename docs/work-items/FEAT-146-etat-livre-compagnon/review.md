@@ -186,3 +186,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Hors compagnon, une phrase sans identifiant peut amener une question inutile avant l'explication.
 - Bilan de la revue : RD6, RD7 et RD8 réglés ; RD10 corrigé pour la forme, sans nouvelle relance.
 - Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-30
+- Commit revu : 7029fbbb6141f45f406a26a4f25f647ca2c419a2
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Enregistrement en bloc : une spec illisible, ou un chantier présent sur une autre branche du compagnon, fait refuser tout le lot proposé par `/atelier:overview`. Le message nomme le chantier et rien n'est écrit ; relancer sans lui.
+  - Le lot 9 d'EPIC-14 parle encore du lien de la PR, retiré du chantier : à dire au bilan, l'ADR 0030 interdisant de réécrire la ligne.
+  - Les causes de blocage disent « pas livrée » pour « pas `done` », texte antérieur au chantier, alors que « Livré » a maintenant un autre sens en compagnon.
+  - Le site dit qu'un commit revu absent est demandé au remote ; le code ne le fait que si la récupération du remote a abouti.
+- Bilan de la revue : critères couverts, six tranches cohérentes entre elles. Reste l'essai d'AC-11 et AC-18 sous Windows (RD9), avant la clôture.
