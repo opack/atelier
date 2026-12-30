@@ -167,3 +167,4 @@ Plans de fixture : trois tranches avec et sans choix, revue du chantier réglée
 - 2026-12-29 : tests regelés : 24841ac
 - 2026-12-29 : tests rouverts (gel quitté : 24841ac) : nom du test de FEAT-82 réécrit : une seule étiquette, [FEAT-134 AC-7], que la règle du dépôt exige (REF-29) ; contenu inchangé
 - 2026-12-29 : tests regelés : 426f40a
+- 2026-12-30 : tests rouverts (gel quitté : 68e1917e774fb93138969d746fc9e18c4fd06574) : le test de FEAT-62 qui fige la liste des étapes d’overview reçoit la nouvelle étape plan-unreadable (AC-8, SD5) ; rien d’autre ne change
