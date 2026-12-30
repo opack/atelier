@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: 1a96309
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -232,3 +232,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-21 : les colonnes courtes des suites, des incohérences et des relations sont centrées.
   - AC-30 : la flèche d'un champ de chantier est dans le champ, et non à côté.
 - 2026-12-30 : tests rouverts (gel quitté : 0263b46) : RD27 à RD32, AC-7, AC-17, AC-21, AC-27, AC-28, AC-30, AC-32 à AC-36 : quatrième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
+- 2026-12-30 : tests regelés : 1a96309
