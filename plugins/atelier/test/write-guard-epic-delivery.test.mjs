@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { parseFrontMatter } from '../lib/common.mjs'
-import { decide, specText } from './helpers.mjs'
+import { decide, signedWorkItem, specText } from './helpers.mjs'
 
-// The write guard on `epic_delivery`, which the base of the children of an EPIC depends on.
+// The write guard on the header keys of a spec: `epic_delivery`, which the base of the children of an EPIC
+// depends on, and the unknown keys, which make the spec unreadable.
 
 const relativePath = 'docs/work-items/EPIC-12-x/spec.md'
 const FIRST_ENTRY = '- 2026-11-01 : vision précisée\n'
@@ -51,5 +52,67 @@ describe('write guard on a signed spec with an unknown header key', () => {
     for (const pattern of [/docs\/work-items\/EPIC-12-x\/spec\.md/, /\bintegration_branch\b/, /utilisateur/]) {
       assert.match(reason, pattern)
     }
+  })
+})
+
+describe('write guard on an edit that adds a header key to a spec', () => {
+  // The decision on an edit of a readable signed spec that leaves it with `header`, traced by a new entry.
+  const decideAmendedHeader = (header) => decideEdit(
+    epicSpec({ header: { rel_origin: 'FEAT-3' } }),
+    epicSpec({ header, entries: `${FIRST_ENTRY}${NEW_ENTRY}` }),
+  )
+
+  it('refuse une clé inconnue, même avec une entrée d’amendement, et la nomme [FEAT-152 AC-23]', () => {
+    for (const [label, header] of [
+      ['ajoutée', { rel_origin: 'FEAT-3', rel_dependson: 'FEAT-4' }],
+      ['ajoutée sans valeur', { rel_origin: 'FEAT-3', rel_dependson: '' }],
+      ['à la place d’une clé connue', { rel_dependson: 'FEAT-3' }],
+    ]) {
+      const { allowed, reason } = decideAmendedHeader(header)
+      assert.equal(allowed, false, label)
+      assert.match(reason, /\brel_dependson\b/, label)
+      // The agent corrects its own edit: the refusal does not send it back to the user.
+      assert.doesNotMatch(reason, /seul l’utilisateur/, label)
+    }
+  })
+
+  it('accepte une clé connue avec une entrée d’amendement [FEAT-152 AC-23]', () => {
+    const { allowed, reason } = decideAmendedHeader({ rel_origin: 'FEAT-3', rel_depends_on: 'FEAT-4' })
+    assert.equal(allowed, true, reason)
+  })
+
+  it('une clé inconnue ne bloque pas l’édition d’une spec en brouillon [FEAT-152 AC-23]', () => {
+    const { allowed, reason } = decideEdit(
+      epicSpec({ status: 'draft', header: {} }),
+      epicSpec({ status: 'draft', header: { rel_dependson: 'FEAT-4' } }),
+    )
+    assert.equal(allowed, true, reason)
+  })
+})
+
+describe('write guard on the code of a signed work item with an unknown header key', () => {
+  const decideUnder = (header, writtenPath) => decide({
+    relativePath: writtenPath,
+    workItem: { ...signedWorkItem, spec: { data: { ...signedWorkItem.spec.data, ...header } } },
+  })
+
+  // The same write passes without the unknown key: only the key refuses it.
+  function assertRefusedForKey(header, writtenPath, label) {
+    assert.equal(decideUnder(header, writtenPath).allowed, true, `${label}, en-tête lisible`)
+
+    const { allowed, reason } = decideUnder({ ...header, integration_branch: 'no' }, writtenPath)
+    assert.equal(allowed, false, label)
+    for (const pattern of [/docs\/work-items\/FEAT-12-x\/spec\.md/, /\bintegration_branch\b/]) {
+      assert.match(reason, pattern, label)
+    }
+  }
+
+  it('refuse un fichier de code en nommant la spec et la clé, tests figés ou sans TDD [FEAT-152 AC-23]', () => {
+    assertRefusedForKey({ tests_commit: 'abc1234' }, 'src/app.mjs', 'tests figés')
+    assertRefusedForKey({ tdd: 'no' }, 'src/app.mjs', 'sans TDD')
+  })
+
+  it('refuse un fichier de test en nommant la spec et la clé [FEAT-152 AC-23]', () => {
+    assertRefusedForKey({}, 'test/app.test.mjs', 'tests à écrire')
   })
 })

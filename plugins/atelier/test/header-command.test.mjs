@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
+import { renderOverviewPage } from '../lib/overview-page.mjs'
 import {
   assertLine, atelierOk, atelierRun, listed, makeWorkItemsRepository, pointTo, setHeader, specFileText, tracedSlice,
 } from './helpers.mjs'
 import { configDirectory, hookIn } from './helpers-companion.mjs'
 import { overviewOf } from './helpers-overview.mjs'
+import { rowText } from './helpers-overview-page.mjs'
 
 // A spec with an unknown header key, as the commands meet it: unreadable, like one of unknown language. Its
 // file and the key are named, and the other work items are read.
@@ -43,6 +45,23 @@ describe('work items with an unknown header key', () => {
       const unreadable = workItems.filter((workItem) => workItem.step === 'unreadable')
       assert.deepEqual(unreadable.map((workItem) => [workItem.id, workItem.unreadable.file, workItem.unreadable.key]), UNREADABLE, command)
       assert.deepEqual(workItems.filter((workItem) => !('unreadable' in workItem)).map((workItem) => workItem.id), READABLE, command)
+    }
+  })
+
+  // The mention gives the key alone, whether it has a value (EPIC-20, FEAT-21) or not (FEAT-22).
+  const unknownKeyMention = (key) => new RegExp(`illisible \\(clé inconnue : ${key}\\)`)
+
+  it('la sortie texte de list montre chaque chantier illisible avec sa clé inconnue, avec ou sans valeur [FEAT-152 AC-23]', () => {
+    const output = atelierOk(directory, 'list', '--all')
+    for (const [id, , key] of UNREADABLE) {
+      assertLine(output, [new RegExp(`^${id} `), unknownKeyMention(key)], id)
+    }
+  })
+
+  it('la page de la vue d’ensemble montre chaque chantier illisible avec sa clé inconnue, avec ou sans valeur [FEAT-152 AC-23]', () => {
+    const page = renderOverviewPage(overviewOf(directory).model)
+    for (const [id, , key] of UNREADABLE) {
+      assert.match(rowText(page, id), unknownKeyMention(key), id)
     }
   })
 
