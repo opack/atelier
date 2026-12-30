@@ -177,3 +177,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : mesure demandée par le plan, sur les 102 chantiers clos à livrer de ce dépôt, dans un clone complet jetable, sans `docs/` (en compagnon, les documents du chantier ne sont pas dans le dépôt du client), commits revus récupérés par leur hash.
 - Résultat : 89 livrés reconnus sur 100, en 2 à 3 s ; aucun faux « Livré » sur les 100 jugés juste avant leur fusion ; 2 sans commit revu exploitable (TEC-1, TEC-2).
 - Conséquence : les 11 non reconnus ont un code fusionné différent du code revu (`CLAUDE.md`, numéro de version, site) : limite déjà écrite dans la spec, la déclaration à la main la couvre.
+
+## 2026-12-30 : le plafond de huit demandes au remote est gardé, sa limite documentée
+- Contexte : relecture des tests de la tranche 4 ; en protocole 2, git ne nomme qu'un commit introuvable par demande. À partir de huit commits disparus du remote, les huit demandes échouent et aucun commit n'est récupéré, même ceux qu'il a encore.
+- Écarté : couper la demande en deux après un refus (règle plus complexe, résultat qui dépend de la répartition des introuvables) ; retirer le plafond (à chaque ouverture, autant de demandes que de commits perdus).
+- Conséquence : limite à écrire sur le site en tranche 6. Déclarer livrés les chantiers au commit perdu les retire de la recherche.
+
+## 2026-12-30 : un commit que le remote n'a pas jugé reste « commit revu introuvable »
+- Contexte : la spec ne dit pas quelle cause donner quand le remote est injoignable ou que les huit demandes sont épuisées.
+- Écarté : une cause de plus (« commit revu pas récupéré »), qui touche au contrat, aux textes et à la spec pour une nuance.
+- Conséquence : l'échec du remote se lit à part, sur la sortie d'erreur.
+
+## 2026-12-30 : le délai de la récupération se contrôle à la revue
+- Contexte : aucun test ne vérifie qu'une récupération lente respecte l'échéance de 10 s.
+- Écarté : un test avec un remote lent, fragile sous Windows et contraire au plan.
+- Conséquence : à la revue de la tranche 4, contrôler que la récupération par hash entre dans l'échéance commune et ne reprend pas les 60 s de la récupération habituelle, qu'une coupure donne `timeout` et non `commit-not-found`, et que le tri des hash refusés ignore la casse.
