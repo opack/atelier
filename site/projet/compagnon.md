@@ -149,7 +149,7 @@ La vue d’ensemble n’écrit rien dans les documents. Après la page, la skill
 
 `/atelier:delivered <ID>…` déclare un ou plusieurs chantiers livrés, sans chercher de preuve : c’est le recours quand git ne prouve pas la livraison. La date d’enregistrement est écrite dans la clé `delivered_at` de la spec, commitée et poussée dans le compagnon ; le statut reste `done`, et rien n’est écrit chez le client. La preuve n’est alors plus cherchée : « Livré » ne dépend plus du commit revu ni du réseau.
 
-Sur une phrase qui affirme une livraison, Claude invoque aussi la skill, qui propose l’enregistrement s’il manque et n’écrit que sur un oui explicite.
+Sur une phrase qui affirme une livraison, Claude invoque aussi la skill, qui propose l’enregistrement des chantiers clos pas encore enregistrés et n’écrit que sur un oui explicite.
 
 ## Déplacer un compagnon vers `.atelier/companion/`
 
