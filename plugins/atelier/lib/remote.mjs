@@ -103,9 +103,10 @@ export function fetchPlan({ remote, remotes, branch }) {
 
 // The fetch of `commits` (full hashes) from `remote`, as the arguments of git: it adds objects only. No ref is
 // created, moved or pruned (`--refmap=`: none by the configured refspecs either), FETCH_HEAD is not written, and
-// neither tags nor submodules are fetched.
+// neither tags nor submodules are fetched. `fetch.unpackLimit=1` keeps what is received as a pack, whole or not at
+// all: a fetch cut by the deadline never leaves a commit without its files.
 export function commitFetchArguments(remote, commits) {
-  return ['fetch', '--quiet', '--no-prune', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--refmap=', remote, ...commits]
+  return ['-c', 'fetch.unpackLimit=1', 'fetch', '--quiet', '--no-prune', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--refmap=', remote, ...commits]
 }
 
 // Why a fetch of `remote` did not end: `result` is { status, stderr, error } of its process. A timeout gives no message
