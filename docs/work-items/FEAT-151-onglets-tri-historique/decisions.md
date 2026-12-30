@@ -327,3 +327,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-30 (Claude) : le cinquième amendement est commité avec la réouverture des tests
 - Contexte : `atelier commit-docs` a refusé de commiter ensemble les specs de FEAT-151 et d'EPIC-73 ; celle de FEAT-151 est partie avec le commit d3e61e6 (« reopen tests »), au lieu d'un commit « amend spec ». L'accord de l'utilisateur (« Oui, avec 90 jours ») le précède.
 - Écarté : réécrire l'historique, déjà poussé.
+
+## 2026-12-30 (Claude) : forme des favoris
+- RD41 : le stockage local a une clé par emplacement de page (`atelier-favorites:` suivi du `pathname`), parce que toutes les pages locales partagent le même stockage dans Chromium. Écarté : une clé unique, qui mêlerait les projets ; le nom du projet, que la page ne porte pas.
+- RD41 : la valeur est la liste JSON des identifiants ; une valeur illisible vaut une liste vide, et un identifiant inconnu est ignoré.
+- RD41 : la pastille est un groupe de filtre à elle seule (`data-counter="favorite"`), le premier de la rangée ; la pastille choisie n'est pas conservée d'une ouverture à l'autre, comme les autres filtres.

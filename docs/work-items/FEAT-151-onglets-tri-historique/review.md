@@ -205,6 +205,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | RD38. Revue et bilan d'un chantier inaccessibles depuis la page (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-40) |
 | RD39. La provenance d'une branche encombre sa colonne (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-41) |
 | RD40. Période de 30 jours trop courte, non réglable, dite en haut de la page (demande de l'utilisateur) | `plugins/atelier/lib/history.mjs` | spec amendée (AC-8, AC-9, AC-42 ; EPIC-73 amendé) |
+| RD41. Suivre quelques chantiers demande de les rechercher un par un : favoris (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-43, AC-44) |
 
 - Informations :
   - Le texte sans résultat de « Chantiers » conseille les pastilles closes même quand elles sont à 0.
@@ -212,4 +213,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `overview-page-work-items.test.mjs` compte 395 lignes : à scinder au prochain ajout.
   - Contraste des pastilles mesuré : 6,16 au moins (AA demande 4,5). RD26 vérifié avec une vraie barre de défilement.
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
-- Bilan de la revue : revue demandée par la quatrième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD26 à RD32 réalisés, sans régression. RD35 à RD40 viennent de l'utilisateur, en essayant la page corrigée.
+- Bilan de la revue : revue demandée par la quatrième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD26 à RD32 réalisés, sans régression. RD35 à RD41 viennent de l'utilisateur, en essayant la page corrigée.
