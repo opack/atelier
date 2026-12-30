@@ -235,8 +235,8 @@ describe('page of the overview: closed work items', () => {
     table.clickCounter('Livré')
     assertShown(table, ['FEAT-32'])
 
-    table.clickCounter('Ouverts')
     table.search(' - ')
+    table.clickCounter('Ouverts')
     assertShown(table, SHOWN_AT_OPENING, 'une recherche sans aucun mot ne montre pas les clos')
   })
 
