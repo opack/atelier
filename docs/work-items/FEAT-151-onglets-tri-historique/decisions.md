@@ -323,3 +323,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD38 : le modèle donne `documents: { review, report }` par chantier, chemins depuis la racine du dépôt des documents, `null` sans fichier dans l'arbre courant ; la page en tire un chemin relatif à son propre emplacement. Écartés : un chemin absolu, qui porterait le nom du dossier personnel ; un lien vers un hébergeur, dont atelier ne dépend pas.
 - RD39 : la provenance est un `title` sur le nom de la branche ; écarté : la popup des identifiants, trop lourde pour une ligne. Elle n'est donc pas donnée au clavier.
 - RD40 : `historyDays` se lit et se valide comme `staleDays` ; écarté : une option de commande de plus, deux réglages pour la même chose. `schemaVersion` reste à 4, pas encore livrée.
+
+## 2026-12-30 (Claude) : le cinquième amendement est commité avec la réouverture des tests
+- Contexte : `atelier commit-docs` a refusé de commiter ensemble les specs de FEAT-151 et d'EPIC-73 ; celle de FEAT-151 est partie avec le commit d3e61e6 (« reopen tests »), au lieu d'un commit « amend spec ». L'accord de l'utilisateur (« Oui, avec 90 jours ») le précède.
+- Écarté : réécrire l'historique, déjà poussé.
