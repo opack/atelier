@@ -392,3 +392,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD62 : orange pour « dépend de », violet pour « a pour parent », turquoise pour « a pour origine », rose pour « remplace » ; le style des traits du graphe reste. Écarté : reprendre des teintes d'état, qui diraient autre chose.
 - RD63 : « Effacer les tris » vide aussi les champs des en-têtes, comme demandé, et le dit au survol ; écarté : le faire dire au libellé, trop long pour l'utilisateur.
 - RD63 : une icône à petite croix, une barre rendant l'icône de tri illisible à cette taille.
+
+## 2026-12-30 (Claude) : tests de la septième série
+- Les assertions figées sur les libellés d'effacement, l'ordre « N° » puis « ID », la période « 90 jours », les phrases d'« À propos », les colonnes centrées et l'étoile qui ne déplace pas sa ligne suivent l'amendement (AC-10, AC-21, AC-24, AC-42, AC-45, AC-47, AC-51).
+- Dans les tests, un élément retiré du document perd le focus, comme dans un navigateur : sinon, rien ne verrait l'étoile perdre le sien.
+- `overview-table-script.mjs` (391 lignes) n'est pas scindé : l'ajout doit tenir dans 400 lignes en regroupant les fonctions d'effacement. Écarté : une scission, remaniement sans rapport avec la demande ; elle se fera si l'ajout nuit à la lecture.
+
+## 2026-12-30 (Claude) : relecture des tests de la septième série (TD35 à TD39)
+- TD35 à TD38 (en-têtes d'« À propos » associés à leur valeur, marque et croix retirées par « Effacer les tris », texte au survol, couleurs lues dans le style) : retenus.
+- TD39 : chaque cause est dans un élément de bloc ; écarté : ne le vérifier qu'à l'œil, deux causes sur une même ligne passeraient la suite.
