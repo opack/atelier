@@ -141,3 +141,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Tranche 7 : l'étape `plan-unreadable` manque dans `site/reference/commandes.md` (lignes 41 et 44) et `site/reference/configuration.md` (lignes 240 et 241).
   - Bilan : plans illisibles d'autres chantiers signés à ce jour : FEAT-110, FEAT-146, FEAT-147, FEAT-151 et FEAT-152 ; la liste du §3 de la spec a vieilli.
 - Bilan de la revue : aucun point ; sur ce dépôt, seuls les chantiers signés au plan illisible changent d'étape dans `atelier list`.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
