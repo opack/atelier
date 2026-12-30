@@ -60,6 +60,7 @@ Mesures, de la référence à la fin (par fichier, en série ; durées en média
 ## 7. Suites
 - F1 : réduire les `rev-parse` des utilitaires de test (`writeWorkItem`, `pointTo`, environ 1 842 `git`, première sous-commande des tests après ce chantier), par exemple en lisant `.git/HEAD` : à ouvrir en TEC ou à rattacher au lot 7 d'EPIC-55 (RD18).
 - F2 : `check-plan` accepte une tranche « sans code » que `atelier set-reviewed` refuse comme tranche vide ; à corriger dans atelier, en acceptant une tranche de mesure ou de documents déclarée au plan, ou en la refusant dès le plan (`decisions.md`, passage à la revue du chantier fait à la main).
+  - faite le 2026-12-30 : réglée par TEC-64 : une tranche déclarée au plan « — sans livrable de code » est acceptée par set-reviewed dès qu'un document du dossier du chantier est commité.
 - F3 : mesurer la marge sous charge au lot 7 d'EPIC-55 : un `npm test` a pris 314 s pendant la revue du chantier, machine non au repos, au-dessus des 300 s de `checkTimeoutSeconds`.
 
 ## 8. Verdict de revue
