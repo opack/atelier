@@ -129,3 +129,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `versionFacts` porte un fait distinct, `planUnreadable`. Écarté : réutiliser `unreadable`, parce que ses lecteurs attendent une clé d'en-tête et écartent le chantier de leurs calculs.
 - Un chantier au plan illisible reste compté « en cours » par `atelier list --ready`, comme avant. Écarté : ne plus le juger, parce que son plan existe et que rien ne le demande.
 - OD6, `planProblems` de `lib/work-item-facts.mjs` portait le nom d'une fonction de `lib/slices.mjs` au sens plus large : corrigé, renommée `planFormProblems`.
+
+## 2026-12-30 : tranche 5, valeurs données au planner
+- `agent-settings planner` rend une seule clé de plus, `planChoices` (`recommended`, `models`, `efforts`). Écarté : trois clés à la racine, trop proches de `model` et `effort` ; une liste par sous-agent, qui répéterait cinq fois les valeurs admises.
