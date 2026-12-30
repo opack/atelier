@@ -72,3 +72,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Ni Windows ni git 2.39 n'ont été essayés.
 - Bilan de la revue : AC-2, AC-4, AC-13 et AC-15 couverts ; AC-3 pour les commits présents, le reste en tranche 4.
 - Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
+
+## Revue 1 : tranche 4 : 2026-12-30
+- Commit revu : ad352ba3b225ef9eb8a4a4ad3003cc070ace962f
+- Base : db999eeaeb622200d4065d9c656feba308b52f1d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. Une récupération coupée laisse un commit incomplet, et toutes les preuves restent en « échec de git » | `lib/remote.mjs:107` | |
+| RD3. Cinq imports devenus inutiles | `test/delivery-proof.test.mjs:8` | |
+| RD4. Chaque ouverture coupée laisse un paquet partiel dans le dépôt du client | `lib/cli/delivery.mjs:123` | |
+| RD5. Dans un clone partiel, git demande les commits absents un par un, hors du plafond de huit | `lib/cli/delivery.mjs:145` | |
+
+- Informations :
+  - Sous Windows, près de 800 commits absents feraient dépasser la longueur de la ligne de commande : loin de l'usage connu.
+  - Points à contrôler vérifiés : échéance commune, coupure rendue `timeout`, tri des hash sans tenir compte de la casse, contrôle du hash avant git, aucune référence créée, clone superficiel intact.
+  - Ni Windows, ni git 2.39, ni un vrai hébergeur (ssh, https) n'ont été essayés.
+- Bilan de la revue : AC-17 couvert ; AC-3 couvert avec la tranche 3.
