@@ -6,11 +6,9 @@ import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativ
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
-import { isEpicHeader } from '../integration.mjs'
 import { appendAmendmentEntry, checkSpecParts } from '../spec.mjs'
-import { DEFAULT_SUPERVISION } from '../supervision.mjs'
 import { workItemVocabulary } from '../language.mjs'
-import { configFileLabel, requireReadableSpec, shownSpecPath } from './language.mjs'
+import { requireReadableSpec, shownSpecPath } from './language.mjs'
 import { findProjectRoot, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { lotWarningFor } from './epic-lots.mjs'
@@ -33,19 +31,18 @@ export function appendAmendment(specPath, entry) {
   writeFileSync(specPath, appendAmendmentEntry(text, entry, workItemVocabulary(parseFrontMatter(text).data)))
 }
 
-// Spec problems, relations included when atelier is installed, and the configuration problem apart:
-// { problems, configProblem, notes }.
+// Spec problems, relations included when atelier is installed: { problems, notes }.
 function specProblems(projectRoot, config, text, tree = null) {
-  const { problems, configProblem } = checkSpecParts(text, config ?? undefined, config ? configFileLabel(projectRoot, config) : undefined)
+  const problems = checkSpecParts(text)
   const { data } = parseFrontMatter(text)
   if (!hasRelations(data)) {
-    return { problems, configProblem, notes: [] }
+    return { problems, notes: [] }
   }
   if (!config) {
-    return { problems, configProblem, notes: ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] }
+    return { problems, notes: ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] }
   }
   const { index } = tree ?? readTree(projectRoot, config)
-  return { problems: [...problems, ...relationProblems(data, index, citedFollowUps(index, data))], configProblem, notes: [] }
+  return { problems: [...problems, ...relationProblems(data, index, citedFollowUps(index, data))], notes: [] }
 }
 
 // The current branch and the index of the work items, read once.
@@ -63,7 +60,7 @@ export function commandCheckSpec([path]) {
   // Read once for the relations check and the warning below; the parent may be declared by
   // another version only, so a spec without rel_* is looked up too.
   const tree = config && (hasRelations(data) || data.id) ? readTree(projectRoot, config) : null
-  const { problems: gaps, configProblem, notes } = specProblems(projectRoot, config, text, tree)
+  const { problems, notes } = specProblems(projectRoot, config, text, tree)
   notes.forEach((note) => console.log(note))
   // A warning only: the exit code does not change.
   const warning = tree ? lotWarningFor(data, tree) : null
@@ -71,7 +68,6 @@ export function commandCheckSpec([path]) {
   if (config) {
     reducedCommandProblems(config).forEach((note) => console.log(note))
   }
-  const problems = configProblem ? [...gaps, configProblem] : gaps
   if (problems.length === 0) {
     console.log('Spec complète.')
     return
@@ -93,13 +89,9 @@ export function commandSign() {
   const specFile = join(workItem.directory, FIXED_NAMES.spec)
   requireReadableSpec(workItem.spec.data, shownSpecPath(projectRoot, config, specFile))
   const text = readFileSync(specFile, 'utf8')
-  // A configuration problem is not a gap of the spec: reported apart, the signature is refused all the same.
-  const { problems: gaps, configProblem } = specProblems(projectRoot, config, text)
-  if (gaps.length || configProblem) {
-    const messages = []
-    if (gaps.length) messages.push(`Spec incomplète, signature refusée :\n${gaps.map((problem) => `- ${problem}`).join('\n')}`)
-    if (configProblem) messages.push(`Configuration invalide, signature refusée : ${configProblem}`)
-    console.error(messages.join('\n'))
+  const { problems } = specProblems(projectRoot, config, text)
+  if (problems.length) {
+    console.error(`Spec incomplète, signature refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)
   }
   // Checked once the content is complete: the review is of no use on a spec that cannot be signed anyway.
@@ -108,14 +100,6 @@ export function commandSign() {
     console.error(traceRefusal)
     process.exit(2)
   }
-  const { data } = workItem.spec
-  // Provisional, while the spec carries the level: the project default in an empty or absent field.
-  const takesDefaultSupervision = !data.supervision && !isEpicHeader(data)
-  const { specPath } = updateSpec(projectRoot, config, {
-    ...(takesDefaultSupervision ? { supervision: config.supervision || DEFAULT_SUPERVISION } : {}),
-    status: 'signed',
-    signed_by: signer,
-    signed_at: today(),
-  })
+  const { specPath } = updateSpec(projectRoot, config, { status: 'signed', signed_by: signer, signed_at: today() })
   console.log(shownSpecPath(projectRoot, config, specPath))
 }

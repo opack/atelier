@@ -1,5 +1,8 @@
 // Model and effort of the atelier subagents: resolved from the command argument,
-// then the user's plugin option, then the default. Pure logic, no I/O.
+// then the user's plugin option, then the default. The planner also gets the supervision level wished
+// for the plan. Pure logic, no I/O.
+
+import { SUPERVISION_LEVELS, wishedSupervision } from './supervision.mjs'
 
 export const MODELS = ['sonnet', 'opus', 'haiku', 'fable']
 export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
@@ -40,13 +43,14 @@ function userValue(agent, kind, value, allowed, warnings) {
   return null
 }
 
-function parseArgument(args) {
-  const found = { model: [], effort: [] }
+function parseArgument(args, levels) {
+  const found = { model: [], effort: [], level: [] }
   const rest = []
   for (const word of String(args ?? '').split(/\s+/).filter(Boolean)) {
     const lower = word.toLowerCase()
     if (MODELS.includes(lower)) found.model.push(lower)
     else if (EFFORTS.includes(lower)) found.effort.push(lower)
+    else if (levels.includes(lower)) found.level.push(lower)
     else rest.push(word)
   }
   return { found, rest: rest.join(' ') }
@@ -55,25 +59,34 @@ function parseArgument(args) {
 function argumentRefusal(kind, values) {
   const distinct = [...new Set(values)]
   if (distinct.length < 2) return null
-  const label = kind === 'model' ? 'modèles' : 'efforts'
+  const label = { model: 'modèles', effort: 'efforts', level: 'niveaux' }[kind]
   return `Argument : plusieurs ${label} différents (${distinct.join(', ')}). Indique-en un seul.`
 }
 
-export function resolveAgentSettings(agent, { userModel, userEffort, args } = {}) {
+// `recommendedEffort` replaces the default effort of the agent. `epic`, `config` and `configLabel` (the
+// work item and the project of the plan) only matter to the planner.
+export function resolveAgentSettings(agent, { userModel, userEffort, args, recommendedEffort, epic, config, configLabel } = {}) {
   const defaults = Object.hasOwn(AGENT_DEFAULTS, agent) ? AGENT_DEFAULTS[agent] : null
   if (!defaults) {
     return { model: null, effort: null, sources: { model: null, effort: null }, rest: '', warnings: [], refusal: `Sous-agent inconnu : ${agent} (connus : ${Object.keys(AGENT_DEFAULTS).join(', ')}).` }
   }
   const warnings = []
-  const { found, rest } = parseArgument(args)
-  const refusal = argumentRefusal('model', found.model) ?? argumentRefusal('effort', found.effort)
+  const levels = agent === 'planner' ? SUPERVISION_LEVELS : []
+  const { found, rest } = parseArgument(args, levels)
+  const refused = (refusal) => ({ model: null, effort: null, sources: { model: null, effort: null }, rest, warnings, refusal })
+  const refusal = argumentRefusal('model', found.model) ?? argumentRefusal('effort', found.effort) ?? argumentRefusal('level', found.level)
   if (refusal) {
-    return { model: null, effort: null, sources: { model: null, effort: null }, rest, warnings, refusal }
+    return refused(refusal)
+  }
+  const wished = levels.length ? wishedSupervision({ argument: found.level[0], config, configLabel, epic }) : null
+  if (wished?.refusal) {
+    return refused(wished.refusal)
   }
   const user = {
     model: userValue(agent, 'model', userModel, MODELS, warnings),
     effort: userValue(agent, 'effort', userEffort, EFFORTS, warnings),
   }
+  const recommended = { model: defaults.model, effort: recommendedEffort ?? defaults.effort }
   const result = { sources: {} }
   for (const kind of ['model', 'effort']) {
     if (found[kind].length) {
@@ -83,12 +96,14 @@ export function resolveAgentSettings(agent, { userModel, userEffort, args } = {}
       result[kind] = user[kind]
       result.sources[kind] = SOURCE.user
     } else {
-      result[kind] = defaults[kind]
+      result[kind] = recommended[kind]
       result.sources[kind] = SOURCE.default
     }
   }
   if (rest && !AGENTS_WITH_REST.has(agent)) {
-    warnings.push(`Argument « ${rest} » ignoré : seuls un modèle (${MODELS.join(', ')}) et un effort (${EFFORTS.join(', ')}) sont attendus.`)
+    const level = levels.length ? `un niveau (${levels.join(', ')}), ` : ''
+    warnings.push(`Argument « ${rest} » ignoré : seuls ${level}un modèle (${MODELS.join(', ')}) et un effort (${EFFORTS.join(', ')}) sont attendus.`)
   }
-  return { model: result.model, effort: result.effort, sources: result.sources, rest, warnings, refusal: null }
+  const supervision = wished && { supervision: { level: wished.level, source: wished.source } }
+  return { model: result.model, effort: result.effort, sources: result.sources, ...supervision, rest, warnings, refusal: null }
 }

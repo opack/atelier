@@ -1,22 +1,14 @@
 // Spec of a work item: required sections and their completeness, and the amendments section.
 // Pure functions: no access to the disk, git or the environment.
 
-import { DEFAULT_CONFIG, WORK_ITEM_TYPES, escapeRegExp, parseFrontMatter } from './common.mjs'
-import { integrationOptionProblems, isEpicHeader } from './integration.mjs'
+import { WORK_ITEM_TYPES, escapeRegExp, parseFrontMatter } from './common.mjs'
+import { integrationOptionProblems } from './integration.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 import { workItemVocabulary } from './language.mjs'
-import { configSupervisionProblem, declared, specSupervisionProblem } from './supervision.mjs'
-
-// Re-exported only for frozen tests, which read it from here: to remove when they are next reopened.
-export { SUPERVISION_LABELS } from './supervision.mjs'
+import { unknownFieldProblems } from './spec-fields.mjs'
 
 // ---------- Spec completeness and amendments ----------
-
-// Recommended answer to "should this work item follow TDD?", per type. Only a suggestion:
-// the human always decides, in the `tdd` field of the spec header. An EPIC implements nothing:
-// it is always `tdd: no`. A SPIKE is `tdd: no` by default, `yes` on request. Neither is asked the question.
-export const TDD_RECOMMENDATION = { FEAT: 'yes', FIX: 'yes', REF: 'yes', TEC: 'no', SPIKE: 'no', EPIC: 'no' }
 
 // What the spec checks read with a vocabulary:
 // - `required`: the sections required before signature, per work item type;
@@ -97,16 +89,14 @@ export function hideCode(text) {
   return kept.join('\n')
 }
 
-// The problems of a spec text: { problems, configProblem }. The configuration problem (`configLabel`
-// names the file) is kept apart from the gaps of the spec, which are `problems`. The spec is read in the
-// language of its header.
-export function checkSpecParts(text, config = DEFAULT_CONFIG, configLabel) {
-  return specParts(text, config, configLabel, null)
+// The problems of a spec text, read in the language of its header.
+export function checkSpecParts(text) {
+  return checkSpec(text, null)
 }
 
 // `vocabulary`: the one to read the sections with; without it, the one of the header. An unknown language
 // is a problem of the spec, whose sections then cannot be read.
-function specParts(text, config, configLabel, vocabulary) {
+export function checkSpec(text, vocabulary) {
   const problems = []
   const { data, body } = parseFrontMatter(text)
   for (const key of ['id', 'type', 'title']) {
@@ -114,32 +104,18 @@ function specParts(text, config, configLabel, vocabulary) {
       problems.push(`En-tête : « ${key} » manquant.`)
     }
   }
-  if (!['yes', 'no'].includes(data.tdd)) {
-    problems.push('En-tête : « tdd » doit valoir yes ou no. C’est une décision humaine : ce chantier suit-il le TDD (tests écrits, commités et figés avant l’implémentation) ?')
-  }
   const type = (data.type ?? '').toUpperCase()
-  if (type === 'EPIC' && data.tdd === 'yes') {
-    problems.push('En-tête : un EPIC n’implémente rien, il est toujours en « tdd: no ».')
-  }
-  problems.push(...integrationOptionProblems(data))
-  const specSupervision = type === 'EPIC' ? null : specSupervisionProblem(data.supervision)
-  if (specSupervision) {
-    problems.push(specSupervision)
-  }
-  if (type === 'EPIC' && declared(data.supervision)) {
-    problems.push('En-tête : un EPIC n’a pas de niveau de supervision, le champ « supervision » doit rester vide.')
-  }
-  const configProblem = configSupervisionProblem(config, configLabel)
+  problems.push(...integrationOptionProblems(data), ...unknownFieldProblems(data))
   if (!WORK_ITEM_TYPES.includes(type)) {
     problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${WORK_ITEM_TYPES.join(', ')}).`)
-    return { problems, configProblem }
+    return problems
   }
   let terms
   try {
     terms = termsOf(vocabulary ?? workItemVocabulary(data))
   } catch (error) {
     problems.push(error.message)
-    return { problems, configProblem }
+    return problems
   }
   const required = terms.required[type]
   const sections = splitSections(body)
@@ -161,13 +137,7 @@ function specParts(text, config, configLabel, vocabulary) {
       problems.push(`Section « ${title} » : aucun critère numéroté (${CRITERION_EXAMPLE}).`)
     }
   }
-  return { problems, configProblem }
-}
-
-// All the problems of a spec text, the configuration problem last.
-export function checkSpec(text, config = DEFAULT_CONFIG, vocabulary) {
-  const { problems, configProblem } = specParts(text, config, undefined, vocabulary)
-  return configProblem ? [...problems, configProblem] : problems
+  return problems
 }
 
 const SECTION_END = /^#{1,2}\s/

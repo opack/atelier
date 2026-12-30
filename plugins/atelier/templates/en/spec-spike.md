@@ -4,8 +4,6 @@ type: SPIKE
 title: {{TITLE}}
 language: en
 status: draft
-tdd: no              # no by default for a SPIKE; yes remains possible (full process: slices, test freeze, reviews)
-supervision:         # full | light | minimal: empty = project default (full), set at signature
 branch:              # filled in by `atelier use`, do not edit by hand
 created_at: {{DATE}}
 signed_by:

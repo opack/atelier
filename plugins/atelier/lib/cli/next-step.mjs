@@ -15,6 +15,7 @@ import { hasTrace, reviewTraces } from '../review-traces.mjs'
 import { needsPlan, sliceCriteria, sliceLabel } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts } from '../spec.mjs'
+import { isUnknownFieldProblem } from '../spec-fields.mjs'
 import { configSupervisionProblem, supervisionInForce, supervisionLabel } from '../supervision.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -110,10 +111,7 @@ function supervisionFacts(projectRoot, config, workItem) {
   return { ...inForce, supervisionDefaultProblem }
 }
 
-// The spec problems that count as gaps of the spec: the configuration problem is reported on its own line.
-function specGaps(projectRoot, config, workItem) {
-  return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
-}
+const specGaps = (workItem) => checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'))
 
 // The slices of the work item as the summaries show them: none read for an unreadable one.
 function shownSlicePosition(workItem, unreadable) {
@@ -203,7 +201,7 @@ export function readStatus(options) {
           baseEpic: base?.epic ?? null,
           files: workItem.files,
           ...supervisionFacts(projectRoot, config, workItem),
-          specProblems: workItem.spec ? specGaps(projectRoot, config, workItem) : [],
+          specProblems: workItem.spec ? specGaps(workItem) : [],
         }
       : null,
     checksProblems: reducedCommandProblems(config),
@@ -254,6 +252,7 @@ function formatStatus(summary) {
         lines.push(problem)
       }
     }
+    lines.push(...specProblems.filter(isUnknownFieldProblem))
     if (summary.workItem.fork) {
       lines.push(`Fork : le \`branch:\` de ce chantier est ${summary.workItem.fork.branch}, pas la branche courante.`)
     }

@@ -1,4 +1,5 @@
-// Supervision levels: the values allowed, the level in force of a work item, when it may change and its shown name.
+// Supervision levels: the values allowed, the level wished for a plan, the level in force of a work item, when it
+// may change and its shown name.
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
@@ -12,17 +13,6 @@ export const DEFAULT_SUPERVISION = 'full'
 export const strictestLevel = (levels) => SUPERVISION_LEVELS.find((level) => levels.includes(level)) ?? null
 
 const ALLOWED_LEVELS = `valeurs admises : ${SUPERVISION_LEVELS.join(', ')}`
-
-// An empty or absent value means "not declared".
-export const declared = (value) => value !== undefined && value !== ''
-
-// Problem of the `supervision` field of the spec header, or null.
-export function specSupervisionProblem(value) {
-  if (!declared(value) || SUPERVISION_LEVELS.includes(value)) {
-    return null
-  }
-  return `En-tête : « supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Corrige la valeur (par amendement si la spec est signée) ; en brouillon, un champ vide prend le défaut du projet.`
-}
 
 // Problem of the `supervision` key of the configuration file (`configLabel`), or null.
 // A declared `null` is an error, not an absence: the key is tested with `hasOwn`.
@@ -48,6 +38,23 @@ export function supervisionInForce(data) {
     return { supervision: value, supervisionProblem: null }
   }
   return { supervision: null, supervisionProblem: `En-tête : « slice_supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Remplace-la : atelier set-supervision <niveau> [raison].` }
+}
+
+// The level wished for the plan of a work item, as { level, source, refusal }: the `argument`, else the
+// default of the project, else DEFAULT_SUPERVISION. An EPIC has none. It is written nowhere.
+export function wishedSupervision({ argument, config, configLabel, epic }) {
+  const wished = (level, source, refusal = null) => ({ level, source, refusal })
+  if (epic) {
+    return wished(null, null, argument ? `Argument : un EPIC n’a pas de niveau de supervision, retire « ${argument} ».` : null)
+  }
+  if (argument) {
+    return wished(argument, 'argument')
+  }
+  const problem = configSupervisionProblem(config, configLabel)
+  if (problem) {
+    return wished(null, null, problem)
+  }
+  return config?.supervision ? wished(config.supervision, 'project') : wished(DEFAULT_SUPERVISION, 'recommended')
 }
 
 // Why the conduct of the slice in progress (TDD or level) cannot change, or null: it changes between the
@@ -83,12 +90,12 @@ export const SUPERVISION_LABELS = Object.freeze({
   invalid: 'supervision invalide',
 })
 
-// The shown name of the supervision of a work item summary (`supervision`, `supervisionProblem`, `type`),
-// or null: an EPIC and a work item without spec have no level to show, and a level that is missing
-// because of a problem is shown as invalid.
-export function supervisionLabel({ supervision, supervisionProblem, type }) {
+// The shown name of the supervision of a work item summary (`supervision`, `supervisionProblem`), or null:
+// an EPIC and a work item without spec have no level to show, and a level that is missing because of a
+// problem is shown as invalid.
+export function supervisionLabel({ supervision, supervisionProblem }) {
   if (supervision) {
     return SUPERVISION_LABELS[supervision]
   }
-  return supervisionProblem && !isEpicHeader({ type }) ? SUPERVISION_LABELS.invalid : null
+  return supervisionProblem ? SUPERVISION_LABELS.invalid : null
 }

@@ -4,8 +4,6 @@ type: REF
 title: {{TITLE}}
 language: en
 status: draft
-tdd:                 # yes | no: human decision, required before signature
-supervision:         # full | light | minimal: empty = project default (full), set at signature
 branch:              # filled in by `atelier use`, do not edit by hand
 created_at: {{DATE}}
 signed_by:
@@ -28,7 +26,7 @@ Question if missing: what concrete benefit, and by when? -->
 
 ## 4. Non-regression proof
 <!-- Existing tests that cover the area; characterization tests to add BEFORE touching the code; remaining manual checks.
-A characterization test of a behavior that is kept is lasting and stays; a test that freezes the exact values from before the REF is a one-off proof, removed before the review of the last slice that delivers code: name it in the plan, or without a plan in “One-off proofs”.
+A characterization test of a behavior that is kept is lasting and stays; a test that freezes the exact values from before the REF is a one-off proof, removed before the review of the last slice that delivers code: name it in the plan.
 Question if missing: would the current tests detect a regression here? -->
 
 ## 5. Strategy
@@ -41,10 +39,6 @@ Question if missing: can it be split so that each step is mergeable on its own? 
 ## 7. Completion criterion
 <!-- When to stop? What is deliberately left as is?
 Format: - AC-1 : Given …, when …, then … -->
-
-## One-off proofs
-<!-- Read only without a plan (a plan with a “Slices” section replaces it). Same format as in the plan, without the slices; “None.” if there are none. A proof names one test, never a group (describe).
-- <what it proves> : `file › name` -->
 
 ## Amendments
 <!-- After signature: one dated entry per change to the spec. -->

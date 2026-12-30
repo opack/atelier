@@ -144,13 +144,11 @@ const FRENCH = {
     // Head of the title of a point contesting an entry of the dossier of decisions
     // (`RD7. Contestation de <reference> : …`).
     contestation: 'Contestation de',
-    // References the dossier of decisions composes, which no document holds: the review of the work item
-    // (the heading, then these words) and the slices grouped when the TDD was dropped at signature.
+    // Reference the dossier of decisions composes, which no document holds: the review of the work item
+    // (the heading, then these words).
     ofWorkItem: 'du chantier',
-    droppedAtSignature: 'écarté à la signature',
-    slicesPlural: 'tranches',
   },
-  // Section of a plan, or of a spec without a plan, that names the one-off proofs.
+  // Section of a plan that names the one-off proofs.
   oneOffProofs: 'Preuves ponctuelles',
   // Follow-ups of a report: section titles, closing keywords of a follow-up, empty marker.
   followUps: {
@@ -315,8 +313,6 @@ const ENGLISH = {
     empty: 'None',
     contestation: 'Challenge to',
     ofWorkItem: 'of the work item',
-    droppedAtSignature: 'dropped at signature',
-    slicesPlural: 'slices',
   },
   oneOffProofs: 'One-off proofs',
   followUps: {

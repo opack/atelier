@@ -164,7 +164,7 @@ export function commandDecisions(options) {
   const code = { projectRoot, config, baseRefs: integrationRefsOf(integration) }
   const { reopenings, review } = frozenTestChanges(code, specText, headers, codeHistory, vocabulary)
   const sliceChanges = slicesChangingCode(code, integration, slicesWithoutTdd(headers), codeHistory)
-  const proofs = oneOffProofs(workItem.plan, specText, vocabulary)
+  const proofs = oneOffProofs(workItem.plan, vocabulary)
   const comparisons = [...reopenings, ...sliceChanges].map(({ comparison }) => comparison).concat(review).filter(Boolean)
   const lostIn = lostAfterProofs(projectRoot, proofs.proofs, comparisons)
   const lostOf = (comparison) => (comparison ? lostIn(comparison) : [])
@@ -176,7 +176,7 @@ export function commandDecisions(options) {
     ...(signatureInHistory ? [] : slicesBeforeHistory(headers, workItem.plan, vocabulary)),
     ...sliceChanges.map((slice) => ({ ...slice, lost: lostOf(slice.comparison) })),
   ]
-  const slices = sliceRecords({ slices: changing, planText: workItem.plan, signedWithoutTdd: data.tdd === 'no', signatureLine: signatureLine + 1 }, vocabulary)
+  const slices = sliceRecords({ slices: changing, planText: workItem.plan }, vocabulary)
   const { records, unmarkedCount } = decisionRecords({ reviewText: workItem.reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs }, vocabulary)
   const blames = new Map([...new Set(records.map((record) => record.file))]
     .map((file) => [file, file === FIXED_NAMES.spec ? specBlame : blame(root, pathOf(file))]))
