@@ -14,6 +14,7 @@ import * as script from './overview-script.mjs'
 import * as tableScript from './overview-table-script.mjs'
 import * as tabsScript from './overview-tabs-script.mjs'
 import { FOLLOW_UPS_STYLE, followUpsContent } from './overview-page-follow-ups.mjs'
+import { haltedHtml } from './overview-page-halted.mjs'
 import { HISTORY_STYLE, historyNotesHtml, historyPanelHtml } from './overview-page-history.mjs'
 import { linkWriter } from './overview-page-links.mjs'
 import { POPUP_STYLE, popupHtml } from './overview-page-popup.mjs'
@@ -54,8 +55,16 @@ function workItemsContent(model, writers) {
   return `<h2>${e(TEXTS.sections.workItems)}</h2>${historyNotesHtml(model, sectionWriters)}${workItemsBody(model, sectionWriters)}`
 }
 
+// The inconsistencies without a table, then a sub-tab for each of the two tables.
 function problemsContent(model, writers) {
-  return `<h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, writers)}${unattachedHistoryHtml(model, writers)}`
+  const subSections = [
+    { anchor: 'halted', title: TEXTS.problems.haltedTab, html: haltedHtml(model, writers) },
+    { anchor: 'unattached', title: TEXTS.problems.unattachedTab, html: unattachedHistoryHtml(model, writers) },
+  ]
+  const panels = subSections.map(({ anchor, html }) => `<section id="${sectionId(anchor)}">${html}</section>`)
+  const subTabs = tabsBar(subSections, TEXTS.problems.subTabs, ' class="sub-tabs"')
+
+  return `<h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, writers)}${subTabs}${panels.join('')}`
 }
 
 const NODE = { width: 140, height: 44, gapX: 30, gapY: 50, margin: 10, legendRow: 18 }
@@ -156,11 +165,12 @@ function sectionHtml({ key, anchor, content }, model, writers) {
   return `<section id="${sectionId(anchor)}">${entry ? unavailableContent(entry) : content(model, writers)}</section>`
 }
 
-// The bar of the tabs: links to the sections, which `startTabs` turns into tabs.
-function tabsBar() {
-  const links = SECTIONS.map(({ key, anchor }) => `<a id="atelier-tab-${anchor}" href="#${sectionId(anchor)}">${e(TEXTS.sections[key])}</a>`)
+// A bar of tabs: links to the sections of `entries` { anchor, title }, which `startTabs` turns into tabs.
+// `label` names the bar; `attributes`: its own, already written.
+function tabsBar(entries, label, attributes = '') {
+  const links = entries.map(({ anchor, title }) => `<a id="atelier-tab-${anchor}" href="#${sectionId(anchor)}">${e(title)}</a>`)
 
-  return `<nav data-tabs aria-label="${e(TEXTS.tabs)}">${links.join('')}</nav>`
+  return `<nav${attributes} data-tabs aria-label="${e(label)}">${links.join('')}</nav>`
 }
 
 // Entries the page does not know: listed after the sections.
@@ -186,17 +196,25 @@ function incompleteWarning(model) {
 const TABS_STYLE = [
   ':root{--tabs-height:3rem;scroll-padding-top:calc(var(--tabs-height) + 1rem)}',
   'body{padding-top:var(--tabs-height)}',
-  '[data-tabs]{position:fixed;top:0;left:0;right:0;z-index:2;box-sizing:border-box;height:var(--tabs-height);display:flex;gap:.25rem;align-items:center;overflow-x:auto;padding:0 1.5rem;background:#fff;border-bottom:1px solid #888;white-space:nowrap}',
-  '[data-tabs] a{color:inherit;padding:.25rem .75rem;border:1px solid transparent}',
-  '[data-tabs] a[aria-selected=true]{font-weight:bold;text-decoration:none;border-color:#888;box-shadow:inset 0 -3px #222}',
+  'body>[data-tabs]{position:fixed;top:0;left:0;right:0;z-index:2;box-sizing:border-box;height:var(--tabs-height);display:flex;gap:.25rem;align-items:center;overflow-x:auto;padding:0 1.5rem;background:#fff;border-bottom:1px solid #888;white-space:nowrap}',
+  'body>[data-tabs] a{color:inherit;padding:.25rem .75rem;border:1px solid transparent}',
+  'body>[data-tabs] a[aria-selected=true]{font-weight:bold;text-decoration:none;border-color:#888;box-shadow:inset 0 -3px #222}',
+  // The sub-tabs, quieter: joined boxes, the open one on a grey ground, bold, with a thick line under it.
+  '.sub-tabs{display:flex;margin:.75rem 0}',
+  '.sub-tabs a{color:#333;padding:.2rem .75rem;border:1px solid #888;margin-right:-1px}',
+  '.sub-tabs a[role=tab]{text-decoration:none}',
+  '.sub-tabs a[aria-selected=true]{font-weight:bold;color:#111;background:#eee;border-bottom:3px solid #222;padding-bottom:calc(.2rem - 2px)}',
   '[data-tabs] a:focus-visible{outline:2px solid #0b57d0;outline-offset:-2px}',
+  // A sub-section that the address leads to leaves its bar in sight.
+  'section section{scroll-margin-top:3.5rem}',
 ].join('')
 
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:0 1.5rem 1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
 
 // The one executable script: the functions of the embedded modules as written there, then the code that
-// starts the panel of the history, the tabs, the favorites, the tables, their fields and the popup, judges
-// the age at the display date and marks the halted items by `textContent` (no datum of the model in it).
+// starts the panel of the history and the tabs, judges the age at the display date and marks the halted items
+// by `textContent` (no datum of the model in it), then starts the favorites, the tables, their fields and the
+// popup.
 function pageScript() {
   // The object that gives to a function of the page the functions that `module` exports.
   const helpersOf = (module) => `{ ${Object.keys(module).join(', ')} }`
@@ -207,6 +225,10 @@ function pageScript() {
   startHistoryPanel(document)
   // Before the tables: a row that a link leads to is brought to the screen once its section is shown.
   startTabs(document)
+  var model = JSON.parse(document.getElementById('atelier-overview').textContent)
+  // Before the tables, which count the rows left, and the popup, which watches their identifiers.
+  var halted = haltedWorkItems(model.problems.stale, model.problems.staleDays, new Date().toISOString())
+  markHalted(document, halted, ${JSON.stringify({ before: TEXTS.problems.haltedBefore, after: TEXTS.problems.haltedAfter, afterOne: TEXTS.problems.haltedAfterOne })})
   // Before the tables, which read the stars in their rows.
   startFavorites(document)
   // Before the lists of the fields: Escape closes a frame only when its list is closed.
@@ -215,14 +237,8 @@ function pageScript() {
   document.querySelectorAll('[data-table]').forEach(function (element) { startTable(element, tableHelpers) })
   startChoices(document, tableHelpers)
 
-  var node = document.getElementById('atelier-overview')
-  if (!node) { return }
-  var model = JSON.parse(node.textContent)
   var popupHelpers = ${helpersOf(popupScript)}
   startPopup(document, model.relations, popupHelpers)
-  var problems = model.problems
-  var halted = haltedWorkItems(problems.stale, problems.staleDays, new Date().toISOString())
-  markHalted(document, halted, { before: ${JSON.stringify(TEXTS.problems.haltedBefore)}, after: ${JSON.stringify(TEXTS.problems.haltedAfter)} })
 })()`
   return `${functions}\n${run}`
 }
@@ -236,7 +252,7 @@ export function renderOverviewPage(model, { documentsBase = '' } = {}) {
   return `<!DOCTYPE html>
 <html lang="${e(TEXTS.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(TEXTS.title)}</title><style>${STYLE}${TABS_STYLE}${TABLE_STYLE}${WORK_ITEMS_STYLE}${FOLLOW_UPS_STYLE}${HISTORY_STYLE}${POPUP_STYLE}</style></head>
 <body>
-${tabsBar()}
+${tabsBar(SECTIONS.map(({ key, anchor }) => ({ anchor, title: TEXTS.sections[key] })), TEXTS.tabs)}
 <main>${incompleteWarning(model)}${sections.join('')}</main>
 ${historyPanelHtml(model, writers)}
 ${popupHtml(e)}

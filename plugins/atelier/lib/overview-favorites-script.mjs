@@ -2,7 +2,8 @@
 // as text (String(fn)), so each one stands alone, without free variables.
 
 // Brings to life the stars `[data-favorite]` of `document`: each one says whether its work item is a favorite,
-// writes it on its row (`data-filter-favorite`), and on a click changes it, keeps the list and sends `change`.
+// writes it on its row (`data-filter-favorite`) and on its cell, which sorts the favorites first
+// (`data-sort-value`), and on a click changes it, keeps the list and sends `change`.
 // The list is kept in `localStorage` as JSON identifiers; a click changes the clicked one only in the list as
 // kept then, which another tab of the page may have changed (the other stars are not redrawn). An unreadable
 // value is an empty list, an identifier that the page does not show stays in it, and a browser that refuses the
@@ -51,6 +52,7 @@ export function startFavorites(document) {
     const chosen = favorites.has(star.getAttribute('data-favorite'))
     star.setAttribute('aria-pressed', String(chosen))
     star.closest('[data-row]').setAttribute('data-filter-favorite', chosen ? 'yes' : '')
+    star.closest('td').setAttribute('data-sort-value', chosen ? '0' : '1')
   }
 
   function toggle(star) {

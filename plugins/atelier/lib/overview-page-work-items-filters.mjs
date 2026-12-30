@@ -11,7 +11,8 @@ import { TEXTS } from './overview-page-texts.mjs'
 // type, only `shownAtOpening`, the closed ones being hidden.
 function workItemsCounters(workItems, shownAtOpening, e) {
   const types = WORK_ITEM_TYPES.filter((type) => workItems.some((item) => item.type === type))
-  const favorites = { key: 'favorite', label: TEXTS.workItems.favorites, choices: [['yes', `★ ${TEXTS.workItems.favorites}`]], values: [] }
+  const favoritesTitle = TEXTS.workItems.columns.favorite
+  const favorites = { key: 'favorite', label: favoritesTitle, choices: [['yes', favoritesTitle]], values: [], starred: true }
   const states = {
     key: 'state',
     label: TEXTS.workItems.columns.state,

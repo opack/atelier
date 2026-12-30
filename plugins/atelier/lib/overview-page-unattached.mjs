@@ -1,4 +1,4 @@
-// The table of what has no work item, at the end of the section « Incohérences » of the page of the overview
+// The table of what has no work item, in a sub-tab of the section « Incohérences » of the page of the overview
 // (FEAT-151): the commits and the bypasses of the history that are attached to none. Pure: `e` (escaping) and
 // `link` (escaping, then linking the identifiers) are given by the page, which avoids an import cycle; every
 // datum of the model goes through one of them. The `data-` attributes are read by `startTable`
@@ -53,16 +53,18 @@ function kindCounters(rows, e) {
   return countersHtml({ key: 'kind', label: HISTORY_PAGE_TEXTS.unattachedColumns.kind, choices, values, colors: 'kind' }, e)
 }
 
-// The table under its title; nothing without a row. `model` is the model of the overview.
+// The sentence of what the table shows, then the table; without a row, the sentence that says so. `model` is
+// the model of the overview.
 export function unattachedHistoryHtml(model, writers) {
   const { e } = writers
   const unattached = rowsOf(model.history)
+  const sentence = `<p>${e(TEXTS.history.unattached(model.history.historyDays))}</p>`
   if (!unattached.length) {
-    return ''
+    return `${sentence}<p>${e(TEXTS.history.nothingUnattached)}</p>`
   }
   const rows = unattached.map((one) => row(one, writers))
   const controls = kindCounters(unattached, e) + filterBarHtml({}, e)
   const table = tableHtml({ columns: COLUMNS, titles: TEXTS.history.unattachedColumns, rows, controls, noResult: TEXTS.history.noUnattached }, e)
 
-  return `<h3>${e(TEXTS.history.unattached(model.history.historyDays))}</h3>${table}`
+  return sentence + table
 }

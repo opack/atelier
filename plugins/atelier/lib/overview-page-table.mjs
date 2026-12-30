@@ -18,18 +18,29 @@ export const TABLE_STYLE = [
   // Several groups on one row: the last one wraps inside what the others leave.
   '.counter-row{display:flex;align-items:flex-start;gap:1rem}',
   // A counter takes the color of its class, neutral without one; the chosen ones are ringed and bold.
-  '.counter{font:inherit;border:1px solid #888;border-radius:1rem;padding:.1rem .6rem;background:var(--pill,#eee);color:var(--pill-text,#111);cursor:pointer}',
+  '.counter{font:inherit;border:1px solid #888;border-radius:1rem;padding:.1rem .25rem .1rem .6rem;background:var(--pill,#eee);color:var(--pill-text,#111);cursor:pointer}',
+  // Its number is a badge of its own, in a darker shade of the color of the counter. The border, transparent,
+  // shows in forced colors, which drop the backgrounds.
+  '.counter [data-badge]{display:inline-block;box-sizing:border-box;min-width:1.6em;margin-left:.4em;padding:0 .35em;border:1px solid transparent;border-radius:1rem;font-size:.8em;line-height:1.5;background:color-mix(in srgb,var(--pill,#eee) 88%,#000)}',
   '.counter:disabled{cursor:default}',
   // A count of zero looks inactive, unless the counter is chosen; without the script, the other disabled
   // counters keep their color.
   '.counter[data-count="0"][aria-pressed=false]{background:transparent;color:#595959;border-style:dashed}',
+  '.counter[data-count="0"][aria-pressed=false] [data-badge]{background:#e8e8e8}',
   '.counter[aria-pressed=true]{box-shadow:0 0 0 3px #222;font-weight:bold}',
   '[data-filters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
+  // The star of a favorite, on their counter as on a row: gold, ringed by a darker line.
+  '.gold-star,.star[aria-pressed=true]::before{color:#ffc400;-webkit-text-stroke:1px #8a6100}',
+  // The line of the number of rows shown, with what clears the criteria, which looks like a link.
+  '.result-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;margin:.75rem 0}',
+  '.result-line p{margin:0}',
+  '.clear-criteria{font:inherit;padding:0;background:none;border:0;color:LinkText;text-decoration:underline;cursor:pointer}',
   // The list of a field opens under it, above the table, and scrolls when it is long.
-  // Its arrow lies inside the field, on the right, where the typed text does not go.
+  // Its arrow and its cross lie inside the field, on the right, where the typed text does not go.
   '.choices{position:relative;display:inline-flex}',
-  '.choices input{padding-right:1.75rem}',
+  '.choices input{width:14rem;padding-right:3rem}',
   '.choices button{position:absolute;right:1px;top:1px;bottom:1px;width:1.5rem;padding:0;background:none;border:0;cursor:pointer}',
+  '.choices button[data-clear]{right:1.6rem;width:1.25rem;font-size:1.1rem;line-height:1}',
   '[role=listbox]{position:absolute;top:100%;left:0;z-index:1;margin:0;padding:0;list-style:none;width:max-content;max-width:min(28rem,90vw);max-height:16rem;overflow-y:auto}',
   '[role=listbox]{background:#fff;border:1px solid #555;box-shadow:0 2px 8px #0004}',
   '[role=option]{padding:.2rem .5rem;cursor:pointer}',
@@ -54,8 +65,8 @@ export const TABLE_STYLE = [
   '.filter-button:disabled{cursor:default}',
   // Its funnel is drawn by its style.
   '.filter-button::before{content:"";display:inline-block;width:.75rem;height:.75rem;background:currentColor;clip-path:polygon(0 0,100% 0,62% 45%,62% 100%,38% 82%,38% 45%)}',
-  // A column that filters: the button is inverted and ringed.
-  '.filter-button[data-filtering]{color:#fff;background:#222;box-shadow:0 0 0 2px #fff,0 0 0 4px #222}',
+  // A column that filters: the funnel and a thicker border turn blue, on a pale ground.
+  '.filter-button[data-filtering]{color:#1558b0;border:2px solid #1558b0;background:#e3eefc}',
   // Forced colors drop the backgrounds and the shadows: the funnel keeps the color of the text of a button, and
   // the mark is a thick border, the outline being left to the focus.
   '@media (forced-colors:active){.filter-button::before{forced-color-adjust:none;background:ButtonText}.filter-button[data-filtering]{border:3px solid}}',
@@ -160,6 +171,12 @@ export function rowHtml(item, columns, attributes, writers) {
   return `<tr ${attributes}>${cells.join('')}</tr>`
 }
 
+// The header of a column that shows an icon for its title: the button keeps the title as its name, and its text,
+// that the style replaces by the icon.
+function iconSortButtonHtml(title, e) {
+  return `<button type="button" data-sort="value" class="star-title" aria-label="${e(title)}" title="${e(title)}" disabled><span>${e(title)}</span></button>`
+}
+
 // A sort button, inactive until the script runs.
 function sortButtonHtml(sortKey, text, e, attributes = '') {
   return `<button type="button" data-sort="${sortKey}"${attributes} disabled>${e(text)}</button>`
@@ -174,9 +191,12 @@ function sortKeysHtml(title, sortKeys, extra, e) {
 
 // The title of a column as its sort button, followed by the buttons of its `sortKeys`, or alone when the
 // column does not sort; then `extra`, already written.
-function headerContent({ sortKeys, unsorted }, title, extra, e) {
+function headerContent({ sortKeys, unsorted, starTitle }, title, extra, e) {
   if (unsorted) {
     return e(title)
+  }
+  if (starTitle) {
+    return iconSortButtonHtml(title, e)
   }
   return sortKeys ? sortKeysHtml(title, sortKeys, extra, e) : `${sortButtonHtml('value', title, e)}${extra}`
 }
@@ -186,58 +206,67 @@ function headerHtml(column, title, extra, e) {
 }
 
 // The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
-function resultHtml(total, e) {
-  return `<p aria-live="polite" aria-atomic="true">${e(TEXTS.filters.shown)} <span data-shown>${total}</span> ${e(TEXTS.filters.outOf(total))}</p>`
+// `clearable`: beside it, outside what is announced, the button that clears what filters above the table.
+function resultHtml(total, clearable, e) {
+  const count = `${e(TEXTS.filters.shown)} <span data-shown>${total}</span> ${e(TEXTS.filters.outOf)} <span data-total>${total}</span>`
+  const reset = clearable ? ` <button type="button" class="clear-criteria" data-reset hidden>${e(TEXTS.filters.reset)}</button>` : ''
+
+  return `<div class="result-line"><p aria-live="polite" aria-atomic="true">${count}</p>${reset}</div>`
 }
 
 // A table with, above it, its controls and the number of rows shown. `columns`: in order,
-// { key, cell, sortKeys?, unsorted?, centered?, attributes? }, `sortKeys` naming the keys of `TEXTS.sortKeys`
-// that sort it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key; `id`:
-// that of the table, when something refers to it. `extras`: by column key, what follows the title in a header,
-// already written.
+// { key, cell, sortKeys?, unsorted?, centered?, attributes?, starTitle? }, `sortKeys` naming the keys of
+// `TEXTS.sortKeys` that sort it, `starTitle` showing a star for its title, `cell` giving the content of a cell
+// (see `cellHtml`); `titles`: the title of each column by key; `id`: that of the table, when something refers to
+// it. `extras`: by column key, what follows the title in a header, already written.
 export function tableHtml({ columns, titles, rows, controls, noResult, id, extras = {} }, e) {
   const heads = columns.map((column) => headerHtml(column, titles[column.key], extras[column.key] ?? '', e))
   const table = `<table${id ? ` id="${id}"` : ''}><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
 
-  return `<div data-table>${controls}${resultHtml(rows.length, e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
+  return `<div data-table>${controls}${resultHtml(rows.length, controls !== '', e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
 }
 
 // The counter of the choice [value, text] of the filter `key`, inactive until the script runs.
-function counterHtml(key, [value, text], count, colors, e) {
+function counterHtml(key, [value, text], count, { colors, starred }, e) {
   const color = colors ? ` ${colors}-${e(value)}` : ''
   const attributes = `class="counter${color}" data-counter="${key}" value="${e(value)}" data-count="${count}"`
 
-  return `<button type="button" ${attributes} aria-pressed="false" disabled>${e(text)} <span>${count}</span></button>`
+  const star = starred ? '<span class="gold-star">★</span> ' : ''
+
+  return `<button type="button" ${attributes} aria-pressed="false" disabled>${star}${e(text)} <span data-badge>${count}</span></button>`
 }
 
 // The counters of the filter `key`, one by choice [value, text]. `values`: the value of each row that the
 // opening would show if the counter of that value were chosen, from which it takes its number. `colors`: the
-// prefix of the class that colors a counter; neutral without it.
-export function countersHtml({ key, label, choices, values, colors }, e) {
+// prefix of the class that colors a counter; neutral without it. `starred`: a star before each text.
+export function countersHtml({ key, label, choices, values, colors, starred }, e) {
   const countOf = ([choice]) => values.filter((value) => value === choice).length
-  const counters = choices.map((choice) => counterHtml(key, choice, countOf(choice), colors, e))
+  const counters = choices.map((choice) => counterHtml(key, choice, countOf(choice), { colors, starred }, e))
 
   return `<div data-counters role="group" aria-label="${e(label)}">${counters.join('')}</div>`
 }
 
-// One choice of the list of a field: the identifier of a work item and its title, when it has one.
-function choiceHtml(listId, [id, title], e) {
+// One choice of the list of a field: the identifier of a work item and its title, when it has one; `attributes`:
+// its own, already written.
+function choiceHtml(listId, [id, title, attributes = ''], e) {
   const named = title ? ` · ${e(title)}` : ''
 
-  return `<li role="option" id="${listId}-${e(id)}" aria-selected="false" data-choice="${e(id)}">${identifier(id, e)}${named}</li>`
+  return `<li role="option" id="${listId}-${e(id)}" aria-selected="false" data-choice="${e(id)}"${attributes}>${identifier(id, e)}${named}</li>`
 }
 
 // The field { key, kind, label, choices } of a work item or of an EPIC: it takes any text and proposes the
-// `choices` [identifier, title] in a list of the page, which `startChoices` (overview-choices-script.mjs) opens.
+// `choices` [identifier, title, attributes?] in a list of the page, which `startChoices`
+// (overview-choices-script.mjs) opens.
 // `key` names that list; `kind` ('workItem' or 'epic') says which identifiers of a row the text is compared to.
 // The arrow is left out of the tab order: the down arrow key opens the list from the field.
 function fieldHtml({ key, kind, label, choices }, e) {
   const listId = `atelier-${key}-choices`
   const field = `<input type="text" role="combobox" aria-controls="${listId}" aria-expanded="false" aria-autocomplete="list" autocomplete="off" data-work-item-field data-field="${kind}">`
   const arrow = `<button type="button" tabindex="-1" aria-controls="${listId}" aria-label="${e(TEXTS.filters.choices)}">▾</button>`
+  const cross = `<button type="button" data-clear aria-label="${e(TEXTS.filters.clearField)}" hidden>×</button>`
   const list = `<ul role="listbox" id="${listId}" aria-label="${e(label)}" hidden>${choices.map((choice) => choiceHtml(listId, choice, e)).join('')}</ul>`
 
-  return `<span class="choices" data-choices><label>${e(label)} ${field}</label>${arrow}${list}</span>`
+  return `<span class="choices" data-choices><label>${e(label)} ${field}</label>${cross}${arrow}${list}</span>`
 }
 
 // The filter button of a header and the frame, closed, that holds the field of its column.
@@ -250,12 +279,11 @@ export function columnFilterHtml(field, e) {
   return `<div class="column-filter" data-column-filter>${button}<div id="${frameId}" class="filter-frame" hidden>${fieldHtml(field, e)}</div></div>`
 }
 
-// The filter bar: the `field` when the table keeps one above it, the search, then the reset.
+// The filter bar: the `field` when the table keeps one above it, then the search.
 export function filterBarHtml({ field }, e) {
   const controls = [
     ...(field ? [fieldHtml(field, e)] : []),
     `<label>${e(TEXTS.filters.search)} <input type="search" data-search></label>`,
-    `<button type="button" data-reset>${e(TEXTS.filters.reset)}</button>`,
   ]
   return `<div data-filters hidden>${controls.join('')}</div>`
 }

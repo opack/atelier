@@ -4,12 +4,14 @@
 // Brings to life each field `[data-work-item-field]` of `document` as a `combobox`: its list, the one that it
 // controls, opens by the arrow of its `[data-choices]`, by the arrow keys or as it is typed in, reduced to the
 // choices `[data-choice]` whose words the field holds. A choice, by click or by the arrow keys and Enter, is
-// written in the field, which then sends `input`. Escape, or the focus leaving the field, closes the list.
+// written in the field, which then sends `input`; the cross `[data-clear]` empties it the same way and gives it
+// the focus. Escape, or the focus leaving the field, closes the list.
 // `helpers`: { matchesWords, normalize }, those of overview-table-script.mjs.
 export function startChoices(document, helpers) {
   function startField(field) {
     const list = document.getElementById(field.getAttribute('aria-controls'))
-    const arrow = field.closest('[data-choices]').querySelector('button')
+    const arrow = field.closest('[data-choices]').querySelector('button[aria-controls]')
+    const cross = field.closest('[data-choices]').querySelector('[data-clear]')
     const options = [...list.querySelectorAll('[data-choice]')]
     let active = null
 
@@ -45,12 +47,14 @@ export function startChoices(document, helpers) {
       setOpen(options.some((option) => !option.hidden))
     }
 
-    function choose(option) {
-      field.value = option.getAttribute('data-choice')
+    function write(value) {
+      field.value = value
       const { Event } = document.defaultView
       field.dispatchEvent(new Event('input', { bubbles: true }))
       close()
     }
+
+    const choose = (option) => write(option.getAttribute('data-choice'))
 
     // Goes to the next choice shown (`step` 1) or to the previous one (-1), in a loop.
     function move(step) {
@@ -79,8 +83,8 @@ export function startChoices(document, helpers) {
       }
     }
 
-    // A press of the mouse on the arrow or in the list leaves the focus in the field.
-    for (const element of [arrow, list]) {
+    // A press of the mouse on a button or in the list leaves the focus in the field.
+    for (const element of [arrow, cross, list]) {
       element.addEventListener('mousedown', (event) => event.preventDefault())
     }
     arrow.addEventListener('click', () => {
@@ -90,6 +94,10 @@ export function startChoices(document, helpers) {
       } else {
         close()
       }
+    })
+    cross.addEventListener('click', () => {
+      field.focus()
+      write('')
     })
     list.addEventListener('click', (event) => {
       const option = event.target.closest('[data-choice]')

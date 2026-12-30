@@ -27,7 +27,10 @@ La page de la vue d’ensemble change aussi, sans rien à adapter :
 - **suites** : le chantier qui reprend une suite a sa colonne, « Traitée par » ;
 - **champs** : un champ « EPIC » remplace la liste « EPIC » ; les champs s’ouvrent par un bouton de filtre dans l’en-tête de leur colonne ;
 - **historique** : la période passe de 30 à 90 jours, réglable par [`historyDays`](./configuration#claude-atelier-json), et se lit dans l’en-tête de la colonne ;
-- **chantiers** : une colonne « Documents » mène à la revue et au bilan, des favoris se choisissent par une étoile, et la provenance d’une branche se lit au survol.
+- **chantiers** : une colonne « Documents » mène à la revue et au bilan, des favoris se choisissent par une étoile, dans une colonne triable, et la provenance d’une branche se lit au survol ;
+- **pastilles** : le nombre se lit dans un badge à part ;
+- **remise à zéro** : le lien « Effacer les critères ci-dessus » remplace « Réinitialiser » et ne touche plus aux champs ni aux tris des en-têtes ; une croix vide chaque champ ;
+- **incohérences** : deux sous-onglets, « Chantiers à l’arrêt », qui ne montre plus les chantiers signés qui avancent, et « Sans chantier ».
 
 ## Mise à jour vers 0.55
 

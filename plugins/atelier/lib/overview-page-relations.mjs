@@ -40,9 +40,11 @@ function row(relation, titles, writers) {
   return rowHtml(relation, COLUMNS, attributes, writers)
 }
 
+const capitalized = (words) => words.charAt(0).toUpperCase() + words.slice(1)
+
 // One counter by relation present.
 function relationCounters(relations, e) {
-  const present = new Map(relations.map(({ relation, words }) => [relation, words]))
+  const present = new Map(relations.map(({ relation, words }) => [relation, capitalized(words)]))
   const values = relations.map(({ relation }) => relation)
 
   return countersHtml({ key: 'relation', label: TEXTS.relationsTable.columns.relation, choices: [...present], values }, e)

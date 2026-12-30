@@ -120,11 +120,12 @@ export const TEXTS = {
   // What the bars of the two tables share.
   filters: {
     search: 'Recherche',
-    reset: 'Réinitialiser',
+    reset: 'Effacer les critères ci-dessus',
     choices: 'Liste des choix',
+    clearField: 'Vider le champ',
     fieldButton: (label) => `Filtre « ${label} »`,
     shown: 'Lignes affichées :',
-    outOf: (total) => `sur ${total}`,
+    outOf: 'sur',
   },
   // The keys of the columns that are sorted in more than one way.
   sortKeys: { number: 'N°', id: 'ID' },
@@ -132,6 +133,7 @@ export const TEXTS = {
   workItems: {
     none: 'Aucun chantier',
     columns: {
+      favorite: 'Favoris',
       id: 'Identifiant',
       title: 'Titre',
       epic: 'EPIC',
@@ -143,7 +145,6 @@ export const TEXTS = {
       branch: 'Branche',
       documents: 'Documents',
     },
-    favorites: 'Favoris',
     favorite: (id) => `Favori : ${id}`,
     typeFilter: 'Type',
     itemField: VOCABULARY.epicPlan.columns.workItem,

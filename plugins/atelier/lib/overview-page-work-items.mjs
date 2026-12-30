@@ -25,11 +25,16 @@ export const WORK_ITEMS_STYLE = [
   '.state-done,.state-delivered,.state-abandoned{--row:#f2f2f2;--pill:#dcdcdc;color:#4d4d4d}',
   'tr[class]{background:var(--row)}',
   '.pill{display:inline-block;box-sizing:border-box;width:max-content;max-width:7rem;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit)}',
-  // The star of a work item is drawn by its style: hollow, then full once chosen.
-  '.star{font:inherit;line-height:1;color:inherit;background:none;border:0;padding:0 .25rem 0 0;cursor:pointer}',
+  // The star of a work item is drawn by its style: hollow and grey, then full once chosen, in the gold of
+  // `TABLE_STYLE`. Its column is as narrow as it can be.
+  'th[data-column=favorite],td:has(>.star){padding-inline:.25rem}',
+  '.star{font-size:1.5rem;line-height:1;background:none;border:0;padding:0;cursor:pointer}',
   '.star:disabled{cursor:default}',
-  '.star::before{content:"\\2606"}',
-  '.star[aria-pressed=true]::before{content:"\\2605";color:#8a5a00}',
+  '.star::before{content:"\\2606";color:#767676}',
+  '.star[aria-pressed=true]::before{content:"\\2605"}',
+  // The title of the column of the stars is a star; its text is kept, unseen.
+  '.star-title>span{font-size:0}',
+  '.star-title>span::before{content:"\\2605";font-size:1.25rem}',
   // The window of the history sits under the title of its column.
   '.window{display:block;white-space:nowrap;font-weight:normal;font-size:.85em}',
 ].join('')
@@ -43,6 +48,7 @@ const STEP_ORDER = ['plan', 'tests', 'build', 'work-item-review', 'reviewed', 'e
 const SLICE_SPAN = 1000
 // The columns of the table, in order (see `tableHtml`); their titles are `TEXTS.workItems.columns`.
 const COLUMNS = [
+  { key: 'favorite', cell: favoriteCell, centered: true, starTitle: true },
   { key: 'id', cell: idCell, sortKeys: ['number', 'id'], centered: true },
   { key: 'title', cell: (item, { link }) => ({ html: link(item.title), searched: true }) },
   { key: 'epic', cell: (item, { link }) => ({ ...identifiersCell(item.parent, link), tieValue: item.lot, searched: true }), centered: true },
@@ -56,10 +62,14 @@ const COLUMNS = [
   { key: 'documents', cell: documentsCell, unsorted: true },
 ]
 
-// The star of the work item, then its identifier: without a link, it takes the focus, to open the popup.
+// The star of the work item, sorted as that of no favorite: the script, which knows them, says which ones are.
+function favoriteCell({ id }, { e }) {
+  return { html: `<button type="button" class="star" data-favorite="${e(id)}" aria-pressed="false" aria-label="${e(TEXTS.workItems.favorite(id))}" disabled></button>`, sortValue: 1 }
+}
+
+// Without a link, the identifier takes the focus, to open the popup.
 function idCell(item, { e }) {
-  const star = `<button type="button" class="star" data-favorite="${e(item.id)}" aria-pressed="false" aria-label="${e(TEXTS.workItems.favorite(item.id))}" disabled></button>`
-  const html = `<span class="identifier">${star}${identifier(item.id, e, ` tabindex="0" ${DESCRIBED_BY_POPUP}`)}</span>`
+  const html = identifier(item.id, e, ` tabindex="0" ${DESCRIBED_BY_POPUP}`)
 
   return { html, sortValues: identifierRanks(item.id), searched: true }
 }
