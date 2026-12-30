@@ -9,7 +9,7 @@ import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, 
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { requireWorkItemVocabulary } from './language.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
-import { baseRefChoiceOf, integrationOfBase, mergeBaseOf, workItemBaseOf } from './integration.mjs'
+import { baseRefChoiceOf, namedBaseFrom, mergeBaseOf, workItemBaseOf } from './integration.mjs'
 
 class StartError extends Error {
   constructor(reason, message) {
@@ -44,10 +44,10 @@ function gitMessageOf(error) {
 // { start: { commit, origin }, mergeBase, warning } of the new tests of `workItem`, or throws a StartError.
 function testsStartOfWorkItem(projectRoot, config, workItem, vocabulary) {
   const base = workItemBaseOf(projectRoot, config, workItem)
-  const choice = baseRefChoiceOf(projectRoot, integrationOfBase(projectRoot, base))
+  const choice = baseRefChoiceOf(projectRoot, namedBaseFrom(projectRoot, base))
   if (choice.error) {
-    const reasons = { diverged: 'integration-diverged', 'remote-unchosen': 'remote-unchosen' }
-    throw new StartError(reasons[choice.reason] ?? 'integration-missing', choice.error)
+    const reasons = { diverged: 'integration-diverged', missing: 'integration-missing' }
+    throw new StartError(reasons[choice.reason] ?? choice.reason, choice.error)
   }
   if (!choice.ref) {
     throw new StartError('default-branch-unknown', `branche par défaut introuvable (${defaultBranchUnknownDetail(projectRoot)}).`)

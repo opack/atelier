@@ -11,7 +11,7 @@ import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName, findWorkItemDirectory, requireActiveWorkItem } from './identifiers.mjs'
-import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { baseRefOf, namedBaseOf, namedBaseRefs } from './integration.mjs'
 import { requireWorkItemVocabulary } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 
@@ -27,8 +27,8 @@ export function slicePosition(workItem) {
 // Files changed by the work item since `from` (see codeLogArguments in lib/common.mjs): the commits
 // of the default branch brought by a merge do not count, only the resolution of the merge does.
 // `fallbackDiffMerges` keeps the caller's former command without a ref to exclude. `baseRefs` are
-// the refs of the integration branch of the work item's EPIC (see integrationRefsOf), whose commits
-// brought by a merge do not count either. `to` ends the range for a past slice.
+// the refs of the named base of the work item (see namedBaseRefs), whose commits brought by a merge
+// do not count either. `to` ends the range for a past slice.
 export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = [], to = 'HEAD') {
   return gitPaths(projectRoot, codeLogArguments({
     from,
@@ -54,19 +54,18 @@ export function refsToExclude(projectRoot, from, baseRefs) {
 }
 
 // Files delivered by the current slice, committed since its start: `slice_base`, or for the first
-// slice the merge base with the work item's base (see baseRefOf: the default branch, or the
-// integration branch of its EPIC); null (no check) without one. See withoutAtelierWrites and
+// slice the merge base with the work item's base (see baseRefOf); null (no check) without one. See withoutAtelierWrites and
 // deliveredFiles for what counts; for a slice declared without code deliverable, the documents of the
 // work item's folder count too (see sliceDocumentFiles).
-// Throws when the integration branch cannot be resolved. `index` reuses an index of work items
+// Throws when a named base cannot be resolved. `index` reuses an index of work items
 // already built.
 export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null) {
-  const integration = integrationBranchOf(projectRoot, config, workItem, index)
-  const baseRef = sliceBase ? null : baseRefOf(projectRoot, integration)
+  const namedBase = namedBaseOf(projectRoot, config, workItem, index)
+  const baseRef = sliceBase ? null : baseRefOf(projectRoot, namedBase)
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
   const workItemFolder = projectDocumentPath(projectRoot, config, workItem.directory)
-  const commits = codeCommitsWithFilesSince(projectRoot, base, null, integrationRefsOf(integration))
+  const commits = codeCommitsWithFilesSince(projectRoot, base, null, namedBaseRefs(namedBase))
   const parentPlans = parentPlanPaths(projectRoot, config, workItem)
   const kept = withoutAtelierWrites(commits, { workItemFolder, parentPlans, config })
   const delivered = deliveredFiles(kept.flat(), { workItemFolder, testDriven, config })

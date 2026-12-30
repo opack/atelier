@@ -1,5 +1,6 @@
-// EPIC with an integration branch (`epic_delivery: whole`): the option in the spec header and
-// the base of a work item, i.e. the branch its work starts from and is reviewed against.
+// The base of a work item, i.e. the branch its work starts from and is reviewed against: the base a
+// project declares (`branchBase`), and the integration branch of an EPIC delivered as a whole
+// (`epic_delivery: whole`, the option in its spec header).
 // Pure functions: no access to the disk, git or the environment.
 
 import { DEFAULT_REMOTE } from './remote.mjs'
@@ -56,7 +57,49 @@ export function integrationBranchName(directory) {
   return `epic/${directory}`
 }
 
-// Why the base of a work item falls back to the default branch, by reason; `detail` (the cycle path)
+// ---------- Declared base ----------
+
+export const BRANCH_BASE_KEY = 'branchBase'
+
+// What git refuses in a branch name (git check-ref-format), a leading `-` included: it would be read as an option.
+const FORBIDDEN_IN_BRANCH_NAME = [/^-/, /^HEAD$/, /\.\.|@\{|\/\//, /(^|\/)\./, /\.lock(\/|$)/, /^\/|[/.]$/, /[\x00-\x20\x7f~^:?*[\\]/]
+
+function isBranchName(value) {
+  return typeof value === 'string' && value !== '' && !FORBIDDEN_IN_BRANCH_NAME.some((forbidden) => forbidden.test(value))
+}
+
+// The base that `key` declares with `value`: { key, value, branch }, `branch` null when the value is not a
+// branch name; null when the key is absent. An empty value is not an absent one.
+export function declaredBase(key, value) {
+  if (value === undefined) {
+    return null
+  }
+  return { key, value, branch: isBranchName(value) ? value : null }
+}
+
+// Git reference of a declared base, never replaced by another one: `ref` is the branch as found on the remote
+// `remoteName` (the local branch without remote), null when absent; `refusal` says why no remote is chosen.
+// Returns { ref } or { error, reason: 'base-invalid' | 'remote-unchosen' | 'base-missing' }.
+export function declaredRefChoice({ declared: { key, value, branch }, ref, remoteName, refusal }) {
+  const unavailable = (reason, why) => ({ reason, error: `base indisponible : « ${key} » vaut ${JSON.stringify(value)}, ${why}.` })
+  if (!branch) {
+    return unavailable('base-invalid', 'qui n’est pas un nom de branche : corrige la valeur')
+  }
+  if (refusal) {
+    return unavailable('remote-unchosen', `mais la branche ne peut pas être lue : ${refusal}`)
+  }
+  if (!ref) {
+    // The branch is named in the fetch: a single-branch clone would not bring it back otherwise.
+    return unavailable('base-missing', remoteName
+      ? `branche absente des refs de ${remoteName} : pousse-la si elle n’y est pas, puis lance « git fetch ${remoteName} +refs/heads/${branch}:refs/remotes/${remoteName}/${branch} »`
+      : 'branche introuvable dans ce dépôt, qui n’a pas de remote : crée-la')
+  }
+  return { ref }
+}
+
+// ---------- Base of a work item ----------
+
+// Why the base of a work item falls back to the base of the project, by reason; `detail` (the cycle path)
 // is optional.
 const FALLBACK_REASONS = {
   'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
@@ -76,17 +119,20 @@ export function fallbackReasonText(reason, parent, detail = null) {
 
 // Base of a work item whose parent is `parentId` (null without parent): the integration branch of
 // the closest ancestor EPIC declaring the option, following `rel_parent` from the parent; otherwise
-// `defaultBranch` (null when unknown). An EPIC is not its own ancestor: its base is that of its
-// parent. A parent missing from the index or a `rel_parent` cycle gives the default branch and a
-// warning. `index` comes from buildWorkItemIndex. Returns { branch, epic, warning, fallback }, where
-// `fallback` ({ reason, parent }, absent without fallback) says why the default branch was taken: the
+// the base of the project: `projectDeclared` (see declaredBase), else `defaultBranch` (null when unknown). An EPIC is not its own ancestor: its base is that of its
+// parent. A parent missing from the index or a `rel_parent` cycle gives the base of the project and a
+// warning. `index` comes from buildWorkItemIndex. Returns { branch, epic, warning, fallback, declared }, where
+// `declared` (absent when the base is not a declared one) is the declaration that gives `branch`, and
+// `fallback` ({ reason, parent }, absent without fallback) says why the base of the project was taken: the
 // reason (`parent-not-found`, `parent-cycle`, `epic-directory-not-found`) and the parent at fault.
-export function workItemBase(index, parentId, defaultBranch) {
+export function workItemBase(index, parentId, defaultBranch, projectDeclared = null) {
+  const takenFrom = projectDeclared ? `la base du projet (« ${projectDeclared.key} »)` : 'la branche par défaut'
   const fallback = (reason = null, parent = null, detail = null) => ({
-    branch: defaultBranch ?? null,
+    branch: projectDeclared ? projectDeclared.branch : defaultBranch ?? null,
     epic: null,
-    warning: reason && `Base : ${fallbackReasonText(reason, parent, detail)} ; base prise sur la branche par défaut.`,
+    warning: reason && `Base : ${fallbackReasonText(reason, parent, detail)} ; base prise sur ${takenFrom}.`,
     ...(reason && { fallback: { reason, parent } }),
+    ...(projectDeclared && { declared: projectDeclared }),
   })
   const visited = new Set()
   let current = parentId ? String(parentId).toUpperCase() : null

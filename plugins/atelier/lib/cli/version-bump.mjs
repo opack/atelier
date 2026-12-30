@@ -10,7 +10,7 @@ import { changedPathsBetween, runProjectCommand, workingTreeId } from './checks.
 import { findProjectRoot, git, gitRaw, isAncestorOfHead, requireConfig, runGit, samePath, uncommittedPathsWithSources } from './common.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { namedBaseOf, namedBaseRefs } from './integration.mjs'
 import { codeCommitsWithFilesSince } from './slices.mjs'
 import { configFileLabel } from './language.mjs'
 
@@ -61,7 +61,7 @@ export function withoutVersionBumps(projectRoot, config, from, baseRefs, files) 
 function bumpSinceReview(projectRoot, config, workItem) {
   const reviewed = workItem.spec.data.reviewed_commit
   if (!reviewed || !isAncestorOfHead(projectRoot, reviewed)) return null
-  const baseRefs = integrationRefsOf(integrationBranchOf(projectRoot, config, workItem))
+  const baseRefs = namedBaseRefs(namedBaseOf(projectRoot, config, workItem))
   return judgedCommits(projectRoot, isVersionFileOf(config), reviewed, baseRefs).find((commit) => commit.neutral) ?? null
 }
 

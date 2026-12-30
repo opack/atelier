@@ -2,7 +2,7 @@
 // and the filter dropping files of a SPIKE reverted to the base after its review (`withoutSpikeRevertedFiles`).
 
 import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
-import { workItemBase, integrationRefChoice, mergeBaseMissingMessage, openIntegrationEpics } from '../integration.mjs'
+import { BRANCH_BASE_KEY, declaredBase, declaredRefChoice, workItemBase, integrationRefChoice, mergeBaseMissingMessage, openIntegrationEpics } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, git, gitObjectExists, gitOutput, gitPaths, isAncestor, requireConfig } from './common.mjs'
 import { activeWorkItem, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
@@ -33,14 +33,16 @@ export function defaultBranchOf(projectRoot) {
   return base ? defaultBranchName(projectRoot, base) : null
 }
 
+// The base the configuration of the project declares (see declaredBase), or null.
+export function projectDeclaredBase(config) {
+  return declaredBase(BRANCH_BASE_KEY, config.branchBase)
+}
+
 // Base of a work item whose parent is `parentId` (see workItemBase). The index of work items is only
 // built for a work item with a parent; `index` reuses one already built.
 export function baseOfParent(projectRoot, config, parentId, index = null) {
-  const defaultBranch = defaultBranchOf(projectRoot)
-  if (!parentId) {
-    return { branch: defaultBranch, epic: null, warning: null }
-  }
-  return workItemBase(index ?? workItemIndex(projectRoot, config), parentId, defaultBranch)
+  const known = parentId ? index ?? workItemIndex(projectRoot, config) : null
+  return workItemBase(known, parentId, defaultBranchOf(projectRoot), projectDeclaredBase(config))
 }
 
 // Base of the active work item, from the parent declared in its spec.
@@ -63,38 +65,62 @@ function integrationRefs(projectRoot, branch) {
   }
 }
 
-// The integration branch imposed on the work item by an ancestor EPIC, with its existing refs:
-// { branch, local, remote } (each ref full, or null); null when the work item's base is the default
-// branch. Computed once per command and passed to baseRefOf and integrationRefsOf.
-export function integrationBranchOf(projectRoot, config, workItem, index = null) {
-  return integrationOfBase(projectRoot, workItemBaseOf(projectRoot, config, workItem, index))
+// A declared base (see declaredBase) with its ref: read on the remote of the default branch, whatever the
+// local tracking, and on a local branch only without any remote. { declared, branch, local, remote,
+// remoteName, refusal }, the refs full or null.
+function declaredRefs(projectRoot, declared) {
+  const { remote: remoteName, remotes } = defaultBranchRemote(projectRoot)
+  const refusal = remoteName === null && remotes.length > 0 ? remoteRefusalMessage(remotes, 'default') : null
+  const ref = remoteName ? `refs/remotes/${remoteName}/${declared.branch}` : `refs/heads/${declared.branch}`
+  const found = declared.branch && !refusal && gitObjectExists(projectRoot, `${ref}^{commit}`) ? ref : null
+  return {
+    declared,
+    branch: declared.branch,
+    local: remoteName ? null : found,
+    remote: remoteName ? found : null,
+    remoteName,
+    refusal,
+  }
+}
+
+// The base of the work item when something names it, with its existing refs: the integration branch of an
+// ancestor EPIC or a declared base ({ branch, local, remote, ... }, each ref full or null); null when the
+// base is the default branch. Computed once per command and passed to baseRefOf and namedBaseRefs.
+export function namedBaseOf(projectRoot, config, workItem, index = null) {
+  return namedBaseFrom(projectRoot, workItemBaseOf(projectRoot, config, workItem, index))
 }
 
 // Same, from a base already computed by workItemBaseOf (which also carries its warning).
-export function integrationOfBase(projectRoot, base) {
-  return base.epic ? { branch: base.branch, ...integrationRefs(projectRoot, base.branch) } : null
+export function namedBaseFrom(projectRoot, base) {
+  if (base.epic) {
+    return { branch: base.branch, ...integrationRefs(projectRoot, base.branch) }
+  }
+  return base.declared ? declaredRefs(projectRoot, base.declared) : null
 }
 
 // Git ref the work item's work is compared with: the default base ref (see defaultBaseRef) without
-// `integration`, otherwise the ref of the integration branch chosen by integrationRefChoice. Throws
-// when the integration branch has diverged from its remote or is missing: falling back to the
-// default branch would count the work of the other children of the EPIC.
-export function baseRefOf(projectRoot, integration) {
-  const choice = baseRefChoiceOf(projectRoot, integration)
+// `namedBase`, otherwise the ref of that base. Throws when a declared base cannot be used, or when the
+// integration branch has diverged from its remote or is missing: falling back to the default branch would
+// count the work of others.
+export function baseRefOf(projectRoot, namedBase) {
+  const choice = baseRefChoiceOf(projectRoot, namedBase)
   if (choice.error) {
     throw new Error(choice.error)
   }
   return choice.ref
 }
 
-// Same choice without throwing: { ref } (null when the default branch is unknown), or
-// { error, reason } with reason 'missing' or 'diverged' (see integrationRefChoice), or 'remote-unchosen'
-// when several remotes remain without a choice.
-export function baseRefChoiceOf(projectRoot, integration) {
-  if (!integration) {
+// Same choice without throwing: { ref } (null when the default branch is unknown), or { error, reason }
+// (see declaredRefChoice and integrationRefChoice; 'remote-unchosen' when several remotes remain without
+// a choice).
+export function baseRefChoiceOf(projectRoot, namedBase) {
+  if (!namedBase) {
     return { ref: defaultBaseRef(projectRoot) }
   }
-  const { branch, local, remote, remoteName, refusal } = integration
+  const { declared, branch, local, remote, remoteName, refusal } = namedBase
+  if (declared) {
+    return declaredRefChoice({ declared, ref: remote ?? local, remoteName, refusal })
+  }
   if (refusal) {
     return { error: `la branche d’intégration ${branch} ne peut pas être lue : ${refusal}.`, reason: 'remote-unchosen' }
   }
@@ -113,10 +139,15 @@ export function baseRefChoiceOf(projectRoot, integration) {
   return { ref: choice.ref === 'local' ? local : remote }
 }
 
-// Existing refs of the integration branch (see integrationBranchOf), [] without one: commits
-// reachable from them are the EPIC's and the other children's, not the work item's.
-export function integrationRefsOf(integration) {
-  return integration ? [integration.local, integration.remote].filter(Boolean) : []
+// Why the declared base `declared` cannot be used, or null (also without a declaration).
+export function declaredBaseProblem(projectRoot, declared) {
+  return declared ? baseRefChoiceOf(projectRoot, declaredRefs(projectRoot, declared)).error ?? null : null
+}
+
+// Existing refs of the named base (see namedBaseOf), [] without one: commits reachable from them are
+// not the work item's.
+export function namedBaseRefs(namedBase) {
+  return namedBase ? [namedBase.local, namedBase.remote].filter(Boolean) : []
 }
 
 // Net delivery of a work item: { base (full hash of the merge base with the base ref, recomputed at
@@ -125,7 +156,7 @@ export function integrationRefsOf(integration) {
 // or { error } when the base cannot be found or the integration branch has diverged from its remote.
 export function netDiffOf(projectRoot, config, workItem, index = null) {
   try {
-    const ref = baseRefOf(projectRoot, integrationBranchOf(projectRoot, config, workItem, index))
+    const ref = baseRefOf(projectRoot, namedBaseOf(projectRoot, config, workItem, index))
     if (!ref) {
       return { error: `base introuvable (${defaultBranchUnknownDetail(projectRoot)}).` }
     }
@@ -150,11 +181,11 @@ export function withoutSpikeRevertedFiles(projectRoot, config, workItem, files, 
 
 // ---------- `atelier base` ----------
 
-// { branch, remote, ref, error } of the integration branch `integration` (see integrationBranchOf), ref
+// { branch, remote, ref, error } of the named base `namedBase` (see namedBaseOf), ref
 // short (`fork/epic/EPIC-1-x`, `epic/EPIC-1-x`), null with `error` { reason, message } when unavailable.
-function integrationReport(projectRoot, integration) {
-  const choice = baseRefChoiceOf(projectRoot, integration)
-  const { branch, remoteName } = integration
+function namedBaseReport(projectRoot, namedBase) {
+  const choice = baseRefChoiceOf(projectRoot, namedBase)
+  const { branch, remoteName } = namedBase
   return choice.error
     ? { branch, remote: remoteName, ref: null, error: { reason: choice.reason, message: choice.error } }
     : { branch, remote: remoteName, ref: shortRefName(choice.ref), error: null }
@@ -190,22 +221,23 @@ function commandBaseJson(options) {
   }
   const index = workItemIndex(projectRoot, config)
   const parent = active ? parseRelations(active.spec.data).parent[0] ?? null : given?.toUpperCase() ?? null
-  const { branch, epic, warning } = baseOfParent(projectRoot, config, parent, index)
-  const integration = epic ? integrationOfBase(projectRoot, { branch, epic }) : null
-  let base = integration ? integrationReport(projectRoot, integration) : defaultBranchReport(projectRoot)
+  const found = baseOfParent(projectRoot, config, parent, index)
+  const { epic, warning } = found
+  const namedBase = namedBaseFrom(projectRoot, found)
+  let base = namedBase ? namedBaseReport(projectRoot, namedBase) : defaultBranchReport(projectRoot)
   let mergeBase = null
   if (base.ref) {
     // No common ancestor with HEAD: the ref is of no use as a base, the message names it.
-    const found = mergeBaseOf(projectRoot, base.ref)
-    if (found.error) {
-      base = { ...base, ref: null, error: found.error }
+    const merged = mergeBaseOf(projectRoot, base.ref)
+    if (merged.error) {
+      base = { ...base, ref: null, error: merged.error }
     } else {
-      mergeBase = found.mergeBase
+      mergeBase = merged.mergeBase
     }
   }
   const reports = new Map()
   const reportOf = (name) => {
-    if (!reports.has(name)) reports.set(name, integrationReport(projectRoot, { branch: name, ...integrationRefs(projectRoot, name) }))
+    if (!reports.has(name)) reports.set(name, namedBaseReport(projectRoot, { branch: name, ...integrationRefs(projectRoot, name) }))
     return reports.get(name)
   }
   const epics = openIntegrationEpics(index, { currentBranch: currentBranch(projectRoot), chosenRefOf: (name) => reportOf(name).ref })

@@ -8,6 +8,7 @@ import { remoteRefusalMessage } from '../remote.mjs'
 import { isAncestor } from './common.mjs'
 import { remoteOfBranch, remotesOf, defaultBranchUnknownDetail } from './remote.mjs'
 import { referenceBranchRef } from './identifiers.mjs'
+import { declaredBaseProblem, projectDeclaredBase } from './integration.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { warnUnreadable } from './language.mjs'
 
@@ -53,6 +54,22 @@ export function integrationResolver(projectRoot, refNames, branch, remotesGetter
   }
 }
 
+// Whether the base the project declares cannot be used, asked at the first candidate based on it and
+// said then on the standard error. Never in a companion project, whose base is the companion's branch.
+function unusableProjectBaseReader(projectRoot, config) {
+  let unusable
+  return () => {
+    if (unusable === undefined) {
+      const problem = config.mode === 'companion' ? null : declaredBaseProblem(projectRoot, projectDeclaredBase(config))
+      if (problem) {
+        console.error(`Attention : ${problem} Les chantiers basés sur elle ne sont pas jugés.`)
+      }
+      unusable = Boolean(problem)
+    }
+    return unusable
+  }
+}
+
 // The ready report of an index already built, the states of all its work items and the reference
 // branch used (null when unknown). The warnings are written on the standard error. Shared by
 // `list --ready` and `overview`.
@@ -67,9 +84,10 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
   const remoteByBranch = {}
   const warnings = []
   const integrationOf = integrationResolver(projectRoot, refNames, branch, () => remotes, remoteByBranch)
+  const projectBaseUnusable = unusableProjectBaseReader(projectRoot, config)
   // Base of a candidate: the integration branch of an ancestor EPIC, otherwise the reference branch
-  // (null when unknown: the candidate is not judged). In a companion project the base is the branch
-  // of the companion.
+  // (null when unknown, or when the base the project declares cannot be used: the candidate is not
+  // judged). In a companion project the base is the branch of the companion.
   const baseOf = ({ id, parent }) => {
     if (parent && config.mode !== 'companion') {
       const base = workItemBase(index, parent, null)
@@ -80,7 +98,7 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
         warnings.push({ code: 'base-fallback', id, ...base.fallback })
       }
     }
-    return reference ? { ref: reference } : null
+    return projectBaseUnusable() || !reference ? null : { ref: reference }
   }
   if (!reference) {
     warnings.push({ code: 'no-reference-branch' })

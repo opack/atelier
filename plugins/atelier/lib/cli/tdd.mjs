@@ -30,7 +30,7 @@ import {
   uncommittedFiles,
 } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
+import { namedBaseOf, namedBaseRefs, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { requireWorkItemVocabulary } from './language.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
@@ -76,7 +76,7 @@ function candidatesDiff(projectRoot, base, candidates, to = 'HEAD') {
 export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
-    const baseRefs = workItem ? integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)) : []
+    const baseRefs = workItem ? namedBaseRefs(namedBaseOf(projectRoot, config, workItem, index)) : []
     const candidates = workItemTestFiles(projectRoot, config, commit, baseRefs)
     committed = candidates.length ? committedTestChanges(projectRoot, commit, candidates) : []
   } else {
@@ -161,7 +161,7 @@ export function commandFreezeTests() {
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
   const removedTestFiles = sliceBase && sliceBaseIsAncestor
-    ? testChangesBetween(projectRoot, config, sliceBase, integrationRefsOf(integrationBranchOf(projectRoot, config, workItem))).files
+    ? testChangesBetween(projectRoot, config, sliceBase, namedBaseRefs(namedBaseOf(projectRoot, config, workItem))).files
     : []
   const refusal = freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles })
   if (refusal) {

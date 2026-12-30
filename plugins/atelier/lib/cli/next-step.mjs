@@ -12,6 +12,7 @@ import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, unreadableStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { hasTrace, reviewTraces } from '../review-traces.mjs'
+import { CLOSED_STATUSES } from '../relations.mjs'
 import { sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
@@ -20,7 +21,7 @@ import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, gitOutput, isAncestorOfHead, resolveConfig } from './common.mjs'
 import { renderProcessResult } from './docs.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { workItemBaseOf } from './integration.mjs'
+import { declaredBaseProblem, workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
@@ -162,6 +163,13 @@ export function readStatus(options) {
   const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index) : null
   if (base?.warning) {
     console.error(base.warning)
+  }
+  // Nothing is said for a closed work item: its base may have been deleted once delivered (ADR 0081).
+  const baseProblem = base && !CLOSED_STATUSES.includes(workItem.spec.data.status)
+    ? declaredBaseProblem(projectRoot, base.declared)
+    : null
+  if (baseProblem) {
+    console.error(baseProblem)
   }
   const summary = {
     installed: true,
