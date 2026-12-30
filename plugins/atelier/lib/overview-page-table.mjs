@@ -1,8 +1,9 @@
 // What the tables of the overview page share (FEAT-143): the cells, the headers, the counters, the fields, the
-// filter bar and the lines around them. Pure: `e` (escaping) and `link` (escaping, then linking the identifiers) are given by
-// the page. The `data-` attributes are read by `startTable` (overview-table-script.mjs), which activates the
-// controls: without it, the headers and the counters are disabled and the filter bar is hidden. The fields in the
-// headers are opened by `startColumnFilters` (overview-column-filters-script.mjs).
+// filter bar and the lines around them. Pure: `e` (escaping) and `link` (escaping, then linking the
+// identifiers) are given by the page. The `data-` attributes are read by `startTable`
+// (overview-table-script.mjs), which activates the controls: without it, the headers and the counters are
+// disabled and the filter bar is hidden. The fields in the headers are opened by `startColumnFilters`
+// (overview-column-filters-script.mjs).
 
 import { WORK_ITEM_TYPES } from './common.mjs'
 import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
@@ -55,6 +56,9 @@ export const TABLE_STYLE = [
   '.filter-button::before{content:"";display:inline-block;width:.75rem;height:.75rem;background:currentColor;clip-path:polygon(0 0,100% 0,62% 45%,62% 100%,38% 82%,38% 45%)}',
   // A column that filters: the button is inverted and ringed.
   '.filter-button[data-filtering]{color:#fff;background:#222;box-shadow:0 0 0 2px #fff,0 0 0 4px #222}',
+  // Forced colors drop the backgrounds and the shadows: the funnel keeps the color of the text of a button, and
+  // the mark is a thick border, the outline being left to the focus.
+  '@media (forced-colors:active){.filter-button::before{forced-color-adjust:none;background:ButtonText}.filter-button[data-filtering]{border:3px solid}}',
   // The frame of a field opens under its button, above the table.
   '.column-filter{display:inline-block;position:relative}',
   'th>.column-filter{margin-left:.35rem}',

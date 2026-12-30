@@ -1,5 +1,5 @@
-// The lists of the fields of a work item or of an EPIC of the overview page. No import: the page embeds these functions as
-// text (String(fn)), so each one stands alone, without free variables.
+// The lists of the fields of a work item or of an EPIC of the overview page. No import: the page embeds these
+// functions as text (String(fn)), so each one stands alone, without free variables.
 
 // Brings to life each field `[data-work-item-field]` of `document` as a `combobox`: its list, the one that it
 // controls, opens by the arrow of its `[data-choices]`, by the arrow keys or as it is typed in, reduced to the

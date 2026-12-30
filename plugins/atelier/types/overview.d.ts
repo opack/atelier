@@ -209,9 +209,10 @@ export type DuplicateVersion = {
 }
 
 // The actions of the last `historyDays` days (FEAT-90; 90, replaced by `historyDays` of the configuration),
-// judged on the commit date, between `since` and `until` (`generatedAt`). `workItems`: those with an action in the window, the most recently active first.
-// `unattachedCommits`: commits of the window shown nowhere else, the most recent first. `incomplete`:
-// commits are missing from the history. `mergesUnavailable`: why the merges cannot be read, null when they can.
+// judged on the commit date, between `since` and `until` (`generatedAt`). `workItems`: those with an action in
+// the window, the most recently active first. `unattachedCommits`: commits of the window shown nowhere else,
+// the most recent first. `incomplete`: commits are missing from the history. `mergesUnavailable`: why the
+// merges cannot be read, null when they can.
 export type HistorySection = {
   historyDays: number
   since: string

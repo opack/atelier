@@ -97,12 +97,12 @@ function repositoriesOf(projectRoot, config) {
   return [project, { repository: 'companion', root: atelierRootOf(projectRoot, config), template: DEFAULT_CONFIG.commitFormat, documents: true, code: false }]
 }
 
-// What historySection reads: the days of the window, the list of the repositories, their commits of the
-// window and their decisions, and why the merges cannot be read; with `warnings`, those of an ignored setting. `knownIds` (a Map by id): the known work items.
-// `reference`: revision of the reference branch in the repository of the documents, undefined when
-// unknown. `branches`: { refs, versions, referenceBranch } for branchAttachments, the refs and the
-// default branch being those of the repository of the project; the versions also give the language of
-// each work item.
+// What historySection reads: the days of the window, the list of the repositories, their commits of the window
+// and their decisions, and why the merges cannot be read. `warnings`: those of an ignored setting of the
+// history. `knownIds` (a Map by id): the known work items. `reference`: revision of the reference branch in the
+// repository of the documents, undefined when unknown. `branches`: { refs, versions, referenceBranch } for
+// branchAttachments, the refs and the default branch being those of the repository of the project; the versions
+// also give the language of each work item.
 export function historyInputs(projectRoot, config, generatedAt, knownIds, reference, branches) {
   const { historyDays, warnings } = historyDaysOf(config)
   const read = { knownIds, generatedAt, historyDays, reference, branches, vocabularyOf: vocabulariesOf(branches.versions) }

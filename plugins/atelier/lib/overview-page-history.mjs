@@ -1,9 +1,9 @@
 // The history in the page of the overview (FEAT-90): its window, told in the header of its column, what it may
-// miss, told above the table of the work items, and the panel with one block per work item. Pure: `e` (escaping), `link` (escaping, then linking the
-// identifiers), `utcDate` and `reasonText` (the text of a code of unavailability) are given by the page,
-// which avoids an import cycle; every datum of the model goes through `e` or `link`. The model gives its
-// lists already ordered, most recent first. The `data-` attributes are read by `startHistoryPanel`
-// (overview-history-script.mjs).
+// miss, told above the table of the work items, and the panel with one block per work item. Pure: `e`
+// (escaping), `link` (escaping, then linking the identifiers), `utcDate` and `reasonText` (the text of a code
+// of unavailability) are given by the page, which avoids an import cycle; every datum of the model goes through
+// `e` or `link`. The model gives its lists already ordered, most recent first. The `data-` attributes are read
+// by `startHistoryPanel` (overview-history-script.mjs).
 
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -15,7 +15,7 @@ export const HISTORY_PAGE_TEXTS = {
     project: (reason) => `Fusions non disponibles : ${reason}.`,
     companion: (reason) => `Clôtures non disponibles : ${reason}.`,
   },
-  unattached: (days) => `Sans chantier (${days} derniers jours)`,
+  unattached: (days) => (days === 1 ? 'Sans chantier (dernier jour)' : `Sans chantier (${days} derniers jours)`),
   // The table of what has no work item (overview-page-unattached.mjs); the kinds in the order of its list.
   unattachedColumns: { date: VOCABULARY.report.date, kind: 'Type', commit: 'Commit', description: 'Description', author: 'Auteur' },
   kinds: {
