@@ -6,13 +6,15 @@
 
 import { graphLayout } from './overview-graph.mjs'
 import * as choicesScript from './overview-choices-script.mjs'
+import * as columnFiltersScript from './overview-column-filters-script.mjs'
+import * as favoritesScript from './overview-favorites-script.mjs'
 import * as historyScript from './overview-history-script.mjs'
 import * as popupScript from './overview-popup-script.mjs'
 import * as script from './overview-script.mjs'
 import * as tableScript from './overview-table-script.mjs'
 import * as tabsScript from './overview-tabs-script.mjs'
 import { FOLLOW_UPS_STYLE, followUpsContent } from './overview-page-follow-ups.mjs'
-import { HISTORY_STYLE, historyPanelHtml, historyWindowHtml } from './overview-page-history.mjs'
+import { HISTORY_STYLE, historyNotesHtml, historyPanelHtml } from './overview-page-history.mjs'
 import { linkWriter } from './overview-page-links.mjs'
 import { POPUP_STYLE, popupHtml } from './overview-page-popup.mjs'
 import { problemsBody } from './overview-page-problems.mjs'
@@ -49,7 +51,7 @@ function utcDate(iso) {
 function workItemsContent(model, writers) {
   const sectionWriters = { ...writers, utcDate, reasonText: unavailableReason }
 
-  return `<h2>${e(TEXTS.sections.workItems)}</h2>${historyWindowHtml(model, sectionWriters)}${workItemsBody(model, sectionWriters)}`
+  return `<h2>${e(TEXTS.sections.workItems)}</h2>${historyNotesHtml(model, sectionWriters)}${workItemsBody(model, sectionWriters)}`
 }
 
 function problemsContent(model, writers) {
@@ -193,18 +195,22 @@ const TABS_STYLE = [
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:0 1.5rem 1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}[hidden]{display:none !important}'
 
 // The one executable script: the functions of the embedded modules as written there, then the code that
-// starts the panel of the history, the tabs, the tables, the lists of their fields and the popup, judges
+// starts the panel of the history, the tabs, the favorites, the tables, their fields and the popup, judges
 // the age at the display date and marks the halted items by `textContent` (no datum of the model in it).
 function pageScript() {
   // The object that gives to a function of the page the functions that `module` exports.
   const helpersOf = (module) => `{ ${Object.keys(module).join(', ')} }`
-  const functions = [script, tableScript, choicesScript, popupScript, historyScript, tabsScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
+  const functions = [script, tableScript, choicesScript, columnFiltersScript, favoritesScript, popupScript, historyScript, tabsScript].flatMap((module) => Object.values(module)).map((fn) => String(fn)).join('\n')
   const run = `
 (function () {
   // Before the popup: Escape closes the panel only when the popup is not open.
   startHistoryPanel(document)
   // Before the tables: a row that a link leads to is brought to the screen once its section is shown.
   startTabs(document)
+  // Before the tables, which read the stars in their rows.
+  startFavorites(document)
+  // Before the lists of the fields: Escape closes a frame only when its list is closed.
+  startColumnFilters(document)
   var tableHelpers = ${helpersOf(tableScript)}
   document.querySelectorAll('[data-table]').forEach(function (element) { startTable(element, tableHelpers) })
   startChoices(document, tableHelpers)
@@ -221,9 +227,10 @@ function pageScript() {
   return `${functions}\n${run}`
 }
 
-// The page of `model` (contract of types/overview.d.ts), as one HTML document.
-export function renderOverviewPage(model) {
-  const writers = { e, link: linkWriter(model, e) }
+// The page of `model` (contract of types/overview.d.ts), as one HTML document. `documentsBase`: the address
+// of the root of the repository of the documents, seen from where the page is written.
+export function renderOverviewPage(model, { documentsBase = '' } = {}) {
+  const writers = { e, link: linkWriter(model, e), documentsBase }
   const sections = SECTIONS.map((section) => sectionHtml(section, model, writers))
   sections.push(unknownUnavailable(model.unavailable))
   return `<!DOCTYPE html>

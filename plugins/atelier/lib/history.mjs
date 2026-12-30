@@ -1,4 +1,4 @@
-// Section `history` of the overview (contract in types/overview.d.ts): the window of the last 30 days,
+// Section `history` of the overview (contract in types/overview.d.ts): the window of its last days,
 // the bypasses, the attachment of its commits to the work items and the assembly of the section (the
 // signatures and verdicts are found by history-decisions.mjs, the merges by merge-commit.mjs).
 // Pure functions: no access to the disk, git or the environment.
@@ -8,12 +8,26 @@ import { declaredName } from './list-versions.mjs'
 import { NUMBER_REGISTRY_ADR_TYPE, readNumberRegistrySubject } from './registry.mjs'
 import { BYPASS_TRAILER } from './write-guard.mjs'
 
-const HISTORY_DAYS = 30
+// Days of the window, replaced by `historyDays` of the configuration.
+const HISTORY_DAYS = 90
 
-// Bounds, as ISO 8601, of the window that ends at `generatedAt`.
-function historyWindow(generatedAt) {
+// The window of the configuration (`historyDays`): { historyDays, warnings }. Absent: the default; another
+// value than a strictly positive integer: the default, with a warning.
+export function historyDaysOf(config) {
+  const value = config?.historyDays
+  if (value === undefined) {
+    return { historyDays: HISTORY_DAYS, warnings: [] }
+  }
+  if (Number.isInteger(value) && value > 0) {
+    return { historyDays: value, warnings: [] }
+  }
+  return { historyDays: HISTORY_DAYS, warnings: [{ code: 'invalid-history-days', value }] }
+}
+
+// Bounds, as ISO 8601, of the window of `historyDays` days that ends at `generatedAt`.
+function historyWindow(generatedAt, historyDays) {
   const until = new Date(generatedAt)
-  return { since: new Date(until.getTime() - HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString(), until: until.toISOString() }
+  return { since: new Date(until.getTime() - historyDays * 24 * 60 * 60 * 1000).toISOString(), until: until.toISOString() }
 }
 
 // The commits of `git log --format=%H %ct %P`, in the order of git: [{ hash, committedAt (ISO 8601),
@@ -26,8 +40,8 @@ export function parseCommitGraph(output) {
 }
 
 // The commits committed within the window that ends at `generatedAt`, bounds included.
-export function commitsInWindow(commits, generatedAt) {
-  const { since, until } = historyWindow(generatedAt)
+export function commitsInWindow(commits, generatedAt, historyDays = HISTORY_DAYS) {
+  const { since, until } = historyWindow(generatedAt, historyDays)
   const [first, last] = [Date.parse(since), Date.parse(until)]
   return commits.filter(({ committedAt }) => Date.parse(committedAt) >= first && Date.parse(committedAt) <= last)
 }
@@ -115,7 +129,7 @@ function actionsOf({ commit, kind, decisions, id, reasons, byBranch }) {
 // (has()): the known work items; the reservation of the number of one is attached to it, whatever
 // `template`. `mergesUnavailable`: why the merges cannot be read, null when they can. Work items, their
 // decisions, bypasses and commits come most recent first.
-export function historySection({ generatedAt, knownIds, repositories, mergesUnavailable = null }) {
+export function historySection({ generatedAt, historyDays = HISTORY_DAYS, knownIds, repositories, mergesUnavailable = null }) {
   const entries = repositories.flatMap(({ repository, template, commits, decisions = [], attachments = new Map() }) => {
     const decided = Map.groupBy(decisions, ({ hash }) => hash)
     return commits.map(({ hash, committedAt, parents = [], author, subject, message = '' }) => {
@@ -135,7 +149,8 @@ export function historySection({ generatedAt, knownIds, repositories, mergesUnav
   // Grouped in order of first appearance: the most recently active work item first.
   const attached = Map.groupBy(actions.filter(({ id }) => id), ({ id }) => id)
   return {
-    ...historyWindow(generatedAt),
+    historyDays,
+    ...historyWindow(generatedAt, historyDays),
     incomplete: repositories.some(({ shallow }) => shallow),
     mergesUnavailable,
     unattachedCommits: actions.filter(({ id }) => !id).flatMap(({ commit }) => commit ?? []),

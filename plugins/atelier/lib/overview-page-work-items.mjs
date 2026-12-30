@@ -3,15 +3,16 @@
 // (escaping, then linking the identifiers) and `reasonText` (the text of a code of unavailability) are
 // given by the page, which avoids an import cycle; every datum of the model goes through `e` or `link`.
 // No rule of state here: the model gives it. The `data-` attributes are read by `startTable`
-// (overview-table-script.mjs) and `startHistoryPanel` (overview-history-script.mjs).
+// (overview-table-script.mjs), `startHistoryPanel` (overview-history-script.mjs) and `startFavorites`
+// (overview-favorites-script.mjs).
 
 import { byNumber } from './list.mjs'
-import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, latestActionDate } from './overview-page-history.mjs'
-import { rowAnchor } from './overview-page-links.mjs'
+import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, historyWindowHtml, latestActionDate } from './overview-page-history.mjs'
+import { rowAnchor, urlPathOf } from './overview-page-links.mjs'
 import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
-import { bulletList, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml, workItemsAttribute } from './overview-page-table.mjs'
+import { bulletList, epicsAttribute, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml, workItemsAttribute } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
-import { workItemsControls } from './overview-page-work-items-filters.mjs'
+import { workItemsControls, workItemsHeaderFields } from './overview-page-work-items-filters.mjs'
 
 // Row and pill colors of each state, then the rules applying them: ready and blocked stand out, the
 // closed ones are grey.
@@ -24,6 +25,13 @@ export const WORK_ITEMS_STYLE = [
   '.state-done,.state-delivered,.state-abandoned{--row:#f2f2f2;--pill:#dcdcdc;color:#4d4d4d}',
   'tr[class]{background:var(--row)}',
   '.pill{display:inline-block;box-sizing:border-box;width:max-content;max-width:7rem;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit)}',
+  // The star of a work item is drawn by its style: hollow, then full once chosen.
+  '.star{font:inherit;line-height:1;color:inherit;background:none;border:0;padding:0 .25rem 0 0;cursor:pointer}',
+  '.star:disabled{cursor:default}',
+  '.star::before{content:"\\2606"}',
+  '.star[aria-pressed=true]::before{content:"\\2605";color:#8a5a00}',
+  // The window of the history sits under the title of its column.
+  '.window{display:block;white-space:nowrap;font-weight:normal;font-size:.85em}',
 ].join('')
 
 const CLOSED_STATES = ['done', 'delivered', 'abandoned']
@@ -44,12 +52,14 @@ const COLUMNS = [
   { key: 'history', cell: historyCell, attributes: ' data-history-column hidden' },
   { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
   { key: 'causes', cell: causesCell },
-  { key: 'branch', cell: (item, { e }) => ({ html: e(branchText(item)), searched: true }) },
+  { key: 'branch', cell: branchCell },
+  { key: 'documents', cell: documentsCell, unsorted: true },
 ]
 
-// Without a link: its identifier takes the focus, to open the popup.
+// The star of the work item, then its identifier: without a link, it takes the focus, to open the popup.
 function idCell(item, { e }) {
-  const html = identifier(item.id, e, ` tabindex="0" ${DESCRIBED_BY_POPUP}`)
+  const star = `<button type="button" class="star" data-favorite="${e(item.id)}" aria-pressed="false" aria-label="${e(TEXTS.workItems.favorite(item.id))}" disabled></button>`
+  const html = `<span class="identifier">${star}${identifier(item.id, e, ` tabindex="0" ${DESCRIBED_BY_POPUP}`)}</span>`
 
   return { html, sortValues: identifierRanks(item.id), searched: true }
 }
@@ -104,10 +114,25 @@ function isClosed(item) {
   return CLOSED_STATES.includes(item.state) && !(item.state === 'done' && item.awaitingDelivery)
 }
 
-function branchText({ branch, location }) {
+// The name of the branch, which tells on hover where the shown version was read when it is not in the current
+// tree; without a name, that place is shown.
+function branchCell({ branch, location }, { e }) {
+  if (branch && location) {
+    return { html: `<span title="${e(TEXTS.readFrom(location))}">${e(branch)}</span>`, searched: true }
+  }
   const shownIn = location ? TEXTS.shownIn(location) : ''
 
-  return [branch, shownIn].filter(Boolean).join(' ')
+  return { html: e(branch || shownIn), searched: true }
+}
+
+// The links to the review and to the report of the work item, those that exist. `documentsBase`: the address
+// of the root of the repository of the documents, seen from the page.
+function documentsCell({ documents }, { e, documentsBase }) {
+  const links = Object.entries(TEXTS.documents)
+    .filter(([key]) => documents[key])
+    .map(([key, text]) => `<a href="${e(documentsBase + urlPathOf(documents[key]))}" target="_blank" rel="noopener">${e(text)}</a>`)
+
+  return { html: links.join(' ') }
 }
 
 // The sentence of `code` in a dictionary of `TEXTS`, written from `datum` when it speaks of it; the
@@ -123,13 +148,14 @@ function causesCell(item, { link }) {
   return { html: bulletList(causes), searched: true }
 }
 
-function row(item, writers) {
+function row(item, titles, writers) {
   const { e } = writers
-  const filterValues = `data-filter-state="${e(item.state)}" data-filter-epic="${e(item.parent.join(' '))}" data-filter-type="${e(item.type)}"`
+  const filterValues = `data-filter-favorite="" data-filter-state="${e(item.state)}" data-filter-type="${e(item.type)}"`
   const closed = isClosed(item) ? ' data-closed' : ''
 
   const workItem = workItemsAttribute([[item.id, item.title]], e)
-  const attributes = `id="${e(rowAnchor(item.id))}" class="state-${e(item.state)}" data-row ${workItem} ${filterValues}${closed}`
+  const epics = epicsAttribute(item.parent, titles, e)
+  const attributes = `id="${e(rowAnchor(item.id))}" class="state-${e(item.state)}" data-row ${workItem} ${epics} ${filterValues}${closed}`
 
   return rowHtml(item, COLUMNS, attributes, writers)
 }
@@ -158,11 +184,13 @@ function table(model, writers) {
   if (!model.workItems.length) {
     return `<p>${e(TEXTS.workItems.none)}</p>`
   }
-  const rows = inDefaultOrder(withLastAction(model), model.ready).map((item) => row(item, writers))
+  const titles = new Map(model.workItems.map((item) => [item.id, item.title]))
+  const rows = inDefaultOrder(withLastAction(model), model.ready).map((item) => row(item, titles, writers))
   const shownAtOpening = model.workItems.filter((item) => !isClosed(item))
   const controls = workItemsControls(model.workItems, shownAtOpening, e)
+  const extras = { ...workItemsHeaderFields(model.workItems, titles, e), history: historyWindowHtml(model.history, writers) }
 
-  return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, noResult: TEXTS.workItems.noResult }, e)
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, extras, noResult: TEXTS.workItems.noResult }, e)
 }
 
 // Warnings and limit of the work in progress of the ready section, or why it is unavailable.
@@ -182,8 +210,8 @@ function aboveTable(model, { e, link }, reasonText) {
 }
 
 // The body of the section (after its heading). `model` is the model of the overview.
-export function workItemsBody(model, { e, link, reasonText }) {
-  const writers = { e, link }
+export function workItemsBody(model, { e, link, reasonText, utcDate, documentsBase }) {
+  const writers = { e, link, utcDate, documentsBase }
 
   return aboveTable(model, writers, reasonText) + table(model, writers)
 }

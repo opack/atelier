@@ -1,7 +1,8 @@
-// What the tables of the overview page share (FEAT-143): the cells, the headers, the counters, the filter bar
-// and the lines around them. Pure: `e` (escaping) and `link` (escaping, then linking the identifiers) are given by
+// What the tables of the overview page share (FEAT-143): the cells, the headers, the counters, the fields, the
+// filter bar and the lines around them. Pure: `e` (escaping) and `link` (escaping, then linking the identifiers) are given by
 // the page. The `data-` attributes are read by `startTable` (overview-table-script.mjs), which activates the
-// controls: without it, the headers and the counters are disabled and the filter bar is hidden.
+// controls: without it, the headers and the counters are disabled and the filter bar is hidden. The fields in the
+// headers are opened by `startColumnFilters` (overview-column-filters-script.mjs).
 
 import { WORK_ITEM_TYPES } from './common.mjs'
 import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
@@ -13,6 +14,8 @@ export const TABLE_STYLE = [
   'td ul{margin:0;padding-left:1rem}',
   '.centered ul{padding:0;list-style-position:inside}',
   '[data-counters]{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.5rem 0}',
+  // Several groups on one row: the last one wraps inside what the others leave.
+  '.counter-row{display:flex;align-items:flex-start;gap:1rem}',
   // A counter takes the color of its class, neutral without one; the chosen ones are ringed and bold.
   '.counter{font:inherit;border:1px solid #888;border-radius:1rem;padding:.1rem .6rem;background:var(--pill,#eee);color:var(--pill-text,#111);cursor:pointer}',
   '.counter:disabled{cursor:default}',
@@ -31,21 +34,33 @@ export const TABLE_STYLE = [
   '[role=option]{padding:.2rem .5rem;cursor:pointer}',
   '[role=option]:hover{background:#eef4fd}',
   '[role=option][aria-selected=true]{background:#0b57d0;color:#fff}',
-  // The buttons of the headers look like their text. The arrow of the sort follows aria-sort; its place
+  // The sort buttons of the headers look like their text. The arrow of the sort follows aria-sort; its place
   // is kept beside the label, so that sorting does not change the width of a column.
-  'th button{font:inherit;color:inherit;text-align:left;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}',
-  'th button:disabled{color:inherit;cursor:default}',
-  'th button::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
+  'th button[data-sort]{font:inherit;color:inherit;text-align:left;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}',
+  'th button[data-sort]:disabled{color:inherit;cursor:default}',
+  'th button[data-sort]::after{content:"";display:inline-block;margin-left:.35em;vertical-align:middle;border-inline:.3em solid transparent}',
   // In a centered column, the same place on the other side keeps the title over its cells.
-  '.centered>button::before{content:"";display:inline-block;margin-right:.35em;border-inline:.3em solid transparent}',
+  '.centered>button[data-sort]::before{content:"";display:inline-block;margin-right:.35em;border-inline:.3em solid transparent}',
   // Among several keys, the arrow is on the active one only.
-  'th[aria-sort=ascending] button:not([aria-pressed=false])::after{border-bottom:.45em solid}',
-  'th[aria-sort=descending] button:not([aria-pressed=false])::after{border-top:.45em solid}',
-  // Several keys sit under the title of their column and look like buttons.
+  'th[aria-sort=ascending] button[data-sort]:not([aria-pressed=false])::after{border-bottom:.45em solid}',
+  'th[aria-sort=descending] button[data-sort]:not([aria-pressed=false])::after{border-top:.45em solid}',
+  // Several keys sit under the title of their column and look like buttons, as the filter button does.
   '.sort-keys{display:flex;gap:.25rem;margin-top:.2rem;font-weight:normal}',
   '.centered .sort-keys{justify-content:center}',
-  '.sort-keys button{border:1px solid #888;border-radius:.25rem;padding:0 .25rem}',
-  '.sort-keys button::after{margin-left:.2em}',
+  '.sort-keys>button[data-sort],.filter-button{box-sizing:border-box;height:1.6rem;min-width:2.6rem;border:1px solid #888;border-radius:.25rem;padding:0 .25rem}',
+  '.sort-keys>button[data-sort]::after{margin-left:.2em}',
+  '.filter-button{vertical-align:middle;color:inherit;background:none;cursor:pointer}',
+  '.filter-button:disabled{cursor:default}',
+  // Its funnel is drawn by its style.
+  '.filter-button::before{content:"";display:inline-block;width:.75rem;height:.75rem;background:currentColor;clip-path:polygon(0 0,100% 0,62% 45%,62% 100%,38% 82%,38% 45%)}',
+  // A column that filters: the button is inverted and ringed.
+  '.filter-button[data-filtering]{color:#fff;background:#222;box-shadow:0 0 0 2px #fff,0 0 0 4px #222}',
+  // The frame of a field opens under its button, above the table.
+  '.column-filter{display:inline-block;position:relative}',
+  'th>.column-filter{margin-left:.35rem}',
+  '.filter-frame{position:absolute;top:100%;left:0;z-index:1;margin-top:.25rem;padding:.5rem;font-weight:normal;text-align:left}',
+  '.filter-frame label{white-space:nowrap}',
+  '.filter-frame{color:#111;background:#fff;border:1px solid #555;box-shadow:0 2px 8px #0004}',
   // The row that a link leads to is highlighted for a while: `startTable` gives it the class. The highlight
   // fades out, at once when the reader asks for less motion.
   '.reached{animation:atelier-reached 1.5s}',
@@ -104,6 +119,21 @@ export function workItemsAttribute(workItems, e) {
   return `data-work-items="${e(JSON.stringify(workItems))}"`
 }
 
+// The same for the field « EPIC »: the EPICs `ids` of the row, whose titles `titles` gives by identifier; an
+// EPIC that is not in the model has none.
+export function epicsAttribute(ids, titles, e) {
+  const epics = ids.map((id) => [id, titles.get(id) ?? ''])
+
+  return `data-epics="${e(JSON.stringify(epics))}"`
+}
+
+// The field « EPIC » of a table { key, kind, label, choices }, which proposes each EPIC of `ids` once.
+export function epicField(key, ids, titles, label) {
+  const choices = titledChoices(new Map(ids.map((id) => [id, titles.get(id) ?? ''])))
+
+  return { key, kind: 'epic', label, choices }
+}
+
 // What the header and the cells of a column share; `attributes`: its own, already written.
 const columnAttributes = ({ centered, attributes = '' }) => (centered ? ' class="centered"' : '') + attributes
 
@@ -132,23 +162,23 @@ function sortButtonHtml(sortKey, text, e, attributes = '') {
 }
 
 // The title of a column followed by one button for each of its `sortKeys`.
-function sortKeysHtml(title, sortKeys, e) {
+function sortKeysHtml(title, sortKeys, extra, e) {
   const buttons = sortKeys.map((sortKey) => sortButtonHtml(sortKey, TEXTS.sortKeys[sortKey], e, ' aria-pressed="false"'))
 
-  return `${e(title)} <span class="sort-keys">${buttons.join('')}</span>`
+  return `${e(title)} <div class="sort-keys">${buttons.join('')}${extra}</div>`
 }
 
 // The title of a column as its sort button, followed by the buttons of its `sortKeys`, or alone when the
-// column does not sort.
-function headerContent({ sortKeys, unsorted }, title, e) {
+// column does not sort; then `extra`, already written.
+function headerContent({ sortKeys, unsorted }, title, extra, e) {
   if (unsorted) {
     return e(title)
   }
-  return sortKeys ? sortKeysHtml(title, sortKeys, e) : sortButtonHtml('value', title, e)
+  return sortKeys ? sortKeysHtml(title, sortKeys, extra, e) : `${sortButtonHtml('value', title, e)}${extra}`
 }
 
-function headerHtml(column, title, e) {
-  return `<th scope="col"${columnAttributes(column)} aria-sort="none" data-column="${column.key}">${headerContent(column, title, e)}</th>`
+function headerHtml(column, title, extra, e) {
+  return `<th scope="col"${columnAttributes(column)} aria-sort="none" data-column="${column.key}">${headerContent(column, title, extra, e)}</th>`
 }
 
 // The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
@@ -159,9 +189,10 @@ function resultHtml(total, e) {
 // A table with, above it, its controls and the number of rows shown. `columns`: in order,
 // { key, cell, sortKeys?, unsorted?, centered?, attributes? }, `sortKeys` naming the keys of `TEXTS.sortKeys`
 // that sort it, `cell` giving the content of a cell (see `cellHtml`); `titles`: the title of each column by key; `id`:
-// that of the table, when something refers to it.
-export function tableHtml({ columns, titles, rows, controls, noResult, id }, e) {
-  const heads = columns.map((column) => headerHtml(column, titles[column.key], e))
+// that of the table, when something refers to it. `extras`: by column key, what follows the title in a header,
+// already written.
+export function tableHtml({ columns, titles, rows, controls, noResult, id, extras = {} }, e) {
+  const heads = columns.map((column) => headerHtml(column, titles[column.key], extras[column.key] ?? '', e))
   const table = `<table${id ? ` id="${id}"` : ''}><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
 
   return `<div data-table>${controls}${resultHtml(rows.length, e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
@@ -185,36 +216,40 @@ export function countersHtml({ key, label, choices, values, colors }, e) {
   return `<div data-counters role="group" aria-label="${e(label)}">${counters.join('')}</div>`
 }
 
-// The list of the filter `key`: a first choice that filters nothing, then the `choices` [value, text].
-function filterList({ key, label, choices }, e) {
-  const options = [['', TEXTS.filters.all], ...choices].map(([value, text]) => `<option value="${e(value)}">${e(text)}</option>`)
-
-  return `<label>${e(label)} <select data-filter="${key}">${options.join('')}</select></label>`
-}
-
-// One choice of the list of a field: the identifier of a work item and its title.
+// One choice of the list of a field: the identifier of a work item and its title, when it has one.
 function choiceHtml(listId, [id, title], e) {
-  return `<li role="option" id="${listId}-${e(id)}" aria-selected="false" data-choice="${e(id)}">${identifier(id, e)} ${e(title)}</li>`
+  const named = title ? ` · ${e(title)}` : ''
+
+  return `<li role="option" id="${listId}-${e(id)}" aria-selected="false" data-choice="${e(id)}">${identifier(id, e)}${named}</li>`
 }
 
-// The field of a work item: it takes any text and proposes the `choices` [identifier, title] in a list of
-// the page, which `startChoices` (overview-choices-script.mjs) opens; `key` names that list. The arrow is
-// left out of the tab order: the down arrow key opens the list from the field.
-function workItemFieldHtml({ key, label, choices }, e) {
+// The field { key, kind, label, choices } of a work item or of an EPIC: it takes any text and proposes the
+// `choices` [identifier, title] in a list of the page, which `startChoices` (overview-choices-script.mjs) opens.
+// `key` names that list; `kind` ('workItem' or 'epic') says which identifiers of a row the text is compared to.
+// The arrow is left out of the tab order: the down arrow key opens the list from the field.
+function fieldHtml({ key, kind, label, choices }, e) {
   const listId = `atelier-${key}-choices`
-  const field = `<input type="text" role="combobox" aria-controls="${listId}" aria-expanded="false" aria-autocomplete="list" autocomplete="off" data-work-item-field>`
+  const field = `<input type="text" role="combobox" aria-controls="${listId}" aria-expanded="false" aria-autocomplete="list" autocomplete="off" data-work-item-field data-field="${kind}">`
   const arrow = `<button type="button" tabindex="-1" aria-controls="${listId}" aria-label="${e(TEXTS.filters.choices)}">▾</button>`
   const list = `<ul role="listbox" id="${listId}" aria-label="${e(label)}" hidden>${choices.map((choice) => choiceHtml(listId, choice, e)).join('')}</ul>`
 
   return `<span class="choices" data-choices><label>${e(label)} ${field}</label>${arrow}${list}</span>`
 }
 
-// The filter bar: the field of a work item { key, label, choices } when the table has one, the `lists`
-// { key, label, choices }, the search, then the reset.
-export function filterBarHtml({ workItemField, lists = [] }, e) {
+// The filter button of a header and the frame, closed, that holds the field of its column.
+export function columnFilterHtml(field, e) {
+  const frameId = `atelier-${field.key}-filter`
+  const name = TEXTS.filters.fieldButton(field.label)
+  const attributes = `data-filter-button data-name="${e(name)}" aria-label="${e(name)}" aria-controls="${frameId}" aria-expanded="false"`
+  const button = `<button type="button" class="filter-button" ${attributes} disabled></button>`
+
+  return `<div class="column-filter" data-column-filter>${button}<div id="${frameId}" class="filter-frame" hidden>${fieldHtml(field, e)}</div></div>`
+}
+
+// The filter bar: the `field` when the table keeps one above it, the search, then the reset.
+export function filterBarHtml({ field }, e) {
   const controls = [
-    ...(workItemField ? [workItemFieldHtml(workItemField, e)] : []),
-    ...lists.map((list) => filterList(list, e)),
+    ...(field ? [fieldHtml(field, e)] : []),
     `<label>${e(TEXTS.filters.search)} <input type="search" data-search></label>`,
     `<button type="button" data-reset>${e(TEXTS.filters.reset)}</button>`,
   ]

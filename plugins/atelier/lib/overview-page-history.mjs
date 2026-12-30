@@ -1,5 +1,5 @@
-// The history in the page of the overview (FEAT-90): its window, told above the table of the work items, and
-// the panel with one block per work item. Pure: `e` (escaping), `link` (escaping, then linking the
+// The history in the page of the overview (FEAT-90): its window, told in the header of its column, what it may
+// miss, told above the table of the work items, and the panel with one block per work item. Pure: `e` (escaping), `link` (escaping, then linking the
 // identifiers), `utcDate` and `reasonText` (the text of a code of unavailability) are given by the page,
 // which avoids an import cycle; every datum of the model goes through `e` or `link`. The model gives its
 // lists already ordered, most recent first. The `data-` attributes are read by `startHistoryPanel`
@@ -8,13 +8,14 @@
 import { VOCABULARY } from './vocabulary.mjs'
 
 export const HISTORY_PAGE_TEXTS = {
-  window: (since, until) => `Colonne « Historique » : actions du ${since} au ${until}.`,
+  days: (count) => `${count} jour${count > 1 ? 's' : ''}`,
+  window: (since, until) => `Actions du ${since} au ${until}`,
   incomplete: 'Historique incomplet : dans un clone superficiel, des commits et des décisions peuvent manquer.',
   unavailable: {
     project: (reason) => `Fusions non disponibles : ${reason}.`,
     companion: (reason) => `Clôtures non disponibles : ${reason}.`,
   },
-  unattached: 'Sans chantier (30 derniers jours)',
+  unattached: (days) => `Sans chantier (${days} derniers jours)`,
   // The table of what has no work item (overview-page-unattached.mjs); the kinds in the order of its list.
   unattachedColumns: { date: VOCABULARY.report.date, kind: 'Type', commit: 'Commit', description: 'Description', author: 'Auteur' },
   kinds: {
@@ -124,11 +125,18 @@ export function historyPanelHtml(model, { e, link }) {
   return `<div id="${HISTORY_PANEL_ID}" role="dialog" tabindex="-1" hidden>${closeButton}${blocks.join('')}</div>`
 }
 
-// What is said of the whole window: its bounds, and what it may miss.
-export function historyWindowHtml(model, { e, utcDate, reasonText }) {
+// The number of days of the window, its bounds on hover: what follows the title of the column.
+export function historyWindowHtml({ historyDays, since, until }, { e, utcDate }) {
+  const bounds = HISTORY_PAGE_TEXTS.window(utcDate(since), utcDate(until))
+
+  return ` <span class="window" title="${e(bounds)}">${e(HISTORY_PAGE_TEXTS.days(historyDays))}</span>`
+}
+
+// What the history may miss.
+export function historyNotesHtml(model, { e, reasonText }) {
   const texts = HISTORY_PAGE_TEXTS
-  const { since, until, incomplete, mergesUnavailable } = model.history
-  const notes = [texts.window(utcDate(since), utcDate(until))]
+  const { incomplete, mergesUnavailable } = model.history
+  const notes = []
   if (incomplete) {
     notes.push(texts.incomplete)
   }

@@ -23,7 +23,11 @@ La page de la vue d’ensemble change aussi, sans rien à adapter :
 
 - **filtres** : des pastilles à choix multiple remplacent les listes « État », « Type » et « Relation » ;
 - **chantiers clos** : le bouton « Montrer les clos » disparaît, les pastilles « Clos », « Livré » et « Abandonné » les montrent ;
-- **travaux en cours** : la ligne « Travaux en cours (hors EPIC) » ne figure que si le projet déclare une limite `wipLimit`.
+- **travaux en cours** : la ligne « Travaux en cours (hors EPIC) » ne figure que si le projet déclare une limite `wipLimit` ;
+- **suites** : le chantier qui reprend une suite a sa colonne, « Traitée par » ;
+- **champs** : un champ « EPIC » remplace la liste « EPIC » ; les champs s’ouvrent par un bouton de filtre dans l’en-tête de leur colonne ;
+- **historique** : la période passe de 30 à 90 jours, réglable par [`historyDays`](./configuration#claude-atelier-json), et se lit dans l’en-tête de la colonne ;
+- **chantiers** : une colonne « Documents » mène à la revue et au bilan, des favoris se choisissent par une étoile, et la provenance d’une branche se lit au survol.
 
 ## Mise à jour vers 0.55
 

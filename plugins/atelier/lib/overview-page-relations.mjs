@@ -48,12 +48,12 @@ function relationCounters(relations, e) {
   return countersHtml({ key: 'relation', label: TEXTS.relationsTable.columns.relation, choices: [...present], values }, e)
 }
 
-// The field proposes the work items of the relations shown.
+// The field, above the table since it looks in two columns, proposes the work items of the relations shown.
 function filterControls(relations, titles) {
   const named = relations.flatMap(({ source, target }) => [source, target])
   const choices = titledChoices(new Map(named.map((id) => [id, titles.get(id)])))
 
-  return { workItemField: { key: 'relation', label: TEXTS.relationsTable.columns.source, choices } }
+  return { field: { key: 'relation', kind: 'workItem', label: TEXTS.relationsTable.columns.source, choices } }
 }
 
 // The table of the relations of `layout`, under the `id` by which the graph refers to it. `model` is the

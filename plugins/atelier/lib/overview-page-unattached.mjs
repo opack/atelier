@@ -64,5 +64,5 @@ export function unattachedHistoryHtml(model, writers) {
   const controls = kindCounters(unattached, e) + filterBarHtml({}, e)
   const table = tableHtml({ columns: COLUMNS, titles: TEXTS.history.unattachedColumns, rows, controls, noResult: TEXTS.history.noUnattached }, e)
 
-  return `<h3>${e(TEXTS.history.unattached)}</h3>${table}`
+  return `<h3>${e(TEXTS.history.unattached(model.history.historyDays))}</h3>${table}`
 }

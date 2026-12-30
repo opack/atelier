@@ -7,6 +7,7 @@
 import { followUpJson, openFollowUps } from './follow-ups.mjs'
 import { historySection } from './history.mjs'
 import { workItemVocabulary } from './language.mjs'
+import { FIXED_NAMES } from './common.mjs'
 import { byNumber, listEntry, workItemSteps } from './list.mjs'
 import { CLOSED_STATUSES, followUpCiters, followUpReference, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
 import { problemsSection, staleDaysOf } from './problems.mjs'
@@ -61,7 +62,7 @@ function lotFinder(index, { currentBranch, planRefOf }) {
 // index), `origin` normalized as parseRelations does; `parent` as the ready report reads it. Closed:
 // status of the shown version (ADR 0025); awaiting delivery: done there, not done in `reference`
 // (the index projected on the reference branch, null when unknown).
-function workItemEntry(version, step, { index, reference, states, lotOf }) {
+function workItemEntry(version, step, { index, reference, states, lotOf, documents }) {
   const { id, type, title, status, parent: own } = listEntry(version)
   const union = (relation) => knownLinks(index, id, relation)
   const parent = parentsOf(index, id, own)
@@ -84,6 +85,7 @@ function workItemEntry(version, step, { index, reference, states, lotOf }) {
     origin: union('origin'),
     replaces: union('replaces'),
     createdAt: version.data.created_at || null,
+    documents: documents.get(id) ?? { review: null, report: null },
   }
 }
 
@@ -108,6 +110,26 @@ function relationsOf(workItems, index) {
   return [...unique.values()]
     .sort((a, b) => a.position - b.position || a.kind - b.kind || byNumber({ id: a.target }, { id: b.target }) || followUpNumber(a.followUp) - followUpNumber(b.followUp))
     .map(({ source, relation, target, followUp, targetKnown }) => ({ source, relation, target, ...(followUp && { followUp }), targetKnown }))
+}
+
+// The documents of the work items that the overview links to, by their key in the model.
+const LINKED_DOCUMENTS = [['review', FIXED_NAMES.review], ['report', FIXED_NAMES.report]]
+
+// The files where the documents of the work items of the current tree may be: [{ id, key, path }], `path`
+// being from the root of the repository of the documents.
+export function documentCandidates(index, workItemsDir) {
+  const inCurrentTree = [...index.values()].filter((entry) => entry.here)
+
+  return inCurrentTree.flatMap(({ id, directory }) => LINKED_DOCUMENTS.map(([key, file]) => ({ id, key, path: `${workItemsDir}/${directory}/${file}` })))
+}
+
+// The `documents` of the model, by identifier, from the `candidates` whose file exists.
+export function documentsOf(candidates) {
+  const documents = new Map()
+  for (const { id, key, path } of candidates) {
+    documents.set(id, { review: null, report: null, ...documents.get(id), [key]: path })
+  }
+  return documents
 }
 
 // The done work items of the index projected on the reference branch, whose reports the caller reads
@@ -139,14 +161,17 @@ function followUpsOf(reference, reports, states) {
 // historySection) and `problemsInput` ({ refs, worktrees, staleDays, warnings, referenceBranch,
 // integrationRefOf }, see problemsSection; `referenceBranch` must be repeated there, otherwise the plans of
 // the EPICs are not checked and a `no-reference-branch` warning is added; its `integrationRefOf` also
-// says where the lots are read) are given by the caller. One line per section.
-export function overviewModel({ index, versions, ready, states = new Map(), referenceBranch, fetch = { outcome: 'no-remote' }, currentBranch, mode, generatedAt, reports = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) }, historyInput = { repositories: [] } }) {
+// says where the lots are read) are given by the caller. `documents` (documentsOf): those of the current tree.
+// The `warnings` of `historyInput` join those of the problems. One line per section.
+export function overviewModel({ index, versions, ready, states = new Map(), referenceBranch, fetch = { outcome: 'no-remote' }, currentBranch, mode, generatedAt, reports = new Map(), documents = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) }, historyInput = { repositories: [] } }) {
   const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
   const companion = mode === 'companion'
   const { integrationRefOf = () => null } = problemsInput
+  const { warnings: historyWarnings = [], ...history } = historyInput
+  const warnings = [...(problemsInput.warnings ?? []), ...historyWarnings]
   const planRefOf = epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf })
   const lotOf = lotFinder(index, { currentBranch, planRefOf })
-  const workItems = workItemsOf(versions, { index, reference, states, lotOf })
+  const workItems = workItemsOf(versions, { index, reference, states, lotOf, documents })
   return {
     schemaVersion: SCHEMA_VERSION,
     generatedAt,
@@ -157,8 +182,8 @@ export function overviewModel({ index, versions, ready, states = new Map(), refe
     relations: relationsOf(workItems, index),
     ready,
     followUps: reference ? followUpsOf(reference, reports, states) : [],
-    problems: problemsSection(index, { currentBranch, companion, generatedAt, ...problemsInput }),
-    history: historySection({ generatedAt, knownIds: index, ...historyInput }),
+    problems: problemsSection(index, { currentBranch, companion, generatedAt, ...problemsInput, warnings }),
+    history: historySection({ generatedAt, knownIds: index, ...history }),
     unavailable: reference ? [] : [{ section: 'followUps', reason: 'no-reference-branch' }],
   }
 }

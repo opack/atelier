@@ -1,5 +1,5 @@
 // The links of the page of the overview (FEAT-143): the identifiers of a text that lead to a row of its
-// tables, and the anchors of those rows. Pure: `escape` is given by the page.
+// tables, the anchors of those rows and the addresses of files. Pure: `escape` is given by the page.
 
 import { WORK_ITEM_TYPES } from './common.mjs'
 import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
@@ -11,6 +11,11 @@ const IDENTIFIER = new RegExp(`(?<![\\p{L}\\p{N}_/-])((?:${WORK_ITEM_TYPES.join(
 // The id of the row of `reference` (work item or follow-up), prefixed as every id of the page.
 export function rowAnchor(reference) {
   return `atelier-${reference}`
+}
+
+// The path `path`, whatever its separators, as the path of a URL.
+export function urlPathOf(path) {
+  return path.split(/[\\/]/).map(encodeURIComponent).join('/')
 }
 
 // The function that writes a text of the model as `escape` does, then links its identifiers to the rows

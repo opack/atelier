@@ -289,7 +289,9 @@ L’historique de la page d’`atelier overview` (colonne « Historique » et «
 - **Adresses** : atelier ne lit aucune adresse de git, et réduit une adresse de forme courante trouvée dans un nom d’auteur à sa partie avant « @ ». Une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle. Le sujet d’un commit, la raison d’un débrayage, le signataire et le verdict sont montrés tels qu’écrits.
 - **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
 - **Chantiers masqués** : l’historique d’un chantier clos, livré ou abandonné se lit une fois sa ligne montrée, par la pastille de son état par exemple.
-- **Sans JavaScript** : la colonne « Historique » n’est pas montrée, seuls la période et « Sans chantier » se lisent.
+- **Sans JavaScript** : la colonne « Historique », période comprise, n’est pas montrée ; seul « Sans chantier » se lit.
+- **Favoris** : conservés par le navigateur (`localStorage`), sous une clé propre à l’emplacement de la page. Ils ne suivent ni un autre navigateur, ni un autre poste, ni une page écrite ailleurs, et disparaissent avec les données de navigation. Un navigateur qui refuse le stockage ne les garde que jusqu’à la fermeture de la page.
+- **Liens « Revue » et « Bilan »** : ils mènent aux fichiers de la copie de travail ; une page déplacée ou copiée sur un autre poste les casse, et un fichier présent sur une autre branche seulement n’a pas de lien. Le navigateur montre le Markdown brut, ou propose de le télécharger.
 - **Commits sans chantier** : « Sans chantier » les liste tous, sans limite de nombre ni repli. Les réservations de numéros de la branche `atelier` n’y sont lues que si le dépôt connaît cette branche, et se reconnaissent à la seule forme de leur sujet. En compagnon, ceux des deux dépôts se mêlent sans que la page dise de quel dépôt vient chacun.
 
 ### Les arguments sous PowerShell et cmd

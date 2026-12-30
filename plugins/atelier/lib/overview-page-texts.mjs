@@ -85,6 +85,7 @@ export const TEXTS = {
     'invalid-epic-priority': (warning) => `Attention : epicPriority ${json(warning.value)} ignoré : une liste d’identifiants d’EPIC est attendue.`,
     // These entries cover the contract (FEAT-87 AC-5: one text per code of the *Warning types); the page shows the warnings of `problems` by problemsWarningMessage.
     'invalid-stale-days': PROBLEMS_WARNING_TEXTS['invalid-stale-days'],
+    'invalid-history-days': PROBLEMS_WARNING_TEXTS['invalid-history-days'],
     'worktree-other-volume': PROBLEMS_WARNING_TEXTS['worktree-other-volume'],
     'unknown-epic': (warning) => `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`,
   },
@@ -118,10 +119,10 @@ export const TEXTS = {
   sectionUnavailable: (reason) => `Section non disponible : ${reason}`,
   // What the bars of the two tables share.
   filters: {
-    all: 'Tous',
     search: 'Recherche',
     reset: 'Réinitialiser',
-    choices: 'Liste des chantiers',
+    choices: 'Liste des choix',
+    fieldButton: (label) => `Filtre « ${label} »`,
     shown: 'Lignes affichées :',
     outOf: (total) => `sur ${total}`,
   },
@@ -140,13 +141,19 @@ export const TEXTS = {
       progress: 'Avancement',
       causes: 'Causes',
       branch: 'Branche',
+      documents: 'Documents',
     },
+    favorites: 'Favoris',
+    favorite: (id) => `Favori : ${id}`,
     typeFilter: 'Type',
     itemField: VOCABULARY.epicPlan.columns.workItem,
     noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : choisir « ${STATES.done} », « ${STATES.delivered} » ou « ${STATES.abandoned} ».`,
   },
   awaitingDelivery: 'Clos (en attente de livraison)',
   shownIn: (location) => `(lu dans ${location})`,
+  readFrom: (location) => `Lu dans ${location}`,
+  // The documents of a work item that the page links to, by their key in the model, in the order shown.
+  documents: { review: VOCABULARY.review.heading, report: 'Bilan' },
   slice: (current, count) => `tranche ${current}/${count}${current > count ? ' (absente du plan)' : ''}`,
   readyUnavailable: (reason) => `Calcul des prêts non disponible : ${reason}`,
   // The table of the follow-ups.
@@ -158,6 +165,7 @@ export const TEXTS = {
       epic: 'EPIC',
       text: 'Texte',
       state: 'État',
+      by: 'Traitée par',
       created: 'Créée le',
     },
     originField: 'Chantier d’origine',

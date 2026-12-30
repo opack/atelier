@@ -4,7 +4,7 @@
 // `startTable` (overview-table-script.mjs).
 
 import { rowAnchor } from './overview-page-links.mjs'
-import { bulletList, countersHtml, filterBarHtml, identifier, identifierChoices, identifierRanks, identifiersCell, rowHtml, tableHtml, titledChoices, workItemsAttribute } from './overview-page-table.mjs'
+import { bulletList, columnFilterHtml, countersHtml, epicField, epicsAttribute, filterBarHtml, identifier, identifierRanks, identifiersCell, rowHtml, tableHtml, titledChoices, workItemsAttribute } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { GROUPS } from './overview-page-work-items.mjs'
 import { followUpReference } from './relations.mjs'
@@ -27,6 +27,7 @@ const COLUMNS = [
   { key: 'epic', cell: (followUp, { link }) => ({ ...identifiersCell(followUp.epics, link), tieValue: followUp.lot }), centered: true },
   { key: 'text', cell: (followUp, { link }) => ({ html: link(followUp.text), searched: true }) },
   { key: 'state', cell: stateCell, centered: true },
+  { key: 'by', cell: citersCell, sortKeys: ['number', 'id'], centered: true },
   { key: 'created', cell: createdCell, centered: true },
 ]
 
@@ -58,24 +59,27 @@ function createdCell({ closedAt }, { e }) {
   return { html: `<span class="date">${e(closedAt || TEXTS.followUps.dateUnknown)}</span>`, sortValue: Number.isNaN(time) ? null : time }
 }
 
-// A state as the table of the work items shows it, with the same colors.
-function pill(state, e) {
-  return `<span class="pill state-${e(state)}">${e(textOf(TEXTS.followUps.states, state) ?? state)}</span>`
+// The state, in a pill as the table of the work items shows it, with the same colors.
+function stateCell({ state }, { e }) {
+  const text = textOf(TEXTS.followUps.states, state) ?? state
+
+  return { html: `<span class="pill state-${e(state)}">${e(text)}</span>`, sortValue: STATE_ORDER.indexOf(state) }
 }
 
-// The state, then the work item that resumes the follow-up; with several, a list where each has its state.
-function stateCell({ state, by }, { e, link }) {
-  const citers = by.length > 1
-    ? bulletList(by.map((citer) => `${identifier(citer.id, link)} ${pill(citer.state, e)}`))
-    : by.map((citer) => identifier(citer.id, link)).join('')
+// The work items that resume the follow-up, sorted by the first one; a list when there are several.
+function citersCell({ by }, { link }) {
+  const citers = by.map((citer) => identifier(citer.id, link))
+  const html = citers.length > 1 ? bulletList(citers) : citers.join('')
+  const sortValues = by.length ? identifierRanks(by[0].id) : { number: null, id: null }
 
-  return { html: `${pill(state, e)} ${citers}`, sortValue: STATE_ORDER.indexOf(state) }
+  return { html, sortValues }
 }
 
-function row(followUp, writers) {
+function row(followUp, titles, writers) {
   const { e } = writers
   const workItem = workItemsAttribute([[followUp.origin, followUp.originTitle]], e)
-  const attributes = `id="${e(rowAnchor(followUp.id))}" class="state-${e(followUp.state)}" data-row ${workItem} data-filter-epic="${e(followUp.epics.join(' '))}" data-filter-state="${e(followUp.state)}"`
+  const epics = epicsAttribute(followUp.epics, titles, e)
+  const attributes = `id="${e(rowAnchor(followUp.id))}" class="state-${e(followUp.state)}" data-row ${workItem} ${epics} data-filter-state="${e(followUp.state)}"`
 
   return rowHtml(followUp, COLUMNS, attributes, writers)
 }
@@ -88,15 +92,16 @@ function stateCounters(followUps, e) {
   return countersHtml({ key: 'state', label: TEXTS.followUps.columns.state, choices, values, colors: 'state' }, e)
 }
 
-// The field of the origin proposes the origins present, by number, each with its title; the list, the EPICs
-// present, by number.
-function filterControls(followUps) {
+// The fields of the headers, by column key: that of the origin proposes the origins present, by number, each
+// with its title; « EPIC », the EPICs of the rows.
+function headerFields(followUps, titles, e) {
   const originTitles = new Map(followUps.map((followUp) => [followUp.origin, followUp.originTitle]))
-  const epics = identifierChoices(followUps.flatMap((followUp) => followUp.epics))
+  const originField = { key: 'origin', kind: 'workItem', label: TEXTS.followUps.originField, choices: titledChoices(originTitles) }
+  const epics = followUps.flatMap((followUp) => followUp.epics)
 
   return {
-    workItemField: { key: 'origin', label: TEXTS.followUps.originField, choices: titledChoices(originTitles) },
-    lists: [{ key: 'epic', label: TEXTS.followUps.columns.epic, choices: epics }],
+    id: columnFilterHtml(originField, e),
+    epic: columnFilterHtml(epicField('origin-epic', epics, titles, TEXTS.followUps.columns.epic), e),
   }
 }
 
@@ -114,10 +119,12 @@ function withOrigins({ followUps, workItems }) {
 function table(model, writers) {
   const { e } = writers
   const followUps = withOrigins(model)
-  const rows = followUps.map((followUp) => row(followUp, writers))
-  const controls = stateCounters(followUps, e) + filterBarHtml(filterControls(followUps), e)
+  const titles = new Map(model.workItems.map((item) => [item.id, item.title]))
+  const rows = followUps.map((followUp) => row(followUp, titles, writers))
+  const controls = stateCounters(followUps, e) + filterBarHtml({}, e)
+  const extras = headerFields(followUps, titles, e)
 
-  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, noResult: TEXTS.followUps.noResult }, e)
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, extras, noResult: TEXTS.followUps.noResult }, e)
 }
 
 // The content of the section: its heading gives the number of follow-ups.
