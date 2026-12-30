@@ -190,7 +190,7 @@ describe('page of the overview: filters of the work items', () => {
     assertShown(table, ['FIX-21', 'FEAT-20', 'FEAT-23'])
   })
 
-  it('« Effacer les critères ci-dessus » libère les compteurs et vide la recherche, et garde le champ de l’en-tête et le tri [FEAT-143 AC-9]', () => {
+  it('« Effacer les filtres » libère les compteurs et vide la recherche, et garde le champ de l’en-tête et le tri [FEAT-143 AC-9]', () => {
     const table = openWorkItems(MODEL)
     table.typeIn('EPIC', 'EPIC-2')
     table.sortBy('Titre')

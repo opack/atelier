@@ -179,7 +179,7 @@ describe('page of the overview: mark of a column that filters', () => {
     }
   })
 
-  it('gardé par « Effacer les critères ci-dessus », le champ marque toujours son bouton ; vidé par un lien suivi vers une ligne masquée, il ne le marque plus [FEAT-151 AC-39]', () => {
+  it('gardé par « Effacer les filtres », le champ marque toujours son bouton ; vidé par un lien suivi vers une ligne masquée, il ne le marque plus [FEAT-151 AC-39]', () => {
     const { table } = openColumn(COLUMNS[0])
     const buttons = ['Identifiant', 'EPIC'].map(table.filterButton)
     const namesWithoutFilter = buttons.map(accessibleName)
@@ -196,5 +196,19 @@ describe('page of the overview: mark of a column that filters', () => {
     assert.deepEqual(table.shownIds(), ['FEAT-20', 'FEAT-21', 'EPIC-7'])
     assert.deepEqual(buttons.map(isMarked), [false, false])
     assert.deepEqual(buttons.map(accessibleName), namesWithoutFilter)
+  })
+
+  it('vidé par « Effacer les tris », le champ ne marque plus son bouton, qui retrouve son nom, et n’a plus de croix [FEAT-151 AC-51]', () => {
+    for (const place of COLUMNS) {
+      const { table, button } = openColumn(place)
+      const nameWithoutFilter = accessibleName(button)
+
+      table.typeIn(place.label, place.typed)
+      assert.equal(isMarked(button), true, place.column)
+
+      table.clearSorts()
+      assert.deepEqual([isMarked(button), accessibleName(button)], [false, nameWithoutFilter], place.column)
+      assert.equal(isShown(table.choicesOf(place.label).cross()), false, place.column)
+    }
   })
 })

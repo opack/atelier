@@ -238,23 +238,41 @@ describe('page of the overview: the sub-tabs of « Incohérences »', () => {
 describe('page of the overview: what the page says of itself', () => {
   const generatedModel = (fields) => ({ ...MODEL, generatedAt: '2026-12-09T08:15:00.000Z', ...fields })
 
-  it('la date de génération de la page, son mode et sa branche de référence se lisent dans « À propos », qui ne montre rien d’autre, et dans aucun autre onglet [FEAT-151 AC-24]', () => {
+  it('la date de génération de la page, son mode et sa branche de référence se lisent dans le tableau d’« À propos », qui ne montre rien d’autre, chacun nommé par un en-tête de ligne [FEAT-151 AC-24]', () => {
+    const HEADINGS = [/génér/i, /^mode/i, /branche de référence/i]
+    const DATE = /^2026-12-09 08:15 UTC$/
     const EXAMPLES = [
-      { fields: {}, mode: 'Mode : projet', reference: 'Branche de référence : origin/main' },
-      { fields: { mode: 'companion', referenceBranch: null }, mode: 'Mode : compagnon', reference: 'Aucune branche de référence' },
+      { fields: {}, values: [DATE, /^projet$/i, /^origin\/main$/] },
+      { fields: { mode: 'companion', referenceBranch: null }, values: [DATE, /^compagnon$/i, /^aucune/i] },
     ]
 
-    for (const { fields, mode, reference } of EXAMPLES) {
-      const document = openPage(generatedModel(fields))
-      const tabs = tabsReader(document)
-      const facts = ['Généré le 2026-12-09 08:15 UTC', mode, reference]
+    for (const { fields, values } of EXAMPLES) {
+      const tabs = tabsReader(openPage(generatedModel(fields)))
+      const about = tabs.sectionOf('À propos')
+      const rows = [...about.querySelectorAll('table tr')]
+      assert.equal(rows.length, values.length, about.textContent)
 
-      for (const name of NAMES) {
-        tabs.open(name)
-        const pageText = shownText(document.querySelector('body'))
-        assert.deepEqual(facts.filter((fact) => pageText.includes(fact)), name === 'À propos' ? facts : [], name)
+      for (const [index, row] of rows.entries()) {
+        const [heading, value, ...others] = [...row.querySelectorAll('th, td')]
+        assert.deepEqual([heading.localName, heading.getAttribute('scope'), value.localName, others.length], ['th', 'row', 'td', 0])
+        assert.match(heading.textContent, HEADINGS[index])
+        assert.match(value.textContent, values[index])
       }
-      assert.equal(shownText(tabs.sectionOf('À propos')), facts.join(' '))
+
+      tabs.open('À propos')
+      assert.equal(shownText(about), rows.map(shownText).join(' '))
+    }
+  })
+
+  it('aucun autre onglet ne montre la date de génération, le mode ni la branche de référence [FEAT-151 AC-24]', () => {
+    const facts = ['2026-12-09 08:15', 'compagnon', 'origin/main']
+    const document = openPage(generatedModel({ mode: 'companion' }))
+    const tabs = tabsReader(document)
+
+    for (const name of NAMES) {
+      tabs.open(name)
+      const pageText = shownText(document.querySelector('main'))
+      assert.deepEqual(facts.filter((fact) => pageText.toLowerCase().includes(fact)), name === 'À propos' ? facts : [], name)
     }
   })
 

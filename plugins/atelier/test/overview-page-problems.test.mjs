@@ -227,6 +227,12 @@ describe('section « Incohérences » of the page: table of the halted work item
     }
   })
 
+  it('dans l’en-tête de « Chantier », « ID » précède « N° » [FEAT-151 AC-10]', () => {
+    const buttons = openSigned(true).sortButtons('Chantier')
+
+    assert.deepEqual(buttons.map((button) => button.textContent), ['ID', 'N°'])
+  })
+
   it('le champ de filtre de « Chantier » s’ouvre depuis son en-tête, restreint les lignes par l’identifiant ou le titre et marque son bouton [FEAT-151 AC-50]', () => {
     const table = openSigned(true)
     const button = table.filterButton('Chantier')

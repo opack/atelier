@@ -114,7 +114,7 @@ describe('page of the overview: the list of the field of a work item', () => {
     assert.equal(choices.isOpen(), false)
   })
 
-  it('ouverte par la flèche, elle suit ce que le champ contient, après un choix comme après « Effacer les critères ci-dessus », qui vide un champ placé au-dessus du tableau [FEAT-151 AC-30]', () => {
+  it('ouverte par la flèche, elle suit ce que le champ contient, après un choix comme après « Effacer les filtres », qui vide un champ placé au-dessus du tableau [FEAT-151 AC-30]', () => {
     const { document, table, choices } = open(RELATIONS)
 
     choices.type('feat-9')
@@ -258,7 +258,7 @@ describe('page of the overview: the cross of a field', () => {
     }
   })
 
-  it('elle suit le champ : montrée après un choix dans la liste, masquée quand « Effacer les critères ci-dessus » le vide [FEAT-151 AC-46]', () => {
+  it('elle suit le champ : montrée après un choix dans la liste, masquée quand « Effacer les filtres » le vide [FEAT-151 AC-46]', () => {
     const { table, choices } = open(RELATIONS)
 
     choices.pressArrow()

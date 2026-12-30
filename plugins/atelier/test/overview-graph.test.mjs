@@ -183,6 +183,15 @@ describe('relations in the page: lines of the graph and missing targets', () => 
     }
   })
 
+  it('chaque trait et son entrée de légende portent la classe de leur relation, qui les colore comme dans le tableau [FEAT-151 AC-52]', () => {
+    const relationClassOf = (attributes) => attributes.match(/\bclass="(?:[^"]*\s)?(relation-[\w-]+)/)?.[1]
+    // The drawn lines and those of the legend, whose styles tell the relations apart.
+    const classedStyles = [...svg.matchAll(/<line\b([^>]*)\/?>/gi)].map((match) => `${relationClassOf(match[1])}, trait ${styleOf(match[1])}`)
+    const expected = relationCodes().map((code) => `relation-${code}, trait ${legendStyles().get(TEXTS.relations[code])}`)
+
+    assert.deepEqual([...new Set(classedStyles)].sort(), expected.sort())
+  })
+
   it('le tableau des relations dit « (introuvable) » après une cible inconnue, et seulement après elle [FEAT-87 AC-6]', () => {
     const lines = tableLines(html)
     const missing = lines.filter((line) => line.includes('FEAT-99'))

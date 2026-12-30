@@ -231,9 +231,24 @@ function noteEffect(element, kind) {
   }
 }
 
+// Whether `element` is `ancestor` or is inside it.
+function isInside(element, ancestor) {
+  let current = element
+  while (current && current !== ancestor) {
+    current = current.parentNode
+  }
+  return current === ancestor
+}
+
+// As in a browser, what is taken out of the document, even to be put elsewhere in it, loses the focus. No event is
+// sent.
 function detach(node) {
   const siblings = node[INTERNAL].parent?.[INTERNAL].nodes
   if (siblings) {
+    const page = pageOf(node)
+    if (page?.focused && isInside(page.focused, node)) {
+      page.focused = null
+    }
     siblings.splice(siblings.indexOf(node), 1)
     node[INTERNAL].parent = null
   }

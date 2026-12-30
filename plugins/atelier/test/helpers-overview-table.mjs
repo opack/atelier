@@ -95,7 +95,8 @@ export function tableReader(document, firstColumn) {
   const suggestionField = (label) => only(inputs().filter((input) => isWorkItemField(input) && labelOf(input, section) === label), `champ à suggestions « ${label} »`)
   const counter = (label) => only(counters().filter((candidate) => candidate.label === label), `compteur « ${label} »`)
   const button = (text) => only(buttonsOutsideTable().filter((candidate) => textOf(candidate) === text), `bouton « ${text} »`)
-  const resetButton = () => button('Effacer les critères ci-dessus')
+  const resetButton = () => button('Effacer les filtres')
+  const clearSortsButton = () => button('Effacer les tris')
 
   function assertColumn(column) {
     assert.ok(headers.has(column), `colonne « ${column} » absente : ${[...headers.keys()].join(' | ')}`)
@@ -170,6 +171,7 @@ export function tableReader(document, firstColumn) {
     counters,
     counter,
     resetButton,
+    clearSortsButton,
     sortButtons,
     filterButton,
     searchField,
@@ -202,6 +204,7 @@ export function tableReader(document, firstColumn) {
     sortBy: gesture((column, key) => click(sortButton(column, key))),
     clickCounter: gesture((label) => click(counter(label).button)),
     reset: gesture(() => click(resetButton())),
+    clearSorts: gesture(() => click(clearSortsButton())),
     typeIn: gesture(typeIn),
     search: gesture((text) => typeText(searchField(), text)),
   }

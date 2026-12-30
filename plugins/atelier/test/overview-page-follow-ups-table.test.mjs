@@ -11,7 +11,7 @@ import { openPage, tableReader } from './helpers-overview-table.mjs'
 // overview-page-follow-ups-filters.test.mjs.
 
 const FIELDS = ['Chantier d’origine', 'EPIC']
-const SORT_BUTTONS = ['N°', 'ID', 'EPIC', 'Texte', 'État', 'N°', 'ID', 'Créée le']
+const SORT_BUTTONS = ['ID', 'N°', 'EPIC', 'Texte', 'État', 'ID', 'N°', 'Créée le']
 
 const workItemsOf = (document) => tableReader(document, 'Identifiant')
 

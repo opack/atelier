@@ -190,7 +190,7 @@ describe('page of the overview: sort of the work items by a header', () => {
     ])
   })
 
-  it('seul le bouton de la clé du tri est annoncé comme actif ; une autre clé repart en croissant, une colonne sans choix de clé n’en laisse aucun, « Effacer les critères ci-dessus » le garde [FEAT-151 AC-10]', () => {
+  it('seul le bouton de la clé du tri est annoncé comme actif ; une autre clé repart en croissant, une colonne sans choix de clé n’en laisse aucun, « Effacer les filtres » le garde [FEAT-151 AC-10]', () => {
     const table = openTable([workItemOf('FEAT-1'), workItemOf('FEAT-2')])
     const identifierSort = () => [table.sorts()[COLUMNS.indexOf('Identifiant')], table.activeSorts()]
     const observed = [identifierSort()]
@@ -223,7 +223,7 @@ describe('page of the overview: headers of the table of the work items', () => {
     const table = tableReader(openPage(model, { withScript: false }), 'Identifiant')
 
     assert.deepEqual([...table.headers.keys()], COLUMNS)
-    assert.deepEqual(COLUMNS.map((column) => buttonTexts(table.sortButtons(column))), [['Favoris'], ['N°', 'ID'], ...SORTED_COLUMNS.slice(2).map((column) => [column]), []])
+    assert.deepEqual(COLUMNS.map((column) => buttonTexts(table.sortButtons(column))), [['Favoris'], ['ID', 'N°'], ...SORTED_COLUMNS.slice(2).map((column) => [column]), []])
     assert.deepEqual(table.sorts(), COLUMNS.map(() => 'none'))
   })
 
@@ -232,7 +232,7 @@ describe('page of the overview: headers of the table of the work items', () => {
       const table = tableReader(openPage(model, { withScript }), 'Identifiant')
       const disabledButtons = COLUMNS.flatMap(table.sortButtons).filter((button) => button.disabled)
 
-      assert.deepEqual(buttonTexts(disabledButtons), withScript ? [] : ['Favoris', 'N°', 'ID', ...SORTED_COLUMNS.slice(2)])
+      assert.deepEqual(buttonTexts(disabledButtons), withScript ? [] : ['Favoris', 'ID', 'N°', ...SORTED_COLUMNS.slice(2)])
     }
   })
 })

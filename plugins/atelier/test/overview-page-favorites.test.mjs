@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { click } from './helpers-overview-dom.mjs'
+import { click, clickWithMouse } from './helpers-overview-dom.mjs'
 import { accessibleName } from './helpers-overview-history.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
@@ -193,20 +193,43 @@ describe('page of the overview: column of the favorites', () => {
     }
   })
 
-  it('mettre ou retirer une étoile ne déplace aucune ligne ; le tri suivant en tient compte [FEAT-151 AC-45]', () => {
+  it('trié par favoris, dans un sens comme dans l’autre, le tableau replace aussitôt la ligne d’une étoile mise ou retirée, et l’étoile garde le focus [FEAT-151 AC-45]', () => {
+    const table = open()
+    // The mouse gives the focus to the star that it presses.
+    function assertMoved(id, ids) {
+      clickWithMouse(table.starOf(id))
+      assert.deepEqual(table.shownIds(), ids, `étoile de ${id}`)
+      assert.ok(table.section.ownerDocument.activeElement === table.starOf(id), `focus sorti de l’étoile de ${id}`)
+    }
+
+    table.sortBy(COLUMN)
+    assertMoved('FEAT-22', ['FEAT-22', 'FEAT-20', 'FEAT-21'])
+    assertMoved('FEAT-21', ['FEAT-21', 'FEAT-22', 'FEAT-20'])
+    assertMoved('FEAT-22', ['FEAT-21', 'FEAT-20', 'FEAT-22'])
+
+    table.sortBy(COLUMN)
+    assertMoved('FEAT-20', ['FEAT-22', 'FEAT-20', 'FEAT-21'])
+    assertMoved('FEAT-21', ['FEAT-21', 'FEAT-22', 'FEAT-20'])
+
+    table.sortBy(COLUMN)
+    assert.deepEqual(table.shownIds(), SHOWN_AT_OPENING, 'ordre par défaut')
+  })
+
+  it('sans tri ou sous un autre tri, mettre ou retirer une étoile ne déplace aucune ligne ; le tri par favoris suivant en tient compte [FEAT-151 AC-45]', () => {
     const table = open()
 
     table.pressStar('FEAT-22')
     assert.deepEqual(table.shownIds(), SHOWN_AT_OPENING, 'avant tout tri')
 
-    table.sortBy(COLUMN)
-    assert.deepEqual(table.shownIds(), ['FEAT-22', 'FEAT-20', 'FEAT-21'])
+    table.sortBy('Titre')
+    const sortedByTitle = ['FEAT-22', 'FEAT-21', 'FEAT-20']
+    assert.deepEqual(table.shownIds(), sortedByTitle)
     table.pressStar('FEAT-22')
     table.pressStar('FEAT-21')
-    assert.deepEqual(table.shownIds(), ['FEAT-22', 'FEAT-20', 'FEAT-21'], 'étoiles changées, tableau trié')
+    assert.deepEqual(table.shownIds(), sortedByTitle, 'étoiles changées, tableau trié par titre')
 
     table.sortBy(COLUMN)
-    assert.deepEqual(table.shownIds(), ['FEAT-20', 'FEAT-22', 'FEAT-21'])
+    assert.deepEqual(table.shownIds(), ['FEAT-21', 'FEAT-20', 'FEAT-22'])
   })
 })
 
@@ -264,7 +287,7 @@ describe('page of the overview: counter of the favorites', () => {
     assert.equal(table.counter(FAVORITES).button.disabled, true)
   })
 
-  it('« Effacer les critères ci-dessus » libère la pastille et garde les étoiles [FEAT-151 AC-44]', () => {
+  it('« Effacer les filtres » libère la pastille et garde les étoiles [FEAT-151 AC-44]', () => {
     const table = openWithFavorites()
 
     table.clickCounter(FAVORITES)

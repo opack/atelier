@@ -111,6 +111,13 @@ describe('popup of an identifier: what it says of a work item', () => {
     assertContent(open().hoverRow('FEAT-20'), CONTENT['FEAT-20'])
   })
 
+  it('chaque cause d’un chantier bloqué y est sur sa propre ligne [FEAT-151 AC-54]', () => {
+    const popup = open().hoverRow('FEAT-20')
+    const causes = popup.querySelector('[data-popup-column="causes"] dd').textContent
+
+    assert.deepEqual(causes.split('\n').map((line) => line.trim()), CONTENT['FEAT-20'].Causes)
+  })
+
   it('un chantier en cours montre son avancement ; un chantier illisible, sa mention [FEAT-143 AC-15]', () => {
     const unreadable = workItemOf('FEAT-24', {
       title: 'Bandeau',

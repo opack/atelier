@@ -142,14 +142,14 @@ describe('window of the history set by the project', () => {
       ignoredSetting: /historyDays (\S+) ignoré/.exec(problems)?.[1],
     }
   }
-  const BY_DEFAULT = { historyDays: 90, activeDaysAgo: [10, 60], header: 'Historique 90 jours', unattachedDays: 90, ignoredSetting: undefined }
+  const BY_DEFAULT = { historyDays: 90, activeDaysAgo: [10, 60], header: 'Historique (90 derniers jours)', unattachedDays: 90, ignoredSetting: undefined }
 
   it('90 jours sans réglage, sinon le nombre de jours de historyDays : actions, en-tête de la colonne et phrase de « Sans chantier » [FEAT-151 AC-42]', () => {
     assert.deepEqual(readHistory({}), BY_DEFAULT)
     assert.deepEqual(readHistory({ historyDays: 180 }), {
       historyDays: 180,
       activeDaysAgo: [10, 60, 120],
-      header: 'Historique 180 jours',
+      header: 'Historique (180 derniers jours)',
       unattachedDays: 180,
       ignoredSetting: undefined,
     })

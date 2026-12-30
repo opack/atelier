@@ -80,7 +80,7 @@ describe('history of the page: a window set by the project', () => {
     const fields = { historyDays: 180, since: '2026-06-11T18:30:00.000Z', unattachedCommits: [TOOLING_COMMIT] }
     const { shown, onHover } = windowInHeader(fields)
 
-    assert.equal(shown, 'Historique 180 jours')
+    assert.equal(shown, 'Historique (180 derniers jours)')
     assertInOrder(onHover, ['2026-06-11', '2026-12-08'])
     assert.ok(unattachedText(pageOf(fields)).includes(UNATTACHED.replace('90', '180')), unattachedText(pageOf(fields)))
   })
@@ -259,7 +259,7 @@ describe('history of the page: incomplete history, merges not available', () => 
       assert.equal(ABOUT_HISTORY.test(aboveTable), mentions.length > 0, aboveTable)
 
       const { shown, onHover } = windowInHeader(fields)
-      assert.equal(shown, 'Historique 90 jours')
+      assert.equal(shown, 'Historique (90 derniers jours)')
       assertInOrder(onHover, ['2026-09-09', '2026-12-08'])
     }
     assert.equal(textAboveTable(pageOf()), textAboveTable(pageOf({ workItems })), 'texte différent avec et sans action')

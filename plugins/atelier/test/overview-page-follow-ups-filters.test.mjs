@@ -90,7 +90,7 @@ describe('page of the overview: filters of the follow-ups', () => {
     assert.equal(table.saysNoResult(), false)
   })
 
-  it('« Effacer les critères ci-dessus » libère les compteurs et vide la recherche, et garde les champs des en-têtes et le tri [FEAT-143 AC-12]', () => {
+  it('« Effacer les filtres » libère les compteurs et vide la recherche, et garde les champs des en-têtes et le tri [FEAT-143 AC-12]', () => {
     const table = openFollowUps()
 
     table.sortBy('Suite', 'N°')

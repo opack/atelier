@@ -5,7 +5,7 @@ import { openPage, tableReader } from './helpers-overview-table.mjs'
 
 // The table of the relations of the overview page, used as a reader does on the generated page: its rows, its
 // sort, its filters and its search. Which relations it holds, and the graph under it: overview-graph.test.mjs;
-// its links: overview-page-links.test.mjs.
+// its links: overview-page-links.test.mjs. The colors themselves are checked in a browser.
 
 const WORK_ITEM = 'Chantier'
 const RELATION = 'Relation'
@@ -101,6 +101,58 @@ describe('page of the overview: table of the relations', () => {
       assert.deepEqual(table.activeSorts(), [button])
     }
   })
+
+  it('dans l’en-tête de chacun des deux chantiers, « ID » précède « N° » [FEAT-151 AC-10]', () => {
+    const table = openRelations()
+
+    for (const column of [WORK_ITEM, LINKED_WORK_ITEM]) {
+      assert.deepEqual(table.sortButtons(column).map((button) => button.textContent), ['ID', 'N°'], column)
+    }
+  })
+})
+
+describe('page of the overview: colors of the relations', () => {
+  const CODES = ['parent', 'depends-on', 'origin', 'replaces']
+
+  // The code of the relation whose class colors `element`: its own, or that of the nearest element around it.
+  function coloringRelation(element) {
+    let current = element
+    while (current) {
+      const [, code] = /(?:^|\s)relation-([\w-]+)/.exec(current.getAttribute('class') ?? '') ?? []
+      if (code) {
+        return code
+      }
+      current = current.parentNode
+    }
+    return null
+  }
+
+  it('la pastille de filtre, la ligne et la pastille de la colonne « Relation » portent la classe de leur relation, qui se lit aussi en mots [FEAT-151 AC-52]', () => {
+    const table = openRelations()
+    const counters = table.counters().map(({ label, button }) => [label, coloringRelation(button)])
+    const rows = [...table.section.querySelectorAll('tbody tr')]
+    const pills = [...table.section.querySelectorAll('tbody .pill')]
+
+    assert.deepEqual(Object.fromEntries(counters), { 'A pour parent': 'parent', 'Dépend de': 'depends-on', 'A pour origine': 'origin', Remplace: 'replaces' })
+    assert.deepEqual(rows.map(coloringRelation), RELATIONS.map(({ relation }) => relation))
+    assert.deepEqual(pills.map((pill) => [pill.textContent, coloringRelation(pill)]), ALL_ROWS.map(([, words], index) => [words, RELATIONS[index].relation]))
+  })
+
+  // The values that `style` gives to the custom property `name` by the class of each relation, null without one.
+  const valuesByRelation = (style, name) => CODES.map((code) => {
+    const declaration = new RegExp(`\\.relation-${code}(?![\\w-])[^{}]*\\{[^{}]*${name}:([^;}]+)`)
+    return declaration.exec(style)?.[1].trim() ?? null
+  })
+
+  it('le style de la page donne à chaque relation une couleur de pastille et une couleur de ligne qu’aucune autre n’a [FEAT-151 AC-52]', () => {
+    const style = openPage(modelOf()).querySelector('style').textContent
+
+    for (const name of ['--pill', '--row']) {
+      const colors = valuesByRelation(style, name)
+      assert.deepEqual(CODES.filter((_, index) => colors[index] === null), [], `relation sans ${name}`)
+      assert.equal(new Set(colors).size, CODES.length, `${name} : ${colors.join(', ')}`)
+    }
+  })
 })
 
 describe('page of the overview: filters of the relations', () => {
@@ -144,7 +196,7 @@ describe('page of the overview: filters of the relations', () => {
     ])
   })
 
-  it('le filtre par relation, la recherche et le champ « Chantier » se cumulent ; « Effacer les critères ci-dessus » rend toutes les lignes [FEAT-151 AC-27]', () => {
+  it('le filtre par relation, la recherche et le champ « Chantier » se cumulent ; « Effacer les filtres » rend toutes les lignes [FEAT-151 AC-27]', () => {
     const byRelation = (table) => table.clickCounter('Dépend de')
     const byWords = (table) => table.search('feat')
     const byOtherWords = (table) => table.search('tec')

@@ -283,27 +283,6 @@ describe('page of the overview: table of the work items', () => {
     assert.ok(workItemCell(html, 'FEAT-24', 'Avancement').includes('5/4 (absente du plan)'))
     assert.ok(!workItemCell(html, 'FEAT-20', 'Avancement').includes('absente du plan'))
   })
-
-  it('chaque cause en phrase dans la ligne du chantier bloqué, sans code de cause ni de raison [FEAT-87 AC-5]', () => {
-    const causes = [
-      { cause: 'not-found', dependency: 'FEAT-90' },
-      { cause: 'abandoned', dependency: 'FEAT-91', status: 'abandoned' },
-      { cause: 'not-done', dependency: 'FEAT-92', status: 'signed' },
-      { cause: 'not-in-base', dependency: 'FEAT-93', status: 'done', branches: ['feat/FEAT-93-z'], uncommitted: true },
-      { cause: 'base-unavailable', branch: 'epic/EPIC-7-w', reason: 'missing' },
-      { cause: 'base-unavailable', branch: 'epic/EPIC-8-v', reason: 'diverged' },
-    ]
-    const html = pageOf([inState('ready', 'FEAT-50'), inState('blocked', 'FEAT-51', { causes })])
-
-    assert.equal(workItemCell(html, 'FEAT-50', 'Causes'), '')
-    const text = workItemCell(html, 'FEAT-51', 'Causes')
-    for (const expected of ['FEAT-90', 'FEAT-91', 'FEAT-92', 'FEAT-93', 'feat/FEAT-93-z', 'epic/EPIC-7-w', 'epic/EPIC-8-v']) {
-      assert.ok(text.includes(expected), `« ${expected} » absent des causes : ${text}`)
-    }
-    for (const code of ['not-found', 'not-done', 'not-in-base', 'base-unavailable', 'missing', 'diverged', 'uncommitted']) {
-      assert.ok(!text.includes(code), `code « ${code} » affiché au lieu d’une phrase`)
-    }
-  })
 })
 
 // Visible text above the table of the work items, in the page of a model with the given ready section.

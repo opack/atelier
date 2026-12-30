@@ -8,9 +8,9 @@ import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { openPage, openWorkItems, tableReader } from './helpers-overview-table.mjs'
 
 // What the tables of the overview page share, used as a reader does on the generated page: the counters above
-// them, which filter by state, by type or by relation, the link that clears what filters above a table, and their
-// centered columns. What is proper to a table is in its own file. How a counter and a centered column look is
-// checked in a browser.
+// them, which filter by state, by type or by relation, the links that clear what filters above a table and what is
+// set in its headers, and its centered columns. What is proper to a table is in its own file. How a counter and a
+// centered column look is checked in a browser.
 
 const DELIVERED = { status: 'done', step: 'done', closed: true }
 const READY = { state: 'ready', step: 'plan' }
@@ -66,7 +66,7 @@ function otherButtonsOf(table) {
 }
 
 describe('page of the overview: counters that filter a table', () => {
-  it('chaque tableau a un compteur par état, par type ou par relation, et « Effacer les critères ci-dessus » pour seul autre bouton ; celui des chantiers, un compteur des favoris [FEAT-151 AC-32, AC-36]', () => {
+  it('chaque tableau a un compteur par état, par type ou par relation, et « Effacer les filtres » puis « Effacer les tris » pour seuls autres boutons ; celui des chantiers, un compteur des favoris [FEAT-151 AC-32, AC-36]', () => {
     const EVERY_STATE = ['Abandonné', 'Bloqué', 'Brouillon', 'Clos', 'En cours', 'Livré', 'Prêt', 'Signé']
     const EXAMPLES = [
       { firstColumn: WORK_ITEMS, counters: ['★ Favoris', ...EVERY_STATE, 'EPIC', 'FEAT', 'FIX', 'TEC'] },
@@ -79,11 +79,11 @@ describe('page of the overview: counters that filter a table', () => {
       const table = openTable(firstColumn)
 
       assert.deepEqual(table.counters().map(({ label }) => label).sort(), [...counters].sort(), firstColumn)
-      assert.deepEqual(otherButtonsOf(table), ['Effacer les critères ci-dessus'], firstColumn)
+      assert.deepEqual(otherButtonsOf(table), ['Effacer les filtres', 'Effacer les tris'], firstColumn)
     }
   })
 
-  it('deux compteurs d’un groupe montrent les lignes de l’un et de l’autre, en libérer un retire les siennes ; aucun choisi ou « Effacer les critères ci-dessus » ne filtre plus, et chacun est annoncé choisi ou non [FEAT-151 AC-32]', () => {
+  it('deux compteurs d’un groupe montrent les lignes de l’un et de l’autre, en libérer un retire les siennes ; aucun choisi ou « Effacer les filtres » ne filtre plus, et chacun est annoncé choisi ou non [FEAT-151 AC-32]', () => {
     const EXAMPLES = [
       { firstColumn: WORK_ITEMS, first: ['Prêt', ['FEAT-21', 'FIX-22']], second: ['Bloqué', ['FIX-23']], together: ['FEAT-21', 'FIX-22', 'FIX-23'] },
       { firstColumn: WORK_ITEMS, first: ['FEAT', ['FEAT-20', 'FEAT-21']], second: ['EPIC', ['EPIC-7']], together: ['FEAT-20', 'FEAT-21', 'EPIC-7'] },
@@ -225,9 +225,81 @@ describe('page of the overview: clearing what filters above a table', () => {
       table.search('zzz')
       const line = shownText(table.resetButton().parentNode)
 
-      assert.match(line, /^Lignes affichées : 0 sur \d+ Effacer les critères ci-dessus$/, firstColumn)
+      assert.match(line, /^Lignes affichées : 0 sur \d+ Effacer les filtres$/, firstColumn)
       assert.equal(isShown(openTable(firstColumn, { withScript: false }).resetButton()), false, firstColumn)
     }
+  })
+})
+
+describe('page of the overview: clearing the sort and the fields of the headers', () => {
+  const stale = [{ id: 'FEAT-20', lastCommitAt: '2026-11-20T10:00:00.000Z', stale: true }, { id: 'FEAT-21', code: 'branch-not-found' }]
+  const openHalted = () => tableReader(openPage(modelOf({ problems: { ...modelOf().problems, stale } })), 'Chantier')
+  const isOffered = (table) => isShownInSection(table.clearSortsButton())
+  const counter = (label) => (table) => table.clickCounter(label)
+  const search = (text) => (table) => table.search(text)
+  const field = (label, text) => (table) => table.typeIn(label, text)
+  // `above`: gestures that filter above the table and leave several rows.
+  const EXAMPLES = [
+    { open: () => openTable(WORK_ITEMS), sort: ['Identifiant', 'N°'], headerFields: ['Chantier', 'EPIC'], above: [counter('En cours'), search('epic')] },
+    { open: () => openTable(FOLLOW_UPS), sort: ['Suite', 'ID'], headerFields: ['Chantier d’origine', 'EPIC'], above: [counter('Ouverte'), search('fix')] },
+    { open: () => openTable(UNATTACHED), sort: ['Date'], headerFields: [], above: [counter('Hors chantier'), search('chore')] },
+    { open: () => openTable(RELATIONS), sort: ['Relation'], headerFields: [], above: [counter('Dépend de'), counter('Remplace'), field('Chantier', 'FIX-22')] },
+    { open: openHalted, sort: ['Dernier commit'], headerFields: ['Chantier'], above: [] },
+  ]
+
+  it('le lien n’est montré que s’il y a un tri ou un champ d’en-tête rempli ; rien de ce qui filtre au-dessus du tableau ne le montre [FEAT-151 AC-51]', () => {
+    for (const [index, { open, sort, headerFields, above }] of EXAMPLES.entries()) {
+      const table = open()
+      above.forEach((filter) => filter(table))
+      assert.equal(isOffered(table), false, `sans tri : exemple ${index + 1}`)
+
+      const offeredByClick = [1, 2, 3].map(() => {
+        table.sortBy(...sort)
+        return isOffered(table)
+      })
+      assert.deepEqual(offeredByClick, [true, true, false], `croissant, décroissant, par défaut : exemple ${index + 1}`)
+
+      for (const label of headerFields) {
+        const offeredByText = ['feat', ''].map((typed) => {
+          table.typeIn(label, typed)
+          return isOffered(table)
+        })
+        assert.deepEqual(offeredByText, [true, false], `champ « ${label} » rempli, puis vidé : exemple ${index + 1}`)
+      }
+    }
+  })
+
+  it('il rend l’ordre par défaut et vide les champs des en-têtes, garde tout ce qui filtre au-dessus du tableau, puis disparaît [FEAT-151 AC-51]', () => {
+    for (const [index, { open, sort, headerFields, above }] of EXAMPLES.entries()) {
+      // Ascending, then descending: one of the two may be the default order.
+      for (const clicks of [[sort], [sort, sort]]) {
+        const table = open()
+        above.forEach((filter) => filter(table))
+        const withoutSort = table.display()
+
+        clicks.forEach((button) => table.sortBy(...button))
+        headerFields.forEach((label) => table.typeIn(label, 'feat'))
+        table.clearSorts()
+        assert.deepEqual(table.display(), withoutSort, `exemple ${index + 1}, clics sur le tri : ${clicks.length}`)
+        assert.equal(isOffered(table), false, `exemple ${index + 1}, clics sur le tri : ${clicks.length}`)
+      }
+    }
+  })
+
+  it('il se lit sur la ligne du nombre de lignes affichées, après « Effacer les filtres » ; son texte au survol dit qu’il vide aussi les champs des en-têtes, quand il y en a ; sans le script, il n’est pas montré [FEAT-151 AC-51]', () => {
+    const NAME = 'Effacer les tris'
+
+    for (const [index, { open, sort, headerFields, above }] of EXAMPLES.entries()) {
+      const table = open()
+      above.forEach((filter) => filter(table))
+      table.sortBy(...sort)
+      const button = table.clearSortsButton()
+
+      const links = above.length > 0 ? `Effacer les filtres ${NAME}` : NAME
+      assert.match(shownText(button.parentNode), new RegExp(`^Lignes affichées : \\d+ sur \\d+ ${links}$`), `exemple ${index + 1}`)
+      assert.equal(/champ|filtre/i.test(button.getAttribute('title') ?? ''), headerFields.length > 0, `texte au survol : exemple ${index + 1}`)
+    }
+    assert.equal(isShown(openTable(WORK_ITEMS, { withScript: false }).clearSortsButton()), false)
   })
 })
 
@@ -309,7 +381,7 @@ describe('page of the overview: centered columns', () => {
   }
 
   it('les colonnes courtes de chaque tableau, en-têtes compris, et elles seules [FEAT-151 AC-21]', () => {
-    assertCentered(openTable(WORK_ITEMS), ['Favoris', 'Identifiant', 'EPIC', 'Lot', 'État'])
+    assertCentered(openTable(WORK_ITEMS), ['Favoris', 'Identifiant', 'EPIC', 'Lot', 'État', 'Historique'])
     assertCentered(openTable(FOLLOW_UPS), ['Suite', 'EPIC', 'État', 'Traitée par', 'Créée le'])
     assertCentered(openTable(UNATTACHED), ['Date', 'Type', 'Commit', 'Auteur'])
     assertCentered(openTable(RELATIONS), ['Chantier', 'Relation', 'Chantier lié'])
