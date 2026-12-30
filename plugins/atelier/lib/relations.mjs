@@ -148,6 +148,12 @@ export function headerOf(entry) {
   return entry?.here ?? entry?.branches[0]?.data ?? null
 }
 
+// Why the version headerOf gives cannot be read (see unreadableCause), or null.
+export function unreadableOf(entry) {
+  const facts = entry?.here ? entry.hereFacts : entry?.branches[0]?.facts
+  return facts?.unreadable ?? null
+}
+
 // Status in the current tree; null for a work item found only on other branches (not merged).
 export function statusHere(entry) {
   return entry?.here ? entry.here.status || 'draft' : null

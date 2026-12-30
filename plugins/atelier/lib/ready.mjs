@@ -129,7 +129,8 @@ function stateOf({ status, step, delivered, started, causesOf }) {
 // { states, report }. `states`: Map id → { state, causes }, EPIC included. `report`: { ready, blocked,
 // drafts, wip, warnings }, EPIC excluded (a warning may still name one).
 // - `index`: index of the known work items (buildWorkItemIndex) and `currentBranch`;
-// - `baseOf({ id, parent })` (parent: the one that fixes the base, or null): { ref } (a branch of
+// - `baseOf({ id, parent, header })` (parent: the one that fixes the base, or null; header: that of the
+//   shown version): { ref } (a branch of
 //   the index, or `currentBranch` for its committed version), { unavailable: { branch, reason } },
 //   or null when the base is unknown (a signed candidate is then `signed`, neither ready nor blocked,
 //   a draft has no cause);
@@ -169,7 +170,7 @@ export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = 
     const { step } = steps.get(id)
 
     const causesOf = () => {
-      const base = baseOf({ id, parent: parentsOf(index, id, own)[0] ?? null })
+      const base = baseOf({ id, parent: parentsOf(index, id, own)[0] ?? null, header: version.data })
       return base ? causesOn(id, base) : null
     }
     const started = hasStarted(version, step, idsNamedAsParent)

@@ -1,7 +1,7 @@
 // Header of a spec: the keys atelier knows, and what it cannot read in one.
 // Pure functions: no access to the disk, git or the environment.
 
-import { EPIC_DELIVERY_FIELD, EPIC_DELIVERY_VALUES, epicDeliveryProblem } from './integration.mjs'
+import { BRANCH_BASE_FIELD, EPIC_DELIVERY_FIELD, EPIC_DELIVERY_VALUES, epicDeliveryProblem } from './integration.mjs'
 import { languageMessage, languageProblem } from './language.mjs'
 import { RELATION_FIELDS } from './relations.mjs'
 import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
@@ -10,7 +10,7 @@ import { sliceProblem, WORK_ITEM_REVIEW } from './slices.mjs'
 // Every key atelier writes, proposes in a template or reads. A renamed or misspelled key is refused
 // rather than silently ignored.
 const KNOWN_KEYS = new Set([
-  'id', 'type', 'title', 'language', 'status', 'tdd', 'supervision', 'branch', 'source', EPIC_DELIVERY_FIELD,
+  'id', 'type', 'title', 'language', 'status', 'tdd', 'supervision', 'branch', 'source', EPIC_DELIVERY_FIELD, BRANCH_BASE_FIELD,
   'created_at', 'signed_by', 'signed_at', 'done_at',
   'tests_commit', 'reviewed_commit', 'reviewed_companion_commit',
   'slice', 'slice_base', 'last_slice', 'slice_tdd',

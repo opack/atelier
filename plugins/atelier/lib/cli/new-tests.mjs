@@ -44,7 +44,7 @@ function gitMessageOf(error) {
 // { start: { commit, origin }, mergeBase, warning } of the new tests of `workItem`, or throws a StartError.
 function testsStartOfWorkItem(projectRoot, config, workItem, vocabulary) {
   const base = workItemBaseOf(projectRoot, config, workItem)
-  const choice = baseRefChoiceOf(projectRoot, namedBaseFrom(projectRoot, base))
+  const choice = baseRefChoiceOf(projectRoot, namedBaseFrom(projectRoot, config, base))
   if (choice.error) {
     const reasons = { diverged: 'integration-diverged', missing: 'integration-missing' }
     throw new StartError(reasons[choice.reason] ?? choice.reason, choice.error)

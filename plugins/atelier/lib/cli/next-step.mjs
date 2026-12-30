@@ -21,7 +21,7 @@ import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, gitOutput, isAncestorOfHead, resolveConfig } from './common.mjs'
 import { renderProcessResult } from './docs.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { declaredBaseProblem, workItemBaseOf } from './integration.mjs'
+import { baseProblemOf, workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
@@ -166,7 +166,7 @@ export function readStatus(options) {
   }
   // Nothing is said for a closed work item: its base may have been deleted once delivered (ADR 0081).
   const baseProblem = base && !CLOSED_STATUSES.includes(workItem.spec.data.status)
-    ? declaredBaseProblem(projectRoot, base.declared)
+    ? baseProblemOf(projectRoot, config, base)
     : null
   if (baseProblem) {
     console.error(baseProblem)

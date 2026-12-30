@@ -2,13 +2,13 @@
 // its base branch.
 // Reads git (reference branch, refs, ancestry); the rules are in ../ready.mjs and ../integration.mjs.
 
-import { workItemBase, integrationRefChoice } from '../integration.mjs'
+import { headerDeclaredBase, workItemBase, integrationRefChoice } from '../integration.mjs'
 import { baseFallbackMessage, CONFIG_WARNING_CODES, configWarningMessage, formatReady, readyAnalysis } from '../ready.mjs'
 import { remoteRefusalMessage } from '../remote.mjs'
 import { isAncestor } from './common.mjs'
 import { remoteOfBranch, remotesOf, defaultBranchUnknownDetail } from './remote.mjs'
 import { referenceBranchRef } from './identifiers.mjs'
-import { declaredBaseProblem, projectDeclaredBase } from './integration.mjs'
+import { baseProblemOf, projectDeclaredBase } from './integration.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { warnUnreadable } from './language.mjs'
 
@@ -54,19 +54,23 @@ export function integrationResolver(projectRoot, refNames, branch, remotesGetter
   }
 }
 
-// Whether the base the project declares cannot be used, asked at the first candidate based on it and
-// said then on the standard error. Never in a companion project, whose base is the companion's branch.
-function unusableProjectBaseReader(projectRoot, config) {
-  let unusable
-  return () => {
-    if (unusable === undefined) {
-      const problem = config.mode === 'companion' ? null : declaredBaseProblem(projectRoot, projectDeclaredBase(config))
+// Whether a base (see workItemBase) cannot be used, asked once for each declaration or unreadable EPIC and
+// said then on the standard error.
+function unusableBaseReader(projectRoot, config) {
+  const judged = new Map()
+  return (base) => {
+    const source = base.unreadableEpic?.id ?? (base.declared && `${base.declared.key}\0${base.declared.value}`)
+    if (!source) {
+      return false
+    }
+    if (!judged.has(source)) {
+      const problem = baseProblemOf(projectRoot, config, base)
       if (problem) {
         console.error(`Attention : ${problem} Les chantiers basés sur elle ne sont pas jugés.`)
       }
-      unusable = Boolean(problem)
+      judged.set(source, Boolean(problem))
     }
-    return unusable
+    return judged.get(source)
   }
 }
 
@@ -84,21 +88,25 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
   const remoteByBranch = {}
   const warnings = []
   const integrationOf = integrationResolver(projectRoot, refNames, branch, () => remotes, remoteByBranch)
-  const projectBaseUnusable = unusableProjectBaseReader(projectRoot, config)
+  const isUnusable = unusableBaseReader(projectRoot, config)
+  const projectDeclared = projectDeclaredBase(config)
   // Base of a candidate: the integration branch of an ancestor EPIC, otherwise the reference branch
-  // (null when unknown, or when the base the project declares cannot be used: the candidate is not
-  // judged). In a companion project the base is the branch of the companion.
-  const baseOf = ({ id, parent }) => {
-    if (parent && config.mode !== 'companion') {
-      const base = workItemBase(index, parent, null)
+  // (null when unknown, or when the base of the candidate cannot be used: it is not judged). In a
+  // companion project the base is the branch of the companion.
+  const baseOf = ({ id, parent, header }) => {
+    if (config.mode !== 'companion') {
+      const base = workItemBase(index, parent, null, projectDeclared, headerDeclaredBase(header))
       if (base.epic) {
         return integrationOf(base.branch)
       }
       if (base.fallback) {
         warnings.push({ code: 'base-fallback', id, ...base.fallback })
       }
+      if (isUnusable(base)) {
+        return null
+      }
     }
-    return projectBaseUnusable() || !reference ? null : { ref: reference }
+    return reference ? { ref: reference } : null
   }
   if (!reference) {
     warnings.push({ code: 'no-reference-branch' })
