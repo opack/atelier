@@ -151,23 +151,24 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : provoquer un vrai appel lent, parce que le plan exclut toute attente réelle et que le test serait fragile sous Windows ; laisser ces deux règles à la seule revue.
 - Conséquence : les tests fixent trois fonctions internes, `deliveryProofs`, `unverifiableWarnings` et `proofsFromSimulations`. L'échéance de 10 s, la limite passée à chaque appel et un échec de git en cours de simulation (à dire `git-failed`, pas `timeout`) se contrôlent à la revue.
 
-## 2026-12-29 (Claude) : la base commune se calcule sur un seul graphe lu dans git
+## 2026-12-29 : la base commune se calcule sur un seul graphe lu dans git
 - Contexte : `git merge-base` demanderait un appel par chantier, ce qu'interdit l'ADR 0041. Un seul `rev-list --parents` donne le graphe, et le code y cherche la base ; les bases dont une autre descend sont écartées, sinon une branche qui a fusionné `main` partirait de trop loin.
 - Écarté : un appel par chantier.
 - Conséquence : avec plusieurs bases possibles (historiques croisés), une seule est retenue.
 
-## 2026-12-29 (Claude) : les mots des causes n'ont qu'une source
+## 2026-12-29 : les mots des causes n'ont qu'une source
 - Contexte : la page (tranche 2) et la sortie d'erreur disent les mêmes cinq causes.
 - Écarté : deux listes, qui divergeraient.
 - Conséquence : `UNVERIFIABLE_CAUSES`, dans `lib/delivery.mjs`, lue par `overview-page-texts.mjs`.
 
-## 2026-12-30 (Claude) : surapprentissage de la tranche 3
+## 2026-12-30 : surapprentissage de la tranche 3
 - Contexte : passage d'`overfit-checker`, sans bloquant ; deux corrections directes, OD2 et OD3.
-- OD2 : test ajouté (Claude, l'état présent de la branche de référence est toujours essayé, en dernier : un code livré après un renommage, un historique croisé ou une branche remise à jour restait « non prouvé »).
-- OD3 : corrigé (Claude, l'historique se lit depuis le plus ancien départ utile, pas depuis le premier commit : 100 000 commits et 40 chantiers dépassaient l'échéance). Limite : un seul chantier très ancien et jamais enregistré recule cette borne pour tous.
+- OD2 : test ajouté (l'état présent de la branche de référence est toujours essayé, en dernier : un code livré après un renommage, un historique croisé ou une branche remise à jour restait « non prouvé »).
+- OD3 : corrigé (l'historique se lit depuis le plus ancien départ utile, pas depuis le premier commit : 100 000 commits et 40 chantiers dépassaient l'échéance). Limite : un seul chantier très ancien et jamais enregistré recule cette borne pour tous.
 
 ## 2026-12-30 : un état sans histoire commune n'arrête plus les autres simulations (OD4)
 - Contexte : `merge-tree --stdin` s'arrête en entier sur un état passé sans ancêtre commun avec le commit revu (clone superficiel, historique importé) ; des chantiers livrés étaient « échec de git ».
 - Écarté : écarter ces états par le graphe, parce que c'est une règle de plus à maintenir ; documenter la limite, parce qu'un seul chantier masquerait toutes les livraisons.
 - Conséquence : `--allow-unrelated-histories` est passé à la simulation. Un faux « Livré » reste possible, très improbable : l'état sans lien contient déjà tous les fichiers du chantier et il n'y manque qu'une suppression.
 - OD4 : test ajouté.
+- Second passage, après les corrections : aucun point.

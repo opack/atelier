@@ -8,8 +8,8 @@ Un domaine « livraison » : la règle, pure, dans `lib/delivery.mjs`, les comma
 - **Preuve** : dans `commandOverview`, après `fetchRemote` et la lecture des refs du projet, avec un nombre d'appels git constant (ADR 0041) :
   1. choisir les chantiers (compagnon, `done`, sans `delivered_at`, avec du code à livrer) ; aucun : aucun appel git ;
   2. lire en groupe les commits revus, les bases communes et les fichiers de chaque chantier ; un commit revu déjà dans l'historique de la référence est livré sans simulation ;
-  3. retenir les états de la branche de référence sur la chaîne des premiers parents, hors ancêtres du commit revu, qui touchent un fichier du chantier et où tous ses fichiers ont été touchés au moins une fois depuis la base ;
-  4. simuler par `git merge-tree --stdin` en deux lots : le premier état de chaque chantier, puis les autres pour les seuls chantiers pas encore prouvés. Prouvé si l'arbre obtenu est celui de l'état.
+  3. retenir les états de la branche de référence sur la chaîne des premiers parents, hors ancêtres du commit revu, qui touchent un fichier du chantier et où tous ses fichiers ont été touchés au moins une fois depuis la base, et toujours l'état présent, en dernier (OD2) ; l'historique se lit depuis le plus récent état que tous les commits revus contiennent (OD3) ;
+  4. simuler par `git merge-tree --stdin --allow-unrelated-histories` (OD4) en deux lots : le premier état de chaque chantier, puis les autres pour les seuls chantiers pas encore prouvés. Prouvé si l'arbre obtenu est celui de l'état.
 - **Échéance** : 10 s pour toute la preuve, passée en paramètre ; les simulations déjà rendues comptent, le reste est « non vérifiable ».
 - **Commits absents** : `git fetch` par hash, sans référence créée ; un hash refusé et cité dans l'erreur est écarté, le reste redemandé, 8 demandes au plus. Pas de demande si `fetchRemote` a échoué.
 
