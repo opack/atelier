@@ -107,9 +107,9 @@ export function isRowShown(row, display, helpers) {
 // `[data-work-item-field]`, which keeps the rows that name the asked work item in `data-work-items`, search
 // `[data-search]` and button `[data-reset]`. A table may have no list and no field. Each counter gives the
 // number of rows that it would show. The filter bar `[data-filters]` and the buttons, inactive without this
-// script, are activated. A link to a row of the table (`#` and its id), from anywhere in the document or from the address of
-// the page, shows the row, brings it to the screen and gives it the class `reached`. `helpers`: the functions
-// exported by this module.
+// script, are activated. A link to a row of the table (`#` and its id), from anywhere in the document or from
+// the address of the page, shows the row, brings it to the screen and gives it the class `reached`. `helpers`:
+// the functions exported by this module.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
   const selects = [...element.querySelectorAll('[data-filter]')]
