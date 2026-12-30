@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: 
 adrs_reviewed: 0077
 tests_reviewed_at: 2026-12-30
-tests_commit: 
+tests_commit: 0263b46
 slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
@@ -205,3 +205,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-20, AC-27 : une saisie en forme d'identifiant redevient exacte dans le tableau (« feat-11 » ne montre pas FEAT-111) ; la liste du champ, elle, propose toujours les identifiants qui commencent ainsi.
   - AC-31 : un commit dont le message commence par `[<ID>]` rejoint l'historique de ce chantier, même hors de `commitFormat` ; 7 des 9 lignes « Hors chantier » de ce dépôt étaient dans ce cas.
 - 2026-12-30 : tests rouverts (gel quitté : 8e895f9) : RD23 à RD25, AC-20, AC-27, AC-28, AC-31 : troisième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
+- 2026-12-30 : tests regelés : 0263b46
