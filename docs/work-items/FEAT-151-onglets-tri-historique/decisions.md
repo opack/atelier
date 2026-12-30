@@ -407,3 +407,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD59 : la ligne se replace quand la valeur triée a changé, ce que seuls les favoris font ; écarté : nommer la colonne des favoris dans la brique commune des tableaux.
 - RD62 : une pointe de flèche par relation, `context-stroke` n'étant pas pris en charge partout ; la légende du graphe suit les couleurs forcées, où elle était illisible.
 - `overview-table-script.mjs` tient en 400 lignes juste : le prochain ajout demandera une scission.
+
+## 2026-12-30 (Claude) : formes de la huitième série d'ajustements
+- RD67 : « Ouverts » est une pastille du groupe des états, exclusive des autres ; écarté : choisir d'office les cinq états ouverts, qui demanderait plusieurs clics pour n'en voir qu'un, et montrer les clos à l'ouverture, liste qui ne ferait que grandir.
+- RD67 : la recherche, les champs et les favoris ne montrent plus d'office les clos ; le nombre des pastilles dit où sont les lignes trouvées. Écarté : garder l'exception, encore une règle invisible.
+- RD67 : « Effacer les filtres » libère aussi « Ouverts » ; écarté : revenir à l'ouverture, qui laisserait un filtre après « effacer ».
+- RD68 : un champ d'en-tête nomme lui-même ce qu'il cherche dans les lignes, au lieu d'un cas par colonne dans le script.
+- `overview-table-script.mjs`, à 400 lignes, est scindé : filtrage et tri des lignes (fonctions pures) d'un côté, tableau vivant de l'autre ; les exemples des scripts embarqués suivent.

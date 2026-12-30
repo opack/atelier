@@ -298,6 +298,9 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD66. Un commentaire dit facultatif le bouton « Effacer les tris », que le script exige | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (6df0b14) |
+| RD67. À l'ouverture, les chantiers clos sont masqués sans qu'aucune pastille ne le montre (demande de l'utilisateur) | `plugins/atelier/lib/overview-table-script.mjs` | spec amendée (AC-32, AC-34, AC-36, AC-38, AC-44, AC-47) |
+| RD68. « Causes » et « Traitée par » citent des chantiers sans pouvoir être filtrées (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-55) |
+| RD69. En-têtes de colonne et liens de « Documents » non centrés (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-21) |
 
 - Informations :
   - Sous le tri par favoris, la ligne d'une étoile cliquée peut partir hors de l'écran ; au clavier, la tabulation repart de sa nouvelle place (conforme à l'AC-45).
@@ -305,5 +308,5 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `overview-table-script.mjs` est à 400 lignes juste (`decisions.md`).
   - Ligne de base des liens d'effacement identique à celle de « Lignes affichées » (mesurée) ; contraste du nombre dans son badge : 5,72 au moins.
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
-- Bilan de la revue : revue demandée par la septième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD54 à RD65 réalisés, sans régression.
+- Bilan de la revue : revue demandée par la septième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD54 à RD65 réalisés, sans régression. RD67 à RD69 viennent de l'utilisateur, après sa validation, que l'amendement rend obsolète.
 - Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
