@@ -199,6 +199,12 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 |---|---|---|
 | RD33. Commentaire de `startTable` mal coupé | `plugins/atelier/lib/overview-table-script.mjs` | corrigé (b5546ba) |
 | RD34. Le clic en dehors, qui ferme le panneau, manque à la ligne d'`atelier overview` | `site/reference/commandes.md` | corrigé (b5546ba) |
+| RD35. L'état d'une suite et le chantier qui la reprend partagent une colonne (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-follow-ups.mjs` | spec amendée (AC-17, AC-21, AC-37) |
+| RD36. Liste « EPIC » ingérable à terme ; identifiant et titre mal séparés dans la liste d'un champ (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-38) |
+| RD37. Champs « Chantier » et « EPIC » à placer dans l'en-tête de leur colonne (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-table.mjs` | spec amendée (AC-39) |
+| RD38. Revue et bilan d'un chantier inaccessibles depuis la page (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-40) |
+| RD39. La provenance d'une branche encombre sa colonne (demande de l'utilisateur) | `plugins/atelier/lib/overview-page-work-items.mjs` | spec amendée (AC-41) |
+| RD40. Période de 30 jours trop courte, non réglable, dite en haut de la page (demande de l'utilisateur) | `plugins/atelier/lib/history.mjs` | spec amendée (AC-8, AC-9, AC-42 ; EPIC-73 amendé) |
 
 - Informations :
   - Le texte sans résultat de « Chantiers » conseille les pastilles closes même quand elles sont à 0.
@@ -206,4 +212,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `overview-page-work-items.test.mjs` compte 395 lignes : à scinder au prochain ajout.
   - Contraste des pastilles mesuré : 6,16 au moins (AA demande 4,5). RD26 vérifié avec une vraie barre de défilement.
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
-- Bilan de la revue : revue demandée par la quatrième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD26 à RD32 réalisés, sans régression.
+- Bilan de la revue : revue demandée par la quatrième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision ; RD26 à RD32 réalisés, sans régression. RD35 à RD40 viennent de l'utilisateur, en essayant la page corrigée.

@@ -316,3 +316,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Chaque groupe de pastilles a sa ligne et son nom (`role="group"`, titre de sa colonne) ; écarté : un seul bloc mêlant états et types.
 - Les puces d'une colonne centrée restent avec leur texte ; la place de la flèche de tri est réservée des deux côtés du titre, pour qu'il soit centré sur ses cellules.
 - Libérer une pastille à 0 la rend inactive (AC-33), et le focus clavier la quitte : accepté.
+
+## 2026-12-30 (Claude) : formes de la cinquième série d'ajustements
+- RD36, RD37 : une seule brique de champ (saisie, flèche, liste, règle d'identifiant exact) pour chantiers et EPIC ; ouverte sous l'en-tête par le bouton de filtre, sauf dans « Relations », dont le champ cherche dans deux colonnes et reste au-dessus du tableau.
+- RD37 : le nom du bouton porte la saisie en cours ; écarté : un rappel de plus au-dessus du tableau.
+- RD38 : le modèle donne `documents: { review, report }` par chantier, chemins depuis la racine du dépôt des documents, `null` sans fichier dans l'arbre courant ; la page en tire un chemin relatif à son propre emplacement. Écartés : un chemin absolu, qui porterait le nom du dossier personnel ; un lien vers un hébergeur, dont atelier ne dépend pas.
+- RD39 : la provenance est un `title` sur le nom de la branche ; écarté : la popup des identifiants, trop lourde pour une ligne. Elle n'est donc pas donnée au clavier.
+- RD40 : `historyDays` se lit et se valide comme `staleDays` ; écarté : une option de commande de plus, deux réglages pour la même chose. `schemaVersion` reste à 4, pas encore livrée.
