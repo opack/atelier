@@ -20,9 +20,6 @@ import { VOCABULARY } from './vocabulary.mjs'
 // Start of the line of a commit message that records a bypass: `Atelier-Bypass: <reason>`.
 export const BYPASS_TRAILER = 'Atelier-Bypass'
 
-// Re-exported only for frozen tests, which read it from here: to remove when they are next reopened.
-export { COMMAND_SPEC_FIELDS }
-
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
 // the command fields: `id` and `type` are bound to the directory and the next step; `integration_branch` is
 // the base of the EPIC's children; `language` is the one the signed documents are written in.

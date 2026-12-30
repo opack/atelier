@@ -84,7 +84,7 @@ export function sliceTddReasons(planText, vocabulary = VOCABULARY) {
   return entries
 }
 
-const record = (reference, reason, problems, file, lines, category = CATEGORY.slices) => ({ category, reference, reason, problems, file, lines })
+const record = (reference, reason, problems, lines, category = CATEGORY.slices) => ({ category, reference, reason, problems, file: FIXED_NAMES.plan, lines })
 
 // The records of `slices`: { number, unknown, lost } for each slice without TDD that changed code,
 // or whose code cannot be known; `lost` holds its test files that lost a line (see
@@ -109,11 +109,11 @@ export function sliceRecords({ slices, planText }, vocabulary = VOCABULARY) {
       problems.push(`le plan ne donne pas la raison (« ${plan.tdd} : ${plan.no} (raison) »)`)
     }
     const [reference, reason, lines] = [`${scopes.slice} ${number}`, entry?.reason ?? '', entry ? [entry.line] : []]
-    const slice = { ...record(reference, reason, problems, FIXED_NAMES.plan, lines), forUser: unknown }
+    const slice = { ...record(reference, reason, problems, lines), forUser: unknown }
     if (!lost.length) {
       return [slice]
     }
     const lostReason = [reason, lostFilesReason(lost)].filter(Boolean).join('\n')
-    return [record(reference, lostReason, problems, FIXED_NAMES.plan, lines, CATEGORY.frozenTests), slice]
+    return [record(reference, lostReason, problems, lines, CATEGORY.frozenTests), slice]
   })
 }
