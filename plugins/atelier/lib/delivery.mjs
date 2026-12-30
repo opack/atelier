@@ -123,7 +123,16 @@ export function commitsWithFiles(output) {
   return commits
 }
 
-// The states of the reference branch where the code may be found, among `history` (its first-parent
+// The newest commit of the first-parent chain of `tip` that every set of `helds` has, or undefined.
+export function newestHeldByAll(graph, tip, helds) {
+  let commit = tip
+  while (commit && !helds.every((held) => held.has(commit))) {
+    commit = graph.get(commit)?.[0]
+  }
+  return commit
+}
+
+// The past states of the reference branch where the code may be found, among `history` (its first-parent
 // commits, oldest first): those that touch one of the `files` (a Set) of the work item, once all of them
 // have been touched, leaving out the commits that the reviewed one already holds (`held`).
 export function statesToTry(history, held, files) {
@@ -164,11 +173,9 @@ export function proofsFromSimulations(simulations, output, cause = 'timeout') {
 
 // One line per cause for the deliveries that git cannot verify, `proofs` being Map id → proof.
 export function unverifiableWarnings(proofs) {
-  const idsByCause = new Map()
-  for (const [id, { code, cause }] of proofs) {
-    if (code === 'unverifiable') {
-      idsByCause.set(cause, [...(idsByCause.get(cause) ?? []), id])
-    }
-  }
-  return [...idsByCause].map(([cause, ids]) => `Livraison non vérifiable pour ${ids.join(', ')} : ${UNVERIFIABLE_CAUSES[cause]}.`)
+  const unverified = [...proofs].filter(([, proof]) => proof.code === 'unverifiable')
+  return [...Map.groupBy(unverified, ([, proof]) => proof.cause)].map(([cause, entries]) => {
+    const ids = entries.map(([id]) => id)
+    return `Livraison non vérifiable pour ${ids.join(', ')} : ${UNVERIFIABLE_CAUSES[cause]}.`
+  })
 }

@@ -4,7 +4,7 @@
 
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES, parseBatchCheck } from '../common.mjs'
-import { ancestorsOf, awaitsProof, commitsWithFiles, deliveryRefusal, isFullHash, mergeBaseOf, parseGraph, proofsFromSimulations, statesToTry, unverifiable } from '../delivery.mjs'
+import { ancestorsOf, awaitsProof, commitsWithFiles, deliveryRefusal, isFullHash, mergeBaseOf, newestHeldByAll, parseGraph, proofsFromSimulations, statesToTry, unverifiable } from '../delivery.mjs'
 import { parseOpenArgument } from '../list-open.mjs'
 import { findProjectRoot, requireConfig, runGit, today } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
@@ -84,9 +84,10 @@ class ReadCut extends Error {
 }
 
 // Simulates the merges of `lots` ([{ id, tree, pair }]): the first state of every work item, then the
-// other states of those not proven yet.
+// other states of those not proven yet. A state without any history in common with the reviewed commit
+// is merged like the others: refused by git, it would stop the simulations of all the work items.
 function simulate(run, lots) {
-  const merge = (simulations) => run(['merge-tree', '--stdin', '--no-messages'], inputLines(simulations.map(({ pair }) => pair)))
+  const merge = (simulations) => run(['merge-tree', '--stdin', '--no-messages', '--allow-unrelated-histories'], inputLines(simulations.map(({ pair }) => pair)))
   const first = lots.map((simulations) => simulations[0])
   let { output, cause } = merge(first)
   const firstProofs = proofsFromSimulations(first, output)
@@ -99,18 +100,21 @@ function simulate(run, lots) {
   return proofsFromSimulations([...first, ...others], output, cause ?? undefined)
 }
 
-// Fills `proofs` with the answer of git for every work item of `pending` ([{ id, commit }]), in a number
-// of git processes that does not grow with them (ADR 0041).
-function seekProofs(run, referenceRef, pending, proofs) {
-  const read = (gitArguments, input) => {
-    const { output, cause } = run(gitArguments, input)
-    if (cause) {
-      throw new ReadCut(cause)
-    }
-    return output
+// The reading of git by `run` that stops the search when it does not end.
+const readerOf = (run) => (gitArguments, input) => {
+  const { output, cause } = run(gitArguments, input)
+  if (cause) {
+    throw new ReadCut(cause)
   }
-  const names = [referenceRef, ...pending.map(({ commit }) => commit)].map((name) => `${name}^{commit}`)
-  const [tip, ...found] = parseBatchCheck(read(['cat-file', '--batch-check'], inputLines(names)))
+  return output
+}
+
+// Asks git for the reference branch and the reviewed commits of `pending`: { tip, present }, `tip` being
+// the present state of the branch ({ commit, tree }) and `present` the work items whose commit is found,
+// the others given their proof in `proofs`.
+function findCommits(read, referenceRef, pending, proofs) {
+  const commits = [referenceRef, ...pending.map(({ commit }) => commit)].map((name) => `${name}^{commit}`)
+  const [tree, tip, ...found] = parseBatchCheck(read(['cat-file', '--batch-check'], inputLines([`${referenceRef}^{tree}`, ...commits])))
   const present = []
   pending.forEach(({ id }, position) => {
     if (found[position]) {
@@ -119,11 +123,12 @@ function seekProofs(run, referenceRef, pending, proofs) {
       proofs.set(id, unverifiable('commit-not-found'))
     }
   })
-  if (!present.length) {
-    return
-  }
+  return { tip: { commit: tip, tree }, present }
+}
 
-  const graph = parseGraph(read(['rev-list', '--parents', '--stdin'], inputLines([tip, ...present.map(({ commit }) => commit)])))
+// Gives in `proofs` the answers that the graph of the commits is enough for, and returns the other work
+// items of `present`, each with the merge base of its commit.
+function proveByGraph(read, graph, tip, present, proofs) {
   const inReference = ancestorsOf(graph, tip)
   const based = []
   const withoutBase = []
@@ -145,15 +150,21 @@ function seekProofs(run, referenceRef, pending, proofs) {
       proofs.set(id, shallow ? unverifiable('incomplete-history') : { code: 'not-proven' })
     }
   }
-  if (!based.length) {
-    return
-  }
+  return based
+}
 
+// The simulations to run for the work items of `based`, one lot each, `tip`, the present state of the
+// reference branch, always being the last one tried.
+function lotsToSimulate(read, graph, tip, based) {
   const diffs = read(['diff-tree', '--stdin', '-r', '-z', '--name-only', '--no-renames', '--format=%x00%H'], inputLines(based.map(({ commit, base }) => `${commit} ${base}`)))
   const filesOf = new Map(commitsWithFiles(diffs).map(({ header, files }) => [header, new Set(files)]))
   const allFiles = new Set([...filesOf.values()].flatMap((files) => [...files]))
+  const simulated = based.map(({ id, commit }) => ({ id, commit, held: ancestorsOf(graph, commit) }))
+  // Every state down from this one is held by all the reviewed commits: none of them is to be tried.
+  const bound = newestHeldByAll(graph, tip.commit, simulated.map(({ held }) => held))
+  const revisions = bound ? [tip.commit, `^${bound}`] : [tip.commit]
   const log = read(
-    ['--literal-pathspecs', 'log', '--first-parent', '--diff-merges=first-parent', '--no-renames', '--no-show-signature', '--name-only', '-z', '--format=%x00%H %T', tip, '--stdin'],
+    ['--literal-pathspecs', 'log', '--first-parent', '--diff-merges=first-parent', '--no-renames', '--no-show-signature', '--name-only', '-z', '--format=%x00%H %T', ...revisions, '--stdin'],
     inputLines(['--', ...allFiles]),
   )
   const history = commitsWithFiles(log).reverse().map(({ header, files }) => {
@@ -161,19 +172,30 @@ function seekProofs(run, referenceRef, pending, proofs) {
     return { commit, tree, files }
   })
 
-  const lots = []
-  for (const { id, commit } of based) {
-    const states = statesToTry(history, ancestorsOf(graph, commit), filesOf.get(commit) ?? new Set())
-    if (states.length) {
-      lots.push(states.map((state) => ({ id, tree: state.tree, pair: `${state.commit} ${commit}` })))
-    } else {
-      proofs.set(id, { code: 'not-proven' })
+  return simulated.map(({ id, commit, held }) => {
+    const states = statesToTry(history, held, filesOf.get(commit) ?? new Set())
+    if (states.at(-1)?.commit !== tip.commit) {
+      states.push(tip)
     }
+    return states.map((state) => ({ id, tree: state.tree, pair: `${state.commit} ${commit}` }))
+  })
+}
+
+// Fills `proofs` with the answer of git for every work item of `pending` ([{ id, commit }]), in a number
+// of git processes that does not grow with them (ADR 0041).
+function seekProofs(run, referenceRef, pending, proofs) {
+  const read = readerOf(run)
+  const { tip, present } = findCommits(read, referenceRef, pending, proofs)
+  if (!present.length) {
+    return
   }
-  if (lots.length) {
-    for (const [id, proof] of simulate(run, lots)) {
-      proofs.set(id, proof)
-    }
+  const graph = parseGraph(read(['rev-list', '--parents', '--stdin'], inputLines([tip.commit, ...present.map(({ commit }) => commit)])))
+  const based = proveByGraph(read, graph, tip.commit, present, proofs)
+  if (!based.length) {
+    return
+  }
+  for (const [id, proof] of simulate(run, lotsToSimulate(read, graph, tip, based))) {
+    proofs.set(id, proof)
   }
 }
 
@@ -184,7 +206,7 @@ function seekProofs(run, referenceRef, pending, proofs) {
 export function deliveryProofs(projectRoot, versions, { referenceRef, limitMs = PROOF_LIMIT_MS }) {
   const proofs = new Map()
   const pending = []
-  for (const { id, data } of versions.filter((version) => awaitsProof(version.data))) {
+  for (const { id, data } of versions.filter(({ data }) => awaitsProof(data))) {
     // Checked before the commit reaches git.
     if (!isFullHash(data.reviewed_commit)) {
       proofs.set(id, unverifiable('commit-not-found'))
