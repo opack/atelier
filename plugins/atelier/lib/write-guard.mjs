@@ -6,7 +6,7 @@ import { basename, isAbsolute, join, normalize } from 'node:path'
 import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { nonCodePaths } from './common-code-paths.mjs'
 import { configFile } from './companion.mjs'
-import { headerProblem, headerProblemMessage } from './header.mjs'
+import { headerProblem, headerProblemMessage, unknownKeyProblem } from './header.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
@@ -36,8 +36,8 @@ function shownDocumentPath(config, path) {
   return config.mode === 'companion' && config.atelierRoot ? join(config.atelierRoot, path) : path
 }
 
-// Refusal for a signed spec with a header key or value atelier does not know (see headerProblem): it cannot
-// be read, and only the user corrects it. Null when the header is readable.
+// Refusal for a signed spec with a header key or value atelier does not know (see headerProblem): it
+// cannot be read, and only the user corrects it. Null when the header is readable.
 function unreadableRefusal(data, shownPath) {
   const problem = headerProblem(data)
   return problem && `atelier : ${headerProblemMessage(shownPath, problem)} La spec est signée : seul l’utilisateur peut corriger « ${problem.key} », à la main dans ce fichier. Signale-le-lui.`
@@ -92,6 +92,11 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   }
   if (!guarded) {
     return null
+  }
+  // The spec on disk is readable here: an unknown key comes from this edit, which the agent can still fix.
+  const addedKey = unknownKeyProblem(after)
+  if (addedKey) {
+    return `atelier : ${headerProblemMessage(shownPath, addedKey)} Cette édition rendrait la spec signée illisible : corrige-la (orthographe de « ${addedKey.key} » ?) avant de la refaire.`
   }
   const status = specStatus(existingSpec)
   const frozenChanges = FROZEN_AFTER_SIGNATURE_FIELDS.filter((field) => valueOf(before, field) !== valueOf(after, field))
@@ -240,8 +245,9 @@ export function decideWrite(context) {
   }
   const isTestFile = matches(config.testPaths)
   const specPath = shownDocumentPath(config, `${config.workItemsDir}/${basename(workItem.directory)}/${FIXED_NAMES.spec}`)
-  // An unknown `slice` would be read as a slice; an unknown language only fails when something is read.
-  if (sliceProblem(workItem.spec.data)) {
+  // An unknown `slice` would be read as a slice and an unknown key ignored; an unknown language only
+  // fails when something is read.
+  if (sliceProblem(workItem.spec.data) || unknownKeyProblem(workItem.spec.data)) {
     return { allowed: false, reason: unreadableRefusal(workItem.spec.data, specPath) }
   }
   let phase

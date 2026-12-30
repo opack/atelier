@@ -47,8 +47,8 @@ export type OverviewWorkItem = {
   createdAt: string | null
 }
 
-// Why the documents of a work item cannot be read: the header value of its spec that atelier does not
-// know. `file`: the spec, from the root of the repository of the documents.
+// Why the documents of a work item cannot be read: the header key or value of its spec that atelier does
+// not know. `file`: the spec, from the root of the repository of the documents.
 export type OverviewUnreadable = {
   file: string
   key: string

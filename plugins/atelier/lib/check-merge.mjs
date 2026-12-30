@@ -44,7 +44,9 @@ function unknownKeyRefusal(workItems) {
 export function checkMergeRefusal({ codeFiles, workItems, base }) {
   if (codeFiles.length === 0) return null
   const unreadable = unknownKeyRefusal(workItems)
-  if (unreadable) return unreadable
+  if (unreadable) {
+    return unreadable
+  }
   const judged = workItems
     .filter((workItem) => isJudged(workItem, base))
     .map((workItem) => ({ id: workItemIdFromDirectoryName(workItem.directory), status: specStatus(workItem) }))
