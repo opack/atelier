@@ -105,16 +105,16 @@ export function isRowShown(row, display, helpers) {
 // Brings to life the table inside `element` (`[data-table]`): sort by the buttons `[data-sort]` of the headers
 // `[data-column]`, counters `[data-counter]` (named after their filter), fields `[data-work-item-field]` (their
 // `data-field` naming what they ask: the rows name it in `data-work-items` or `data-epics`), search
-// `[data-search]` and buttons `[data-reset]` and `[data-clear-sorts]`. A table may have no counter, field,
-// search nor button. A filled field shows its cross `[data-clear]` and, in a header, marks the filter button of
-// its column. The button `[data-reset]` clears what filters above the table (counters, search, fields outside
-// the headers); `[data-clear-sorts]`, the sort and the fields of the headers. Each one is only shown when there
-// is something to clear. Each counter gives the number of rows that it would show. A `change` sent from a row
-// has its values read again; the row moves only if what the table is sorted by changed, and the control that
-// sent the event keeps the focus. The filter bar `[data-filters]` and the buttons, inactive without this script,
-// are activated. A link to a row of the table (`#` and its id), from anywhere in the document or from the
-// address of the page, shows the row, brings it to the screen and gives it the class `reached`. `helpers`: the
-// functions exported by this module.
+// `[data-search]` and buttons `[data-reset]` and `[data-clear-sorts]`. A table may have no counter, field, search
+// nor `[data-reset]`. A filled field shows its cross `[data-clear]` and, in a header, marks the filter button of
+// its column. The button `[data-reset]` clears what filters above the table (counters, search, fields outside the
+// headers); `[data-clear-sorts]`, the sort and the fields of the headers. Each one is only shown when there is
+// something to clear. Each counter gives the number of rows that it would show. A `change` sent from a row has its
+// values read again; the row moves only if what the table is sorted by changed, and the control that sent the
+// event keeps the focus. The filter bar `[data-filters]` and the buttons, inactive without this script, are
+// activated. A link to a row of the table (`#` and its id), from anywhere in the document or from the address of
+// the page, shows the row, brings it to the screen and gives it the class `reached`. `helpers`: the functions
+// exported by this module.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
   const counters = [...element.querySelectorAll('[data-counter]')]
