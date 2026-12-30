@@ -99,3 +99,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-29 : ADR 0085 acceptée par Opack
 
 ## 2026-12-29 : ADR 0086 acceptée par Opack
+
+## 2026-12-30 : les tests existants qui portent `integration_branch` sont convertis en tranche 1
+- Contexte : 33 fichiers de test antérieurs au chantier portent la clé, que cette tranche rend inconnue ; les quatre tests de FEAT-21 (AC-2, AC-3) sur ce champ sont remplacés par ceux d'`epic_delivery`.
+- Écarté : les laisser tels quels, parce qu'ils casseraient dès l'implémentation et demanderaient une réouverture.
+- Conséquence : `yes` devient `whole`, `no` devient `by_lot`, avec un `branch:` explicite pour les EPIC `whole` ; assertions inchangées hors nom du champ.
+
+## 2026-12-30 : `check-merge` refuse une PR de code dont une spec modifiée porte une clé d'en-tête inconnue
+- Contexte : AC-23 renvoie au traitement d'une `language` inconnue, que `check-merge` ne contrôle pas aujourd'hui.
+- Écarté : avertir sans refuser, parce qu'un EPIC livré d'un bloc resté sur l'ancienne clé pourrait être fusionné avant sa clôture.
+
+## 2026-12-30 : relecture des tests de la tranche 1, décisions de l'utilisateur
+- OD1 accepté : le test du contrat de `overview --json` (FEAT-62) attend `key: string` pour la cause d'un chantier illisible. Écarté : élargir le type en gardant le test, parce que rien ne vérifierait l'élargissement.
+- OD2 accepté : le test de FEAT-89 qui nomme la branche d'intégration d'après le dossier reste jusqu'à la tranche 3 et s'ajoute aux tests à rouvrir du plan. Écarté : le retirer maintenant, parce que la règle actuelle ne serait plus protégée.
+- OD3 accepté : `check-merge` accepte une PR de documents seuls dont une spec porte une clé inconnue ; un test le vérifie.
+- OD4 accepté : le test du template cherche le champ `epic_delivery`, pas la constante du code.

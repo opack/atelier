@@ -43,7 +43,7 @@ Aucune.
 - Tranche 4, push : une branche locale d'un autre nom qui suit une branche protégée ne rend aucun push vers elle ; relire ligne à ligne.
 - Tranche 6, suppression par `-D` : sans preuve dans la bonne branche, la branche est gardée ; relire ligne à ligne.
 - Branche créée depuis `origin/dev` sans `--no-track` : son rattachement est refusé. Le message donne `git branch --unset-upstream`, et `/atelier:new` crée la branche avec `--no-track`.
-- Tests figés à rouvrir avec l'accord de l'utilisateur : repli `epic-directory-not-found` (tranche 3), motif `default-branch` (4), `schemaVersion` (5), champ `defaultBranch` (7).
+- Tests figés à rouvrir avec l'accord de l'utilisateur : repli `epic-directory-not-found` (tranche 3), branche d’intégration nommée d’après le dossier (`problems-epic-plans-base.test.mjs`, FEAT-89 AC-19, inverse d’AC-12 ; titre « déduite de son dossier » d’`integration.test.mjs`, FEAT-21 AC-4) (3), motif `default-branch` (4), `schemaVersion` (5), champ `defaultBranch` (7).
 - Appels git : les grouper par base distincte et passer l'index déjà lu.
 - Cycles d'import entre `integration`, `slices`, `header` et `list-versions` : passer des données ou des fonctions, sans import croisé.
 - `lib/pointer.mjs` est proche de 400 lignes : une scission est probable en tranche 4.
