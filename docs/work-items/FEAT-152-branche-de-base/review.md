@@ -31,3 +31,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Quand plusieurs specs sont fautives, le message de `check-merge` reste au singulier.
   - `integration.test.mjs` et `integration-close.test.mjs` importent `./helpers.mjs` sur plusieurs lignes ; tests figés.
 - Bilan de la revue : AC-10 (`epic_delivery`), AC-15, AC-16, AC-23 (lecture) et AC-24 couverts ; un bloquant corrigé, un point reporté.
+
+## Revue 2 : tranche 1 : 2026-12-30
+- Commit revu : 6222e1c828c53c57dc3eb99595ffab036e28bfbe
+- Base : origin/main (base de fusion 43cfdd2)
+- Corrections depuis la revue 1 : e175ef2, 176394c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - La base des enfants d'un EPIC illisible reste `main` sans avertissement, pour une valeur comme pour une clé inconnue : tranche 2.
+  - Un EPIC illisible jamais rattaché par `atelier use` n'est pas retrouvé par son `branch:` : sur sa branche, `status` et `close-check` disent « Aucun chantier actif » sans citer la spec ; `list` la signale. Code inchangé.
+  - Une valeur non admise a deux formulations : `headerProblemMessage` et `integrationOptionProblems`, que `status --json` rend dans `specProblems`.
+  - `headerProblemMessage` traite toute clé connue autre que `language` et `epic_delivery` comme `slice` : à revoir si `branch_base` reçoit un contrôle de valeur (tranche 2 ou 4).
+- Bilan de la revue : RB1, RD1 et RD2 réglés, aucun point nouveau.
