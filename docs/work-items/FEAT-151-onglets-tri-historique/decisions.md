@@ -332,3 +332,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD41 : le stockage local a une clé par emplacement de page (`atelier-favorites:` suivi du `pathname`), parce que toutes les pages locales partagent le même stockage dans Chromium. Écarté : une clé unique, qui mêlerait les projets ; le nom du projet, que la page ne porte pas.
 - RD41 : la valeur est la liste JSON des identifiants ; une valeur illisible vaut une liste vide, et un identifiant inconnu est ignoré.
 - RD41 : la pastille est un groupe de filtre à elle seule (`data-counter="favorite"`), le premier de la rangée ; la pastille choisie n'est pas conservée d'une ouverture à l'autre, comme les autres filtres.
+
+## 2026-12-30 (Claude) : tests de la cinquième série
+- Les assertions figées sur le chantier dans « État », la liste « EPIC », les champs dans la barre, la provenance dans « Branche » et les 30 jours suivent les amendements (AC-8, AC-9, AC-17, AC-21, AC-37 à AC-42, AC-44) ; aucun cas ne disparaît.
+- Après Échap ou un choix dans le cadre de filtre, le focus revient au bouton de filtre, comme pour le panneau « Historique » ; écarté : ne rien exiger, et perdre la place au clavier.
+- Le support de `<select>` dans le document de test reste jusqu'à une prochaine réouverture : la page d'avant le code en a encore besoin.
+
+## 2026-12-30 (Claude) : relecture des tests de la cinquième série (TD23 à TD28)
+- TD23, TD24, TD26, TD27, TD28 (lien vers un chantier que la pastille masque, dernière étoile retirée, documents d'un chantier montré depuis sa branche, aucune liste restée à côté d'un champ, un commentaire) : retenus.
+- TD25, un favori clos croisé avec le champ « EPIC » : il reste montré, la pastille « Favoris » levant le masquage des clos comme le fait « Livré ». Écarté : une exception à « clos compris ».
+- Un favori absent d'une génération de la page garde sa place dans le stockage : son étoile revient avec lui.
