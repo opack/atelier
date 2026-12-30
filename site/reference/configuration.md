@@ -18,8 +18,7 @@ Elle s’applique avant chaque écriture par les outils d’édition de Claude C
 |   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’utilisateur |
 | 4 | **ADR figé** : fichier d’ADR (`NNNN-<slug>.md`) du dossier des ADR (`adrDir`, sous-dossiers compris, donc accepté ou remplacé) ou d’un `adr/rejected/` de chantier, existant ou non | Refusé, même en débrayage ; le message renvoie à `/atelier:adr` |
 |   | ADR proposé (dans `adr/` du chantier, hors `rejected/`) ; fichier qui n’est pas un ADR (`.gitkeep`) | Règles ordinaires : la suite du tableau s’applique |
-| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice`, `spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed` | Ne changent que par la commande `atelier` |
-|   | `tdd` | Libre en brouillon ; ensuite, seulement par `atelier set-tdd`, tracé en amendement |
+| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `slice_supervision`, `last_slice`, `spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed` | Ne changent que par la commande `atelier` |
 |   | `id`, `type` | Figés dès que la spec n’est plus en brouillon |
 |   | `language` | Figée dès que la spec n’est plus en brouillon : ni ajoutée, ni changée, ni retirée, amendement compris (voir [Langue des documents](#langue-des-documents)) |
 |   | Réécriture complète d’une spec non brouillon (`abandoned` compris) | Refusée |
@@ -30,7 +29,8 @@ Elle s’applique avant chaque écriture par les outils d’édition de Claude C
 | 7 | **Débrayage actif** sur la branche | Autorisé |
 | 8 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
 | 9 | **Chantier signé [illisible](#langue-inconnue)** : `slice` inconnu, ou `language` inconnue quand la garde doit lire le plan ou une réouverture des tests | Code et tests refusés, jusqu’à la correction de la spec à la main par l’utilisateur |
-| 10 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
+| 10 | **Plan non accepté** (`slice_supervision` vide, hors EPIC) | Code et tests refusés ; le message renvoie à `/atelier:plan` |
+| 11 | **TDD** (`slice_tdd` de la tranche en cours à `yes`, ou tests figés, ou tests rouverts à regeler quand il manque ou à la revue du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation (tests figés) : ces fichiers sont refusés |
 
 Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon) (y compris rangé sous `.atelier/companion/`, où la racine d’atelier prime sur la racine du code), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé dans tous les modes (voir ci-dessous), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
@@ -77,7 +77,7 @@ Chaque commande Bash lance un processus `node` de plus, soit environ 50 à 65 ms
 
 ## Démarrage d’une session
 
-Au démarrage d’une session, le hook rappelle la branche, le chantier actif, son statut, son niveau de supervision (hors EPIC), ses documents, l’état de sa revue et la prochaine étape. Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon), le démarrage change : il nomme le compagnon, injecte la section « Process » rendue pour sa configuration, et donne le motif quand le compagnon est inutilisable.
+Au démarrage d’une session, le hook rappelle la branche, le chantier actif, son statut, son niveau de supervision en vigueur (une fois le plan accepté, hors EPIC), un défaut `supervision` du projet invalide, ses documents, l’état de sa revue et la prochaine étape. Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon), le démarrage change : il nomme le compagnon, injecte la section « Process » rendue pour sa configuration, et donne le motif quand le compagnon est inutilisable.
 
 Le hook donne aussi la [consigne de langue](#consigne-de-langue) et signale une [langue](#langue-des-documents) inconnue dans la configuration, ou un chantier actif illisible, sans échouer. En compagnon, la section « Process » injectée est dans la langue du projet ; une langue inconnue ou une convention refusée la remplace par « Section Process non rendue : … ».
 
@@ -93,7 +93,7 @@ Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter 
 ```
 
 - **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos », « illisible » pour un chantier dont la spec porte une [valeur inconnue](#langue-inconnue)…), les avertissements « débrayage » et « revue obsolète », puis la branche.
-- **Niveau de supervision** : pour un chantier hors EPIC, un segment « supervision complète », « supervision légère » ou « supervision minimale » suit la phase ; « supervision invalide » quand il ne peut pas être résolu ; le segment passe en avertissement quand la spec ou la configuration a un problème de supervision. Un EPIC ou un chantier sans spec n’en affiche pas.
+- **Niveau de supervision** : une fois le plan accepté, un segment « supervision complète », « supervision légère » ou « supervision minimale » suit la phase ; « supervision invalide », en avertissement, quand le niveau en vigueur est illisible. Avant le plan, pour un EPIC ou pour un chantier sans spec, aucun niveau n’est affiché.
 - **Fork** : un segment « fork de `<branche>` », en avertissement, quand le chantier est mené en fork (`use --here`) : `<branche>` est le `branch:` de l’arbre courant.
 - **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
 - **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`, puis « Aucun chantier actif sur cette branche. Ouvre un chantier avec `/atelier:new`, ou rattache un chantier existant avec `/atelier:use <ID>`. ».
@@ -186,7 +186,7 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 | `wipLimit` | aucune | Nombre maximal de chantiers commencés (signés, pas clos, EPIC exclus). Entier strictement positif ; `atelier list --ready` affiche les travaux en cours et « limite atteinte » quand le nombre atteint la limite. Une autre valeur est ignorée, avec un avertissement sur la sortie d’erreur. |
 | `staleDays` | 14 | Nombre de jours sans commit sur la branche d’un chantier commencé au-delà duquel `atelier list --problems` et la section « Incohérences » de la page de `atelier overview` le disent à l’arrêt. Entier strictement positif ; une autre valeur est ignorée au profit de 14 (valeur par défaut), avec l’avertissement `invalid-stale-days` (sur la sortie d’erreur pour `atelier list --problems` en texte, seulement dans `warnings` avec `--json`, dans la page pour `atelier overview`). |
 | `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
-| `supervision` | (absent : `full`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
+| `supervision` | (absent : `full`) | Défaut du [niveau souhaité](../cycle/conception#niveau-souhaite) : `full`, `light` ou `minimal`, lu à la conception seulement ; chaque tranche suit le niveau de son entrée au plan (voir [La supervision](../fondations/supervision)). `""` vaut « non déclaré ». Une autre valeur est une erreur, jamais un repli : `/atelier:plan` sans argument de niveau la refuse, `atelier status` et le démarrage de session la signalent, l’autopilot s’arrête tant que le plan reste à faire ; `atelier check-spec` et `atelier sign` n’en dépendent pas. Sans effet sur un EPIC. |
 | `version` | aucune | Où vit la version du projet et sa politique de montée (voir [Montée de version](#montee-de-version)). |
 
 ## Montée de version
@@ -436,17 +436,16 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `id`, `type`, `title` | — | `/atelier:new` |
 | `language` | `fr`, `en` (absent : `fr`) | Le template de spec, à l’ouverture ; l’utilisateur, en brouillon ; figé à la signature (voir [Langue des documents](#langue-des-documents)) |
 | `status` | `draft`, `signed`, `done`, `abandoned` | `atelier sign`, `atelier set-status` |
-| `tdd` | `yes`, `no` | L’utilisateur, en brouillon ; ensuite `atelier set-tdd` |
-| `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (valeur par défaut du projet) ; l’utilisateur, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
 | `signed_by`, `signed_at` | [nom de l’utilisateur](#nom-de-l-utilisateur), date | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |
 | `slice` | numéro de la tranche en cours, ou `work-item` (revue du chantier) | `atelier freeze-tests`, `atelier set-reviewed` |
-| `slice_tdd` | `yes` ou `no` : TDD de la tranche en cours, d’après le plan | `atelier check-plan`, `atelier set-reviewed`, `atelier set-tdd` |
+| `slice_tdd` | `yes` ou `no` : TDD en vigueur de la tranche en cours (vide à la revue du chantier) | `atelier check-plan`, `atelier set-reviewed`, `atelier set-tdd` |
+| `slice_supervision` | `full`, `light`, `minimal` : niveau en vigueur de la tranche en cours ou de la revue du chantier (vide avant le plan accepté, absent d’un EPIC) | `atelier check-plan`, `atelier set-reviewed`, `atelier set-supervision` |
 | `slice_base` | hash git complet : commit revu qui a clos la tranche précédente | `atelier set-reviewed` |
 | `last_slice` | numéro de la dernière tranche revue | `atelier set-reviewed` |
 | `reviewed_commit` | hash git complet : revue du chantier, ou de l’unique tranche | `atelier set-reviewed` |
 | `reviewed_companion_commit` | hash git complet : commit du compagnon au moment de la revue (compagnon seulement, voir [Le dépôt compagnon](../projet/compagnon#les-commits-du-compagnon)) | `atelier set-reviewed` |
 | `branch` | nom de la branche officielle du chantier | `atelier use` (seulement s’il est vide), `atelier move` |
 
-Un chantier signé sans `slice` mais avec `tests_commit`, `reviewed_commit` ou des tests rouverts / regelés a été mené avant le cycle par tranche : il est traité comme une tranche unique et se termine comme avant.
+La liste des clés est fermée : s’y ajoutent `created_at`, `source`, `notion`, `integration_branch`, les `rel_*` et les traces de relecture (`spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed`). Toute autre clé d’un chantier non clos, `EPIC` compris, est signalée par `atelier check-spec` et `atelier status` et empêche `atelier sign`, avec un renvoi aux [mises à jour](./mises-a-jour) ; la garde accepte son retrait d’une spec signée avec une entrée d’amendement.

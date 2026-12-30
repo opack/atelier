@@ -2,6 +2,38 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
+## Mise à jour vers 0.50
+
+La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](../fondations/supervision) se déclarent au plan, tranche par tranche. Il n’y a ni migration ni lecture de l’ancien format. Rupture :
+
+- **clés `tdd` et `supervision` de la spec** : atelier ne les connaît plus, et refuse toute clé inconnue dans l’en-tête d’un chantier non clos, `EPIC` compris. `atelier check-spec` et `atelier sign` la refusent, `atelier status` la signale ;
+- **plan obligatoire** pour tous les types, `FIX`, `TEC` et `SPIKE` compris : sans plan accepté, ni code ni test ne s’écrivent. Chaque tranche, y compris la tranche unique, déclare son `TDD` et sa `Supervision` ;
+- **preuves ponctuelles** : lues dans le plan seul ;
+- **`SPIKE` sans TDD** : il suit le cycle des autres types, et sa revue est exigée. L’arrêt `spike-without-tdd` de l’autopilot et l’argument de tranche de `/atelier:build` sont retirés ;
+- **`atelier set-tdd`** : la commande ne change que la tranche en cours, après acceptation du plan, et s’inscrit dans `decisions.md`, plus dans les amendements de la spec ;
+- **sorties JSON** : les scripts qui les lisent sont à adapter.
+
+| Sortie | Changement |
+|---|---|
+| `workItem.supervision` de `atelier status --json` | niveau en vigueur, `null` avant l’acceptation du plan |
+| `workItem.supervisionProblem` | problème du niveau en vigueur seul |
+| `workItem.supervisionDefaultProblem`, `workItem.needsPlan` | clés ajoutées |
+| `atelier decisions --json` | clé `toPresent` ajoutée |
+| `atelier agent-settings planner` | clé `supervision` (`level`, `source`) ajoutée |
+
+Un chantier clos n’est pas contrôlé : il n’y a rien à y corriger. Les autres chantiers sont à reprendre sur leur branche, [compagnons](../projet/compagnon) compris.
+
+**Brouillon** : retirer les deux clés de l’en-tête.
+
+**Chantier signé** :
+
+1. Retirer les deux clés par un amendement (`/atelier:amend`) : une entrée datée dans « Amendements », puis le retrait des lignes, que la garde accepte alors de l’agent, et le commit sur accord de l’utilisateur. Comme tout amendement, il périme une revue déjà enregistrée et fait de la tranche en cours une [tranche reprise](../cycle/implementation#valider-puis-commiter).
+2. Pour un `EPIC`, il ne reste rien à faire si `plan.md` existe.
+3. Lancer `/atelier:plan`, ou compléter le plan à la main : ajouter `— Supervision : full` (ou `light`, `minimal`) à **chaque** tranche, finies comprises, à côté de son `TDD`. Sans `plan.md`, l’écrire avec au moins une tranche dans la section « Tranches » et y déplacer les preuves ponctuelles que nommait la spec. Une tranche dont les tests sont figés se déclare `TDD : oui`.
+4. Lancer `atelier check-plan` : il nomme chaque tranche à corriger, puis écrit dans la spec le TDD et le niveau de la tranche en cours qui manquent (pendant la revue du chantier, le niveau le plus strict du plan). Commiter la spec avec le plan.
+
+Un écart qu’affiche `check-plan` entre une valeur en vigueur et le plan s’aligne par [`atelier set-tdd` ou `atelier set-supervision`](../cycle/debrayage#changer-la-conduite-en-cours-de-route).
+
 ## Mise à jour vers 0.49
 
 La [langue des documents](./configuration#langue-des-documents) devient réglable, et des formats lus par atelier changent. Il n’y a ni migration ni lecture de l’ancien format. Rupture :
