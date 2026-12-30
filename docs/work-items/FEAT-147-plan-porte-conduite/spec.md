@@ -12,13 +12,14 @@ signed_at: 2026-12-27
 rel_parent: EPIC-68
 rel_replaces: FEAT-132
 spec_reviewed_at: 2026-12-27
-slice_tdd: no
+slice_tdd: 
 adrs_reviewed: 0072, 0074, 0071, 0076, 0073, 0075
 tests_reviewed_at: 
 tests_commit: 
-slice: 8
+slice: work-item
 overfit_checked_at: 
-slice_base: 05319c07edba3ddbdc8b1953b03ec4b4bdf3c100
+slice_base: 63fede0fe64718813249a6be294c906cc93a9bae
+last_slice: 8
 ---
 
 # FEAT-147 Le plan porte la conduite du chantier : plan obligatoire, TDD et supervision par tranche

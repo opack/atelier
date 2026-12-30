@@ -191,3 +191,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Commentaire périmé dans `plugins/atelier/lib/agent-settings.mjs` (« the slice of a SPIKE for build ») : à reprendre à la revue du chantier.
   - EPIC-68 : AC-7 et « Coût en code » incomplets, renvoi à l'ADR 0006 dépassé ; laissés.
 - Bilan de la revue : aucun bloquant ; RD21 corrigé, sans seconde revue (choix de l'utilisateur, une phrase).
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
