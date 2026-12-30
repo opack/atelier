@@ -84,6 +84,30 @@ describe('page of the overview: stars of the work items', () => {
     assert.deepEqual(open({ storage }).starredIds(), ['FIX-23'], 'étoile retirée')
   })
 
+  it('ouverte deux fois dans le même navigateur, la page garde les étoiles mises dans chaque ouverture [FEAT-151 AC-43]', () => {
+    const storage = browserStorage()
+    // Both are open before the first star: neither has read the star of the other.
+    const [firstTab, secondTab] = [open({ storage }), open({ storage })]
+
+    firstTab.pressStar('FEAT-20')
+    secondTab.pressStar('FEAT-21')
+    assert.deepEqual(open({ storage }).starredIds(), ['FEAT-20', 'FEAT-21'])
+  })
+
+  it('ouverte deux fois dans le même navigateur, une étoile retirée dans une ouverture ne revient pas par l’autre, et une étoile mise dans les deux reste [FEAT-151 AC-43]', () => {
+    const storage = browserStorage()
+    open({ storage }).pressStar('FEAT-20')
+    const [firstTab, secondTab] = [open({ storage }), open({ storage })]
+
+    firstTab.pressStar('FEAT-20')
+    secondTab.pressStar('FEAT-21')
+    assert.deepEqual(open({ storage }).starredIds(), ['FEAT-21'], 'étoile retirée')
+
+    // The first one does not show the star of the other: its click chooses, it does not remove.
+    firstTab.pressStar('FEAT-21')
+    assert.deepEqual(open({ storage }).starredIds(), ['FEAT-21'], 'étoile mise dans les deux')
+  })
+
   it('le navigateur garde la liste des identifiants en JSON, sous une clé propre à l’emplacement de la page [FEAT-151 AC-43]', () => {
     const storage = browserStorage()
 

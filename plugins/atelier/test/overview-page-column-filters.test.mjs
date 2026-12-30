@@ -65,7 +65,7 @@ describe('page of the overview: field in the header of a column', () => {
       'choix au clic': { close: ({ choices }, { choice }) => choices.choose(choice), chooses: true, refocuses: true },
       'choix au clavier': { close: ({ document }) => ['ArrowDown', 'Enter'].forEach((key) => pressKey(document, key)), chooses: true, refocuses: true },
       'clic dans le tableau': { close: ({ table }, { keptRow }) => clickWithMouse(table.cell(keptRow, 'État')) },
-      'clic au-dessus du tableau': { close: ({ table }) => clickWithMouse(table.section.querySelector('h2')) },
+      'clic au-dessus du tableau': { close: ({ table }) => clickWithMouse(table.section.querySelector('[aria-live]')) },
     }
 
     for (const place of COLUMNS) {
