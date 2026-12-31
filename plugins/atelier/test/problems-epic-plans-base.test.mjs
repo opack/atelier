@@ -4,13 +4,15 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { commitAll, run } from './helpers-overview.mjs'
+import { commitFiles } from './helpers.mjs'
 
 // `atelier list --problems`, section `epicPlans` (FEAT-89 slice 7): the base branch where the plan of
 // an EPIC is read, on real repositories. An EPIC with an integration branch is read in that branch
-// (`epic/<directory>`, never the branch its `branch:` names) as ADR 0041 chooses it: the most advanced
-// of its local and remote refs; diverged, or with neither, it is not checked, never read in the
-// reference branch instead. The other EPICs are read in the reference branch, found by the rule of
-// the remote (ADR 0028). `atelier overview --json` gives the same entries in `problems.epicPlans`.
+// (the one its `branch:` declares) as ADR 0083 chooses it: the most advanced of its local and remote
+// refs; diverged, or with neither, it is not checked, never read in another branch instead. The other
+// EPICs are read in their own base: their `branch_base`, that of an ancestor EPIC, `branchBase`, else
+// the default branch, on the remote ADR 0081 chooses; a base missing from that remote leaves the plan
+// unchecked. `atelier overview --json` gives the same entries in `problems.epicPlans`.
 
 const header = '| Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |\n|---|---|---|---|---|---|'
 const row = (order, workItems) => `| ${order} | ${workItems} | lot ${order} | FEAT | — | AC-1 |`
@@ -59,11 +61,12 @@ function epicPlansOf(directory) {
 
 const ofEpic = (entries, epic) => entries.filter((entry) => entry.epic === epic)
 
-// A repository on main, pushed to origin (HEAD known), with EPIC-10 (integration branch
-// epic/EPIC-10-x, `branch:` given by `epicBranch`) whose plan on main cites the unknown FEAT-12 (read
-// in the reference branch, it would give FEAT-12 unknown and FEAT-11, FEAT-13 absent), and its
-// children FEAT-11 and FEAT-13, each on its branch. `integration` false: no epic/EPIC-10-x at all;
-// otherwise epic/EPIC-10-x is created from main with a plan citing FEAT-11 only (FEAT-13 absent).
+// A repository on main, pushed to origin (HEAD known), with EPIC-10 (delivered as a whole, `branch:`
+// given by `epicBranch`) whose plan on main cites the unknown FEAT-12 (read in the reference branch, it
+// would give FEAT-12 unknown and FEAT-11, FEAT-13 absent), and its children FEAT-11 and FEAT-13, each on
+// its branch. epic/EPIC-10-x, named after the directory of EPIC-10, is its integration branch only when
+// `epicBranch` says so: created from main with a plan citing FEAT-11 only (FEAT-13 absent), or not at
+// all when `integration` is false.
 function integrationWorld({ integration = true, epicBranch = 'epic/EPIC-10-x' } = {}) {
   const directory = makeRepository('main')
   writeEpic(directory, 'EPIC-10', 'FEAT-12', { branch: epicBranch, epic_delivery: 'whole' })
@@ -112,13 +115,6 @@ describe('atelier list --problems: plan of an EPIC with an integration branch', 
 
   it('aucune ref de la branche d’intégration : EPIC non vérifié, jamais lu dans la branche de référence [FEAT-89 AC-19]', () => {
     const directory = integrationWorld({ integration: false })
-    assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
-  })
-
-  it('branche d’intégration nommée d’après le dossier, jamais d’après branch: [FEAT-89 AC-19]', () => {
-    const directory = integrationWorld({ epicBranch: 'epic/autre' })
-    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13', { branch: 'epic/autre', epic_delivery: 'whole' }))
-    onBranch(directory, 'epic/autre', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-14', { branch: 'epic/autre', epic_delivery: 'whole' }))
     assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
   })
 })
@@ -253,5 +249,48 @@ describe('atelier list --problems: diverged refs of an integration branch', () =
     git(directory, 'branch', '-f', 'epic/EPIC-10-x', before)
     commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-21', { epic_delivery: 'whole' }))
     assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
+  })
+})
+
+describe('atelier list --problems: plan of an EPIC read in its own base', () => {
+  it('EPIC livré d’un bloc : plan lu dans la branche qu’il déclare, pas dans celle qui porte le nom de son dossier [FEAT-152 AC-12]', () => {
+    const directory = integrationWorld({ epicBranch: 'epic/crm' })
+    onBranch(directory, 'epic/crm', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-14', { branch: 'epic/crm', epic_delivery: 'whole' }))
+
+    assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [
+      { epic: 'EPIC-10', code: 'not-in-plan', workItem: 'FEAT-11' },
+      { epic: 'EPIC-10', code: 'not-in-plan', workItem: 'FEAT-13' },
+      { epic: 'EPIC-10', code: 'unknown-work-item', workItem: 'FEAT-14', orders: [1] },
+    ])
+  })
+
+  it('EPIC livré d’un bloc au branch vide : plan non vérifié, lu ni dans la branche de référence ni dans celle qui porte le nom de son dossier [FEAT-152 AC-12, AC-14]', () => {
+    assert.deepEqual(ofEpic(epicPlansOf(integrationWorld({ epicBranch: '' })), 'EPIC-10'), [])
+  })
+
+  // main, dev and release/1.x on origin, each with a plan of EPIC-7 citing an unknown work item of its own.
+  function worldOfBases({ config = {}, epicHeader = {} }) {
+    const directory = makeRepository('main')
+    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', ...config }) })
+    writeEpic(directory, 'EPIC-7', 'FEAT-31', epicHeader)
+    commitAll(directory)
+    onBranch(directory, 'dev', 'main', () => writeEpic(directory, 'EPIC-7', 'FEAT-32', epicHeader))
+    onBranch(directory, 'release/1.x', 'main', () => writeEpic(directory, 'EPIC-7', 'FEAT-33', epicHeader))
+
+    addRemote(directory, 'origin')
+    git(directory, 'push', '-q', 'origin', 'main', 'dev', 'release/1.x')
+    git(directory, 'fetch', '-q', 'origin')
+    return directory
+  }
+
+  it('EPIC livré lot par lot : plan lu dans sa branch_base, sinon dans la branchBase du projet [FEAT-152 AC-1, AC-5]', () => {
+    const config = { branchBase: 'dev' }
+    assert.deepEqual(epicPlansOf(worldOfBases({ config, epicHeader: { branch_base: 'release/1.x' } })), unknown('FEAT-33'))
+    assert.deepEqual(epicPlansOf(worldOfBases({ config })), unknown('FEAT-32'))
+  })
+
+  it('EPIC livré lot par lot dont la base est absente du remote : plan non vérifié, jamais lu dans une autre branche [FEAT-152 AC-3, AC-5]', () => {
+    assert.deepEqual(epicPlansOf(worldOfBases({ epicHeader: { branch_base: 'release/2.x' } })), [])
+    assert.deepEqual(epicPlansOf(worldOfBases({ config: { branchBase: 'develop' } })), [])
   })
 })

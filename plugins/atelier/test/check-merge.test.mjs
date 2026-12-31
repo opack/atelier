@@ -232,3 +232,18 @@ describe('check-merge: unusable base', () => {
     }
   })
 })
+
+describe('check-merge: EPIC delivered as a whole on a branch not named after its directory', () => {
+  it('juge l’EPIC signed vers main, pas vers la branche qu’il déclare, où un enfant done est accepté [FEAT-152 AC-12, AC-15]', () => {
+    pullRequest({ workItems: [{ id: 'EPIC-1', relations: { ...INTEGRATION, branch: 'epic/crm' } }] })
+    setRemoteBranch('epic/crm')
+    pullRequest({
+      base: 'epic/crm',
+      workItems: [{ id: 'FEAT-2', status: 'done', relations: { rel_parent: 'EPIC-1' } }],
+      files: { ...CODE, 'docs/work-items/EPIC-1-x/decisions.md': '# Décisions\n' },
+    })
+
+    assertAccepted('epic/crm')
+    assertRefused([/\bEPIC-1\b/], 'main')
+  })
+})

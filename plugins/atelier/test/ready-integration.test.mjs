@@ -264,3 +264,16 @@ describe('fallback of the base on the reference branch', () => {
     assert.deepEqual(codes, ['base-fallback', 'no-reference-branch'])
   })
 })
+
+describe('integration branch not named after the directory of its EPIC', () => {
+  it('la dépendance se juge dans la branche que déclare l’EPIC [FEAT-152 AC-12]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { ...INTEGRATION, branch: 'epic/crm' } })
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } })
+    writeWorkItem(directory, { id: 'FIX-4', status: 'signed', files: PLAN })
+    commitAll(directory)
+    commitOn(directory, 'epic/crm', [{ id: 'FIX-4', status: 'done', files: PLAN }], { from: 'main' })
+
+    assert.deepEqual(ids(draftsWithoutCause(ready(directory))), ['FEAT-2'])
+  })
+})

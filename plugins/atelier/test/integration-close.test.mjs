@@ -4,6 +4,7 @@ import { nextStep } from '../lib/next-step.mjs'
 import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, setHeader, writeWorkItem } from './helpers.mjs'
 import { pointTo } from './helpers.mjs'
 import { atelierOk, commitSpec, writeReview } from './helpers.mjs'
+import { repositoryWithBases, startWork } from './helpers-base.mjs'
 
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 
@@ -247,5 +248,91 @@ describe('close of an EPIC, by its delivery', () => {
     closedChild(directory)
     const { status, output } = closeCheck(directory)
     assert.equal(status, 0, output)
+  })
+})
+
+describe('branch that close-check advises to merge', () => {
+  // The line of close-check about the work item `id`, checked not to advise the default branch.
+  function adviceAbout(directory, id) {
+    const { status, output } = closeCheck(directory)
+    assert.notEqual(status, 0, output)
+    const advice = output.split(/\r?\n/).find((line) => line.includes(id))
+    assert.ok(advice, `${id} absent de\n${output}`)
+    assert.doesNotMatch(advice, /branche par défaut/)
+    return advice
+  }
+
+  // Commits FEAT-5, done, on top of `from`, and points the remote-tracking `branches` of origin at the result.
+  function deliverDependency(directory, from, branches) {
+    git(directory, 'switch', '-q', '--detach', from)
+    writeWorkItem(directory, { id: 'FEAT-5', status: 'done', relations: { rel_parent: 'EPIC-1' } })
+    commitSpec(directory)
+    branches.forEach((branch) => git(directory, 'update-ref', `refs/remotes/origin/${branch}`, 'HEAD'))
+    git(directory, 'switch', '-q', '-')
+  }
+
+  for (const { rule, base, config, header } of [
+    { rule: 'sa branch_base', base: 'release/1.x', config: { branchBase: 'dev' }, header: { branch_base: 'release/1.x' } },
+    { rule: 'la branchBase du projet', base: 'dev', config: { branchBase: 'dev' }, header: {} },
+  ]) {
+    it(`dépendance pas livrée, base donnée par ${rule} : la base du chantier, pas la branche par défaut [FEAT-152 AC-22]`, () => {
+      const directory = repositoryWithBases({ config, workItems: [
+        { id: 'FEAT-2', relations: { ...header, rel_depends_on: 'FEAT-5' } },
+        { id: 'FEAT-5' },
+      ] })
+      startWork(directory, { start: `origin/${base}`, id: 'FEAT-2' })
+
+      assert.match(adviceAbout(directory, 'FEAT-5'), new RegExp(`\\b${base}\\b`))
+    })
+  }
+
+  it('enfant d’un EPIC livré d’un bloc : la branche que déclare l’EPIC [FEAT-152 AC-12, AC-22]', () => {
+    const directory = repositoryWithBases({ workItems: [
+      { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: 'epic/crm' } },
+      { id: 'FEAT-2', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FEAT-5' } },
+      { id: 'FEAT-5', relations: { rel_parent: 'EPIC-1' } },
+    ] })
+    git(directory, 'branch', 'epic/crm', 'main')
+    startWork(directory, { id: 'FEAT-2' })
+
+    assert.match(adviceAbout(directory, 'FEAT-5'), /epic\/crm/)
+  })
+
+  it('enfant ouvert d’un EPIC livré lot par lot : la base de l’EPIC [FEAT-152 AC-22]', () => {
+    const directory = repositoryWithBases({ config: { branchBase: 'dev' }, workItems: [
+      { id: 'EPIC-1', relations: { branch_base: 'release/1.x' } },
+      { id: 'FEAT-2', relations: { rel_parent: 'EPIC-1' } },
+    ] })
+    startWork(directory, { start: 'origin/release/1.x', id: 'EPIC-1' })
+
+    assert.match(adviceAbout(directory, 'FEAT-2'), /release\/1\.x/)
+  })
+
+  describe('dépendance livrée dans la branche d’un EPIC livré d’un bloc, vue d’un chantier hors de l’EPIC', () => {
+    function dependentOutsideEpic() {
+      const directory = repositoryWithBases({ config: { branchBase: 'dev' }, workItems: [
+        { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: 'epic/crm' } },
+        { id: 'TEC-6', relations: { rel_depends_on: 'FEAT-5' } },
+      ] })
+      startWork(directory, { start: 'origin/dev', id: 'TEC-6' })
+      return directory
+    }
+
+    it('là seulement : attendre la clôture de l’EPIC, puis fusionner la base du chantier [FEAT-152 AC-22]', () => {
+      const directory = dependentOutsideEpic()
+      deliverDependency(directory, 'main', ['epic/crm'])
+
+      assertLine(adviceAbout(directory, 'FEAT-5'), [/epic\/crm/, /clôture de (l’EPIC|EPIC-1)/, /\bdev\b/])
+    })
+
+    it('déjà dans la base du chantier : fusionner cette base, sans attendre la clôture de l’EPIC [FEAT-152 AC-22]', () => {
+      const directory = dependentOutsideEpic()
+      deliverDependency(directory, 'origin/dev', ['epic/crm', 'dev'])
+
+      const advice = adviceAbout(directory, 'FEAT-5')
+      assert.doesNotMatch(advice, /clôture de (l’EPIC|EPIC-1)/)
+      const action = advice.split(' : ').at(-1) // after the branches that hold FEAT-5, dev among them
+      assert.match(action, /\bdev\b/)
+    })
   })
 })
