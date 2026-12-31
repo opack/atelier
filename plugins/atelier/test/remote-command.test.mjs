@@ -10,7 +10,7 @@ import { atelierWithEnv, clientRepository, clientWithDecoys, companionRepository
 // Contract of a repository:
 //   { remotes, remote, usable, branch, push: { args, reason, message } }
 // `push.args` is the argument list of git (`['push', …]`), or null with `push.reason`:
-//   no-remote, detached, remote-unchosen, default-branch-unknown, default-branch;
+//   no-remote, detached, remote-unchosen, default-branch-unknown, protected-branch;
 // `push.message` explains remote-unchosen and default-branch-unknown, null otherwise.
 
 const KEY = 'github.com/client/app'
@@ -116,7 +116,7 @@ describe('atelier remote: the push skips the default branch of the rule', () => 
     push(directory, 'upstream', 'trunk', 'main')
     git(directory, 'remote', 'set-head', 'upstream', 'trunk')
     git(directory, 'switch', '-q', 'trunk')
-    assert.deepEqual(remoteOf(directory).project.push, { args: null, reason: 'default-branch', message: null })
+    assert.deepEqual(remoteOf(directory).project.push, { args: null, reason: 'protected-branch', message: null })
     git(directory, 'switch', '-q', 'main')
     assert.deepEqual(remoteOf(directory).project.push, { args: ['push', '-u', 'upstream', 'main'], reason: null, message: null })
   })
@@ -280,6 +280,6 @@ describe('atelier remote: push of the project in companion mode (RD32)', () => {
     git(project, 'switch', '-q', '-c', 'epic/EPIC-1-x')
     assert.deepEqual(remoteOf(project, configDir).project.push, { args: ['push', '-u', 'origin', 'epic/EPIC-1-x'], reason: null, message: null })
     git(project, 'switch', '-q', 'main')
-    assert.deepEqual(remoteOf(project, configDir).project.push, { args: null, reason: 'default-branch', message: null })
+    assert.deepEqual(remoteOf(project, configDir).project.push, { args: null, reason: 'protected-branch', message: null })
   })
 })

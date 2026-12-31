@@ -92,7 +92,7 @@ describe('form of the push (pushPlan)', () => {
   })
 
   it('branche courante = branche par défaut, hors compagnon : pas de push [TEC-96 AC-2]', () => {
-    assert.deepEqual(plan({ branch: 'main' }), { args: null, reason: 'default-branch', message: null })
+    assert.deepEqual(plan({ branch: 'main' }), { args: null, reason: 'protected-branch', message: null })
   })
 })
 

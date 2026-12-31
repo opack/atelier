@@ -89,6 +89,35 @@ describe('base declared by a work item', () => {
   })
 })
 
+describe('base asked for a work item to open', () => {
+  // EPIC-1 is delivered lot by lot, EPIC-2 as a whole.
+  const repositoryWithEpics = () => repositoryWithBases({ config: PROJECT, workItems: [
+    { id: 'EPIC-1', relations: { branch_base: 'main' } },
+    { id: 'EPIC-2', relations: { epic_delivery: 'whole', branch: 'epic/crm' } },
+  ] })
+
+  // Under EPIC-2 too: check-spec and the signature are what refuse a base declared there.
+  it('--branch-base donne la base demandée, avant celle du projet ou d’un EPIC, quelle que soit sa livraison [FEAT-152 AC-11]', () => {
+    const directory = repositoryWithEpics()
+    for (const parentOptions of [['--no-parent'], ['--parent', 'EPIC-1'], ['--parent', 'EPIC-2']]) {
+      const { base, mergeBase } = baseOf(directory, ...parentOptions, '--branch-base', 'release/1.x')
+      assert.deepEqual(base, RELEASE, parentOptions.join(' '))
+      assert.equal(mergeBase, git(directory, 'merge-base', 'HEAD', 'origin/release/1.x').trim())
+    }
+  })
+
+  it('une base demandée absente du remote est signalée avec le git fetch à lancer, sans prendre celle du projet [FEAT-152 AC-11]', () => {
+    const report = baseOf(repositoryWithEpics(), '--no-parent', '--branch-base', 'release/2.x')
+    assertLine(unavailableMessage(report), [/release\/2\.x/, /git fetch origin\b/])
+  })
+
+  it('--branch-base sans nom de branche est refusé avec l’usage [FEAT-152 AC-11]', () => {
+    const { status, output } = atelierRun(repositoryWithEpics(), 'base', '--json', '--branch-base', '--no-parent')
+    assert.equal(status, 1, output)
+    assertLine(output, [/^Usage : atelier base --json/, /--branch-base/])
+  })
+})
+
 describe('base given by the ancestor EPICs', () => {
   it('un EPIC lot par lot donne sa branch_base à l’enfant qui n’en déclare pas ; celle de l’enfant l’emporte [FEAT-152 AC-6]', () => {
     const directory = repositoryWithBases({ config: PROJECT, workItems: [

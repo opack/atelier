@@ -3,8 +3,9 @@ import { describe, it } from 'node:test'
 import { makeRepository } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
-// `atelier base` (TEC-96): its options. Only `--json`, with `--parent <ID>` or `--no-parent`, exists
-// (the contract of the JSON: integration-base.test.mjs); anything else is refused with the usage, code 1.
+// `atelier base` (TEC-96): its options. Only `--json`, with `--parent <ID>` or `--no-parent`, and
+// `--branch-base <branch>`, exist (the contract of the JSON: integration-base.test.mjs); anything else is refused
+// with the usage, code 1.
 
 describe('atelier base --json: options', () => {
   it('sans chantier actif, ni --parent ni --no-parent : refusé, l’usage nomme les deux options [TEC-96 AC-3]', () => {

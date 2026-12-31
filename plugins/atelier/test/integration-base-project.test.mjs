@@ -154,6 +154,13 @@ describe('base declared by the project that cannot be used', () => {
     assert.deepEqual([report.base.remote, report.base.error.reason], [null, 'base-missing'])
   })
 
+  // The user copies the command into a shell, and the name comes from a file.
+  it('le git fetch à lancer protège du shell un nom de branche qu’il interpréterait [FEAT-152 AC-3]', () => {
+    const message = unavailableMessage(baseOf(projectDeclaring("release/l'essai$(id)")))
+    const refspec = "'+refs/heads/release/l'\\''essai$(id):refs/remotes/upstream/release/l'\\''essai$(id)'"
+    assert.ok(message.includes(`git fetch upstream ${refspec}`), message)
+  })
+
   // Passed alone to git, `-dev` would be read as an option. An emptied key is not an absent one: taken as such,
   // it would bring back the default branch in silence.
   for (const declared of ['dev..x', '-dev', '', 42]) {

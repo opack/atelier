@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { escapeRegExp } from '../lib/common.mjs'
 import { atelierRun, commitFiles, git, makeRepository, pointTo, writeWorkItem } from './helpers.mjs'
 
 // Shared by the tests of the declared bases: `branchBase` in the configuration of a project, `branch_base`
@@ -32,6 +33,34 @@ export function startWork(directory, { start = 'main', id = null, branch = WORK_
   if (id) {
     pointTo(directory, id)
   }
+}
+
+// Checks out `branch`, a local branch that follows origin/<tracked> and starts from it.
+export function followBranch(directory, tracked, branch = tracked) {
+  git(directory, 'switch', '-q', '--track', '-C', branch, `origin/${tracked}`)
+}
+
+// The protected branches of the repository below: the bases that a project and a work item declare, and the default
+// branch.
+export const DECLARED_BASES = ['dev', 'release/1.x']
+export const PROTECTED_BRANCHES = ['main', ...DECLARED_BASES]
+
+// A clone whose project declares dev, and where FIX-2 (`fixStatus`) declares release/1.x in a spec that only its own
+// branch, checked out, holds. The open EPIC-1, delivered lot by lot, is attached to release/1.x. `workItems` are
+// known on every branch.
+export function repositoryWithProtectedBranches({ workItems = [], fixStatus = 'signed' } = {}) {
+  const lotByLotEpic = { id: 'EPIC-1', relations: { epic_delivery: 'by_lot', branch: 'release/1.x' } }
+  const directory = repositoryWithBases({ config: { branchBase: 'dev' }, workItems: [lotByLotEpic, ...workItems] })
+
+  startWork(directory, { branch: 'fix/FIX-2-x' })
+  writeWorkItem(directory, { id: 'FIX-2', status: fixStatus, relations: { branch_base: 'release/1.x' } })
+  commitFiles(directory, {}, 'docs(work-items): [FIX-2] spec')
+  return directory
+}
+
+// Recognizes the name of `branch` in a message, as a whole word: `dev` is not found in « devenir ».
+export function namesBranch(branch) {
+  return new RegExp(`\\b${escapeRegExp(branch)}\\b`)
 }
 
 // The JSON that a command which must succeed writes on its standard output. A warning, written on the error

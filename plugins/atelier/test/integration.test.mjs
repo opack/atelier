@@ -196,4 +196,10 @@ describe('divergence of an integration branch', () => {
     assert.match(error ?? '', /jamais un rebase/)
     assert.doesNotMatch(error ?? '', /avec le message|\[<ID|merge origin\/\S+ »/)
   })
+
+  // The user copies the command into a shell, and the name comes from a file.
+  it('le git merge à lancer protège du shell un nom de branche qu’il interpréterait [FEAT-152 AC-14]', () => {
+    const { error } = integrationRefChoice({ branch: "epic/l'essai$(id)", local: true, remote: true })
+    assert.ok(error.includes("git merge --no-edit 'origin/epic/l'\\''essai$(id)'"), error)
+  })
 })
