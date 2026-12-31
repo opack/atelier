@@ -174,3 +174,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : AC-4 la refuse, le code aussi, mais aucun test ne le vérifiait (relevé par `test-reviewer`).
 - Écarté : compléter la liste d'un test figé de FEAT-147 ; ne rien faire, parce que c'est l'ancienne écriture et qu'un retour à cette tolérance passerait inaperçu.
 - Conséquence : test ajouté dans `plan-form.test.mjs`.
+
+## 2026-12-31 : RD15, essai sous l'autopilote (AC-21) rejoué après la fusion, réussi
+- Contexte : le premier essai précédait la fusion de FEAT-147, avec un plan sans « Supervision », refusé depuis.
+- Même scénario, plan à la forme actuelle, plugin de la branche à bda3f77 avec les corrections RD11 à RD14, `bin/` de la branche en tête du `PATH`, plugin `atelier` installé désactivé dans le projet d'essai ; Claude Code 2.1.358, session cloud, mode `direct`.
+- Constaté : `/atelier:build` annonce « implementer : haiku / low (plan) » et lance ainsi ses deux missions ; `/atelier:review` annonce « reviewer : sonnet / medium (plan) » et le lance ainsi. Les modèles qui ont répondu sont ceux du plan ; pour l'effort, seule la valeur passée au lancement est visible.
+- L'autopilote s'est arrêté à la validation de la revue, réservée à l'utilisateur. Le mode `step-runner` reste non éprouvé.
+- Écarté : accepter en exception, parce que les tests couvrent le choix du modèle, pas son passage au sous-agent.
+
+## 2026-12-31 : RD16, un plan accepté sans titre « Tranches » reste lu comme une tranche unique
+- Contexte : ses tranches et ses choix de modèle disparaissent sans message ; `main` a le même défaut.
+- Écarté : le rendre illisible, parce qu'il faudrait amender AC-7 et AC-9 et rouvrir deux tests figés pour un titre abîmé à la main sans relancer `check-plan`.
+- Conséquence : limite acceptée par l'utilisateur.
