@@ -244,9 +244,9 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD11. « enfants clos, aucun livré : à abandonner » dit encore « livré » pour « clos » | `lib/list.mjs`, `lib/overview-page-texts.mjs` | |
-| RD12. « une fois X clos » inexact quand X est clos mais pas fusionné | `lib/relations.mjs` | |
-| RD13. Le site dit encore « dès qu'il est livré » pour un enfant clos | `site/fondations/types.md` | |
+| RD11. « enfants clos, aucun livré : à abandonner » dit encore « livré » pour « clos » | `lib/list.mjs`, `lib/overview-page-texts.mjs` | corrigé (0bb9560) |
+| RD12. « une fois X clos » inexact quand X est clos mais pas fusionné | `lib/relations.mjs` | corrigé (0bb9560) |
+| RD13. Le site dit encore « dès qu'il est livré » pour un enfant clos | `site/fondations/types.md` | corrigé (0bb9560) |
 
 - Informations :
   - Bilan à reprendre : F1 et F2 faites, compte des revues.
