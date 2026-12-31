@@ -25,6 +25,7 @@
 // `unmarkedCount`: `## ` titles of decisions.md without `(Claude)`, whatever their form, written since the
 //   signature. A title holding `(Claude)` is an entry of category 4 instead, whenever it was written.
 //   `(Claude, tranche 2)` in a title is read as `(Claude)` out of its form; `(Claude Code 2.1.3)` is not a marker.
+// `toPresent`: whether the dossier is to be shown to the user, see decisions.test.mjs.
 // Each entry also has `contestedBy`: see decisions-contested.test.mjs. In a shallow clone: see decisions-shallow.test.mjs.
 // Without `--json`, the same as text, with short hashes.
 
@@ -53,10 +54,10 @@ function commitDocuments(directory, day, documents) {
 
 // Work item with a single slice in TDD, on its branch: draft committed on day 1 with `drafted` documents, signed on
 // day 2 (`signed: false` leaves the draft).
-function decisionsRepository({ supervision = 'minimal', drafted = {}, signed = true } = {}) {
+function decisionsRepository({ drafted = {}, signed = true } = {}) {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', `feat/${ID}-x`)
-  writeWorkItem(directory, { id: ID, status: 'draft', tdd: 'yes', relations: supervision ? { supervision } : {}, files: drafted })
+  writeWorkItem(directory, { id: ID, status: 'draft', files: drafted })
   pointTo(directory, ID)
   commitOnDay(directory, 1)
   if (signed) {

@@ -92,12 +92,13 @@ En HEAD détachée, il n’y a pas de branche à laquelle rattacher : aucun chan
 
 `atelier status` indique « (par `branch:`) » quand le chantier vient du repli plutôt que du pointeur, et signale un fork quand le `branch:` de l’arbre courant n’est pas la branche courante. Un EPIC sans branche d’intégration et un chantier clos ne sont jamais présentés comme un fork.
 
-Un chantier ouvert avant cette version n’a pas de `branch:` : il n’est reconnu par aucune branche. Au démarrage d’une session, atelier liste les chantiers ouverts sans `branch:` (seulement quand aucun chantier n’est actif ; un EPIC sans branche d’intégration est ignoré) et propose `/atelier:use <ID>` ; une fois la spec commitée, tous les postes retrouvent le chantier par le repli.
+Un chantier sans `branch:` n’est reconnu par aucune branche. Au démarrage d’une session, atelier liste les chantiers ouverts sans `branch:` (seulement quand aucun chantier n’est actif ; un EPIC sans branche d’intégration est ignoré) et propose `/atelier:use <ID>` ; une fois la spec commitée, tous les postes retrouvent le chantier par le repli.
 
 Le code est bloqué :
 
 - sur une branche sans chantier actif (`main` tant qu’aucun chantier n’y est rattaché, HEAD détachée, toute branche sans chantier rattaché) ; ne pas travailler directement sur la branche principale reste une convention recommandée, pas une règle d’atelier ;
 - tant que la spec est en brouillon ;
+- tant que le plan n’est pas accepté par `atelier check-plan` ;
 - une fois le chantier clos (`done` ou `abandoned`) : une nouvelle modification, c’est un nouveau chantier.
 
 ## L’état du chantier
@@ -110,14 +111,15 @@ id: FEAT-27
 type: FEAT
 title: Total des enveloppes
 status: signed        # draft | signed | done | abandoned
-tdd: yes              # yes | no : décision humaine
 signed_by: opack
 signed_at: 2026-11-18
+slice_tdd: yes        # TDD de la tranche en cours, repris du plan
+slice_supervision: light  # niveau en vigueur, repris du plan
 tests_commit: 8cfa4be # posé au gel des tests, si TDD
 ---
 ```
 
-Les champs `status`, `signed_by`, `signed_at`, `done_at` et `tests_commit` ne changent que par la commande `atelier`, et `tdd` aussi une fois la spec signée : l’agent ne peut pas les modifier avec ses outils d’édition.
+Les champs `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `slice_tdd` et `slice_supervision` ne changent que par la commande `atelier` : l’agent ne peut pas les modifier avec ses outils d’édition. La spec ne porte aucun réglage de conduite : le TDD et la supervision se décident au [plan](../cycle/conception#tdd-et-supervision-par-tranche), et ces deux champs disent ce qui s’applique. Une clé d’en-tête qu’atelier ne connaît pas est signalée pour tout chantier non clos, et empêche la signature (voir [Mises à jour](../reference/mises-a-jour)).
 
 Dans un [compagnon](../projet/compagnon#livraison-chez-le-client), la clé `delivered_at` enregistre en plus la livraison chez le client, avec la même protection ; le statut reste `done`.
 

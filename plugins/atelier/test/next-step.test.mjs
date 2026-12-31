@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { nextStep } from '../lib/next-step.mjs'
-import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, atelier, makeWorkItemsRepository, assertLine, epicPlan, slicedWorkItem, makeSlicedRepository, atelierOk, atSliceTwo, planOf, commitFiles, setHeader, headOf, git } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, atelier, makeWorkItemsRepository, assertLine, epicPlan, slicedWorkItem, makeSlicedRepository, atelierOk, atSliceTwo, planOf, commitFiles, setHeader, headOf, git, planNotAccepted } from './helpers.mjs'
 
 describe('next step', () => {
   it('follows the process order', () => {
     assert.match(nextStep(null), /\/atelier:new/)
     assert.match(nextStep(draftWorkItem), /\/atelier:sign/)
-    assert.match(nextStep(signedWorkItem), /\/atelier:plan/)
+    const notPlanned = { ...signedWorkItem, spec: { data: { ...signedWorkItem.spec.data, ...planNotAccepted } } }
+    assert.match(nextStep(notPlanned), /\/atelier:plan/)
     assert.match(nextStep({ ...signedWorkItem, files: ['spec.md', 'plan.md'] }), /\/atelier:write-tests/)
     assert.match(nextStep({ ...implementingWorkItem, files: ['spec.md', 'plan.md'] }), /\/atelier:build.*\/atelier:review/)
-    const signedFix = { ...signedWorkItem, spec: { data: { status: 'signed', type: 'FIX', tdd: 'yes' } } }
+    const signedFix = { ...signedWorkItem, spec: { data: { ...signedWorkItem.spec.data, type: 'FIX' } } }
     assert.match(nextStep(signedFix), /\/atelier:write-tests/)
     assert.match(nextStep(signedTec), /\/atelier:build.*\/atelier:review/)
   })
@@ -22,12 +23,12 @@ describe('next step', () => {
     assert.match(nextStep({ ...signedWorkItem, files: ['spec.md', 'plan.md'] }, 'current'), /\/atelier:write-tests/, 'tests reopened after the review')
   })
 
-  it('takes a SPIKE from build to close, without review', () => {
-    const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
-    for (const review of ['none', 'stale', 'current']) {
-      assert.match(nextStep(spike, review), /\/atelier:build.*\/atelier:close/, review)
-      assert.doesNotMatch(nextStep(spike, review), /\/atelier:review/, review)
-    }
+  it('takes a SPIKE from build to review, then to close', () => {
+    const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { ...signedTec.spec.data, type: 'SPIKE' } } }
+    assert.match(nextStep(spike), /\/atelier:build.*\/atelier:review/)
+    assert.match(nextStep(spike, 'stale'), /\/atelier:review/)
+    assert.match(nextStep(spike, 'current'), /\/atelier:close/)
+    assert.doesNotMatch(nextStep(spike, 'current'), /\/atelier:build|\/atelier:review/)
   })
 })
 
@@ -159,15 +160,14 @@ describe('next step once the implementation is committed', () => {
   const plain = (text) => text.replaceAll('’', "'")
   const sameText = (actual, expected, label) => assert.equal(plain(actual), plain(expected), label)
   const toReview = 'Implémentation commitée : faire relire : /atelier:review (ou reprendre /atelier:build si elle n\'est pas finie)'
-  const toClose = 'Implémentation commitée : clôturer : /atelier:close (ou reprendre /atelier:build si elle n\'est pas finie)'
   const buildWithoutTdd = 'Implémenter (sans TDD pour ce chantier), puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
   const buildWithTdd = 'Implémenter jusqu\'à ce que tous les tests passent, sans modifier les tests, puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
-  const slicedWithoutTdd = slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' })
+  const slicedWithoutTdd = slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: '' }, { plan: twoSlices, type: 'REF', tdd: 'no' })
   const slicedImplementing = slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234', overfit_checked_at: '2026-12-10' }, { plan: twoSlices })
-  const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files: ['spec.md'] })
+  const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', slice_tdd: data.tdd, slice_supervision: 'full', ...data }, body: '# x\n' }, files: ['spec.md'] })
   const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1', overfit_checked_at: '2026-12-10' })
   const singleWithoutTdd = fix({ tdd: 'no' })
-  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
+  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { ...signedTec.spec.data, type: 'SPIKE' } } }
 
   it('tranche en cours sans TDD, code commité : faire relire [FIX-26 AC-1]', () => {
     sameText(nextStep(slicedWithoutTdd, 'none', [], true), `Tranche 2/2 : ${toReview}`)
@@ -190,8 +190,8 @@ describe('next step once the implementation is committed', () => {
     sameText(nextStep(singleWithoutTdd, 'none', [], true), toReview, 'single')
   })
 
-  it('SPIKE sans TDD, code commité : clôturer [FIX-26 AC-5]', () => {
-    sameText(nextStep(spike, 'none', [], true), toClose)
+  it('SPIKE sans TDD, code commité : faire relire [FIX-26 AC-5]', () => {
+    sameText(nextStep(spike, 'none', [], true), toReview)
   })
 
   it('le signal ne change rien en écriture des tests, avec une revue, ni en revue du chantier [FIX-26 AC-6]', () => {
@@ -310,12 +310,12 @@ describe('status and session start once the implementation is committed', () => 
     assertLine(atelierOk(directory, 'hook-session-start'), [/^Prochaine étape :/, reviewPattern])
   })
 
-  it('SPIKE sans TDD, code commité : status propose la clôture [FIX-26 AC-5]', () => {
+  it('SPIKE sans TDD, code commité : status propose la revue [FIX-26 AC-5]', () => {
     const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no', plan: null })
     commitFiles(directory, { 'src/spike.mjs': 'export const spike = 1\n' }, 'chore: spike')
     const summary = status(directory)
     assert.equal(summary.workItem.codeCommitted, true)
-    assert.match(summary.nextStep, /^Implémentation commitée : clôturer : \/atelier:close/)
+    assert.match(summary.nextStep, reviewPattern)
   })
 
   it('revue obsolète : codeCommitted vaut null [FIX-26 AC-11]', () => {

@@ -220,7 +220,7 @@ describe('validation of the review of an English work item', () => {
   })
 
   it('review-ids rend les prochains identifiants, les points ouverts et la validation d’une revue anglaise [FEAT-62 AC-5]', () => {
-    const directory = makeSlicedRepository({ plan: englishPlan, header: { language: 'en', slice: '2', supervision: 'light' } })
+    const directory = makeSlicedRepository({ plan: englishPlan, header: { language: 'en', slice: '2', slice_supervision: 'light' } })
     const idsWith = (treatment) => {
       const reviewText = englishReviewTextOf([{ title: `Review 1 : slice 2 : ${DATE}`, discuss: [['RD1. Fixed', FILE, 'fixed'], ['RD2. Second', FILE, treatment]] }])
       commitFiles(directory, { 'docs/work-items/FEAT-20-x/review.md': reviewText }, 'docs: review')

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, writeWorkItem } from './helpers.mjs'
+import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, planNotAccepted, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // `atelier list --ready` in a project followed by a companion: work items and configuration read in
@@ -56,7 +56,7 @@ describe('atelier list --ready in a companion', () => {
     const configDir = configDirectory()
     const companion = companionRepository([], { branchFormat: null })
     writeWorkItem(companion, { id: 'FIX-10', status: 'done', relations: { reviewed_commit: 'a'.repeat(40) } })
-    writeWorkItem(companion, { id: 'FEAT-3', relations: { rel_depends_on: 'FIX-10' } })
+    writeWorkItem(companion, { id: 'FEAT-3', relations: { ...planNotAccepted, rel_depends_on: 'FIX-10' } })
     commitAll(companion)
     writeRegistry(configDir, { 'github.com/client/app': companion })
 

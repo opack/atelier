@@ -48,6 +48,17 @@ export function treatmentProblems(treatment, vocabulary = VOCABULARY) {
 
 // ---------- Entries ----------
 
+// The entry of decisions.md for a change made by an atelier command, with its optional `reason`; `ai`: the
+// AI decided it, so the title carries its marker.
+export function conductEntry({ date, title, reason = '', ai = false }, vocabulary = VOCABULARY) {
+  const marker = ai ? ` ${termsOf(vocabulary).marker}` : ''
+  const lines = [`## ${date}${marker} : ${title}`]
+  if (reason) {
+    lines.push(`- ${vocabulary.decisionEntry.reason} : ${reason}`)
+  }
+  return lines.join('\n')
+}
+
 export const rawLines = (text) => String(text ?? '').normalize('NFC').split(/\r?\n/)
 
 // The `## ` entries of a decisions.md, as { title, body, lines }: `lines` are the numbers (from 1) of

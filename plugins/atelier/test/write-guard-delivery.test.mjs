@@ -11,7 +11,7 @@ const VALUES = {
 
 // A spec with the given header line and amendment entries (a new one makes any other change acceptable).
 function specWith(status, headerLine, entries) {
-  return parseFrontMatter(`---\nid: FEAT-12\ntype: FEAT\ntitle: Essai\nstatus: ${status}\ntdd: yes\n${headerLine}---\n# FEAT-12\n\n## Amendements\n${entries}`)
+  return parseFrontMatter(`---\nid: FEAT-12\ntype: FEAT\ntitle: Essai\nstatus: ${status}\n${headerLine}---\n# FEAT-12\n\n## Amendements\n${entries}`)
 }
 
 describe('write guard on the delivery fields', () => {

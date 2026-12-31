@@ -38,8 +38,8 @@ function assertTestTracesErased(directory, label) {
 describe('atelier freeze-tests : trace de relecture des tests exigée', () => {
   for (const supervision of ['full', 'light', 'minimal']) {
     it(`refuse des tests commités sans trace de relecture en supervision ${supervision}, sans toucher la spec, en nommant test-reviewer et /atelier:write-tests [FEAT-109 AC-6]`, () => {
-      const directory = committedTests({ supervision })
-      assert.equal(specData(directory, 'FEAT-20').supervision, supervision, 'niveau de supervision posé')
+      const directory = committedTests({ slice_supervision: supervision })
+      assert.equal(specData(directory, 'FEAT-20').slice_supervision, supervision, 'niveau de supervision posé')
       assertFreezeRefused(directory, supervision)
     })
   }

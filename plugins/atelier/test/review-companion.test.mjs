@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict'
-import { appendFileSync, readFileSync } from 'node:fs'
-import { writeFileSync } from 'node:fs'
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { parseFrontMatter } from '../lib/common.mjs'
-import { setFrontMatterValues } from '../lib/common.mjs'
-import { atelierRun, commit, commitFiles, git, headOf, makeRepository, pointTo, specData, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
-import { clientWithDecoys, companionRepository, configDirectory, hookIn, inClient, statusOf, writeRegistry } from './helpers-companion.mjs'
-import { planOf } from './helpers.mjs'
-import { commitInCompanion, onBranch, PLACES, seed } from './helpers-companion.mjs'
+import { parseFrontMatter, setFrontMatterValues } from '../lib/common.mjs'
+import { atelierRun, commit, commitFiles, git, headOf, makeRepository, planOf, pointTo, specData, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
+import { clientWithDecoys, commitInCompanion, companionRepository, configDirectory, hookIn, inClient, onBranch, PLACES, seed, statusOf, writeRegistry } from './helpers-companion.mjs'
 
 // The review of a work item in a companion (FEAT-52, slice 6): `set-reviewed` records the commit of
 // the companion next to the reviewed commit of the project, and an amendment committed in the
@@ -86,7 +82,7 @@ describe('review in a companion', () => {
     const { configDir, companion, project } = reviewableClient()
     // With an amendment entry, so that only the reserved field can explain the refusal.
     const entry = { old_string: '- 2026-12-01 : première entrée\n', new_string: '- 2026-12-01 : première entrée\n- 2026-12-03 : revue\n' }
-    const field = { old_string: 'tdd: no', new_string: 'tdd: no\nreviewed_companion_commit: abc1234' }
+    const field = { old_string: 'slice_tdd: no', new_string: 'slice_tdd: no\nreviewed_companion_commit: abc1234' }
     const decision = (edits) => {
       const run = hookIn(project, configDir, 'hook-guard', { cwd: project, tool_name: 'MultiEdit', tool_input: { file_path: specPathOf(companion), edits } })
       assert.equal(run.status, 0, run.stderr)
@@ -141,7 +137,7 @@ function closeRefused(project, configDir) {
 describe('review in a companion: reviewed commits and staleness', () => {
   it('la validation d’une tranche intermédiaire n’écrit ni reviewed_commit ni reviewed_companion_commit [FEAT-52 AC-15]', () => {
     const { configDir, companion, project } = reviewableClient()
-    const plan = '# Plan : FEAT-3\n\n## Tranches\n1. Connexion — AC couverts : AC-1 — TDD : non\n2. Déconnexion — AC couverts : AC-2 — TDD : non\n'
+    const plan = '# Plan : FEAT-3\n\n## Tranches\n1. Connexion — AC couverts : AC-1 — TDD : non — Supervision : full\n2. Déconnexion — AC couverts : AC-2 — TDD : non — Supervision : full\n'
     writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-3'), 'plan.md'), plan)
     writeReview(companion, 'FEAT-3', ['tranche 1'], [headOf(project)])
     setCompanionHeader(companion, { slice: '1', slice_base: git(project, 'rev-parse', 'HEAD~1').trim() })

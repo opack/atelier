@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { closeProblems } from '../lib/close.mjs'
 import { nextStep } from '../lib/next-step.mjs'
 import { setReviewedRefusal, setReviewedUpdate } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
-import { testDrivenPhase } from '../lib/tdd.mjs'
-import { decide, slicedWorkItem, planOf } from './helpers.mjs'
-import { reopenTestsRefusal } from '../lib/tdd.mjs'
+import { reopenTestsRefusal, testDrivenPhase } from '../lib/tdd.mjs'
 import { parseAmendments } from '../lib/spec.mjs'
-import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, setHeader, specData, specFileText } from './helpers.mjs'
+import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, decide, git, makeSlicedRepository, planNotAccepted, planOf, setHeader, slicedWorkItem, specData, specFileText, workItemDirectoryOf } from './helpers.mjs'
+import { entriesOfToday } from './helpers-move.mjs'
 
 describe('effective TDD of the current slice (slice_tdd)', () => {
   const base = 'a'.repeat(40)
@@ -21,37 +22,24 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
     assert.equal(decide({ workItem, relativePath: 'plugins/atelier/test/core.test.mjs' }).allowed, true)
   })
 
-  it('une tranche « TDD : oui » d’un chantier sans TDD commence par les tests ; un SPIKE sans TDD reste hors du cycle [FIX-20 AC-3]', () => {
+  it('une tranche « TDD : oui » d’un chantier sans TDD commence par les tests, SPIKE compris [FIX-20 AC-3]', () => {
     const fix = slicedWorkItem({ slice: '1', slice_tdd: 'yes' }, { type: 'FIX', tdd: 'no' })
     assert.equal(testDrivenPhase(fix), 'writing-tests')
     assert.equal(decide({ workItem: fix, relativePath: 'src/budget.ts' }).allowed, false)
     const spike = slicedWorkItem({ slice: '1', slice_tdd: 'yes' }, { type: 'SPIKE', tdd: 'no' })
-    assert.equal(testDrivenPhase(spike), 'none')
+    assert.equal(testDrivenPhase(spike), 'writing-tests')
   })
 
-  it('sans slice_tdd, la phase suit le tdd du chantier et tests_commit [FIX-20 AC-4]', () => {
-    const cases = [
-      ['tranche non déclarée, TDD', slicedWorkItem({ slice: '2', slice_base: base }), 'writing-tests'],
-      ['tranche non déclarée, tests figés', slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }), 'implementing'],
-      ['tranche non déclarée, sans TDD', slicedWorkItem({ slice: '2', slice_base: base }, { tdd: 'no' }), 'none'],
-      ['chantier sans plan', slicedWorkItem({}, { plan: null }), 'writing-tests'],
-      ['tranche absente du plan', slicedWorkItem({ slice: '5', slice_base: base }), 'writing-tests'],
-    ]
-    for (const [label, workItem, phase] of cases) {
-      assert.equal(testDrivenPhase(workItem), phase, label)
-    }
-  })
-
-  it('sans slice_tdd, l’enregistrement d’une revue et la clôture suivent le tdd du chantier [FIX-20 AC-4]', () => {
+  it('en tranche TDD, l’enregistrement d’une revue et la clôture réclament des tests figés [FIX-20 AC-4]', () => {
     const sliceOne = slicedWorkItem({ slice: '1', tests_commit: 'abc1234' }, { plan: planOf([1, 2]) })
     const update = setReviewedUpdate(sliceOne, base)
     assert.equal(update.values.slice, '2')
     assert.equal(update.values.tests_commit, '')
     assert.match(update.message, /\/atelier:write-tests/)
-    const writing = slicedWorkItem({ slice: '2', slice_base: base })
+    const writing = slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: 'yes' })
     const refusal = setReviewedRefusal({ workItem: writing, uncommittedCode: [], specUncommitted: false, changedTests: [] })
     assert.match(refusal, /pas figés/)
-    const withoutPlan = slicedWorkItem({ reviewed_commit: base }, { plan: null })
+    const withoutPlan = slicedWorkItem({ reviewed_commit: base, slice_tdd: 'yes' }, { plan: null })
     const problems = closeProblems({ workItem: withoutPlan, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null })
     assert.ok(problems.some((problem) => /pas figés/.test(problem)), problems.join('\n'))
   })
@@ -76,13 +64,11 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
   })
 })
 
-// Plan of three slices: the second « TDD : <second> » (no declaration when null), the others in TDD.
+// Plan of three slices: the second « TDD : <second> », the others in TDD.
 function planWithSecond(second) {
-  const tdd = second === null ? '' : ` — TDD : ${second}`
-  return `# Plan : FEAT-20\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : oui\n2. Deux — AC couverts : aucun${tdd}\n3. Trois — AC couverts : AC-3 — TDD : oui\n`
+  return `# Plan : FEAT-20\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : oui — Supervision : full\n2. Deux — AC couverts : aucun — TDD : ${second} — Supervision : full\n3. Trois — AC couverts : AC-3 — TDD : oui — Supervision : full\n`
 }
 
-const amendments = (directory) => parseAmendments(specFileText(directory, 'FEAT-20')).entries
 const phaseOf = (directory) => JSON.parse(atelierOk(directory, 'status', '--json')).workItem.testDrivenPhase
 
 describe('slice TDD across transitions and commands', () => {
@@ -99,9 +85,6 @@ describe('slice TDD across transitions and commands', () => {
     const withTdd = reviewed('oui')
     assert.equal(withTdd.values.slice_tdd, 'yes')
     assert.match(withTdd.message, /\/atelier:write-tests/)
-    const undeclared = reviewed(null)
-    assert.equal(undeclared.values.slice_tdd, '')
-    assert.match(undeclared.message, /\/atelier:write-tests/)
   })
 
   it('en tranche sans TDD, la prochaine étape le dit et renvoie vers /atelier:build puis la revue [FIX-20 AC-6]', () => {
@@ -113,18 +96,6 @@ describe('slice TDD across transitions and commands', () => {
     assert.match(step, /\/atelier:review/)
   })
 
-  it('set-tdd no en tranche 2 écrit slice_tdd et un amendement de tranche, sans toucher au tdd du chantier [FIX-20 AC-9]', () => {
-    for (const before of [null, 'yes']) {
-      const { directory } = atSliceTwo()
-      if (before) setHeader(directory, 'FEAT-20', { slice_tdd: before })
-      atelierOk(directory, 'set-tdd', 'no', 'rien', 'à', 'tester')
-      const data = specData(directory, 'FEAT-20')
-      assert.equal(data.slice_tdd, 'no', String(before))
-      assert.equal(data.tdd, 'yes', String(before))
-      assert.match(amendments(directory).at(-1), /TDD de la tranche 2 : désactivé : rien à tester$/, String(before))
-    }
-  })
-
   it('set-tdd est refusé si les tests de la tranche sont figés, ou si une réouverture est en attente [FIX-20 AC-9]', () => {
     const frozen = atSliceTwo().directory
     atelierOk(frozen, 'record-review', 'test-reviewer')
@@ -134,7 +105,7 @@ describe('slice TDD across transitions and commands', () => {
     const refusedFrozen = atelierRun(frozen, 'set-tdd', 'no', 'trop', 'tard')
     assert.notEqual(refusedFrozen.status, 0)
     assert.match(refusedFrozen.output, /reopen-tests|rouvr/)
-    assert.equal(specData(frozen, 'FEAT-20').slice_tdd ?? '', '')
+    assert.equal(specData(frozen, 'FEAT-20').slice_tdd, 'yes')
 
     const reopened = atSliceTwo().directory
     atelierOk(reopened, 'reopen-tests', 'test', 'faux')
@@ -142,25 +113,12 @@ describe('slice TDD across transitions and commands', () => {
     const refusedReopened = atelierRun(reopened, 'set-tdd', 'no', 'finalement')
     assert.notEqual(refusedReopened.status, 0)
     assert.match(refusedReopened.output, /rouverts/)
-    assert.equal(specData(reopened, 'FEAT-20').slice_tdd ?? '', '')
+    assert.equal(specData(reopened, 'FEAT-20').slice_tdd, 'yes')
   })
 
-  it('un chantier repassé en tdd: no après le gel, sans TDD de tranche, n’a plus de tests figés [FIX-20 AC-4]', () => {
-    for (const workItem of [
-      slicedWorkItem({ slice: '1', tests_commit: 'abc1234' }, { plan: null, tdd: 'no' }),
-      slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { tdd: 'no' }),
-    ]) {
-      assert.equal(testDrivenPhase(workItem), 'none', JSON.stringify(workItem.spec.data))
-    }
-  })
-
-  it('slice_tdd se lit sans casse ; une valeur inconnue retombe sur le tdd du chantier [FIX-20 AC-4]', () => {
+  it('slice_tdd se lit sans casse [FIX-20 AC-4]', () => {
     assert.equal(testDrivenPhase(slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: 'YES' }, { tdd: 'no' })), 'writing-tests')
     assert.equal(testDrivenPhase(slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: 'No' })), 'none')
-    for (const unknown of ['oui', 'true', 'nn']) {
-      assert.equal(testDrivenPhase(slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: unknown })), 'writing-tests', unknown)
-      assert.equal(testDrivenPhase(slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: unknown }, { tdd: 'no' })), 'none', unknown)
-    }
   })
 
   it('en tranche sans TDD, freeze-tests et reopen-tests sont refusés et renvoient vers /atelier:build [FIX-20 AC-10]', () => {
@@ -194,10 +152,11 @@ describe('slice TDD across transitions and commands', () => {
     const last = setReviewedUpdate(slicedWorkItem({ slice: '3', slice_base: base, slice_tdd: 'no' }, { plan: planWithSecond('oui') }), base)
     assert.equal(last.values.slice, 'work-item')
     assert.equal(last.values.slice_tdd, '')
-    assert.equal(reopenTestsRefusal(slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: base })), null)
+    assert.equal(reopenTestsRefusal(slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: base }), { frozenBefore: true }), null)
 
     const { directory } = atSliceTwo()
-    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3' })
+    setHeader(directory, 'FEAT-20', { tests_commit: 'abc1234' }) // the freeze of a slice in TDD, kept in the history
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', slice_tdd: '', tests_commit: '' })
     assert.equal(phaseOf(directory), 'none')
     atelierOk(directory, 'reopen-tests', 'cas', 'oublié')
     commitSpec(directory)
@@ -233,16 +192,6 @@ describe('slice TDD of a chantier without TDD, and of a plan with a single slice
     assert.notEqual(refused.status, 0)
     assert.match(refused.output, /ne suit pas le TDD/)
   })
-
-  it('dans un plan à une seule tranche, set-tdd change aussi slice_tdd [FIX-20 AC-12]', () => {
-    const { directory } = atSliceTwo({ plan: planOf([1]) })
-    setHeader(directory, 'FEAT-20', { slice: '1', slice_base: '', slice_tdd: 'yes' })
-    atelierOk(directory, 'set-tdd', 'no', 'rien', 'à', 'tester')
-    const data = specData(directory, 'FEAT-20')
-    assert.equal(data.tdd, 'no')
-    assert.equal(data.slice_tdd, 'no')
-    assert.equal(phaseOf(directory), 'none')
-  })
 })
 
 describe('first slice without TDD, before any review', () => {
@@ -270,5 +219,92 @@ describe('reopening of the tests marked as decided by the AI (reopen-tests --ai)
     commitFiles(directory, { 'test/three.test.mjs': 'cas oublié\n' }, 'test: forgotten case')
     atelierOk(directory, 'freeze-tests')
     assert.match(parseAmendments(specFileText(directory, 'FEAT-20')).entries.at(-1), /tests regelés/)
+  })
+})
+
+// `atelier set-tdd [--ai] <yes|no> [reason]` changes the TDD in force (`slice_tdd`) of the slice in progress, a single
+// slice included, and nothing else in the spec nor in the plan. The change is an entry of decisions.md, whose title
+// carries `(Claude)` after the date when the AI decides (`--ai`).
+describe('atelier set-tdd in the slice in progress', () => {
+  const ID = 'FEAT-20'
+  const journalOf = (directory) => {
+    const path = join(workItemDirectoryOf(directory, ID), 'decisions.md')
+    return existsSync(path) ? readFileSync(path, 'utf8') : ''
+  }
+
+  function assertRefused(directory, value, reason, label) {
+    const { status, output } = atelierRun(directory, 'set-tdd', value, 'finalement')
+    assert.equal(status, 2, `${label}\n${output}`)
+    assert.match(output, reason, label)
+    assert.equal(git(directory, 'status', '--porcelain'), '', `${label} : rien n’est écrit`)
+  }
+
+  it('ne change que le TDD de cette tranche, unique ou non, et l’inscrit dans decisions.md sans en faire une tranche reprise [FEAT-147 AC-11]', () => {
+    for (const [from, to, change] of [['yes', 'no', 'désactivé'], ['no', 'yes', 'activé']]) {
+      const phase = to === 'yes' ? 'writing-tests' : 'none'
+      const cases = [
+        [2, atSliceTwo({ tdd: from }).directory],
+        [1, makeSlicedRepository({ tdd: from, plan: planOf([1], { tdd: from }) })],
+      ]
+      for (const [slice, directory] of cases) {
+        const label = `tranche ${slice}, ${to}`
+        const spec = specFileText(directory, ID)
+        atelierOk(directory, 'set-tdd', to, 'rendu', 'visuel')
+        assert.equal(specFileText(directory, ID), spec.replace(`\nslice_tdd: ${from}\n`, `\nslice_tdd: ${to}\n`), `${label} : rien d’autre ne change dans la spec`)
+        const entries = entriesOfToday(journalOf(directory))
+        assert.equal(entries.length, 1, `${label}\n${journalOf(directory)}`)
+        assert.match(entries[0], new RegExp(`^## \\d{4}-\\d{2}-\\d{2} : TDD de la tranche ${slice} : ${change}(?!\\p{L})`, 'u'), label)
+        assert.match(entries[0], /rendu visuel/, label)
+        assert.doesNotMatch(entries[0], /Claude/, label)
+        const { testDrivenPhase: shownPhase, resumedSlice } = JSON.parse(atelierOk(directory, 'status', '--json')).workItem
+        assert.deepEqual({ shownPhase, resumedSlice }, { shownPhase: phase, resumedSlice: false }, label)
+      }
+    }
+  })
+
+  it('avec --ai, l’entrée porte (Claude) après la date [FEAT-147 AC-11]', () => {
+    const { directory } = atSliceTwo()
+    atelierOk(directory, 'set-tdd', '--ai', 'no', 'rendu', 'visuel')
+    assert.equal(specData(directory, ID).slice_tdd, 'no')
+    const [entry = '', ...others] = entriesOfToday(journalOf(directory))
+    assert.deepEqual(others, [])
+    assert.match(entry, /^## \d{4}-\d{2}-\d{2} \(Claude\) : .*tranche 2\b/)
+    assert.match(entry, /rendu visuel/)
+    assert.doesNotMatch(entry, /--ai/)
+  })
+
+  it('avec la valeur déjà en vigueur, le dit et n’écrit rien, avec ou sans --ai [FEAT-147 AC-11]', () => {
+    const cases = [
+      ['yes', [], atSliceTwo().directory],
+      ['no', ['--ai'], makeSlicedRepository({ tdd: 'no', plan: planOf([1], { tdd: 'no' }) })],
+    ]
+    for (const [value, ai, directory] of cases) {
+      const output = atelierOk(directory, 'set-tdd', ...ai, value, 'rendu', 'visuel')
+      assert.equal(git(directory, 'status', '--porcelain'), '', `${value} : ni la spec ni decisions.md ne changent`)
+      assert.match(output, /déjà/, value)
+    }
+  })
+
+  it('refuse sur une tranche unique aux tests figés, ou rouverts et pas regelés, sans rien écrire [FEAT-147 AC-11]', () => {
+    const frozen = makeSlicedRepository({ plan: planOf([1]), header: { tests_commit: 'abc1234' } })
+    for (const value of ['no', 'yes']) assertRefused(frozen, value, /tranche 1\b.*figés|figés.*tranche 1\b/, `tests figés, ${value}`)
+    const reopened = makeSlicedRepository({ plan: planOf([1]) })
+    const amended = `${specFileText(reopened, ID)}\n## Amendements\n- 2026-12-10 : tests rouverts (gel quitté : abc1234) : cas oublié\n`
+    commitFiles(reopened, { [`docs/work-items/${ID}-x/spec.md`]: amended }, 'docs: reopen')
+    assertRefused(reopened, 'no', /rouverts/, 'tests rouverts')
+  })
+
+  it('refuse sans plan accepté, pendant la revue du chantier et sur un EPIC, qui n’a pas de tranche, sans rien écrire [FEAT-147 AC-11]', () => {
+    const atReview = { slice: 'work-item', last_slice: '3' }
+    const cases = [
+      ['plan pas encore accepté', { header: planNotAccepted }, /\/atelier:plan/],
+      ['tranche unique, plan pas encore accepté', { plan: planOf([1]), header: planNotAccepted }, /\/atelier:plan/],
+      ['revue du chantier', { header: atReview }, /revue du chantier/],
+      ['revue du chantier, tests figés', { header: { ...atReview, tests_commit: 'abc1234' } }, /revue du chantier/],
+      ['EPIC', { id: 'EPIC-20', plan: '# Plan\n' }, /\bEPIC\b(?!-)/],
+    ]
+    for (const [label, options, reason] of cases) {
+      for (const value of ['no', 'yes']) assertRefused(makeSlicedRepository(options), value, reason, `${label}, ${value}`)
+    }
   })
 })

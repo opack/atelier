@@ -2,11 +2,9 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { appendAmendmentEntry, checkSpec, parseAmendments } from '../lib/spec.mjs'
-import { parseFrontMatter } from '../lib/common.mjs'
+import { appendAmendmentEntry, checkSpec, parseAmendments, REQUIRED_SECTIONS } from '../lib/spec.mjs'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
 import { template, temporaryDirectory, makeRepository, atelier, completeBodies, specText, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine } from './helpers.mjs'
-import { REQUIRED_SECTIONS } from '../lib/spec.mjs'
 
 describe('spec completeness', () => {
   it('reports every required section of an untouched template as empty', () => {
@@ -31,8 +29,7 @@ describe('spec completeness', () => {
       .replace('## 3. Points', 'Afficher le total.\n\n## 3. Points')
       .replace('## 6. Non-fonctionnel', '- [ ] AC-1 : Étant donné un budget, quand je l’ouvre, alors je vois le total.\n\n## 6. Non-fonctionnel')
       .replace('- Sécurité / autorisation :', '- Sécurité / autorisation : lecture réservée au propriétaire')
-    assert.ok(checkSpec(spec).some((problem) => problem.includes('« tdd »')), 'the TDD decision is mandatory')
-    assert.deepEqual(checkSpec(spec.replace(/^tdd:.*$/m, 'tdd: no')), [])
+    assert.deepEqual(checkSpec(spec), [])
   })
 
   it('requires numbered criteria and flags unfinished text', () => {
@@ -48,7 +45,7 @@ describe('spec completeness', () => {
   })
 
   it('rejects an unknown type', () => {
-    assert.ok(checkSpec('---\nid: X-1\ntype: CHORE\ntitle: t\ntdd: no\n---\n').some((problem) => /type « CHORE » inconnu/.test(problem)))
+    assert.ok(checkSpec('---\nid: X-1\ntype: CHORE\ntitle: t\n---\n').some((problem) => /type « CHORE » inconnu/.test(problem)))
   })
 })
 
@@ -157,9 +154,8 @@ describe('relations checked before signature', () => {
 })
 
 describe('EPIC spec and templates', () => {
-  it('le template spec-epic porte tdd: no et les sections exigées avant signature [FEAT-4 AC-7]', () => {
+  it('le template spec-epic porte les sections exigées avant signature [FEAT-4 AC-7]', () => {
     const epicTemplate = template('spec-epic')
-    assert.equal(parseFrontMatter(epicTemplate).data.tdd, 'no')
     const sections = ['Vision', 'Pourquoi', "Critères d'acceptation globaux", 'Cadre', 'Hors périmètre']
     const problems = checkSpec(epicTemplate)
     for (const section of sections) {
@@ -169,10 +165,6 @@ describe('EPIC spec and templates', () => {
     assert.deepEqual(checkSpec(specText({ id: 'EPIC-5', status: 'draft' })), [])
     const withoutFrame = specText({ id: 'EPIC-5', status: 'draft', body: completeBodies.EPIC.replace(/## 4\. Cadre\n.*\n\n/, '') })
     assert.ok(checkSpec(withoutFrame).some((problem) => problem.includes('Cadre')))
-  })
-
-  it('check-spec signale un EPIC en tdd: yes [FEAT-4 AC-7]', () => {
-    assert.ok(checkSpec(specText({ id: 'EPIC-5', status: 'draft', tdd: 'yes' })).some((problem) => /tdd/.test(problem) && /EPIC/.test(problem)))
   })
 
   it('le template plan-epic décrit le découpage [FEAT-4 AC-7]', () => {
@@ -188,7 +180,6 @@ describe('EPIC spec and templates', () => {
     const { status, output } = atelierRun(directory, 'set-tdd', 'yes', 'essai')
     assert.notEqual(status, 0)
     assert.match(output, /EPIC/, 'refusé parce que c’est un EPIC')
-    assert.equal(specData(directory, 'EPIC-5').tdd, 'no')
   })
 })
 
@@ -230,14 +221,6 @@ describe('numbered criteria required for TEC, REF and EPIC', () => {
 
   it('une spec EPIC sans critère numéroté dans « Critères d’acceptation globaux » est refusée, acceptée avec un critère [FIX-42 AC-3]', () => {
     assertCriteriaRequired('EPIC-30', "Critères d'acceptation globaux", '- Un client se crée et se contacte.')
-  })
-})
-
-describe('template of a SPIKE', () => {
-  it('le template spec-spike porte tdd: no dans son en-tête [FIX-54 AC-11]', () => {
-    const directory = makeRepository('main')
-    const header = atelier(directory, 'template', 'spec-spike').split(/^---$/m)[1]
-    assert.match(header, /^tdd:\s*no\b/m)
   })
 })
 
