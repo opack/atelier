@@ -11,7 +11,7 @@ rel_depends_on: FEAT-81, FEAT-99, FEAT-125, FEAT-82, FEAT-147
 spec_reviewed_at: 2026-12-23
 slice_tdd: 
 adrs_reviewed: 0062
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-31
 tests_commit: 
 slice: work-item
 overfit_checked_at: 
