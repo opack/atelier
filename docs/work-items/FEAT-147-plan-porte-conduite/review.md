@@ -234,3 +234,22 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Aucune règle de `main` ni du chantier perdue dans les deux fusions.
   - `plugins/atelier/test/helpers-overview.mjs` décrit `FEAT-21` « signed without plan » alors que son en-tête porte un plan accepté ; aucun test n'en dépend.
 - Bilan de la revue : un bloquant et une correction de forme, corrigés, sans troisième revue (un numéro de version et des phrases).
+
+## Revue 3 : chantier : 2026-12-31
+- Commit revu : 22630ede57098b5d9f0525bff81a3682d18e7a15
+- Base : f36a028a4369d270b24701720b08844f690dbc2c
+- Corrections depuis la revue 2 : be4e5ff (RB1, RD26), fusion de `main` 144668e (0.58.0)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Dans `plugins/atelier/test/overview-companion.test.mjs`, le test de FEAT-146 AC-1 part de `worldToPlan()` alors que `world()` suffit ; sans effet.
+- Bilan de la revue : aucun point ; RB1 et RD26 bien corrigés, rien de perdu dans la fusion.

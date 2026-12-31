@@ -327,4 +327,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-31 : tests venus de `main` et nouveau sens de « commencé »
 - Contexte : les tests de FEAT-143 et FEAT-151 supposaient un chantier commencé par son `plan.md` ou, pour un `FIX` ou un `TEC`, par sa signature.
 - Décision : adapter leurs seules données de départ (plan accepté ou non dans l'en-tête) et deux titres, dans les commits de fusion 3cca75e et a369ced. Aucune assertion n'y change.
-- Suite : même chose dans la fusion 144668e pour trois fichiers de tests de FEAT-146. Un `SPIKE` y reçoit une revue enregistrée, que sa clôture exige désormais.
+- Suite : même chose dans la fusion 144668e pour quatre fichiers de tests de FEAT-146. Un `SPIKE` y reçoit une revue enregistrée, que sa clôture exige désormais.
