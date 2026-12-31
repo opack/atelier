@@ -158,3 +158,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2026-12-30 : tests regelés : 8f30c84
 - 2026-12-31 : tests rouverts (gel quitté : 2ae1d18c4d59ee4f2ee481f6c715f6c3be2f4a10) : AC-12 : tests figés de la branche nommée d’après le dossier (FEAT-89 AC-19 retiré, FEAT-86 AC-8 et FEAT-87 AC-5 sans epic-directory-not-found, FEAT-21 AC-4 renommé)
 - 2026-12-31 : tests regelés : 6f6b80f
+- 2026-12-31 : tests rouverts (gel quitté : eaac067e24bf9bdc3590a4ab65c24de819a57c96) : AC-17 : tests figés des branches protégées (motif protected-branch dans trois tests TEC-96 AC-2, préparation sur une branche de travail dans FEAT-52 AC-10 et AC-12)

@@ -225,3 +225,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-31 : points de surapprentissage de la tranche 3
 - OD16 reporté (tranche 5) : `list --problems` ne dit pas qu'il n'a pas vérifié le plan d'un EPIC dont la base déclarée est indisponible. Écarté : le corriger ici, ce qui rouvrirait les tests, parce que RD4 traite le même silence en tranche 5.
 - OD17 corrigé, sans test : dans un clone superficiel, le refus d'une branche officielle ambiguë ou divergée conseille aussi `git fetch --unshallow`, comme `use` et `move`.
+
+## 2026-12-31 : tests figés que rendent faux les branches protégées (tranche 4)
+- Le motif `default-branch` devient `protected-branch` dans les trois tests TEC-96 AC-2 d'`atelier remote`. Écartés : le renommer aussi dans `atelier branches`, dont le contrat se reprend en tranche 6 ; garder deux motifs pour une même consigne.
+- Les tests FEAT-52 AC-10 (deux) et AC-12 créent une branche de travail avant de rattacher leur chantier ; assertions inchangées. Écarté : tolérer un premier rattachement à la branche par défaut, contraire à AC-17 et à l'ADR 0085.
+- Les skills `new`, `use` et `move` prennent le nouveau motif en tranche 4, avec le code. Écarté : attendre la tranche 7, ce qui laisserait les skills et la CLI en désaccord.
+
+## 2026-12-31 : `atelier base --branch-base` rend la base demandée, même sous un EPIC livré d'un bloc
+- Contexte : la spec ne dit rien de cette demande, qu'AC-8 interdit.
+- Écarté : la refuser dès cette commande, au prix d'un motif public de plus.
+- Conséquence : `check-spec` et la signature refusent, une fois la branche créée.

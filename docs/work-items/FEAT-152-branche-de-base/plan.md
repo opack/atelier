@@ -29,12 +29,13 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
    - RD5 : `close-check` conseille de fusionner la base du chantier, plus la branche par défaut (`relations.mjs`).
 4. Contrôles de `branch_base`, `atelier base --branch-base`, branches protégées (`remote`, `move`, `use`, `close-follow-up`) — AC couverts : AC-8, AC-9, AC-11, AC-17, AC-18, AC-27 — TDD : oui
    - AC-11 pour la valeur rendue par la CLI.
-   - Le motif `default-branch` devient `protected-branch`.
+   - Le motif `default-branch` d'`atelier remote` devient `protected-branch`, aussi dans les skills `new`, `use` et `move`.
    - RD6 : protéger du shell le nom de branche dans les commandes `git fetch` et `git merge` proposées (`integration.mjs`).
 5. Livraison dans `list --ready`, `overview` et `list --problems` — AC couverts : AC-19, AC-21, AC-28, AC-29 — TDD : oui
    - RD4 : dire dans la sortie normale de `list --ready` que des chantiers ne sont pas jugés, même quand la liste n'est pas vide.
    - OD16 : `list --problems` dit que le plan d'un EPIC n'est pas vérifié quand sa base déclarée est indisponible.
 6. `atelier branches` : preuve cherchée dans la branche de livraison, branches protégées gardées — AC couverts : AC-20, AC-26, AC-28, AC-29 — TDD : oui
+   - Trancher si le motif `default-branch` d'`atelier branches` devient lui aussi `protected-branch`.
 7. Skills et `reviewer` ; retrait du champ `defaultBranch` d'`atelier base --json` — AC couverts : AC-11, AC-30 — TDD : oui
    - Seul le retrait du champ est testé ; les textes se vérifient en revue.
    - `review-measures` : le champ `from` d'une fusion reconnaît la base du chantier, plus la seule branche par défaut ; à tester.
