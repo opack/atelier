@@ -3,7 +3,6 @@ id: TEC-70
 type: TEC
 title: Documenter l'usage d'atelier avec un ADE
 status: signed
-tdd: no
 branch: tec/TEC-70-doc-orca
 created_at: 2026-12-04
 signed_by: Opack
@@ -75,3 +74,4 @@ Revert du commit de documentation.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-31 : clé `tdd` retirée de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : TDD non.
