@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-151
+spec_reviewed_at: 2026-12-31
 ---
 
 # FEAT-92 Onglet ADR dans la vue d'ensemble
