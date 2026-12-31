@@ -322,7 +322,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : un chantier n'est plus commencé avant l'acceptation de son plan. `step`, `state`, `ready`, `blocked` et `wip.count` changent donc de sens dans `atelier overview --json`, ce que l'ADR 0024 fait suivre d'une nouvelle `schemaVersion`.
 - Décision : `schemaVersion` passe de 4 à 5 ; les sept assertions de tests d'autres chantiers qui citaient 4 citent 5.
 - Écarté : tenir ces codes pour inchangés, contre le précédent de FEAT-143, et sans rien signaler à un script qui les lit.
+- Suite : FEAT-146, fusionné avant ce chantier, prend la version 5 pour ses propres changements ; celle-ci devient 6 dans la fusion 144668e.
 
 ## 2026-12-31 : tests venus de `main` et nouveau sens de « commencé »
 - Contexte : les tests de FEAT-143 et FEAT-151 supposaient un chantier commencé par son `plan.md` ou, pour un `FIX` ou un `TEC`, par sa signature.
 - Décision : adapter leurs seules données de départ (plan accepté ou non dans l'en-tête) et deux titres, dans les commits de fusion 3cca75e et a369ced. Aucune assertion n'y change.
+- Suite : même chose dans la fusion 144668e pour trois fichiers de tests de FEAT-146. Un `SPIKE` y reçoit une revue enregistrée, que sa clôture exige désormais.
