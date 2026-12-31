@@ -50,7 +50,7 @@ export const TEXTS = {
     abandoned: 'abandonné',
     'epic-children': 'en attente de ses enfants',
     'epic-close': 'enfants clos : à clôturer',
-    'epic-abandon': 'enfants clos, aucun livré : à abandonner',
+    'epic-abandon': 'enfants tous abandonnés : à abandonner',
     unreadable: 'illisible',
   },
   states: STATES,

@@ -79,7 +79,7 @@ Quand une demande couvre plusieurs livrables indépendants, `/atelier:new` propo
 
 ### EPIC à branche d’intégration
 
-Par défaut, chaque enfant d’un EPIC part de la branche par défaut et y est fusionné dès qu’il est livré. Quand les lots ne doivent rejoindre la branche par défaut qu’ensemble (une fonctionnalité incomplète tant que tous ne sont pas livrés), l’EPIC déclare dans l’en-tête de sa spec :
+Par défaut, chaque enfant d’un EPIC part de la branche par défaut et y est fusionné dès qu’il est clos. Quand les lots ne doivent rejoindre la branche par défaut qu’ensemble (une fonctionnalité incomplète tant que tous ne sont pas livrés), l’EPIC déclare dans l’en-tête de sa spec :
 
 ```yaml
 integration_branch: yes
