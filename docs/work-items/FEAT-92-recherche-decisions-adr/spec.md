@@ -29,23 +29,24 @@ Lot 7 d'EPIC-73, AC-11 (recherche dans les décisions et les ADR), élargi le 20
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
-La page reçoit un onglet « ADR », entre « Suites ouvertes » et « Incohérences ». **Il calque l'onglet « Chantiers » tel que FEAT-151 le livre** : compteurs par état, barre de filtres, nombre de lignes affichées, tri de chaque colonne, lignes et pastilles colorées, popup des identifiants, lignes masquées à l'ouverture, ligne atteinte par un lien. Ce que cette spec ne dit pas suit cet onglet ; elle ne décrit que ce qui est propre aux ADR.
+La page reçoit un onglet « ADR », entre « Suites ouvertes » et « Incohérences ». **Il calque l'onglet « Chantiers » livré par FEAT-151** : pastilles de filtre avec leur nombre, champs dans les en-têtes, recherche, « Effacer les filtres » et « Effacer les tris », tri des colonnes, lignes colorées, popup des identifiants, ligne atteinte par un lien. Ce que cette spec ne dit pas suit cet onglet ; elle ne décrit que ce qui est propre aux ADR.
 
 **États.** Une ligne par numéro d'ADR. L'état se lit dans la branche de référence si l'ADR y est ; sinon c'est le plus avancé que donnent les branches connues et l'arbre courant (ordre : proposé, rejeté, accepté, remplacé).
 
-| État | Condition | À l'ouverture |
+| État | Condition | Sous « Actuels » |
 |---|---|---|
-| Proposé | dans `adr/` d'un chantier | montré, en tête |
-| Accepté (en attente de livraison) | dans le dossier des ADR d'une branche, absent de la branche de référence | montré |
-| Réservé | numéro au registre, aucun fichier dans les branches connues ni dans l'arbre courant | montré |
-| En vigueur | à la racine du dossier des ADR de la branche de référence | montré |
-| Remplacé | dans `superseded/` | masqué |
-| Rejeté | dans `adr/rejected/` d'un chantier | masqué |
+| Proposé | dans `adr/` d'un chantier | oui, en tête |
+| Accepté (en attente de livraison) | dans le dossier des ADR d'une branche, absent de la branche de référence | oui |
+| Réservé | numéro au registre, aucun fichier dans les branches connues ni dans l'arbre courant | oui |
+| En vigueur | à la racine du dossier des ADR de la branche de référence | oui |
+| Remplacé | dans `superseded/` | non |
+| Rejeté | dans `adr/rejected/` d'un chantier | non |
+| Abandonné | proposé, ou accepté en attente de livraison, dans un chantier abandonné : il n'attend plus rien | non |
 
-- Les lignes masquées suivent la règle des chantiers clos : un bouton « Montrer les remplacés et rejetés » les montre, comme le choix de leur état, une recherche ou un lien. Un ADR proposé dont le chantier est abandonné est masqué avec elles : il n'attend plus de décision.
+- Une pastille par état, et une pastille « Actuels », choisie à l'ouverture, qui réunit les quatre premiers dans son cadre. Elle suit en tout la règle d'« Ouverts » : ce qui la libère, ce qui s'additionne avec elle, et la pastille que choisit un lien vers une ligne masquée.
 - Ordre par défaut : celui du tableau ci-dessus, puis par numéro croissant.
 
-**Décisions en attente.** Les ADR proposés ressortent par leur place en tête, leur couleur, et leur compteur, le premier de la rangée. L'onglet lui-même ne porte pas de nombre, aucun autre n'en ayant.
+**Décisions en attente.** Les ADR proposés ressortent par leur place en tête, leur couleur, et leur pastille, la première après « Actuels », avec leur nombre. L'onglet lui-même ne porte pas de nombre, aucun autre n'en ayant.
 
 **Colonnes.**
 
@@ -56,15 +57,16 @@ La page reçoit un onglet « ADR », entre « Suites ouvertes » et « Incohére
 | État | pastille |
 | Date | date d'acceptation ; à défaut celle de la réservation, dite comme telle et lue au registre ; vide si aucune n'est connue |
 | Chantiers d'origine | ceux de l'en-tête, avec lien vers leur ligne et popup |
-| Branche | pour un ADR proposé, ou accepté et en attente de livraison |
+| Branche | pour un ADR proposé, ou accepté et en attente de livraison ; la provenance se lit au survol |
 | Remplacement | « remplace 0041 », « remplacé par 0077 », avec lien vers la ligne. Un remplaçant pas encore en vigueur est cité avec son état : la ligne de 0041 montre « 0077 (accepté, en attente de livraison), 0083 (proposé) » |
-| Fichier | son chemin ; un lien si le fichier existe dans l'arbre courant, sinon du texte |
+| Document | un lien « ADR » vers le fichier, selon la règle de la colonne « Documents » : seulement s'il existe dans l'arbre courant, ouvert dans un nouvel onglet |
 
-- Filtres : par état, et par chantier d'origine avec le champ de chantier des onglets « Suites ouvertes » et « Relations » (sa liste, sa règle de saisie).
+- « Chantiers d'origine » se trie par numéro ou par ID et porte un champ de filtre dans son en-tête.
+- Pas de favoris : ils restent propres aux chantiers.
 
-**Recherche.** Le champ de recherche suit la règle des autres tableaux (débuts de mots, sans casse ni accents). Seule différence : il cherche aussi dans le texte entier de l'ADR, hors commentaires du modèle de document, et non dans les seules cellules affichées.
+**Recherche.** Le champ de recherche suit la règle des autres tableaux (débuts de mots, sans casse ni accents). Seule différence : il cherche aussi dans le texte entier de l'ADR, hors commentaires du modèle de document, et non dans les seules cellules affichées. Elle se croise avec les pastilles : sous « Actuels », un ADR remplacé qui correspond ne se voit que par le nombre de la pastille « Remplacé ».
 
-**Liens et popup.** Toute mention « ADR NNNN » de la page mène à la ligne de cet ADR et ouvre sa popup (numéro, titre, état, date, chantiers d'origine, remplacement), comme un identifiant de chantier. Une « Réservation d'ADR » du tableau « Sans chantier » (onglet « Incohérences ») y mène donc aussi.
+**Liens et popup.** Toute mention « ADR NNNN » de la page mène à la ligne de cet ADR et ouvre sa popup (numéro, titre, état, date, chantiers d'origine, remplacement), comme un identifiant de chantier. Une « Réservation d'ADR » du sous-onglet « Sans chantier » (« Incohérences ») y mène donc aussi.
 
 **Compagnon.** Les ADR et le registre se lisent dans le compagnon. L'onglet y est complet.
 
@@ -77,13 +79,13 @@ Hors périmètre :
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
-- **Dépendance : FEAT-151** refond la page (onglets, tableaux, champ de chantier) et n'est pas fusionné ; ses tests sont rouverts le 2026-12-29 pour une seconde série d'ajustements. Relire cette spec contre sa version livrée avant de signer. Le code ne commence qu'après sa fusion, puis celle de `main` dans cette branche, qui date du 2026-12-07.
-- **EPIC-73 est à amender avant la signature.** Son AC-11 ne lit que la branche de référence, et son hors périmètre exclut les décisions des branches non fusionnées : l'onglet montre les ADR proposés de toutes les branches. La recherche dans les `decisions.md`, que l'AC-11 demande aussi, passe à un autre lot.
+- **FEAT-151 est livré** (0.57.0) et fusionné dans cette branche ; la spec est relue contre sa version livrée le 2026-12-31.
+- **EPIC-73** : son AC-11 et son hors périmètre sont à amender avant la signature.
 - **Appels git** : `otherBranchesPaths` (`lib/cli/adr-inventory.mjs`) lit déjà les dossiers d'ADR de toutes les branches en un nombre constant d'appels. S'y ajoutent une lecture groupée des textes et un `git log` de la branche du registre.
 - **Seul ajout au tableau partagé** : `startTable` ne cherche que dans les cellules affichées ; il lui faut un texte cherché sans être montré.
-- **Réservations** : reconnues par la règle de `registry.mjs`, comme FEAT-151 le fait pour `kind: adr-reservation`. L'historique de la page s'arrête à 30 jours, le registre se lit en entier.
+- **Réservations** : reconnues par la règle de `registry.mjs`, comme FEAT-151 le fait pour `kind: adr-reservation`. L'historique de la page est borné (`historyDays`), le registre se lit en entier.
 - **Modèle** : nouvelle section `adrs`, en codes, déclarée dans `types/overview.d.ts`. `schemaVersion` ne change pas : une section s'ajoute sans rupture (ADR 0024).
-- **Poids, mesuré le 2026-12-29** : la page de FEAT-151 pèse 812 Ko. Les mots distincts des 64 ADR en ajoutent environ 110, ceux des 1 668 décisions environ 790.
+- **Poids, mesuré le 2026-12-31** : la page pèse 1,34 Mo ; les mots distincts des ADR en ajoutent environ 110 Ko.
 - **FEAT-152** (signé) change la branche de référence quand un projet déclare sa base : reprendre sa règle s'il est fusionné avant.
 - Documentation : `site/reference/commandes.md`, `limites.md`, skill `overview`.
 
@@ -95,16 +97,16 @@ Aucune.
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
-- [ ] AC-1 : Étant donné des ADR proposés sur plusieurs branches, dont aucun dans l'arbre courant, quand la page est générée, alors chacun a sa ligne en tête du tableau, avec son chantier et sa branche, et le compteur « Proposé », le premier, donne leur nombre ; un clic sur lui ne montre qu'eux.
-- [ ] AC-2 : Étant donné un ADR dans chacun des six états, quand la page est générée, alors chaque ligne porte l'état du tableau « États » ; à l'ouverture, le remplacé, le rejeté et le proposé d'un chantier abandonné sont masqués ; le bouton, le choix de leur état ou une recherche les montre.
+- [ ] AC-1 : Étant donné des ADR proposés sur plusieurs branches, dont aucun dans l'arbre courant, quand la page est générée, alors chacun a sa ligne en tête du tableau, avec son chantier et sa branche, et la pastille « Proposé » donne leur nombre ; la choisir libère « Actuels » et ne montre qu'eux.
+- [ ] AC-2 : Étant donné un ADR dans chacun des sept états, quand la page s'ouvre, alors chaque ligne porte l'état du tableau « États », « Actuels » est choisie, et le remplacé, le rejeté et l'abandonné ne sont pas montrés ; choisir leur pastille les ajoute, et « Actuels » libérée sans autre choix les montre tous.
 - [ ] AC-3 : Étant donné un ADR en vigueur dans la branche de référence et remplacé sur une autre branche, quand la page est générée, alors il n'a qu'une ligne, « En vigueur ». Absent de la branche de référence, proposé sur une branche et accepté sur une autre, il est « Accepté (en attente de livraison) ».
 - [ ] AC-4 : Étant donné un ADR en vigueur que remplacent un ADR accepté en attente de livraison et un ADR proposé, quand la page est générée, alors sa colonne « Remplacement » cite les deux avec leur état, et chacun mène à sa ligne, qui dit « remplace » et mène à lui.
 - [ ] AC-5 : Étant donné un numéro réservé sans fichier, quand la page est générée, alors sa ligne porte « Réservé », le titre et la date du registre, et il ne compte pas parmi les proposés ; dès qu'un fichier de ce numéro existe dans une branche connue ou l'arbre courant, il prend l'état de ce fichier.
-- [ ] AC-6 : Étant donné le tableau, quand l'utilisateur trie une colonne, filtre par état ou par chantier d'origine, ou réinitialise, alors les lignes et leur nombre suivent comme dans l'onglet « Chantiers », les cellules vides en dernier ; dans le champ de chantier, « TEC-1 » ne retient pas les ADR de TEC-101.
-- [ ] AC-7 : Étant donné des ADR dont le texte contient « shell », « shells » ou « PowerShell », quand l'utilisateur cherche « shell », alors les deux premiers sont retenus, pas le troisième ; « decision » trouve « décision ». Vérifié aussi sur ce dépôt : la recherche de « shell » donne exactement les ADR qui ont un mot commençant par « shell ».
+- [ ] AC-6 : Étant donné le tableau, quand l'utilisateur trie une colonne, choisit des pastilles, remplit le champ de « Chantiers d'origine » ou efface les filtres ou les tris, alors les lignes et leur nombre suivent comme dans l'onglet « Chantiers », les cellules vides en dernier ; dans ce champ, « TEC-1 » ne retient pas les ADR de TEC-101.
+- [ ] AC-7 : Étant donné des ADR dont le texte contient « shell », « shells » ou « PowerShell », quand l'utilisateur cherche « shell », « Actuels » libérée, alors les deux premiers sont retenus, pas le troisième ; « decision » trouve « décision ». Vérifié aussi sur ce dépôt : la recherche de « shell » donne exactement les ADR qui ont un mot commençant par « shell ».
 - [ ] AC-8 : Étant donné un ADR avec des chantiers d'origine, quand la page est générée, alors chacun mène à sa ligne et ouvre sa popup au survol et au focus ; un chantier inconnu est cité sans lien.
-- [ ] AC-9 : Étant donné une « Réservation d'ADR » sous « Sans chantier », quand son lien « ADR NNNN » est suivi, alors l'onglet « ADR » s'ouvre sur cette ligne, même masquée ; au survol et au focus, une mention d'ADR ouvre sa popup ; une mention sans ligne reste du texte.
-- [ ] AC-10 : Étant donné un ADR présent dans l'arbre courant et un autre sur une autre branche, quand la page est générée, alors le chemin du premier mène à son fichier, y compris en compagnon, et celui du second n'est pas un lien.
+- [ ] AC-9 : Étant donné une « Réservation d'ADR » sous « Sans chantier », quand son lien « ADR NNNN » est suivi, alors l'onglet « ADR » s'ouvre sur cette ligne, même masquée, et choisit la pastille qui la montre ; au survol et au focus, une mention d'ADR ouvre sa popup ; une mention sans ligne reste du texte.
+- [ ] AC-10 : Étant donné un ADR présent dans l'arbre courant et un autre sur une autre branche, quand la page est générée, alors le premier a un lien « ADR » vers son fichier, y compris en compagnon ou avec `--html` vers un autre dossier, et le second n'en a pas.
 - [ ] AC-11 : Étant donné un projet suivi par un compagnon, quand la page est générée, alors l'onglet montre les ADR et les réservations du compagnon, et rien n'est ajouté aux fichiers suivis du projet.
 - [ ] AC-12 : Étant donné un projet sans aucun ADR, sans branche de référence, ou sans registre lisible, quand la page est générée, alors l'onglet dit respectivement qu'il n'y a aucun ADR, pourquoi il n'est pas disponible, ou que les réservations manquent, en montrant les autres ADR.
 - [ ] AC-13 : Étant donné un dépôt à 2 branches et 1 ADR, puis à 20 branches et 30 ADR, quand `atelier overview --json` est lancée, alors la section `adrs` demande le même nombre d'appels git.
