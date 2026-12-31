@@ -5,7 +5,7 @@
 // (overview-table-script.mjs) reads the `data-` attributes.
 
 import { dayOf } from './overview-page-history.mjs'
-import { columnFilterHtml, identifier, identifierRanks, namedAttribute, rowHtml, tableHtml, titledChoices } from './overview-page-table.mjs'
+import { citedField, columnFilterHtml, identifier, identifierRanks, namedAttribute, namedItems, rowHtml, tableHtml, titlesById } from './overview-page-table.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 
 // The columns of the table, in order (see `tableHtml`). A row is a signed work item of the model.
@@ -34,7 +34,7 @@ function haltedCell({ code, lastCommitAt }, { e }) {
 function row(signed, titles, writers) {
   const { e } = writers
   const staleId = signed.code ? '' : ` data-stale-id="${e(signed.id)}"`
-  const named = namedAttribute({ workItem: [[signed.id, titles.get(signed.id)]] }, e)
+  const named = namedAttribute({ workItem: namedItems([signed.id], titles) }, e)
 
   return rowHtml(signed, COLUMNS, `data-row${staleId} ${named}`, writers)
 }
@@ -42,21 +42,21 @@ function row(signed, titles, writers) {
 // The field of the header « Chantier »; a choice that may leave the page names its work item.
 function headerField(stale, titles, e) {
   const dated = new Set(stale.filter((signed) => !signed.code).map(({ id }) => id))
-  const choices = titledChoices(new Map(stale.map(({ id }) => [id, titles.get(id)])))
-  const marked = choices.map(([id, title]) => [id, title, dated.has(id) ? ` data-stale-choice="${e(id)}"` : ''])
+  const ids = stale.map(({ id }) => id)
+  const field = citedField({ key: 'halted', kind: 'workItem', label: TEXTS.problems.haltedColumns.id }, ids, titles)
+  const choices = field.choices.map(([id, title]) => [id, title, dated.has(id) ? ` data-stale-choice="${e(id)}"` : ''])
 
-  return columnFilterHtml({ key: 'halted', kind: 'workItem', label: TEXTS.problems.haltedColumns.id, choices: marked }, e)
+  return columnFilterHtml({ ...field, choices }, e)
 }
 
 function table(stale, workItems, writers) {
   const { e } = writers
-  const ownTitles = new Map(workItems.map((item) => [item.id, item.title]))
-  const titles = new Map(stale.map(({ id }) => [id, ownTitles.get(id) ?? '']))
+  const titles = titlesById(workItems)
   const rows = stale.map((signed) => row(signed, titles, writers))
   const extras = { id: headerField(stale, titles, e) }
   const { haltedColumns, noHaltedResult } = TEXTS.problems
 
-  const html = tableHtml({ columns: COLUMNS, titles: haltedColumns, rows, controls: '', extras, headerFields: true, noResult: noHaltedResult }, e)
+  const html = tableHtml({ columns: COLUMNS, titles: haltedColumns, rows, controls: '', extras, noResult: noHaltedResult }, e)
 
   return `<div data-halted-table>${html}</div>`
 }

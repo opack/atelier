@@ -137,15 +137,12 @@ export function identifiersCell(ids, link) {
   return { html, sortValue: first ? workItemNumber(first) : null }
 }
 
-// The choices of a filter list made of identifiers: each one once, sorted by number.
-export function identifierChoices(ids) {
-  return [...new Set(ids)].sort(compareWorkItemIds).map((id) => [id, id])
-}
-
 // The choices [identifier, title] of a field of a work item: `titles` gives the title by identifier; by number.
 export function titledChoices(titles) {
-  return identifierChoices([...titles.keys()]).map(([id]) => [id, titles.get(id)])
+  return [...titles.keys()].sort(compareWorkItemIds).map((id) => [id, titles.get(id)])
 }
+
+export const titlesById = (workItems) => new Map(workItems.map((item) => [item.id, item.title]))
 
 // The [identifier, title] of the work items or EPICs `ids`: `titles` gives the title by identifier; one that is
 // not in the model has none.
@@ -227,13 +224,12 @@ function clearButtonHtml(attributes, text, e) {
 
 // The number of rows shown out of `total`, announced when the script changes it; all are shown without it.
 // Beside it, outside what is announced, the buttons that clear: what filters above the table, when it is
-// `clearable`, then the sort and, with `headerFields`, the fields of the headers, which its hover text says.
-function resultHtml(total, { clearable, headerFields }, e) {
+// `clearable`, then the sort and the fields of the headers, which its hover text says.
+function resultHtml(total, clearable, e) {
   const count = `${e(TEXTS.filters.shown)} <span data-shown>${total}</span> ${e(TEXTS.filters.outOf)} <span data-total>${total}</span>`
-  const hover = headerFields ? ` title="${e(TEXTS.filters.clearSortsAndFields)}"` : ''
   const buttons = [
     ...(clearable ? [clearButtonHtml('data-reset', TEXTS.filters.reset, e)] : []),
-    clearButtonHtml(`data-clear-sorts${hover}`, TEXTS.filters.clearSorts, e),
+    clearButtonHtml(`data-clear-sorts title="${e(TEXTS.filters.clearSortsAndFields)}"`, TEXTS.filters.clearSorts, e),
   ]
 
   return `<div class="result-line"><p aria-live="polite" aria-atomic="true">${count}</p> ${buttons.join(' ')}</div>`
@@ -243,13 +239,12 @@ function resultHtml(total, { clearable, headerFields }, e) {
 // { key, cell, sortKeys?, unsorted?, centered?, attributes?, starTitle? }, `sortKeys` naming the keys of
 // `TEXTS.sortKeys` that sort it, `starTitle` showing a star for its title, `cell` giving the content of a cell
 // (see `cellHtml`); `titles`: the title of each column by key; `id`: that of the table, when something refers to
-// it. `extras`: by column key, what follows the title in a header, already written; `headerFields`: whether
-// some of them are fields.
-export function tableHtml({ columns, titles, rows, controls, noResult, id, extras = {}, headerFields = false }, e) {
+// it. `extras`: by column key, what follows the title in a header, already written (the fields of the columns).
+export function tableHtml({ columns, titles, rows, controls, noResult, id, extras }, e) {
   const heads = columns.map((column) => headerHtml(column, titles[column.key], extras[column.key] ?? '', e))
   const table = `<table${id ? ` id="${id}"` : ''}><thead><tr>${heads.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
 
-  return `<div data-table>${controls}${resultHtml(rows.length, { clearable: controls !== '', headerFields }, e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
+  return `<div data-table>${controls}${resultHtml(rows.length, controls !== '', e)}${table}<p data-no-result hidden>${e(noResult)}</p></div>`
 }
 
 // The counter of the choice [value, text] of the filter `key`, inactive until the script runs.
@@ -288,7 +283,7 @@ export function countersHtml({ key, label, choices, values, colors, starred, ope
   return counterGroupHtml('data-counters', label, content, e)
 }
 
-// One choice of the list of a field: the identifier of a work item and its title, when it has one; `attributes`:
+// One choice of the list of a field: an identifier or an author and its title, when it has one; `attributes`:
 // its own, already written.
 function choiceHtml(optionId, [id, title, attributes = ''], e) {
   const named = title ? ` · ${e(title)}` : ''
@@ -325,7 +320,7 @@ export function columnFilterHtml(field, e) {
 }
 
 // The filter bar: the `field` when the table keeps one above it, then the search.
-export function filterBarHtml({ field }, e) {
+export function filterBarHtml(e, field) {
   const controls = [
     ...(field ? [fieldHtml(field, e)] : []),
     `<label>${e(TEXTS.filters.search)} <input type="search" data-search></label>`,

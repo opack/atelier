@@ -77,10 +77,10 @@ export function unattachedHistoryHtml(model, writers) {
     return `${sentence}<p>${e(TEXTS.history.nothingUnattached)}</p>`
   }
   const rows = unattached.map((one) => row(one, writers))
-  const controls = kindCounters(unattached, e) + filterBarHtml({}, e)
+  const controls = kindCounters(unattached, e) + filterBarHtml(e)
   const extras = { author: authorField(unattached, e) }
   const { unattachedColumns, noUnattached } = TEXTS.history
-  const table = tableHtml({ columns: COLUMNS, titles: unattachedColumns, rows, controls, extras, headerFields: true, noResult: noUnattached }, e)
+  const table = tableHtml({ columns: COLUMNS, titles: unattachedColumns, rows, controls, extras, noResult: noUnattached }, e)
 
   return sentence + table
 }

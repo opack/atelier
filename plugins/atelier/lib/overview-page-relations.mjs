@@ -3,8 +3,8 @@
 // which avoids an import cycle; every datum of the model goes through one of them. The `data-` attributes are
 // read by `startTable` (overview-table-script.mjs).
 
-import { citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, namedAttribute, namedItems, rowHtml, tableHtml } from './overview-page-table.mjs'
-import { TEXTS, textOf } from './overview-page-texts.mjs'
+import { citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, namedAttribute, namedItems, rowHtml, tableHtml, titlesById } from './overview-page-table.mjs'
+import { capitalized, TEXTS, textOf } from './overview-page-texts.mjs'
 
 // One color per relation: that of its pills (`--pill`), of its rows (`--row`) and of its lines in the graph
 // (`--line`, dark enough on white). A relation is always written too.
@@ -60,8 +60,6 @@ function row(relation, titles, writers) {
   return rowHtml(relation, COLUMNS, attributes, writers)
 }
 
-const capitalized = (words) => words.charAt(0).toUpperCase() + words.slice(1)
-
 // One counter by relation present.
 function relationCounters(relations, e) {
   const present = new Map(relations.map(({ relation, words }) => [relation, capitalized(words)]))
@@ -93,13 +91,11 @@ function headerFields(relations, titles, e) {
 export function relationsTableHtml(layout, model, writers, id) {
   const { e } = writers
   const relations = relationRows(layout)
-  const ownTitles = new Map(model.workItems.map((item) => [item.id, item.title]))
-  // A work item that is not found has no title.
-  const titles = new Map(layout.nodes.map((node) => [node.id, ownTitles.get(node.id) ?? '']))
+  const titles = titlesById(model.workItems)
   const rows = relations.map((relation) => row(relation, titles, writers))
-  const controls = relationCounters(relations, e) + filterBarHtml({ field: eitherField(relations, titles) }, e)
+  const controls = relationCounters(relations, e) + filterBarHtml(e, eitherField(relations, titles))
   const extras = headerFields(relations, titles, e)
   const { columns, noResult } = TEXTS.relationsTable
 
-  return tableHtml({ columns: COLUMNS, titles: columns, rows, controls, extras, headerFields: true, noResult, id }, e)
+  return tableHtml({ columns: COLUMNS, titles: columns, rows, controls, extras, noResult, id }, e)
 }

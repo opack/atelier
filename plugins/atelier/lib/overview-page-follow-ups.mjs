@@ -4,7 +4,7 @@
 // `startTable` (overview-table-script.mjs).
 
 import { rowAnchor } from './overview-page-links.mjs'
-import { bulletList, citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml, titledChoices } from './overview-page-table.mjs'
+import { bulletList, citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml, titledChoices, titlesById } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { GROUPS } from './overview-page-work-items.mjs'
 import { followUpReference } from './relations.mjs'
@@ -123,12 +123,12 @@ function withOrigins({ followUps, workItems }) {
 function table(model, writers) {
   const { e } = writers
   const followUps = withOrigins(model)
-  const titles = new Map(model.workItems.map((item) => [item.id, item.title]))
+  const titles = titlesById(model.workItems)
   const rows = followUps.map((followUp) => row(followUp, titles, writers))
-  const controls = stateCounters(followUps, e) + filterBarHtml({}, e)
+  const controls = stateCounters(followUps, e) + filterBarHtml(e)
   const extras = headerFields(followUps, titles, e)
 
-  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, extras, headerFields: true, noResult: TEXTS.followUps.noResult }, e)
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, extras, noResult: TEXTS.followUps.noResult }, e)
 }
 
 // The content of the section: its heading gives the number of follow-ups.

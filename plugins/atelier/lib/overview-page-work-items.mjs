@@ -10,9 +10,9 @@ import { byNumber } from './list.mjs'
 import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, historyWindowHtml, latestActionDate } from './overview-page-history.mjs'
 import { rowAnchor, urlPathOf } from './overview-page-links.mjs'
 import { DESCRIBED_BY_POPUP } from './overview-page-popup.mjs'
-import { bulletList, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { bulletList, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml, titlesById } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
-import { citedByCauses, OPEN_FILTER_VALUE, workItemsControls, workItemsHeaderFields } from './overview-page-work-items-filters.mjs'
+import { citedByCauses, CLOSED_STATES, stateValues, workItemsControls, workItemsHeaderFields } from './overview-page-work-items-filters.mjs'
 
 // Row and pill colors of each state, then the rules applying them: ready and blocked stand out, the
 // closed ones are grey.
@@ -42,7 +42,6 @@ export const WORK_ITEMS_STYLE = [
   '.cause+.cause{margin-top:.25rem}',
 ].join('')
 
-const CLOSED_STATES = ['done', 'delivered', 'abandoned']
 // Groups of the default order: one per state, and the open EPICs between the drafts and the closed ones.
 export const GROUPS = ['in-progress', 'ready', 'blocked', 'signed', 'draft', 'open-epic', ...CLOSED_STATES]
 // Order of the progress column: the steps of a work item, those of an EPIC, then the unreadable ones;
@@ -122,14 +121,6 @@ function progressRank(item) {
   return STEP_ORDER.indexOf(step) * SLICE_SPAN + (item.slice?.current ?? 0)
 }
 
-// Closed for the table: left out of « Ouverts ». A work item that awaits its delivery is not.
-function isClosed(item) {
-  return CLOSED_STATES.includes(item.state) && !(item.state === 'done' && item.awaitingDelivery)
-}
-
-// The values of the filter of the states that the row of a work item has.
-const stateValues = (item) => (isClosed(item) ? [item.state] : [item.state, OPEN_FILTER_VALUE])
-
 // The name of the branch, which tells on hover where the shown version was read when it is not in the current
 // tree; without a name, that place is shown.
 function branchCell({ branch, location }, { e }) {
@@ -201,18 +192,16 @@ function table(model, writers) {
   if (!model.workItems.length) {
     return `<p>${e(TEXTS.workItems.none)}</p>`
   }
-  const titles = new Map(model.workItems.map((item) => [item.id, item.title]))
+  const titles = titlesById(model.workItems)
   const rows = inDefaultOrder(withLastAction(model), model.ready).map((item) => row(item, titles, writers))
-  const shownAtOpening = model.workItems.filter((item) => !isClosed(item))
-  const openStates = Object.keys(TEXTS.states).filter((state) => !CLOSED_STATES.includes(state))
-  const controls = workItemsControls(model.workItems, { shownAtOpening, stateValues, openStates }, e)
+  const controls = workItemsControls(model.workItems, e)
   const extras = { ...workItemsHeaderFields(model.workItems, titles, e), history: historyWindowHtml(model.history, writers) }
 
-  return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, extras, headerFields: true, noResult: TEXTS.workItems.noResult }, e)
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.workItems.columns, rows, controls, extras, noResult: TEXTS.workItems.noResult }, e)
 }
 
 // Warnings and limit of the work in progress of the ready section, or why it is unavailable.
-function aboveTable(model, { e, link }, reasonText) {
+function aboveTable(model, { e, link, reasonText }) {
   const unavailable = model.unavailable.find((entry) => entry.section === 'ready')
   if (unavailable) {
     return `<p>${e(TEXTS.readyUnavailable(reasonText(unavailable.reason)))}</p>`
@@ -228,8 +217,6 @@ function aboveTable(model, { e, link }, reasonText) {
 }
 
 // The body of the section (after its heading). `model` is the model of the overview.
-export function workItemsBody(model, { e, link, reasonText, utcDate, documentsBase }) {
-  const writers = { e, link, utcDate, documentsBase }
-
-  return aboveTable(model, writers, reasonText) + table(model, writers)
+export function workItemsBody(model, writers) {
+  return aboveTable(model, writers) + table(model, writers)
 }

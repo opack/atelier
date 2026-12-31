@@ -128,13 +128,13 @@ function graphSvg(layout, model) {
   return `<svg xmlns="http://www.w3.org/2000/svg" id="${GRAPH_ID}" role="img" aria-describedby="${RELATIONS_ID}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${e(TEXTS.graphTitle)}</title><defs>${[...arrowCodes].map(arrowMarker).join('')}</defs>${lines.join('')}${nodes.join('')}${legend.join('')}</svg>`
 }
 
-function relationsContent(model, { link }) {
+function relationsContent(model, writers) {
   const heading = `<h2>${e(TEXTS.sections.relations)}</h2>`
   const layout = graphLayout(model)
   if (!layout.edges.length) {
     return `${heading}<p>${e(TEXTS.noRelations)}</p>`
   }
-  const table = relationsTableHtml(layout, model, { e, link }, RELATIONS_ID)
+  const table = relationsTableHtml(layout, model, writers, RELATIONS_ID)
 
   return `${heading}${table}${graphSvg(layout, model)}<p>${e(TEXTS.graphTableWins)}</p>`
 }

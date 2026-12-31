@@ -190,5 +190,7 @@ export const TEXTS = {
   wip: (count, limit, reached) => `Travaux en cours (hors EPIC) : ${count}, limite ${limit}${reached ? ' (limite atteinte)' : ''}`,
 }
 
+export const capitalized = (words) => words.charAt(0).toUpperCase() + words.slice(1)
+
 // Text of `code` in a dictionary of `TEXTS`: an own entry only, never one of the prototype.
 export const textOf = (dictionary, code) => (Object.hasOwn(dictionary, code) ? dictionary[code] : undefined)

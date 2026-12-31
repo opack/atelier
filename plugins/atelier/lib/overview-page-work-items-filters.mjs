@@ -6,17 +6,26 @@ import { WORK_ITEM_TYPES } from './common.mjs'
 import { citedField, columnFilterHtml, countersHtml, filterBarHtml, titledChoices } from './overview-page-table.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 
+export const CLOSED_STATES = ['done', 'delivered', 'abandoned']
 // The value of the filter of the states that « Ouverts » asks for.
-export const OPEN_FILTER_VALUE = 'open'
+const OPEN_FILTER_VALUE = 'open'
+
+// Closed for the table: left out of « Ouverts ». A work item that awaits its delivery is not.
+function isClosed(item) {
+  return CLOSED_STATES.includes(item.state) && !(item.state === 'done' && item.awaitingDelivery)
+}
+
+// The values of the filter of the states that the row of a work item has.
+export const stateValues = (item) => (isClosed(item) ? [item.state] : [item.state, OPEN_FILTER_VALUE])
 
 // The counter of the favorites, then « Ouverts » and one by state, in the order of the states, and one by type
-// present. No favorite is known before the script reads them. A state counts all its work items, which choosing
-// it shows; a type, only `shownAtOpening`, those of « Ouverts ». `stateValues` gives the values of the filter of
-// the states that a work item has; `openStates`, the states that « Ouverts » gathers.
-function workItemsCounters(workItems, { shownAtOpening, stateValues, openStates }, e) {
+// present, then the filter bar. No favorite is known before the script reads them. A state counts all its work
+// items, which choosing it shows; a type, only those of « Ouverts ».
+export function workItemsControls(workItems, e) {
   const types = WORK_ITEM_TYPES.filter((type) => workItems.some((item) => item.type === type))
   const favoritesTitle = TEXTS.workItems.columns.favorite
   const favorites = { key: 'favorite', label: favoritesTitle, choices: [['yes', favoritesTitle]], values: [], starred: true }
+  const openStates = Object.keys(TEXTS.states).filter((state) => !CLOSED_STATES.includes(state))
   const states = {
     key: 'state',
     label: TEXTS.workItems.columns.state,
@@ -29,14 +38,10 @@ function workItemsCounters(workItems, { shownAtOpening, stateValues, openStates 
     key: 'type',
     label: TEXTS.workItems.typeFilter,
     choices: types.map((type) => [type, type]),
-    values: shownAtOpening.map((item) => item.type),
+    values: workItems.filter((item) => !isClosed(item)).map((item) => item.type),
   }
 
-  return `<div class="counter-row">${countersHtml(favorites, e)}${countersHtml(states, e)}</div>${countersHtml(byType, e)}`
-}
-
-export function workItemsControls(workItems, opening, e) {
-  return workItemsCounters(workItems, opening, e) + filterBarHtml({}, e)
+  return `<div class="counter-row">${countersHtml(favorites, e)}${countersHtml(states, e)}</div>${countersHtml(byType, e)}${filterBarHtml(e)}`
 }
 
 // The work items that the causes of a work item cite; a cause may name a branch only.

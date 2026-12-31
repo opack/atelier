@@ -85,7 +85,7 @@ function workItemEntry(version, step, { index, reference, states, lotOf, documen
     origin: union('origin'),
     replaces: union('replaces'),
     createdAt: version.data.created_at || null,
-    documents: documents.get(id) ?? { review: null, report: null },
+    documents: documents.get(id) ?? NO_DOCUMENTS,
   }
 }
 
@@ -114,6 +114,7 @@ function relationsOf(workItems, index) {
 
 // The documents of the work items that the overview links to, by their key in the model.
 const LINKED_DOCUMENTS = [['review', FIXED_NAMES.review], ['report', FIXED_NAMES.report]]
+const NO_DOCUMENTS = { review: null, report: null }
 
 // The files where the documents of the work items of the current tree may be: [{ id, key, path }], `path`
 // being from the root of the repository of the documents.
@@ -127,7 +128,7 @@ export function documentCandidates(index, workItemsDir) {
 export function documentsOf(candidates) {
   const documents = new Map()
   for (const { id, key, path } of candidates) {
-    documents.set(id, { review: null, report: null, ...documents.get(id), [key]: path })
+    documents.set(id, { ...NO_DOCUMENTS, ...documents.get(id), [key]: path })
   }
   return documents
 }

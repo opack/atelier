@@ -17,7 +17,7 @@ export const HISTORY_PAGE_TEXTS = {
   },
   unattached: (days) => `Commits ${days === 1 ? 'du dernier jour' : `des ${days} derniers jours`} qui ne sont rattachés à aucun chantier.`,
   nothingUnattached: 'Aucun commit sans chantier à montrer.',
-  // The table of what has no work item (overview-page-unattached.mjs); the kinds in the order of its list.
+  // The table of what has no work item (overview-page-unattached.mjs); the kinds in the order of its counters.
   unattachedColumns: { date: VOCABULARY.report.date, kind: 'Type', commit: 'Commit', description: 'Description', author: 'Auteur' },
   kinds: {
     other: 'Hors chantier',

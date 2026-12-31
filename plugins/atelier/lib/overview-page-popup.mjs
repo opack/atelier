@@ -2,7 +2,7 @@
 // its labels, and its style. Pure: `e` escapes, given by the page. `startPopup` (overview-popup-script.mjs)
 // fills the lines named by the `data-` attributes and opens it.
 
-import { TEXTS } from './overview-page-texts.mjs'
+import { capitalized, TEXTS } from './overview-page-texts.mjs'
 
 const POPUP_ID = 'atelier-popup'
 
@@ -33,7 +33,6 @@ function lineHtml(attribute, label, e) {
 }
 
 // The texts of the relations are written as within a sentence; as a label, each one starts with a capital.
-const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
 export function popupHtml(e) {
   const columns = COLUMN_KEYS.map((key) => lineHtml(`data-popup-column="${key}"`, TEXTS.workItems.columns[key], e))
