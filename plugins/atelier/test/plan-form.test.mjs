@@ -138,6 +138,14 @@ describe('check-plan on the form of the plan', () => {
     ])
   })
 
+  it('refuse une raison écrite après un niveau de supervision, en nommant la tranche et les valeurs admises [FEAT-134 AC-4]', () => {
+    assertRefused([[
+      'raison après le niveau',
+      thirdSliceWith(TDD_ROW, '| Supervision | light (textes seuls) | |'),
+      [/tranche 3/i, /Supervision/, /light \(textes seuls\)/, ...wholeWords(['full', 'light', 'minimal'])],
+    ]])
+  })
+
   it('refuse un sous-agent inconnu ou non réglable, en citant les cinq réglables [FEAT-134 AC-4]', () => {
     assertRefused(['relecteur', 'planner', 'spec-critic', 'step-runner'].map((agent) => (
       [agent, thirdSliceWith(TDD_ROW, `| Agent \`${agent}\` | \`opus\` | |`), [/tranche 3/i, new RegExp(agent), ...wholeWords(SETTABLE_AGENTS)]]

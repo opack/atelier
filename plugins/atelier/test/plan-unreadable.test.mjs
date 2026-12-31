@@ -9,6 +9,7 @@ import {
 import { assertNamesPlan, UNKNOWN_FIELD, withUnknownField, writePlan } from './helpers-plan-unreadable.mjs'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { listed, makeWorkItemsRepository } from './helpers.mjs'
+import { planNotAccepted } from './helpers.mjs'
 import { overviewOf } from './helpers-overview.mjs'
 import { modelOf, workItemCell, workItemOf, workItemsTable } from './helpers-overview-page.mjs'
 import { openWorkItems } from './helpers-overview-table.mjs'
@@ -60,6 +61,27 @@ describe('signed work item whose plan is unreadable', () => {
     assert.deepEqual([action, command], ['stop', null])
     assertNamesPlan(message, UNKNOWN_FIELD)
   })
+
+  it('une supervision absente, répétée ou invalide rend le plan illisible pour status comme pour list [FEAT-134 AC-7, AC-8]', () => {
+    for (const supervision of [null, ['full', 'light'], 'minimale']) {
+      const label = JSON.stringify(supervision)
+      const { nextStep, nextCommand } = statusWith(slicesSection([{ criteria: ['AC-1'] }, { criteria: ['AC-2'], supervision }]))
+      assertNamesPlan(nextStep, [/tranche 2/i, /supervision/i], label)
+      assert.equal(nextCommand, null, label)
+      assert.deepEqual(listed(directory).map(({ id, step }) => [id, step]), [[ID, 'plan-unreadable']], label)
+    }
+  })
+
+  it('un SPIKE sans TDD est arrêté comme les autres types [FEAT-134 AC-7]', () => {
+    const spike = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no', plan: withUnknownField(planOf([1, 2], { tdd: 'no' })) })
+    const { nextStep, nextCommand } = JSON.parse(atelierOk(spike, 'status', '--json'))
+    assertNamesPlan(nextStep, UNKNOWN_FIELD)
+    assert.equal(nextCommand, null)
+
+    const { status, stdout, stderr } = atelierRun(spike, 'agent-settings', 'implementer')
+    assert.notEqual(status, 0, `réglage rendu\n${stdout}`)
+    assertNamesPlan(stderr, UNKNOWN_FIELD)
+  })
 })
 
 describe('commands on a signed work item whose plan is unreadable', () => {
@@ -101,6 +123,7 @@ describe('commands on a signed work item whose plan is unreadable', () => {
     [reviewedSlice, ['reopen-tests', 'cas oublié']],
     [writtenTests, ['new-tests']],
     [() => atSliceTwo().directory, ['set-tdd', 'no', 'rien à tester']],
+    [() => atSliceTwo().directory, ['set-supervision', 'light', 'textes seuls']],
     [reviewedSlice, ['set-reviewed']],
     [() => atSliceTwo().directory, ['record-review', 'test-reviewer']],
     [reviewedSlice, ['review-ids', '--json']],
@@ -126,6 +149,36 @@ describe('commands on a signed work item whose plan is unreadable', () => {
       atelierOk(directory, ...command)
     })
   }
+
+  const refusingCommands = [...cases.map(([, command]) => command), ['agent-settings', 'implementer']]
+
+  it('ces commandes refusent toutes avec le message que donne status [FEAT-134 AC-7]', () => {
+    const { directory } = atSliceTwo({ header: { signed_at: '2026-12-01' } })
+    writePlan(directory, ID, withUnknownField(threeSlices))
+    const { nextStep } = JSON.parse(atelierOk(directory, 'status', '--json'))
+
+    for (const command of refusingCommands) {
+      assert.equal(atelierRun(directory, ...command).stderr.trim(), nextStep, command.join(' '))
+    }
+  })
+
+  it('ces commandes refusent aussi un plan illisible jamais accepté, sans rien écrire ni rendre, et status renvoie à /atelier:plan [FEAT-134 AC-7]', () => {
+    const directory = makeSlicedRepository({ header: { ...planNotAccepted, signed_at: '2026-12-01' } })
+    for (const plan of [withUnknownField(threeSlices), FORMER_PLAN, `${threeSlices}${UNCLOSED_COMMENT}`]) {
+      writePlan(directory, ID, plan)
+      assert.equal(JSON.parse(atelierOk(directory, 'status', '--json')).nextCommand, '/atelier:plan', plan)
+      const before = recordedState(directory)
+
+      for (const command of refusingCommands) {
+        const { status, stdout, stderr } = atelierRun(directory, ...command)
+        const label = `${command.join(' ')}\n${stdout}${stderr}`
+        assert.notEqual(status, 0, label)
+        assert.match(stderr, /plan/, label)
+        assert.equal(stdout, '', label)
+      }
+      assert.deepEqual(recordedState(directory), before)
+    }
+  })
 
   it('check-plan, commit-docs, adr et set-status abandoned restent permis, pour corriger le plan ou abandonner le chantier [FEAT-134 AC-7]', () => {
     const { directory } = atSliceTwo()
@@ -268,6 +321,19 @@ describe('list and overview of work items whose plan is unreadable', () => {
       ['FEAT-10', 'tests', { current: 2, count: 3 }],
       ['FEAT-11', 'tests', null],
     ])
+  })
+})
+
+describe('list and overview of a work item whose unreadable plan was never accepted', () => {
+  it('list et overview lui donnent l’étape d’un plan à faire, sans tranche [FEAT-134 AC-8]', () => {
+    const plans = { 'FEAT-30': withUnknownField(threeSlices), 'FEAT-31': FORMER_PLAN }
+    const directory = makeWorkItemsRepository({
+      main: Object.entries(plans).map(([id, plan]) => ({ id, tdd: 'yes', relations: planNotAccepted, files: { 'plan.md': plan } })),
+    })
+
+    const ids = Object.keys(plans)
+    assert.deepEqual(listed(directory).map(({ id, step, stepLabel }) => [id, step, stepLabel]), ids.map((id) => [id, 'plan', 'à planifier']))
+    assert.deepEqual(overviewOf(directory).model.workItems.map(({ id, step, slice }) => [id, step, slice]), ids.map((id) => [id, 'plan', null]))
   })
 })
 

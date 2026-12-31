@@ -190,6 +190,13 @@ describe('reading the slices of the plan', () => {
     assert.deepEqual(planSlices(PLAN), numberCriteriaAndConduct)
   })
 
+  it('lit un niveau de supervision avec des accents graves comme sans [FEAT-134 AC-2]', () => {
+    const quoted = PLAN.replace(/\b(?:full|light|minimal)\b/g, '`$&`')
+    assert.notEqual(quoted, PLAN)
+    assert.deepEqual(planSlices(quoted), numberCriteriaAndConduct)
+    assert.deepEqual(planForm(quoted).problems, [])
+  })
+
   it('lit de même un plan en CRLF [FIX-20 AC-1]', () => {
     assert.deepEqual(planSlices(inCrlf(PLAN)), numberCriteriaAndConduct)
   })

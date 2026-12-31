@@ -41,6 +41,14 @@ describe('agent settings chosen in the plan', () => {
     }
   })
 
+  it('le choix du plan s’applique à un SPIKE sans TDD comme aux autres types [FEAT-134 AC-10]', () => {
+    const plan = `# Plan\n\n${slicesSection([{ tdd: 'no', agents: { implementer: { model: 'fable', effort: 'high' } } }])}`
+    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no', plan })
+    const { model, effort, sources } = settingsOf(directory, 'implementer', '--user-model', 'haiku')
+    assert.deepEqual({ model, effort }, { model: 'fable', effort: 'high' })
+    assert.deepEqual(sources, FROM_PLAN)
+  })
+
   it('l’argument l’emporte sur le plan pour le modèle, l’effort reste celui du plan [FEAT-134 AC-10]', () => {
     const directory = makeSlicedRepository({ plan: planWith([{ implementer: { model: 'fable', effort: 'high' } }]) })
     const { model, effort, sources } = settingsOf(directory, 'implementer', '--args', 'opus')
