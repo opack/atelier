@@ -3,7 +3,6 @@ id: FEAT-93
 type: FEAT
 title: Publication optionnelle de la vue d'ensemble
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
 branch: feat/FEAT-93-publication-vue-ensemble
 created_at: 2026-12-07
 signed_by:
