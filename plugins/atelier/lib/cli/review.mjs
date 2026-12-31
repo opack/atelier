@@ -23,7 +23,7 @@ import {
 } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { workItemIndex, needsIndex } from './relations.mjs'
-import { namedBaseOf, namedBaseRefs, withoutSpikeRevertedFiles } from './integration.mjs'
+import { namedBaseOf, workItemBaseRefs, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
 import { requireWorkItemVocabulary } from './language.mjs'
 import { updateSpec } from './spec.mjs'
@@ -54,7 +54,7 @@ export function reviewFacts(projectRoot, config, workItem, index = null, readBas
     if (ancestry.status !== 0) {
       throw new Error(ancestry.error?.message || ancestry.stderr?.trim() || 'git merge-base')
     }
-    const baseRefs = namedBaseRefs(projectRoot, readBase(projectRoot, config, workItem, index))
+    const baseRefs = workItemBaseRefs(projectRoot, readBase(projectRoot, config, workItem, index))
     const filesSince = withoutSpikeRevertedFiles(
       projectRoot,
       config,

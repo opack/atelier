@@ -7,7 +7,7 @@ import { CLOSED_STATUSES, headerOf, parseRelations } from '../relations.mjs'
 import { ambiguousRefusal, divergedRefusal } from '../pointer.mjs'
 import { companionDivergedRefusal } from '../pointer-companion.mjs'
 import { shallowAdvice } from '../pointer-fetch.mjs'
-import { findProjectRoot, git, gitObjectExists, gitOutput, gitPaths, isAncestor, requireConfig } from './common.mjs'
+import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
 import { activeWorkItem, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
 import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch } from './remote.mjs'
 import { defaultBranchUnknownAdvice, remoteRefusalMessage } from '../remote.mjs'
@@ -70,8 +70,7 @@ export function mergeBaseOf(projectRoot, ref) {
     return { mergeBase: git(projectRoot, ['merge-base', ref, 'HEAD']) }
   } catch (error) {
     if (error.status === 1 && !error.stderr?.toString().trim()) {
-      const shallow = gitOutput(projectRoot, ['rev-parse', '--is-shallow-repository']) === 'true'
-      return { error: { reason: 'merge-base-missing', message: mergeBaseMissingMessage(shortRefName(ref), shallow) } }
+      return { error: { reason: 'merge-base-missing', message: mergeBaseMissingMessage(shortRefName(ref), isShallow(projectRoot)) } }
     }
     throw error
   }
@@ -143,7 +142,7 @@ function declaredRefs(projectRoot, declared) {
 // The base of the work item when something names it, with its existing refs: the integration branch of an
 // ancestor EPIC or a declared base ({ branch, local, remote, ... }, each ref full or null), { epicError }
 // when the branch of that EPIC is unavailable, or { unreadableError } when an unreadable spec hides it; null
-// when the base is the default branch. Computed once per command and passed to baseRefOf and namedBaseRefs.
+// when the base is the default branch. Computed once per command and passed to baseRefOf and workItemBaseRefs.
 export function namedBaseOf(projectRoot, config, workItem, index = null, epicBranches = officialEpicBranches) {
   return namedBaseFrom(projectRoot, config, workItemBaseOf(projectRoot, config, workItem, index, epicBranches))
 }
@@ -230,7 +229,7 @@ export function baseProblemOf(projectRoot, config, { unreadableSpec, epicError, 
 // Refs of the base of the work item (see namedBaseOf), and of no other branch: the commits reachable from
 // them are not the work item's (ADR 0086). Without a named base, those of the default branch, local and
 // remote-tracking. [] when the base is unavailable.
-export function namedBaseRefs(projectRoot, namedBase) {
+export function workItemBaseRefs(projectRoot, namedBase) {
   if (namedBase) {
     return [namedBase.local, namedBase.remote].filter(Boolean)
   }

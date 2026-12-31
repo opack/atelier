@@ -30,7 +30,7 @@ import {
   uncommittedFiles,
 } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { namedBaseOf, namedBaseRefs, withoutSpikeRevertedFiles } from './integration.mjs'
+import { namedBaseOf, workItemBaseRefs, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { requireWorkItemVocabulary } from './language.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
@@ -42,7 +42,7 @@ function uncommittedTestFiles(projectRoot, config) {
 }
 
 // Test files changed by the work item itself since `base` (its commits and the resolution of its
-// merges): files brought by a merge of the base of the work item (`baseRefs`, see namedBaseRefs) do
+// merges): files brought by a merge of the base of the work item (`baseRefs`, see workItemBaseRefs) do
 // not count (see codeFilesSince).
 function workItemTestFiles(projectRoot, config, base, baseRefs, to = 'HEAD') {
   return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs, to))]
@@ -76,7 +76,7 @@ function candidatesDiff(projectRoot, base, candidates, to = 'HEAD') {
 export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null, readBase = namedBaseOf) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
-    const baseRefs = namedBaseRefs(projectRoot, readBase(projectRoot, config, workItem, index))
+    const baseRefs = workItemBaseRefs(projectRoot, readBase(projectRoot, config, workItem, index))
     const candidates = workItemTestFiles(projectRoot, config, commit, baseRefs)
     committed = candidates.length ? committedTestChanges(projectRoot, commit, candidates) : []
   } else {
@@ -161,7 +161,7 @@ export function commandFreezeTests() {
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
   const removedTestFiles = sliceBase && sliceBaseIsAncestor
-    ? testChangesBetween(projectRoot, config, sliceBase, namedBaseRefs(projectRoot, namedBaseOf(projectRoot, config, workItem))).files
+    ? testChangesBetween(projectRoot, config, sliceBase, workItemBaseRefs(projectRoot, namedBaseOf(projectRoot, config, workItem))).files
     : []
   const refusal = freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles })
   if (refusal) {

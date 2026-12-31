@@ -7,7 +7,7 @@ import { buildBranchName, buildCommitSubject, closesFollowUp, resolveTemplate, s
 import { findProjectRoot, git, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
-import { baseRefOf, namedBaseOf, namedBaseRefs } from './integration.mjs'
+import { baseRefOf, namedBaseOf, workItemBaseRefs } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { refsToExclude } from './slices.mjs'
 
@@ -62,7 +62,7 @@ function acceptedIds(projectRoot, config, workItem) {
 // that added the spec when it is in that range.
 function workItemCommits(projectRoot, config, workItem, baseRef, namedBase) {
   const from = git(projectRoot, ['merge-base', baseRef, 'HEAD'])
-  const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, namedBaseRefs(projectRoot, namedBase)).map((ref) => `^${ref}`)]
+  const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, workItemBaseRefs(projectRoot, namedBase)).map((ref) => `^${ref}`)]
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
   const specPath = projectDocumentPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec))

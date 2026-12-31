@@ -154,19 +154,19 @@ export function baseHiddenBy(id, unreadable) {
 
 // What the ancestors of a work item give, following `rel_parent` from `parentId` (null without parent):
 // { base } from the closest EPIC that fixes one (see workItemBase), or from an unreadable parent, which hides
-// it; else { fallback }, the reason why the chain is broken ([reason, parent, detail]), [] when it is not.
+// it; else { fallback: { reason, parent, detail } } when the chain is broken (see fallbackReasonText), else {}.
 function baseOfAncestors(index, parentId, epicBranchOf) {
   const visited = new Set()
   let current = parentId ? String(parentId).toUpperCase() : null
   while (current) {
     if (visited.has(current)) {
-      return { fallback: ['parent-cycle', current, [...visited, current].join(' → ')] }
+      return { fallback: { reason: 'parent-cycle', parent: current, detail: [...visited, current].join(' → ') } }
     }
     visited.add(current)
     const entry = index.get(current)
     const data = headerOf(entry)
     if (!data) {
-      return { fallback: ['parent-not-found', current] }
+      return { fallback: { reason: 'parent-not-found', parent: current } }
     }
     // Judged before the type, which an unreadable header may well not give.
     const unreadable = unreadableOf(entry)
@@ -185,7 +185,7 @@ function baseOfAncestors(index, parentId, epicBranchOf) {
     }
     current = parseRelations(data).parent[0] ?? null
   }
-  return { fallback: [] }
+  return {}
 }
 
 const baseDeclaredBy = (declared) => ({ branch: declared.branch, epic: null, warning: null, declared })
@@ -213,13 +213,12 @@ export function workItemBase(index, parentId, defaultBranch, projectDeclared = n
   if (base) {
     return base
   }
-  const [reason = null, parent = null, detail = null] = fallback
   const takenFrom = projectDeclared ? `la base du projet (« ${projectDeclared.key} »)` : 'la branche par défaut'
   return {
     branch: projectDeclared ? projectDeclared.branch : defaultBranch ?? null,
     epic: null,
-    warning: reason && `Base : ${fallbackReasonText(reason, parent, detail)} ; base prise sur ${takenFrom}.`,
-    ...(reason && { fallback: { reason, parent } }),
+    warning: fallback ? `Base : ${fallbackReasonText(fallback.reason, fallback.parent, fallback.detail)} ; base prise sur ${takenFrom}.` : null,
+    ...(fallback && { fallback: { reason: fallback.reason, parent: fallback.parent } }),
     ...(projectDeclared && { declared: projectDeclared }),
   }
 }
