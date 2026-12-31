@@ -208,3 +208,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Le site dit qu'un commit revu absent est demandé au remote ; le code ne le fait que si la récupération du remote a abouti.
 - Bilan de la revue : critères couverts, six tranches cohérentes entre elles. Reste l'essai d'AC-11 et AC-18 sous Windows (RD9), avant la clôture.
 - Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
+
+## Revue 2 : chantier : 2026-12-31
+
+- Commit revu : bf4ee657da31d235284cc51528048cf58f1fc2f4
+- Base : 9bd82da9aee43e0993f977ff4e108f4fe01465ca (`origin/main`) ; relu : 842a777..bf4ee65, hors ce qui vient de `main`
+- Corrections depuis la revue 1 : ed24291 (fusion de FEAT-151), c6fd6de (tests adaptés), bf4ee65 (`schemaVersion` 5)
+
+### Bloquant
+| Point | Traitement |
+|---|---|
+| Aucun | |
+
+### À discuter
+| Point | Traitement |
+|---|---|
+| Aucun | |
+
+- Informations :
+  - La fusion ne perd rien d'aucun côté ; filtres, compteurs et livraison concordent sur une page générée en compagnon.
+  - Bilan à reprendre : F3 est faite, l'écart sur l'état d'une suite reprise est à noter, le compte des revues à jour.
+  - L'ADR 0078 renvoie à l'ADR 0041, remplacé par le 0077 : les règles citées y sont reprises.

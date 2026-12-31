@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 En compagnon, la vue d'ensemble dit enfin si le client a fusionné le code d'un chantier clos. Git seul le prouve, chez tout hébergeur ; quand il ne le peut pas, l'utilisateur le déclare par `/atelier:delivered`.
-Livré avec la page, les deux skills et le site, essayé sous Linux et Windows.
+Livré avec la page, les deux skills et le site, essayé sous Linux et Windows. FEAT-151, livré avant, a refait cette page : les deux chantiers y sont réunis.
 
 ## 2. Livré vs spécifié
 | Critère | Statut | Test |
@@ -54,15 +54,16 @@ AC-7, AC-12 et AC-16 ont été supprimés par l'amendement du 2026-12-28.
 - Un code modifié entre la revue et la fusion n'est pas reconnu : il faut le déclarer.
 - Rien ne vérifie une déclaration, et aucune commande ne l'annule. Quand Claude la propose d'après une phrase, seule une consigne le retient d'écrire sans oui.
 - Les limites de la preuve (très gros dépôt, clone superficiel ou partiel, commits perdus, récupération coupée, pilote de fusion du client) sont dans `site/reference/limites.md`.
+- Une suite reprise par un chantier livré se lit « Clos » et non « Livré », seulement si ce chantier a été clos sur une autre branche du compagnon ; l'ADR 0077 demande le même état partout (`decisions.md`, 2026-12-31).
+- Après la fusion de FEAT-151, la page et l'enregistrement ont été réessayés sous Linux, pas sous Windows.
 - Pas essayés : git 2.39 à 2.42, GitLab et Bitbucket.
 
 ## 7. Suites
 - F1 : préciser dans `site/projet/compagnon.md` et `site/reference/commandes.md` qu'un commit revu absent n'est demandé au remote que si la récupération du remote a abouti.
 - F2 : revoir les causes de blocage « pas livrée » et « livrée mais pas dans la branche de base » (`lib/ready.mjs`, `lib/overview-page-texts.mjs`) : elles parlent du statut `done`, alors que « Livré » a maintenant un autre sens en compagnon.
-- F3 : à la fusion du second de FEAT-146 et FEAT-151, passer `SCHEMA_VERSION` à 5 (les deux branches portent 4, sans conflit git), revoir le numéro de la section « Mise à jour vers 0.57 » et résoudre la colonne « État » selon `decisions.md` (2026-12-30).
 
 ## 8. Verdict de revue
-Neuf revues, toutes validées : tranches 1, 2, 3 et 5 (une chacune), tranches 4 et 6 (deux chacune), chantier (une). Aucun bloquant.
+Dix revues : tranches 1, 2, 3 et 5 (une chacune), tranches 4 et 6 (deux chacune), chantier (deux, la seconde après la fusion de FEAT-151). Aucun bloquant.
 
 | Point | Traitement |
 |---|---|
