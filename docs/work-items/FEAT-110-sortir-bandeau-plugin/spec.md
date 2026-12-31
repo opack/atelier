@@ -3,8 +3,6 @@ id: FEAT-110
 type: FEAT
 title: Sortir le bandeau d'état du plugin principal
 status: signed
-tdd: yes
-supervision: full   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-110-sortir-bandeau-plugin
 created_at: 2026-12-10
 signed_by: Opack
@@ -103,3 +101,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-10 : AC-4 compare `projectPath` et la racine de la session sans tenir compte de la casse, partout, et ne lit que le format actuel d'`installed_plugins.json` ; manques relevés à la conception : le mod ne lit aucune variable et ne peut pas savoir qu'il tourne sous Windows, et le format du fichier n'était pas décrit.
+- 2026-12-31 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : supervision `full`, TDD oui.
