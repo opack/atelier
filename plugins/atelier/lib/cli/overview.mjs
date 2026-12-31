@@ -2,9 +2,11 @@
 
 import { shownVersions } from '../list-versions.mjs'
 import { mkdirSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { OVERVIEW_USAGE, followUpReports, overviewModel, parseOverviewArguments } from '../overview.mjs'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { OVERVIEW_USAGE, documentCandidates, documentsOf, followUpReports, overviewModel, parseOverviewArguments } from '../overview.mjs'
 import { renderOverviewPage } from '../overview-page.mjs'
+import { urlPathOf } from '../overview-page-links.mjs'
 import { explorerFor } from '../list-open.mjs'
 import { fetchWarning } from '../pointer-fetch.mjs'
 import { launch } from './list-open.mjs'
@@ -43,6 +45,24 @@ function readReports(projectRoot, config, index, { referenceBranch, branch, full
   }
   const objects = catFileBatch(atelierRootOf(projectRoot, config), wanted.map(({ directory }) => `${ref}:${config.workItemsDir}/${directory}/${FIXED_NAMES.report}`))
   return new Map(wanted.flatMap(({ id }, position) => objects[position]?.type === 'blob' ? [[id, objects[position].content.toString('utf8')]] : []))
+}
+
+// Documents of the work items in the current tree of the repository that holds them.
+function readDocuments(projectRoot, config, index) {
+  const root = atelierRootOf(projectRoot, config)
+  const isFile = ({ path }) => statSync(join(root, path), { throwIfNoEntry: false })?.isFile()
+
+  return documentsOf(documentCandidates(index, config.workItemsDir).filter(isFile))
+}
+
+// Address of the root of the repository of the documents, seen from the page written at `target`: relative,
+// except on another volume of Windows, where no relative path leads.
+function documentsBaseOf(target, documentsRoot) {
+  const path = relative(dirname(target), documentsRoot)
+  if (isAbsolute(path)) {
+    return `${pathToFileURL(path).href}/`
+  }
+  return path === '' ? '' : `${urlPathOf(path)}/`
 }
 
 function fail(message) {
@@ -124,6 +144,7 @@ export async function commandOverview(argumentList) {
     referenceBranch,
     fetch: fetched,
     reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),
+    documents: readDocuments(projectRoot, config, index),
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt,
@@ -139,7 +160,7 @@ export async function commandOverview(argumentList) {
   if (parsed.path === null) {
     ensureAtelierDirectory(projectRoot, config)
   }
-  writePage(target, renderOverviewPage(model))
+  writePage(target, renderOverviewPage(model, { documentsBase: documentsBaseOf(target, atelierRootOf(projectRoot, config)) }))
   const outcome = parsed.mode === 'html' ? target : await openPage(target)
   console.log([outcome, ...deliveryLines(proofs)].join('\n'))
 }

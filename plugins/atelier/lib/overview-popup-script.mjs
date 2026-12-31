@@ -57,7 +57,7 @@ export function startPopup(document, relations, helpers) {
 
   // A cell that lists its values gives one line for each.
   function cellText(cell) {
-    const items = [...cell.querySelectorAll('li')]
+    const items = [...cell.querySelectorAll('.cause')]
     return items.length ? items.map((item) => item.textContent).join('\n') : cell.textContent
   }
 

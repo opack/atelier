@@ -306,7 +306,7 @@ Dans le JSON de `atelier list --problems` (et la clé `problems` de `atelier ove
 
 ### L’historique de la vue d’ensemble
 
-La section « Historique » d’`atelier overview` est reconstruite depuis git et les documents, tels que la copie de travail les connaît :
+L’historique de la page d’`atelier overview` (colonne « Historique » et sous-onglet « Sans chantier ») est reconstruit depuis git et les documents, tels que la copie de travail les connaît :
 
 - **Clone superficiel** (cas par défaut des sessions cloud) : les commits antérieurs à la limite manquent, et des décisions de la période peuvent manquer avec eux. Une décision dont le premier commit connu est à la limite n’est montrée à aucun commit : rien ne prouve qu’elle y a été prise. La page porte la mention « Historique incomplet ». `git fetch --unshallow` récupère les commits manquants.
 - **Débrayage attribué à tort dans un clone superficiel** : un débrayage de la branche par défaut, sans identifiant dans son sujet ni décision, peut être rattaché à un chantier, quand cette branche a avancé de plus que la profondeur du clone.
@@ -316,6 +316,13 @@ La section « Historique » d’`atelier overview` est reconstruite depuis git e
 - **Dossier des chantiers déplacé** : les documents se lisent aux chemins actuels. Le commit du déplacement passe pour le premier de chaque décision antérieure.
 - **Adresses** : atelier ne lit aucune adresse de git, et réduit une adresse de forme courante trouvée dans un nom d’auteur à sa partie avant « @ ». Une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle. Le sujet d’un commit, la raison d’un débrayage, le signataire et le verdict sont montrés tels qu’écrits.
 - **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
+- **Chantiers masqués** : l’historique d’un chantier clos, livré ou abandonné se lit une fois sa ligne montrée, par la pastille de son état par exemple.
+- **Sans JavaScript** : la colonne « Historique », période comprise, n’est pas montrée ; seul « Sans chantier » se lit.
+- **Chantiers à l’arrêt sans JavaScript** : l’âge se jugeant à l’affichage, le tableau montre alors tous les chantiers signés, avec la date de leur dernier commit, y compris ceux qui avancent.
+- **Navigateurs** : les couleurs des badges des pastilles utilisent les couleurs relatives CSS, et demandent Chrome ou Edge 122, Firefox 128 ou Safari 18 ; un navigateur plus ancien montre les nombres sans le fond de leur badge.
+- **Favoris** : conservés par le navigateur (`localStorage`), sous une clé propre à l’emplacement de la page. Ils ne suivent ni un autre navigateur, ni un autre poste, ni une page écrite ailleurs, et disparaissent avec les données de navigation. Un navigateur qui refuse le stockage ne les garde que jusqu’à la fermeture de la page.
+- **Liens « Revue » et « Bilan »** : ils mènent aux fichiers de la copie de travail ; une page déplacée ou copiée sur un autre poste les casse, et un fichier présent sur une autre branche seulement n’a pas de lien. Le navigateur montre le Markdown brut, ou propose de le télécharger.
+- **Commits sans chantier** : « Sans chantier » les liste tous, sans limite de nombre ni repli. Les réservations de numéros de la branche `atelier` n’y sont lues que si le dépôt connaît cette branche, et se reconnaissent à la seule forme de leur sujet. En compagnon, ceux des deux dépôts se mêlent sans que la page dise de quel dépôt vient chacun.
 
 ### Les arguments sous PowerShell et cmd
 
