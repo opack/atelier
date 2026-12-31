@@ -15,12 +15,12 @@ import { elementWith, sectionTitled, visibleText } from './helpers-overview-page
 const inWindow = { at: beforeNow(10) }
 
 describe('atelier overview --json, history section', () => {
-  it('bornes de la fenêtre, chantiers avec leurs commits, débrayages sans chantier, commits non rattachés, historique complet, fusions disponibles, schemaVersion 4 [FEAT-90 AC-1]', () => {
+  it('bornes de la fenêtre, chantiers avec leurs commits, débrayages sans chantier, commits non rattachés, historique complet, fusions disponibles, schemaVersion 5 [FEAT-90 AC-1]', () => {
     const directory = historyRepository()
     const hash = commitAt(directory, 'feat(page): [FEAT-1] ajoute la page', { ...inWindow, author: 'Ada Lovelace' })
     const unattachedHash = commitAt(directory, 'sans identifiant', inWindow)
     const { history, model } = historyOf(directory)
-    assert.equal(model.schemaVersion, 4)
+    assert.equal(model.schemaVersion, 5)
     assert.equal(history.until, NOW)
     assert.equal(history.since, beforeNow(90))
     const [commit] = attachedCommits(history, 'FEAT-1')

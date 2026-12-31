@@ -17,12 +17,16 @@ import { requireUserName } from './user.mjs'
 
 // ---------- Spec commands ----------
 
+export function writeSpecHeader(specPath, values) {
+  writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
+}
+
 export function updateSpec(projectRoot, config, values) {
   const workItem = requireActiveWorkItem(projectRoot, config)
   const specPath = join(workItem.directory, FIXED_NAMES.spec)
   // Before the first write: the amendment that may follow needs the language of the spec.
   requireReadableSpec(workItem.spec.data, shownSpecPath(projectRoot, config, specPath))
-  writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
+  writeSpecHeader(specPath, values)
   return { workItem, specPath }
 }
 

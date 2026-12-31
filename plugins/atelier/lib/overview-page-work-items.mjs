@@ -24,6 +24,7 @@ export const WORK_ITEMS_STYLE = [
   '.state-draft{--row:#fffae6;--pill:#ffe999}',
   '.state-done,.state-delivered,.state-abandoned{--row:#f2f2f2;--pill:#dcdcdc;color:#4d4d4d}',
   'tr[class]{background:var(--row)}',
+  '.delivery{display:inline-block;width:max-content;max-width:14rem}',
   '.pill{display:inline-block;box-sizing:border-box;width:max-content;max-width:7rem;padding:0 .5rem;border-radius:1rem;background:var(--pill);color:var(--pill-text,inherit)}',
   // The star of a work item is drawn by its style: hollow and grey, then full once chosen, in the gold of
   // `TABLE_STYLE`. Its column is as narrow as it can be.
@@ -55,7 +56,7 @@ const COLUMNS = [
   { key: 'title', cell: (item, { link }) => ({ html: link(item.title), searched: true }) },
   { key: 'epic', cell: (item, { link }) => ({ ...identifiersCell(item.parent, link), tieValue: item.lot, searched: true }), centered: true },
   { key: 'lot', cell: (item, { e }) => ({ html: e(item.lot ?? ''), sortValue: item.lot }), centered: true },
-  { key: 'state', cell: (item, { e }) => ({ html: `<span class="pill">${e(stateText(item))}</span>`, sortValue: GROUPS.indexOf(item.state) }), centered: true },
+  { key: 'state', cell: (item, { e }) => ({ html: stateHtml(item, e), sortValue: GROUPS.indexOf(item.state) }), centered: true },
   // Without the script, the history cannot be opened: the column stays hidden.
   { key: 'history', cell: historyCell, centered: true, attributes: ' data-history-column hidden' },
   { key: 'progress', cell: (item, { link }) => ({ html: link(progressText(item)), sortValue: progressRank(item) }) },
@@ -97,6 +98,26 @@ function stateText(item) {
     return TEXTS.awaitingDelivery
   }
   return textOf(TEXTS.states, item.state) ?? item.state
+}
+
+// What git answered of an awaited delivery, in a companion (`delivery` is null in a project); '' when
+// it tells nothing.
+function deliveryDetail({ delivery }) {
+  if (delivery?.code === 'not-proven') {
+    return TEXTS.unprovenDelivery
+  }
+  if (delivery?.code === 'unverifiable') {
+    return TEXTS.unverifiableDelivery(sentence(TEXTS.causes, delivery.cause))
+  }
+  return ''
+}
+
+// The pill of the state, with the detail of the delivery under it, too long to fit in the pill.
+function stateHtml(item, e) {
+  const detail = deliveryDetail(item)
+  const pill = `<span class="pill">${e(detail ? TEXTS.states.done : stateText(item))}</span>`
+
+  return detail ? `${pill} <br><span class="delivery">${e(detail)}</span>` : pill
 }
 
 // Step and slice of a work item in progress; the mention of an unreadable one, whatever its state.

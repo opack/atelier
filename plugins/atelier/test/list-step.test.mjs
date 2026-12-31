@@ -116,8 +116,8 @@ describe('step of an EPIC: its children among all the known chantiers', () => {
     assertStep(epic, 'epic-close', 'enfants clos : à clôturer', [child('FEAT-41', 'done'), child('FEAT-42', 'abandoned')])
   })
 
-  it('« enfants clos, aucun livré : à abandonner » quand tous sont abandonnés [FEAT-35 AC-8]', () => {
-    assertStep(epic, 'epic-abandon', 'enfants clos, aucun livré : à abandonner', [child('FEAT-41', 'abandoned'), child('FEAT-42', 'abandoned')])
+  it('« enfants tous abandonnés : à abandonner » quand tous sont abandonnés [FEAT-35 AC-8]', () => {
+    assertStep(epic, 'epic-abandon', 'enfants tous abandonnés : à abandonner', [child('FEAT-41', 'abandoned'), child('FEAT-42', 'abandoned')])
   })
 
   it('« aucun enfant » sans enfant, même avec d’autres chantiers connus [FEAT-35 AC-8]', () => {

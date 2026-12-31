@@ -54,7 +54,7 @@ const CONTENT = {
     EPIC: 'EPIC-7',
     Lot: '2',
     État: 'Bloqué',
-    Causes: ['FEAT-21 : pas livrée (statut : signed)', 'FIX-22 : pas livrée (statut : draft)'],
+    Causes: ['FEAT-21 : pas close (statut : signed)', 'FIX-22 : pas close (statut : draft)'],
     'Dépend de': ['FEAT-21', 'FIX-22'],
     'Attendu par': ['FEAT-40', 'FEAT-41'],
     'A pour origine': ['TEC-30/F2', 'TEC-30/F10'],

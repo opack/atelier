@@ -110,13 +110,46 @@ La branche officielle d’un chantier est le `branch:` de sa spec dans le compag
 
 ## Sens de « done » dans un compagnon
 
-`done` veut dire clos par atelier : revue faite, bilan écrit, verdict donné. Il ne dit rien de la fusion chez le client, qu’atelier ne suit pas. À la clôture, `/atelier:close` demande le lien de la PR du client, s’il y en a une, et l’écrit dans le bilan. Rien de ce qu’atelier propose au dépôt du client (branche, commits et leur contenu, PR) ne cite atelier, les documents du compagnon ou l’identifiant du chantier, sauf ce que portent les conventions déclarées pour le client (`branchFormat`, `commitFormat`) ; voir l’ADR 0021.
+`done` veut dire clos par atelier : revue faite, bilan écrit, verdict donné. Il ne dit rien de la fusion chez le client : la [livraison](#livraison-chez-le-client) se suit à part. À la clôture, `/atelier:close` demande le lien de la PR du client, s’il y en a une, et l’écrit dans le bilan. Rien de ce qu’atelier propose au dépôt du client (branche, commits et leur contenu, PR) ne cite atelier, les documents du compagnon ou l’identifiant du chantier, sauf ce que portent les conventions déclarées pour le client (`branchFormat`, `commitFormat`) ; voir l’ADR 0021.
 
 Un écart est connu et attend sa suite : en compagnon, le débrayage ajoute encore le trailer `Atelier-Bypass:` aux commits du client.
 
 Les tests du projet n’y portent aucune étiquette `[<ID> AC-x]` : le lien entre un test et son critère s’écrit dans le `plan.md` du chantier, sous la tranche, une ligne `- AC-x : fichier › nom du test` par couple test ↔ critère, commitée dans le compagnon (un chantier sans `plan.md` en reçoit un pour ces seules lignes). Le dépôt du client reste neutre : les descriptions des commits de code qui lui sont envoyés décrivent le comportement et ne citent aucun identifiant du compagnon (`AC-x`, point de revue).
 
 Un EPIC sans branche d’intégration se clôt sans branche ni PR dans le projet. Un SPIKE se clôt sur sa propre branche du projet, sans PR.
+
+## Livraison chez le client
+
+Dans la page de `/atelier:overview`, un chantier `done` est « Livré » quand sa livraison est enregistrée, quand git la prouve, ou quand il n’a rien à livrer (SPIKE, EPIC sans branche d’intégration). Sinon il reste « Clos » et attend sa livraison. Livré ou non, une dépendance est levée à `done`.
+
+Aucun geste de plus que dans un projet atelier n’est nécessaire : clore, créer la PR, la faire fusionner. La preuve ne demande que git, chez tout hébergeur.
+
+### La preuve par git
+
+Le code d’un chantier est livré quand fusionner son commit revu (`reviewed_commit`) dans la branche de référence n’y changerait rien. Cette branche est la [branche par défaut](../reference/limites#le-remote-et-la-branche-par-defaut) du projet. La fusion est simulée : ni branche, ni index, ni fichier du client n’est touché.
+
+- La preuve compare le contenu, pas l’historique : elle vaut après une fusion simple, un squash ou un rebase, quels que soient le nom de la branche et le message.
+- Elle s’applique aussi aux états passés de la branche de référence, depuis le départ du chantier : un code livré puis retouché ou annulé par le client reste livré.
+- Elle exige tout le code revu : une fusion partielle, ou faite avant la fin du chantier, ne le livre pas.
+- Le code ajouté après la clôture n’y entre pas : un complément à suivre passe par un nouveau chantier (`rel_origin`).
+
+`atelier overview` cherche la preuve après avoir récupéré le remote du projet, pour les seuls chantiers clos sans `delivered_at` qui ont du code à livrer. Un commit revu absent du clone est demandé au remote par son hash, sans créer de référence, si cette récupération a abouti. La recherche est limitée à 10 secondes.
+
+| Réponse de git | État | Signalement |
+|---|---|---|
+| Fusionner n’ajouterait rien | Livré | livraison à enregistrer |
+| Fusionner changerait quelque chose, ou serait en conflit | Clos | livraison non prouvée |
+| Pas de réponse : commit revu introuvable, branche de référence inconnue, historique incomplet, délai dépassé, échec de git | Clos | livraison non vérifiable, avec la cause |
+
+« Non prouvée » ne veut pas dire « pas livré » : voir les [limites de la livraison](../reference/limites#la-livraison-en-compagnon).
+
+### Enregistrer une livraison
+
+La vue d’ensemble n’écrit rien dans les documents. Après la page, la skill propose en une ligne d’enregistrer les livraisons que git prouve, et n’écrit que sur un oui.
+
+`/atelier:delivered <ID>…` déclare un ou plusieurs chantiers livrés, sans chercher de preuve : c’est le recours quand git ne prouve pas la livraison. La date d’enregistrement est écrite dans la clé `delivered_at` de la spec, commitée et poussée dans le compagnon ; le statut reste `done`, et rien n’est écrit chez le client. La preuve n’est alors plus cherchée : « Livré » ne dépend plus du commit revu ni du réseau.
+
+Sur une phrase qui affirme une livraison, Claude invoque aussi la skill, qui propose l’enregistrement des chantiers clos pas encore enregistrés et n’écrit que sur un oui explicite.
 
 ## Déplacer un compagnon vers `.atelier/companion/`
 

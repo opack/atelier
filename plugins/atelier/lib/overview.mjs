@@ -4,6 +4,7 @@
 // displayed text).
 // Pure functions: no access to the disk, git or the environment.
 
+import { deliveryOf, isDelivered } from './delivery.mjs'
 import { followUpJson, openFollowUps } from './follow-ups.mjs'
 import { historySection } from './history.mjs'
 import { workItemVocabulary } from './language.mjs'
@@ -14,7 +15,7 @@ import { problemsSection, staleDaysOf } from './problems.mjs'
 import { epicPlanRefs, factsAt } from './problems-epic-plans.mjs'
 import { sliceState } from './slices.mjs'
 
-export const SCHEMA_VERSION = 4
+export const SCHEMA_VERSION = 5
 
 // Relations of the model, in the order of the output.
 const RELATION_KINDS = [['parent', 'parent'], ['dependsOn', 'depends-on'], ['origin', 'origin'], ['replaces', 'replaces']]
@@ -60,12 +61,17 @@ function lotFinder(index, { currentBranch, planRefOf }) {
 // A work item of the model, from its shown version. `states` (readyAnalysis) gives its `state` and
 // `causes`, `lotOf` (lotFinder) its `lot`. Links: union of all the known versions (the
 // index), `origin` normalized as parseRelations does; `parent` as the ready report reads it. Closed:
-// status of the shown version (ADR 0025); awaiting delivery: done there, not done in `reference`
-// (the index projected on the reference branch, null when unknown).
-function workItemEntry(version, step, { index, reference, states, lotOf, documents }) {
+// status of the shown version (ADR 0025). Awaiting delivery: done there and, in a project, not done in
+// `reference` (the index projected on the reference branch, null when unknown) or, in a companion, its
+// delivery not established. In a companion, deliveryOf gives the `delivery` of a done work item
+// (`deliveryProofs`: id → answer of git); once established, its state is `delivered`.
+function workItemEntry(version, step, { index, reference, states, lotOf, companion, deliveryProofs, documents }) {
   const { id, type, title, status, parent: own } = listEntry(version)
   const union = (relation) => knownLinks(index, id, relation)
   const parent = parentsOf(index, id, own)
+  const done = status === 'done'
+  const delivery = companion && done ? deliveryOf(version.data, deliveryProofs.get(id)) : null
+  const delivered = isDelivered(delivery)
   return {
     id,
     type,
@@ -73,13 +79,15 @@ function workItemEntry(version, step, { index, reference, states, lotOf, documen
     status,
     step,
     ...states.get(id),
+    ...(delivered && states.has(id) && { state: 'delivered' }),
     lot: lotOf(version, parent[0]),
     ...(version.unreadable && { unreadable: version.unreadable }),
     slice: sliceOf(version),
     branch: version.data.branch || null,
     location: version.location ?? null,
     closed: CLOSED_STATUSES.includes(status),
-    awaitingDelivery: status === 'done' && reference !== null && statusHere(reference.get(id)) !== 'done',
+    awaitingDelivery: done && (companion ? !delivered : reference !== null && statusHere(reference.get(id)) !== 'done'),
+    delivery,
     parent,
     dependsOn: union('dependsOn'),
     origin: union('origin'),
@@ -158,13 +166,15 @@ function followUpsOf(reference, reports, states) {
 // and `states` (both from readyAnalysis; without `states`, no work item has a `state` nor `causes`),
 // `referenceBranch` (null when unknown), `fetch` (the fetch of the remote made before the reads,
 // of which only `outcome` is kept), `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
-// `reports` (id → report text, read in the reference branch), `historyInput` ({ repositories, mergesUnavailable }, see
+// `reports` (id → report text, read in the reference branch), `deliveryProofs` (in a companion, id →
+// { code: 'proven' | 'not-proven' } or { code: 'unverifiable', cause }, for the work items whose proof was
+// sought), `historyInput` ({ repositories, mergesUnavailable }, see
 // historySection) and `problemsInput` ({ refs, worktrees, staleDays, warnings, referenceBranch,
 // integrationRefOf }, see problemsSection; `referenceBranch` must be repeated there, otherwise the plans of
 // the EPICs are not checked and a `no-reference-branch` warning is added; its `integrationRefOf` also
 // says where the lots are read) are given by the caller. `documents` (documentsOf): those of the current tree.
 // The `warnings` of `historyInput` join those of the problems. One line per section.
-export function overviewModel({ index, versions, ready, states = new Map(), referenceBranch, fetch = { outcome: 'no-remote' }, currentBranch, mode, generatedAt, reports = new Map(), documents = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) }, historyInput = { repositories: [] } }) {
+export function overviewModel({ index, versions, ready, states = new Map(), referenceBranch, fetch = { outcome: 'no-remote' }, currentBranch, mode, generatedAt, reports = new Map(), documents = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) }, historyInput = { repositories: [] }, deliveryProofs = new Map() }) {
   const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
   const companion = mode === 'companion'
   const { integrationRefOf = () => null } = problemsInput
@@ -172,7 +182,7 @@ export function overviewModel({ index, versions, ready, states = new Map(), refe
   const warnings = [...(problemsInput.warnings ?? []), ...historyWarnings]
   const planRefOf = epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf })
   const lotOf = lotFinder(index, { currentBranch, planRefOf })
-  const workItems = workItemsOf(versions, { index, reference, states, lotOf, documents })
+  const workItems = workItemsOf(versions, { index, reference, states, lotOf, companion, deliveryProofs, documents })
   return {
     schemaVersion: SCHEMA_VERSION,
     generatedAt,

@@ -79,7 +79,7 @@ Quand une demande couvre plusieurs livrables indépendants, `/atelier:new` propo
 
 ### EPIC à branche d’intégration
 
-Par défaut, chaque enfant d’un EPIC part de la branche par défaut et y est fusionné dès qu’il est livré. Quand les lots ne doivent rejoindre la branche par défaut qu’ensemble (une fonctionnalité incomplète tant que tous ne sont pas livrés), l’EPIC déclare dans l’en-tête de sa spec :
+Par défaut, chaque enfant d’un EPIC part de la branche par défaut et y est fusionné dès qu’il est clos. Quand les lots ne doivent rejoindre la branche par défaut qu’ensemble (une fonctionnalité incomplète tant que tous ne sont pas livrés), l’EPIC déclare dans l’en-tête de sa spec :
 
 ```yaml
 integration_branch: yes
@@ -93,7 +93,7 @@ Sa branche `epic/<ID>-<slug>` devient alors la **branche d’intégration** de s
 - **La branche par défaut avance** : on la fusionne dans la branche d’intégration (`git merge`), jamais de rebase, qui réécrirait les commits revus des enfants.
 - **Clôture de l’EPIC** : une revue d’ensemble est obligatoire (cohérence entre lots, critères globaux, résolutions de conflits), puis une seule PR fusionne la branche d’intégration dans la branche par défaut. Un point bloquant se corrige par un **enfant correctif** (`FIX` ou `REF` rattaché à l’EPIC), jamais par du code sur la branche de l’EPIC.
 
-Un enfant peut être lui-même un EPIC : la base d’un chantier est la branche d’intégration de l’EPIC ancêtre le plus proche qui déclare l’option, à défaut la branche par défaut. L’option se fige à la signature de l’EPIC, et un dépôt réglé pour n’accepter que le squash ne peut pas l’utiliser. Un chantier hors de l’EPIC qui dépend d’un enfant livré seulement dans la branche d’intégration attend la clôture de l’EPIC.
+Un enfant peut être lui-même un EPIC : la base d’un chantier est la branche d’intégration de l’EPIC ancêtre le plus proche qui déclare l’option, à défaut la branche par défaut. L’option se fige à la signature de l’EPIC, et un dépôt réglé pour n’accepter que le squash ne peut pas l’utiliser. Un chantier hors de l’EPIC qui dépend d’un enfant clos seulement dans la branche d’intégration attend la clôture de l’EPIC.
 
 ## Raisons de se limiter à six types
 

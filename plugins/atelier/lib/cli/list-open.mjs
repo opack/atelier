@@ -23,14 +23,19 @@ function resolveDirectory(command, argumentList) {
   const config = requireConfig(projectRoot)
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   const index = workItemIndex(projectRoot, config, branch)
-  const entry = index.get(id)
-  const directories = entry?.hereDirectories ?? []
-  const shown = entry ? shownVersions(new Map([[id, entry]]), branch)[0] : undefined
-  const error = locateError(id, directories, shown)
+  const { entry, error } = locateWorkItem(index, branch, id)
   if (error) {
     fail(error)
   }
   return entry.herePath
+}
+
+// The entry of the work item `id` in the index, and why its directory cannot be located in the current
+// tree (see locateError), or null.
+export function locateWorkItem(index, branch, id) {
+  const entry = index.get(id)
+  const shown = entry ? shownVersions(new Map([[id, entry]]), branch)[0] : undefined
+  return { entry, error: locateError(id, entry?.hereDirectories ?? [], shown) }
 }
 
 export function commandPath(argumentList) {
