@@ -111,3 +111,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `epicBranches` (fabrique) et `epicBranchOf` (lecteur) se confondent à la lecture ; à revoir si `baseOfParent` reçoit encore un paramètre.
   - `close-check` relit plusieurs fois la branche officielle d'un même EPIC.
 - Bilan de la revue : AC-12, AC-13, AC-14, AC-15 et AC-22 couverts, RD5 réglé ; aucun bloquant, quatre corrections directes.
+
+## Revue 2 : tranche 3 : 2026-12-31
+
+- Commit revu : 80ad33a0a6f47b725f9085a9b884f961073cda0c
+- Base : 2ae1d18c4d59ee4f2ee481f6c715f6c3be2f4a10
+- Corrections depuis la revue 1 : 69f44f9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7 (repris). Le refus de fin de tour ne parle que d'une fusion avec conflit | `plugins/atelier/lib/stop-hook.mjs` | corrigé (eaac067), texte seul, sans nouvelle revue |
+
+- Informations :
+  - Trois commentaires de `tdd.mjs` parlaient encore des fusions de la branche par défaut ; corrigés dans le même commit.
+- Bilan de la revue : RD8, RD9 et RD10 réglés ; aucun bloquant, une correction de forme.
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
