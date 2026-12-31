@@ -245,3 +245,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Informations : Aucune.
 - Bilan de la revue : RD8, RD9 et RD10 réglés, aucun point nouveau.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 8 : 2026-12-31
+- Commit revu : 29b8f7216929adfc2254d2ce5d4104f378547471
+- Base : 5a134e168b9c308174250b227e6f214ac3fbd016
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `CLAUDE.md` conseille `claude --plugin-dir ./plugins/atelier` pour éprouver la branche, sans dire que la commande `atelier` déjà dans le `PATH` l'emporte.
+  - Le mode `step-runner` n'est pas éprouvé avec des choix du plan ; AC-21 ne l'exige pas.
+- Bilan de la revue : l'entrée du journal est conforme aux traces de l'essai ; AC-21 atteint, AC-20 à revérifier à la clôture.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)

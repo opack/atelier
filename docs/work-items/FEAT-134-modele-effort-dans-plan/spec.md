@@ -11,13 +11,14 @@ signed_by: Opack
 signed_at: 2026-12-23
 rel_depends_on: FEAT-81, FEAT-99, FEAT-125, FEAT-82
 spec_reviewed_at: 2026-12-23
-slice_tdd: no
+slice_tdd: 
 adrs_reviewed: 0062
 tests_reviewed_at: 
 tests_commit: 
-slice: 8
+slice: work-item
 overfit_checked_at: 
-slice_base: 5a134e168b9c308174250b227e6f214ac3fbd016
+slice_base: 29b8f7216929adfc2254d2ce5d4104f378547471
+last_slice: 8
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan
