@@ -3,8 +3,6 @@ id: FEAT-157
 type: FEAT
 title: Régénérer la vue d'ensemble quand les chantiers changent
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-157-overview-watch
 created_at: 2026-12-31
 signed_by:
