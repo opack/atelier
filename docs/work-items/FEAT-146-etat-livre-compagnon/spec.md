@@ -14,7 +14,7 @@ rel_depends_on: FEAT-143
 spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068, 0078, 0079
 slice_tdd: 
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-31
 tests_commit: 
 slice: work-item
 overfit_checked_at: 
