@@ -54,3 +54,31 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `headerProblemMessage` traite toute clé connue autre que `language` et `epic_delivery` comme `slice` : à revoir si `branch_base` reçoit un contrôle de valeur (tranche 2 ou 4).
 - Bilan de la revue : RB1, RD1 et RD2 réglés, aucun point nouveau.
 - Validée par : utilisateur (supervision light, mais 2 point(s) attendent l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-31
+- Commit revu : 744168686504656024e72a9b657fe26ee68a3c26
+- Base : 1c353d46c7c63ae1045cbeb06af5f8fa20db5b15 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. `list --ready` dit « Prêts : aucun » quand des chantiers ne sont pas jugés et qu'un brouillon existe | `plugins/atelier/lib/ready.mjs`, `formatReady` | reporté (tranche 5), qui reprend cet affichage ; décidé par l'utilisateur |
+| RD5. `close-check` conseille de fusionner la branche par défaut dans un chantier basé ailleurs | `plugins/atelier/lib/relations.mjs`, `lib/close.mjs` | reporté (tranche 3), qui traite la fusion de la base ; décidé par l'utilisateur |
+| RD6. La commande `git fetch` proposée ne protège pas du shell le nom de branche | `plugins/atelier/lib/integration.mjs`, `declaredRefChoice` | reporté (tranche 4), qui écrit les contrôles de `branch_base` ; décidé par l'utilisateur |
+
+- Informations :
+  - Jusqu'à la tranche 5, `list --ready` juge dans la branche par défaut même quand `branchBase` est lisible ; si `main` est absente du remote, il répond « branche de référence introuvable ».
+  - Parent introuvable et `branchBase` absente : `list --ready` donne deux messages contradictoires (« ne sont pas jugés », « base prise sur la branche de référence ») ; à revoir en tranche 5.
+  - `atelier overview` signale aussi la base indisponible sur sa sortie d'erreur, par `readyOfIndex`.
+  - `list --ready` annonce deux fois un EPIC illisible ; s'il ne vit que sur une autre branche, le chemin donné est absent de l'arbre courant.
+  - `branchBase: "origin/dev"` est signalée absente, avec un `git fetch` qui échouera ; la page de configuration (tranche 8) rappellera « sans le remote ».
+  - Le contrat d'`atelier base --json`, en commentaire d'`integration-base.test.mjs`, ne cite ni les bases déclarées ni les trois nouveaux motifs ; tranche 8.
+  - `workItemBase` s'allonge : extraire « ce que fixe un parent » en tranche 3, qui en réécrit le cœur.
+  - Deux fichiers de tests importent `./helpers.mjs` sur deux lignes, et `write-guard-epic-delivery.test.mjs` porte aussi les tests de `branch_base` sans que son nom le dise ; tests figés.
+  - `lib/cli/next-step.mjs` atteint 397 lignes.
+- Bilan de la revue : AC-1 à AC-7, AC-10 (`branch_base`) et AC-23 (base des enfants) couverts ; aucun bloquant, trois points reportés à une tranche suivante.

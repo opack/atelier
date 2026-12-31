@@ -26,10 +26,13 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
    - Deux commits de code : `branchBase`, puis `branch_base`. Même coupure si la tranche doit être scindée, à décider avant de la commencer.
 3. EPIC `whole` : base des enfants lue dans son `branch` officiel ; seule la fusion de la base du chantier laisse la revue à jour — AC couverts : AC-12, AC-13, AC-14, AC-15, AC-22 — TDD : oui
    - Le plan d'un EPIC `by_lot` se lit dans la base de cet EPIC.
+   - RD5 : `close-check` conseille de fusionner la base du chantier, plus la branche par défaut (`relations.mjs`).
 4. Contrôles de `branch_base`, `atelier base --branch-base`, branches protégées (`remote`, `move`, `use`, `close-follow-up`) — AC couverts : AC-8, AC-9, AC-11, AC-17, AC-18, AC-27 — TDD : oui
    - AC-11 pour la valeur rendue par la CLI.
    - Le motif `default-branch` devient `protected-branch`.
+   - RD6 : protéger du shell le nom de branche dans la commande `git fetch` proposée (`integration.mjs`).
 5. Livraison dans `list --ready`, `overview` et `list --problems` — AC couverts : AC-19, AC-21, AC-28, AC-29 — TDD : oui
+   - RD4 : dire dans la sortie normale de `list --ready` que des chantiers ne sont pas jugés, même quand la liste n'est pas vide.
 6. `atelier branches` : preuve cherchée dans la branche de livraison, branches protégées gardées — AC couverts : AC-20, AC-26, AC-28, AC-29 — TDD : oui
 7. Skills et `reviewer` ; retrait du champ `defaultBranch` d'`atelier base --json` — AC couverts : AC-11, AC-30 — TDD : oui
    - Seul le retrait du champ est testé ; les textes se vérifient en revue.
