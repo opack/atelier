@@ -7,6 +7,7 @@ branch: feat/FEAT-160-fichier-etat-chantier
 created_at: 2026-12-31
 signed_by:
 signed_at:
+rel_depends_on: FEAT-158
 ---
 
 # FEAT-160 Fichier d'état du chantier, séparé de la spec
@@ -68,7 +69,13 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - Un `state.md` absent ou illisible est une erreur qui nomme le fichier. Il ne passe jamais pour un brouillon.
 - `atelier status`, `list`, la vue d'ensemble et le bandeau affichent les mêmes informations qu'aujourd'hui.
 
-**Reprise en une fois.** Atelier ne lit que le nouveau format, sans double lecture (ADR 0037). Tous les chantiers de ce dépôt sont convertis d'un coup : les clos comme les ouverts, sur `main` comme sur leurs branches. La conversion passe par un script jetable, jamais livré avec le plugin.
+**Reprise en une fois.** Atelier ne lit que le nouveau format, sans double lecture (ADR 0037). Tous les chantiers de ce dépôt sont convertis d'un coup : les clos comme les ouverts, sur `main` comme sur leurs branches. La conversion passe par un script jetable, jamais livré avec le plugin ; il sert aussi au seul compagnon existant, lancé à la main sur le poste de l'utilisateur.
+
+**Dérogation à l'ADR 0037**, décidée par l'utilisateur et propre à ce chantier. L'ADR interdit d'écrire une migration ; il reste en vigueur, sans remplacement, et la dérogation ne crée pas de précédent :
+- raison : sans conversion, les chantiers en cours et à venir seraient perdus, et l'historique avec les chantiers clos ;
+- limite : un seul passage, par un script hors du plugin, supprimé ensuite ; aucun code livré ne lit ni ne reconnaît l'ancien format.
+
+**Historique de la vue d'ensemble.** Une signature ou un verdict se lit dans la version actuelle du document qui le porte et se place à la date qu'il porte (`signed_at` pour la signature), plus au premier commit qui le contient. La conversion ne déplace donc aucune signature. En échange, ces deux décisions n'affichent plus de commit, et leur date est au jour près. Les fusions et les clôtures restent datées par leur commit.
 
 **Hors périmètre** :
 - le journal, les amendements et les traces de réouverture des tests : FEAT-159 ;
@@ -81,20 +88,18 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 - **Volume mesuré le 2026-12-31** : 118 specs sur `main`, dont 111 de chantiers clos, et une trentaine de branches de chantiers ouverts.
 - **Bascule sur ce dépôt** : le plugin actif est celui de `main` (ADR 0008). Dès que les documents sont convertis, l'ancien plugin ne les lit plus ; dès que le nouveau est livré, il ne lit plus les anciens. L'ordre entre clôture de ce chantier, conversion, fusion et reprise des branches est à fixer au plan. La CI (`atelier check-merge`) est concernée aussi.
-- **Lectures de l'historique git** : trois lectures cherchent l'état dans les anciennes versions de `spec.md` : le début de tranche en compagnon (`lib/cli/slices.mjs`), les choix de l'IA (`lib/cli/decisions.mjs`), et les signatures de la vue d'ensemble, attribuées au premier commit qui les porte (ADR 0060, `lib/history-decisions.mjs`).
+- **Lectures de l'historique git** : le début de tranche en compagnon (`lib/cli/slices.mjs`) et les choix de l'IA (`lib/cli/decisions.mjs`) cherchent l'état dans les anciennes versions de `spec.md` : à porter sur `state.md`. Pour les signatures et les verdicts, cette lecture disparaît (`lib/history-decisions.mjs`).
 - **Lecture de plusieurs branches** : `list` et la vue d'ensemble lisent déjà spec et plan en un seul appel git groupé ; `state.md` s'y ajoute sans appel de plus.
 - **Écritures sur deux fichiers** : une commande qui change la spec et l'état (amendement, titre) les commite ensemble.
-- **ADR à proposer à la conception** : remplacer le 0003 (lieu de l'état). Reprendre aussi ceux dont une règle place un champ d'état dans la spec : au moins 0050, 0060, 0071, 0076 et 0078.
-- **Tension avec l'ADR 0037** : il interdit à un chantier d'écrire une migration. Le script jetable, voulu par l'utilisateur, reste hors du plugin ; la conception dit s'il faut le préciser par un ADR.
-- **Règles de tableau** : FEAT-158 est en brouillon. Si ses règles changent avant la livraison de ce chantier, `state.md` les suit. FEAT-134 apporte une lecture de tableau partagée (`lib/common-tables.mjs`) ; la réutiliser si elle est livrée avant.
-- **Chantiers suivants** : FEAT-159 dépend de celui-ci. Son AC-6 relit l'état des tests dans le journal ; il est à revoir, l'état se lisant désormais dans `state.md`.
+- **ADR à proposer à la conception** : remplacer le 0003 (lieu de l'état) et le 0060 (décision datée par le document, plus par le premier commit). Reprendre aussi ceux dont une règle place un champ d'état dans la spec : au moins 0050, 0071, 0076 et 0078.
+- **Règles de tableau** : celles de FEAT-158, dont ce chantier dépend ; il réutilise aussi la lecture de tableau partagée (`lib/common-tables.mjs`) qu'apporte FEAT-134.
+- **Chantier suivant** : FEAT-159 dépend de celui-ci. Il ajoute à `state.md` ce qu'il faut pour connaître une réouverture de tests en attente, lue aujourd'hui dans les amendements.
 - Templates, skills, agents, `types/index.d.ts` et site : à aligner.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Historique des signatures : après conversion, le premier commit qui porte la signature dans `state.md` serait celui de la conversion. Proposition : ne pas relire les anciennes specs, et accepter que les signatures antérieures disparaissent de l'historique récent plutôt que d'être mal attribuées.
-- Compagnons : le même script peut-il les convertir ? Proposition : oui, lancé à la main dans chacun ; sa disponibilité est à régler à la conception, puisqu'il n'est pas livré avec le plugin.
+Aucune à ce jour.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -108,12 +113,13 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-5 : Étant donné une spec signée, quand son corps ou un champ de son en-tête est modifié, alors la garde exige un amendement comme aujourd'hui (test).
 - [ ] AC-6 : Étant donné un `state.md` absent, sans tableau lisible, avec une clé inconnue ou en double, ou une valeur hors domaine, quand une commande le lit, alors elle le signale en nommant le fichier et le défaut ; `list` et la vue d'ensemble signalent ce chantier et affichent les autres (test).
 - [ ] AC-7 : Étant donné une spec qui porte encore un champ d'état, quand atelier la lit, alors il la signale en nommant la clé, chantier clos compris, et n'en tire aucune valeur (test).
-- [ ] AC-8 : Étant donné les mêmes chantiers à l'ancien puis au nouveau format, quand on compare les sorties `--json` de `atelier list` et `atelier overview` avant et après conversion, alors elles sont identiques, hors historique des signatures et version du modèle (comparaison à la revue, sur ce dépôt).
+- [ ] AC-8 : Étant donné les mêmes chantiers à l'ancien puis au nouveau format, quand on compare les sorties `--json` de `atelier list` et `atelier overview` avant et après conversion, alors elles sont identiques, hors historique et version du modèle (comparaison à la revue, sur ce dépôt).
 - [ ] AC-9 : Étant donné des chantiers répartis sur plusieurs branches, quand la vue d'ensemble les lit, alors le nombre d'appels git est le même qu'avant (test).
 - [ ] AC-10 : Étant donné un compagnon, quand une commande change l'état, alors `state.md` est commité et poussé dans le compagnon, et le début de tranche s'y retrouve (test).
 - [ ] AC-11 : Étant donné la conversion faite, quand `atelier list` et `atelier list --problems` sont lancés sur ce dépôt, toutes branches comprises, alors aucun chantier n'est signalé à l'ancien format, et le script ne figure pas dans le plugin (vérifié à la bascule, résultat au bilan).
 - [ ] AC-12 : Étant donné les templates, les skills, les agents et le site, quand on les lit, alors aucun ne place plus l'état dans la spec, et la page des mises à jour annonce la rupture et la reprise (test de parité des templates, et revue).
-- [ ] AC-13 : Étant donné le `state.md` d'un vrai chantier, quand l'utilisateur l'ouvre sur GitHub, alors il le juge lisible (vérifié par l'utilisateur, à la revue du chantier).
+- [ ] AC-13 : Étant donné un chantier signé dont le `state.md` vient d'être créé par la conversion, quand la vue d'ensemble affiche son historique, alors la signature est à la date de `signed_at`, avec son signataire, et le verdict à la date du bilan ; une date illisible est signalée, jamais remplacée par celle d'un commit (test).
+- [ ] AC-14 : Étant donné le `state.md` d'un vrai chantier, quand l'utilisateur l'ouvre sur GitHub, alors il le juge lisible (vérifié par l'utilisateur, à la revue du chantier).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
