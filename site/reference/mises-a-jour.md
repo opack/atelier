@@ -2,7 +2,7 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
-## Mise à jour vers 0.57
+## Mise à jour vers 0.58
 
 La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](../fondations/supervision) se déclarent au plan, tranche par tranche. Il n’y a ni migration ni lecture de l’ancien format. Rupture :
 
@@ -36,6 +36,38 @@ Un chantier clos n’est pas contrôlé : il n’y a rien à y corriger. Les aut
 4. Lancer `atelier check-plan` : il nomme chaque tranche à corriger, puis écrit dans la spec le TDD et le niveau de la tranche en cours qui manquent (pendant la revue du chantier, le niveau le plus strict du plan). Commiter la spec avec le plan.
 
 Un écart qu’affiche `check-plan` entre une valeur en vigueur et le plan s’aligne par [`atelier set-tdd` ou `atelier set-supervision`](../cycle/debrayage#changer-la-conduite-en-cours-de-route).
+
+## Mise à jour vers 0.57
+
+L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui du chantier qui la reprend. Rupture :
+
+- **`in-progress` change de sens** : il ne désigne plus toute suite citée, mais celle dont le chantier le plus avancé est en cours. Une suite reprise par un brouillon est `draft` ;
+- **JSON des suites** : les scripts qui lisent `atelier follow-ups --json` (sans numéro de version) ou `atelier overview --json` sont à adapter ;
+- **fermeture à la main** : `atelier close-follow-up` accepte désormais une suite que seuls des chantiers abandonnés reprenaient, et son refus donne l’état du chantier ;
+- **commits sans chantier** : dans la vue d’ensemble, ils ne sont plus comptés mais listés, chacun avec son type, et `history.unattachedCommits` remplace `history.unattachedCount` ; la réservation du numéro d’un chantier connu rejoint les commits de ce chantier, comme un commit au sujet `[<ID>] …`, même hors de `commitFormat`.
+
+| Sortie | Avant | À partir de 0.57 |
+|---|---|---|
+| `schemaVersion` de `atelier overview --json` | 3 | 4 |
+| `state` d’une suite, dans les deux JSON | `open` ou `in-progress` | `open`, `draft`, `signed`, `blocked`, `ready`, `in-progress`, `done` ou `delivered` |
+| `by`, dans les deux JSON | `id`, `branches` | `id`, `state`, `branches` |
+| Commits sans chantier, dans `history` de `atelier overview --json` | `unattachedCount` (leur nombre) | `unattachedCommits` (leur liste, le plus récent d’abord, chacun avec `kind`) |
+| Réservation du numéro d’un chantier connu, dans `history` | comptée dans `unattachedCount` | dans les `commits` de ce chantier |
+
+La page de la vue d’ensemble change aussi, sans rien à adapter :
+
+- **filtres** : des pastilles à choix multiple remplacent les listes « État », « Type » et « Relation » ;
+- **chantiers clos** : le bouton « Montrer les clos » disparaît. Une pastille « Ouverts », choisie à l’ouverture, les écarte ; les pastilles « Clos », « Livré » et « Abandonné » les montrent, seules ou avec « Ouverts », et aucune pastille choisie montre tout. Un cadre réunit « Ouverts » et les états qu’elle couvre. La recherche et les champs ne les montrent plus d’office ;
+- **travaux en cours** : la ligne « Travaux en cours (hors EPIC) » ne figure que si le projet déclare une limite `wipLimit` ;
+- **suites** : le chantier qui reprend une suite a sa colonne, « Traitée par » ;
+- **champs** : un champ « EPIC » remplace la liste « EPIC » ; les champs s’ouvrent par un bouton de filtre dans l’en-tête de leur colonne, y compris « Causes », « Traitée par », les colonnes « Chantier » et « Chantier lié » des relations et « Auteur » ; dans « Relations », le champ du dessus s’appelle « Chantier ou chantier lié » ;
+- **historique** : la période passe de 30 à 90 jours, réglable par [`historyDays`](./configuration#claude-atelier-json), et se lit dans l’en-tête de la colonne ;
+- **chantiers** : une colonne « Documents » mène à la revue et au bilan, des favoris se choisissent par une étoile, dans une colonne triable, et la provenance d’une branche se lit au survol ;
+- **pastilles** : le nombre se lit dans un badge à part ; chaque relation a sa couleur, dans les pastilles, les lignes et les traits du graphe ;
+- **remise à zéro** : le lien « Effacer les filtres » remplace « Réinitialiser » et ne touche plus aux champs ni aux tris des en-têtes, qu’efface « Effacer les tris » ; une croix vide chaque champ ;
+- **tris** : les boutons d’un identifiant se lisent « ID » puis « N° » ; « Causes » se trie de même, par le premier chantier cité ; « Type » et « Auteur » se trient dans « Sans chantier » ; sous le tri par favoris, une étoile replace aussitôt sa ligne ;
+- **présentation** : les en-têtes des tableaux ont un fond, ceux des colonnes sont centrés, comme les liens « Revue » et « Bilan », « À propos » est un tableau, et chaque cause d’un chantier est à la ligne, sans puces ;
+- **incohérences** : deux sous-onglets, « Chantiers à l’arrêt », qui ne montre plus les chantiers signés qui avancent, et « Sans chantier ».
 
 ## Mise à jour vers 0.55
 

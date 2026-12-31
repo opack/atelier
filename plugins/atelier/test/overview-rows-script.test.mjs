@@ -6,7 +6,7 @@ import { describe, it } from 'node:test'
 
 // Without the module, each test fails on the function that it calls. An error inside the module is
 // reported by architecture-embedded-scripts.test.mjs, which loads it without a catch.
-const { matchesWords, nextSort, normalize, sortRows } = await import('../lib/overview-table-script.mjs').catch(() => ({}))
+const { matchesWords, nextSort, normalize, sortRows } = await import('../lib/overview-rows-script.mjs').catch(() => ({}))
 
 // The rows of a table whose default order is the one of `valuesOfRows`.
 const rowsOf = (valuesOfRows) => valuesOfRows.map((values, position) => ({ position, values }))

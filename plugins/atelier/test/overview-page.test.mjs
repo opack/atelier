@@ -86,7 +86,7 @@ describe('page of the overview: unavailable sections', () => {
     const mention = text.indexOf('deliveries')
     assert.ok(mention >= 0, 'section inconnue non listée')
     assert.ok(text.indexOf('refs-unreadable', mention) >= 0, 'raison absente')
-    const lastSection = text.indexOf(TEXTS.sections.relations)
+    const lastSection = text.lastIndexOf(TEXTS.sections.relations)
     assert.ok(lastSection >= 0 && mention > lastSection, 'section inconnue listée avant la fin des sections')
   })
 })

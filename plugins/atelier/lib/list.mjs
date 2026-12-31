@@ -4,7 +4,7 @@
 
 import { WORK_ITEM_TYPES, specStatus } from './common.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
-import { normalize } from './overview-table-script.mjs'
+import { normalize } from './overview-rows-script.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
 import { needsPlan, sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'

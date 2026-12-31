@@ -3,11 +3,14 @@ import { describe, it } from 'node:test'
 import * as script from '../lib/overview-script.mjs'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { problemsWarningMessage } from '../lib/problems.mjs'
+import { clickWithMouse, isShownInSection, shownText } from './helpers-overview-dom.mjs'
 import { modelOf, pageScripts, readyItemOf, sectionTitled, visibleText, workItemOf } from './helpers-overview-page.mjs'
+import { openPage, tableReader } from './helpers-overview-table.mjs'
+import { HALTED_TAB, problemTabsReader, tabsReader, UNATTACHED_TAB } from './helpers-overview-tabs.mjs'
 
 // The section « Incohérences » of the page of the overview (FEAT-89 slice 5), families 1 to 3
 // (duplicates, stale work items, bypasses): rendered from a given model (`problems` of the contract),
-// without a repository.
+// without a repository. The sub-tabs of the section: overview-page-tabs.test.mjs.
 
 const TITLE = 'Incohérences'
 
@@ -68,14 +71,14 @@ describe('section « Incohérences » of the page: place and families', () => {
     for (const fields of [relations, { ...relations, unavailable: [{ section: 'followUps', reason: 'no-reference-branch' }] }]) {
       for (const problems of [EVERY_FAMILY, problemsOf()]) {
         const order = headings(pageOf(problems, fields)).map((heading) => (heading.startsWith('Suites ouvertes') ? 'Suites ouvertes' : heading))
-        assert.deepEqual(order, ['Chantiers', 'Suites ouvertes', TITLE, 'Historique', 'Relations'], order.join(' | '))
+        assert.deepEqual(order, ['Chantiers', 'Suites ouvertes', TITLE, 'Relations', 'À propos'], order.join(' | '))
       }
     }
   })
 
   it('une sous-section par famille présente ; une famille vide est omise [FEAT-89 AC-21, AC-2]', () => {
     const every = subheadings(sectionOf(EVERY_FAMILY))
-    for (const family of [/doublons/i, /arrêt/i, /débrayages/i]) {
+    for (const family of [/doublons/i, /débrayages/i]) {
       assert.equal(every.filter((heading) => family.test(heading)).length, 1, `sous-section ${family} : ${every.join(' | ')}`)
     }
     const duplicatesOnly = subheadings(sectionOf(problemsOf({ duplicates: DUPLICATES })))
@@ -152,21 +155,156 @@ describe('section « Incohérences » of the page: stale work items', () => {
   })
 })
 
-describe('section « Incohérences » of the page: nothing to report, warnings', () => {
-  it('sans incohérence, la section le dit, sans sous-section [FEAT-89 AC-2]', () => {
-    const section = sectionOf(problemsOf())
-    assert.match(visibleText(section), /aucune incohérence/i)
-    assert.deepEqual(subheadings(section), [])
-    assert.doesNotMatch(visibleText(sectionOf(EVERY_FAMILY)), /aucune incohérence/i)
+describe('section « Incohérences » of the page: table of the halted work items', () => {
+  const HEADERS = ['Chantier', 'Dernier commit', 'À l’arrêt']
+  const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+  const signed = [
+    { id: 'FEAT-41', lastCommitAt: daysAgo(3.5), stale: false },
+    { id: 'FEAT-74', lastCommitAt: daysAgo(20.5), stale: true },
+    { id: 'TEC-42', code: 'branch-not-found' },
+    { id: 'FEAT-9', lastCommitAt: daysAgo(30.5), stale: true },
+    { id: 'FIX-8', lastCommitAt: daysAgo(100.5), stale: true },
+  ]
+  const workItems = [
+    workItemOf('FEAT-41', { title: 'Mesure des tests' }),
+    workItemOf('FEAT-74', { title: 'Mesure de la page' }),
+    workItemOf('TEC-42', { title: 'Outillage' }),
+    workItemOf('FEAT-9', { title: 'Recherche' }),
+    workItemOf('FIX-8', { title: 'Affichage' }),
+  ]
+  const dayOf = (id) => signed.find((workItem) => workItem.id === id).lastCommitAt.slice(0, 10)
+  const openSigned = (withScript) => tableReader(openPage(modelOf({ workItems, problems: problemsOf({ stale: signed }) }), { withScript }), 'Chantier')
+
+  // What the sub-tab of the halted work items shows for the signed work items `stale`.
+  function haltedText(stale, staleDays = 14) {
+    const document = openPage(modelOf({ problems: problemsOf({ stale, staleDays }) }))
+    const subTabs = problemTabsReader(document)
+    subTabs.open(HALTED_TAB)
+
+    return shownText(subTabs.sectionOf(HALTED_TAB))
+  }
+
+  it('à l’affichage, une ligne par chantier signé à l’arrêt, le plus ancien d’abord, avec le jour de son dernier commit et son nombre de jours, puis ceux de branche introuvable ; ceux qui avancent n’y sont pas [FEAT-151 AC-50]', () => {
+    const table = openSigned(true)
+    const rows = table.shownRows()
+    const halted = rows.slice(0, -1)
+    const notFound = rows.at(-1)
+
+    assert.deepEqual([...table.headers.keys()], HEADERS)
+    assert.deepEqual(halted, [
+      ['FIX-8', dayOf('FIX-8'), 'depuis 100 jours'],
+      ['FEAT-9', dayOf('FEAT-9'), 'depuis 30 jours'],
+      ['FEAT-74', dayOf('FEAT-74'), 'depuis 20 jours'],
+    ])
+    assert.deepEqual([notFound[0], notFound[2]], ['TEC-42', 'branche introuvable'])
+    assert.deepEqual(table.result(), [4, 4], 'lignes affichées et total')
   })
 
-  it('les avertissements de la section, en phrase de la CLI : staleDays "14" entre guillemets, à côté de « aucune incohérence » [FEAT-89 AC-2]', () => {
+  it('sans le script, qui juge l’âge à l’affichage, tous les chantiers signés, sans aucun nombre de jours [FEAT-151 AC-50]', () => {
+    const rows = openSigned(false).shownRows()
+
+    assert.deepEqual(rows.map(([id]) => id), signed.map(({ id }) => id))
+    assert.doesNotMatch(rows.flat().join(' '), /\bjours\b/)
+  })
+
+  it('chaque colonne se trie dans les deux sens, « Chantier » par numéro ou par ID, puis rend l’ordre par défaut ; une branche introuvable, sans date, reste après les dates [FEAT-151 AC-50]', () => {
+    const BY_DEFAULT = ['FIX-8', 'FEAT-9', 'FEAT-74', 'TEC-42']
+    const FROM_LATEST = ['FEAT-74', 'FEAT-9', 'FIX-8', 'TEC-42']
+    const EXAMPLES = [
+      { sort: ['Chantier', 'N°'], ascending: ['FIX-8', 'FEAT-9', 'TEC-42', 'FEAT-74'], descending: ['FEAT-74', 'TEC-42', 'FEAT-9', 'FIX-8'] },
+      { sort: ['Chantier', 'ID'], ascending: ['FEAT-9', 'FEAT-74', 'FIX-8', 'TEC-42'], descending: ['TEC-42', 'FIX-8', 'FEAT-74', 'FEAT-9'] },
+      { sort: ['Dernier commit'], ascending: BY_DEFAULT, descending: FROM_LATEST },
+      { sort: ['À l’arrêt'], ascending: FROM_LATEST, descending: BY_DEFAULT },
+    ]
+    const table = openSigned(true)
+
+    for (const { sort, ascending, descending } of EXAMPLES) {
+      const orders = [1, 2, 3].map(() => {
+        table.sortBy(...sort)
+        return table.shownIds()
+      })
+      assert.deepEqual(orders, [ascending, descending, BY_DEFAULT], sort.join(', '))
+    }
+  })
+
+  it('dans l’en-tête de « Chantier », « ID » précède « N° » [FEAT-151 AC-10]', () => {
+    const buttons = openSigned(true).sortButtons('Chantier')
+
+    assert.deepEqual(buttons.map((button) => button.textContent), ['ID', 'N°'])
+  })
+
+  it('le champ de filtre de « Chantier » s’ouvre depuis son en-tête, restreint les lignes par l’identifiant ou le titre et marque son bouton [FEAT-151 AC-50]', () => {
+    const table = openSigned(true)
+    const button = table.filterButton('Chantier')
+    const choices = table.choicesOf('Chantier')
+
+    for (const [typed, ids] of [['feat-9', ['FEAT-9']], ['mesure', ['FEAT-74']]]) {
+      choices.type(typed)
+      assert.deepEqual(choices.shownIds(), ids, typed)
+      assert.deepEqual(table.shownIds(), ids, typed)
+      assert.ok(button.hasAttribute('data-filtering'), typed)
+    }
+
+    clickWithMouse(choices.cross())
+    assert.deepEqual(table.shownIds(), ['FIX-8', 'FEAT-9', 'FEAT-74', 'TEC-42'])
+    assert.equal(button.hasAttribute('data-filtering'), false)
+  })
+
+  it('quand le champ ne retient aucune ligne, la page le dit sans prétendre qu’aucun chantier n’est à l’arrêt, et le bouton de filtre reste montré [FEAT-151 AC-39, AC-50]', () => {
+    const table = openSigned(true)
+
+    table.typeIn('Chantier', 'zzz')
+    assert.deepEqual(table.shownIds(), [])
+    assert.ok(table.saysNoResult())
+    assert.ok(isShownInSection(table.filterButton('Chantier')))
+    assert.doesNotMatch(shownText(table.section), /Aucun chantier à l’arrêt/)
+  })
+
+  it('une phrase dit ce que montre le tableau, avec le seuil du projet [FEAT-151 AC-50]', () => {
+    for (const staleDays of [14, 21]) {
+      const text = haltedText(signed, staleDays)
+      assert.ok(text.includes(`Chantiers signés sans commit depuis plus de ${staleDays} jours.`), text)
+    }
+  })
+
+  it('« Aucun chantier à l’arrêt » quand aucun n’est signé ou que tous avancent, pas quand il y en a un, même de branche introuvable [FEAT-151 AC-50]', () => {
+    const [advancing, halted, notFound] = signed
+
+    for (const stale of [[], [advancing]]) {
+      assert.match(haltedText(stale), /Aucun chantier à l’arrêt/)
+    }
+    for (const stale of [[advancing, halted], [notFound]]) {
+      assert.doesNotMatch(haltedText(stale), /Aucun chantier à l’arrêt/)
+    }
+  })
+})
+
+describe('section « Incohérences » of the page: what is above its sub-tabs, warnings', () => {
+  // What « Incohérences » shows above its sub-tabs, once the one named `subTab` is open.
+  function textAbove(problems, subTab) {
+    const document = openPage(modelOf({ problems }))
+    problemTabsReader(document).open(subTab)
+    const text = shownText(tabsReader(document).sectionOf(TITLE))
+
+    return text.slice(0, text.indexOf(HALTED_TAB)).trim()
+  }
+
+  it('doublons, débrayages des worktrees, écarts de plan et avertissements se lisent au-dessus des deux sous-onglets ; sans eux, rien n’y est montré [FEAT-151 AC-49]', () => {
+    const warning = { code: 'invalid-stale-days', value: 0 }
+    const everyKind = problemsOf({ duplicates: DUPLICATES, bypasses: BYPASSES, epicPlans: EPIC_PLANS, warnings: [warning] })
+
+    for (const subTab of [HALTED_TAB, UNATTACHED_TAB]) {
+      assertShows(textAbove(everyKind, subTab), ['FEAT-30', 'réparation urgente', 'EPIC-13', problemsWarningMessage(warning)], subTab)
+      assert.equal(textAbove(problemsOf({ stale: STALE }), subTab), '', subTab)
+    }
+  })
+
+  it('les avertissements de la section, en phrase de la CLI : staleDays "14" entre guillemets [FEAT-89 AC-2]', () => {
     const warning = { code: 'invalid-stale-days', value: '14' }
     const text = sectionText(problemsOf({ warnings: [warning] }))
     assert.ok(text.includes(problemsWarningMessage(warning)), text)
     assert.ok(text.includes('staleDays "14"'), text)
     assert.doesNotMatch(text, /invalid-stale-days/)
-    assert.match(text, /aucune incohérence/i)
     assert.ok(sectionText(problemsOf({ warnings: [{ code: 'invalid-stale-days', value: 0 }], duplicates: DUPLICATES })).includes('staleDays 0'))
   })
 
@@ -174,31 +312,6 @@ describe('section « Incohérences » of the page: nothing to report, warnings',
     const text = sectionText(problemsOf({ warnings: [{ code: 'toString' }, { code: 'future-code' }] }))
     assert.doesNotMatch(text, /native code|\[object |function /)
     assertShows(text, ['toString', 'future-code'], 'codes inconnus')
-  })
-})
-
-describe('section « Incohérences » of the page: started work items that are not stale', () => {
-  // The `<p>` of the section that says there is no inconsistency, with its attributes.
-  const noneLine = (section) => [...section.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi)].find((match) => /aucune incohérence/i.test(visibleText(match[2])))
-
-  it('des chantiers commencés récents, rien d’autre : la section dit qu’aucune incohérence n’est trouvée, sur une ligne que le script peut masquer [FEAT-89 AC-2]', () => {
-    const fresh = [
-      { id: 'FEAT-41', lastCommitAt: '2026-12-05T10:00:00.000Z', stale: false },
-      { id: 'FEAT-43', lastCommitAt: '2026-12-07T10:00:00.000Z', stale: false },
-    ]
-    const section = sectionOf(problemsOf({ stale: fresh }))
-    assert.match(visibleText(section), /aucune incohérence/i)
-    assertShows(visibleText(section), ['FEAT-41', '2026-12-05', 'FEAT-43', '2026-12-07'], 'chantiers commencés datés, pour le jugement à l’affichage')
-    const line = noneLine(section)
-    assert.ok(line, section)
-    assert.match(line[1], /\bdata-problems-none\b/, 'ligne « aucune incohérence » sans data-problems-none')
-  })
-
-  it('un chantier à l’arrêt à la génération ou une branche introuvable : pas de ligne « aucune incohérence » [FEAT-89 AC-2]', () => {
-    const fresh = { id: 'FEAT-41', lastCommitAt: '2026-12-05T10:00:00.000Z', stale: false }
-    for (const other of [{ id: 'FEAT-40', lastCommitAt: '2026-11-20T10:00:00.000Z', stale: true }, { id: 'FEAT-42', code: 'branch-not-found' }]) {
-      assert.doesNotMatch(sectionText(problemsOf({ stale: [fresh, other] })), /aucune incohérence/i, other.id)
-    }
   })
 })
 
@@ -243,8 +356,7 @@ describe('section « Incohérences » of the page: EPIC plans and children', () 
     assert.doesNotMatch(text, /duplicate-order|malformed-cell/)
   })
 
-  it('des écarts de plan seuls : pas de ligne « aucune incohérence » [FEAT-89 AC-2]', () => {
-    assert.doesNotMatch(sectionText(problemsOf({ epicPlans: EPIC_PLANS })), /aucune incohérence/i)
+  it('sans écart de plan, pas de sous-section des plans d’EPIC [FEAT-89 AC-2]', () => {
     assert.equal(subheadings(sectionOf(EVERY_FAMILY)).filter((heading) => /plans? d.EPIC/i.test(heading)).length, 0, 'famille vide affichée')
   })
 })
@@ -252,7 +364,7 @@ describe('section « Incohérences » of the page: EPIC plans and children', () 
 describe('section « Incohérences » of the page: marks for the script', () => {
   it('chaque chantier commencé porte data-stale-id et sa marque data-halted-mark ; une branche introuvable n’en porte pas [FEAT-89 AC-13]', () => {
     const section = sectionOf(problemsOf({ stale: STALE }))
-    const items = section.match(/<li\b[\s\S]*?<\/li>/gi) ?? []
+    const items = section.match(/<tr\b[\s\S]*?<\/tr>/gi) ?? []
     for (const id of ['FEAT-40', 'FEAT-41']) {
       const item = items.find((candidate) => candidate.includes(`data-stale-id="${id}"`))
       assert.ok(item, `aucun élément data-stale-id="${id}" : ${section}`)
