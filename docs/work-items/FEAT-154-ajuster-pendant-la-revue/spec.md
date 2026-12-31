@@ -3,8 +3,6 @@ id: FEAT-154
 type: FEAT
 title: Ajuster le livrable pendant la revue du chantier
 status: signed
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-154-ajuster-pendant-la-revue
 created_at: 2026-12-29
 signed_by: Opack
@@ -135,3 +133,4 @@ Dépôts git de fixture : chantier à trois tranches en revue du chantier, enreg
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->
+- 2026-12-31 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : supervision `light`, TDD oui.
