@@ -1,4 +1,4 @@
-# Décisions : FEAT-92 Onglet ADR et recherche dans la vue d'ensemble
+# Décisions : FEAT-92 Onglet ADR dans la vue d'ensemble
 
 <!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
 Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ».
@@ -31,3 +31,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : demande de l'utilisateur.
 - Écarté : un nombre dans l'onglet et un numéro lié au fichier, parce qu'aucun autre onglet ne le fait.
 - Conséquence : la spec ne décrit que ce qui est propre aux ADR ; elle se relit contre FEAT-151 livré avant la signature.
+
+## 2026-12-31 : la recherche dans les `decisions.md` est abandonnée, le chantier se centre sur l'état des ADR
+- Contexte : l'utilisateur n'en a pas l'usage ; son besoin est un onglet dans l'esprit de « Chantiers » : ADR en vigueur, remplacés, acceptés dans un chantier et actifs à sa livraison, proposés.
+- Écarté : la confier à un autre chantier, comme le disait l'entrée du 2026-12-29, parce qu'aucun besoin ne la porte.
+- Conséquence : EPIC-73 est amendé (AC-11, hors périmètre) ; la recherche dans le texte des ADR reste, comme dans les autres tableaux.

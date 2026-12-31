@@ -1,7 +1,7 @@
 ---
 id: FEAT-92
 type: FEAT
-title: Onglet ADR et recherche dans la vue d'ensemble
+title: Onglet ADR dans la vue d'ensemble
 status: draft
 tdd: yes
 supervision: minimal    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
@@ -13,13 +13,13 @@ rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-151
 ---
 
-# FEAT-92 Onglet ADR et recherche dans la vue d'ensemble
+# FEAT-92 Onglet ADR dans la vue d'ensemble
 
 ## 1. Contexte
 <!-- Pourquoi maintenant ? Qui est concerné ? Quel problème (pas la solution) ?
 Questions si manquant : quel problème utilisateur, observé où ? Que se passe-t-il si on ne fait rien ? -->
 
-Lot 7 d'EPIC-73, AC-11 (recherche dans les décisions et les ADR), élargi le 2026-12-29 à un onglet « ADR » dans la page d'`atelier overview`.
+Lot 7 d'EPIC-73, AC-11. La page d'`atelier overview` montre où en sont les chantiers ; rien ne montre où en sont les ADR.
 
 - **Des décisions attendent sans que rien ne les rassemble.** Un ADR proposé vit dans le dossier de son chantier, sur sa branche. Le 2026-12-29, il y en a 9 sur 3 branches : 7 pour FEAT-152, 1 pour FEAT-110, 1 pour FEAT-115.
 - **`atelier adr list` ne montre que les ADR en vigueur de l'arbre courant.** Dix autres ADR (0062, 0071 à 0079) sont acceptés sur la branche de leur chantier, pas encore fusionnés : ni proposés, ni en vigueur.
@@ -29,6 +29,12 @@ Lot 7 d'EPIC-73, AC-11 (recherche dans les décisions et les ADR), élargi le 20
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
+L'onglet répond, d'un coup d'œil, à quatre questions :
+- quels ADR sont en vigueur ;
+- lesquels ont été remplacés, et par quoi ;
+- lesquels sont acceptés dans un chantier et s'appliqueront à sa livraison ;
+- lesquels sont proposés dans un chantier et attendent une décision.
+
 La page reçoit un onglet « ADR », entre « Suites ouvertes » et « Incohérences ». **Il calque l'onglet « Chantiers » livré par FEAT-151** : pastilles de filtre avec leur nombre, champs dans les en-têtes, recherche, « Effacer les filtres » et « Effacer les tris », tri des colonnes, lignes colorées, popup des identifiants, ligne atteinte par un lien. Ce que cette spec ne dit pas suit cet onglet ; elle ne décrit que ce qui est propre aux ADR.
 
 **États.** Une ligne par numéro d'ADR. L'état se lit dans la branche de référence si l'ADR y est ; sinon c'est le plus avancé que donnent les branches connues et l'arbre courant (ordre : proposé, rejeté, accepté, remplacé).
@@ -73,14 +79,13 @@ La page reçoit un onglet « ADR », entre « Suites ouvertes » et « Incohére
 **Non disponible.** Sans branche de référence, l'onglet en donne la raison. Si le registre ne se lit pas, l'onglet reste montré, sans numéro réservé ni date de réservation, et le dit.
 
 Hors périmètre :
-- la recherche dans les `decisions.md`, à porter par un autre chantier ;
+- la recherche dans les `decisions.md`, abandonnée (EPIC-73, amendement du 2026-12-31) ;
 - accepter ou rejeter un ADR depuis la page (rôle de `/atelier:adr`), et lire son texte dans la page ;
 - `atelier adr list`, inchangé.
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 - **FEAT-151 est livré** (0.57.0) et fusionné dans cette branche ; la spec est relue contre sa version livrée le 2026-12-31.
-- **EPIC-73** : son AC-11 et son hors périmètre sont à amender avant la signature.
 - **Appels git** : `otherBranchesPaths` (`lib/cli/adr-inventory.mjs`) lit déjà les dossiers d'ADR de toutes les branches en un nombre constant d'appels. S'y ajoutent une lecture groupée des textes et un `git log` de la branche du registre.
 - **Seul ajout au tableau partagé** : `startTable` ne cherche que dans les cellules affichées ; il lui faut un texte cherché sans être montré.
 - **Réservations** : reconnues par la règle de `registry.mjs`, comme FEAT-151 le fait pour `kind: adr-reservation`. L'historique de la page est borné (`historyDays`), le registre se lit en entier.
