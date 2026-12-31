@@ -8,7 +8,7 @@ created_at: 2026-12-31
 signed_by:
 signed_at:
 rel_parent: EPIC-73
-rel_depends_on: FEAT-158
+rel_depends_on: FEAT-158, FEAT-160
 ---
 
 # FEAT-159 Journal de chantier : un seul fichier et sa page HTML
