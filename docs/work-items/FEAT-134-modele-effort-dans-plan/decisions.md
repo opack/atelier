@@ -146,3 +146,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - La forme du plan et les règles de choix sont dans `cycle/conception.md`, l'ordre de résolution dans `agent/modes.md`, « Plan illisible » dans `reference/configuration.md` ; les autres pages y renvoient. Écarté : tout réunir dans `modes.md`, parce que le choix se fait à la conception.
 - La rupture est annoncée pour la 0.57, première version mineure après la 0.56 de `main` : numéro à revoir à la clôture si `main` avance.
 - Écart au plan : hors de la liste du §3 de la spec, `agent/autopilot.md` (arrêt `unreadable`), `reference/limites.md` (modèle refusé) et les descriptions des options dans `plugin.json`, qui oubliaient le plan.
+
+## 2026-12-31 : essai sous l'autopilote (AC-21), réussi
+- Contexte : projet jetable, chantier à une tranche sans TDD, supervision `minimal`, plan qui choisit d'autres valeurs que les recommandées. Plugin de la branche à 3443f8c, `claude -p '/atelier:autopilot' --plugin-dir <dépôt>/plugins/atelier` (Claude Code 2.1.358, session cloud, mode `direct`), lancé par Claude avec l'accord de l'utilisateur.
+- Constaté : `/atelier:build` annonce « implementer : haiku / low (plan) » et lance ses deux missions ainsi ; `/atelier:review` annonce « reviewer : sonnet / medium (plan) » et le lance ainsi. Le journal de la session montre que les modèles qui ont répondu sont ceux du plan ; pour l'effort, il ne montre que la valeur passée au lancement.
+- L'autopilote a mené `build` puis `review`, et s'est arrêté à la validation de la revue du chantier, réservée à l'utilisateur.
+- Premier lancement écarté : le `PATH` hérité appelait la commande `atelier` 0.55.0 de `main`, qui ne connaît pas les choix du plan. `--plugin-dir` ne suffit donc pas depuis une session où un autre atelier est déjà dans le `PATH` : y mettre d'abord le `bin/` de la branche.
+- Non éprouvé : le mode `step-runner` (l'imbrication des sous-agents est coupée en session cloud). Les skills d'étape y sont les mêmes.
+- AC-20 : ADR 0062 accepté le 2026-12-28, 0032 rangé dans `superseded/` ; à revérifier à la clôture.
