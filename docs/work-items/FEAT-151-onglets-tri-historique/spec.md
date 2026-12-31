@@ -20,7 +20,7 @@ slice: work-item
 overfit_checked_at: 
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
 last_slice: 3
-reviewed_commit: ce009fa2166b0e65b858acb92b18f18a0b1de4f1
+reviewed_commit: 91a98d351462d630975822199467053650d6c205
 ---
 
 # FEAT-151 Onglets, tri et historique par chantier dans la vue d'ensemble

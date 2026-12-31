@@ -384,3 +384,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `startTable` reste entière : elle se lit par petites fonctions nommées. Si son fichier approche encore 400 lignes, la lecture des lignes en sort la première.
   - `overview-page-history.mjs` garde sa propre `Map` de titres : partager celle des tableaux créerait un cycle d'imports.
 - Bilan de la revue : revue demandée par la passe de simplification que l'utilisateur a voulue avant la livraison ; aucun bloquant, aucun comportement changé. La correction de RD77 a été essayée par le relecteur, puis non relue après son écriture.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
