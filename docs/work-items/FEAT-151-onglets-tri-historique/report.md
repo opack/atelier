@@ -70,7 +70,7 @@ Les tests sont dans `plugins/atelier/test/` et portent l'étiquette du critère.
 
 Écarts :
 - La spec signée comptait 23 critères ; les 34 autres viennent des amendements, tous acceptés par l'utilisateur et datés dans la spec.
-- EPIC-73, AC-2, demande une « liste texte » des relations : c'est désormais un tableau, qui porte les mêmes informations (source, relation, cible) et se lit sans JavaScript. À dire au bilan de l'EPIC.
+- EPIC-73, AC-2, demande une « liste texte » des relations : c'est désormais un tableau, qui porte les mêmes informations (source, relation, cible) et se lit sans JavaScript. Écart assumé par l'utilisateur, à redire au bilan de l'EPIC.
 
 Mesures, sur les 148 chantiers de ce dépôt, dans Chromium :
 - page de 1,35 Mo, 169 Ko compressée ; écrite en 1,3 s environ ;
@@ -78,8 +78,7 @@ Mesures, sur les 148 chantiers de ce dépôt, dans Chromium :
 
 Documents au-dessus de leur seuil :
 - `spec.md` : 9 906 mots pour 1 350, parce que neuf amendements ont porté les critères de 23 à 57, chacun daté et motivé.
-- `plan.md` : 1 243 mots pour 500, parce qu'il décrit trois tranches et les neuf séries d'ajustements.
-- `decisions.md` : 9 078 mots pour 1 000, parce qu'en supervision minimale chaque choix de l'IA s'y consigne, à chaque série.
+@P@- `decisions.md` : 9 078 mots pour 1 000, parce qu'en supervision minimale chaque choix de l'IA s'y consigne, à chaque série.
 - `review.md` : 4 168 mots pour 800, parce qu'il garde trois revues de tranche et dix du chantier, avec le traitement de chaque point.
 - `report.md` : environ 2 900 mots pour 800, parce qu'il liste 57 critères et 53 points de revue, une ligne chacun.
 
@@ -102,20 +101,19 @@ Dans `plugins/atelier/lib/`, à lire dans cet ordre :
 - dans la page : `overview-rows-script.mjs` (filtrage et tri, fonctions pures), `overview-table-script.mjs` (tableau vivant), `overview-tabs-script.mjs`, `overview-choices-script.mjs` (listes des champs), `overview-column-filters-script.mjs`, `overview-favorites-script.mjs`, `overview-history-script.mjs` (panneau).
 
 ## 5. Dette assumée
-- Page vérifiée dans Chromium seulement : Firefox, Safari et le navigateur intégré à Claude Code ne l'ont pas été, conservation des favoris comprise. L'essai est déjà une suite ouverte, FEAT-143/F4.
+- Page vérifiée dans Chromium, et essayée dans Firefox par l'utilisateur ; ni dans Safari, ni dans le navigateur intégré à Claude Code. Le reste de l'essai est déjà une suite ouverte, FEAT-143/F4.
 - Les favoris vivent dans le navigateur : ils ne suivent ni un autre poste, ni une page déplacée, limite acceptée par l'utilisateur.
 - L'onglet « Relations » déborde en largeur à cause du graphe, jusqu'à FEAT-117 ; sous 1280 px environ, le tableau des chantiers défile aussi, et à 360 px des listes dépassent.
 - Au clavier, le focus revient au corps de la page après un lien d'effacement, et un cadre de filtre reste ouvert si l'on en sort par Tab.
 - Sous le tri par favoris, une ligne replacée peut quitter l'écran.
 - La provenance d'une branche ne se lit qu'au survol, pas au clavier.
 - En couleurs forcées, la flèche de tri est un carré plein, et le cadre d'« Ouverts » n'est pas plus marqué quand elle est choisie.
-- Une page copiée ailleurs perd ses liens « Revue » et « Bilan » ; écrite hors du dépôt par `--html`, elle y porte le chemin du dossier personnel.
+- Une page copiée ailleurs perd ses liens « Revue » et « Bilan » ; écrite hors du dépôt par `--html`, elle y porte le chemin du dossier personnel. Le cas de la page publiée est inscrit dans la spec de FEAT-93.
 - `overview-page-table.test.mjs` est à 400 lignes juste : le prochain chantier qui le complète le scinde.
 
 ## 6. Suites
 - F1 : amender FEAT-117 avant de le reprendre : sa spec garde une « liste texte » inchangée, devenue un tableau, et les traits du graphe ont déjà la couleur de leur relation.
 - F2 : `/atelier:overview --watch`, qui régénère la page quand les chantiers changent, retenu par l'utilisateur. Demande d'abord d'amender EPIC-73, qui exclut tout rafraîchissement automatique.
-- F3 : choisir la base des liens « Revue » et « Bilan » dans la page publiée (FEAT-93) : ils sont relatifs à l'emplacement du fichier et n'y mèneraient nulle part.
 
 ## 7. Verdict de revue
 Points et traitements : `review.md`. Ceux qui ont amendé la spec viennent tous de l'utilisateur, sauf RD15, relevé à la revue et accepté par lui.
