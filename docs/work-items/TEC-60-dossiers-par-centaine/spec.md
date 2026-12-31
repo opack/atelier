@@ -3,7 +3,6 @@ id: TEC-60
 type: TEC
 title: Dossiers de chantiers rangés par centaine
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
 branch: tec/TEC-60-dossiers-par-centaine
 created_at: 2026-12-03
 signed_by:
