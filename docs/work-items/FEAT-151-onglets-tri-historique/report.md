@@ -78,7 +78,8 @@ Mesures, sur les 148 chantiers de ce dépôt, dans Chromium :
 
 Documents au-dessus de leur seuil :
 - `spec.md` : 9 906 mots pour 1 350, parce que neuf amendements ont porté les critères de 23 à 57, chacun daté et motivé.
-@P@- `decisions.md` : 9 078 mots pour 1 000, parce qu'en supervision minimale chaque choix de l'IA s'y consigne, à chaque série.
+- `plan.md` : 665 mots pour 500, parce qu'il porte trois tranches, leurs 57 critères et les risques.
+- `decisions.md` : 9 078 mots pour 1 000, parce qu'en supervision minimale chaque choix de l'IA s'y consigne, à chaque série.
 - `review.md` : 4 168 mots pour 800, parce qu'il garde trois revues de tranche et dix du chantier, avec le traitement de chaque point.
 - `report.md` : environ 2 900 mots pour 800, parce qu'il liste 57 critères et 53 points de revue, une ligne chacun.
 
