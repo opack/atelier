@@ -208,3 +208,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le champ `from` d'une fusion vaut `default-branch` ou `other` ; pour un EPIC basé sur `dev`, une fusion de `dev` est prise pour celle d'un enfant.
 - Écarté : le faire en tranche 3, parce que `reviewer.md`, qui lit ce champ, est réécrit en tranche 7.
 - Conséquence : d'ici là, ce classement est faux pour un EPIC basé ailleurs que sur la branche par défaut.
+
+## 2026-12-31 : base indisponible sous un EPIC livré d'un bloc, messages et motifs
+- `status` et `list --ready` nomment l'EPIC et le champ `branch` quand il est vide, comme pour un EPIC illisible. Écarté : n'exiger que la base absente, ce qui laisserait un enfant disparaître de `list --ready` sans explication.
+- `base.error.reason` vaut `ambiguous` pour une branche officielle ambiguë et `epic-branch-empty` pour un `branch` vide ; l'EPIC en erreur reste dans `epics`. Écarté : choisir les codes à l'implémentation, parce que ce contrat est public.
+- Conséquence : deux motifs de plus à documenter en tranche 8.
