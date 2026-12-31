@@ -3,8 +3,6 @@ id: FEAT-158
 type: FEAT
 title: Documents de chantier en tableaux
 status: draft
-tdd: yes
-supervision: full
 branch: feat/FEAT-158-documents-en-tableaux
 created_at: 2026-12-31
 signed_by:
