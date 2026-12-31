@@ -34,9 +34,10 @@ Le dépôt n'a aucun linter : les défauts mécaniques passent, et ses propres r
 ## 3. Périmètre
 <!-- Services, environnements concernés ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Hors périmètre. Optionnel pour une petite tâche. -->
 - Code contrôlé : `plugins/atelier/` et `scripts/`.
-- Règles : la configuration `recommended` d'ESLint en entier, `no-useless-escape` comprise, plus les accolades (`curly`) et le `\b` à un seul antislash, que `recommended` ne voit pas.
-- Forme des blocs : le corps s'écrit sur ses propres lignes, jamais `if (x) {return y}`. La correction automatique de `curly` produit cette forme sur une ligne : le plan choisit comment l'éviter et la refuser.
-- Le code existant est mis en conformité dans ce chantier : 913 blocs sans accolades et 56 signalements de `recommended` au 2026-12-30.
+- Règles : la configuration `recommended` d'ESLint en entier, `no-useless-escape` comprise, plus les accolades (`curly` et `brace-style`) et le `\b` à un seul antislash, que `recommended` ne voit pas.
+- Forme des blocs : le corps s'écrit sur ses propres lignes, jamais `if (x) {return y}`. `curly` seule accepte cette forme, `brace-style` la refuse. La règle vaut pour tout bloc non vide, corps de fonction, `try` et `catch` compris ; une fonction fléchée sans accolades (`(x) => x + 1`) reste permise.
+- Aucun plugin ESLint : `curly` et `brace-style` sont intégrées. `brace-style` est dépréciée et garantie jusqu'à ESLint 11 ; son remplaçant, `@stylistic/eslint-plugin`, n'arrive qu'avec cette montée de version.
+- Le code existant est mis en conformité dans ce chantier : 913 blocs sans accolades, 60 lignes portant un bloc sur une seule ligne et 56 signalements de `recommended` au 2026-12-30.
 - Une règle recommandée ne se désactive que là où le code a raison contre elle, sur la ligne ou le fichier concerné, avec la raison en commentaire.
 - Le linter tourne en CI et par une commande npm à la racine.
 
@@ -52,14 +53,14 @@ Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré
 - Le plugin livré reste sans dépendance (ADR 0026) : ESLint ne sert qu'à qui modifie atelier. `npm test` continue de marcher sans `npm install`.
 - Lancer le linter demande un `npm install` à la racine, y compris dans un nouveau worktree ou une session cloud.
 - La mise en conformité touche beaucoup de fichiers : les branches ouvertes auront des conflits. La fusionner à un moment où peu de chantiers sont en cours.
-- Trois fichiers passent le seuil de 400 lignes avec les accolades et sont à scinder : `lib/pointer.mjs`, `lib/cli/next-step.mjs` et `test/commit-docs.test.mjs` (estimation du 2026-12-30).
-- Une version majeure d'ESLint peut changer `recommended` : la version est figée par le fichier de verrouillage, une montée est un choix.
+- Quatre fichiers passent le seuil de 400 lignes avec les accolades et sont à scinder : `lib/pointer.mjs`, `lib/cli/next-step.mjs`, `test/commit-docs.test.mjs` et `test/helpers-overview-dom.mjs` (estimation du 2026-12-31).
+- Une version majeure d'ESLint peut changer `recommended` ou retirer `brace-style` : la version est figée par le fichier de verrouillage, une montée est un choix.
 
 ## 5. Vérification
 <!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
 Un test d'un comportement gardé est durable et reste ; un test qui ne prouve que ce chantier (migration, forme retirée) et ne se réécrit pas en invariant est une preuve ponctuelle, retirée avant la revue de la dernière tranche qui livre du code : la nommer au plan, ou sans plan dans « Preuves ponctuelles ».
 Format : - AC-1 : Étant donné …, quand …, alors … -->
-- AC-1 : Étant donné un `if`, `else`, `for` ou `while` sans accolades, ou dont le bloc tient sur une seule ligne, dans le code contrôlé, quand le linter est lancé, alors il échoue en nommant le fichier et la ligne (vérifié en revue, sur un exemple temporaire).
+- AC-1 : Étant donné un `if`, `else`, `for` ou `while` sans accolades, ou un bloc non vide (corps de fonction compris) qui tient sur une seule ligne, dans le code contrôlé, quand le linter est lancé, alors il échoue en nommant le fichier et la ligne (vérifié en revue, sur un exemple temporaire).
 - AC-2 : Étant donné une chaîne ou un gabarit non étiqueté qui contient `\d`, `\s`, `\w`, `\|` ou `\b` avec un seul antislash, quand le linter est lancé, alors il échoue ; avec l'antislash doublé, dans un littéral `/…/` ou sous `String.raw`, il passe (vérifié en revue, sur des exemples temporaires).
 - AC-3 : Étant donné le code du dépôt à la fin du chantier, quand le linter et `npm test` sont lancés, alors les deux passent ; aucune règle de `recommended` n'est désactivée pour tout le dépôt, chaque exception locale porte sa raison, et aucune ne vise les accolades (exceptions vérifiées en revue).
 - AC-4 : Étant donné une PR qui enfreint une règle du linter, recommandée ou propre au dépôt, quand la CI tourne, alors le job `tests`, obligatoire pour fusionner, échoue (vérifié en revue, à la lecture du workflow).
