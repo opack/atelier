@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 3
+  schemaVersion: 4
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
@@ -45,6 +45,14 @@ export type OverviewWorkItem = {
   origin: string[]
   replaces: string[]
   createdAt: string | null
+  documents: OverviewDocuments
+}
+
+// The review and the report of a work item in the current tree of the repository of the documents, from its
+// root, with `/` as separator; null without the file.
+export type OverviewDocuments = {
+  review: string | null
+  report: string | null
 }
 
 // Why the documents of a work item cannot be read: the header value of its spec that atelier does not
@@ -111,18 +119,21 @@ export type ReadyWarning =
   | { code: 'invalid-epic-priority'; value: unknown }
   | { code: 'unknown-epic'; id: string }
 
-// An open or in-progress follow-up of a done work item's report, as `atelier follow-ups --json`.
+// A follow-up not closed of a done work item's report, as `atelier follow-ups --json`. `state`: `open`
+// when no work item resumes it, else that of the most advanced one of `by`.
 export type OverviewFollowUp = {
   id: string
   origin: string
   text: string
-  state: 'open' | 'in-progress'
+  state: 'open' | 'draft' | 'signed' | 'blocked' | 'ready' | 'in-progress' | 'done' | 'delivered'
   closedAt: string
   by: OverviewFollowUpCiter[]
 }
 
 export type OverviewFollowUpCiter = {
   id: string
+  // As the `state` of its work item; an abandoned one resumes nothing.
+  state: 'draft' | 'signed' | 'blocked' | 'ready' | 'in-progress' | 'done' | 'delivered'
   branches: string[]
 }
 
@@ -175,7 +186,11 @@ export type BypassProblem =
     }
   | { worktree: string; code: 'unreadable' }
 
-export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown } | { code: 'no-reference-branch' } | { code: 'worktree-other-volume' }
+export type ProblemsWarning =
+  | { code: 'invalid-stale-days'; value: unknown }
+  | { code: 'invalid-history-days'; value: unknown }
+  | { code: 'no-reference-branch' }
+  | { code: 'worktree-other-volume' }
 
 // `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
 export type DuplicateProblem =
@@ -193,16 +208,18 @@ export type DuplicateVersion = {
   directory: string
 }
 
-// The actions of the last 30 days (FEAT-90), judged on the commit date, between `since` and `until`
-// (`generatedAt`). `workItems`: those with an action in the window, the most recently active first.
-// `unattachedCount`: commits of the window shown nowhere. `incomplete`: commits are missing from the
-// history. `mergesUnavailable`: why the merges cannot be read, null when they can.
+// The actions of the last `historyDays` days (FEAT-90; 90, replaced by `historyDays` of the configuration),
+// judged on the commit date, between `since` and `until` (`generatedAt`). `workItems`: those with an action in
+// the window, the most recently active first. `unattachedCommits`: commits of the window shown nowhere else,
+// the most recent first. `incomplete`: commits are missing from the history. `mergesUnavailable`: why the
+// merges cannot be read, null when they can.
 export type HistorySection = {
+  historyDays: number
   since: string
   until: string
   incomplete: boolean
   mergesUnavailable: 'no-reference-branch' | null
-  unattachedCount: number
+  unattachedCommits: UnattachedCommit[]
   workItems: HistoryWorkItem[]
   unattachedBypasses: HistoryBypass[]
 }
@@ -223,6 +240,12 @@ export type HistoryCommit = {
   committedAt: string
   author: string
   subject: string
+}
+
+// A commit without a work item. `kind`: the reservation of the number of an ADR, or of a work item that is
+// not known (that of a known one is in its `commits`), a commit with several parents, or any other one.
+export type UnattachedCommit = HistoryCommit & {
+  kind: 'adr-reservation' | 'work-item-reservation' | 'merge' | 'other'
 }
 
 // A human decision. `date`: a day (YYYY-MM-DD) as written in the document, or the full `committedAt`

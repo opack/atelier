@@ -103,14 +103,15 @@ describe('page of the overview: table of the work items', () => {
     assert.deepEqual(idsShown(html), inDefaultOrder.map((item) => item.id))
   })
 
-  it('les colonnes Identifiant, Titre, EPIC, Lot, État, Avancement, Causes et Branche, remplies par le modèle ; EPIC, lot et causes vides quand il n’en donne pas [FEAT-143 AC-4]', () => {
+  it('les colonnes Favoris, Identifiant, Titre, EPIC, Lot, État, Historique, Avancement, Causes, Branche et Documents, remplies par le modèle ; EPIC, lot et causes vides quand il n’en donne pas [FEAT-143 AC-4]', () => {
     const child = inState('blocked', 'FEAT-20', { title: 'Un enfant', parent: ['EPIC-1'], lot: 10, branch: 'feat/FEAT-20-x' })
     const html = pageOf([child, workItemOf('FEAT-21')])
     const { columns, rows } = workItemsTable(html)
 
-    assert.deepEqual(columns, ['Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Avancement', 'Causes', 'Branche'])
+    assert.deepEqual(columns, ['Favoris', 'Identifiant', 'Titre', 'EPIC', 'Lot', 'État', 'Historique', 'Avancement', 'Causes', 'Branche', 'Documents'])
     const [alone, withParent] = rows
     assert.deepEqual(withParent.cells, {
+      Favoris: '',
       Identifiant: 'FEAT-20',
       Titre: 'Un enfant',
       EPIC: 'EPIC-1',
@@ -119,6 +120,8 @@ describe('page of the overview: table of the work items', () => {
       Avancement: '',
       Causes: TEXTS.causes['not-found'](CAUSE),
       Branche: 'feat/FEAT-20-x',
+      Documents: '',
+      Historique: '',
     })
     assert.deepEqual([alone.cells.EPIC, alone.cells.Lot, alone.cells.Causes], ['', '', ''])
   })
@@ -196,7 +199,7 @@ describe('page of the overview: table of the work items', () => {
     })
   })
 
-  it('chaque chantier avec son titre, son état, le libellé de son étape, sa tranche et sa branche, suivie de son emplacement hors de l’arbre courant [FEAT-87 AC-5]', () => {
+  it('chaque chantier avec son titre, son état, le libellé de son étape, sa tranche et sa branche seule, même hors de l’arbre courant [FEAT-87 AC-5]', () => {
     const html = pageOf(MIXED)
     const cell = (id, column) => workItemCell(html, id, column)
 
@@ -207,7 +210,7 @@ describe('page of the overview: table of the work items', () => {
     assert.equal(cell('FEAT-20', 'Branche'), 'feat/FEAT-20-x', 'emplacement montré dans l’arbre courant')
 
     assert.ok(cell('FEAT-21', 'Avancement').includes(TEXTS.steps.tests), cell('FEAT-21', 'Avancement'))
-    assert.match(cell('FEAT-21', 'Branche'), /^feat\/FEAT-21-y\b.*\borigin\/feat\/FEAT-21-y\b/)
+    assert.equal(cell('FEAT-21', 'Branche'), 'feat/FEAT-21-y')
     assert.ok(cell('FIX-26', 'Branche').includes('fix/FIX-26-x'))
   })
 
@@ -280,27 +283,6 @@ describe('page of the overview: table of the work items', () => {
     assert.ok(workItemCell(html, 'FEAT-24', 'Avancement').includes('5/4 (absente du plan)'))
     assert.ok(!workItemCell(html, 'FEAT-20', 'Avancement').includes('absente du plan'))
   })
-
-  it('chaque cause en phrase dans la ligne du chantier bloqué, sans code de cause ni de raison [FEAT-87 AC-5]', () => {
-    const causes = [
-      { cause: 'not-found', dependency: 'FEAT-90' },
-      { cause: 'abandoned', dependency: 'FEAT-91', status: 'abandoned' },
-      { cause: 'not-done', dependency: 'FEAT-92', status: 'signed' },
-      { cause: 'not-in-base', dependency: 'FEAT-93', status: 'done', branches: ['feat/FEAT-93-z'], uncommitted: true },
-      { cause: 'base-unavailable', branch: 'epic/EPIC-7-w', reason: 'missing' },
-      { cause: 'base-unavailable', branch: 'epic/EPIC-8-v', reason: 'diverged' },
-    ]
-    const html = pageOf([inState('ready', 'FEAT-50'), inState('blocked', 'FEAT-51', { causes })])
-
-    assert.equal(workItemCell(html, 'FEAT-50', 'Causes'), '')
-    const text = workItemCell(html, 'FEAT-51', 'Causes')
-    for (const expected of ['FEAT-90', 'FEAT-91', 'FEAT-92', 'FEAT-93', 'feat/FEAT-93-z', 'epic/EPIC-7-w', 'epic/EPIC-8-v']) {
-      assert.ok(text.includes(expected), `« ${expected} » absent des causes : ${text}`)
-    }
-    for (const code of ['not-found', 'not-done', 'not-in-base', 'base-unavailable', 'missing', 'diverged', 'uncommitted']) {
-      assert.ok(!text.includes(code), `code « ${code} » affiché au lieu d’une phrase`)
-    }
-  })
 })
 
 // Visible text above the table of the work items, in the page of a model with the given ready section.
@@ -314,16 +296,15 @@ describe('page of the overview: work in progress and warnings above the table', 
     assert.ok(text.includes('EPIC-77'), text)
   })
 
-  it('les travaux en cours, et la limite seulement quand elle existe [FEAT-87 AC-5]', () => {
+  it('les travaux en cours et leur limite, seulement quand le projet en déclare une [FEAT-151 AC-35]', () => {
     const withLimit = textAboveTable({ wip: { limit: 3, count: 2, reached: false } })
     assert.match(withLimit, /travaux en cours/i)
     assert.match(withLimit, /\b2\b/)
     assert.match(withLimit, /\b3\b/)
     assert.match(withLimit, /limite/i)
+
     const withoutLimit = textAboveTable({ wip: { limit: null, count: 4, reached: false } })
-    assert.match(withoutLimit, /travaux en cours/i)
-    assert.match(withoutLimit, /\b4\b/)
-    assert.doesNotMatch(withoutLimit, /limite/i)
+    assert.doesNotMatch(withoutLimit, /travaux en cours|limite/i)
   })
 
   it('« limite atteinte » seulement quand la limite des travaux en cours est atteinte [FEAT-87 AC-5]', () => {

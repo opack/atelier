@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { embedJson, escapeHtml, renderOverviewPage } from '../lib/overview-page.mjs'
 import { decodeEntities, embeddedModel, modelOf, readyItemOf, visibleText, workItemOf } from './helpers-overview-page.mjs'
-import { sectionTitled, svgsOf } from './helpers-overview-page.mjs'
+import { elementWith, sectionTitled, svgsOf } from './helpers-overview-page.mjs'
 
 // Escaping in the page of the overview (FEAT-87 slice 2): every datum of the model goes through one
 // HTML escaping utility (text and attributes), the embedded model through one JSON escaping utility.
@@ -38,9 +38,11 @@ function trappedModel() {
   return modelOf({
     referenceBranch: trapped('ref'),
     workItems: [
-      workItemOf('FEAT-20', { title: trapped('titre'), branch: trapped('branche'), location: trapped('emplacement'), dependsOn: [trapped('cible')] }),
+      // With a branch, the location is read in an attribute.
+      workItemOf('FEAT-20', { title: trapped('titre'), branch: trapped('branche'), location: trapped('survol'), dependsOn: [trapped('cible')] }),
       workItemOf('FIX-23', { title: trapped('clos'), status: 'done', step: 'done', closed: true, awaitingDelivery: true }),
-      workItemOf('FEAT-50', { title: trapped('prêt'), step: 'plan', state: 'ready' }),
+      // Without a branch, its location is shown.
+      workItemOf('FEAT-50', { title: trapped('prêt'), step: 'plan', state: 'ready', location: trapped('emplacement') }),
       workItemOf('FEAT-51', { step: 'plan', state: 'blocked', causes: [{ cause: 'not-found', dependency: trapped('dépendance') }] }),
     ],
     relations: [{ source: 'FEAT-20', relation: 'depends-on', target: trapped('cible'), targetKnown: false }],
@@ -247,7 +249,7 @@ describe('page of the overview with every string of the model trapped', () => {
 // trapped; `state` stays a code of the contract.
 const TRAPPED_FOLLOW_UPS = [
   { id: trapped('FIX-10/F1'), origin: trapped('FIX-10'), text: trapped('suite'), state: 'open', closedAt: trapped('date'), by: [] },
-  { id: trapped('FIX-10/F2'), origin: trapped('FIX-10'), text: trapped('en cours'), state: 'in-progress', closedAt: '', by: [{ id: trapped('citeur'), branches: [trapped('branche-citeur')] }, { id: trapped('référence'), branches: [] }] },
+  { id: trapped('FIX-10/F2'), origin: trapped('FIX-10'), text: trapped('en cours'), state: 'in-progress', closedAt: '', by: [{ id: trapped('citeur'), state: 'in-progress', branches: [trapped('branche-citeur')] }, { id: trapped('référence'), state: 'in-progress', branches: [] }] },
 ]
 
 describe('page of the overview with trapped follow-ups', () => {
@@ -256,7 +258,7 @@ describe('page of the overview with trapped follow-ups', () => {
     const html = renderOverviewPage(model)
     assertEscaped(html, model)
     const text = visibleText(html)
-    for (const label of ['FIX-10/F1', 'suite', 'date', 'FIX-10/F2', 'en cours', 'citeur', 'branche-citeur', 'référence']) {
+    for (const label of ['FIX-10/F1', 'suite', 'date', 'FIX-10/F2', 'en cours', 'citeur', 'référence']) {
       assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
     }
   })
@@ -365,13 +367,17 @@ function trappedHistoryModel() {
 }
 
 describe('page of the overview with a trapped history', () => {
-  it('chantier, titre, sujet, auteur, signataire, verdict et raisons piégés échappés dans la section et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-90 AC-17]', () => {
+  it('chantier, titre, sujet, auteur, signataire, verdict et raisons piégés échappés dans le panneau, dans « Incohérences » et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-90 AC-17]', () => {
     const model = trappedHistoryModel()
     const html = renderOverviewPage(model)
     assertEscaped(html, model)
-    const text = visibleText(sectionTitled(html, 'Historique'))
-    for (const label of ['FEAT-20', 'titre', 'verdict-rendu', 'signataire', 'raison-1', 'raison-2', 'auteur-débrayage', 'sujet-ordinaire', 'auteur-ordinaire', 'raison-isolée', 'auteur-isolé']) {
-      assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    const panelText = visibleText(elementWith(html, 'id="atelier-history"'))
+    for (const label of ['FEAT-20', 'titre', 'verdict-rendu', 'signataire', 'raison-1', 'raison-2', 'auteur-débrayage', 'sujet-ordinaire', 'auteur-ordinaire']) {
+      assert.ok(panelText.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    }
+    const problemsText = visibleText(sectionTitled(html, 'Incohérences'))
+    for (const label of ['raison-isolée', 'auteur-isolé']) {
+      assert.ok(problemsText.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
     }
   })
 })

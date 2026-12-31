@@ -43,10 +43,10 @@ function commitAt(directory, subject, options) {
 }
 
 // A repository on `main` with the configuration `config` and the draft work item FEAT-1, in one commit
-// made 60 days before NOW (outside the window).
+// made 200 days before NOW (outside the window, even set to 180 days).
 function historyRepository(config = {}) {
   const directory = temporaryDirectory('atelier-history-')
-  const old = { at: beforeNow(60) }
+  const old = { at: beforeNow(200) }
   gitAt(directory, old, 'init', '-q', '-b', 'main')
   mkdirSync(join(directory, '.claude'))
   writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', ...config }))
@@ -79,6 +79,12 @@ const attachedCommits = (history, id) => history.workItems.find((workItem) => wo
 
 // The subjects of all the attached commits of `history`, sorted.
 const attachedSubjects = (history) => history.workItems.flatMap(({ commits }) => commits.map(({ subject }) => subject)).sort()
+
+// The subjects of the commits of `history` without a work item, in the order of the model.
+export function unattachedSubjects(history) {
+  assert.ok(history.unattachedCommits, `clé unattachedCommits absente de history : ${Object.keys(history).join(', ')}`)
+  return history.unattachedCommits.map(({ subject }) => subject)
+}
 
 export { NOW, attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository }
 

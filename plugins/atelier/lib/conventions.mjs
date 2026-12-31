@@ -156,6 +156,15 @@ export function subjectIdentifier(template, subject) {
   return found && WORK_ITEM_TYPES.includes(found.split('-')[0].toUpperCase()) ? found.toUpperCase() : null
 }
 
+// `[<ID>]` at the head of a subject, or right after a `type(scope): ` prefix, the scope being optional.
+const BRACKETED_IDENTIFIER = /^(?:[A-Za-z]+(?:\([^()]*\))?: )?\[([A-Za-z]+-\d+)\]/
+
+// Identifier a subject announces that way, whatever the commit convention (`docs: [FEAT-1] title` →
+// FEAT-1), or null. For the history only: the commit checks and the numbering follow `commitFormat`.
+export function bracketedIdentifier(subject) {
+  return BRACKETED_IDENTIFIER.exec(subject)?.[1].toUpperCase() ?? null
+}
+
 // Whether a subject closes a follow-up of a work item (FEAT-45): the documents commit of that work item
 // with `close <ID>/F<n>` for description (`docs(work-items): [FIX-22] close FIX-22/F1` with the
 // default). `template` is valid and not null.

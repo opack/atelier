@@ -44,11 +44,11 @@ function typeOfKey(text, name, key) {
 }
 
 describe('contract of atelier overview --json', () => {
-  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 3 [FEAT-87 AC-8]', () => {
+  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 4 [FEAT-87 AC-8]', () => {
     const { model } = overviewOf(overviewWorld())
     const text = readFileSync(typesPath, 'utf8')
     assertDeclared(text, 'OverviewModel', model)
-    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*3\b/)
+    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*4\b/)
     for (const workItem of model.workItems) {
       assertDeclared(text, 'OverviewWorkItem', workItem)
       if (workItem.slice) {
@@ -132,6 +132,7 @@ describe('contract of atelier overview --json', () => {
     const model = overviewModel({
       index,
       versions: shownVersions(index, 'feat/FEAT-1-x'),
+      states: new Map([['FEAT-12', { state: 'in-progress', causes: [] }]]),
       ready: { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
       referenceBranch: 'main',
       currentBranch: 'feat/FEAT-1-x',
@@ -206,5 +207,27 @@ describe('codes declared in the contract of atelier overview --json', () => {
       'abandoned', 'blocked', 'delivered', 'done', 'draft', 'in-progress', 'ready', 'signed',
     ])
     assert.equal(typeOfKey(text, 'OverviewWorkItem', 'causes'), typeOfKey(text, 'BlockedItem', 'causes'))
+  })
+
+  it('le type porte la liste des commits sans chantier, de la forme de ceux d’un chantier, avec la sorte de chacun [FEAT-151 AC-8, AC-28]', () => {
+    const text = readFileSync(typesPath, 'utf8')
+    const section = typeOfKey(text, 'OverviewModel', 'history')
+    const commit = typeOfKey(text, typeOfKey(text, section, 'workItems'), 'commits')
+    const unattachedCommit = typeOfKey(text, section, 'unattachedCommits')
+
+    assert.match(declarationOf(text, unattachedCommit), new RegExp(`\\b${commit}\\b`), `${unattachedCommit} n’a pas la forme de ${commit}`)
+    assertDeclared(text, unattachedCommit, { kind: 'other' })
+    for (const kind of ['adr-reservation', 'work-item-reservation', 'merge', 'other']) {
+      assert.match(declarationOf(text, unattachedCommit), new RegExp(`'${kind}'`), `sorte ${kind} absente de ${unattachedCommit}`)
+    }
+  })
+
+  it('le type porte les états d’une suite et ceux des chantiers qui la reprennent [FEAT-151 AC-13]', () => {
+    const text = readFileSync(typesPath, 'utf8')
+    const statesOf = (type) => [...(declarationOf(text, type).match(/^ {2}state: (.*)$/m)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]).sort()
+    const CITER_STATES = ['blocked', 'delivered', 'done', 'draft', 'in-progress', 'ready', 'signed']
+
+    assert.deepEqual(statesOf('OverviewFollowUpCiter'), CITER_STATES)
+    assert.deepEqual(statesOf('OverviewFollowUp'), [...CITER_STATES, 'open'].sort())
   })
 })

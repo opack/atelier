@@ -68,7 +68,7 @@ Les formats de branche et de commit sont ceux d’atelier quand le projet n’en
 
 Le type de chantier est indépendant du préfixe de commit : un chantier `TEC` peut produire des commits `fix(ci)` ou `feat(envelopes)`.
 
-Pour parcourir les chantiers du projet sans fouiller `docs/work-items/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant. Pour une vue d’ensemble (tous les chantiers, prêts et bloqués, suites ouvertes des bilans, incohérences, historique des 30 derniers jours, graphe des relations), `/atelier:overview` écrit une page locale et l’ouvre dans le navigateur.
+Pour parcourir les chantiers du projet sans fouiller `docs/work-items/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant. Pour une vue d’ensemble (tous les chantiers, prêts et bloqués, suites ouvertes des bilans, incohérences, historique des 90 derniers jours par défaut, graphe des relations), `/atelier:overview` écrit une page locale et l’ouvre dans le navigateur.
 
 ## Le chantier actif
 
@@ -127,7 +127,7 @@ Un chantier en suppose un autre, naît d’un SPIKE ou d’une régression, ou c
 |---|---|---|
 | `rel_parent` | Le chantier appartient à cet EPIC (un seul) | Affiché ; compte pour la clôture de l’EPIC |
 | `rel_depends_on` | Le chantier ne peut être livré qu’après ceux-ci | Affiché avec leur statut ; vérifié à la clôture |
-| `rel_origin` | Le chantier découle de celui-ci (SPIKE, régression, suite d’un bilan) | Trace ; une référence `<ID>/Fn` met la suite en cours, puis la ferme quand ce chantier est `done` |
+| `rel_origin` | Le chantier découle de celui-ci (SPIKE, régression, suite d’un bilan) | Trace ; une référence `<ID>/Fn` [reprend la suite](#etat-d-une-suite), puis la ferme quand ce chantier est `done` |
 | `rel_replaces` | Le chantier reprend un chantier abandonné | Trace ; dans le plan d’un EPIC, inscrit dans le lot du chantier remplacé, le remplaçant y prend sa place (voir [`atelier epic-lot`](../reference/commandes)) |
 
 ```yaml
@@ -144,3 +144,15 @@ rel_depends_on: FEAT-41, TEC-42
 - **Base d’un chantier** : la branche dont il part et contre laquelle il est revu. C’est la branche par défaut, sauf pour l’enfant d’un [EPIC à branche d’intégration](./types#epic-a-branche-d-integration) : sa base est la branche d’intégration de l’EPIC ancêtre le plus proche qui déclare `integration_branch: yes`. `atelier status --json` l’expose (`baseBranch`, et l’EPIC qui l’impose dans `baseEpic`).
 
 Supprimer le plugin ne fait rien perdre : tout est lisible dans git.
+
+### État d’une suite
+
+Une suite (`<ID>/Fn`) prend l’état du chantier qui la reprend, dans `atelier follow-ups` comme dans la vue d’ensemble :
+
+| État de la suite | Condition |
+|---|---|
+| ouverte | aucun chantier ne la reprend, ou seulement des chantiers abandonnés |
+| brouillon, signé, bloqué, prêt, en cours, clos, livré | un chantier la reprend ; à plusieurs, le plus avancé, dans cet ordre |
+| fermée (absente des listes) | ligne de fermeture, ou chantier `done` dans l’arbre où la commande juge les suites |
+
+« Clos » ou « livré » se lit quand le chantier est terminé ailleurs : la suite se ferme à la fusion ou à la mise à jour de la branche. Une suite reprise, même par un brouillon, ne se ferme pas à la main.
