@@ -169,3 +169,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
   - niveau écrit avec des accents graves (AC-2) ;
   - `SPIKE` : les choix du plan s'appliquent, et un plan illisible l'arrête (AC-7, AC-10).
 - Puis la revue du chantier, jamais faite. Elle porte aussi sur la résolution de la fusion : 53 fichiers en conflit.
+
+## 2026-12-31 : tests d'après la fusion, une raison écrite après le niveau de supervision
+- Contexte : AC-4 la refuse, le code aussi, mais aucun test ne le vérifiait (relevé par `test-reviewer`).
+- Écarté : compléter la liste d'un test figé de FEAT-147 ; ne rien faire, parce que c'est l'ancienne écriture et qu'un retour à cette tolérance passerait inaperçu.
+- Conséquence : test ajouté dans `plan-form.test.mjs`.

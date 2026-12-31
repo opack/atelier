@@ -12,7 +12,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: 
 adrs_reviewed: 0062
 tests_reviewed_at: 2026-12-31
-tests_commit: 
+tests_commit: 4ca5ffe
 slice: work-item
 overfit_checked_at: 
 slice_base: 29b8f7216929adfc2254d2ce5d4104f378547471
@@ -178,3 +178,4 @@ Plans de fixture : trois tranches avec et sans choix, revue du chantier réglée
   - Renvois aux ADR 0071 et 0073 au lieu des 0063 et 0064 (§2) ; faits du §3 mis à jour ; dépendance à FEAT-147 déclarée.
 - 2026-12-31 : passage du chantier au format 0.59 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la 0.59 les refuse et que le plan porte désormais la conduite ; le §3 ne dit plus que le chantier se termine avec la 0.55, parce que l'utilisateur a choisi de le finir avec la 0.59. Aucun critère ne change.
 - 2026-12-31 : tests rouverts (gel quitté : 29b8f7216929adfc2254d2ce5d4104f378547471) : reste à faire après la fusion de FEAT-147 (decisions.md, 2026-12-31) : set-supervision refuse un plan illisible (AC-7), et cas déjà obtenus sans test (AC-2, AC-7, AC-8, AC-10)
+- 2026-12-31 : tests regelés : 4ca5ffe
