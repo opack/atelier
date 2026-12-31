@@ -77,7 +77,11 @@ Mesures, sur les 148 chantiers de ce dépôt, dans Chromium :
 - toutes lignes montrées : tri de 28 à 48 ms, recherche 12 ms, changement d'onglet 3 ms au plus.
 
 Documents au-dessus de leur seuil :
-- à compléter
+- `spec.md` : 9 906 mots pour 1 350, parce que neuf amendements ont porté les critères de 23 à 57, chacun daté et motivé.
+- `plan.md` : 1 243 mots pour 500, parce qu'il décrit trois tranches et les neuf séries d'ajustements.
+- `decisions.md` : 9 078 mots pour 1 000, parce qu'en supervision minimale chaque choix de l'IA s'y consigne, à chaque série.
+- `review.md` : 4 168 mots pour 800, parce qu'il garde trois revues de tranche et dix du chantier, avec le traitement de chaque point.
+- `report.md` : environ 2 900 mots pour 800, parce qu'il liste 57 critères et 53 points de revue, une ligne chacun.
 
 ## 3. Choix techniques
 - État d'une suite jugé dans la version montrée de chaque chantier, fermeture à la main comprise : ADR 0077.
