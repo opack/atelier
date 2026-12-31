@@ -242,3 +242,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `projet/compagnon.md` a sa propre section « Limites ».
 - Décision : les limites de la livraison sont dans `reference/limites.md`, comme le prévoit le plan, avec un renvoi depuis le compagnon.
 - Écarté : les écrire dans `projet/compagnon.md`.
+
+## 2026-12-31 : essai d'AC-11 et AC-18 sous Windows réussi (RD9)
+- Contexte : la spec demande cet essai sous Windows ; la revue de la tranche 6 l'avait reporté avant la clôture.
+- Résultat : fait par l'utilisateur sur un client et un compagnon jetables, conforme à l'attendu : `/atelier:overview` avec un non puis un oui, enregistrement proposé sur une phrase, `/atelier:delivered` tapée.
+- Conséquence : RD9 est levé, rien ne reste à essayer avant la clôture.
