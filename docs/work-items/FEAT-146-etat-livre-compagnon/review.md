@@ -216,16 +216,17 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Corrections depuis la revue 1 : ed24291 (fusion de FEAT-151), c6fd6de (tests adaptés), bf4ee65 (`schemaVersion` 5)
 
 ### Bloquant
-| Point | Traitement |
-|---|---|
-| Aucun | |
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
 
 ### À discuter
-| Point | Traitement |
-|---|---|
-| Aucun | |
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
 
 - Informations :
   - La fusion ne perd rien d'aucun côté ; filtres, compteurs et livraison concordent sur une page générée en compagnon.
   - Bilan à reprendre : F3 est faite, l'écart sur l'état d'une suite reprise est à noter, le compte des revues à jour.
   - L'ADR 0078 renvoie à l'ADR 0041, remplacé par le 0077 : les règles citées y sont reprises.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
