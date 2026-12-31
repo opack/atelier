@@ -3,8 +3,6 @@ id: TEC-102
 type: TEC
 title: Préalables refusés par les commandes
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full
 branch: tec/TEC-102-prealables-refuses-cli
 created_at: 2026-12-08
 signed_by:
