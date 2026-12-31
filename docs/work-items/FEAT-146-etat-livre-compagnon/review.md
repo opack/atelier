@@ -157,7 +157,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | RD6. La skill `delivered` propose une livraison que la CLI refusera | `plugins/atelier/skills/delivered/SKILL.md` | corrigé (ca833ba) |
 | RD7. « Le calcul précédent » ne désigne plus le bon calcul | `site/reference/limites.md` | corrigé (ca833ba) |
 | RD8. Consigne mal construite pour annuler une déclaration | `site/reference/limites.md` | corrigé (ca833ba) |
-| RD9. Essai d'AC-11 et AC-18 pas fait sous Windows | `spec.md` §7 | reporté (l'utilisateur fait l'essai sous Windows avant de lancer la clôture) |
+| RD9. Essai d'AC-11 et AC-18 pas fait sous Windows | `spec.md` §7 | sans objet (reporté avant la clôture, puis essai sous Windows réussi par Opack le 2026-12-31) |
 
 - Informations :
   - Fusion avec FEAT-151 : les deux branches portent `SCHEMA_VERSION = 4` avec des contenus différents, sans conflit git ; le second fusionné doit passer à 5 (noté dans `decisions.md`).
