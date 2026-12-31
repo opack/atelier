@@ -230,3 +230,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Bilan à reprendre : F3 est faite, l'écart sur l'état d'une suite reprise est à noter, le compte des revues à jour.
   - L'ADR 0078 renvoie à l'ADR 0041, remplacé par le 0077 : les règles citées y sont reprises.
 - Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
+
+## Revue 3 : chantier : 2026-12-31
+- Commit revu : 5efe41efd9ecb548257e53639e2fb43a875f8265
+- Base : 9bd82da9aee43e0993f977ff4e108f4fe01465ca (`origin/main`) ; relu : 0cb2e3c..5efe41e
+- Corrections depuis la revue 2 : 88f5f85 (version), 095002f (tests), 486253d (F1 et F2)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. « enfants clos, aucun livré : à abandonner » dit encore « livré » pour « clos » | `lib/list.mjs`, `lib/overview-page-texts.mjs` | |
+| RD12. « une fois X clos » inexact quand X est clos mais pas fusionné | `lib/relations.mjs` | |
+| RD13. Le site dit encore « dès qu'il est livré » pour un enfant clos | `site/fondations/types.md` | |
+
+- Informations :
+  - Bilan à reprendre : F1 et F2 faites, compte des revues.
+  - `site/reference/mises-a-jour.md` n'annonce pas les messages d'`atelier close-check`, eux aussi changés ; sans effet sur un script.
