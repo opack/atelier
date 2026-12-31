@@ -44,7 +44,7 @@ const WORK_ITEMS = [
 ]
 const FOLLOW_UPS = [
   followUpOf('FIX-5/F1', 'comparer avec FEAT-86 et TEC-1/F2'),
-  followUpOf('TEC-1/F2', 'mesurer', [{ id: 'FEAT-20', branches: ['FEAT-86'] }, { id: 'FEAT-900', branches: [] }]),
+  followUpOf('TEC-1/F2', 'mesurer', [{ id: 'FEAT-20', state: 'blocked', branches: ['FEAT-86'] }, { id: 'FEAT-900', state: 'in-progress', branches: [] }]),
 ]
 
 // A page with links everywhere: tables, warnings, inconsistencies, history and relations.
@@ -158,7 +158,7 @@ describe('page of the overview: places of the links', () => {
     return Object.fromEntries(entries.filter(([, links]) => links.length > 0))
   }
 
-  it('dans les tableaux, les chantiers cités par toute colonne sauf Identifiant, Suite et les noms de branches [FEAT-143 AC-13]', () => {
+  it('dans les tableaux, les chantiers cités par toute colonne sauf Identifiant et les noms de branches [FEAT-143 AC-13]', () => {
     const document = openPage(COMPLETE)
 
     assert.deepEqual(linksByColumn(workItemsOf(document)), {
@@ -167,24 +167,27 @@ describe('page of the overview: places of the links', () => {
       Causes: ['FEAT-20 > FEAT-8'],
     })
     assert.deepEqual(linksByColumn(followUpsOf(document)), {
-      'Chantier d’origine': ['FIX-5/F1 > FIX-5', 'TEC-1/F2 > TEC-1'],
+      Suite: ['FIX-5/F1 > FIX-5', 'TEC-1/F2 > TEC-1'],
       EPIC: ['FIX-5/F1 > EPIC-7'],
       Texte: ['FIX-5/F1 > FEAT-86', 'FIX-5/F1 > TEC-1/F2'],
-      État: ['TEC-1/F2 > FEAT-20'],
+      'Traitée par': ['TEC-1/F2 > FEAT-20'],
     })
   })
 
-  it('hors des tableaux, les avertissements, les incohérences, l’historique et la liste des relations, pas les listes de filtre ni le graphe [FEAT-143 AC-13]', () => {
+  it('hors des tableaux des chantiers et des suites, les avertissements, les incohérences, l’historique et le tableau des relations, pas les listes des champs ni le graphe [FEAT-143 AC-13]', () => {
     const document = openPage(COMPLETE)
-    const textsOfLinks = (title) => linksIn(sectionOf(document, title)).map(([text]) => text)
+    const textsOfLinksIn = (element) => linksIn(element).map(([text]) => text)
+    const textsOfLinks = (title) => textsOfLinksIn(sectionOf(document, title))
+    const historyPanel = document.getElementById('atelier-history')
     const warning = [...document.querySelectorAll('li')].find((item) => item.textContent.startsWith('Attention'))
 
     assert.deepEqual(linksIn(warning), [['FEAT-8', 'FEAT-8']])
-    assert.deepEqual(textsOfLinks('Incohérences').sort(), ['EPIC-7', 'FEAT-20', 'FEAT-20', 'FEAT-8', 'FEAT-86', 'FEAT-86'])
-    assert.deepEqual(textsOfLinks('Historique'), ['FEAT-20', 'FEAT-86', 'FEAT-8', 'FEAT-20', 'TEC-1/F2', 'FIX-5'])
+    assert.deepEqual(textsOfLinks('Incohérences').sort(), ['EPIC-7', 'FEAT-20', 'FEAT-20', 'FEAT-8', 'FEAT-86', 'FEAT-86', 'FIX-5'])
+    assert.ok(historyPanel, 'panneau de l’historique absent')
+    assert.deepEqual(textsOfLinksIn(historyPanel), ['FEAT-20', 'FEAT-86', 'FEAT-8', 'FEAT-20', 'TEC-1/F2'])
     // « FEAT-900 (introuvable) » stays a text.
     assert.deepEqual(textsOfLinks('Relations'), ['FEAT-20', 'EPIC-7', 'FEAT-20', 'FEAT-20', 'TEC-1'])
-    assert.equal(document.querySelectorAll('svg a, select a').length, 0)
+    assert.equal(document.querySelectorAll('svg a, [role="listbox"] a').length, 0)
   })
 
   it('chaque lien de la page a une cible qui existe, une section non disponible n’en offrant aucune, et aucun id n’est en double [FEAT-143 AC-13]', () => {
@@ -195,7 +198,7 @@ describe('page of the overview: places of the links', () => {
 
     for (const { fields, rowOfFollowUp } of EXAMPLES) {
       const document = openPage({ ...COMPLETE, ...fields })
-      const links = linksIn(document.querySelector('main'))
+      const links = [document.querySelector('main'), document.getElementById('atelier-history')].flatMap(linksIn)
       const ids = [...document.querySelectorAll('[id]')].map((element) => element.getAttribute('id'))
 
       assert.ok(links.some(([text]) => text === 'TEC-1/F2'), 'aucun lien vers la suite')

@@ -198,16 +198,12 @@ describe('work items that an unreadable plan does not stop', () => {
     atelierOk(directory, 'review-ids')
   })
 
-  it('un EPIC et un SPIKE sans TDD gardent leur étape et leurs commandes [FEAT-134 AC-7]', () => {
-    const workItems = [
-      ['EPIC-20', makeSlicedRepository({ id: 'EPIC-20', tdd: 'no' }), epicPlan['plan.md']],
-      ['SPIKE-20', makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no' }), threeSlices],
-    ]
-    for (const [id, directory, plan] of workItems) {
-      for (const command of ['status', 'review-ids']) {
-        const expected = outputWith(directory, id, plan, command)
-        assert.equal(outputWith(directory, id, `${plan}${UNCLOSED_COMMENT}`, command), expected, `${id}, ${command}`)
-      }
+  it('un EPIC garde son étape et ses commandes [FEAT-134 AC-7]', () => {
+    const directory = makeSlicedRepository({ id: 'EPIC-20', tdd: 'no' })
+    const plan = epicPlan['plan.md']
+    for (const command of ['status', 'review-ids']) {
+      const expected = outputWith(directory, 'EPIC-20', plan, command)
+      assert.equal(outputWith(directory, 'EPIC-20', `${plan}${UNCLOSED_COMMENT}`, command), expected, command)
     }
   })
 })
@@ -218,7 +214,6 @@ describe('list and overview of work items whose plan is unreadable', () => {
     main: [
       signed('FEAT-10', threeSlices, { slice: 2 }),
       signed('FEAT-11', '# Plan\n\n## Tests\n- AC-1 : test/a.test.mjs › additionne\n'),
-      signed('SPIKE-12', FORMER_PLAN, { tdd: 'no' }),
       signed('FEAT-20', withUnknownField(threeSlices), { slice: 2 }),
     ],
     branches: { 'feat/FEAT-22-x': [signed('FEAT-22', FORMER_PLAN)] },
@@ -261,19 +256,17 @@ describe('list and overview of work items whose plan is unreadable', () => {
     assert.deepEqual(table.shownIds(), ['FEAT-21', 'EPIC-22', 'FEAT-20'])
   })
 
-  it('les autres gardent leur étape et leur tranche, dont un plan sans section « Tranches » et un SPIKE sans TDD [FEAT-134 AC-8, AC-9]', () => {
+  it('les autres gardent leur étape et leur tranche, dont un plan sans section « Tranches » [FEAT-134 AC-8, AC-9]', () => {
     const steps = listed(directory).filter((item) => !isUnreadable(item)).map(({ id, step, stepLabel }) => [id, step, stepLabel])
     assert.deepEqual(steps, [
       ['FEAT-10', 'tests', 'Tranche 2/3 : tests d’abord'],
       ['FEAT-11', 'tests', 'tests d’abord'],
-      ['SPIKE-12', 'build', 'implémentation'],
     ])
 
     const items = overviewOf(directory).model.workItems.filter((item) => !isUnreadable(item))
     assert.deepEqual(items.map(({ id, step, slice }) => [id, step, slice]), [
       ['FEAT-10', 'tests', { current: 2, count: 3 }],
       ['FEAT-11', 'tests', null],
-      ['SPIKE-12', 'build', null],
     ])
   })
 })

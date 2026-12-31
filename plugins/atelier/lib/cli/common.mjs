@@ -78,8 +78,8 @@ export function remoteEnv(directory, { bounded = false } = {}) {
 }
 
 // Runs git without a prompt; stdin ignored unless `input` is given.
-export function runGit(directory, gitArguments, { env = {}, timeout, input } = {}) {
-  return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
+export function runGit(directory, gitArguments, { env = {}, timeout, input, maxBuffer } = {}) {
+  return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, maxBuffer, killSignal: 'SIGKILL' })
 }
 
 export function gitOutput(projectRoot, gitArguments) {

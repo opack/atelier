@@ -10,9 +10,9 @@
 <!-- One “### N. <title>” subsection per slice, in order, a table of configuration right under its title, then free text.
 Each slice: deliverable on its own, reviewable in under 15 minutes; tests, build and review are done per slice.
 A slice keeps its number; only upcoming slices are removed from the plan.
-Fields: “ACs covered” (if the slice covers any), “TDD” (yes or no, always), “Deliverable” (no code), “Agent `<name>`” (optional: `<model>` / `<effort>`, or one of the two; subagents: implementer, overfit-checker, reviewer, test-writer, test-reviewer). “Detail” is free.
-The “TDD” row replaces, for the slice, the “tdd” field of the spec: a slice with nothing to test (doc, site, version) declares “TDD : no”; “TDD : yes” requires at least one AC.
-In minimal supervision, a slice without TDD of a “tdd: yes” work item carries its reason in the “Detail” of the “TDD” row.
+Fields: “ACs covered” (if the slice covers any), “TDD” (yes or no, always), “Supervision” (full, light or minimal, in lower case, always), “Deliverable” (no code), “Agent `<name>`” (optional: `<model>` / `<effort>`, or one of the two; subagents: implementer, overfit-checker, reviewer, test-writer, test-reviewer).
+“Detail” is free; it carries the reason of a slice that delivers code without TDD (“TDD” row) and the reason of a level that departs from the desired one (“Supervision” row).
+A slice with nothing to test (doc, site, version) declares “TDD : no”; “TDD : yes” requires at least one AC.
 A slice that only delivers documents of the work item folder (log, proposed ADR…) carries “Deliverable : no code” (necessarily “TDD : no”).
 The optional “Review of the work item” subsection configures the final review and only takes “Agent” fields.
 
@@ -22,6 +22,7 @@ The optional “Review of the work item” subsection configures the final revie
 |------------------|-----------------|-------------------|
 | ACs covered      | AC-1, AC-2      |                   |
 | TDD              | yes             |                   |
+| Supervision      | full            |                   |
 | Agent `reviewer` | `opus` / `high` | <why this choice> |
 
 <free text>
@@ -32,6 +33,7 @@ The optional “Review of the work item” subsection configures the final revie
 |-------------|---------|----------|
 | ACs covered | AC-3    |          |
 | TDD         | no      | <reason> |
+| Supervision | light   | <reason> |
 | Deliverable | no code |          |
 
 ### Review of the work item

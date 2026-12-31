@@ -5,7 +5,10 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { explorerFor } from '../lib/list-open.mjs'
 import { atelierBin, git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { headOf, makeWorkItemsRepository } from './helpers.mjs'
 import { excludeFileOf } from './helpers-companion.mjs'
+import { clientWithDecoys, configDirectory, writeRegistry } from './helpers-companion.mjs'
+import { CLIENT, UNKNOWN_COMMIT, develop, followed, reviewedAt } from './helpers-delivery.mjs'
 import { commitAll } from './helpers-overview.mjs'
 import { embeddedModel } from './helpers-overview-page.mjs'
 
@@ -183,5 +186,84 @@ describe('atelier overview --open', linuxOnly, () => {
     assert.ok(existsSync(record), `commande d’ouverture non lancée\n${result.output}`)
     assert.ok(namesPath(readFileSync(record, 'utf8'), page), `ouvert : ${readFileSync(record, 'utf8')}`)
     assert.doesNotMatch(result.output, /pas été ouverte/)
+  })
+})
+
+// What a line of the output says of the deliveries that it names, the first pattern that it matches.
+const DELIVERY_CASES = [['non vérifiable', /non vérifiable/], ['non prouvée', /non prouvée/], ['à enregistrer', /enregistr/]]
+
+// The case of each work item named by `lines`: [[id, case]], sorted.
+function deliveriesSaid(lines) {
+  const said = lines.flatMap((line) => {
+    const [name] = DELIVERY_CASES.find(([, pattern]) => pattern.test(line)) ?? [`cas absent : ${line}`]
+    return (line.match(/\b[A-Z]+-\d+\b/g) ?? []).map((id) => [id, name])
+  })
+  return said.sort(([a], [b]) => (a < b ? -1 : 1))
+}
+
+const linesOf = ({ stdout }) => stdout.trimEnd().split(/\r?\n/)
+
+// Work items of a companion whose delivery calls for nothing: recorded, nothing to deliver, not closed.
+const NOTHING_TO_SAY = [
+  { id: 'FEAT-4', status: 'done', relations: { delivered_at: '2026-12-20' } },
+  { id: 'SPIKE-5', status: 'done' },
+  { id: 'FEAT-6', status: 'signed' },
+]
+
+describe('deliveries named after the path of the page', () => {
+  // A client project whose companion holds two proven deliveries, one not proven and one that git cannot verify,
+  // with the variables that lead to that companion. Built once, never changed by a test.
+  let built = null
+  function deliveriesWorld() {
+    if (!built) {
+      const project = clientWithDecoys()
+      const waiting = develop(project, 'waiting', { 'src/waiting.js': 'pas fusionné\n' })
+      const { companion } = followed(project, [reviewedAt('FEAT-1', headOf(project)), reviewedAt('FEAT-2', waiting), reviewedAt('FEAT-3', UNKNOWN_COMMIT), reviewedAt('FEAT-7', headOf(project)), ...NOTHING_TO_SAY])
+      const configDir = configDirectory()
+      writeRegistry(configDir, { [CLIENT]: companion })
+      built = { project, env: { CLAUDE_PROJECT_DIR: project, CLAUDE_CONFIG_DIR: configDir } }
+    }
+    return built
+  }
+  const SAID = [['FEAT-1', 'à enregistrer'], ['FEAT-2', 'non prouvée'], ['FEAT-3', 'non vérifiable'], ['FEAT-7', 'à enregistrer']]
+
+  it('--html en compagnon : le chemin de la page, puis chaque livraison à enregistrer, non prouvée ou non vérifiable, avec son cas [FEAT-146 AC-14]', () => {
+    const { project, env } = deliveriesWorld()
+    const result = runIn(project, env, 'overview', '--html')
+    assert.equal(result.status, 0, result.output)
+    const [path, ...lines] = linesOf(result)
+    assert.equal(path, defaultPage(project))
+    assert.deepEqual(deliveriesSaid(lines), SAID)
+  })
+
+  it('--open en compagnon, page ouverte ou non : les mêmes livraisons après le chemin [FEAT-146 AC-14]', linuxOnly, () => {
+    const { project, env } = deliveriesWorld()
+    const record = join(temporaryDirectory('atelier-record-'), 'opened')
+    const displays = {
+      'sans affichage': { DISPLAY: undefined, WAYLAND_DISPLAY: undefined },
+      'avec un affichage': { DISPLAY: ':0', WAYLAND_DISPLAY: undefined, PATH: fakeOpenerPath(record) },
+    }
+    for (const [name, display] of Object.entries(displays)) {
+      const result = runIn(project, { ...env, ...display }, 'overview', '--open')
+      assert.equal(result.status, 0, result.output)
+      const [first, ...lines] = linesOf(result)
+      assert.ok(first.includes(defaultPage(project)), `${name} : ${result.stdout}`)
+      assert.deepEqual(deliveriesSaid(lines), SAID, name)
+    }
+    assert.ok(existsSync(record), 'commande d’ouverture non lancée')
+  })
+
+  it('--html en compagnon sans rien à signaler : le chemin de la page, rien d’autre [FEAT-146 AC-14]', () => {
+    const { project, run } = followed(clientWithDecoys(), NOTHING_TO_SAY)
+    const result = run('overview', '--html')
+    assert.equal(result.status, 0, result.output)
+    assert.deepEqual(linesOf(result), [defaultPage(project)])
+  })
+
+  it('--html en projet, même avec un chantier clos pas encore dans la branche de référence : le chemin de la page, rien d’autre [FEAT-146 AC-14]', () => {
+    const directory = makeWorkItemsRepository({ main: [reviewedAt('FEAT-1', UNKNOWN_COMMIT)], branches: { 'feat/FEAT-2-x': [reviewedAt('FEAT-2', UNKNOWN_COMMIT)] } })
+    const result = inProject(directory, 'overview', '--html')
+    assert.equal(result.status, 0, result.output)
+    assert.deepEqual(linesOf(result), [defaultPage(directory)])
   })
 })

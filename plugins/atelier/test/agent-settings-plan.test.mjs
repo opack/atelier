@@ -144,7 +144,6 @@ describe('agent settings without a choice of the plan to read', () => {
       'aucun chantier actif': makeWorkItemsRepository({ main: [{ id: ID, tdd: 'yes', files: { 'plan.md': choosingPlan } }] }),
       'chantier sans plan': makeSlicedRepository({ plan: null }),
       EPIC: makeSlicedRepository({ id: 'EPIC-20', tdd: 'no', plan: choosingPlan }),
-      'SPIKE sans TDD': makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no', plan: choosingPlan }),
       'tranche en cours absente du plan': makeSlicedRepository({ plan: choosingPlan, header: { slice: '2' } }),
     }
     for (const [label, directory] of Object.entries(places)) {

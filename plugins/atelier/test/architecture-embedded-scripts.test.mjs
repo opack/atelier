@@ -5,8 +5,12 @@ import vm from 'node:vm'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { modelOf, pageScripts } from './helpers-overview-page.mjs'
 import { workItemOf } from './helpers-overview-page.mjs'
+import { activityOf, commitOf, historyModelOf, historyReader } from './helpers-overview-history.mjs'
+import { click, clickWithMouse, isShown } from './helpers-overview-dom.mjs'
 import { focusOn, hover, popupContent, popupOf, pressKey } from './helpers-overview-popup.mjs'
 import { openPage, tableReader } from './helpers-overview-table.mjs'
+import { tabsReader } from './helpers-overview-tabs.mjs'
+import { browserStorage, goBack } from './helpers-overview-window.mjs'
 import { readSource } from './helpers.mjs'
 
 // Rules of the JavaScript embedded in the overview page (ADR 0034): it comes from the modules
@@ -30,6 +34,95 @@ const RELATIONS = [
   { source: 'FIX-23', relation: 'replaces', target: 'FEAT-9', targetKnown: true },
 ]
 const EXAMPLES = {
+  'overview-choices-script.mjs': {
+    startChoices: (startChoices) => {
+      // The list follows the rule of words of the tables, whose script filters the rows on what the field holds.
+      const rowsHelpers = embeddedModules.get('overview-rows-script.mjs').exported
+      // The field of the relations is not in the frame of a column, which another module opens.
+      const relations = ['FEAT-91', 'FEAT-92', 'TEC-101'].map((source) => ({ source, relation: 'depends-on', target: 'FIX-8', targetKnown: true }))
+      const document = openPage(modelOf({ relations }), { withScript: false })
+      const table = tableReader(document, 'Chantier')
+      embeddedModules.get('overview-table-script.mjs').exported.startTable(table.section.querySelector('[data-table]'), rowsHelpers)
+      startChoices(document, rowsHelpers)
+
+      const choices = table.choicesOf('Chantier ou chantier lié')
+      const actions = [
+        () => choices.pressArrow(),
+        () => choices.type('feat-9'),
+        () => pressKey(document, 'ArrowDown'),
+        () => pressKey(document, 'Enter'),
+        () => choices.type('tec'),
+        () => pressKey(document, 'Escape'),
+        () => choices.pressArrow(),
+        () => choices.choose('TEC-101'),
+      ]
+      return actions.map((act) => {
+        act()
+        return { choices: choices.shownIds(), active: choices.activeId(), typed: choices.field.value, rows: table.shownIds() }
+      })
+    },
+  },
+  'overview-column-filters-script.mjs': {
+    startColumnFilters: (startColumnFilters) => {
+      const workItems = [workItemOf('FEAT-20', { parent: ['EPIC-1'] })]
+      const document = openPage(modelOf({ workItems }), { withScript: false })
+      startColumnFilters(document)
+
+      const table = tableReader(document, 'Identifiant')
+      const fields = ['Chantier', 'EPIC'].map(table.suggestionField)
+      const actions = [
+        () => clickWithMouse(table.filterButton('Identifiant')),
+        () => clickWithMouse(table.filterButton('EPIC')),
+        () => pressKey(document, 'Escape'),
+        () => clickWithMouse(table.filterButton('EPIC')),
+        () => clickWithMouse(document.querySelector('h2')),
+      ]
+      return actions.map((act) => {
+        act()
+        return { shown: fields.map(isShown), focused: fields.indexOf(document.activeElement) }
+      })
+    },
+  },
+  'overview-favorites-script.mjs': {
+    startFavorites: (startFavorites) => {
+      const workItems = ['FEAT-20', 'FEAT-9'].map((id) => workItemOf(id))
+      const storage = browserStorage()
+      // Starts the stars of the page, presses the one of `id`, and returns the starred work items.
+      const starredAfterPressing = (id) => {
+        const document = openPage(modelOf({ workItems }), { withScript: false, storage })
+        startFavorites(document)
+        const table = tableReader(document, 'Identifiant')
+        const starOf = (workItemId) => table.cell(workItemId, 'Favoris').querySelector('button[aria-pressed]')
+
+        click(starOf(id))
+        return workItems.map((item) => item.id).filter((workItemId) => starOf(workItemId).getAttribute('aria-pressed') === 'true')
+      }
+
+      return ['FEAT-20', 'FEAT-9', 'FEAT-20'].map(starredAfterPressing)
+    },
+  },
+  'overview-history-script.mjs': {
+    startHistoryPanel: (startHistoryPanel) => {
+      const ids = ['FEAT-20', 'FIX-23']
+      const activities = ids.map((id) => activityOf(id, { commits: [commitOf(DAYS.first)] }))
+      const model = historyModelOf({ workItems: activities }, { workItems: ids.map((id) => workItemOf(id)) })
+      const document = openPage(model, { withScript: false })
+      startHistoryPanel(document)
+
+      const history = historyReader(document)
+      const actions = [
+        () => history.pressButtonOf('FEAT-20'),
+        () => history.pressButtonOf('FIX-23'),
+        () => pressKey(document, 'Escape'),
+        () => history.pressButtonOf('FEAT-20'),
+        () => history.close(),
+      ]
+      return actions.map((act) => {
+        act()
+        return { ids: history.shownIds(), focused: document.activeElement.textContent }
+      })
+    },
+  },
   'overview-popup-script.mjs': {
     relationsOf: (relationsOf) => ['FEAT-20', 'FEAT-9', 'FIX-23', 'TEC-1'].map((id) => relationsOf(RELATIONS, id)),
     startPopup: (startPopup, helpers) => {
@@ -42,7 +135,7 @@ const EXAMPLES = {
       const actions = [
         () => focusOn(first),
         () => hover(second),
-        () => hover(document.querySelector('h1')),
+        () => hover(document.querySelector('h2')),
         () => pressKey(document, 'Escape'),
       ]
       return actions.map((act) => {
@@ -58,20 +151,21 @@ const EXAMPLES = {
       return haltedWorkItems(stale, 14, DAYS.last)
     },
     markHalted: (markHalted) => {
-      const mark = { textContent: '' }
-      const none = { hidden: false }
-      const movedItems = []
-      const list = { firstChild: null, insertBefore: (item) => movedItems.push(item.getAttribute('data-stale-id')) }
-      const item = { getAttribute: () => 'FEAT-1', querySelector: () => mark, parentNode: list }
-      const document = { querySelectorAll: () => [item], querySelector: () => none }
+      const stale = [{ id: 'FEAT-1', lastCommitAt: DAYS.tenth }, { id: 'FEAT-2', lastCommitAt: DAYS.last }, { id: 'FEAT-3', code: 'branch-not-found' }]
+      const document = openPage(modelOf({ problems: { ...modelOf().problems, stale } }), { withScript: false })
 
-      markHalted(document, [{ id: 'FEAT-1', age: 20 }], { before: 'arrêt : ', after: ' jours' })
-      return { mark, none, movedItems }
+      markHalted(document, [{ id: 'FEAT-1', lastCommitAt: DAYS.tenth, age: 21 }], { before: 'arrêt : ', after: ' jours' })
+      return tableReader(document, 'Chantier').shownRows()
     },
   },
-  'overview-table-script.mjs': {
+  'overview-rows-script.mjs': {
     normalize: (normalize) => normalize(' Référence '),
     matchesWords: (matchesWords, { normalize }) => ['revue shell', 'plan', ''].map((query) => matchesWords('Shells et revues', query, normalize)),
+    matchesIdentifier: (matchesIdentifier, helpers) => {
+      const origins = [['TEC-1', 'Durée des contrôles'], ['TEC-101', 'Mesure de la page']]
+      const queries = ['TEC-1', 'tec-1', 'tec-10', '101', 'mesure', '']
+      return queries.map((query) => origins.map(([id, title]) => matchesIdentifier(id, title, query, helpers)))
+    },
     nextSort: (nextSort) => {
       const ascending = nextSort(null, 'lot')
       const descending = nextSort(ascending, 'lot')
@@ -84,36 +178,61 @@ const EXAMPLES = {
       return [null, ...sorts].map((sort) => sortRows(rows, sort))
     },
     isRowShown: (isRowShown, helpers) => {
-      const open = { filterValues: { state: ['ready'], epic: ['EPIC-1', 'EPIC-2'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', closed: false }
-      const closed = { filterValues: { state: ['delivered'], epic: [], type: ['FIX'] }, searchedText: 'FIX-2 Revue', closed: true }
-      const noFilter = { filters: { state: '', epic: '', type: '' }, query: '', closedShown: false }
+      // By name of field: what a row names, and what is typed.
+      const epics = [['EPIC-1', 'Vue'], ['EPIC-2', 'Page']]
+      const open = { filterValues: { favorite: [], state: ['ready', 'open'], type: ['FEAT'] }, searchedText: 'FEAT-1 Revue', named: { workItem: [['FEAT-1', 'Revue']], epic: epics } }
+      const closed = { filterValues: { favorite: ['yes'], state: ['delivered'], type: ['FIX'] }, searchedText: 'FIX-2 Revue', named: { workItem: [['FIX-2', 'Revue']], epic: epics } }
+      const noFilter = { filters: { favorite: [], state: [], type: [] }, query: '', typed: { workItem: '', epic: '' } }
       const displays = [
         noFilter,
-        { ...noFilter, closedShown: true },
         { ...noFilter, query: 'revue' },
-        ...[{ state: 'delivered' }, { epic: 'EPIC-2' }, { type: 'FIX' }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
+        ...[{ workItem: 'FIX-2' }, { epic: 'page' }].map((typed) => ({ ...noFilter, typed: { ...noFilter.typed, ...typed } })),
+        ...[{ favorite: ['yes'] }, { state: ['open'] }, { state: ['ready', 'delivered'] }, { type: ['FIX'] }].map((filter) => ({ ...noFilter, filters: { ...noFilter.filters, ...filter } })),
       ]
       return displays.map((display) => [open, closed].map((row) => isRowShown(row, display, helpers)))
     },
-    startTable: (startTable, helpers) => {
+  },
+  'overview-table-script.mjs': {
+    startTable: (startTable) => {
       const workItems = [workItemOf('FEAT-20', { parent: ['EPIC-1'], lot: 2 }), workItemOf('FEAT-9'), workItemOf('FIX-23', { status: 'done' })]
       const document = openPage(modelOf({ workItems }), { withScript: false })
-      startTable(document.querySelector('[data-table]'), helpers)
+      // Opens the frame of the field « EPIC », which filters the rows.
+      embeddedModules.get('overview-column-filters-script.mjs').exported.startColumnFilters(document)
+      startTable(document.querySelector('[data-table]'), embeddedModules.get('overview-rows-script.mjs').exported)
 
       const table = tableReader(document, 'Identifiant')
       const actions = [
         () => table.sortBy('Lot'),
         () => table.sortBy('Lot'),
-        () => table.press('Montrer les clos'),
         () => table.clickCounter('Livré'),
-        () => table.clickCounter('Livré'),
-        () => table.choose('EPIC', 'EPIC-1'),
+        () => table.clickCounter('En cours'),
+        () => table.clickCounter('Ouverts'),
+        () => table.clickCounter('FEAT'),
+        () => table.typeIn('EPIC', 'EPIC-1'),
         () => table.search('zzz'),
         () => table.reset(),
       ]
       return actions.map((act) => {
         act()
         return { ids: table.shownIds(), result: table.result(), sorts: table.sorts(), pressed: table.pressedCounters() }
+      })
+    },
+  },
+  'overview-tabs-script.mjs': {
+    startTabs: (startTabs) => {
+      const document = openPage(modelOf(), { withScript: false })
+      startTabs(document)
+
+      const tabs = tabsReader(document)
+      const actions = [
+        () => tabs.open('Relations'),
+        () => pressKey(document, 'ArrowRight'),
+        () => tabs.open('Incohérences'),
+        () => goBack(document),
+      ]
+      return actions.map((act) => {
+        act()
+        return { shown: tabs.shownSections(), selected: tabs.selectedTabs(), focused: tabs.focusedTab() }
       })
     },
   },

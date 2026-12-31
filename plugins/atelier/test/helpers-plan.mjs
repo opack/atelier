@@ -11,6 +11,7 @@ const PLAN_TERMS = {
     tdd: 'TDD',
     yes: 'oui',
     no: 'non',
+    supervision: 'Supervision',
     deliverable: 'Livrable',
     noCode: 'sans code',
     agent: 'Agent',
@@ -24,6 +25,7 @@ const PLAN_TERMS = {
     tdd: 'TDD',
     yes: 'yes',
     no: 'no',
+    supervision: 'Supervision',
     deliverable: 'Deliverable',
     noCode: 'no code',
     agent: 'Agent',
@@ -35,7 +37,9 @@ const PLAN_TERMS = {
 // Each slice, every field optional:
 //   `number`: its rank by default; `title`: « Tranche N » by default;
 //   `criteria`: the identifiers it covers, none by default;
-//   `tdd`: 'yes' by default, 'no', or null for a slice that does not declare it; `reason`: why it has none;
+//   `tdd`: 'yes' by default, 'no', another text written as such, or null for a slice that does not declare it; `reason`: why it has none;
+//   `supervision`: its level, 'full' by default, or null for a slice that does not declare it, or an array for one
+//     row per value; `deviation`: why it departs from the wished level;
 //   `noCode`: true when it delivers only documents of the work item;
 //   `agents`: its choices by subagent, `{ implementer: { model: 'fable', effort: 'high' } }`, model or effort alone too,
 //     each with an optional `detail`, the text of its « Détail » cell, empty by default;
@@ -52,13 +56,16 @@ export function slicesSection(slices, { language = 'fr', intro = '', workItemRev
   return [`## ${terms.heading}\n`, ...blocks].join('\n')
 }
 
-function sliceSubsection(terms, { number, title = `${terms.slice} ${number}`, criteria = [], tdd = 'yes', reason = '', noCode = false, agents = {}, text = '' }) {
+function sliceSubsection(terms, { number, title = `${terms.slice} ${number}`, criteria = [], tdd = 'yes', reason = '', supervision = 'full', deviation = '', noCode = false, agents = {}, text = '' }) {
   const rows = []
   if (criteria.length) {
     rows.push([terms.coverage, criteria.join(', '), ''])
   }
   if (tdd) {
-    rows.push([terms.tdd, terms[tdd], reason])
+    rows.push([terms.tdd, terms[tdd] ?? tdd, reason])
+  }
+  for (const level of [supervision ?? []].flat()) {
+    rows.push([terms.supervision, level, deviation])
   }
   if (noCode) {
     rows.push([terms.deliverable, terms.noCode, ''])

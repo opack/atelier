@@ -1,7 +1,9 @@
 // Follow-ups of a report (« Suites » section): reading the F<n> items and their closing lines, inserting
-// a closing line, and the state of a follow-up given the work items that cite it. Pure functions: no access to the disk.
+// a closing line, and the state of a follow-up given the work items that cite it (ADR 0077). Pure functions: no
+// access to the disk.
 
 import { escapeRegExp, isRealDate, unclosedBlockProblems, visibleLines, FIXED_NAMES } from './common.mjs'
+import { TEXTS } from './overview-page-texts.mjs'
 import { RELATION_FIELDS } from './relations.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
@@ -210,8 +212,28 @@ export function closeFollowUp(reportText, id, { kind, date, text }, vocabulary =
   return { report, line }
 }
 
+// The states a citing work item gives to a follow-up, from the least advanced to the most.
+const CITER_STATES = ['draft', 'signed', 'blocked', 'ready', 'in-progress', 'done', 'delivered']
+
+// A work item in one of these states is over elsewhere than in the tree where the follow-ups are judged.
+const OVER_ELSEWHERE = ['done', 'delivered']
+
+// The French word of a state of a follow-up: the label of the page, in lower case.
+const stateWord = (state) => TEXTS.followUps.states[state].toLowerCase()
+
+// A citer with its state and where it lives: « FEAT-9 (brouillon), sur feat/FEAT-9-x ». Without another
+// branch it is « ici », except once over: it is so elsewhere, and no place is written.
+function citerText({ id, state, branches }) {
+  const here = OVER_ELSEWHERE.includes(state) ? '' : ', ici'
+  const place = branches.length ? `, sur ${branches.join(', ')}` : here
+
+  return `${id} (${stateWord(state)})${place}`
+}
+
+const citersText = (by) => by.map(citerText).join(' ; ')
+
 // Why a follow-up cannot be closed by hand, in French, or null when it is open. `followUp`: { id (the
-// reference <ID>/F<n>), closure }; `citing`: [{ id, status, branches, doneAt }] (see followUpState).
+// reference <ID>/F<n>), closure }; `citing`: [{ id, status, state, branches, doneAt }] (see followUpState).
 export function closeRefusal(followUp, citing) {
   const { state, by } = followUpState(followUp, citing)
   if (state === 'open') {
@@ -226,9 +248,12 @@ export function closeRefusal(followUp, citing) {
     const closer = citing.find((item) => item.status === 'done')
     return `${followUp.id} est déjà fermée par ${closer.id} (done le ${closer.doneAt}).`
   }
-  const names = by.map(({ id, branches }) => `${id} (${branches.length ? branches.join(', ') : 'ici'})`).join(', ')
   const [these, its] = by.length > 1 ? ['ces chantiers', 'leur'] : ['ce chantier', 'son']
-  return `${followUp.id} est en cours : citée par ${names}. Abandonne ${these} ou retire la référence de ${its} ${RELATION_FIELDS.origin} pour l’écarter.`
+  const remedy = OVER_ELSEWHERE.includes(state)
+    ? 'Elle se fermera à la fusion ou à la mise à jour de la branche.'
+    : `Abandonne ${these} ou retire la référence de ${its} ${RELATION_FIELDS.origin} pour l’écarter.`
+
+  return `${followUp.id} est reprise par ${citersText(by)}. ${remedy}`
 }
 
 // Why a report cannot close its work item, as a list (null: no report). Pure: the caller prefixes the
@@ -290,31 +315,35 @@ export function reportCloseProblems(reportText, vocabulary = VOCABULARY) {
 }
 
 // State of a follow-up: `closed` by a closing line, else by a citing work item done in the current tree;
-// `in-progress` when a citing work item is neither done nor abandoned (status null: only on other
-// branches), all listed in `by`; otherwise `open`. `citing` items: { id, status, branches }.
+// otherwise the most advanced state of the citing work items that resume it, all listed in `by`, or
+// `open` when none does. An abandoned work item resumes nothing, nor does one without state (no shown
+// version). `citing` items: { id, status (in the tree where the follow-ups are judged), state (the one of
+// the overview), branches }.
 export function followUpState(followUp, citing) {
   if (followUp.closure || citing.some((item) => item.status === 'done')) {
     return { state: 'closed', by: [] }
   }
   const by = citing
-    .filter((item) => item.status !== 'abandoned')
-    .map((item) => ({ id: item.id, branches: item.branches }))
-  return by.length ? { state: 'in-progress', by } : { state: 'open', by: [] }
+    .filter(({ state }) => CITER_STATES.includes(state))
+    .map(({ id, state, branches }) => ({ id, state, branches }))
+  const mostAdvanced = CITER_STATES.findLast((state) => by.some((citer) => citer.state === state))
+
+  return { state: mostAdvanced ?? 'open', by }
 }
 
 const numberOf = (id) => Number(/(\d+)$/.exec(id)?.[1] ?? 0)
 
-// The citers { id, status, branches } of the follow-up `followUpId` of the work item `origin`.
+// The citers { id, status, state, branches } of the follow-up `followUpId` of the work item `origin`.
 export function citersOf(citers, origin, followUpId) {
   return citers
     .filter(({ references }) => references.some(([id, number]) => id === origin && number === followUpId))
-    .map(({ id, status, branches }) => ({ id, status, branches }))
+    .map(({ id, status, state, branches }) => ({ id, status, state, branches }))
 }
 
-// Open and in-progress follow-ups of the done work items. `origins`: [{ id, doneAt, reportText,
+// Follow-ups not closed (open or resumed) of the done work items. `origins`: [{ id, doneAt, reportText,
 // vocabulary (the one of the report) }];
-// `citers`: [{ id, status, branches, references: [[origin id, follow-up id]] }] (`branches` is empty
-// for a citer of the current tree). Sorted by closing date of the origin, work item number, follow-up
+// `citers`: [{ id, status, state, branches, references: [[origin id, follow-up id]] }] (`branches` is
+// empty for a citer of the current tree). Sorted by closing date of the origin, work item number, follow-up
 // number. Entries: { id, origin, text, state, closedAt, by, malformed (malformed closing lines) }.
 export function openFollowUps(origins, citers) {
   const entries = origins.flatMap(({ id: origin, doneAt, reportText, vocabulary }) => parseFollowUps(reportText, vocabulary).flatMap((followUp) => {
@@ -337,9 +366,9 @@ export function followUpJson({ id, origin, text, state, closedAt, by }) {
 
 // Text lines of a follow-up, in French.
 export function followUpLines(entry) {
-  const state = entry.state === 'open' ? 'ouverte' : 'en cours'
-  const by = entry.by.map(({ id, branches }) => `${id} (${branches.length ? branches.join(', ') : 'ici'})`).join(', ')
-  const lines = [`${entry.id} : ${entry.text} [${state}, bilan clos le ${entry.closedAt}]${by ? ` : ${by}` : ''}`]
-  entry.malformed.forEach((text) => lines.push(`  ${entry.id} : fermeture mal formée « ${text} », la suite reste ${state}.`))
+  const state = stateWord(entry.state)
+  const by = entry.by.length ? ` : reprise par ${citersText(entry.by)}` : ''
+  const lines = [`${entry.id} : ${entry.text} [${state}, bilan clos le ${entry.closedAt}]${by}`]
+  entry.malformed.forEach((text) => lines.push(`  ${entry.id} : fermeture mal formée « ${text} », sans effet sur la suite.`))
   return lines
 }

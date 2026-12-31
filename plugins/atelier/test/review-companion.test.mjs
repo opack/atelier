@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict'
-import { appendFileSync, readFileSync } from 'node:fs'
-import { writeFileSync } from 'node:fs'
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { parseFrontMatter } from '../lib/common.mjs'
-import { setFrontMatterValues } from '../lib/common.mjs'
-import { atelierRun, commit, commitFiles, git, headOf, makeRepository, pointTo, specData, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
-import { clientWithDecoys, companionRepository, configDirectory, hookIn, inClient, statusOf, writeRegistry } from './helpers-companion.mjs'
-import { planOf, slicesSection } from './helpers.mjs'
-import { commitInCompanion, onBranch, PLACES, seed } from './helpers-companion.mjs'
+import { parseFrontMatter, setFrontMatterValues } from '../lib/common.mjs'
+import { atelierRun, commit, commitFiles, git, headOf, makeRepository, planOf, pointTo, slicesSection, specData, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
+import { clientWithDecoys, commitInCompanion, companionRepository, configDirectory, hookIn, inClient, onBranch, PLACES, seed, statusOf, writeRegistry } from './helpers-companion.mjs'
 
 // The review of a work item in a companion (FEAT-52, slice 6): `set-reviewed` records the commit of
 // the companion next to the reviewed commit of the project, and an amendment committed in the
@@ -86,7 +82,7 @@ describe('review in a companion', () => {
     const { configDir, companion, project } = reviewableClient()
     // With an amendment entry, so that only the reserved field can explain the refusal.
     const entry = { old_string: '- 2026-12-01 : première entrée\n', new_string: '- 2026-12-01 : première entrée\n- 2026-12-03 : revue\n' }
-    const field = { old_string: 'tdd: no', new_string: 'tdd: no\nreviewed_companion_commit: abc1234' }
+    const field = { old_string: 'slice_tdd: no', new_string: 'slice_tdd: no\nreviewed_companion_commit: abc1234' }
     const decision = (edits) => {
       const run = hookIn(project, configDir, 'hook-guard', { cwd: project, tool_name: 'MultiEdit', tool_input: { file_path: specPathOf(companion), edits } })
       assert.equal(run.status, 0, run.stderr)

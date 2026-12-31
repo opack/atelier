@@ -73,7 +73,6 @@ Dans cet ordre : type (§2), titre, parent, branche à créer ou à garder, **pu
 7. Dossier : `<workItemsDirectory>/<ID>-<slug>/` (`workItemsDirectory` lu dans `atelier status --json`).
 8. Spec : `atelier template spec-<type en minuscules>` ; remplace `{{ID}}`, `{{TITLE}}`, `{{DATE}}` (AAAA-MM-JJ) et écris `spec.md`. La spec sort dans la langue du projet : ne pose pas de question ; seulement si l'utilisateur demande explicitement une autre langue pour ce chantier, ajoute `--language <fr|en>`.
 9. **Rattacher** : une fois la spec écrite, lance `atelier use <ID>` : il rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec ; le chantier est neuf, `branch:` est vide). Si `use` refuse, arrête-toi et rapporte le message. Un chantier neuf n'a pas de bascule à faire : si `use` rend des actions git (`{ id, actions }` avec `--json`, ou des commandes à lancer), ne les lance pas, rapporte-le comme une erreur et arrête-toi. Rapporte aussi ses avertissements. La spec est commitée et poussée au §7 (Fin) (`branch:` y est déjà écrit). Un conteneur éphémère perd ce qui n'est pas poussé, quelle que soit la branche : chaque retouche de la spec après le §7 est commitée, puis poussée selon les mêmes règles (après un retour, sur la branche du chantier seulement, voir §7).
-10. **Supervision** (hors EPIC, qui n'a pas de champ `supervision`) : relance `atelier status --json` après `atelier use`. Si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; la valeur du champ `supervision:` de la spec, en brouillon) ; recommande `full` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé. Sinon, écris ce niveau, le défaut du projet (`full` si le projet n'en déclare pas), dans le champ `supervision:` de la spec, sans poser de question. Il reste visible et modifiable en brouillon ; `/atelier:sign` l'annonce et le fige.
 
 ## 4. Remplir la spec
 
@@ -91,9 +90,9 @@ Puis, **section par section**, pose des questions **uniquement** quand une secti
 - contredite par le code ;
 - marquée « N/A » sans raison.
 
-**Relations** (en-tête, préfixe `rel_`, un identifiant ou plusieurs séparés par des virgules) : `rel_parent` (l'EPIC auquel le chantier appartient, un seul), `rel_depends_on` (chantiers à livrer avant celui-ci), `rel_origin` (le chantier dont il découle : SPIKE, régression, suite d'un bilan), `rel_replaces` (chantier abandonné qu'il reprend). Le lien se déclare chez l'enfant seulement. Ne pose une question sur les relations que si le contexte en suggère une (un EPIC ouvert sur le sujet, un SPIKE cité, un chantier prérequis), sauf le parent quand un EPIC à branche d'intégration est ouvert : il a déjà été demandé au §3, avant la branche. Un EPIC peut avoir un EPIC pour parent : au-delà de deux niveaux d'imbrication, mets en garde (découpage sans doute trop fin).
+**Relations** (en-tête, préfixe `rel_`, un identifiant ou plusieurs séparés par des virgules) : `rel_parent` (l'EPIC auquel le chantier appartient, un seul), `rel_depends_on` (chantiers à clore avant celui-ci), `rel_origin` (le chantier dont il découle : SPIKE, régression, suite d'un bilan), `rel_replaces` (chantier abandonné qu'il reprend). Le lien se déclare chez l'enfant seulement. Ne pose une question sur les relations que si le contexte en suggère une (un EPIC ouvert sur le sujet, un SPIKE cité, un chantier prérequis), sauf le parent quand un EPIC à branche d'intégration est ouvert : il a déjà été demandé au §3, avant la branche. Un EPIC peut avoir un EPIC pour parent : au-delà de deux niveaux d'imbrication, mets en garde (découpage sans doute trop fin).
 
-Au cadrage, lance `atelier follow-ups` : il liste les suites des bilans (« Suites », identifiants `F1`, `F2`…) des chantiers `done`. N'en retiens que les suites ouvertes : une suite en cours est déjà traitée par le chantier indiqué. Quand le nouveau chantier en traite une, propose `rel_origin: <ID>/Fn` (par exemple `rel_origin: FIX-22/F1`) : la suite se ferme alors automatiquement à la clôture du chantier. Si la commande échoue (ou est introuvable), poursuis sans proposition et signale-le à l'utilisateur.
+Au cadrage, lance `atelier follow-ups` : il liste les suites des bilans (« Suites », identifiants `F1`, `F2`…) des chantiers `done`. N'en retiens que les suites ouvertes : une suite reprise l'est déjà par le chantier indiqué. Quand le nouveau chantier en traite une, propose `rel_origin: <ID>/Fn` (par exemple `rel_origin: FIX-22/F1`) : la suite se ferme alors automatiquement à la clôture du chantier. Si la commande échoue (ou est introuvable), poursuis sans proposition et signale-le à l'utilisateur.
 
 Au cadrage aussi, lance `atelier adr list` (les ADR en vigueur) et ouvre ceux qui touchent au sujet. Si la spec en contredit un, dis-le à l'utilisateur : soit la spec change, soit un nouvel ADR le remplace. Si une décision qui s'impose aux chantiers suivants se prend au cadrage, crée l'ADR par la recette de `/atelier:plan` §5 étape 4 (`atelier adr new` en réserve le numéro ; ses codes 3 et 5 se rapportent sans bloquer), ligne `- Portée : projet, ADR NNNN` dans l'entrée de `decisions.md` (créé depuis `atelier template decisions` s'il manque), et signale-le à l'utilisateur ; l'ADR reste proposé jusqu'à `/atelier:adr NNNN`, à faire avant la clôture. Si `atelier adr list` échoue, poursuis et signale-le.
 
@@ -107,32 +106,13 @@ Règles d'écriture :
 - Laisse les commentaires du template en place : ils guident les relectures suivantes.
 - Ne tranche pas le périmètre à la place de l'utilisateur : propose, il décide.
 
-## 5. Décider : TDD ou pas ?
-
-Cette décision appartient à l'utilisateur : **pose toujours la question**, même si tout le reste de la spec est complet, sauf s'il y a déjà répondu (champ `tdd` renseigné ou réponse explicite dans la conversation). Exception : un `SPIKE`, voir plus bas.
-
-Formule-la avec ta recommandation, en une ou deux lignes : « Faut-il mener ce chantier en TDD (tests écrits, commités et figés avant l'implémentation) ? Je recommande oui / non, parce que … ».
-
-Repères pour recommander :
-- **Oui** quand le comportement se décrit en paires entrée / sortie vérifiables : logique métier, calculs, règles d'autorisation, transformations de données, bug reproductible, refactor d'un code sensible.
-- **Non** quand un test coûterait plus qu'il ne protège : configuration, montée de version, changement de texte ou de mise en page, prototype, exploration, câblage trivial déjà couvert ailleurs.
-- Par défaut selon le type : `FEAT`, `FIX`, `REF` → plutôt oui ; `TEC` → plutôt non. Le contenu du chantier prime sur le type.
-
-« Non » ne veut pas dire « aucun test » : des tests peuvent être ajoutés là où ils ont de la valeur, simplement sans phase imposée. Pas de test pour le principe.
-
-Ce `tdd` du chantier est la valeur par défaut des tranches : le plan le déclare pour chaque tranche (ligne « TDD » de son tableau : oui ou non).
-
-Enregistre la réponse : `atelier set-tdd yes` ou `atelier set-tdd no [raison]`.
-
-**SPIKE** : ne pose pas la question, le template porte `tdd: no` (son code est jetable). Dis seulement que `tdd: yes` reste possible : le chantier suit alors le process complet (tranches, gel des tests, revues), et l'utilisateur le demande par `atelier set-tdd yes`.
-
-**EPIC** : ne pose pas la question. Un EPIC n'implémente rien, il est toujours en `tdd: no` (déjà dans son template ; `atelier set-tdd yes` est refusé).
-
-## 6. Vérifier
+## 5. Vérifier
 
 Lance `atelier check-spec "<workItemsDirectory>/<ID>-<slug>/spec.md"`. Il vérifie aussi les relations (identifiants connus dans les branches, parent unique et EPIC non clos, ni auto-référence ni cycle). Tant qu'il reste des points, traite-les avec l'utilisateur ou note ceux qu'il choisit de laisser pour plus tard.
 
-**Choisir le lot** (enfant d'EPIC seulement : la spec porte `rel_parent`). Pars de la ligne « Avertissement : … » de `atelier check-spec`, qui nomme l'EPIC et propose `atelier epic-lot` quand l'enfant n'est dans aucun lot, ou du `rel_parent` de la spec. `/atelier:sign` et `/atelier:amend` reprennent cette procédure quand `atelier check-spec` avertit. Si l'avertissement dit que le plan de l'EPIC est à corriger, dis-le seulement, sans rien écrire.
+## 6. Choisir le lot
+
+Pour un enfant d'EPIC seulement (la spec porte `rel_parent`). Pars de la ligne « Avertissement : … » de `atelier check-spec`, qui nomme l'EPIC et propose `atelier epic-lot` quand l'enfant n'est dans aucun lot, ou du `rel_parent` de la spec. `/atelier:sign` et `/atelier:amend` reprennent cette procédure quand `atelier check-spec` avertit. Si l'avertissement dit que le plan de l'EPIC est à corriger, dis-le seulement, sans rien écrire.
    - Lance `atelier epic-lot --json <ID>` : il rend `{ epic, workItem, lots[{order,text,workItems}], inLot, replacedLots[{id,order}], elsewhere[{id,branches}] }`. S'il refuse (pas de plan d'EPIC dans l'arbre courant, EPIC clos, plan à problèmes, parent qui n'est pas un EPIC…), rapporte son message et continue sans rien écrire au plan. Si `inLot` n'est pas nul, l'enfant est déjà inscrit : rien à faire.
    - **Concordance d'objectif** (ADR 0030) : ne propose que les lots dont l'objectif concorde avec celui du chantier (même intention, même si la formulation diffère), chacun avec la raison en une phrase ; jamais « le moins mauvais ». Signale les chantiers déjà inscrits dans un lot : un lot occupé reste choisissable, plusieurs chantiers peuvent réaliser un lot. Si aucun lot ne concorde, propose d'en ajouter un : `atelier epic-lot --add '<objectif du chantier en quelques mots>' <ID>` (objectif sans `|` ni saut de ligne ; une apostrophe s'y écrit `'\''`). Tu proposes, l'utilisateur décide : l'enfant ne reste jamais hors du plan, mais rien n'est écrit sans son choix.
    - **Reprise** : quand `replacedLots` n'est pas vide, dis que ce lot contient un chantier que celui-ci remplace (`rel_replaces`) et que le choisir met le chantier à la place de l'ancien. La reprise n'agit que dans ce lot : choisi pour un autre lot, le chantier y est ajouté et l'ancien reste dans le sien.

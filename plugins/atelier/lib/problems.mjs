@@ -291,6 +291,7 @@ function formatStale(problem) {
 // written (the overview page takes them from here).
 export const PROBLEMS_WARNING_TEXTS = {
   'invalid-stale-days': (warning) => `Attention : staleDays ${JSON.stringify(warning.value)} ignoré : un entier strictement positif est attendu.`,
+  'invalid-history-days': (warning) => `Attention : historyDays ${JSON.stringify(warning.value)} ignoré : un entier strictement positif est attendu.`,
   'worktree-other-volume': () => 'Attention : un worktree sur un autre volume que la racine du dépôt des documents n’est pas examiné : son débrayage n’est pas signalé.',
   'no-reference-branch': () => 'Attention : branche de référence introuvable : les plans d’EPIC qui s’y lisent ne sont pas vérifiés.',
 }

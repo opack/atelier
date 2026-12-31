@@ -179,23 +179,6 @@ describe('check-plan on the form of the plan', () => {
     assertAccepted([['deux tranches', slicesSection([coveringSlice, { tdd: 'no' }], { workItemReview })]])
   })
 
-  it('refuse un champ « Agent » dans le plan d’un SPIKE sans TDD, pas d’un SPIKE en TDD [FEAT-134 AC-5]', () => {
-    const agents = { implementer: { model: 'opus' } }
-    const slices = [{ ...coveringSlice, tdd: 'no' }, { tdd: 'no' }]
-    const configuredSlice = slicesSection([slices[0], { tdd: 'no', agents }])
-    const configuredReview = slicesSection(slices, { workItemReview: agents })
-
-    const withoutTdd = planChecker({ id: 'SPIKE-40', tdd: 'no' })
-    assertRefused([
-      ['choix d’une tranche', configuredSlice, [/tranche 2/i, /Agent/, /SPIKE/]],
-      ['choix de la revue du chantier', configuredReview, [/Revue du chantier/, /Agent/, /SPIKE/]],
-    ], withoutTdd)
-    assertAccepted([['sans choix', slicesSection(slices)]], withoutTdd)
-
-    const withTdd = planChecker({ id: 'SPIKE-40', tdd: 'yes' })
-    assertAccepted([['choix d’une tranche', configuredSlice], ['choix de la revue du chantier', configuredReview]], withTdd)
-  })
-
   it('accepte tous les champs et toutes les valeurs admis, quelle que soit leur écriture, et n’importe quel texte libre [FEAT-134 AC-3, AC-4]', () => {
     const agents = {
       implementer: { model: 'fable', effort: 'high', detail: 'cœur de la règle' },
@@ -215,7 +198,8 @@ describe('check-plan on the form of the plan', () => {
       ['tel quel', plan],
       ['en CRLF', plan.replaceAll('\n', '\r\n')],
       ['sans accents graves', plan.replaceAll(/^\| Agent .*$/gm, (row) => row.replaceAll('`', ''))],
-      ['en majuscules', plan.replaceAll(/^\|.*$/gm, (row) => row.toUpperCase())],
+      // A level is the only value whose case counts.
+      ['en majuscules', plan.replaceAll(/^\|.*$/gm, (row) => row.toUpperCase().replace(/\b(?:FULL|LIGHT|MINIMAL)\b/g, (level) => level.toLowerCase()))],
       ['en minuscules', plan.replaceAll(/^\|.*$/gm, (row) => row.toLowerCase())],
       ['colonnes serrées', plan.replaceAll(/^\|.*$/gm, (row) => row.replaceAll(/ *\| */g, '|'))],
       ['effort avant le modèle', plan.replace('`fable` / `high`', '`high` / `fable`')],

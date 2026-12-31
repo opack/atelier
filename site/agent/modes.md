@@ -24,7 +24,9 @@ Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du 
 
 Quand le plan écarte une option réglée à une autre valeur, un avertissement nomme l’option et les deux valeurs.
 
-Le plan ne règle rien pour `planner`, `spec-critic` et `step-runner`. Il n’intervient pas non plus sans chantier actif, sans plan, pour un EPIC, pour un `SPIKE` sans TDD ni pour une tranche absente du plan. Dans un chantier à tranche unique, les choix de la tranche 1 s’appliquent. L’autopilot en profite sans réglage : ses étapes lancent les mêmes commandes.
+Le plan ne règle rien pour `planner`, `spec-critic` et `step-runner`. Il n’intervient pas non plus sans chantier actif, sans plan, pour un EPIC ni pour une tranche absente du plan. Dans un chantier à tranche unique, les choix de la tranche 1 s’appliquent. L’autopilot en profite sans réglage : ses étapes lancent les mêmes commandes.
+
+Pour un changement microscopique, `/atelier:plan` recommande au `planner` un effort faible, qui tient lieu de valeur recommandée : l’argument et l’option restent prioritaires ([Conception](../cycle/conception#niveau-souhaite)).
 
 Dans `/atelier:build`, l’argument ne règle qu’`implementer` : `overfit-checker` suit le plan, l’option ou la valeur recommandée. De même `test-reviewer` et `test-writer` n’ont pas d’argument : celui de `/atelier:write-tests` est la raison d’une réouverture, pas un réglage. `step-runner` ne se règle que par ses options (`step_runner_model`, `step_runner_effort`) : `/atelier:autopilot` n’accepte que `stop`. Quand l’imbrication des sous-agents est coupée, l’autopilot n’utilise pas `step-runner` : voir [le mode direct](./autopilot#le-mode-direct).
 

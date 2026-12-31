@@ -67,21 +67,21 @@ describe('atelier decisions: a contested entry', () => {
     }
   })
 
-  it('la revue du chantier et les tranches groupées d’un chantier signé sans TDD se contestent aussi par leur référence [FEAT-82 AC-13]', () => {
+  it('la revue du chantier et les tranches d’un chantier sans TDD se contestent aussi par leur référence [FEAT-82 AC-13]', () => {
     const directory = decisionsRepository({
       signed: false,
       drafted: { 'plan.md': planOfSlices([withoutTdd(), withoutTdd()]) },
     })
-    setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', tdd: 'no', slice_tdd: 'no' })
+    setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'no' })
     commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n', 'test/one.test.mjs': 'ligne a\nligne b\n' }, 'feat: one')
     setHeader(directory, ID, { slice: '2', slice_base: headOf(directory), slice_tdd: 'no' })
     commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat: two')
     setHeader(directory, ID, { slice: 'work-item', last_slice: '2', slice_base: headOf(directory), slice_tdd: '' })
     commitFiles(directory, { 'test/one.test.mjs': 'ligne a\n' }, 'fix: review')
-    const references = ['revue du chantier', 'TDD écarté à la signature : tranches 1, 2']
+    const references = ['revue du chantier', 'tranche 1', 'tranche 2']
     assert.deepEqual(decisionsOf(directory).entries.map((entry) => entry.reference), references)
     commitDocuments(directory, 5, { 'review.md': reviewOf({ discuss: references.map((reference, index) => [`RD${index + 1}. Contestation de ${reference} : à refaire`, 'corrigé (aaa1111)']) }) })
-    assert.deepEqual(decisionsOf(directory).entries.map((entry) => [entry.reference, entry.contestedBy]), [[references[0], ['RD1']], [references[1], ['RD2']]])
+    assert.deepEqual(decisionsOf(directory).entries.map((entry) => [entry.reference, entry.contestedBy]), references.map((reference, index) => [reference, [`RD${index + 1}`]]))
   })
 
   it('une contestation compte dès qu’elle est écrite, avant son traitement ; reprise, elle n’est citée qu’une fois, et une seconde s’y ajoute [FEAT-82 AC-13]', () => {

@@ -1,102 +1,50 @@
-// Sort, search, filters and followed links of the tables of the overview page; `normalize` is also used by
-// the CLI. No import: the page embeds these functions as text (String(fn)), so each one stands alone, without
-// free variables.
+// The live tables of the overview page: sort, filters, search and followed links. No import: the page embeds these
+// functions as text (String(fn)), so each one stands alone, without free variables.
 
-// `text` as it is compared: without accents, case or surrounding spaces.
-export function normalize(text) {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim()
-}
-
-// Whether each word of `query` starts a word of `text`, in any order; true when `query` has no word.
-// Every character other than a letter or a digit separates two words. `normalize` is the function above.
-export function matchesWords(text, query, normalize) {
-  const separator = /[^\p{L}\p{N}]+/u
-  const wordsOf = (value) => normalize(value).split(separator).filter((word) => word !== '')
-
-  const textWords = wordsOf(text)
-  return wordsOf(query).every((typed) => textWords.some((word) => word.startsWith(typed)))
-}
-
-// The sort that a click on the header of `column` gives, after `sort`: ascending, descending, then null,
-// the default order. A sort is { column, direction }, `direction` being a value of `aria-sort`.
-export function nextSort(sort, column) {
-  if (sort?.column !== column) {
-    return { column, direction: 'ascending' }
-  }
-  if (sort.direction === 'ascending') {
-    return { column, direction: 'descending' }
-  }
-  return null
-}
-
-// A new list of the rows { position, values } in the order of `sort`; null gives the default order, the one
-// of `position`. The values of a column are numbers or texts, or null for an empty cell; the numbers inside
-// texts are compared as numbers. Empty cells stay last in both directions, and equal rows keep the default
-// order.
-export function sortRows(rows, sort) {
-  const byPosition = (a, b) => a.position - b.position
-
-  function byColumn(a, b) {
-    const first = a.values[sort.column]
-    const second = b.values[sort.column]
-    if (first === null || second === null) {
-      return (first === null) - (second === null) || byPosition(a, b)
-    }
-
-    const ascendingOrder = typeof first === 'number'
-      ? first - second
-      : first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true })
-    const order = sort.direction === 'descending' ? -ascendingOrder : ascendingOrder
-    return order || byPosition(a, b)
-  }
-
-  return [...rows].sort(sort ? byColumn : byPosition)
-}
-
-// Whether a row { filterValues, searchedText, closed } is shown by `display` { filters, query, closedShown }.
-// `filterValues` gives the list of values of the row by filter; a filter whose value is '' filters nothing.
-// A closed row is hidden unless the closed ones are shown, a state is chosen or words are searched.
-// `helpers`: { matchesWords, normalize }, the functions above.
-export function isRowShown(row, display, helpers) {
-  const { filters, query, closedShown } = display
-
-  const searchesWords = /[\p{L}\p{N}]/u.test(query)
-  const hiddenAsClosed = row.closed && !closedShown && !filters.state && !searchesWords
-  if (hiddenAsClosed) {
-    return false
-  }
-
-  const passesFilters = Object.entries(filters).every(([key, value]) => value === '' || row.filterValues[key].includes(value))
-  return passesFilters && helpers.matchesWords(row.searchedText, query, helpers.normalize)
-}
-
-// Brings to life the table inside `element` (`[data-table]`): sort by the headers `[data-column]`, lists
-// `[data-filter]`, search `[data-search]`, counters `[data-counter]` (named after a filter), and the buttons
-// `[data-show-closed]` and `[data-reset]`. A table may have no counter and no `[data-show-closed]`. The
-// filter bar `[data-filters]` and the buttons, inactive without this script, are activated. A link to a row
-// of the table (`#` and its id), from anywhere in the document or from the address of the page, shows the
-// row, brings it to the screen and gives it the class `reached`. `helpers`: the functions exported by this
-// module.
+// Brings to life the table inside `element` (`[data-table]`): sort by the buttons `[data-sort]` of the headers
+// `[data-column]`, counters `[data-counter]` (named after their filter), fields `[data-work-item-field]` (their
+// `data-field` naming what they ask: the rows list it under that name in `data-named`), search
+// `[data-search]` and buttons `[data-reset]` and `[data-clear-sorts]`. A table may have no counter, field, search
+// nor `[data-reset]`. A filled field shows its cross `[data-clear]` and, in a header, marks the filter button of
+// its column. The button `[data-reset]` clears what filters above the table (counters, search, fields outside the
+// headers); `[data-clear-sorts]`, the sort and the fields of the headers. Each one is only shown when there is
+// something to clear. Each counter gives the number of rows that it would show. A `change` sent from a row has its
+// values read again; the row moves only if what the table is sorted by changed, and the control that sent the
+// event keeps the focus. The filter bar `[data-filters]` and the buttons, inactive without this script, are
+// activated. The counter `[data-opening]`, if any, is chosen when the table starts; it and the other counters
+// of its group `[data-gathering]` replace each other. A link to a row of the table (`#` and its id), from
+// anywhere in the document or from the address of the page, shows the row, brings it to the screen and gives it
+// the class `reached`. `helpers`: the functions exported by overview-rows-script.mjs.
 export function startTable(element, helpers) {
   const headers = [...element.querySelectorAll('[data-column]')]
-  const selects = [...element.querySelectorAll('[data-filter]')]
   const counters = [...element.querySelectorAll('[data-counter]')]
   const searchField = element.querySelector('[data-search]')
-  const closedButton = element.querySelector('[data-show-closed]')
+  const fields = [...element.querySelectorAll('[data-work-item-field]')]
+  const headerFields = [...element.querySelectorAll('[data-column-filter] [data-work-item-field]')]
+  // What filters above the table.
+  const controlsAbove = [searchField, ...fields.filter((field) => !headerFields.includes(field))].filter(Boolean)
   const resetButton = element.querySelector('[data-reset]')
+  const clearSortsButton = element.querySelector('[data-clear-sorts]')
   const shownCount = element.querySelector('[data-shown]')
   const noResult = element.querySelector('[data-no-result]')
 
   const columnOf = (header) => header.getAttribute('data-column')
-  const filterKeyOf = (select) => select.getAttribute('data-filter')
+  const counterKeyOf = (counter) => counter.getAttribute('data-counter')
+  const isChosen = (counter) => counter.getAttribute('aria-pressed') === 'true'
+  const choose = (counter, chosen) => counter.setAttribute('aria-pressed', String(chosen))
+  const isOpening = (counter) => counter.hasAttribute('data-opening')
+  const openingCounter = counters.find(isOpening)
+  const filterKeys = counters.map(counterKeyOf)
 
-  // What a cell is sorted by: its rank when it has one, else its text; null when it is empty.
-  function sortValue(cell) {
-    const rank = cell.getAttribute('data-sort-value')
+  // The sort buttons of the headers. Each one gives the order `name`: its column, then its key.
+  const sortButtons = headers.flatMap((header, index) => [...header.querySelectorAll('[data-sort]')].map((button) => {
+    const key = button.getAttribute('data-sort')
+    return { button, header, index, key, name: columnOf(header) + '/' + key }
+  }))
+
+  // What a cell is sorted by for the key `key`: its rank when it has one, else its text; null when it is empty.
+  function sortValue(cell, key) {
+    const rank = cell.getAttribute('data-sort-' + key)
     if (rank !== null) {
       return rank === '' ? null : Number(rank)
     }
@@ -104,24 +52,35 @@ export function startTable(element, helpers) {
     return text === '' ? null : text
   }
 
-  function readRow(rowElement, position) {
+  function readFilterValues(rowElement) {
+    const valuesOf = (key) => (rowElement.getAttribute('data-filter-' + key) ?? '').split(' ').filter(Boolean)
+
+    return Object.fromEntries(filterKeys.map((key) => [key, valuesOf(key)]))
+  }
+
+  // What the row is sorted by, by order (see `sortButtons`).
+  function readSortValues(rowElement) {
     const cells = [...rowElement.querySelectorAll('td')]
     const values = {}
-    headers.forEach((header, index) => {
-      values[columnOf(header)] = sortValue(cells[index])
-    })
-
-    const filterValues = {}
-    for (const select of selects) {
-      const key = filterKeyOf(select)
-      filterValues[key] = (rowElement.getAttribute('data-filter-' + key) ?? '').split(' ').filter(Boolean)
+    const tieValues = {}
+    for (const { index, key, name } of sortButtons) {
+      values[name] = sortValue(cells[index], key)
+      const tie = cells[index].getAttribute('data-tie-value')
+      tieValues[name] = tie ? Number(tie) : null
     }
 
+    return { values, tieValues }
+  }
+
+  function readRow(rowElement, position) {
+    const cells = [...rowElement.querySelectorAll('td')]
+    const { values, tieValues } = readSortValues(rowElement)
+    const filterValues = readFilterValues(rowElement)
     const searchedCells = cells.filter((cell) => cell.hasAttribute('data-searched'))
     const searchedText = searchedCells.map((cell) => cell.textContent).join(' ')
-    const closed = rowElement.hasAttribute('data-closed')
+    const named = JSON.parse(rowElement.getAttribute('data-named') ?? '{}')
 
-    return { element: rowElement, position, values, filterValues, searchedText, closed }
+    return { element: rowElement, position, values, tieValues, filterValues, searchedText, named }
   }
 
   const rows = [...element.querySelectorAll('[data-row]')].map(readRow)
@@ -129,14 +88,51 @@ export function startTable(element, helpers) {
   const page = element.ownerDocument
   const view = page.defaultView
   let sort = null
-  let closedShown = false
+  // The page may have removed rows that it was written with.
+  element.querySelector('[data-total]').textContent = String(rows.length)
+
+  // What the counters and the fields ask for.
+  function askedDisplay() {
+    const filters = Object.fromEntries(filterKeys.map((key) => [key, []]))
+    for (const counter of counters.filter(isChosen)) {
+      filters[counterKeyOf(counter)].push(counter.value)
+    }
+    const typed = Object.fromEntries(fields.map((field) => [field.getAttribute('data-field'), field.value]))
+
+    return { filters, query: searchField?.value ?? '', typed }
+  }
+
+  // The number of a counter leaves out the choices of its group. At zero it is inactive, unless it is chosen:
+  // it can still be released.
+  function showCount(counter, display) {
+    const filters = { ...display.filters, [counterKeyOf(counter)]: [counter.value] }
+    const count = rows.filter((row) => helpers.isRowShown(row, { ...display, filters }, helpers)).length
+
+    counter.querySelector('[data-badge]').textContent = String(count)
+    counter.setAttribute('data-count', String(count))
+    counter.disabled = count === 0 && !isChosen(counter)
+  }
+
+  // A filled field shows its cross; the filter button of its column is marked, and names what it holds.
+  function markField(field) {
+    field.closest('[data-choices]').querySelector('[data-clear]').hidden = field.value === ''
+
+    const button = field.closest('[data-column-filter]')?.querySelector('[data-filter-button]')
+    if (!button) {
+      return
+    }
+    const name = button.getAttribute('data-name')
+    if (field.value === '') {
+      button.removeAttribute('data-filtering')
+      button.setAttribute('aria-label', name)
+    } else {
+      button.setAttribute('data-filtering', '')
+      button.setAttribute('aria-label', name + ' : ' + field.value)
+    }
+  }
 
   function showRows() {
-    const filters = {}
-    for (const select of selects) {
-      filters[filterKeyOf(select)] = select.value
-    }
-    const display = { filters, query: searchField.value, closedShown }
+    const display = askedDisplay()
 
     let count = 0
     for (const row of rows) {
@@ -148,10 +144,31 @@ export function startTable(element, helpers) {
     noResult.hidden = count > 0
 
     for (const counter of counters) {
-      const pressed = filters[counter.getAttribute('data-counter')] === counter.value
-      counter.setAttribute('aria-pressed', String(pressed))
+      showCount(counter, display)
     }
-    closedButton?.setAttribute('aria-pressed', String(closedShown))
+    for (const field of fields) {
+      markField(field)
+    }
+    // Each button that clears is shown when it has something to clear.
+    if (resetButton) {
+      resetButton.hidden = !controlsAbove.some((control) => control.value !== '') && !counters.some(isChosen)
+    }
+    clearSortsButton.hidden = sort === null && headerFields.every((field) => field.value === '')
+  }
+
+  function readChangedRow(event) {
+    const rowElement = event.target.closest('[data-row]')
+    const changed = rows.find((row) => row.element === rowElement)
+    if (changed) {
+      const sortedValue = changed.values[sort?.column]
+      Object.assign(changed, readSortValues(rowElement), { filterValues: readFilterValues(rowElement) })
+      showRows()
+      if (changed.values[sort?.column] !== sortedValue) {
+        sortBy(sort)
+        // Moving the row takes the focus away from the control that sent the event.
+        event.target.focus({ preventScroll: true })
+      }
+    }
   }
 
   function sortBy(newSort) {
@@ -161,37 +178,69 @@ export function startTable(element, helpers) {
     }
 
     for (const header of headers) {
-      const sorted = sort?.column === columnOf(header)
-      header.setAttribute('aria-sort', sorted ? sort.direction : 'none')
+      header.setAttribute('aria-sort', 'none')
+    }
+    // Only a header with several keys announces on its buttons which one is active.
+    for (const { button, header, name } of sortButtons) {
+      const active = sort?.column === name
+      if (active) {
+        header.setAttribute('aria-sort', sort.direction)
+      }
+      if (button.hasAttribute('aria-pressed')) {
+        button.setAttribute('aria-pressed', String(active))
+      }
+    }
+    showRows()
+  }
+
+  function empty(controls) {
+    for (const control of controls) {
+      control.value = ''
     }
   }
 
-  function clearFilters() {
-    for (const select of selects) {
-      select.value = ''
+  function clearCriteria() {
+    for (const counter of counters) {
+      choose(counter, false)
     }
-    searchField.value = ''
+    empty(controlsAbove)
   }
 
   function reset() {
-    clearFilters()
-    closedShown = false
+    clearCriteria()
+    showRows()
+  }
 
+  // The default order, and the fields of the headers empty; what filters above the table stays.
+  function clearSorts() {
+    empty(headerFields)
     sortBy(null)
-    showRows()
   }
 
-  // A counter chooses its state in the list of the same name, or releases it when it is already chosen.
-  function toggleCounter(counter) {
-    const key = counter.getAttribute('data-counter')
-    const select = selects.find((candidate) => filterKeyOf(candidate) === key)
-    select.value = select.value === counter.value ? '' : counter.value
-    showRows()
+  // The opening counter and those that it gathers, written with it in its group, replace each other.
+  function toggle(counter) {
+    const chosen = !isChosen(counter)
+    choose(counter, chosen)
+    const group = counter.closest('[data-gathering]')
+    if (!chosen || !group) {
+      return
+    }
+    for (const other of group.querySelectorAll('[data-counter]')) {
+      if (other !== counter && (isOpening(counter) || isOpening(other))) {
+        choose(other, false)
+      }
+    }
   }
 
-  function toggleClosed() {
-    closedShown = !closedShown
-    showRows()
+  // Under the filter of the opening counter, chooses the first counter that shows `row`: the opening one, written
+  // first, else that of the value of the row.
+  function chooseCounterShowing(row) {
+    if (!openingCounter) {
+      return
+    }
+    const key = counterKeyOf(openingCounter)
+    const showing = counters.find((counter) => counterKeyOf(counter) === key && row.filterValues[key].includes(counter.value))
+    choose(showing, true)
   }
 
   function highlight(rowElement) {
@@ -209,10 +258,10 @@ export function startTable(element, helpers) {
       return
     }
     if (row.element.hidden) {
-      clearFilters()
-      if (row.closed) {
-        closedShown = true
-      }
+      // The fields of the headers too: the row must be shown.
+      clearCriteria()
+      empty(headerFields)
+      chooseCounterShowing(row)
       showRows()
     }
     highlight(row.element)
@@ -233,28 +282,36 @@ export function startTable(element, helpers) {
     }
   }
 
-  for (const header of headers) {
-    const button = header.querySelector('button')
-    button.addEventListener('click', () => sortBy(helpers.nextSort(sort, columnOf(header))))
+  for (const { button, name } of sortButtons) {
+    button.addEventListener('click', () => sortBy(helpers.nextSort(sort, name)))
     button.disabled = false
   }
   for (const counter of counters) {
-    counter.addEventListener('click', () => toggleCounter(counter))
-    counter.disabled = counter.getAttribute('data-count') === '0'
+    counter.addEventListener('click', () => {
+      toggle(counter)
+      showRows()
+    })
   }
-  for (const select of selects) {
-    select.addEventListener('change', showRows)
+  element.addEventListener('change', readChangedRow)
+  searchField?.addEventListener('input', showRows)
+  for (const field of fields) {
+    field.addEventListener('input', showRows)
   }
-  searchField.addEventListener('input', showRows)
-  closedButton?.addEventListener('click', toggleClosed)
-  resetButton.addEventListener('click', reset)
+  resetButton?.addEventListener('click', reset)
+  clearSortsButton.addEventListener('click', clearSorts)
   // Once ended, the highlight is removed: a row shown again would play it again.
   element.addEventListener('animationend', (event) => event.target.classList.remove('reached'))
   page.addEventListener('click', followLinkToSameAddress)
   view.addEventListener('hashchange', reachAddressedRow)
 
-  element.querySelector('[data-filters]').hidden = false
-  // The browser may have kept the values of the lists and of the search.
+  const filterBar = element.querySelector('[data-filters]')
+  if (filterBar) {
+    filterBar.hidden = false
+  }
+  if (openingCounter) {
+    choose(openingCounter, true)
+  }
+  // The browser may have kept the values of the fields.
   showRows()
   reachAddressedRow()
 }

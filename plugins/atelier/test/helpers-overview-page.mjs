@@ -27,19 +27,21 @@ function workItemOf(id, fields = {}) {
     location: null,
     closed: false,
     awaitingDelivery: false,
+    delivery: null,
     parent: [],
     dependsOn: [],
     origin: [],
     replaces: [],
     createdAt: null,
+    documents: { review: null, report: null },
     ...fields,
   }
 }
 
-// A model of the contract (schemaVersion 3); `fields` replaces the defaults.
+// A model of the contract (schemaVersion 6); `fields` replaces the defaults.
 function modelOf(fields = {}) {
   return {
-    schemaVersion: 3,
+    schemaVersion: 6,
     generatedAt: '2026-12-08T18:30:00.000Z',
     mode: 'project',
     referenceBranch: 'origin/main',
@@ -49,7 +51,7 @@ function modelOf(fields = {}) {
     ready: { ready: [], blocked: [], drafts: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
     followUps: [],
     problems: { duplicates: [], stale: [], bypasses: [], epicPlans: [], staleDays: 14, warnings: [] },
-    history: { since: '2026-11-08T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCount: 0, workItems: [], unattachedBypasses: [] },
+    history: { historyDays: 90, since: '2026-09-09T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCommits: [], workItems: [], unattachedBypasses: [] },
     unavailable: [],
     ...fields,
   }
@@ -96,10 +98,10 @@ function unfolded(html) {
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// The table rows (`<tr>`) of `html` whose visible text names `id` as a whole word.
+// The rows of the tables of `html`, headers left out, whose visible text names `id` as a whole word.
 function rowsNaming(html, id) {
   const word = new RegExp(`(^|[^A-Za-z0-9-])${escapeRegExp(id)}($|[^A-Za-z0-9-])`)
-  return (html.match(/<tr\b[\s\S]*?<\/tr>/gi) ?? []).filter((row) => word.test(visibleText(row)))
+  return (html.match(/<tr\b[\s\S]*?<\/tr>/gi) ?? []).filter((row) => /<td\b/i.test(row) && word.test(visibleText(row)))
 }
 
 // The visible text of the single row of `id` (fails when there is none or more than one).
@@ -109,18 +111,21 @@ function rowText(html, id) {
   return visibleText(rows[0])
 }
 
+// The title of each header of a row: its first text, which its buttons may follow.
+const headerTitles = (rowHtml) => [...rowHtml.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)]
+  .map(([, header]) => header.split(/<[^>]*>/).map(visibleText).find((text) => text !== '') ?? '')
 const cellTexts = (rowHtml) => [...rowHtml.matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((match) => visibleText(match[2]))
 const classesOf = (rowHtml) => (rowHtml.match(/^<tr\b[^>]*\bclass=["']([^"']*)["']/i)?.[1] ?? '').split(/\s+/).filter(Boolean)
 
 // The table of the work items of `html`: { columns, rows: [{ id, classes, cells }], textAbove }, in the
-// order of the page. It is the single table whose first column is « Identifiant » (fails otherwise).
+// order of the page. It is the single table that has a column « Identifiant » (fails otherwise).
 // `cells`: visible text by column. A row that does not fill every column (a message) is left out.
 // `textAbove`: visible text of its section before the table.
 export function workItemsTable(html) {
   const tables = [...html.matchAll(/<table\b[\s\S]*?<\/table>/gi)]
     .map((match) => ({ start: match.index, rowsHtml: match[0].match(/<tr\b[\s\S]*?<\/tr>/gi) ?? [] }))
-    .map(({ start, rowsHtml }) => ({ start, columns: cellTexts(rowsHtml[0] ?? ''), bodyRowsHtml: rowsHtml.slice(1) }))
-    .filter(({ columns }) => columns[0] === 'Identifiant')
+    .map(({ start, rowsHtml }) => ({ start, columns: headerTitles(rowsHtml[0] ?? ''), bodyRowsHtml: rowsHtml.slice(1) }))
+    .filter(({ columns }) => columns.includes('Identifiant'))
   assert.equal(tables.length, 1, `un seul tableau de chantiers attendu, ${tables.length} trouvé(s)`)
 
   const [{ start, columns, bodyRowsHtml }] = tables
@@ -128,7 +133,7 @@ export function workItemsTable(html) {
     .map((rowHtml) => ({ classes: classesOf(rowHtml), texts: cellTexts(rowHtml) }))
     .filter(({ texts }) => texts.length === columns.length)
     .map(({ classes, texts }) => ({
-      id: texts[0],
+      id: texts[columns.indexOf('Identifiant')],
       classes,
       cells: Object.fromEntries(columns.map((column, position) => [column, texts[position]])),
     }))
@@ -160,14 +165,37 @@ function embeddedModel(html) {
 
 export { decodeEntities, embeddedModel, foldedBlocks, modelOf, readyItemOf, rowText, rowsNaming, unfolded, visibleText, workItemOf }
 
-// The `<section>` of `html` whose `<h2>` reads `title` (fails when there is none or more than one).
+// The element of `html` whose start tag, `<tag …>`, is at `start`, whole: with those of the same tag inside it.
+function wholeElementAt(html, start, tag) {
+  let depth = 0
+  for (const { index, 0: sameTag } of html.slice(start).matchAll(new RegExp(`</?${tag}\\b[^>]*>`, 'gi'))) {
+    depth += sameTag.startsWith('</') ? -1 : 1
+    if (depth === 0) {
+      return html.slice(start, start + index + sameTag.length)
+    }
+  }
+  assert.fail(`élément <${tag}> non refermé`)
+}
+
+// The `<section>` of `html` whose `<h2>` reads `title`, with the sections inside it (fails when there is none or
+// more than one).
 function sectionTitled(html, title) {
-  const sections = (html.match(/<section\b[\s\S]*?<\/section>/gi) ?? []).filter((section) => {
+  const starts = [...html.matchAll(/<section\b/gi)].map(({ index }) => index)
+  const sections = starts.map((start) => wholeElementAt(html, start, 'section')).filter((section) => {
     const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)
     return heading && visibleText(heading[1]) === title
   })
   assert.equal(sections.length, 1, `une section « ${title} » attendue, ${sections.length} trouvée(s)`)
   return sections[0]
+}
+
+// The single element of `html` whose start tag has `attribute` (`name="value"`), whole.
+export function elementWith(html, attribute) {
+  const startTags = [...html.matchAll(/<([a-z][\w-]*)\b[^>]*>/gi)].filter(([startTag]) => startTag.includes(` ${attribute}`))
+  assert.equal(startTags.length, 1, `un élément ${attribute} attendu, ${startTags.length} trouvé(s)`)
+
+  const [{ index: start, 1: tag }] = startTags
+  return wholeElementAt(html, start, tag)
 }
 
 // The `<svg>` elements of `html`, whole.
@@ -186,11 +214,12 @@ function pageScripts(html) {
 
 export { pageScripts }
 
-// The visible text of the `<header>` of the page `html` (fails when there is none or more than one).
+// What the page `html` says above its sections, whatever the open tab: empty when it has nothing to say.
 export function headerText(html) {
-  const headers = html.match(/<header\b[\s\S]*?<\/header>/gi) ?? []
-  assert.equal(headers.length, 1, `un en-tête attendu, ${headers.length} trouvé(s)`)
-  return visibleText(headers[0])
+  const main = html.slice(html.search(/<main\b/i))
+  const firstSection = main.search(/<section\b/i)
+  assert.ok(firstSection >= 0, 'aucune section dans la page')
+  return visibleText(main.slice(0, firstSection))
 }
 
 // The warning of a page written without the refs of the remote.

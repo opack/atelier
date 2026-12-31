@@ -23,10 +23,10 @@ function template(name) {
     .replaceAll('{{DATE}}', '2026-11-09')
 }
 
-const signedWorkItem = { id: 'FEAT-12', directory: '/p/docs/work-items/FEAT-12-x', spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' } }, files: ['spec.md'] }
-const draftWorkItem = { ...signedWorkItem, spec: { data: { status: 'draft', type: 'FEAT', tdd: 'yes' } } }
-const implementingWorkItem = { ...signedWorkItem, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes', tests_commit: 'abc1234' } } }
-const signedTec = { ...signedWorkItem, id: 'TEC-3', spec: { data: { status: 'signed', type: 'TEC', tdd: 'no' } } }
+const signedWorkItem = { id: 'FEAT-12', directory: '/p/docs/work-items/FEAT-12-x', spec: { data: { status: 'signed', type: 'FEAT', slice_tdd: 'yes', slice_supervision: 'full' } }, files: ['spec.md'] }
+const draftWorkItem = { ...signedWorkItem, spec: { data: { status: 'draft', type: 'FEAT' } } }
+const implementingWorkItem = { ...signedWorkItem, spec: { data: { ...signedWorkItem.spec.data, tests_commit: 'abc1234' } } }
+const signedTec = { ...signedWorkItem, id: 'TEC-3', spec: { data: { status: 'signed', type: 'TEC', slice_tdd: 'no', slice_supervision: 'full' } } }
 
 function decide(overrides) {
   return decideWrite({ relativePath: 'src/app.ts', toolName: 'Edit', config: DEFAULT_CONFIG, workItem: signedWorkItem, bypass: null, existingSpec: null, ...overrides })
@@ -106,8 +106,19 @@ const completeBodies = {
   EPIC: "## 1. Vision\nUn module de gestion client.\n\n## 2. Pourquoi\nLes clients sont gérés à la main.\n\n## 3. Critères d'acceptation globaux\n- AC-1 : un client se crée et se contacte.\n\n## 4. Cadre\nAPI REST commune.\n\n## 5. Hors périmètre\nFacturation.\n",
 }
 
+// The conduct of the current slice, as `atelier check-plan` writes it in the header of a signed spec: `tdd`, except at
+// the review of the whole work item, and the level `full`. None before the signature nor for an EPIC. `header`: the
+// fields the test gives, which win.
+function sliceConduct({ type, status = 'signed', tdd, header = {} }) {
+  if (status !== 'signed' || type === 'EPIC') return {}
+  return { slice_tdd: header.slice === 'work-item' ? '' : tdd, slice_supervision: 'full' }
+}
+
+// The header fields of a signed work item whose plan `atelier check-plan` has not accepted yet.
+const planNotAccepted = { slice_tdd: '', slice_supervision: '' }
+
 function specText({ id, type = id.split('-')[0], status = 'signed', tdd = 'no', relations = {}, body = completeBodies[type] ?? '' }) {
-  const header = { id, type, title: `Essai ${id}`, status, tdd, ...relations }
+  const header = { id, type, title: `Essai ${id}`, status, ...sliceConduct({ type, status, tdd, header: relations }), ...relations }
   return `---\n${Object.entries(header).map(([key, value]) => `${key}: ${value}`).join('\n')}\n---\n\n# ${id}\n\n${body}`
 }
 
@@ -185,9 +196,10 @@ function assertLine(output, patterns, label = patterns.join(' + ')) {
 const epicPlan = { 'plan.md': '# Plan : EPIC-5\n\n## Lots\n- FEAT-6, FEAT-7\n' }
 
 // A plan whose « Tranches » section has slices numbered `numbers` (a comment, free text and the numbered
-// titles of another section around, which must be ignored), all of them with the TDD `tdd` ('yes' or 'no').
-function planOf(numbers, { tdd = 'yes' } = {}) {
-  const slices = numbers.map((number) => ({ number, criteria: [`AC-${number}`], tdd, text: '1. une étape\n2. une autre' }))
+// titles of another section around, which must be ignored), each declaring `tdd` ('yes' or 'no') and
+// `supervision`.
+function planOf(numbers, { tdd = 'yes', supervision = 'full' } = {}) {
+  const slices = numbers.map((number) => ({ number, criteria: [`AC-${number}`], tdd, supervision, text: '1. une étape\n2. une autre' }))
   const section = slicesSection(slices, { intro: '<!-- ### 1. <tranche>\n### 9. exemple -->' })
   return `# Plan : FEAT-20\n\n## Approche\nTexte.\n\n${section}\n## Risques et points d'attention\n### 8. pas une tranche\n1. un risque\n`
 }
@@ -199,7 +211,7 @@ function slicedWorkItem(data = {}, { type = 'FEAT', tdd = 'yes', plan = planOf([
   return {
     id: `${type}-20`,
     directory: `/p/docs/work-items/${type}-20-x`,
-    spec: { data: { status: 'signed', type, tdd, ...data }, body: '# x\n' },
+    spec: { data: { status: 'signed', type, ...sliceConduct({ type, tdd, header: data }), ...data }, body: '# x\n' },
     files: plan === null ? ['spec.md'] : ['spec.md', 'plan.md'],
     plan,
   }
@@ -279,7 +291,7 @@ function implementedSlice({ slice, tdd = 'yes', plan = planOf([1, 2, 3], { tdd }
     testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
   }
   commitFiles(directory, { 'src/now.mjs': 'export const now = 1\n' }, 'feat: now')
-  setHeader(directory, 'FEAT-20', { slice: String(slice), slice_base: base, ...(testsCommit ? { tests_commit: testsCommit } : {}), ...extra })
+  setHeader(directory, 'FEAT-20', { slice: String(slice), slice_base: base, ...(slice === 'work-item' ? { slice_tdd: '' } : {}), ...(testsCommit ? { tests_commit: testsCommit } : {}), ...extra })
   return { directory, base, testsCommit }
 }
 
@@ -311,7 +323,7 @@ export {
   template,
   signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, decide,
   atelierBin, runCli, environmentChanges, temporaryDirectory, git, commit, makeRepository, atelier,
-  completeBodies, specText, workItemDirectoryOf, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan,
+  completeBodies, planNotAccepted, specText, workItemDirectoryOf, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan,
   planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice,
   reviewTextOf,
 }

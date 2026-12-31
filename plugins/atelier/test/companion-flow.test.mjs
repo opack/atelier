@@ -35,7 +35,7 @@ const SPEC_BODY = [
 
 const PLAN = [
   `# Plan : ${ID}`, '', '## Approche', 'Deux fonctions.', '',
-  slicesSection([{ title: 'Connexion', criteria: ['AC-1'] }, { title: 'Déconnexion', criteria: ['AC-2'] }]),
+  slicesSection([{ title: 'Connexion', criteria: ['AC-1'] }, { title: 'Déconnexion', criteria: ['AC-2'], supervision: 'light' }]),
   "## Risques et points d'attention", '- aucun', '',
 ].join('\n')
 

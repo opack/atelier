@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { cpSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, makeRepository, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, makeRepository, planNotAccepted, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // `atelier list --ready` on real repositories: the reference branch (its remote-tracking ref when
@@ -53,7 +53,7 @@ describe('atelier list --ready on the reference branch', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'FIX-10', status: 'done' })
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft', relations: { rel_depends_on: 'FIX-10' } })
-    writeWorkItem(directory, { id: 'FEAT-4', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-4', status: 'signed', relations: planNotAccepted })
     writeWorkItem(directory, { id: 'TEC-5', status: 'signed', files: PLAN })
     writeWorkItem(directory, { id: 'FIX-6', status: 'done' })
     writeWorkItem(directory, { id: 'FIX-7', status: 'abandoned' })
@@ -103,9 +103,9 @@ describe('atelier list --ready on the reference branch', () => {
       const position = lines.findIndex((line) => line.startsWith('TEC-30 '))
       assert.ok(position >= 0, result.stdout)
       const causes = lines.slice(position + 1).join('\n')
-      assert.match(causes, /^\s+FEAT-32 : livrée mais pas dans la branche de base \(done sur feat\/FEAT-32-x\)$/m)
+      assert.match(causes, /^\s+FEAT-32 : close mais pas dans la branche de base \(done sur feat\/FEAT-32-x\)$/m)
       assert.match(causes, /^\s+FIX-33 : abandonnée$/m)
-      assert.match(causes, /^\s+FEAT-34 : pas livrée \(statut : signed\)$/m)
+      assert.match(causes, /^\s+FEAT-34 : pas close \(statut : signed\)$/m)
       assert.match(causes, /^\s+TEC-99 : introuvable$/m)
       assert.ok(!lines.some((line) => line.startsWith('FEAT-34 ')), 'un chantier commencé n’est pas listé')
     })
@@ -127,7 +127,7 @@ describe('atelier list --ready on the reference branch', () => {
       { cause: 'not-in-base', dependency: 'FEAT-52', status: 'done', branches: [], uncommitted: true },
       { cause: 'not-done', dependency: 'FEAT-55', status: 'draft' },
     ])
-    assert.match(run(directory).stdout, /^\s+FEAT-52 : livrée mais pas dans la branche de base \(done sur le disque, pas commitée\)$/m)
+    assert.match(run(directory).stdout, /^\s+FEAT-52 : close mais pas dans la branche de base \(done sur le disque, pas commitée\)$/m)
   })
 
   it('branche de référence = branche courante sans remote : lue dans l’arbre commité de HEAD, jamais sur le disque [FEAT-86 AC-5]', () => {
@@ -138,7 +138,7 @@ describe('atelier list --ready on the reference branch', () => {
     writeWorkItem(directory, { id: 'FIX-10', status: 'done', files: PLAN })
 
     assert.deepEqual(causesOf(ready(directory), 'FEAT-3'), [{ cause: 'not-in-base', dependency: 'FIX-10', status: 'done', branches: [], uncommitted: true }])
-    assert.match(run(directory).stdout, /^\s+FIX-10 : livrée mais pas dans la branche de base \(done sur le disque, pas commitée\)$/m)
+    assert.match(run(directory).stdout, /^\s+FIX-10 : close mais pas dans la branche de base \(done sur le disque, pas commitée\)$/m)
     commitAll(directory, 'docs(work-items): FIX-10 done')
     assert.deepEqual(ids(draftsWithoutCause(ready(directory))), ['FEAT-3'])
   })
@@ -250,10 +250,10 @@ describe('arguments of atelier list --ready', () => {
 describe('work items delivered in the reference branch, still open in the current tree', () => {
   it('done dans la branche de référence : ni prêt, ni brouillon, ni compté dans les travaux en cours, les autres le restent [FEAT-143 AC-21]', () => {
     const directory = makeRepository('main')
-    writeWorkItem(directory, { id: 'FEAT-3', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-3', status: 'signed', relations: planNotAccepted })
     writeWorkItem(directory, { id: 'FEAT-4', status: 'signed', files: PLAN })
     writeWorkItem(directory, { id: 'TEC-5', status: 'draft' })
-    writeWorkItem(directory, { id: 'FEAT-6', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-6', status: 'signed', relations: planNotAccepted })
     writeWorkItem(directory, { id: 'FEAT-7', status: 'signed', files: PLAN })
     writeWorkItem(directory, { id: 'TEC-8', status: 'draft' })
     commitAll(directory)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { atelierOk, epicPlan, listed, listedIds, makeWorkItemsRepository } from './helpers.mjs'
+import { atelierOk, epicPlan, listed, listedIds, makeWorkItemsRepository, planNotAccepted } from './helpers.mjs'
 
 // `atelier list` on the current tree: default « open » work items, filters, free text, sort.
 
@@ -15,7 +15,7 @@ describe('atelier list: one line per chantier, numeric order', () => {
   const directory = makeWorkItemsRepository({
     main: [
       { id: 'FEAT-30', tdd: 'yes', relations: { title: 'Calibrer les relectures' } },
-      { id: 'FEAT-4', tdd: 'yes', relations: { title: 'Lier les chantiers' } },
+      { id: 'FEAT-4', tdd: 'yes', relations: { ...planNotAccepted, title: 'Lier les chantiers' } },
       { id: 'TEC-2', tdd: 'no', relations: { title: 'Installer le plugin' } },
     ],
   })

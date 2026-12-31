@@ -3,7 +3,7 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { autopilotDecision } from '../lib/autopilot.mjs'
-import { atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, makeWorkItemsRepository, pointTo, setHeader, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, makeWorkItemsRepository, planNotAccepted, pointTo, setHeader, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { adrRepository, adrText } from './helpers-adr.mjs'
 import { clientRepository, clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { facts } from './helpers-autopilot.mjs'
@@ -62,7 +62,7 @@ describe('autopilot: step commands it runs', () => {
   })
 
   it('lance l’étape d’un SPIKE en TDD sur une tranche sans TDD et à sa revue du chantier sans tests figés [FEAT-79 AC-1, AC-5]', () => {
-    const spike = { id: 'SPIKE-4', type: 'SPIKE', tdd: 'yes', testDrivenPhase: 'none', testsCommit: null }
+    const spike = { id: 'SPIKE-4', type: 'SPIKE', testDrivenPhase: 'none', testsCommit: null }
     for (const [label, input, command] of [
       ['tranche « TDD : non »', facts({ workItem: { ...spike, slice: 2, sliceCount: 2, sliceTdd: 'no', codeCommitted: false }, nextCommand: '/atelier:build' }), '/atelier:build'],
       ['revue du chantier sans tests figés', facts({ workItem: { ...spike, slice: 'work-item', sliceCount: 2, sliceTdd: null, codeCommitted: true }, nextCommand: '/atelier:review' }), '/atelier:review'],
@@ -232,7 +232,7 @@ describe('autopilot: proposed ADR', () => {
       ['sans commande désignée', { nextCommand: null }],
       ['chantier clos', { workItem: { status: 'done' }, nextCommand: null }],
       ['EPIC', { workItem: { type: 'EPIC', testDrivenPhase: 'none' } }],
-      ['SPIKE sans TDD', { workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none' }, nextCommand: '/atelier:build' }],
+      ['SPIKE sans TDD', { workItem: { type: 'SPIKE', testDrivenPhase: 'none' }, nextCommand: '/atelier:build' }],
       ['supervision illisible', { workItem: { supervision: null, supervisionProblem: 'illisible' } }],
     ]) {
       const proposedAdrs = ['0047-regle.md', '0012-autre.md', '0047-meme-numero.md']
@@ -275,7 +275,7 @@ describe('autopilot: proposed ADR', () => {
   it('autopilot --json lit le dossier adr/ du chantier dans le compagnon [FEAT-126 AC-1, AC-4]', () => {
     const configDir = configDirectory()
     const companion = companionRepository([])
-    writeWorkItem(companion, { id: 'FEAT-1', tdd: 'yes' })
+    writeWorkItem(companion, { id: 'FEAT-1', tdd: 'yes', relations: planNotAccepted })
     git(companion, 'add', '.')
     commit(companion, 'docs(work-items): [FEAT-1] spec')
     writeProposed(companion, 'FEAT-1', { '0008-regle.md': adrText('0008') })
@@ -291,7 +291,6 @@ describe('autopilot: proposed ADR', () => {
   it('garde la raison des arrêts prioritaires avec un ADR proposé [FEAT-126 AC-6]', () => {
     for (const [label, input, reason] of [
       ['EPIC', toClose({ workItem: { ...reviewed, type: 'EPIC' }, proposedAdrs: several }), 'epic'],
-      ['SPIKE sans TDD', toClose({ workItem: { ...reviewed, type: 'SPIKE', tdd: 'no' }, proposedAdrs: several }), 'spike-without-tdd'],
       ['chantier clos', facts({ workItem: { ...reviewed, status: 'done' }, nextCommand: null, proposedAdrs: several }), 'closed'],
       ['chantier abandonné', facts({ workItem: { ...reviewed, status: 'abandoned' }, nextCommand: null, proposedAdrs: several }), 'closed'],
       ['supervision illisible', toClose({ workItem: { ...reviewed, supervision: null, supervisionProblem: 'illisible' }, proposedAdrs: several }), 'supervision-invalid'],
@@ -310,8 +309,6 @@ describe('autopilot: other stops', () => {
       ['EPIC sans plan', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'] }, nextCommand: '/atelier:plan' }), stop('epic')],
       ['EPIC sans enfant', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null }, nextCommand: '/atelier:new' }), stop('epic')],
       ['EPIC aux enfants ouverts', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null }, nextCommand: null }), stop('epic')],
-      ['SPIKE sans TDD dont la tranche se dit en TDD', facts({ workItem: { id: 'SPIKE-4', type: 'SPIKE', tdd: 'no', sliceTdd: 'yes', testDrivenPhase: 'writing-tests', slice: null, sliceCount: null, files: ['spec.md'] }, nextCommand: '/atelier:write-tests' }), stop('spike-without-tdd')],
-      ['SPIKE sans TDD', facts({ workItem: { id: 'SPIKE-4', type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'], codeCommitted: false }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
       ['chantier sans spec', facts({ workItem: { id: 'FEAT-3', directory: null, title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null, files: [], supervision: null }, nextCommand: '/atelier:new' }), stop('no-spec', '/atelier:new')],
       ['dossier de chantier sans spec', facts({ workItem: { id: 'FEAT-3', directory: '/p/docs/work-items/FEAT-3-x', title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null, files: ['decisions.md'], supervision: null }, nextCommand: '/atelier:new' }), stop('no-spec', '/atelier:new')],
       ['projet non initialisé', { installed: false }, stop('not-installed', '/atelier:init')],
@@ -343,13 +340,11 @@ describe('autopilot: other stops', () => {
       ['EPIC avec un ADR proposé', facts({ workItem: { type: 'EPIC', testDrivenPhase: 'none' }, nextCommand: '/atelier:close', proposedAdrs: adr }), stop('epic')],
       ['chantier clos avec un ADR proposé', facts({ workItem: { status: 'done' }, nextCommand: null, proposedAdrs: adr }), stop('closed')],
       ['EPIC clos', facts({ workItem: { type: 'EPIC', status: 'done', testDrivenPhase: 'none' }, nextCommand: null }), stop('closed')],
-      ['SPIKE sans TDD avec un ADR proposé', facts({ workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null }, nextCommand: '/atelier:build', proposedAdrs: adr }), stop('spike-without-tdd')],
       ['supervision illisible avec un ADR proposé', facts({ workItem: { supervision: null, supervisionProblem: 'illisible' }, proposedAdrs: adr }), stop('supervision-invalid')],
       ['supervision illisible sur un brouillon', facts({ workItem: { status: 'draft', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:sign' }), stop('supervision-invalid')],
-      ['SPIKE sans TDD arrivé à la clôture', facts({ workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null, codeCommitted: true }, nextCommand: '/atelier:close' }), stop('spike-without-tdd')],
       ['EPIC à la supervision illisible', facts({ workItem: { type: 'EPIC', testDrivenPhase: 'none', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:close' }), stop('epic')],
       ['chantier clos à la supervision illisible', facts({ workItem: { status: 'done', supervision: null, supervisionProblem: 'illisible' }, nextCommand: null }), stop('closed')],
-      ['SPIKE sans TDD à la supervision illisible', facts({ workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
+      ['SPIKE sans TDD à la supervision illisible', facts({ workItem: { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:build' }), stop('supervision-invalid')],
       ['brouillon avec un ADR proposé', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign', proposedAdrs: adr }), stop('reserved-command', '/atelier:sign')],
     ]) {
       assertDecision(autopilotDecision(input), expected, label)
@@ -371,12 +366,21 @@ describe('autopilot: other stops', () => {
     assert.equal(decision.fingerprint, null)
   })
 
-  it('autopilot --json lit le tdd de la spec d’un SPIKE : arrêt sans TDD, étape lancée en TDD [FEAT-79 AC-1, AC-5]', () => {
-    assertDecision(autopilotOf(makeSlicedRepository({ id: 'SPIKE-4', tdd: 'no', plan: null })), stop('spike-without-tdd'), 'SPIKE sans TDD')
+  it('autopilot --json suit le TDD de la tranche d’un SPIKE : implémentation sans TDD, écriture des tests en TDD [FEAT-79 AC-1, AC-5]', () => {
+    assertDecision(autopilotOf(makeSlicedRepository({ id: 'SPIKE-4', tdd: 'no', plan: null })), run('/atelier:build'), 'SPIKE sans TDD')
     assertDecision(autopilotOf(makeSlicedRepository({ id: 'SPIKE-4', tdd: 'yes', plan: null })), run('/atelier:write-tests'), 'SPIKE en TDD')
     const slicedWithoutTdd = makeSlicedRepository({ id: 'SPIKE-4', tdd: 'yes', plan: null })
     setHeader(slicedWithoutTdd, 'SPIKE-4', { slice_tdd: 'no' })
     assertDecision(autopilotOf(slicedWithoutTdd), run('/atelier:build'), 'SPIKE en TDD, tranche « TDD : non »')
+  })
+
+  it('mène un SPIKE dont les tranches sont sans TDD comme les autres types, jusqu’à la clôture [FEAT-147 AC-3]', () => {
+    const workItem = { id: 'SPIKE-4', type: 'SPIKE', testDrivenPhase: 'none', slice: 1, sliceCount: 2, sliceTdd: 'no' }
+    for (const command of ['/atelier:plan', '/atelier:build', '/atelier:review']) {
+      assertDecision(autopilotDecision(facts({ workItem, nextCommand: command })), run(command), command)
+    }
+    assertDecision(autopilotDecision(facts({ workItem, nextCommand: '/atelier:close' })), stop('reserved-command', '/atelier:close'), 'clôture')
+    assertDecision(autopilotOf(makeSlicedRepository({ id: 'SPIKE-4', tdd: 'no' })), run('/atelier:build'), 'autopilot --json')
   })
 
   it('autopilot --json sans chantier actif : arrêt no-work-item [FEAT-79 AC-5]', () => {

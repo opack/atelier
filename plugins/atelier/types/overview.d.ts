@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 3
+  schemaVersion: 6
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
@@ -24,8 +24,9 @@ export type OverviewWorkItem = {
   title: string
   status: string
   step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'plan-unreadable' | 'unreadable'
-  // `delivered`: done in the reference branch of a project. `done`: done in the shown version, its
-  // delivery not established. `signed`: signed and not started, not
+  // `delivered`: done in the reference branch of a project; in a companion, done in the shown version
+  // and its `delivery` recorded, proven or with nothing to deliver. `done`: done in the shown version,
+  // its delivery not established. `signed`: signed and not started, not
   // judged: its base is unknown, or it is unreadable.
   state: 'draft' | 'ready' | 'blocked' | 'signed' | 'in-progress' | 'done' | 'delivered' | 'abandoned'
   // Why it cannot start: for a draft and a signed work item not started, EPIC included; else empty.
@@ -38,14 +39,34 @@ export type OverviewWorkItem = {
   branch: string | null
   location: string | null
   closed: boolean
-  // Done in the shown version but not in the reference branch (false without a reference branch).
+  // Done in the shown version but not delivered: in a project, not done in the reference branch (false
+  // without a reference branch); in a companion, its `delivery` not established.
   awaitingDelivery: boolean
+  // In a companion, for a work item done in the shown version; else null, as when no proof was sought.
+  delivery: OverviewDelivery | null
   parent: string[]
   dependsOn: string[]
   origin: string[]
   replaces: string[]
   createdAt: string | null
+  documents: OverviewDocuments
 }
+
+// The review and the report of a work item in the current tree of the repository of the documents, from its
+// root, with `/` as separator; null without the file.
+export type OverviewDocuments = {
+  review: string | null
+  report: string | null
+}
+
+// Delivery to the client, in a companion. `recorded`: written in the spec, `at` being that day.
+// `proven` and `not-proven`: whether git proves that the reviewed code is in the reference branch of the
+// project; `unverifiable`: git cannot answer, `cause` saying why. `nothing-to-deliver`: a SPIKE, or an
+// EPIC without an integration branch.
+export type OverviewDelivery =
+  | { code: 'recorded'; at: string }
+  | { code: 'proven' | 'not-proven' | 'nothing-to-deliver' }
+  | { code: 'unverifiable'; cause: 'commit-not-found' | 'no-reference-branch' | 'incomplete-history' | 'timeout' | 'git-failed' }
 
 // Why the documents of a work item cannot be read: the header value of its spec that atelier does not
 // know. `file`: the spec, from the root of the repository of the documents.
@@ -111,18 +132,21 @@ export type ReadyWarning =
   | { code: 'invalid-epic-priority'; value: unknown }
   | { code: 'unknown-epic'; id: string }
 
-// An open or in-progress follow-up of a done work item's report, as `atelier follow-ups --json`.
+// A follow-up not closed of a done work item's report, as `atelier follow-ups --json`. `state`: `open`
+// when no work item resumes it, else that of the most advanced one of `by`.
 export type OverviewFollowUp = {
   id: string
   origin: string
   text: string
-  state: 'open' | 'in-progress'
+  state: 'open' | 'draft' | 'signed' | 'blocked' | 'ready' | 'in-progress' | 'done' | 'delivered'
   closedAt: string
   by: OverviewFollowUpCiter[]
 }
 
 export type OverviewFollowUpCiter = {
   id: string
+  // As the `state` of its work item; an abandoned one resumes nothing.
+  state: 'draft' | 'signed' | 'blocked' | 'ready' | 'in-progress' | 'done' | 'delivered'
   branches: string[]
 }
 
@@ -175,7 +199,11 @@ export type BypassProblem =
     }
   | { worktree: string; code: 'unreadable' }
 
-export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown } | { code: 'no-reference-branch' } | { code: 'worktree-other-volume' }
+export type ProblemsWarning =
+  | { code: 'invalid-stale-days'; value: unknown }
+  | { code: 'invalid-history-days'; value: unknown }
+  | { code: 'no-reference-branch' }
+  | { code: 'worktree-other-volume' }
 
 // `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
 export type DuplicateProblem =
@@ -193,16 +221,18 @@ export type DuplicateVersion = {
   directory: string
 }
 
-// The actions of the last 30 days (FEAT-90), judged on the commit date, between `since` and `until`
-// (`generatedAt`). `workItems`: those with an action in the window, the most recently active first.
-// `unattachedCount`: commits of the window shown nowhere. `incomplete`: commits are missing from the
-// history. `mergesUnavailable`: why the merges cannot be read, null when they can.
+// The actions of the last `historyDays` days (FEAT-90; 90, replaced by `historyDays` of the configuration),
+// judged on the commit date, between `since` and `until` (`generatedAt`). `workItems`: those with an action in
+// the window, the most recently active first. `unattachedCommits`: commits of the window shown nowhere else,
+// the most recent first. `incomplete`: commits are missing from the history. `mergesUnavailable`: why the
+// merges cannot be read, null when they can.
 export type HistorySection = {
+  historyDays: number
   since: string
   until: string
   incomplete: boolean
   mergesUnavailable: 'no-reference-branch' | null
-  unattachedCount: number
+  unattachedCommits: UnattachedCommit[]
   workItems: HistoryWorkItem[]
   unattachedBypasses: HistoryBypass[]
 }
@@ -223,6 +253,12 @@ export type HistoryCommit = {
   committedAt: string
   author: string
   subject: string
+}
+
+// A commit without a work item. `kind`: the reservation of the number of an ADR, or of a work item that is
+// not known (that of a known one is in its `commits`), a commit with several parents, or any other one.
+export type UnattachedCommit = HistoryCommit & {
+  kind: 'adr-reservation' | 'work-item-reservation' | 'merge' | 'other'
 }
 
 // A human decision. `date`: a day (YYYY-MM-DD) as written in the document, or the full `committedAt`

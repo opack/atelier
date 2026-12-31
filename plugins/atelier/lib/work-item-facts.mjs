@@ -4,7 +4,7 @@
 import { lotsOfPlan } from './epic-lots.mjs'
 import { isEpicHeader } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
-import { headerProblem, isSpikeWithoutTdd, planSliceCount } from './slices.mjs'
+import { headerProblem, planSliceCount } from './slices.mjs'
 import { planForm } from './slices-plan.mjs'
 import { parseAmendments } from './spec.mjs'
 import { isRefreeze } from './tdd.mjs'
@@ -17,10 +17,9 @@ export function unreadableCause(data, specFile) {
 }
 
 // The problems of form (see planForm) that keep the slices of a work item from being read from its
-// plan. An EPIC and a SPIKE without TDD have no slices to read. The status does not count, and the
-// header must be readable.
+// plan. An EPIC has no slices to read. The status does not count, and the header must be readable.
 function planFormProblems(data, planText) {
-  if (isEpicHeader(data) || isSpikeWithoutTdd(data)) {
+  if (isEpicHeader(data)) {
     return []
   }
   return planForm(planText, workItemVocabulary(data)).problems

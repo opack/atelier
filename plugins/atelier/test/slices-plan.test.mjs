@@ -29,6 +29,7 @@ const PLAN = [
   '|-------------------------|------------------|------------------------------|',
   '| AC couverts             | AC-1, AC-27      | la règle d’AC-9 vient après  |',
   '| TDD                     | oui              |                              |',
+  '| Supervision             | full             |                              |',
   '| Agent `implementer`     | `fable` / `high` | cœur de la règle             |',
   '| Agent `reviewer`        | `opus`           | à relire ligne à ligne       |',
   '| Agent `overfit-checker` | `low`            |                              |', '',
@@ -43,7 +44,8 @@ const PLAN = [
   '<!-- à préciser -->', '',
   '| Champ | Valeur | Détail         |',
   '|-------|--------|----------------|',
-  '| TDD   | non    | relu à l’écran |', '',
+  '| TDD   | non    | relu à l’écran |',
+  '| Supervision | light | textes seuls |', '',
   '```markdown',
   '### 4. Exemple', '',
   '| Champ       | Valeur | Détail |',
@@ -56,6 +58,7 @@ const PLAN = [
   '|-------------|-----------|--------|',
   '| AC couverts | AC-3      |        |',
   '| TDD         | non       |        |',
+  '| Supervision | minimal   |        |',
   '| Livrable    | sans code |        |', '',
   '### Revue du chantier', '',
   '| Champ            | Valeur           | Détail           |',
@@ -180,14 +183,15 @@ describe('reading the slices of the plan', () => {
     assertRead(repeated, { slices: SLICES, reviewAgents: REVIEW_AGENTS })
   })
 
-  const numberCriteriaAndTdd = SLICES.map(({ number, criteria, tdd }) => ({ number, criteria, tdd }))
+  const LEVELS = ['full', 'light', 'minimal']
+  const numberCriteriaAndConduct = SLICES.map(({ number, criteria, tdd }) => ({ number, criteria, tdd, supervision: LEVELS[number - 1] }))
 
   it('lit le numéro, les AC et le TDD de chaque tranche [FIX-20 AC-1]', () => {
-    assert.deepEqual(planSlices(PLAN), numberCriteriaAndTdd)
+    assert.deepEqual(planSlices(PLAN), numberCriteriaAndConduct)
   })
 
   it('lit de même un plan en CRLF [FIX-20 AC-1]', () => {
-    assert.deepEqual(planSlices(inCrlf(PLAN)), numberCriteriaAndTdd)
+    assert.deepEqual(planSlices(inCrlf(PLAN)), numberCriteriaAndConduct)
   })
 
   it('sans plan ou sans section « Tranches », aucune tranche [FIX-20 AC-1]', () => {

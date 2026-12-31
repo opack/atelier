@@ -8,7 +8,7 @@ import { workItemVocabulary } from './language.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { noLaterSectionRefusal, reviewSectionRefusal } from './review-sections.mjs'
 import { ERASED_TEST_TRACES, reviewTraceRefusal } from './review-traces.mjs'
-import { planSlices, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
+import { needsPlan, planSlices, sliceState, strictestPlannedLevel, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Review ----------
@@ -78,6 +78,9 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
   }
+  if (needsPlan(workItem)) {
+    return `le plan de ${workItem.id} n’est pas accepté : aucune revue ne s’enregistre avant. Conçois-le avec /atelier:plan.`
+  }
   if (uncommittedCode.length) {
     return `du code n’est pas commité (${uncommittedCode.join(', ')}). La revue porte sur un commit : commite d’abord.`
   }
@@ -136,19 +139,20 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
     return `Commite la spec et ${FIXED_NAMES.review} : ${built.value ?? description}`
   }
   if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
+    const slices = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data))
     if (slice < sliceCount) {
-      // The TDD declared by the plan for the next slice applies: a readable plan declares it.
-      const { tdd: sliceTdd } = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data)).find((entry) => entry.number === slice + 1)
-      const next = sliceTdd === 'yes'
+      // A readable plan declares the conduct of the next slice.
+      const { tdd, supervision } = slices.find((entry) => entry.number === slice + 1)
+      const nextStep = tdd === 'yes'
         ? 'écrire ses tests : /atelier:write-tests'
         : 'l’implémenter (sans TDD pour cette tranche) : /atelier:build'
       return {
-        values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: sliceTdd, ...ERASED_TEST_TRACES },
-        message: `Tranche ${slice} validée. Tranche ${slice + 1}/${sliceCount} : ${next}. ${commitHint(slice)}`,
+        values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: tdd, slice_supervision: supervision, ...ERASED_TEST_TRACES },
+        message: `Tranche ${slice} validée. Tranche ${slice + 1}/${sliceCount} : ${nextStep}. ${commitHint(slice)}`,
       }
     }
     return {
-      values: { slice: WORK_ITEM_REVIEW, last_slice: String(slice), slice_base: head, slice_tdd: '', ...ERASED_TEST_TRACES },
+      values: { slice: WORK_ITEM_REVIEW, last_slice: String(slice), slice_base: head, slice_tdd: '', slice_supervision: strictestPlannedLevel(slices) ?? '', ...ERASED_TEST_TRACES },
       message: `Tranche ${slice} validée, c’était la dernière. Revue du chantier : faire relire l’ensemble : /atelier:review. ${commitHint(slice)}`,
     }
   }

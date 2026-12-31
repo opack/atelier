@@ -37,7 +37,7 @@ function childReviewsOf(projectRoot, config, workItem, index) {
   const done = childrenOf(index, workItem.id).filter((entry) => entry.here?.status === 'done')
   warnUnreadable(projectRoot, config, done.map((entry) => ({ id: entry.id, unreadable: unreadableCause(entry.here, specFileOf(config, basename(entry.herePath))) })))
   return done
-    .filter((entry) => !isReviewExempt({ id: entry.id, spec: { data: entry.here, body: '' }, plan: null }))
+    .filter((entry) => !isReviewExempt({ spec: { data: entry.here } }))
     .map((entry) => {
       const reviewedCommit = entry.here.reviewed_commit || null
       const inHistory = Boolean(reviewedCommit) && gitObjectExists(projectRoot, `${reviewedCommit}^{commit}`) && isAncestorOfHead(projectRoot, reviewedCommit)

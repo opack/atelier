@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { git, makeRepository, planNotAccepted, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 import { commitAll, overviewOf } from './helpers-overview.mjs'
 
@@ -17,7 +17,7 @@ const planOfLots = (...lots) => `# Plan\n\n## Lots\n${HEADER}\n${lots.map(([orde
 const writeEpic = (directory, id, lots, { status = 'signed', ...relations } = {}) =>
   writeWorkItem(directory, { id, status, relations: { branch: `epic/${id}-x`, ...relations }, files: { 'plan.md': planOfLots(...lots) } })
 const writeChild = (directory, id, parent, status = 'signed') =>
-  writeWorkItem(directory, { id, status, relations: { branch: `feat/${id}-x`, ...(parent && { rel_parent: parent }) } })
+  writeWorkItem(directory, { id, status, relations: { ...planNotAccepted, branch: `feat/${id}-x`, ...(parent && { rel_parent: parent }) } })
 
 // Creates `branch` from the current commit of main, runs `write` there, commits, then comes back to main.
 function onBranch(directory, branch, write) {

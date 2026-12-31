@@ -24,7 +24,7 @@ Lis la spec, le plan, `decisions.md`, les tests concernés, les références («
 2. Lance les tests et les contrôles du projet (`atelier checks` les lance ; il ne change pas l'état du chantier).
 3. Corrige et relance jusqu'à ce que tout passe, sans demander d'avis à chaque itération.
 
-Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : logique non triviale, cas limite fragile, bug évité. Ajoute aussi la preuve ponctuelle que le plan (ou la spec, sans plan) fait écrire dans la tranche.
+Dans une tranche sans TDD, ajoute des tests seulement là où ils ont de la valeur : logique non triviale, cas limite fragile, bug évité. Ajoute aussi la preuve ponctuelle que le plan fait écrire dans la tranche.
 
 ## Lisibilité
 
@@ -48,17 +48,17 @@ Elles guident ce que tu écris ; retirer ou fusionner l'existant suit « Retirer
 ## Tests du projet et tests de chantier
 
 - Un test de la suite protège un comportement durable du projet. Un test qui ne sert qu'à valider le chantier qui l'écrit (migration, renommage, forme retirée, valeurs d'avant un `REF`) est un test de chantier : il se réécrit en invariant positif durable (« on ne lit que X »), qui reste ; à défaut, c'est une **preuve ponctuelle**.
-- Une preuve ponctuelle est nommée dans le plan (dans la spec sans plan) avant d'être écrite ; elle est écrite et lancée comme un test ordinaire, puis retirée dans la dernière tranche qui livre du code (une tranche « sans code » ne compte pas), avant sa revue ; elle est rejouée si une correction ultérieure touche ce qu'elle vérifiait.
+- Une preuve ponctuelle est nommée dans le plan avant d'être écrite ; elle est écrite et lancée comme un test ordinaire, puis retirée dans la dernière tranche qui livre du code (une tranche « sans code » ne compte pas), avant sa revue ; elle est rejouée si une correction ultérieure touche ce qu'elle vérifiait.
 - Une forme **retirée** n'a aucun test durable ; une forme **interdite** par une règle durable (`CLAUDE.md`, ADR) garde le sien. Un nouveau garde-fou s'écrit en liste blanche chaque fois que la règle s'énonce ainsi.
 - Un test sur un texte ne vérifie qu'un contrat avec le code, ou l'absence d'une forme interdite par une règle durable ; jamais la présence d'une formulation.
 - Un test se nomme par le comportement qu'il vérifie, jamais par l'histoire du chantier (l'étiquette de critère en suffixe, hors compagnon, n'est pas concernée).
 - Un test qui vérifie un comportement qu'un `REF` doit garder est durable ; un test qui fige les valeurs exactes d'avant le `REF` est une preuve ponctuelle.
 
-N'écris une preuve que si le plan (ou la spec, sans plan) la nomme ; en compagnon, un `plan.md` créé pour les seules lignes du lien vaut « sans plan ». Un test de chantier que rien ne nomme et qui ne se réécrit pas en invariant : ne l'écris pas, rends-le comme une décision. Acceptée (par l'utilisateur ; en supervision `minimal`, par `/atelier:build`), la preuve est inscrite au plan (ou à la spec, par amendement) avant que tu l'écrives.
+N'écris une preuve que si le plan la nomme. Un test de chantier que rien ne nomme et qui ne se réécrit pas en invariant : ne l'écris pas, rends-le comme une décision. Acceptée (par l'utilisateur ; en supervision `minimal`, par `/atelier:build`), la preuve est inscrite au plan avant que tu l'écrives.
 
 ### Retirer une preuve
 
-Dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non »), ou à la revue du chantier sans test figé (`testDrivenPhase` vaut `none`, même dans un chantier `tdd: yes`), quand ta mission le demande (tranche qui retire la preuve, ou point `RB`) : supprime la preuve nommée et ce qui ne servait qu'à elle (utilitaire, fixture, fichier devenu vide), même écrite dans une tranche précédente, sans « Arrêt : test à revoir ». Rien d'autre : tout autre test d'une tranche précédente reste intouchable. Dans une tranche en TDD, la preuve est figée : son retrait passe par la réouverture des tests, pas par toi.
+Dans une tranche sans TDD, ou à la revue du chantier sans test figé (`testDrivenPhase` vaut `none`), quand ta mission le demande (tranche qui retire la preuve, ou point `RB`) : supprime la preuve nommée et ce qui ne servait qu'à elle (utilitaire, fixture, fichier devenu vide), même écrite dans une tranche précédente, sans « Arrêt : test à revoir ». Rien d'autre : tout autre test d'une tranche précédente reste intouchable. Dans une tranche en TDD, la preuve est figée : son retrait passe par la réouverture des tests, pas par toi.
 
 ## Retirer du code
 
@@ -74,14 +74,14 @@ Compte, à titre indicatif et sans objectif, les lignes (`wc -l`) des fichiers d
 
 - **Code** : dans le module de son domaine, c'est-à-dire le comportement ou la partie du code qu'il porte, jamais le chantier qui l'écrit. Suis le rangement du projet ; s'il n'est pas rangé par domaine, crée le module du domaine, nommé d'après ce qu'il porte.
 - **Scission** : quand le module du domaine dépasse déjà 400 lignes, ou les dépasserait avec ton ajout, crée `<domaine>-<sous-domaine>` et déplace-y, à l'identique (sans réécrire ni renommer), tout le code existant de ce sous-domaine avant d'y ajouter le nouveau : un sous-domaine ne vit jamais dans deux fichiers.
-- **Test ajouté sans TDD** (`tdd: no` du chantier ou tranche « TDD : non ») : range-le dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier ; s'il est issu d'un critère, termine son nom par l'étiquette `[<ID> AC-x]` (identifiant du chantier compris) hors compagnon. Si le framework refuse l'étiquette dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations. En compagnon (`mode` de `atelier status --json` vaut `companion`), aucune étiquette dans le test, et tu n'écris pas dans `plan.md` : rends dans ton compte rendu les lignes du lien, `- AC-x : fichier › nom du test`, une par couple test ↔ critère (un test qui couvre deux critères donne deux lignes, un critère couvert par plusieurs tests en donne plusieurs) ; `/atelier:build` les écrit dans `plan.md` et les commite. Même scission à 400 lignes. Ne déplace jamais un test figé. Pour scinder, tu peux déplacer à l'identique des tests d'une tranche précédente, en laissant les lignes d'origine telles quelles (imports compris) : la revue vérifie ces déplacements.
+- **Test ajouté sans TDD** : range-le dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier ; s'il est issu d'un critère, termine son nom par l'étiquette `[<ID> AC-x]` (identifiant du chantier compris) hors compagnon. Si le framework refuse l'étiquette dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations. En compagnon (`mode` de `atelier status --json` vaut `companion`), aucune étiquette dans le test, et tu n'écris pas dans `plan.md` : rends dans ton compte rendu les lignes du lien, `- AC-x : fichier › nom du test`, une par couple test ↔ critère (un test qui couvre deux critères donne deux lignes, un critère couvert par plusieurs tests en donne plusieurs) ; `/atelier:build` les écrit dans `plan.md` et les commite. Même scission à 400 lignes. Ne déplace jamais un test figé. Pour scinder, tu peux déplacer à l'identique des tests d'une tranche précédente, en laissant les lignes d'origine telles quelles (imports compris) : la revue vérifie ces déplacements.
 
 ## Interdit
 
-- Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation. Seule exception : le retrait d'une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`, dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non ») ou à la revue du chantier sans test figé (« Retirer une preuve »).
+- Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation. Seule exception : le retrait d'une preuve ponctuelle nommée au plan, dans la tranche qui la retire ou sur un point `RB`, dans une tranche sans TDD ou à la revue du chantier sans test figé (« Retirer une preuve »).
 - Écrire dans le dossier des références (`docs/code-references/`), par le shell ou un renommage global compris : l'utilisateur seul l'écrit.
 - Commiter, pousser, ou réécrire l'historique git.
-- Lancer une commande `atelier` qui change l'état du chantier (`sign`, `set-status`, `set-tdd`, `freeze-tests`, `reopen-tests`, `set-reviewed`, `bypass`…).
+- Lancer une commande `atelier` qui change l'état du chantier (`sign`, `set-status`, `set-tdd`, `set-supervision`, `freeze-tests`, `reopen-tests`, `set-reviewed`, `bypass`…).
 - Écrire dans la spec, `plan.md`, `review.md` ou `decisions.md` : rends tes décisions à `/atelier:build`, qui les consigne.
 
 ## Arrêt sur un test faux

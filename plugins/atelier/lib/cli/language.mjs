@@ -6,7 +6,7 @@ import { atelierRootOf, specStatus, toProjectRelativePath, FIXED_NAMES } from '.
 import { configFile } from '../companion.mjs'
 import { languageInstruction, languageMessage, languageProblem, projectLanguage, workItemVocabulary } from '../language.mjs'
 import { byNumber } from '../list.mjs'
-import { headerProblem, headerProblemMessage } from '../slices.mjs'
+import { headerProblem, headerProblemMessage, needsPlan } from '../slices.mjs'
 import { unreadableCause, unreadablePlanCause } from '../work-item-facts.mjs'
 import { planFileOf, specFileOf } from './relations.mjs'
 
@@ -24,8 +24,9 @@ export function requireWorkItemVocabulary(projectRoot, config, workItem) {
   return workItemVocabulary(data)
 }
 
-// Why the active work item cannot be read, or null: an unreadable spec (see unreadableCause) or, once the
-// spec is signed, an unreadable plan (see unreadablePlanCause). A closed work item is shown as before.
+// Why the active work item cannot be read, or null: an unreadable spec (see unreadableCause) or, once its
+// plan is accepted (see needsPlan), an unreadable plan (see unreadablePlanCause): before, the plan is still to
+// be written. A closed work item is shown as before.
 export function activeUnreadable(config, workItem) {
   if (!workItem?.spec) {
     return null
@@ -34,7 +35,8 @@ export function activeUnreadable(config, workItem) {
   if (headerCause) {
     return headerCause
   }
-  return specStatus(workItem.spec) === 'signed' ? activePlanCause(config, workItem) : null
+  const planAccepted = specStatus(workItem.spec) === 'signed' && !needsPlan(workItem)
+  return planAccepted ? activePlanCause(config, workItem) : null
 }
 
 function activePlanCause(config, workItem) {
@@ -46,7 +48,7 @@ function activePlanCause(config, workItem) {
 export function unreadableText(projectRoot, config, id, { file, problems, ...headerValue }) {
   const shownPath = shownDocumentFile(projectRoot, config, join(atelierRootOf(projectRoot, config), file))
   return problems
-    ? `${id} est illisible, plan à corriger à la main : ${shownPath} : ${problems.join(' ')}`
+    ? `${id} est illisible, plan à corriger à la main puis à vérifier par atelier check-plan : ${shownPath} : ${problems.join(' ')}`
     : `${id} est illisible, spec à corriger à la main : ${headerProblemMessage(shownPath, headerValue)}`
 }
 

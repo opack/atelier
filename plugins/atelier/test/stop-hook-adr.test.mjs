@@ -53,7 +53,7 @@ describe('stop hook: ADR files', () => {
   })
 
   it('signale dans toutes les phases, avec ou sans chantier actif, débrayage compris [FEAT-53 AC-9]', () => {
-    const done = { ...signedTec, spec: { data: { status: 'done', type: 'TEC', tdd: 'no' } } }
+    const done = { ...signedTec, spec: { data: { status: 'done', type: 'TEC' } } }
     for (const [label, overrides] of [
       ['sans chantier', { workItem: null }],
       ['brouillon', { workItem: draftWorkItem }],

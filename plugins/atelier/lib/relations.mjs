@@ -213,10 +213,11 @@ export function followUpReferencesOf(entry) {
   return versions(entry).flatMap((data) => parseRelations(data).origin.map(followUpReference).filter(Boolean))
 }
 
-// Work items citing at least one follow-up: [{ ...describeRelation(index, id), references }].
-export function followUpCiters(index) {
+// Work items citing at least one follow-up: [{ ...describeRelation(index, id), state, references }].
+// `states` (readyAnalysis): id → { state }; a work item it does not know has an undefined `state`.
+export function followUpCiters(index, states) {
   return [...index.values()]
-    .map((entry) => ({ ...describeRelation(index, entry.id), references: followUpReferencesOf(entry) }))
+    .map((entry) => ({ ...describeRelation(index, entry.id), state: states.get(entry.id)?.state, references: followUpReferencesOf(entry) }))
     .filter((citer) => citer.references.length)
 }
 
@@ -317,12 +318,13 @@ export function openChildren(index, id) {
   return childrenOf(index, id).map((entry) => describeRelation(index, entry.id)).filter((child) => !child.closed)
 }
 
-// `delivery` says how a delivered work item reaches this branch: the default branch merged into it,
-// or, for the children of an EPIC with an integration branch, their own merge into it.
-function openChildProblem(child, delivery) {
+// `delivery` says how a closed work item reaches this branch: the default branch merged into it,
+// or, for the children of an EPIC with an integration branch, their own merge into it. `awaited`
+// is the state the child must reach before that.
+function openChildProblem(child, delivery, awaited) {
   return child.status
-    ? `Enfant ${child.id} encore ouvert ici (statut : ${child.status}) : une fois livré, ${delivery}.`
-    : `Enfant ${child.id} pas fusionné dans cette branche (vit sur ${child.branches.join(', ')}) : ${delivery} une fois ${child.id} livré, ou supprime sa branche s’il est abandonné.`
+    ? `Enfant ${child.id} encore ouvert ici (statut : ${child.status}) : une fois ${awaited}, ${delivery}.`
+    : `Enfant ${child.id} pas fusionné dans cette branche (vit sur ${child.branches.join(', ')}) : ${delivery} une fois ${child.id} ${awaited}, ou supprime sa branche s’il est abandonné.`
 }
 
 // Why the relations prevent closing (`done`) a work item, as a list. `id` is the work item's
@@ -343,12 +345,12 @@ export function relationCloseProblems(id, data, index, { branch = null, deliveri
     if (status === 'abandoned') {
       problems.push(`Dépendance ${dependencyId} abandonnée (statut : abandoned) : retire la relation (/atelier:amend) ou dépends du chantier qui la remplace.`)
     } else if (status) {
-      problems.push(`Dépendance ${dependencyId} pas livrée (statut : ${status}) : attends sa clôture, puis ${mergeHint}.`)
+      problems.push(`Dépendance ${dependencyId} pas close (statut : ${status}) : attends sa clôture et sa fusion, puis ${mergeHint}.`)
     } else if (!branch && deliveries.has(dependencyId)) {
       const delivery = deliveries.get(dependencyId)
-      problems.push(`Dépendance ${dependencyId} livrée seulement dans la branche d’intégration ${delivery.branch} : attends la clôture de ${delivery.epic}, qui la fusionnera dans la branche par défaut, puis fusionne la branche par défaut dans celle-ci.`)
+      problems.push(`Dépendance ${dependencyId} close seulement dans la branche d’intégration ${delivery.branch} : attends la clôture de ${delivery.epic}, qui la fusionnera dans la branche par défaut, puis fusionne la branche par défaut dans celle-ci.`)
     } else if (branches.length) {
-      problems.push(`Dépendance ${dependencyId} pas fusionnée dans cette branche (présente seulement sur ${branches.join(', ')}) : ${mergeHint} une fois ${dependencyId} livrée.`)
+      problems.push(`Dépendance ${dependencyId} pas fusionnée dans cette branche (présente seulement sur ${branches.join(', ')}) : ${mergeHint} une fois ${dependencyId} close et fusionnée.`)
     } else {
       problems.push(`Dépendance ${dependencyId} introuvable dans les branches du projet.`)
     }
@@ -356,7 +358,8 @@ export function relationCloseProblems(id, data, index, { branch = null, deliveri
   if ((data.type ?? '').toUpperCase() === 'EPIC') {
     const open = openChildren(index, id)
     const delivery = ownBranch ? 'fusionne-le dans cette branche par un commit de fusion' : 'fusionne la branche par défaut dans celle-ci'
-    problems.push(...open.map((child) => openChildProblem(child, delivery)))
+    const awaited = ownBranch ? 'clos' : 'clos et fusionné'
+    problems.push(...open.map((child) => openChildProblem(child, delivery, awaited)))
     const children = childrenOf(index, id)
     if (!open.length && !children.some((entry) => statusHere(entry) === 'done')) {
       problems.push(children.length

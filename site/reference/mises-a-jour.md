@@ -2,16 +2,16 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
-## Mise à jour vers 0.57
+## Mise à jour vers 0.60
 
 Les tranches du plan changent de [forme](../cycle/conception#la-forme-dans-plan-md), et le plan peut régler le [modèle et l’effort](../cycle/conception#modele-et-effort-dans-le-plan) des sous-agents. L’ancienne forme n’est ni lue ni convertie. Rupture :
 
-- **chantiers signés** : un plan à l’ancienne forme est [illisible](./configuration#plan-illisible), et le chantier n’avance plus tant qu’il n’est pas repris ;
+- **chantiers signés** : un plan accepté à l’ancienne forme est [illisible](./configuration#plan-illisible), et le chantier n’avance plus tant qu’il n’est pas repris. Un plan pas encore accepté laisse le chantier à l’étape `/atelier:plan`, qui le réécrit ;
 - **chantiers clos** : l’étape et le texte affichés sont les mêmes qu’avant, mais `atelier decisions` y refuse l’ancienne forme. Le nombre de tranches des sorties JSON peut changer ;
 - **chantiers abandonnés** : la tranche en cours ne s’affiche plus ;
 - **codes JSON** : les scripts qui lisent ces sorties sont à adapter. `schemaVersion` de `atelier overview --json` ne change pas.
 
-| Sortie | Avant | À partir de 0.57 |
+| Sortie | Avant | À partir de 0.60 |
 |---|---|---|
 | Étape de `atelier list --json` et `overview --json` | pas de code pour un plan | `plan-unreadable` |
 | `workItem.unreadable` de `atelier status --json` | `{ file, key, value }` | ou `{ file, problems }` pour un plan |
@@ -20,17 +20,17 @@ Les tranches du plan changent de [forme](../cycle/conception#la-forme-dans-plan-
 
 Les plans ouverts se reprennent à la main :
 
-1. après la mise à jour, dans chaque projet ([compagnons](../projet/compagnon) compris), lancer `git fetch` dans le dépôt des chantiers (le compagnon, le cas échéant), puis repérer les chantiers « plan illisible » par `atelier list`, qui lit toutes les branches connues ;
-2. sur chacun (`/atelier:use <ID>`), réécrire la section « Tranches » en gardant les numéros. La raison d’une tranche sans TDD passe en « Détail » de la ligne « TDD », « sans livrable de code » devient « Livrable : sans code », et les liens test ↔ critère d’un compagnon se placent sous le tableau de leur tranche ;
+1. après la mise à jour, dans chaque projet ([compagnons](../projet/compagnon) compris), lancer `git fetch` dans le dépôt des chantiers (le compagnon, le cas échéant), puis repérer les chantiers « plan illisible » par `atelier list`, qui lit toutes les branches connues. Un chantier pas encore repris pour la [0.59](#mise-a-jour-vers-0-59) écrit directement la nouvelle forme ;
+2. sur chacun (`/atelier:use <ID>`), réécrire la section « Tranches » en gardant les numéros. Le segment « Supervision » devient une ligne « Supervision », sa raison allant en « Détail ». La raison d’une tranche sans TDD passe en « Détail » de la ligne « TDD », « sans livrable de code » devient « Livrable : sans code », et les liens test ↔ critère d’un compagnon se placent sous le tableau de leur tranche ;
 3. vérifier par `atelier check-plan`, puis commiter par `atelier commit-docs`.
 
 Avant :
 
 ```markdown
 ## Tranches
-1. Export CSV — AC couverts : AC-3, AC-4 — TDD : oui
+1. Export CSV — AC couverts : AC-3, AC-4 — TDD : oui — Supervision : full (format délicat)
    - Colonnes reprises de l’écran de liste.
-2. Journal de l’essai — TDD : non (rien à tester) — sans livrable de code
+2. Journal de l’essai — TDD : non (rien à tester) — Supervision : light — sans livrable de code
 ```
 
 Après :
@@ -40,20 +40,107 @@ Après :
 
 ### 1. Export CSV
 
-| Champ       | Valeur     | Détail |
-|-------------|------------|--------|
-| AC couverts | AC-3, AC-4 |        |
-| TDD         | oui        |        |
+| Champ       | Valeur     | Détail         |
+|-------------|------------|----------------|
+| AC couverts | AC-3, AC-4 |                |
+| TDD         | oui        |                |
+| Supervision | full       | format délicat |
 
 - Colonnes reprises de l’écran de liste.
 
 ### 2. Journal de l’essai
 
-| Champ    | Valeur    | Détail        |
-|----------|-----------|---------------|
-| TDD      | non       | rien à tester |
-| Livrable | sans code |               |
+| Champ       | Valeur    | Détail        |
+|-------------|-----------|---------------|
+| TDD         | non       | rien à tester |
+| Supervision | light     |               |
+| Livrable    | sans code |               |
 ```
+
+## Mise à jour vers 0.59
+
+La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](../fondations/supervision) se déclarent au plan, tranche par tranche. Il n’y a ni migration ni lecture de l’ancien format. Rupture :
+
+- **clés `tdd` et `supervision` de la spec** : atelier ne les connaît plus, et refuse toute clé inconnue dans l’en-tête d’un chantier non clos, `EPIC` compris. `atelier check-spec` et `atelier sign` la refusent, `atelier status` la signale ;
+- **plan obligatoire** pour tous les types, `FIX`, `TEC` et `SPIKE` compris : sans plan accepté, ni code ni test ne s’écrivent. Chaque tranche, y compris la tranche unique, déclare son `TDD` et sa `Supervision` ;
+- **travaux en cours** : `atelier list --ready` ne compte plus un chantier signé tant que son plan n’est pas accepté, `FIX`, `TEC` et `SPIKE` compris. Une limite `wipLimit` réglée d’après l’ancien compte est à revoir ;
+- **preuves ponctuelles** : lues dans le plan seul ;
+- **`SPIKE` sans TDD** : il suit le cycle des autres types, et sa revue est exigée. L’arrêt `spike-without-tdd` de l’autopilot et l’argument de tranche de `/atelier:build` sont retirés ;
+- **`atelier set-tdd`** : la commande ne change que la tranche en cours, après acceptation du plan, et s’inscrit dans `decisions.md`, plus dans les amendements de la spec ;
+- **sorties JSON** : les scripts qui les lisent sont à adapter.
+
+| Sortie | Changement |
+|---|---|
+| `workItem.supervision` de `atelier status --json` | niveau en vigueur, `null` avant l’acceptation du plan |
+| `workItem.supervisionProblem` | problème du niveau en vigueur seul |
+| `workItem.supervisionDefaultProblem`, `workItem.needsPlan` | clés ajoutées |
+| `schemaVersion` de `atelier overview --json` | 5 → 6 |
+| `step`, `state`, `ready`, `blocked` et `wip.count` de `atelier overview --json`, `atelier list --json` et `atelier list --ready --json` | un chantier signé dont le plan n’est pas accepté est à l’étape `plan`, prêt ou bloqué, et ne compte plus dans les travaux en cours |
+| `atelier decisions --json` | clé `toPresent` ajoutée |
+| `atelier agent-settings planner` | clé `supervision` (`level`, `source`) ajoutée |
+
+Dans la section « Process » du `CLAUDE.md` de chaque projet, remplacer la ligne « Pas de modification de code tant que… » par celle de `atelier template process` : elle exige désormais aussi un plan accepté.
+
+Un chantier clos n’est pas contrôlé : il n’y a rien à y corriger. Les autres chantiers sont à reprendre sur leur branche, [compagnons](../projet/compagnon) compris.
+
+**Brouillon** : retirer les deux clés de l’en-tête.
+
+**Chantier signé** :
+
+1. Retirer les deux clés par un amendement (`/atelier:amend`) : une entrée datée dans « Amendements », puis le retrait des lignes, que la garde accepte alors de l’agent, et le commit sur accord de l’utilisateur. Comme tout amendement, il périme une revue déjà enregistrée et fait de la tranche en cours une [tranche reprise](../cycle/implementation#valider-puis-commiter).
+2. Pour un `EPIC`, il ne reste rien à faire si `plan.md` existe.
+3. Lancer `/atelier:plan`, ou compléter le plan à la main : ajouter `— Supervision : full` (ou `light`, `minimal`) à **chaque** tranche, finies comprises, à côté de son `TDD`. Sans `plan.md`, l’écrire avec au moins une tranche dans la section « Tranches » et y déplacer les preuves ponctuelles que nommait la spec. Une tranche dont les tests sont figés se déclare `TDD : oui`.
+4. Lancer `atelier check-plan` : il nomme chaque tranche à corriger, puis écrit dans la spec le TDD et le niveau de la tranche en cours qui manquent (pendant la revue du chantier, le niveau le plus strict du plan). Commiter la spec avec le plan.
+
+Un écart qu’affiche `check-plan` entre une valeur en vigueur et le plan s’aligne par [`atelier set-tdd` ou `atelier set-supervision`](../cycle/debrayage#changer-la-conduite-en-cours-de-route).
+
+## Mise à jour vers 0.58
+
+Un compagnon suit la [livraison chez le client](../projet/compagnon#livraison-chez-le-client). Rupture :
+
+- **git 2.39 ou plus récent** est requis, en projet comme en compagnon (voir [La version de git](./limites#la-version-de-git)) ;
+- **anciens chantiers déjà livrés** : en compagnon, un chantier clos dont git ne prouve pas la livraison s’affiche « Clos » et attend sa livraison. Les enregistrer en une fois par `/atelier:delivered <ID> <ID>…` ;
+- **modèle de la vue d’ensemble** : les scripts qui lisent `atelier overview --json` sont à adapter ;
+- **causes de blocage** : `atelier list --ready` et la page disent « close » au lieu de « livrée » ; les codes JSON sont inchangés.
+
+| Sortie de `atelier overview --json` | Avant | À partir de 0.58 |
+|---|---|---|
+| `schemaVersion` | 4 | 5 |
+| `delivery` d’un chantier | absente | livraison en compagnon, sinon `null` |
+| `state` en compagnon | jamais `delivered` | `delivered` quand la livraison est établie |
+| `awaitingDelivery` en compagnon | toujours `false` | `true` pour un chantier `done` pas encore livré |
+
+## Mise à jour vers 0.57
+
+L’état d’une [suite](../fondations/chantier#etat-d-une-suite) devient celui du chantier qui la reprend. Rupture :
+
+- **`in-progress` change de sens** : il ne désigne plus toute suite citée, mais celle dont le chantier le plus avancé est en cours. Une suite reprise par un brouillon est `draft` ;
+- **JSON des suites** : les scripts qui lisent `atelier follow-ups --json` (sans numéro de version) ou `atelier overview --json` sont à adapter ;
+- **fermeture à la main** : `atelier close-follow-up` accepte désormais une suite que seuls des chantiers abandonnés reprenaient, et son refus donne l’état du chantier ;
+- **commits sans chantier** : dans la vue d’ensemble, ils ne sont plus comptés mais listés, chacun avec son type, et `history.unattachedCommits` remplace `history.unattachedCount` ; la réservation du numéro d’un chantier connu rejoint les commits de ce chantier, comme un commit au sujet `[<ID>] …`, même hors de `commitFormat`.
+
+| Sortie | Avant | À partir de 0.57 |
+|---|---|---|
+| `schemaVersion` de `atelier overview --json` | 3 | 4 |
+| `state` d’une suite, dans les deux JSON | `open` ou `in-progress` | `open`, `draft`, `signed`, `blocked`, `ready`, `in-progress`, `done` ou `delivered` |
+| `by`, dans les deux JSON | `id`, `branches` | `id`, `state`, `branches` |
+| Commits sans chantier, dans `history` de `atelier overview --json` | `unattachedCount` (leur nombre) | `unattachedCommits` (leur liste, le plus récent d’abord, chacun avec `kind`) |
+| Réservation du numéro d’un chantier connu, dans `history` | comptée dans `unattachedCount` | dans les `commits` de ce chantier |
+
+La page de la vue d’ensemble change aussi, sans rien à adapter :
+
+- **filtres** : des pastilles à choix multiple remplacent les listes « État », « Type » et « Relation » ;
+- **chantiers clos** : le bouton « Montrer les clos » disparaît. Une pastille « Ouverts », choisie à l’ouverture, les écarte ; les pastilles « Clos », « Livré » et « Abandonné » les montrent, seules ou avec « Ouverts », et aucune pastille choisie montre tout. Un cadre réunit « Ouverts » et les états qu’elle couvre. La recherche et les champs ne les montrent plus d’office ;
+- **travaux en cours** : la ligne « Travaux en cours (hors EPIC) » ne figure que si le projet déclare une limite `wipLimit` ;
+- **suites** : le chantier qui reprend une suite a sa colonne, « Traitée par » ;
+- **champs** : un champ « EPIC » remplace la liste « EPIC » ; les champs s’ouvrent par un bouton de filtre dans l’en-tête de leur colonne, y compris « Causes », « Traitée par », les colonnes « Chantier » et « Chantier lié » des relations et « Auteur » ; dans « Relations », le champ du dessus s’appelle « Chantier ou chantier lié » ;
+- **historique** : la période passe de 30 à 90 jours, réglable par [`historyDays`](./configuration#claude-atelier-json), et se lit dans l’en-tête de la colonne ;
+- **chantiers** : une colonne « Documents » mène à la revue et au bilan, des favoris se choisissent par une étoile, dans une colonne triable, et la provenance d’une branche se lit au survol ;
+- **pastilles** : le nombre se lit dans un badge à part ; chaque relation a sa couleur, dans les pastilles, les lignes et les traits du graphe ;
+- **remise à zéro** : le lien « Effacer les filtres » remplace « Réinitialiser » et ne touche plus aux champs ni aux tris des en-têtes, qu’efface « Effacer les tris » ; une croix vide chaque champ ;
+- **tris** : les boutons d’un identifiant se lisent « ID » puis « N° » ; « Causes » se trie de même, par le premier chantier cité ; « Type » et « Auteur » se trient dans « Sans chantier » ; sous le tri par favoris, une étoile replace aussitôt sa ligne ;
+- **présentation** : les en-têtes des tableaux ont un fond, ceux des colonnes sont centrés, comme les liens « Revue » et « Bilan », « À propos » est un tableau, et chaque cause d’un chantier est à la ligne, sans puces ;
+- **incohérences** : deux sous-onglets, « Chantiers à l’arrêt », qui ne montre plus les chantiers signés qui avancent, et « Sans chantier ».
 
 ## Mise à jour vers 0.55
 

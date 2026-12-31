@@ -2,7 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, visibleLines } from './common.mjs'
-import { normalize } from './overview-table-script.mjs'
+import { normalize } from './overview-rows-script.mjs'
 import { VOCABULARIES, VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // ---------- Review points ----------

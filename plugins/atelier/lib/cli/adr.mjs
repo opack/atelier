@@ -7,7 +7,7 @@ import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs
 import { VOCABULARY } from '../vocabulary.mjs'
 import {
   acceptedAdrText, appendAdrTrace, checkAdrForm, checkReplacement, conflictingAdrPaths, formatAdrList, isAdrFileName,
-  isValidAdrSlug, parseAdrHeader, renderAdr, renderDecisionsLog, replacedNumber, sortAdrs, supersededAdrText,
+  isValidAdrSlug, parseAdrHeader, renderAdr, replacedNumber, sortAdrs, supersededAdrText,
 } from '../adr.mjs'
 import { acceptedAdrVocabulary, workItemLanguage, workItemVocabulary } from '../language.mjs'
 import { NUMBER_REGISTRY_ADR_TYPE, numberRegistryArgumentsProblem } from '../registry.mjs'
@@ -15,6 +15,7 @@ import { CLOSED_STATUSES } from '../relations.mjs'
 import { adrTraceRefusal } from '../review-traces.mjs'
 import { currentTreePaths, otherBranchesPaths } from './adr-inventory.mjs'
 import { findProjectRoot, gitOutput, gitRaw, readTemplate, requireConfig, today } from './common.mjs'
+import { writeDecisionsLog } from './decisions-log.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { requireWorkItemVocabulary } from './language.mjs'
 import { reportOnErrorOutput } from './registry-command.mjs'
@@ -192,17 +193,11 @@ function registerPaths(atelierRoot, paths) {
   }
 }
 
-// decisions.md of a work item that has none yet, from the template of its language.
-export function decisionsLogText(id, title, language) {
-  return renderDecisionsLog(readTemplate(FIXED_NAMES.decisions, language), { id, title: title ?? '' })
-}
-
-// Appends the trace entry to decisions.md of the work item (created from the template when missing).
+// Appends the trace entry to decisions.md of the work item.
 function writeTrace(atelierRoot, workItem, trace) {
-  const path = join(workItem.directory, FIXED_NAMES.decisions)
   const { data } = workItem.spec
-  const current = existsSync(path) ? readFileSync(path, 'utf8') : decisionsLogText(workItem.id, data?.title, workItemLanguage(data))
-  writeFileSync(path, appendAdrTrace(current, trace, workItemVocabulary(data)))
+  const vocabulary = workItemVocabulary(data)
+  const path = writeDecisionsLog(workItem.directory, workItem.id, data, (text) => appendAdrTrace(text, trace, vocabulary))
   return toProjectRelativePath(atelierRoot, path)
 }
 

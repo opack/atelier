@@ -6,6 +6,7 @@ import { EFFORTS, MODELS, PLAN_AGENTS } from './agent-settings.mjs'
 import { commentLineNumbers, escapeRegExp, unclosedBlockProblems, visibleLines } from './common.mjs'
 import { rowCells, SEPARATOR_ROW } from './common-tables.mjs'
 import { CRITERION_EXAMPLE, CRITERION_PREFIX, criterionIds } from './criteria.mjs'
+import { SUPERVISION_LEVELS } from './supervision.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 const SECTION_END = /^#{1,2}\s/
@@ -19,21 +20,25 @@ const CRITERIA_VALUE = new RegExp(`^${CRITERION}(?: ?, ?${CRITERION})*$`)
 // A title, a field or a value as it is compared: backquotes, case and extra spaces do not count.
 const comparable = (text = '') => text.replaceAll('`', '').replace(/\s+/g, ' ').trim().toLowerCase()
 
+// The supervision level written in a cell, null for another value: the only value whose case counts (ADR 0073).
+function supervisionLevel(text = '') {
+  const written = text.replaceAll('`', '').trim()
+  return SUPERVISION_LEVELS.includes(written) ? written : null
+}
+
 const termsOf = perVocabulary(({ slices, plan }) => ({
   slicesHeading: new RegExp(`^##\\s+${escapeRegExp(slices)}\\s*$`),
   coverage: comparable(plan.coverage),
   tdd: comparable(plan.tdd),
   yes: comparable(plan.yes),
   no: comparable(plan.no),
+  supervision: comparable(plan.supervision),
   deliverable: comparable(plan.deliverable),
   noCode: comparable(plan.noCode),
   agentField: new RegExp(`^${escapeRegExp(comparable(plan.agent))} (\\S+)$`),
   workItemReview: comparable(plan.workItemReview),
   columns: Object.values(plan.columns).map((column) => comparable(column)),
 }))
-
-// The line that opens the slices section of a plan.
-export const slicesHeadingOf = (vocabulary = VOCABULARY) => termsOf(vocabulary).slicesHeading
 
 // The slices of a plan, in order, the choices for the review of the whole work item, and what is
 // wrong with the form of the plan. HTML comments, code blocks and the free text under each table
@@ -46,7 +51,7 @@ export const slicesHeadingOf = (vocabulary = VOCABULARY) => termsOf(vocabulary).
 // - hasSlicesSection: whether the plan has the slices section;
 // - problems: messages on the form alone, the criteria of the spec aside: an unclosed comment or
 //   code block anywhere and, in the slices section, no slice, a faulty subsection, table, field or
-//   value, a slice without a TDD line, a gap in the numbering, a number used twice.
+//   value, a slice without a TDD or supervision line, a gap in the numbering, a number used twice.
 export function planForm(planText, vocabulary = VOCABULARY) {
   const terms = termsOf(vocabulary)
   const sectionLines = slicesLines(planText, terms)
@@ -83,8 +88,8 @@ export function noSliceProblem(vocabulary = VOCABULARY) {
 // « TDD : oui », as written in messages.
 export const tddDeclaration = ({ plan }, answer) => `${plan.tdd} : ${plan[answer]}`
 
-// Problems of the slices taken together: none read, the numbering, a slice without a TDD line (a
-// refused value is already told by the table).
+// Problems of the slices taken together: none read, the numbering, a slice without a TDD or
+// supervision line (a refused value is already told by the table).
 function sliceListProblems(slices, vocabulary) {
   if (!slices.length) {
     return [noSliceProblem(vocabulary)]
@@ -96,13 +101,17 @@ function sliceListProblems(slices, vocabulary) {
     problems.push(`Numérotation des tranches trouée : ${missing.map((number) => `tranche ${number}`).join(', ')} absente(s) du plan.`)
   }
   const seen = new Set()
-  for (const { number, tddRow } of slices) {
+  const admittedLevels = SUPERVISION_LEVELS.join(', ')
+  for (const { number, tddRow, hasSupervisionRow } of slices) {
     if (seen.has(number)) {
       problems.push(`Tranche ${number} : numéro en double dans le plan.`)
     }
     seen.add(number)
     if (!tddRow) {
       problems.push(`Tranche ${number} : TDD non déclaré (« ${tddDeclaration(vocabulary, 'yes')} » ou « ${tddDeclaration(vocabulary, 'no')} »).`)
+    }
+    if (!hasSupervisionRow) {
+      problems.push(`Tranche ${number} : supervision non déclarée (ligne « ${vocabulary.plan.supervision} » : ${admittedLevels}).`)
     }
   }
   return problems
@@ -122,7 +131,10 @@ function subsectionProblems(label, table, fieldProblem, vocabulary) {
   const seen = new Set()
   for (const row of table.rows) {
     if (seen.has(row.key)) {
-      problems.push(`${label} : champ « ${row.name} » répété.`)
+      // A level declared twice is none: the admitted ones are told.
+      const admitted = row.key === terms.supervision ? ` (une seule ligne, valeurs admises : ${SUPERVISION_LEVELS.join(', ')})` : ''
+      problems.push(`${label} : champ « ${row.name} » répété${admitted}.`)
+      continue
     }
     seen.add(row.key)
     if (row.cellCount !== terms.columns.length) {
@@ -149,13 +161,16 @@ function sliceFieldProblem(row, vocabulary) {
   if (key === terms.tdd) {
     return value === terms.yes || value === terms.no ? null : refusedValue(`${plan.yes}, ${plan.no}`)
   }
+  if (key === terms.supervision) {
+    return supervisionLevel(row.value) ? null : refusedValue(SUPERVISION_LEVELS.join(', '))
+  }
   if (key === terms.deliverable) {
     return value === terms.noCode ? null : refusedValue(plan.noCode)
   }
   if (terms.agentField.test(key)) {
     return agentFieldProblem(row, terms)
   }
-  return `champ « ${name} » inconnu (champs admis : ${plan.coverage}, ${plan.tdd}, ${plan.deliverable}, ${plan.agent} \`<nom>\`)`
+  return `champ « ${name} » inconnu (champs admis : ${plan.coverage}, ${plan.tdd}, ${plan.supervision}, ${plan.deliverable}, ${plan.agent} \`<nom>\`)`
 }
 
 function reviewFieldProblem(row, vocabulary) {
@@ -259,6 +274,8 @@ function sliceConfiguration(fields, terms) {
     criteria: [...new Set(criterionIds(fields.get(terms.coverage)?.value))],
     tdd: declared === terms.yes ? 'yes' : declared === terms.no ? 'no' : null,
     tddRow: tddField ? { line: tddField.line, detail: tddField.detail } : null,
+    supervision: supervisionLevel(fields.get(terms.supervision)?.value),
+    hasSupervisionRow: fields.has(terms.supervision),
     noCode: comparable(fields.get(terms.deliverable)?.value) === terms.noCode,
     agents: agentChoices(fields, terms),
   }

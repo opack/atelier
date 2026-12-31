@@ -99,7 +99,7 @@ export function epicChildProblems(index, { currentBranch, planRefOf }) {
 // The function giving, for an EPIC id, the ref where its plan is read (see epicChildProblems):
 // - in a companion, the current branch;
 // - for an EPIC not closed with an integration branch, the ref `integrationRefOf(name)` chooses for
-//   `epic/<directory>` (ADR 0041): { ref }, or anything else when unavailable, then null (not read,
+//   `epic/<directory>` (ADR 0077): { ref }, or anything else when unavailable, then null (not read,
 //   never the reference branch);
 // - for the others, closed ones included, the reference branch (`referenceBranch`, null when unknown).
 // Never the branch a plain EPIC names in `branch:`, nor the one an EPIC with an integration branch

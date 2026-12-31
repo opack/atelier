@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { checkPlanValues, planProblems } from '../lib/slices.mjs'
-import { assertLine, atelierRun, workItemDirectoryOf, commitFiles, makeSlicedRepository, setHeader, slicesSection, specData, specText } from './helpers.mjs'
+import { assertLine, atelierRun, workItemDirectoryOf, commitFiles, makeSlicedRepository, planNotAccepted, setHeader, slicesSection, specData, specText } from './helpers.mjs'
 
 // A signed work item as readWorkItem returns it, from spec header values, spec body and plan text.
-function workItemOf({ type = 'FIX', tdd = 'yes', body, plan: planText, ...header }) {
-  return { id: `${type}-40`, spec: { data: { status: 'signed', type, tdd, ...header }, body }, plan: planText }
+function workItemOf({ type = 'FIX', body, plan: planText, ...header }) {
+  return { id: `${type}-40`, spec: { data: { status: 'signed', type, ...header }, body }, plan: planText }
 }
 
 const specBody = `# FIX-40
@@ -18,7 +18,7 @@ const specBody = `# FIX-40
 `
 
 const planWith = (...slices) => `# Plan : FIX-40\n\n${slicesSection(slices)}\n## Risques\n- aucun\n`
-const goodPlanWith = ({ firstTdd }) => planWith({ criteria: ['AC-1', 'AC-2'], tdd: firstTdd }, { criteria: ['AC-3'] }, { tdd: 'no' })
+const goodPlanWith = ({ firstTdd }) => planWith({ criteria: ['AC-1', 'AC-2'], tdd: firstTdd }, { criteria: ['AC-3'] }, { tdd: 'no', supervision: 'light', deviation: 'textes seuls' })
 const goodPlan = goodPlanWith({ firstTdd: 'yes' })
 
 describe('plan problems (check-plan)', () => {
@@ -44,30 +44,27 @@ describe('plan problems (check-plan)', () => {
   })
 
   it('un EPIC n’est pas contrôlé [FIX-20 AC-11]', () => {
-    assert.deepEqual(planProblems(workItemOf({ type: 'EPIC', tdd: 'no', body: specBody, plan: planWith({ criteria: ['AC-8'], tdd: null }) })), [])
+    assert.deepEqual(planProblems(workItemOf({ type: 'EPIC', body: specBody, plan: planWith({ criteria: ['AC-8'], tdd: null }) })), [])
   })
 })
 
 describe('values written by check-plan', () => {
   const values = (header, plan = goodPlan) => checkPlanValues(workItemOf({ body: specBody, plan, ...header }))
 
-  it('écrit slice_tdd d’après la tranche 1, même dans un plan à une seule tranche [FIX-20 AC-12]', () => {
-    assert.deepEqual(values({}), { slice_tdd: 'yes' })
-    assert.deepEqual(values({}, planWith({ criteria: ['AC-1', 'AC-2', 'AC-3'], tdd: 'no' })), { slice_tdd: 'no' })
-    assert.deepEqual(values({ slice: '1' }, planWith({ criteria: ['AC-1', 'AC-2', 'AC-3'] })), { slice_tdd: 'yes' })
+  it('écrit le TDD et la supervision de la tranche 1, même dans un plan à une seule tranche [FIX-20 AC-12]', () => {
+    assert.deepEqual(values({}), { slice_tdd: 'yes', slice_supervision: 'full' })
+    assert.deepEqual(values({}, planWith({ criteria: ['AC-1', 'AC-2', 'AC-3'], tdd: 'no', supervision: 'minimal', deviation: 'textes' })), { slice_tdd: 'no', slice_supervision: 'minimal' })
+    assert.deepEqual(values({ slice: '1' }, planWith({ criteria: ['AC-1', 'AC-2', 'AC-3'], supervision: 'light' })), { slice_tdd: 'yes', slice_supervision: 'light' })
   })
 
-  it('n’écrit rien une fois des tests figés, une revue enregistrée ou slice_tdd renseigné [FIX-20 AC-12]', () => {
-    assert.deepEqual(values({ tests_commit: 'abc1234' }), {})
-    assert.deepEqual(values({ slice: '2', slice_base: 'a'.repeat(40) }), {})
-    assert.deepEqual(values({ reviewed_commit: 'a'.repeat(40) }), {})
-    assert.deepEqual(values({ slice_tdd: 'no' }), {}, 'le plan dit désormais oui : slice_tdd ne change plus')
+  it('ne change ni le TDD ni la supervision déjà écrits [FIX-20 AC-12]', () => {
+    assert.deepEqual(values({ slice_tdd: 'no', slice_supervision: 'minimal' }), {}, 'le plan dit désormais oui et full')
   })
 
   it('atelier check-plan : 0 et slice_tdd écrit sur un plan correct, 2 sur un plan à problèmes, 1 sans plan [FIX-20 AC-12]', () => {
     const directory = makeSlicedRepository({ id: 'FIX-40', plan: goodPlan })
     const specPath = `${workItemDirectoryOf(directory, 'FIX-40')}/spec.md`
-    commitFiles(directory, { [specPath.slice(directory.length + 1)]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody }) }, 'docs: spec')
+    commitFiles(directory, { [specPath.slice(directory.length + 1)]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody, relations: planNotAccepted }) }, 'docs: spec')
 
     const ok = atelierRun(directory, 'check-plan')
     assert.equal(ok.status, 0, ok.output)
@@ -89,14 +86,10 @@ describe('values written by check-plan', () => {
 })
 
 describe('check-plan: what it does not write, what it reports, how it reads criteria, command line', () => {
-  const values = (header, body = specBody) => checkPlanValues(workItemOf({ body, plan: goodPlan, ...header }))
-  const amended = (entry) => `${specBody}\n## Amendements\n- ${entry}\n`
+  const values = (header) => checkPlanValues(workItemOf({ body: specBody, plan: goodPlan, ...header }))
 
-  it('n’écrit rien après une réouverture ou un regel des tests, ni pour un EPIC ou un SPIKE sans TDD [FIX-20 AC-12]', () => {
-    assert.deepEqual(values({}, amended('2026-11-01 : tests rouverts (gel quitté : abc1234) : oubli')), {}, 'tests rouverts')
-    assert.deepEqual(values({}, amended('2026-11-02 : tests regelés : def5678')), {}, 'tests regelés')
-    assert.deepEqual(values({ type: 'EPIC', tdd: 'no' }), {}, 'EPIC')
-    assert.deepEqual(values({ type: 'SPIKE', tdd: 'no' }), {}, 'SPIKE sans TDD')
+  it('n’écrit rien pour un EPIC [FIX-20 AC-12]', () => {
+    assert.deepEqual(values({ type: 'EPIC' }), {}, 'EPIC')
   })
 
   it('signale un plan sans tranche et une numérotation trouée [FIX-20 AC-11]', () => {
@@ -131,12 +124,13 @@ describe('check-plan: what it does not write, what it reports, how it reads crit
     const directory = makeSlicedRepository({ id: 'FIX-40', plan: goodPlanWith({ firstTdd: 'no' }) })
     const workItemDirectory = workItemDirectoryOf(directory, 'FIX-40').slice(directory.length + 1)
     commitFiles(directory, {
-      [`${workItemDirectory}/spec.md`]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody }),
+      [`${workItemDirectory}/spec.md`]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody, relations: planNotAccepted }),
       'notes/autre-plan.md': goodPlan,
     }, 'docs: spec')
     const other = atelierRun(directory, 'check-plan', 'notes/autre-plan.md')
     assert.equal(other.status, 0, other.output)
     assert.equal(specData(directory, 'FIX-40').slice_tdd ?? '', '', 'autre fichier : rien d’écrit')
+    assert.equal(specData(directory, 'FIX-40').slice_supervision ?? '', '', 'autre fichier : aucun niveau écrit')
     assert.doesNotMatch(other.output, /[Cc]ommite la spec/)
 
     const own = atelierRun(directory, 'check-plan', `${workItemDirectory}/plan.md`)
@@ -150,7 +144,7 @@ describe('check-plan on slices written as tables of configuration', () => {
   function repositoryWith(slices) {
     const directory = makeSlicedRepository({ id: 'FIX-40', plan: planWith(...slices) })
     const specPath = `${workItemDirectoryOf(directory, 'FIX-40')}/spec.md`.slice(directory.length + 1)
-    commitFiles(directory, { [specPath]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody }) }, 'docs: spec')
+    commitFiles(directory, { [specPath]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody, relations: planNotAccepted }) }, 'docs: spec')
     return directory
   }
 

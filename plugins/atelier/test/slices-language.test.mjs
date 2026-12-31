@@ -3,17 +3,17 @@ import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { checkPlanValues, noCodeSlices, planProblems, planSliceCount, planSlices, sliceCriteria, sliceDeclaredNoCode, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../lib/slices.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { atSliceTwo, atelierOk, atelierRun, commitFiles, makeSlicedRepository, slicedWorkItem, slicesSection, specData, specFileText } from './helpers.mjs'
+import { atSliceTwo, atelierOk, atelierRun, commitFiles, makeSlicedRepository, planNotAccepted, slicedWorkItem, slicesSection, specData, specFileText } from './helpers.mjs'
 import { assertLine } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
 
-const SLICES = [{ criteria: ['AC-1', 'AC-2'] }, { criteria: ['AC-3'], tdd: 'no' }, { criteria: ['AC-4'], tdd: 'no', noCode: true }]
+const SLICES = [{ criteria: ['AC-1', 'AC-2'] }, { criteria: ['AC-3'], tdd: 'no', supervision: 'light' }, { criteria: ['AC-4'], tdd: 'no', supervision: 'minimal', noCode: true }]
 const planIn = (language, slices = SLICES) => `# Plan : FEAT-20\n\n${slicesSection(slices, { language })}`
 const [ENGLISH_PLAN, FRENCH_PLAN] = ['en', 'fr'].map((language) => planIn(language))
 const EXPECTED = [
-  { number: 1, criteria: ['AC-1', 'AC-2'], tdd: 'yes' },
-  { number: 2, criteria: ['AC-3'], tdd: 'no' },
-  { number: 3, criteria: ['AC-4'], tdd: 'no' },
+  { number: 1, criteria: ['AC-1', 'AC-2'], tdd: 'yes', supervision: 'full' },
+  { number: 2, criteria: ['AC-3'], tdd: 'no', supervision: 'light' },
+  { number: 3, criteria: ['AC-4'], tdd: 'no', supervision: 'minimal' },
 ]
 const CRITERIA = [1, 2, 3, 4].map((number) => `- [ ] AC-${number} : criterion ${number}.\n`).join('')
 
@@ -120,12 +120,13 @@ describe('check-plan in the language of the work item', () => {
   })
 
   it('check-plan écrit le TDD de la tranche 1 d’un plan anglais et l’affiche en français, et refuse un plan au titre français en citant le titre anglais attendu [FEAT-62 AC-5, AC-6]', () => {
-    const directory = makeSlicedRepository({ plan: ENGLISH_PLAN, header: { language: 'en' } })
+    const directory = makeSlicedRepository({ plan: ENGLISH_PLAN, header: { language: 'en', ...planNotAccepted } })
     const folder = 'docs/work-items/FEAT-20-x'
     const spec = specFileText(directory, 'FEAT-20')
     commitFiles(directory, { [`${folder}/spec.md`]: `${spec}\n## 3. Acceptance criteria\n${CRITERIA}` }, 'docs: spec')
     assert.match(atelierOk(directory, 'check-plan'), /TDD de la tranche 1 : oui/)
-    assert.equal(specData(directory, 'FEAT-20').slice_tdd, 'yes')
+    const { slice_tdd: sliceTdd, slice_supervision: sliceSupervision } = specData(directory, 'FEAT-20')
+    assert.deepEqual({ sliceTdd, sliceSupervision }, { sliceTdd: 'yes', sliceSupervision: 'full' })
 
     commitFiles(directory, { [`${folder}/plan.md`]: ENGLISH_PLAN.replace('## Slices', '## Tranches') }, 'docs: plan')
     const { status, output } = atelierRun(directory, 'check-plan')
@@ -134,13 +135,15 @@ describe('check-plan in the language of the work item', () => {
     assert.doesNotMatch(output, /« ## Tranches »/)
   })
 
-  it('check-plan n’écrit plus slice_tdd après une réouverture ou un regel des tests tracés en anglais [FEAT-62 AC-5]', () => {
-    assert.deepEqual(checkPlanValues(englishWorkItem()), { slice_tdd: 'yes' })
-    for (const entry of ['tests reopened (previous freeze : abc1234) : missing case', 'tests refrozen : def5678']) {
-      for (const colon of COLONS) {
-        const amendments = `\n## Amendments\n${withColon(`- 2026-12-10 : ${entry}`, colon)}\n`
-        assert.deepEqual(checkPlanValues(englishWorkItem({}, { amendments })), {}, amendments)
-      }
+  it('check-plan n’écrit pas un TDD « no » tant que des tests rouverts, tracés en anglais, ne sont pas regelés ; il l’écrit dans la tranche suivante [FEAT-62 AC-5]', () => {
+    assert.deepEqual(checkPlanValues(englishWorkItem(planNotAccepted)), { slice_tdd: 'yes', slice_supervision: 'full' })
+    const reopened = '- 2026-12-10 : tests reopened (previous freeze : abc1234) : missing case\n'
+    const refrozen = '- 2026-12-10 : tests refrozen : def5678\n'
+    const plan = planIn('en', [{ ...SLICES[0], tdd: 'no' }, ...SLICES.slice(1)])
+    for (const colon of COLONS) {
+      const values = (data, entries) => checkPlanValues(englishWorkItem({ ...planNotAccepted, ...data }, { plan, amendments: `\n## Amendments\n${withColon(entries, colon)}` }))
+      assert.deepEqual(values({}, reopened), { slice_supervision: 'full' }, `${JSON.stringify(colon)}, tests rouverts`)
+      assert.deepEqual(values({ slice: '2' }, reopened + refrozen), { slice_tdd: 'no', slice_supervision: 'light' }, `${JSON.stringify(colon)}, tests regelés en tranche 1`)
     }
   })
 })
@@ -183,12 +186,12 @@ describe('plan in a pseudo-language', () => {
     const header = ['| [Champ~] | [Valeur~] | [Détail~] |', '|---|---|---|']
     const plan = [
       '# Plan', '', '## [Tranches~]',
-      '### 1. Uno', ...header, '| [AC couverts~] | AC-1, AC-2 | |', '| [TDD~] | sí | |',
-      '### 2. Dos', ...header, '| [AC couverts~] | AC-3 | |', '| [TDD~] | SÍ | lógica |',
-      '### 3. Tres', ...header, '| [AC couverts~] | AC-4 | |', '| [TDD~] | [non~] | |', '| [Livrable~] | [sans code~] | |',
+      '### 1. Uno', ...header, '| [AC couverts~] | AC-1, AC-2 | |', '| [TDD~] | sí | |', '| [Supervision~] | full | |',
+      '### 2. Dos', ...header, '| [AC couverts~] | AC-3 | |', '| [TDD~] | SÍ | lógica |', '| [Supervision~] | light | lógica |',
+      '### 3. Tres', ...header, '| [AC couverts~] | AC-4 | |', '| [TDD~] | [non~] | |', '| [Supervision~] | minimal | |', '| [Livrable~] | [sans code~] | |',
       '',
     ].join('\n')
-    const expected = [['AC-1', 'AC-2'], ['AC-3'], ['AC-4']].map((criteria, index) => ({ number: index + 1, criteria, tdd: index === 2 ? 'no' : 'yes' }))
+    const expected = [['AC-1', 'AC-2'], ['AC-3'], ['AC-4']].map((criteria, index) => ({ number: index + 1, criteria, tdd: index === 2 ? 'no' : 'yes', supervision: ['full', 'light', 'minimal'][index] }))
     assert.deepEqual(functions.planSlices(plan, pseudoVocabulary), expected)
     assert.equal(functions.planSliceCount(plan, pseudoVocabulary), 3)
     assert.deepEqual(functions.noCodeSlices(plan, pseudoVocabulary), [3])

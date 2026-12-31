@@ -52,10 +52,13 @@ describe('criteria of the slice in progress in atelier status --json', () => {
     }
   })
 
-  it('null pour un EPIC et pour un SPIKE sans TDD, même avec des AC et un plan à plusieurs tranches [TEC-101 AC-7]', () => {
-    for (const id of ['EPIC-20', 'SPIKE-20']) {
-      assert.equal(sliceCriteria(repositoryWithCriteria({ id, tdd: 'no', plan })), null, id)
-    }
+  it('SPIKE sans TDD : les AC de la tranche en cours, ou tous ceux de la spec avec un plan à une seule tranche [FEAT-147 AC-3]', () => {
+    assert.deepEqual(sliceCriteria(repositoryWithCriteria({ id: 'SPIKE-20', tdd: 'no', plan })), ['AC-1'], 'plan à plusieurs tranches')
+    assert.deepEqual(sliceCriteria(repositoryWithCriteria({ id: 'SPIKE-20', tdd: 'no', plan: planOf([1]) })), ALL, 'plan à une seule tranche')
+  })
+
+  it('null pour un EPIC, même avec des AC et un plan à plusieurs tranches [TEC-101 AC-7]', () => {
+    assert.equal(sliceCriteria(repositoryWithCriteria({ id: 'EPIC-20', tdd: 'no', plan })), null)
   })
 
   // Through the CLI, a folder without spec.md is never the active work item: only the pure function meets it.

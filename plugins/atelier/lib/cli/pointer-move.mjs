@@ -2,7 +2,6 @@
 // in decisions.md, the pointer written), or gives the git actions that reach the target branch first (or bring the
 // branch up to the official version), writing nothing.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
@@ -10,9 +9,8 @@ import { parseWorktrees } from '../common.mjs'
 import { actionsText } from '../pointer.mjs'
 import { appendEntry } from '../adr.mjs'
 import { decideMove, moveEntry, moveRuleApplies, officialSource } from '../pointer-move.mjs'
-import { decisionsLogText } from './adr.mjs'
+import { writeDecisionsLog } from './decisions-log.mjs'
 import { decideWithFetch, isShallow } from './pointer-fetch.mjs'
-import { workItemLanguage } from '../language.mjs'
 import { findProjectRoot, gitOutput, requireConfig, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
@@ -116,8 +114,8 @@ export function commandMove(args) {
     writeBranch: true,
     fail,
     alsoWrite: () => {
-      const current = existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : decisionsLogText(id, header.data?.title, workItemLanguage(header.data))
-      writeFileSync(decisionsPath, appendEntry(current, moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason, fromExists: decision.fromExists, companion }, vocabulary)))
+      const entry = moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason, fromExists: decision.fromExists, companion }, vocabulary)
+      writeDecisionsLog(header.directory, id, header.data, (text) => appendEntry(text, entry))
     },
   })
   if (json) {

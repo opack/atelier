@@ -3,8 +3,7 @@ import { appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
-import { temporaryDirectory } from './helpers.mjs'
-import { commitFiles, commitSpec, git, headOf, pointTo, setHeader, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { commitFiles, commitSpec, git, headOf, pointTo, setHeader, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { commitDocuments, entryOf, inTdd, journalEntry, journalOf, planOfSlices, reviewOf, withoutTdd } from './helpers-decisions.mjs'
 
@@ -34,7 +33,7 @@ describe('atelier decisions in companion mode', () => {
     const startSlice = (slice) => setHeader(companion, ID, { slice: String(slice), slice_base: headOf(project), slice_tdd: 'no' })
 
     writeWorkItem(companion, {
-      id: ID, tdd: 'yes', relations: { supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' },
+      id: ID, tdd: 'yes', relations: { slice_supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' },
       files: { 'plan.md': planOfSlices([inTdd, withoutTdd('réglage'), withoutTdd('texte')]) },
     })
     commitSpec(companion)
@@ -71,7 +70,7 @@ describe('atelier decisions in companion mode', () => {
 
   it('un seul des deux dépôts superficiel, projet ou compagnon, suffit pour l’avertissement, qui nomme le ou les dépôts à compléter ; aucun quand les deux sont complets [FEAT-82 AC-5, AC-10]', () => {
     const companion = companionRepository([])
-    writeWorkItem(companion, { id: ID, tdd: 'yes', relations: { supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' } })
+    writeWorkItem(companion, { id: ID, tdd: 'yes', relations: { slice_supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' } })
     commitSpec(companion)
     const project = clientWithDecoys()
     git(project, 'switch', '-q', '-c', 'feature/login')
@@ -97,7 +96,7 @@ describe('atelier decisions in companion mode', () => {
     for (const expected of [/git fetch --unshallow/, /projet/i, /compagnon/i]) assert.match(both, expected, 'les deux superficiels')
   })
 
-  it('une preuve ponctuelle nommée dans la spec du compagnon, dont le plan ne porte que des liens, se rattache aux tests du projet ; sans entrée « (Claude) » qui la cite, elle est signalée, avec le commit du compagnon [FEAT-82 AC-5, AC-6, AC-10]', () => {
+  it('une preuve ponctuelle nommée au plan du compagnon se rattache aux tests du projet ; sans entrée « (Claude) » qui la cite, elle est signalée, avec le commit du compagnon [FEAT-82 AC-5, AC-6, AC-10]', () => {
     const configDir = configDirectory()
     const companion = companionRepository([])
     const project = clientWithDecoys()
@@ -105,10 +104,9 @@ describe('atelier decisions in companion mode', () => {
     git(project, 'switch', '-q', '-c', 'feature/login')
     const [cited, uncited] = ['ancien nom absent', 'ancienne option absente'].map((name) => ({ name, proof: `${ONE} › ${name}` }))
     writeWorkItem(companion, {
-      id: ID, tdd: 'yes', relations: { supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' },
-      body: `## Preuves ponctuelles\n${[cited, uncited].map(({ proof }) => `- La forme a disparu : \`${proof}\` — écrite en tranche 1, retirée en tranche 1\n`).join('')}`,
+      id: ID, tdd: 'yes', relations: { slice_supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' },
       files: {
-        'plan.md': `# Plan : ${ID}\n\n- AC-1 : ${cited.proof} (preuve retirée, voir decisions.md)\n- AC-1 : ${ONE} › le double de 1 vaut 2\n`,
+        'plan.md': `${planOfSlices([{ ...inTdd, text: `- AC-1 : ${cited.proof} (preuve retirée, voir decisions.md)\n- AC-1 : ${ONE} › le double de 1 vaut 2` }])}\n## Preuves ponctuelles\n${[cited, uncited].map(({ proof }) => `- La forme a disparu : \`${proof}\` — écrite en tranche 1, retirée en tranche 1\n`).join('')}`,
         'decisions.md': journalOf(...[cited, uncited].map(({ proof }) => journalEntry(`preuve ponctuelle \`${proof}\``, ['Dernier lancement : réussi, le 2026-01-05'], { marker: proof === cited.proof }))),
       },
     })

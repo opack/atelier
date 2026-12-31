@@ -1,17 +1,18 @@
 // Subagent settings command: agent-settings.
 
-import { AGENT_DEFAULTS, PLAN_AGENTS, PLAN_CHOICES, resolveAgentSettings } from '../agent-settings.mjs'
+import { AGENT_DEFAULTS, EFFORTS, PLAN_AGENTS, PLAN_CHOICES, resolveAgentSettings } from '../agent-settings.mjs'
+import { isEpicHeader } from '../integration.mjs'
 import { planChoiceOf } from '../slices.mjs'
 import { findProjectRoot, loadConfigOrFail } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
+import { configFileLabel, requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 
 // ---------- Model and effort of a subagent ----------
 
-const OPTION_FLAGS = { '--user-model': 'userModel', '--user-effort': 'userEffort', '--args': 'args' }
+const OPTION_FLAGS = { '--user-model': 'userModel', '--user-effort': 'userEffort', '--recommended-effort': 'recommendedEffort', '--args': 'args' }
 
 function usage(message) {
-  console.error(`${message}\nUsage : atelier agent-settings <${Object.keys(AGENT_DEFAULTS).join(' | ')}> [--user-model <modèle>] [--user-effort <effort>] [--args <arguments>]`)
+  console.error(`${message}\nUsage : atelier agent-settings <${Object.keys(AGENT_DEFAULTS).join(' | ')}> [--user-model <modèle>] [--user-effort <effort>] [--recommended-effort <effort>] [--args <arguments>]`)
   process.exit(1)
 }
 
@@ -36,6 +37,17 @@ function activePlanChoice(agent) {
   return planChoiceOf(workItem, agent)
 }
 
+// What the level wished for a plan depends on: the project default and whether the active work item is an EPIC.
+function planContext() {
+  const projectRoot = findProjectRoot()
+  const config = loadConfigOrFail(projectRoot)
+  if (!config) {
+    return {}
+  }
+  const epic = isEpicHeader(activeWorkItem(projectRoot, config).workItem?.spec?.data ?? {})
+  return { config, configLabel: configFileLabel(projectRoot, config), epic }
+}
+
 export function commandAgentSettings([agent, ...rest]) {
   if (!agent || agent.startsWith('--')) usage('Sous-agent manquant.')
   const values = {}
@@ -46,12 +58,16 @@ export function commandAgentSettings([agent, ...rest]) {
     if (index + 1 >= rest.length) usage(`Valeur manquante pour ${rest[index]}.`)
     values[key] = rest[index + 1]
   }
-  const result = resolveAgentSettings(agent, { ...values, planChoice: activePlanChoice(agent) })
+  if (Object.hasOwn(values, 'recommendedEffort') && !EFFORTS.includes(values.recommendedEffort)) {
+    usage(`Effort recommandé inconnu : ${values.recommendedEffort}.`)
+  }
+  const context = agent === 'planner' ? planContext() : {}
+  const result = resolveAgentSettings(agent, { ...values, ...context, planChoice: activePlanChoice(agent) })
   if (result.refusal) {
     console.error(`atelier : ${result.refusal}`)
     process.exit(2)
   }
-  const { model, effort, sources, rest: remaining, warnings } = result
+  const { model, effort, sources, supervision, rest: remaining, warnings } = result
   const planChoices = agent === 'planner' ? PLAN_CHOICES : undefined
-  console.log(JSON.stringify({ agent, model, effort, sources, rest: remaining, warnings, planChoices }, null, 2))
+  console.log(JSON.stringify({ agent, model, effort, sources, supervision, rest: remaining, warnings, planChoices }, null, 2))
 }

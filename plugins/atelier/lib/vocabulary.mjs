@@ -78,10 +78,6 @@ const FRENCH = {
     leftFreeze: 'gel quitté',
     // Marker of a reopening decided by the AI without the user (reopen-tests --ai, FEAT-77).
     aiMarker: 'Claude',
-    sliceTdd: 'TDD de la tranche',
-    tdd: 'TDD',
-    enabled: 'activé',
-    disabled: 'désactivé',
   },
   slices: 'Tranches',
   // Plan of an EPIC: the « Lots » section holds one table, one row per lot.
@@ -107,6 +103,7 @@ const FRENCH = {
     no: 'non',
     deliverable: 'Livrable',
     noCode: 'sans code',
+    supervision: 'Supervision',
     // « Agent `name` »: the field that sets the model and the effort of a subagent.
     agent: 'Agent',
     // Title of the subsection that configures the review of the whole work item.
@@ -152,13 +149,11 @@ const FRENCH = {
     // Head of the title of a point contesting an entry of the dossier of decisions
     // (`RD7. Contestation de <reference> : …`).
     contestation: 'Contestation de',
-    // References the dossier of decisions composes, which no document holds: the review of the work item
-    // (the heading, then these words) and the slices grouped when the TDD was dropped at signature.
+    // Reference the dossier of decisions composes, which no document holds: the review of the work item
+    // (the heading, then these words).
     ofWorkItem: 'du chantier',
-    droppedAtSignature: 'écarté à la signature',
-    slicesPlural: 'tranches',
   },
-  // Section of a plan, or of a spec without a plan, that names the one-off proofs.
+  // Section of a plan that names the one-off proofs.
   oneOffProofs: 'Preuves ponctuelles',
   // Follow-ups of a report: section titles, closing keywords of a follow-up, empty marker.
   followUps: {
@@ -189,9 +184,15 @@ const FRENCH = {
     scope: { label: 'Portée', project: 'projet' },
     trace: { accepted: 'acceptée par', rejected: 'rejetée par' },
   },
-  // Entry of decisions.md written by `atelier move`: heading words and keywords of its lines.
+  // Entries of decisions.md written by `atelier move`, `set-tdd` and `set-supervision`: heading words and
+  // keywords of their lines.
   decisionEntry: {
     title: 'branche officielle de',
+    sliceTdd: 'TDD de la tranche',
+    enabled: 'activé',
+    disabled: 'désactivé',
+    sliceSupervision: 'supervision de la tranche',
+    reviewSupervision: 'supervision de la revue du chantier',
     reason: 'Raison',
     consequence: 'Conséquence',
     noBranch: 'aucune branche déclarée',
@@ -259,10 +260,6 @@ const ENGLISH = {
     refrozen: 'tests refrozen',
     leftFreeze: 'previous freeze',
     aiMarker: 'Claude',
-    sliceTdd: 'TDD of slice',
-    tdd: 'TDD',
-    enabled: 'enabled',
-    disabled: 'disabled',
   },
   slices: 'Slices',
   epicPlan: {
@@ -286,6 +283,7 @@ const ENGLISH = {
     no: 'no',
     deliverable: 'Deliverable',
     noCode: 'no code',
+    supervision: 'Supervision',
     // « Agent `name` »: the field that sets the model and the effort of a subagent.
     agent: 'Agent',
     // Title of the subsection that configures the review of the whole work item.
@@ -326,8 +324,6 @@ const ENGLISH = {
     empty: 'None',
     contestation: 'Challenge to',
     ofWorkItem: 'of the work item',
-    droppedAtSignature: 'dropped at signature',
-    slicesPlural: 'slices',
   },
   oneOffProofs: 'One-off proofs',
   followUps: {
@@ -358,6 +354,11 @@ const ENGLISH = {
   },
   decisionEntry: {
     title: 'official branch of',
+    sliceTdd: 'TDD of slice',
+    enabled: 'enabled',
+    disabled: 'disabled',
+    sliceSupervision: 'supervision of slice',
+    reviewSupervision: 'supervision of the work item review',
     reason: 'Reason',
     consequence: 'Consequence',
     noBranch: 'no declared branch',

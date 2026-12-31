@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
-  atSliceTwo, commit, commitSpec, epicPlan, git, implementedSlice, makeRepository, makeSlicedRepository, pointTo, setHeader, tracedSlice,
+  atSliceTwo, commit, commitSpec, epicPlan, git, implementedSlice, makeRepository, makeSlicedRepository, planNotAccepted, pointTo, setHeader, tracedSlice,
   temporaryDirectory, workItemDirectoryOf, writeWorkItem,
 } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, configDirectory, writeRegistry } from './helpers-companion.mjs'
@@ -70,7 +70,7 @@ describe('title of the active work item', () => {
 
   it('sans parent EPIC et sans plan, les placeholders de l’EPIC et des tranches sont vides, {progress} vaut l’étape [FEAT-107 AC-3]', () => {
     assert.equal(
-      titleOk(makeSlicedRepository({ plan: null }), {}, ALL_PLACEHOLDERS),
+      titleOk(makeSlicedRepository({ plan: null, header: planNotAccepted }), {}, ALL_PLACEHOLDERS),
       'id=FEAT-20;title=Essai FEAT-20;type=FEAT;epic=;epic_id=;lot=;slice=;slices=;progress=plan;step=plan;branch=feat/FEAT-20-x',
     )
   })

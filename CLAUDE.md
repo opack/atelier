@@ -52,6 +52,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 ## Conventions
 Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; son en-tête et son message d'échec en donnent le détail.
 - Node ≥ 22, ESM, **aucune dépendance** : le plugin doit fonctionner partout sans `npm install` (voir ADR 0026).
+- Atelier ne parle à un dépôt distant que par git, jamais par un hébergeur ni ses outils (ADR 0079).
 - Nouvelle logique dans le module de son domaine, sous forme de fonctions pures testées (`lib/<domaine>.mjs`) ; les lectures, écritures et affichages vont dans `lib/cli/<domaine>.mjs` (voir ADR 0026).
 - Une skill ou un agent ne déduit jamais une valeur de git (ref, hash, remote, branche, liste de fichiers ou de tests) qui conditionne une commande ou une décision : une commande de la CLI la calcule, la skill enchaîne les commandes git avec les valeurs qu'elle lui donne (voir ADR 0026).
 - Imports : `lib/common.mjs` n'importe rien de `lib/`, un module pur jamais `lib/cli/`, aucun cycle (`architecture.test.mjs`).
@@ -80,7 +81,7 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 
 ## Process (atelier)
 - Toute modification passe par un chantier : `docs/work-items/<ID>-<slug>/`, branche `<type>/<ID>-<slug>` (convention recommandée : atelier ne lit plus le nom de la branche, le chantier actif se désigne par `/atelier:use <ID>`).
-- Pas de modification de code tant que `spec.md` n'a pas `status: signed`.
+- Pas de modification de code ni de test tant que `spec.md` n'a pas `status: signed` et que son plan n'est pas accepté (`/atelier:plan`).
 - Avant de déclarer une tâche terminée : contrôles de `.claude/atelier.json` verts.
 - Commits : `<prefix>(<scope>): [<ID>] <description>` ; titre de PR : `[<ID>] <titre>`.
 - Décision prise en cours de chantier : une entrée datée dans `decisions.md`.

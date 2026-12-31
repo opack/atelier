@@ -27,7 +27,7 @@ Show the total of a budget.
 `
 const plan = `# Plan : ${ID} Example
 
-${slicesSection([{ title: 'Total', criteria: ['AC-1'] }, { title: 'Empty budget', criteria: ['AC-2'], tdd: 'no' }], { language: 'en' })}`
+${slicesSection([{ title: 'Total', criteria: ['AC-1'] }, { title: 'Empty budget', criteria: ['AC-2'], tdd: 'no', supervision: 'light', deviation: 'two lines' }], { language: 'en' })}`
 const decisions = `# Decisions : ${ID} Example
 
 ## 2026-12-24 : rounding

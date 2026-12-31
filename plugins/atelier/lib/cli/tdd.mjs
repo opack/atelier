@@ -2,8 +2,10 @@
 
 import { atelierRootOf, matchesAny, FIXED_NAMES } from '../common.mjs'
 import { ERASED_TEST_TRACES, freezeTraceRefusal } from '../review-traces.mjs'
+import { currentSlice } from '../slices.mjs'
 import { parseAmendments } from '../spec.mjs'
 import {
+  effectiveTdd,
   freezeTestsPhaseRefusal,
   freezeTestsRefusal,
   freezeTestsValues,
@@ -13,7 +15,7 @@ import {
   reopenTestsEntry,
   reopenTestsRefusal,
   setTddRefusal,
-  setTddUpdate,
+  tddEntryTitle,
   testFilesChangedByWorkItem,
   unmatchedRemovedLines,
   withoutSpaces,
@@ -29,6 +31,7 @@ import {
   today,
   uncommittedFiles,
 } from './common.mjs'
+import { addConductEntry } from './decisions-log.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
@@ -210,38 +213,37 @@ export function commandReopenTests(words) {
   console.log('Tests rouverts. Retour en phase « tests d’abord » : aucune implémentation jusqu’au prochain commit des tests.')
 }
 
-// Records the decision on TDD (who takes it: ADR 0063). After signature, the change is traced as an
-// amendment.
-export function commandSetTdd([value, ...reasonWords]) {
+// Changes the TDD of the slice in progress and traces it in decisions.md. `--ai`: decided by the AI without
+// the user.
+export function commandSetTdd(words) {
+  const ai = words.includes('--ai')
+  const [value, ...reasonWords] = words.filter((word) => word !== '--ai')
   if (!['yes', 'no'].includes(value)) {
-    console.error('Usage : atelier set-tdd <yes|no> [raison]')
+    console.error('Usage : atelier set-tdd [--ai] <yes|no> [raison]')
     process.exit(1)
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
-  requireWorkItemVocabulary(projectRoot, config, workItem)
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   requireReadablePlan(projectRoot, config, workItem)
   const refusal = setTddRefusal(workItem, value)
   if (refusal) {
     console.error(`TDD refusé : ${refusal}`)
     process.exit(2)
   }
-  const { values, entry } = setTddUpdate(workItem, value, today(), reasonWords.join(' ').trim())
-  const { specPath } = updateSpec(projectRoot, config, values)
-  if (entry) {
-    appendAmendment(specPath, entry)
+  const slice = currentSlice(workItem)
+  if (effectiveTdd(workItem) === value) {
+    console.log(`Le TDD de la tranche ${slice} est déjà « ${value} » : rien n’est écrit.`)
+    return
   }
-  const forSlice = 'slice_tdd' in values
-  if (value === 'yes') {
-    console.log(forSlice
-      ? 'Tranche en TDD : tests écrits, commités et figés avant l’implémentation.'
-      : 'Chantier en TDD : tests écrits, commités et figés avant l’implémentation.')
-  } else {
-    console.log(forSlice
-      ? 'Tranche sans TDD : pas de phase tests d’abord imposée.'
-      : 'Chantier sans TDD : pas de phase tests d’abord imposée.')
-  }
+  updateSpec(projectRoot, config, { slice_tdd: value })
+  const title = tddEntryTitle(slice, value, vocabulary)
+  addConductEntry(workItem, { date: today(), title, reason: reasonWords.join(' ').trim(), ai }, vocabulary)
+  const outcome = value === 'yes'
+    ? 'Tranche en TDD : tests écrits, commités et figés avant l’implémentation.'
+    : 'Tranche sans TDD : pas de phase tests d’abord imposée.'
+  console.log(`${outcome} Commite la spec et ${FIXED_NAMES.decisions}.`)
 }
 
 export function commandTestsChanged() {
