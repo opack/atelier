@@ -3,8 +3,6 @@ id: FEAT-144
 type: FEAT
 title: Autoriser d'avance la réservation des numéros en session cloud
 status: signed
-tdd: no
-supervision: light
 branch: feat/FEAT-144-reservation-autorisee-cloud
 created_at: 2026-12-24
 signed_by: Opack
@@ -94,3 +92,4 @@ Prompt des sessions de l'AC-5, celui des essais en session cloud du §1 :
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-31 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : supervision `light`, TDD non.
