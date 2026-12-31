@@ -3,8 +3,6 @@ id: FEAT-117
 type: FEAT
 title: Graphe des relations lisible
 status: signed
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-117-graphe-relations-lisible
 created_at: 2026-12-11
 signed_by: Opack
@@ -117,3 +115,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`), sans dépôt git. Me
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-31 : le tableau des relations remplace la liste texte, et les traits gardent la couleur de leur relation (AC-7, AC-8, AC-9, AC-17) ; dépendance à FEAT-151. Pourquoi : FEAT-151 a mis les relations en tableau dans un onglet et coloré les traits.
+- 2026-12-31 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : supervision `light`, TDD oui.
