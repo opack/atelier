@@ -3,8 +3,6 @@ id: FEAT-127
 type: FEAT
 title: Stock de numéros réservés d'avance pour travailler hors ligne
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-127-stock-numeros-hors-ligne
 created_at: 2026-12-22
 signed_by:
