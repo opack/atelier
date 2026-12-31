@@ -66,8 +66,8 @@ function candidatesDiff(projectRoot, base, candidates, to = 'HEAD') {
 }
 
 // Test files changed since the tests were frozen at `commit`: uncommitted ones, and committed ones
-// that the work item itself touched (see workItemTestFiles) with a change that merges of the default
-// branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
+// that the work item itself touched (see workItemTestFiles) with a change that the branch's merges
+// do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
 // after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
 // `workItem` gives the base (read by `readBase`, see reviewFacts) whose merges do not count; for a SPIKE
@@ -89,7 +89,7 @@ export function testFilesChangedSince(projectRoot, config, commit, workItem, ind
 
 // Among `candidates`, the files whose changes since `commit` are not explained by the merged
 // commits (second parents of the branch's own merges since `commit`, read along the first-parent
-// chain: merges inside the default branch are already in those). Deleted and binary files count.
+// chain: merges inside a merged branch are already in those). Deleted and binary files count.
 function committedTestChanges(projectRoot, commit, candidates) {
   const { diff, deleted, binary } = candidatesDiff(projectRoot, commit, candidates)
   const merged = git(projectRoot, ['rev-list', '--merges', '--first-parent', `${commit}..HEAD`]).split('\n').filter(Boolean)

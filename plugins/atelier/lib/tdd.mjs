@@ -217,8 +217,8 @@ export function withoutSpaces(line) {
   return line.replace(/\s+/g, '')
 }
 
-// Test files whose changes in a `git diff` output (frozen state to HEAD) are not explained by merges
-// of the default branch: a removed line, or an added line found in none of the merged versions of
+// Test files whose changes in a `git diff` output (frozen state to HEAD) are not explained by
+// merges: a removed line, or an added line found in none of the merged versions of
 // the file (`mergedLines(file)`: a Set of lines normalized by withoutSpaces). Deleted and binary
 // files are left to git's file lists, as committedTestChanges does.
 // Blank added lines are ignored; lines are compared without whitespace, like the diff (-w).
