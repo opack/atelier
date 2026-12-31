@@ -3,8 +3,6 @@ id: FEAT-148
 type: FEAT
 title: Skills et agents en anglais pivot
 status: draft
-tdd: no
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-148-skills-agents-anglais-pivot
 created_at: 2026-12-27
 signed_by:
