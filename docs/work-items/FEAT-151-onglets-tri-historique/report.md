@@ -3,7 +3,7 @@
 ## 1. Résumé
 La page de `/atelier:overview` se lit par onglets, sous un bandeau toujours visible. Ses tableaux se filtrent par pastilles à choix multiple et par des champs dans les en-têtes, et l'historique d'un chantier s'ouvre depuis sa ligne.
 L'état d'une suite devient celui du chantier qui la reprend, dans la page comme dans `atelier follow-ups`.
-Les 57 critères sont livrés, en trois tranches puis neuf séries d'ajustements demandées par l'utilisateur à la revue du chantier. Rupture annoncée sur le site : `schemaVersion` passe à 4 et l'état des suites change de sens dans les deux JSON.
+Les 57 critères sont livrés, en trois tranches, neuf séries d'ajustements demandées par l'utilisateur à la revue du chantier, puis une passe de simplification sans effet sur la page. Rupture annoncée sur le site : `schemaVersion` passe à 4 et l'état des suites change de sens dans les deux JSON.
 
 ## 2. Livré vs spécifié
 Les tests sont dans `plugins/atelier/test/` et portent l'étiquette du critère.
@@ -79,8 +79,8 @@ Mesures, sur les 148 chantiers de ce dépôt, dans Chromium :
 Documents au-dessus de leur seuil :
 - `spec.md` : 9 906 mots pour 1 350, parce que neuf amendements ont porté les critères de 23 à 57, chacun daté et motivé.
 - `plan.md` : 665 mots pour 500, parce qu'il porte trois tranches, leurs 57 critères et les risques.
-- `decisions.md` : 9 078 mots pour 1 000, parce qu'en supervision minimale chaque choix de l'IA s'y consigne, à chaque série.
-- `review.md` : 4 168 mots pour 800, parce qu'il garde trois revues de tranche et dix du chantier, avec le traitement de chaque point.
+- `decisions.md` : environ 9 250 mots pour 1 000, parce qu'en supervision minimale chaque choix de l'IA s'y consigne, à chaque série.
+- `review.md` : environ 4 400 mots pour 800, parce qu'il garde trois revues de tranche et onze du chantier, avec le traitement de chaque point.
 - `report.md` : environ 2 900 mots pour 800, parce qu'il liste 57 critères et 53 points de revue, une ligne chacun.
 
 ## 3. Choix techniques

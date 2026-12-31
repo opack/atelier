@@ -362,3 +362,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la neuvième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision, une correction de forme sur des commentaires ; RD70 à RD74 réalisés, sans régression.
 - Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
+
+## Revue 11 : chantier : 2026-12-31
+- Commit revu : 708f2036c07574d3bc98fb5a063c90b5f63d4f98
+- Base : 43cfdd2dad49a93765f2000263c5e56ef2749f62
+- Corrections depuis la revue 10 : f2a43de (RD75), 7d7c7e8 (passe de simplification)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD76. Un commentaire orphelin et un périmé après la passe | `plugins/atelier/lib/overview-page-popup.mjs`, `overview-page-texts.mjs` | corrigé (a1d0b58) |
+| RD77. Deux champs de chantier gardent l'ancienne construction | `plugins/atelier/lib/overview-page-table.mjs`, `overview-page-follow-ups.mjs`, `overview-page-work-items-filters.mjs` | corrigé (a1d0b58) |
+
+- Informations :
+  - HTML identique à l'octet près avant et après la passe, sur cinq modèles, puis de nouveau après RD77, sur deux.
+  - `startTable` reste entière : elle se lit par petites fonctions nommées. Si son fichier approche encore 400 lignes, la lecture des lignes en sort la première.
+  - `overview-page-history.mjs` garde sa propre `Map` de titres : partager celle des tableaux créerait un cycle d'imports.
+- Bilan de la revue : revue demandée par la passe de simplification que l'utilisateur a voulue avant la livraison ; aucun bloquant, aucun comportement changé. La correction de RD77 a été essayée par le relecteur, puis non relue après son écriture.

@@ -449,5 +449,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-31 : passe de simplification avant la clôture, demandée par l'utilisateur
 - Contexte : au verdict, l'utilisateur préfère retarder la livraison pour simplifier un code qui va rester ; les neuf séries d'ajustements n'avaient pas eu de passe d'ensemble.
 - Retenu : paramètres à une seule valeur, `Map` de titres et textes écrits plusieurs fois, objet transmis entre deux modules des chantiers ; tests inchangés, HTML identique à l'octet près sur un même modèle.
-- Écarté : découper `startTable`, dont les parties se passeraient tout leur état, les scripts embarqués n'ayant pas de variable libre.
+- Écarté : découper `startTable`, dont le cœur partage tout son état, les scripts embarqués n'ayant pas de variable libre ; avis confirmé par la revue 11.
 - Conséquence : une revue de plus, et sa validation redemandée.
+
+## 2026-12-31 (Claude) : points de la revue 11 (RD76, RD77)
+- RD77 : tout champ de chantier ou d'EPIC passe par `citedField` ; écarté : laisser deux façons de faire, dont le prochain champ aurait à choisir.
+- Pas de nouvelle revue : le relecteur a lui-même essayé cette correction, et le HTML reste identique.
