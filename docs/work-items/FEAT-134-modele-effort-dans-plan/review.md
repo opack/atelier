@@ -265,3 +265,30 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Le mode `step-runner` n'est pas éprouvé avec des choix du plan ; AC-21 ne l'exige pas.
 - Bilan de la revue : l'entrée du journal est conforme aux traces de l'essai ; AC-21 atteint, AC-20 à revérifier à la clôture.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-31
+- Commit revu : f0dc33e24072877f48cbba31719bd0cc126b9272
+- Base : 6a8ecf5a142993ac3421b9cd10a410cccb45efa3 (`origin/main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. Trois textes décrivent encore l'ancien refus de `set-reviewed`, limité à la tranche suivante, retiré à la fusion | `site/cycle/revue.md:204`, `site/reference/commandes.md:82`, `plugins/atelier/skills/review/SKILL.md:142` | |
+| RD12. Le site ne dit pas qu'un plan illisible jamais accepté garde l'étape « à planifier » | `site/reference/configuration.md:259`, `site/reference/commandes.md:42` | |
+| RD13. Le contrat commenté de `planForm` oublie `supervision` et `hasSupervisionRow` | `plugins/atelier/lib/slices-plan.mjs:43` | |
+| RD14. Le dossier de décisions cherche encore dans `plan.md` un commentaire non refermé, déjà refusé avant lui : code inatteignable | `plugins/atelier/lib/decisions.mjs:94`, `plugins/atelier/lib/decisions-proofs.mjs:54` | |
+| RD15. L'essai d'AC-21 précède la fusion : son plan, sans « Supervision », ne serait plus valide | `decisions.md`, 2026-12-31 | |
+| RD16. Un plan accepté qui perd son titre « Tranches » redevient en silence un chantier à tranche unique | `plugins/atelier/lib/slices-plan.mjs`, `plugins/atelier/lib/slices.mjs` | |
+
+- Informations :
+  - Fusion : aucun comportement ni test de `main` perdu en silence ; les 16 titres de tests absents sont réécrits, remplacés par le refus d'AC-7 ou retirés par décision consignée.
+  - Fusion : tous les titres de tests comparés, mais chaque ligne des fichiers à reprise mécanique n'a pas été lue ; site relu sans être construit.
+  - Aucun reste de l'ancienne forme dans `lib/`, les skills, les agents et les templates.
+  - `common.mjs` (399 lignes), `helpers.mjs` (397) et `cli/next-step.mjs` (396) sont presque à la limite de 400.
+  - Bilan : `atelier list` de la branche ne montre « plan illisible » que pour FEAT-110 et FEAT-134 ; la liste du §3 de la spec a vieilli.
+- Bilan de la revue : aucun bloquant, six points ; `set-supervision` et les tests ajoutés après la fusion sont conformes.
