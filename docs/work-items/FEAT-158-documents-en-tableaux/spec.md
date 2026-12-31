@@ -29,7 +29,7 @@ Les documents de chantier sont écrits pour être relus et validés par un humai
 | `report.md` | 3 091 | 115 | 12 % |
 | `review.md` | 4 550 | 64 | 6 % |
 
-Le dossier de décisions (sortie d'`atelier decisions`, sans fichier) a le même défaut. Ce qui suit déjà une structure (clé et valeur, risque et parade, fichier et rôle) se lit mieux en tableau.
+Le dossier de décisions (sortie d'`atelier decisions`, sans fichier) a le même défaut, et son nom trompe. Ce qui suit déjà une structure (clé et valeur, risque et parade, fichier et rôle) se lit mieux en tableau.
 
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
@@ -80,22 +80,23 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 | `report.md` | choix, code principal, documents trop longs, points cités au verdict | Choix, Renvoi ; Élément, Rôle ; Document, Mots, Seuil, Raison ; Point, Décision, Objet |
 | `report.md` | verdict | clé / valeur : Verdict, Validé par, Date |
 | ADR (template) | alternatives rejetées | Option, Raison |
-| `atelier decisions` | dossier de décisions | voir ci-dessous |
+| `atelier claude-choices` | choix autonomes de Claude | voir ci-dessous |
 
-**Dossier de décisions.** Il réunit toutes les décisions du chantier, celles de l'utilisateur comme celles de Claude : il sert à comprendre plus tard pourquoi le code est ainsi, et à en garder la trace. Il ne montrait que celles de Claude et comptait les autres. `atelier decisions` affiche du Markdown valide, une ligne par décision, triée par date quand elle en a une. Les raisons et options écartées de `decisions.md` y sont en renvoi, pas recopiées : sur FEAT-151, il passe de 10 400 mots à 3 000, avec 12 décisions de plus.
+**Choix autonomes de Claude.** C'est le nouveau nom du « dossier de décisions » : ce n'est pas un ensemble de fichiers, et il ne montre que ce que Claude a tranché sans soumettre le choix à l'utilisateur. La commande change donc aussi de nom : `atelier decisions` devient `atelier claude-choices` (ADR 0037).
+
+Il sert à contrôler ces choix avant de valider la revue du chantier. La trace de toutes les décisions, quel qu'en soit l'auteur, reste dans les documents : `decisions.md`, `review.md` et les amendements de la spec. La commande affiche du Markdown valide, une ligne par choix, triée par date quand elle en a une ; raisons et options écartées de `decisions.md` y sont en renvoi, pas recopiées.
 
 | Section | Colonnes |
 |---|---|
-| Points bloquants non corrigés, puis autres points de revue | Point, Objet, Traitement, Auteur, Commit |
-| Amendements de la spec | Date, Modification (sa première phrase), Raison, Auteur |
-| Assertions figées modifiées ou retirées | Date, Auteur, Raison, Fichiers (nombre), Diff des tests (`<gel quitté>..<regel>`) |
+| Points bloquants non corrigés, puis autres points de revue | Point, Objet, Traitement, Commit |
+| Assertions figées modifiées ou retirées | Date, Raison, Fichiers (nombre), Diff des tests (`<gel quitté>..<regel>`) |
 | Tranches sans TDD | Tranche, Raison, Commit |
-| Autres décisions | Date, Décision, Auteur, Commit |
+| Autres choix | Date, Choix, Commit |
 | À vérifier | Référence, Défaut, Contestée par ; absente quand elle est vide |
 
-- Les sections restent séparées : bloquants non corrigés, assertions figées changées et tranches sans TDD affaiblissent une garantie, et se perdraient parmi les autres décisions.
-- Un point simplement corrigé n'y figure pas : ce n'est pas un choix, et `review.md` le garde.
-- Une réouverture ou un regel des tests n'est pas répété parmi les amendements.
+- Un choix fait par l'utilisateur n'y figure pas, y compris une tranche sans TDD ou une preuve ponctuelle dans un plan qu'il a validé.
+- Une entrée sans auteur lisible va dans « À vérifier », jamais omise (ADR 0064).
+- Les sections restent séparées : les trois premières affaiblissent une garantie, et se perdraient parmi les autres choix.
 - « Commit » est celui qui a écrit la décision, pas celui qui a changé le code ; le diff des tests donne les fichiers.
 - L'avertissement d'un clone superficiel reste en tête, la phrase sur les entrées sans marqueur disparaît avec le marqueur.
 
@@ -119,7 +120,8 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **Seuils de mots** : `countWords` compte chaque `|` comme un mot ; sans correction, un tableau dépasserait le seuil à contenu égal.
 - **Verdict** : l'historique de la vue d'ensemble le relit dans les bilans clos ; ceux d'avant la mise à jour n'y paraissent plus (90 jours au plus), leur fusion si.
 - **Critères** : lus dans leur seule section, ce qui règle la suite FEAT-143/F1.
-- **Présentation du dossier** : FEAT-147 le présente dès qu'il contient une décision de Claude ou une entrée illisible. Les décisions de l'utilisateur s'y ajoutent sans déclencher cette présentation.
+- **Présentation** : FEAT-147 présente le dossier dès qu'il contient une décision de Claude ou une entrée illisible ; avec ce filtre, dès qu'il n'est pas vide.
+- **Nom** : les ADR 0058, 0063 et 0064 gardent « dossier de décisions » ; le glossaire du site dit que c'est l'ancien nom.
 - **Vocabulaire** : colonnes et clés dans `VOCABULARIES`, en `fr` et `en` (ADR 0056).
 - **ADR à proposer à la conception** : la règle de présentation et l'écriture des cellules s'imposent aux chantiers suivants.
 - Ce chantier se mène à l'ancien format : le plugin actif est celui de `main` (ADR 0008).
@@ -143,14 +145,14 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-6 : Étant donné un `decisions.md`, quand la CLI le lit, alors chaque entrée rend son titre, sa date, son auteur et ses clés ; une date invalide, un auteur absent ou inconnu, ou une entrée sans tableau est signalé avec le titre de l'entrée ; toute autre clé est acceptée (test).
 - [ ] AC-7 : Étant donné une décision écrite par la CLI (`atelier move`, trace d'un ADR), quand elle est relue, alors elle a la même forme que les autres (test).
 - [ ] AC-8 : Étant donné un `review.md` au nouveau format, quand la CLI le lit, alors elle trouve le commit revu dans le cartouche, sans prendre ce tableau ni celui de fin pour un tableau de points ; sans commit lisible, la revue n'est pas enregistrée et le message nomme la clé attendue (test).
-- [ ] AC-9 : Étant donné des preuves ponctuelles en tableau, quand `atelier decisions` et la clôture les lisent, alors ils les retrouvent toutes, comme avec la liste actuelle (test).
-- [ ] AC-10 : Étant donné un chantier avec des décisions de plusieurs catégories, quand `atelier decisions` est lancé, alors il affiche les sections prévues, toutes les décisions quel que soit leur auteur, chacune sur une ligne avec sa référence, les défauts et contestations dans « À vérifier », et l'avertissement d'un clone superficiel en tête ; un dossier vide le dit en une ligne ; `--json` donne aussi l'auteur (test).
+- [ ] AC-9 : Étant donné des preuves ponctuelles en tableau, quand `atelier claude-choices` et la clôture les lisent, alors ils les retrouvent toutes, comme avec la liste actuelle (test).
+- [ ] AC-10 : Étant donné un chantier avec des choix de Claude de plusieurs catégories, quand `atelier claude-choices` est lancé, alors il affiche les sections prévues, chaque choix sur une ligne avec sa référence, les défauts et contestations dans « À vérifier », et l'avertissement d'un clone superficiel en tête ; un résultat vide le dit en une ligne ; `atelier decisions` n'existe plus (test).
 - [ ] AC-11 : Étant donné une cellule qui contient `\|`, `<br>`, du code ou une valeur reçue avec un saut de ligne, quand la CLI l'écrit puis la relit, alors le contenu est le même et le tableau garde ses colonnes (test).
 - [ ] AC-12 : Étant donné un même contenu en liste et en tableau, quand `atelier commit-docs` compte ses mots, alors les barres, les lignes de séparation, les `<br>` et les espaces insécables ne comptent pas (test).
 - [ ] AC-16 : Étant donné un point de revue exempté, écarté, reporté ou qui amende la spec, quand sa cellule Auteur est vide ou inconnue, alors `atelier set-reviewed` refuse en nommant le point (test).
 - [ ] AC-17 : Étant donné un bilan dont le verdict est en tableau, quand la clôture et l'historique le lisent, alors ils y trouvent verdict, validateur et date (test).
 - [ ] AC-18 : Étant donné les exemples de FEAT-151, quand on les affiche dans Chromium à 900 et 1200 px, alors aucun identifiant d'AC, aucune date et aucun commit seul dans sa cellule n'est coupé (vérifié dans un navigateur, à la revue).
-- [ ] AC-19 : Étant donné un chantier dont toutes les décisions sont de l'utilisateur, quand `atelier decisions` est lancé, alors il les affiche toutes, amendements compris ; `--json` ne dit pas pour autant le dossier « à présenter » en `full` ou `light` (test).
+- [ ] AC-19 : Étant donné des décisions de l'utilisateur, de Claude et sans auteur lisible dans la spec, `decisions.md` et `review.md`, quand `atelier claude-choices` est lancé, alors il montre celles de Claude, met les dernières dans « À vérifier » et omet celles de l'utilisateur (test).
 - [ ] AC-13 : Étant donné un document ouvert à l'ancien format, quand une commande doit y lire critères, amendements, décisions, commit revu ou preuves, alors elle le refuse ou le signale en nommant le fichier et la forme attendue, jamais en silence ; `atelier list` et `atelier overview` lisent toujours les chantiers clos (test).
 - [ ] AC-14 : Étant donné les skills, les agents et le site, quand on les lit, alors aucun ne dicte plus une ancienne forme, et la page des mises à jour annonce la rupture et la correction à la main (revue).
 - [ ] AC-15 : Étant donné un exemple rempli de chaque document, quand on l'affiche sur GitHub, alors tableaux et listes en cellule sont rendus et l'utilisateur le juge lisible (vérifié par l'utilisateur, dans la PR).
