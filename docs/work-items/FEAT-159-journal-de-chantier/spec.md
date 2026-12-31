@@ -95,6 +95,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 - **Lecture d'un fichier depuis la page** : une page ouverte depuis le disque ne peut pas lire seule un fichier voisin. La commande lui prépare donc les données ; le bouton passe par le sélecteur de fichier du navigateur.
 - **Un seul lecteur de format** : la page et la CLI lisent le journal avec le même module sans import (ADR 0034).
+- **État et journal** : `state.md` (FEAT-160) dit où en est le chantier, le journal raconte pourquoi. La réouverture en attente et le gel quitté, déduits aujourd'hui des amendements, deviennent un champ d'état que ce chantier ajoute.
 - **Garde d'écriture** : modifier une spec signée exige un amendement daté (ADR 0012), que la garde lit aujourd'hui dans la spec ; elle doit le trouver dans le journal.
 - **Lectures à reprendre** : 18 modules de `lib/` citent `decisions.md` ou `review.md`, dont la garde, la revue, la clôture, l'historique de la vue d'ensemble (ADR 0060) et l'état des tests.
 - **Décisions à couvrir par un ADR à la conception** : le journal remplace les emplacements de l'ADR 0070 et change le lieu de l'amendement de l'ADR 0012.
@@ -122,7 +123,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-3 : Étant donné une cellule qui contient `\|`, `<br>`, du code ou une valeur reçue avec un saut de ligne, quand la CLI l'écrit au journal puis la relit, alors le contenu est le même (test).
 - [ ] AC-4 : Étant donné un chantier neuf, quand la première entrée est écrite, alors `journal.md` est créé ; aucune étape ne crée plus `decisions.md` ni `review.md` (test pour la CLI, revue pour les skills).
 - [ ] AC-5 : Étant donné une spec signée, quand un amendement est ajouté en fin de journal, alors la garde permet de modifier le corps de la spec ; sans lui, elle refuse ; modifier ou retirer un amendement existant est refusé (test).
-- [ ] AC-6 : Étant donné une réouverture ou un regel des tests, quand la CLI l'inscrit, alors l'entrée va au journal avec son auteur, et l'état des tests se relit à partir d'elle (test).
+- [ ] AC-6 : Étant donné une réouverture ou un regel des tests, quand la CLI l'inscrit, alors l'entrée va au journal avec son auteur et sa raison, et l'état des tests (figés, ou rouverts depuis quel gel) s'écrit dans `state.md` et ne se lit que là, jamais dans le journal (test).
 - [ ] AC-7 : Étant donné une revue au journal, quand `atelier set-reviewed` est lancé, alors il lit le commit revu et les points comme aujourd'hui ; il refuse, en nommant l'entrée ou le point, un commit illisible ou un point exempté, écarté, reporté ou qui amende la spec sans auteur (test).
 - [ ] AC-8 : Étant donné un verdict au journal, quand la clôture et l'historique de la vue d'ensemble le lisent, alors ils y trouvent verdict, validateur et date (test).
 - [ ] AC-9 : Étant donné des choix de l'IA, de l'utilisateur et sans auteur lisible, quand `atelier ai-choices` est lancé, alors il montre les premiers dans les sections prévues, une ligne chacun, omet ceux de l'utilisateur et met les derniers dans « À vérifier » ; un résultat vide le dit en une ligne ; `atelier decisions` n'existe plus (test).
