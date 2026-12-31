@@ -20,7 +20,7 @@ slice: work-item
 overfit_checked_at: 
 slice_base: bb196b238ca09adf6776f66bb1b3ef2a907fbd3b
 last_slice: 6
-reviewed_commit: 0cb2e3cf741e3df3fe7a355d337927a3b8b70aa0
+reviewed_commit: 5583a244901e328dbb53bc2cbfa371ff64764f45
 ---
 
 # FEAT-146 État « Livré » d'un chantier en mode compagnon

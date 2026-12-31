@@ -270,3 +270,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Informations :
   - RD11, RD12 et RD13 confirmés ; chaque consigne du contrôle de clôture est exacte dans les sept cas affichés.
   - Le libellé de RD11 change aussi dans `stepLabel` d'`atelier list --json` ; le code `epic-abandon`, fait pour les scripts, ne change pas.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
