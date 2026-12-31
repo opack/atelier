@@ -82,3 +82,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Deux fichiers de tests importent `./helpers.mjs` sur deux lignes, et `write-guard-epic-delivery.test.mjs` porte aussi les tests de `branch_base` sans que son nom le dise ; tests figés.
   - `lib/cli/next-step.mjs` atteint 397 lignes.
 - Bilan de la revue : AC-1 à AC-7, AC-10 (`branch_base`) et AC-23 (base des enfants) couverts ; aucun bloquant, trois points reportés à une tranche suivante.
+- Validée par : utilisateur (supervision light, mais 3 point(s) attendent l’utilisateur)
