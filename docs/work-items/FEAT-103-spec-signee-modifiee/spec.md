@@ -3,8 +3,6 @@ id: FEAT-103
 type: FEAT
 title: Signaler une spec signée modifiée sans amendement
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full
 branch: feat/FEAT-103-spec-signee-modifiee
 created_at: 2026-12-08
 signed_by:
