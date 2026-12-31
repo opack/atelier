@@ -3,7 +3,6 @@ id: FEAT-91
 type: FEAT
 title: Refs supprimables après fusion
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
 branch: feat/FEAT-91-refs-supprimables
 created_at: 2026-12-07
 signed_by:
