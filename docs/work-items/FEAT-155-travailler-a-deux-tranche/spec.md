@@ -3,8 +3,6 @@ id: FEAT-155
 type: FEAT
 title: Travailler à deux sur une tranche, humain et IA
 status: draft
-tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-155-travailler-a-deux-tranche
 created_at: 2026-12-29
 signed_by:
