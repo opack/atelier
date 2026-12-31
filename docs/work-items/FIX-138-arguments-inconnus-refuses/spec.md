@@ -3,8 +3,6 @@ id: FIX-138
 type: FIX
 title: Refuser les arguments inconnus des commandes de la CLI
 status: signed
-tdd: yes
-supervision: light
 branch: fix/FIX-138-arguments-inconnus-refuses
 created_at: 2026-12-23
 source: TEC-64/F7, FEAT-119/F1
@@ -138,3 +136,4 @@ Aucune donnée à réparer.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-31 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : supervision `light`, TDD oui.
