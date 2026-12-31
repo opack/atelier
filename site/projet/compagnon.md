@@ -133,7 +133,7 @@ Le code d’un chantier est livré quand fusionner son commit revu (`reviewed_co
 - Elle exige tout le code revu : une fusion partielle, ou faite avant la fin du chantier, ne le livre pas.
 - Le code ajouté après la clôture n’y entre pas : un complément à suivre passe par un nouveau chantier (`rel_origin`).
 
-`atelier overview` cherche la preuve après avoir récupéré le remote du projet, pour les seuls chantiers clos sans `delivered_at` qui ont du code à livrer. Un commit revu absent du clone est demandé au remote par son hash, sans créer de référence. La recherche est limitée à 10 secondes.
+`atelier overview` cherche la preuve après avoir récupéré le remote du projet, pour les seuls chantiers clos sans `delivered_at` qui ont du code à livrer. Un commit revu absent du clone est demandé au remote par son hash, sans créer de référence, si cette récupération a abouti. La recherche est limitée à 10 secondes.
 
 | Réponse de git | État | Signalement |
 |---|---|---|

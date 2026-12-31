@@ -70,7 +70,7 @@ export const TEXTS = {
     // Why a work item cannot start.
     'not-found': (cause) => `${cause.dependency} : introuvable`,
     abandoned: (cause) => `${cause.dependency} : abandonnée`,
-    'not-done': (cause) => `${cause.dependency} : pas livrée (statut : ${cause.status})`,
+    'not-done': (cause) => `${cause.dependency} : pas close (statut : ${cause.status})`,
     'not-in-base': (cause) => {
       const places = []
       if (cause.branches.length) {
@@ -79,7 +79,7 @@ export const TEXTS = {
       if (cause.uncommitted) {
         places.push('done sur le disque, pas commitée')
       }
-      return `${cause.dependency} : livrée mais pas dans la branche de base (${places.join(' ; ')})`
+      return `${cause.dependency} : close mais pas dans la branche de base (${places.join(' ; ')})`
     },
     'base-unavailable': (cause) => {
       const text = textOf(TEXTS.baseUnavailable, cause.reason)

@@ -322,8 +322,8 @@ export function openChildren(index, id) {
 // or, for the children of an EPIC with an integration branch, their own merge into it.
 function openChildProblem(child, delivery) {
   return child.status
-    ? `Enfant ${child.id} encore ouvert ici (statut : ${child.status}) : une fois livré, ${delivery}.`
-    : `Enfant ${child.id} pas fusionné dans cette branche (vit sur ${child.branches.join(', ')}) : ${delivery} une fois ${child.id} livré, ou supprime sa branche s’il est abandonné.`
+    ? `Enfant ${child.id} encore ouvert ici (statut : ${child.status}) : une fois clos, ${delivery}.`
+    : `Enfant ${child.id} pas fusionné dans cette branche (vit sur ${child.branches.join(', ')}) : ${delivery} une fois ${child.id} clos, ou supprime sa branche s’il est abandonné.`
 }
 
 // Why the relations prevent closing (`done`) a work item, as a list. `id` is the work item's
@@ -344,12 +344,12 @@ export function relationCloseProblems(id, data, index, { branch = null, deliveri
     if (status === 'abandoned') {
       problems.push(`Dépendance ${dependencyId} abandonnée (statut : abandoned) : retire la relation (/atelier:amend) ou dépends du chantier qui la remplace.`)
     } else if (status) {
-      problems.push(`Dépendance ${dependencyId} pas livrée (statut : ${status}) : attends sa clôture, puis ${mergeHint}.`)
+      problems.push(`Dépendance ${dependencyId} pas close (statut : ${status}) : attends sa clôture, puis ${mergeHint}.`)
     } else if (!branch && deliveries.has(dependencyId)) {
       const delivery = deliveries.get(dependencyId)
-      problems.push(`Dépendance ${dependencyId} livrée seulement dans la branche d’intégration ${delivery.branch} : attends la clôture de ${delivery.epic}, qui la fusionnera dans la branche par défaut, puis fusionne la branche par défaut dans celle-ci.`)
+      problems.push(`Dépendance ${dependencyId} close seulement dans la branche d’intégration ${delivery.branch} : attends la clôture de ${delivery.epic}, qui la fusionnera dans la branche par défaut, puis fusionne la branche par défaut dans celle-ci.`)
     } else if (branches.length) {
-      problems.push(`Dépendance ${dependencyId} pas fusionnée dans cette branche (présente seulement sur ${branches.join(', ')}) : ${mergeHint} une fois ${dependencyId} livrée.`)
+      problems.push(`Dépendance ${dependencyId} pas fusionnée dans cette branche (présente seulement sur ${branches.join(', ')}) : ${mergeHint} une fois ${dependencyId} close.`)
     } else {
       problems.push(`Dépendance ${dependencyId} introuvable dans les branches du projet.`)
     }

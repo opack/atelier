@@ -8,7 +8,8 @@ Un compagnon suit la [livraison chez le client](../projet/compagnon#livraison-ch
 
 - **git 2.39 ou plus récent** est requis, en projet comme en compagnon (voir [La version de git](./limites#la-version-de-git)) ;
 - **anciens chantiers déjà livrés** : en compagnon, un chantier clos dont git ne prouve pas la livraison s’affiche « Clos » et attend sa livraison. Les enregistrer en une fois par `/atelier:delivered <ID> <ID>…` ;
-- **modèle de la vue d’ensemble** : les scripts qui lisent `atelier overview --json` sont à adapter.
+- **modèle de la vue d’ensemble** : les scripts qui lisent `atelier overview --json` sont à adapter ;
+- **causes de blocage** : `atelier list --ready` et la page disent « close » au lieu de « livrée » ; les codes JSON sont inchangés.
 
 | Sortie de `atelier overview --json` | Avant | À partir de 0.58 |
 |---|---|---|
