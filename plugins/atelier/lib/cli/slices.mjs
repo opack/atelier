@@ -42,7 +42,9 @@ export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs =
 // would hide them. The first-parent chain from HEAD is the branch's own history, and ancestry is monotone
 // along it: checking its oldest commit after `from` is enough.
 export function refsToExclude(projectRoot, from, baseRefs) {
-  if (!baseRefs.length) return []
+  if (!baseRefs.length) {
+    return []
+  }
   const oldest = git(projectRoot, ['rev-list', '--first-parent', '--reverse', `${from}..HEAD`]).split('\n')[0]
   if (!oldest) return []
   return [...new Set(baseRefs)].filter((ref) => gitObjectExists(projectRoot, `${ref}^{commit}`) && !isAncestor(projectRoot, oldest, ref))

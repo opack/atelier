@@ -264,7 +264,9 @@ export function integrationDeliveries(index, ids, baseBranch = null, epicBranchO
     const entry = index.get(id)
     if (!entry || entry.here) continue
     const base = workItemBase(index, parseRelations(headerOf(entry)).parent[0] ?? null, null, null, null, epicBranchOf)
-    if (!base.epic || base.epicError) continue
+    if (!base.epic || base.epicError) {
+      continue
+    }
     const doneOn = (target) => entry.branches.some(({ branch, data }) => onBranch(branch, target) && data?.status === 'done')
     if (doneOn(base.branch) && !(baseBranch && doneOn(baseBranch))) {
       deliveries.set(id, { branch: base.branch, epic: base.epic })
@@ -282,7 +284,9 @@ export function openIntegrationEpics(index, { currentBranch, chosenRefOf, epicBr
   const epics = []
   for (const entry of index.values()) {
     const declared = [entry.here, ...entry.branches.map((version) => version.data)].filter((data) => hasIntegrationBranch(data))
-    if (declared.length === 0) continue
+    if (declared.length === 0) {
+      continue
+    }
     const { branch, reason, error } = epicBranchOf(entry.id, entry)
     const chosen = branch && !error ? chosenRefOf(branch) : null
     const named = entry.branches.filter((version) => version.branch === branch || version.branch.endsWith(`/${branch}`))

@@ -6,6 +6,7 @@ import { BRANCH_BASE_KEY, baseHiddenBy, declaredBase, declaredEpicBranch, declar
 import { CLOSED_STATUSES, headerOf, parseRelations } from '../relations.mjs'
 import { ambiguousRefusal, divergedRefusal } from '../pointer.mjs'
 import { companionDivergedRefusal } from '../pointer-companion.mjs'
+import { shallowAdvice } from '../pointer-fetch.mjs'
 import { findProjectRoot, git, gitObjectExists, gitOutput, gitPaths, isAncestor, requireConfig } from './common.mjs'
 import { activeWorkItem, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
 import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch } from './remote.mjs'
@@ -13,37 +14,47 @@ import { defaultBranchUnknownAdvice, remoteRefusalMessage } from '../remote.mjs'
 import { shortRefName } from '../common.mjs'
 import { workItemIndex } from './relations.mjs'
 import { activeUnreadable, unreadableText } from './language.mjs'
+import { isShallow } from './pointer-fetch.mjs'
 import { readCompanionOfficial, readOfficialBranch } from './pointer-official.mjs'
 
 // ---------- Branch of an EPIC delivered as a whole ----------
 
-// The two ways to read the integration branch of an EPIC (see workItemBase), one for each base computed. In
-// its official version, for the commands that act or judge (ADR 0084); `index` is the one of the base.
-export function officialEpicBranches(projectRoot, config, index) {
-  const companion = config.mode === 'companion'
-  const read = new Map()
-  const officialChoice = (id, entry) => {
-    const header = headerOf(entry)
-    // The official branch is not judged for an EPIC closed in the current tree.
-    if (CLOSED_STATUSES.includes(entry.here?.status)) {
-      return epicBranchChoice(id, header.branch)
-    }
-    const official = companion
-      ? readCompanionOfficial(projectRoot, header)
-      : readOfficialBranch(projectRoot, config, id, currentBranch(projectRoot), index)
-    let refusal = null
-    if (official.kind === 'ambiguous') {
-      refusal = ambiguousRefusal(id, official)
-    } else if (official.kind === 'diverged') {
-      refusal = companion ? companionDivergedRefusal(official) : divergedRefusal(id, official)
-    }
-    return epicBranchChoice(id, header.branch, official, refusal)
+// Why the official branch `official` of the EPIC `id` cannot be taken, or null. The shallowness of the repository
+// is only read for a refusal, so that the usual case costs no git call.
+function officialRefusal(projectRoot, id, official, companion) {
+  if (official.kind === 'ambiguous') {
+    return ambiguousRefusal(id, official, isShallow(projectRoot))
   }
+  if (official.kind === 'diverged') {
+    const shallow = isShallow(projectRoot)
+    return companion ? companionDivergedRefusal(official) + shallowAdvice(shallow) : divergedRefusal(id, official, shallow)
+  }
+  return null
+}
+
+// The branch of the EPIC `id` in its official version (see epicBranchChoice).
+function officialEpicBranch(projectRoot, config, id, entry, index) {
+  const header = headerOf(entry)
+  // The official branch is not judged for an EPIC closed in the current tree.
+  if (CLOSED_STATUSES.includes(entry.here?.status)) {
+    return epicBranchChoice(id, header.branch)
+  }
+  const companion = config.mode === 'companion'
+  const official = companion
+    ? readCompanionOfficial(projectRoot, header)
+    : readOfficialBranch(projectRoot, config, id, currentBranch(projectRoot), index)
+  return epicBranchChoice(id, header.branch, official, officialRefusal(projectRoot, id, official, companion))
+}
+
+// Reads the integration branch of an EPIC (see workItemBase) in its official version, for the commands that
+// act or judge (ADR 0084), once for each EPIC; `index` is the one the base is computed from.
+export function officialEpicBranches(projectRoot, config, index) {
+  const choices = new Map()
   return (id, entry) => {
-    if (!read.has(id)) {
-      read.set(id, officialChoice(id, entry))
+    if (!choices.has(id)) {
+      choices.set(id, officialEpicBranch(projectRoot, config, id, entry, index))
     }
-    return read.get(id)
+    return choices.get(id)
   }
 }
 
@@ -228,7 +239,7 @@ export function namedBaseRefs(projectRoot, namedBase) {
 }
 
 // Net delivery of a work item: { base (full hash of the merge base with the base ref, recomputed at
-// each call, so a merge of the default branch into the branch adds nothing), atHead (true when the
+// each call, so a merge of the base into the branch adds nothing), atHead (true when the
 // base is HEAD itself: no commit of its own), files (changed from the base to HEAD, renames split) },
 // or { error } when the base cannot be found or used (see baseRefChoiceOf).
 export function netDiffOf(projectRoot, config, workItem, index = null, readBase = namedBaseOf) {
@@ -278,6 +289,21 @@ function defaultBranchReport(projectRoot) {
     : { branch, remote, ref: null, error: { reason: 'default-branch-unknown', message: `branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)})${remote ? `. Lance ${defaultBranchUnknownAdvice(remote)}` : ''}` } }
 }
 
+// The open EPICs with an integration branch (see openIntegrationEpics), each with the report of that
+// branch (see namedBaseReport).
+function openEpicReports(projectRoot, config, index, epicBranchOf) {
+  const reports = new Map()
+  const reportOf = (name) => {
+    if (!reports.has(name)) {
+      reports.set(name, namedBaseReport(projectRoot, { branch: name, ...integrationRefs(projectRoot, name) }))
+    }
+    return reports.get(name)
+  }
+  const unavailableReport = (branch, epicError) => namedBaseReport(projectRoot, namedBaseFrom(projectRoot, config, { branch, epicError }))
+  return openIntegrationEpics(index, { currentBranch: currentBranch(projectRoot), chosenRefOf: (name) => reportOf(name).ref, epicBranchOf })
+    .map(({ id, branch, epicError }) => ({ id, ...(epicError ? unavailableReport(branch, epicError) : reportOf(branch)) }))
+}
+
 const BASE_USAGE = 'Usage : atelier base --json [--parent <ID> | --no-parent] (sans option : base du chantier actif ; --parent <ID> : base d’un chantier à ouvrir sous l’EPIC <ID> ; --no-parent : sans parent)'
 
 // `atelier base --json`: the bases and starting points the skills read (see test/integration-base.test.mjs).
@@ -300,10 +326,10 @@ function commandBaseJson(options) {
   const parent = active ? parseRelations(active.spec.data).parent[0] ?? null : given?.toUpperCase() ?? null
   // One reader for the base and the list of EPICs: the official branch of an EPIC is read once.
   const epicBranchOf = officialEpicBranches(projectRoot, config, index)
-  const sameReader = () => epicBranchOf
+  const sharedReader = () => epicBranchOf
   const computedBase = active
-    ? workItemBaseOf(projectRoot, config, active, index, sameReader)
-    : baseOfParent(projectRoot, config, parent, index, null, sameReader)
+    ? workItemBaseOf(projectRoot, config, active, index, sharedReader)
+    : baseOfParent(projectRoot, config, parent, index, null, sharedReader)
   const { epic, warning } = computedBase
   const namedBase = namedBaseFrom(projectRoot, config, computedBase)
   let base = namedBase ? namedBaseReport(projectRoot, namedBase) : defaultBranchReport(projectRoot)
@@ -317,15 +343,7 @@ function commandBaseJson(options) {
       mergeBase = found.mergeBase
     }
   }
-  const reports = new Map()
-  const reportOf = (name) => {
-    if (!reports.has(name)) {
-      reports.set(name, namedBaseReport(projectRoot, { branch: name, ...integrationRefs(projectRoot, name) }))
-    }
-    return reports.get(name)
-  }
-  const epics = openIntegrationEpics(index, { currentBranch: currentBranch(projectRoot), chosenRefOf: (name) => reportOf(name).ref, epicBranchOf })
-    .map(({ id, branch, epicError }) => ({ id, ...(epicError ? namedBaseReport(projectRoot, namedBaseFrom(projectRoot, config, { branch, epicError })) : reportOf(branch)) }))
+  const epics = openEpicReports(projectRoot, config, index, epicBranchOf)
   console.log(JSON.stringify({ parent, epic, warning, base, mergeBase, defaultBranch: defaultBranchReport(projectRoot), epics }, null, 2))
 }
 

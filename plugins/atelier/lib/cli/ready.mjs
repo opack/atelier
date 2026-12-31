@@ -54,12 +54,24 @@ export function integrationResolver(projectRoot, refNames, branch, remotesGetter
   }
 }
 
+// What may make a base (see workItemBase) unusable, the same for all the work items that share it; none for
+// the default branch or a sound integration branch.
+function baseSourceOf({ unreadableSpec, epicError, epic, declared }) {
+  if (unreadableSpec) {
+    return unreadableSpec.id
+  }
+  if (epicError) {
+    return epic
+  }
+  return declared && `${declared.key}\0${declared.value}`
+}
+
 // Whether a base (see workItemBase) cannot be used, asked once for each declaration, EPIC or unreadable spec and
 // said then on the standard error.
 function unusableBaseReader(projectRoot, config) {
   const judged = new Map()
   return (base) => {
-    const source = base.unreadableSpec?.id ?? (base.epicError ? base.epic : base.declared && `${base.declared.key}\0${base.declared.value}`)
+    const source = baseSourceOf(base)
     if (!source) {
       return false
     }
