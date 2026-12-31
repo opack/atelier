@@ -58,11 +58,11 @@ function acceptedIds(projectRoot, config, workItem) {
 }
 
 // Commits of the work item, oldest first, as [{ hash, subject }]: first parent from the base, merges
-// left out, nothing reachable from the base or from the default branch, and starting from the commit
+// left out, nothing reachable from the base, and starting from the commit
 // that added the spec when it is in that range.
 function workItemCommits(projectRoot, config, workItem, baseRef, namedBase) {
   const from = git(projectRoot, ['merge-base', baseRef, 'HEAD'])
-  const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, namedBaseRefs(namedBase)).map((ref) => `^${ref}`)]
+  const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, namedBaseRefs(projectRoot, namedBase)).map((ref) => `^${ref}`)]
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
   const specPath = projectDocumentPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec))

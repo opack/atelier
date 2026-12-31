@@ -57,11 +57,11 @@ export function withoutVersionBumps(projectRoot, config, from, baseRefs, files) 
 }
 
 // The latest neutral commit after the reviewed commit of the work item, or null. A bump received by a
-// merge of the default branch is not one of its commits.
+// merge of its base is not one of its commits.
 function bumpSinceReview(projectRoot, config, workItem) {
   const reviewed = workItem.spec.data.reviewed_commit
   if (!reviewed || !isAncestorOfHead(projectRoot, reviewed)) return null
-  const baseRefs = namedBaseRefs(namedBaseOf(projectRoot, config, workItem))
+  const baseRefs = namedBaseRefs(projectRoot, namedBaseOf(projectRoot, config, workItem))
   return judgedCommits(projectRoot, isVersionFileOf(config), reviewed, baseRefs).find((commit) => commit.neutral) ?? null
 }
 

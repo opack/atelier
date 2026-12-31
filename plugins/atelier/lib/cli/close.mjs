@@ -16,7 +16,7 @@ import { currentTreePaths } from './adr-inventory.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
-import { defaultBranchOf, netDiffOf } from './integration.mjs'
+import { defaultBranchOf, netDiffOf, officialEpicBranches, workItemBaseOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex, specFileOf } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
@@ -99,6 +99,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
     checksFailure: runChecksOnce(projectRoot, config).failure,
     index,
     childReviews: childReviewsOf(projectRoot, config, workItem, index),
+    ...(index && { base: workItemBaseOf(projectRoot, config, workItem, index), epicBranchOf: officialEpicBranches(projectRoot, config, index) }),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
     spikeDelivery,
     adrFacts,

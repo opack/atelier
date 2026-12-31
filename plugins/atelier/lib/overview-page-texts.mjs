@@ -51,7 +51,6 @@ export const TEXTS = {
   fallbackReasons: {
     'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
     'parent-cycle': (parent) => `cycle rel_parent sur ${parent}`,
-    'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
   },
   baseUnavailable: {
     diverged: (branch) => `base indisponible : la branche d’intégration ${branch} a divergé de sa branche distante ; synchronise-la par une fusion de sa branche distante, jamais un rebase (sur elle : git merge --no-edit <remote>/${branch}, puis git push ; atelier list --ready nomme le remote)`,

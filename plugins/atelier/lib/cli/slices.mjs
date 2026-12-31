@@ -10,7 +10,7 @@ import { checkPlanValues, commitsWithFilesOfLog, deliveredFiles, planProblems, s
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
-import { defaultBaseRef, defaultBranchName, findWorkItemDirectory, requireActiveWorkItem } from './identifiers.mjs'
+import { findWorkItemDirectory, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, namedBaseOf, namedBaseRefs } from './integration.mjs'
 import { requireWorkItemVocabulary } from './language.mjs'
 import { updateSpec } from './spec.mjs'
@@ -25,10 +25,9 @@ export function slicePosition(workItem) {
 }
 
 // Files changed by the work item since `from` (see codeLogArguments in lib/common.mjs): the commits
-// of the default branch brought by a merge do not count, only the resolution of the merge does.
-// `fallbackDiffMerges` keeps the caller's former command without a ref to exclude. `baseRefs` are
-// the refs of the named base of the work item (see namedBaseRefs), whose commits brought by a merge
-// do not count either. `to` ends the range for a past slice.
+// of its base brought by a merge do not count, only the resolution of the merge does. `baseRefs` are
+// the refs of that base (see namedBaseRefs). `fallbackDiffMerges` keeps the caller's former command
+// without a ref to exclude. `to` ends the range for a past slice.
 export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = [], to = 'HEAD') {
   return gitPaths(projectRoot, codeLogArguments({
     from,
@@ -38,19 +37,15 @@ export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs =
   }))
 }
 
-// Existing refs of the default branch (remote-tracking and local), and `baseRefs`, that hold none of
-// the work item's commits since `from`. A ref holding one (current branch being the default branch,
-// work item branch merged into it after `from`) would hide them. The first-parent chain from HEAD is
-// the branch's own history, and ancestry is monotone along it: checking its oldest commit after
-// `from` is enough.
+// The refs among `baseRefs` (see namedBaseRefs) that exist and hold none of the work item's commits since
+// `from`. A ref holding one (current branch being the base, work item branch merged into it after `from`)
+// would hide them. The first-parent chain from HEAD is the branch's own history, and ancestry is monotone
+// along it: checking its oldest commit after `from` is enough.
 export function refsToExclude(projectRoot, from, baseRefs) {
-  const base = defaultBaseRef(projectRoot)
-  const name = base && defaultBranchName(projectRoot, base)
-  const candidates = [...new Set([...(base ? [base] : []), ...(name ? [`refs/heads/${name}`] : []), ...baseRefs])]
-  if (!candidates.length) return []
+  if (!baseRefs.length) return []
   const oldest = git(projectRoot, ['rev-list', '--first-parent', '--reverse', `${from}..HEAD`]).split('\n')[0]
   if (!oldest) return []
-  return candidates.filter((ref) => gitObjectExists(projectRoot, `${ref}^{commit}`) && !isAncestor(projectRoot, oldest, ref))
+  return [...new Set(baseRefs)].filter((ref) => gitObjectExists(projectRoot, `${ref}^{commit}`) && !isAncestor(projectRoot, oldest, ref))
 }
 
 // Files delivered by the current slice, committed since its start: `slice_base`, or for the first
@@ -59,13 +54,13 @@ export function refsToExclude(projectRoot, from, baseRefs) {
 // deliverable, the documents of the work item's folder count too (see sliceDocumentFiles).
 // Throws when a named base cannot be resolved. `index` reuses an index of work items
 // already built.
-export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null) {
-  const namedBase = namedBaseOf(projectRoot, config, workItem, index)
+export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null, readBase = namedBaseOf) {
+  const namedBase = readBase(projectRoot, config, workItem, index)
   const baseRef = sliceBase ? null : baseRefOf(projectRoot, namedBase)
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
   const workItemFolder = projectDocumentPath(projectRoot, config, workItem.directory)
-  const commits = codeCommitsWithFilesSince(projectRoot, base, null, namedBaseRefs(namedBase))
+  const commits = codeCommitsWithFilesSince(projectRoot, base, null, namedBaseRefs(projectRoot, namedBase))
   const parentPlans = parentPlanPaths(projectRoot, config, workItem)
   const kept = withoutAtelierWrites(commits, { workItemFolder, parentPlans, config })
   const delivered = deliveredFiles(kept.flat(), { workItemFolder, testDriven, config })

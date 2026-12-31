@@ -106,7 +106,7 @@ export type WipState = {
 
 export type ReadyWarning =
   | { code: 'no-reference-branch' }
-  | { code: 'base-fallback'; id: string; reason: 'parent-not-found' | 'parent-cycle' | 'epic-directory-not-found'; parent: string }
+  | { code: 'base-fallback'; id: string; reason: 'parent-not-found' | 'parent-cycle'; parent: string }
   | { code: 'invalid-wip-limit'; value: unknown }
   | { code: 'invalid-epic-priority'; value: unknown }
   | { code: 'unknown-epic'; id: string }

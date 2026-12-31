@@ -160,7 +160,7 @@ export function commandDecisions(options) {
   const headers = specHeaders(root, pathOf(FIXED_NAMES.spec), specText)
   const codeHistory = companion ? historyOf(projectRoot) : rank
   const namedBase = namedBaseOf(projectRoot, config, workItem)
-  const code = { projectRoot, config, baseRefs: namedBaseRefs(namedBase) }
+  const code = { projectRoot, config, baseRefs: namedBaseRefs(projectRoot, namedBase) }
   const { reopenings, review } = frozenTestChanges(code, specText, headers, codeHistory, vocabulary)
   const sliceChanges = slicesChangingCode(code, namedBase, slicesWithoutTdd(headers), codeHistory)
   const proofs = oneOffProofs(workItem.plan, specText, vocabulary)

@@ -21,7 +21,7 @@ import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, gitOutput, isAncestorOfHead, resolveConfig } from './common.mjs'
 import { renderProcessResult } from './docs.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { baseProblemOf, workItemBaseOf } from './integration.mjs'
+import { baseProblemOf, declaredEpicBranches, shownBaseOf, workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
@@ -138,7 +138,7 @@ export function activeState(projectRoot, config, indexNeeded) {
     const next = unreadableStep(unreadableText(projectRoot, config, workItem.id, unreadable))
     return { branch, workItem, source, candidates, index, review, relations, codeCommitted: null, next, unreadable }
   }
-  const review = reviewSummary(projectRoot, config, workItem, index)
+  const review = reviewSummary(projectRoot, config, workItem, index, shownBaseOf)
   const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
   const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
   return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable }
@@ -160,7 +160,7 @@ export function readStatus(options) {
   const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable } = activeState(projectRoot, config, needsIndex)
   const languageProblem = configLanguageProblem(projectRoot, config)
   const bypass = readBypass(projectRoot, branch)
-  const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index) : null
+  const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index, declaredEpicBranches) : null
   if (base?.warning) {
     console.error(base.warning)
   }
@@ -326,7 +326,7 @@ function codeCommittedFact(projectRoot, config, workItem, review, index = null) 
     const sinceFreeze = testDriven && !hasTrace(workItem.spec.data, 'overfit-checker')
     const start = (sinceFreeze ? workItem.spec.data.tests_commit : workItem.spec.data.slice_base) || null
     if (start && !isAncestorOfHead(projectRoot, start)) return null
-    const files = sliceDeliveredFiles(projectRoot, config, workItem, start, testDriven, index)
+    const files = sliceDeliveredFiles(projectRoot, config, workItem, start, testDriven, index, shownBaseOf)
     return files === null ? null : files.length > 0
   } catch {
     return null

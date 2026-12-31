@@ -54,12 +54,12 @@ export function integrationResolver(projectRoot, refNames, branch, remotesGetter
   }
 }
 
-// Whether a base (see workItemBase) cannot be used, asked once for each declaration or unreadable spec and
+// Whether a base (see workItemBase) cannot be used, asked once for each declaration, EPIC or unreadable spec and
 // said then on the standard error.
 function unusableBaseReader(projectRoot, config) {
   const judged = new Map()
   return (base) => {
-    const source = base.unreadableSpec?.id ?? (base.declared && `${base.declared.key}\0${base.declared.value}`)
+    const source = base.unreadableSpec?.id ?? (base.epicError ? base.epic : base.declared && `${base.declared.key}\0${base.declared.value}`)
     if (!source) {
       return false
     }
@@ -96,7 +96,7 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
   const candidateBase = ({ id, parent, header }) => {
     if (config.mode !== 'companion') {
       const base = workItemBase(index, parent, null, projectDeclared, headerDeclaredBase(header))
-      if (base.epic) {
+      if (base.epic && !base.epicError) {
         return integrationOf(base.branch)
       }
       if (base.fallback) {

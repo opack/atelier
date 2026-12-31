@@ -42,8 +42,8 @@ function uncommittedTestFiles(projectRoot, config) {
 }
 
 // Test files changed by the work item itself since `base` (its commits and the resolution of its
-// merges): files brought by a merge of the default branch, or of the named base of the work item
-// (`baseRefs`, see namedBaseRefs), do not count (see codeFilesSince).
+// merges): files brought by a merge of the base of the work item (`baseRefs`, see namedBaseRefs) do
+// not count (see codeFilesSince).
 function workItemTestFiles(projectRoot, config, base, baseRefs, to = 'HEAD') {
   return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs, to))]
     .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
@@ -70,20 +70,20 @@ function candidatesDiff(projectRoot, base, candidates, to = 'HEAD') {
 // branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
 // after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
-// `workItem` gives the named base (see namedBaseOf) whose merges do not count either; for a SPIKE
+// `workItem` gives the base (read by `readBase`, see reviewFacts) whose merges do not count; for a SPIKE
 // whose work item review is recorded, files brought back to the base are excluded too (see
 // withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
-export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
+export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null, readBase = namedBaseOf) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
-    const baseRefs = workItem ? namedBaseRefs(namedBaseOf(projectRoot, config, workItem, index)) : []
+    const baseRefs = namedBaseRefs(projectRoot, readBase(projectRoot, config, workItem, index))
     const candidates = workItemTestFiles(projectRoot, config, commit, baseRefs)
     committed = candidates.length ? committedTestChanges(projectRoot, commit, candidates) : []
   } else {
     committed = gitPaths(projectRoot, ['diff', '--name-only', '-z', commit, '--'])
       .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
   }
-  committed = withoutSpikeRevertedFiles(projectRoot, config, workItem, committed, index)
+  committed = withoutSpikeRevertedFiles(projectRoot, config, workItem, committed, index, readBase)
   return [...new Set([...committed, ...uncommittedTestFiles(projectRoot, config)])]
 }
 
@@ -161,7 +161,7 @@ export function commandFreezeTests() {
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
   const removedTestFiles = sliceBase && sliceBaseIsAncestor
-    ? testChangesBetween(projectRoot, config, sliceBase, namedBaseRefs(namedBaseOf(projectRoot, config, workItem))).files
+    ? testChangesBetween(projectRoot, config, sliceBase, namedBaseRefs(projectRoot, namedBaseOf(projectRoot, config, workItem))).files
     : []
   const refusal = freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles })
   if (refusal) {

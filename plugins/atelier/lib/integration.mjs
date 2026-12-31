@@ -1,5 +1,5 @@
 // The base of a work item, i.e. the branch its work starts from and is reviewed against: the base it
-// declares (`branch_base`), what an ancestor EPIC gives (its integration branch when it is delivered as a
+// declares (`branch_base`), what an ancestor EPIC gives (its `branch:` when it is delivered as a
 // whole, `epic_delivery: whole`, else its own `branch_base`), or the base of the project (`branchBase`).
 // Pure functions: no access to the disk, git or the environment.
 
@@ -52,9 +52,31 @@ export function integrationOptionProblems(data) {
   return []
 }
 
-// Integration branch of an EPIC, from the name of its directory.
-export function integrationBranchName(directory) {
-  return `epic/${directory}`
+// The integration branch of the EPIC `id`, delivered as a whole, whose header declares `declared` (ADR 0084):
+// { branch }, or { branch, reason, error } when it is unavailable. `official` is its official branch (see
+// readOfficialBranch), `refusal` saying why an ambiguous or diverged one cannot be taken; null for a closed EPIC
+// and for the displays, which take the branch declared.
+export function epicBranchChoice(id, declared, official = null, refusal = null) {
+  const unavailable = (reason, why) => ({ branch: official?.branch ?? (declared || null), reason, error: `base indisponible : ${why}` })
+  if (official?.kind === 'found') {
+    return { branch: official.branch }
+  }
+  if (official?.kind === 'ambiguous' || official?.kind === 'diverged') {
+    return unavailable(official.kind, refusal)
+  }
+  if (!declared) {
+    return unavailable('epic-branch-empty', `${id} est livré d’un bloc et son champ « branch » est vide : rattache-le à sa branche (/atelier:use ${id}).`)
+  }
+  if (official) {
+    return unavailable('missing', `la branche d’intégration ${declared} de ${id} est introuvable : aucune branche connue ne porte une version de ${id} qui se déclare ; récupère-la (git fetch) ou pousse-la.`)
+  }
+  return { branch: declared }
+}
+
+// The integration branch of an EPIC as the versions already read declare it (see epicBranchChoice): what
+// the displays and the hooks of each turn take.
+export function declaredEpicBranch(id, entry) {
+  return epicBranchChoice(id, headerOf(entry).branch)
 }
 
 // ---------- Declared base ----------
@@ -112,10 +134,9 @@ export function declaredRefChoice({ declared: { key, value, branch }, ref, remot
 const FALLBACK_REASONS = {
   'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
   'parent-cycle': (parent, detail) => `cycle rel_parent ${detail ? `(${detail})` : `sur ${parent}`}`,
-  'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
 }
 
-// Text of a `base-fallback` reason (`parent-not-found`, `parent-cycle`, `epic-directory-not-found`)
+// Text of a `base-fallback` reason (`parent-not-found`, `parent-cycle`)
 // for the parent at fault; throws on an unknown reason.
 export function fallbackReasonText(reason, parent, detail = null) {
   const text = FALLBACK_REASONS[reason]
@@ -131,65 +152,76 @@ export function baseHiddenBy(id, unreadable) {
   return { branch: null, epic: null, warning: null, unreadableSpec: { id, unreadable } }
 }
 
-// Base of a work item declaring `ownDeclared` (see headerDeclaredBase), whose parent is `parentId` (null
-// without parent), the first that applies: its own declaration; what the closest ancestor EPIC that fixes
-// a base gives, following `rel_parent` from the parent (its integration branch when it is delivered as a
-// whole, else its declaration); the base of the project, `projectDeclared` (see declaredBase), else
-// `defaultBranch` (null when unknown). An EPIC is not its own ancestor. An unreadable parent met on the way,
-// whatever its type says, gives no branch, never that of the next rule. A parent missing from the index
-// or a `rel_parent` cycle gives the base of the project and a warning. `index` comes from
-// buildWorkItemIndex.
-// Returns { branch, epic, warning, fallback, declared, unreadableSpec }: `epic` is the EPIC whose
-// integration branch is the base, else null; `declared` (absent when the base is not a declared one) is the
-// declaration that gives `branch`; `fallback` ({ reason, parent }, absent without fallback) says why the
-// base of the project was taken: the reason (`parent-not-found`, `parent-cycle`,
-// `epic-directory-not-found`) and the parent at fault; `unreadableSpec` (absent otherwise) says which
-// unreadable spec makes the base unavailable (see baseHiddenBy).
-export function workItemBase(index, parentId, defaultBranch, projectDeclared = null, ownDeclared = null) {
-  const declaredBy = (declared) => ({ branch: declared.branch, epic: null, warning: null, declared })
-  if (ownDeclared) {
-    return declaredBy(ownDeclared)
-  }
-  const takenFrom = projectDeclared ? `la base du projet (« ${projectDeclared.key} »)` : 'la branche par défaut'
-  const fallback = (reason = null, parent = null, detail = null) => ({
-    branch: projectDeclared ? projectDeclared.branch : defaultBranch ?? null,
-    epic: null,
-    warning: reason && `Base : ${fallbackReasonText(reason, parent, detail)} ; base prise sur ${takenFrom}.`,
-    ...(reason && { fallback: { reason, parent } }),
-    ...(projectDeclared && { declared: projectDeclared }),
-  })
+// What the ancestors of a work item give, following `rel_parent` from `parentId` (null without parent):
+// { base } from the closest EPIC that fixes one (see workItemBase), or from an unreadable parent, which hides
+// it; else { fallback }, the reason why the chain is broken ([reason, parent, detail]), [] when it is not.
+function baseOfAncestors(index, parentId, epicBranchOf) {
   const visited = new Set()
   let current = parentId ? String(parentId).toUpperCase() : null
   while (current) {
     if (visited.has(current)) {
-      return fallback('parent-cycle', current, [...visited, current].join(' → '))
+      return { fallback: ['parent-cycle', current, [...visited, current].join(' → ')] }
     }
     visited.add(current)
     const entry = index.get(current)
     const data = headerOf(entry)
     if (!data) {
-      return fallback('parent-not-found', current)
+      return { fallback: ['parent-not-found', current] }
     }
     // Judged before the type, which an unreadable header may well not give.
     const unreadable = unreadableOf(entry)
     if (unreadable) {
-      return baseHiddenBy(current, unreadable)
+      return { base: baseHiddenBy(current, unreadable) }
     }
     if (isEpicHeader(data)) {
       if (hasIntegrationBranch(data)) {
-        if (!entry.directory) {
-          return fallback('epic-directory-not-found', current)
-        }
-        return { branch: integrationBranchName(entry.directory), epic: current, warning: null }
+        const { branch, reason, error } = epicBranchOf(current, entry)
+        return { base: { branch, epic: current, warning: null, ...(error && { epicError: { reason, error } }) } }
       }
       const declared = headerDeclaredBase(data)
       if (declared) {
-        return declaredBy(declared)
+        return { base: baseDeclaredBy(declared) }
       }
     }
     current = parseRelations(data).parent[0] ?? null
   }
-  return fallback()
+  return { fallback: [] }
+}
+
+const baseDeclaredBy = (declared) => ({ branch: declared.branch, epic: null, warning: null, declared })
+
+// Base of a work item declaring `ownDeclared` (see headerDeclaredBase), whose parent is `parentId` (null
+// without parent), the first that applies: its own declaration; what the closest ancestor EPIC that fixes
+// a base gives (its integration branch, read by `epicBranchOf(id, entry)`, when it is delivered as a whole,
+// else its declaration); the base of the project, `projectDeclared` (see declaredBase), else
+// `defaultBranch` (null when unknown). An EPIC is not its own ancestor. An unreadable parent met on the way,
+// whatever its type says, gives no branch, never that of the next rule. A parent missing from the index
+// or a `rel_parent` cycle gives the base of the project and a warning. `index` comes from
+// buildWorkItemIndex.
+// Returns { branch, epic, warning, fallback, declared, epicError, unreadableSpec }: `epic` is the EPIC whose
+// integration branch is the base, else null; `declared` (absent when the base is not a declared one) is the
+// declaration that gives `branch`; `fallback` ({ reason, parent }, absent without fallback) says why the
+// base of the project was taken: the reason (`parent-not-found`, `parent-cycle`) and the parent at fault;
+// `epicError` ({ reason, error }, absent otherwise) says why the integration branch is unavailable (see
+// epicBranchChoice); `unreadableSpec` (absent otherwise) says which unreadable spec makes the base
+// unavailable (see baseHiddenBy).
+export function workItemBase(index, parentId, defaultBranch, projectDeclared = null, ownDeclared = null, epicBranchOf = declaredEpicBranch) {
+  if (ownDeclared) {
+    return baseDeclaredBy(ownDeclared)
+  }
+  const { base, fallback } = baseOfAncestors(index, parentId, epicBranchOf)
+  if (base) {
+    return base
+  }
+  const [reason = null, parent = null, detail = null] = fallback
+  const takenFrom = projectDeclared ? `la base du projet (« ${projectDeclared.key} »)` : 'la branche par défaut'
+  return {
+    branch: projectDeclared ? projectDeclared.branch : defaultBranch ?? null,
+    epic: null,
+    warning: reason && `Base : ${fallbackReasonText(reason, parent, detail)} ; base prise sur ${takenFrom}.`,
+    ...(reason && { fallback: { reason, parent } }),
+    ...(projectDeclared && { declared: projectDeclared }),
+  }
 }
 
 // Action to take when the integration branch `branch` is unavailable (`reason`: 'missing' | 'diverged').
@@ -222,35 +254,37 @@ export function integrationRefChoice({ branch, local, remote, localInRemote = fa
 }
 
 // Dependencies among `ids` that are not in the current tree and are `done` only in the integration
-// branch of their EPIC, not yet in the default branch `defaultBranch` (local or remote-tracking):
-// Map id → { branch, epic }. They reach the default branch with the EPIC.
-export function integrationDeliveries(index, ids, defaultBranch = null) {
+// branch of their EPIC (read by `epicBranchOf`, see workItemBase), not yet in the branch `baseBranch` of the
+// work item that waits for them (local or remote-tracking): Map id → { branch, epic }. They reach it
+// with the EPIC.
+export function integrationDeliveries(index, ids, baseBranch = null, epicBranchOf = declaredEpicBranch) {
   const onBranch = (name, target) => name === target || name.endsWith(`/${target}`)
   const deliveries = new Map()
   for (const id of ids) {
     const entry = index.get(id)
     if (!entry || entry.here) continue
-    const base = workItemBase(index, parseRelations(headerOf(entry)).parent[0] ?? null, null)
-    if (!base.epic) continue
+    const base = workItemBase(index, parseRelations(headerOf(entry)).parent[0] ?? null, null, null, null, epicBranchOf)
+    if (!base.epic || base.epicError) continue
     const doneOn = (target) => entry.branches.some(({ branch, data }) => onBranch(branch, target) && data?.status === 'done')
-    if (doneOn(base.branch) && !(defaultBranch && doneOn(defaultBranch))) {
+    if (doneOn(base.branch) && !(baseBranch && doneOn(baseBranch))) {
       deliveries.set(id, { branch: base.branch, epic: base.epic })
     }
   }
   return deliveries
 }
 
-// Open EPICs with an integration branch, read from every branch of the index: [{ id, branch }] by id.
+// Open EPICs with an integration branch, read from every branch of the index, by id: [{ id, branch,
+// epicError }], `branch` and `epicError` as workItemBase gives them (`epicBranchOf`, see there).
 // An EPIC is open when the version of its integration branch is neither done nor abandoned: the version
 // on `chosenRefOf(branch)` (short ref the rule chose, null when none; the tree's when it is `currentBranch`), else the most recent version found
 // on a branch of that name (local or remote-tracking), else the one of `currentBranch` or of the tree. The version kept must declare the integration branch.
-export function openIntegrationEpics(index, { currentBranch, chosenRefOf }) {
+export function openIntegrationEpics(index, { currentBranch, chosenRefOf, epicBranchOf = declaredEpicBranch }) {
   const epics = []
   for (const entry of index.values()) {
     const declared = [entry.here, ...entry.branches.map((version) => version.data)].filter((data) => hasIntegrationBranch(data))
-    if (declared.length === 0 || !entry.directory) continue
-    const branch = integrationBranchName(entry.directory)
-    const chosen = chosenRefOf(branch)
+    if (declared.length === 0) continue
+    const { branch, reason, error } = epicBranchOf(entry.id, entry)
+    const chosen = branch && !error ? chosenRefOf(branch) : null
     const named = entry.branches.filter((version) => version.branch === branch || version.branch.endsWith(`/${branch}`))
     const found = named.find((version) => version.branch === chosen)
       ?? [...named].sort((a, b) => (b.date ?? 0) - (a.date ?? 0))[0]
@@ -259,7 +293,7 @@ export function openIntegrationEpics(index, { currentBranch, chosenRefOf }) {
     const data = chosenHere ?? found?.data ?? (branch === currentBranch ? entry.here : null) ?? headerOf(entry)
     if (!hasIntegrationBranch(data)) continue
     if (!CLOSED_STATUSES.includes(data?.status || 'draft')) {
-      epics.push({ id: entry.id, branch })
+      epics.push({ id: entry.id, branch, ...(error && { epicError: { reason, error } }) })
     }
   }
   return epics.sort((a, b) => a.id.localeCompare(b.id))

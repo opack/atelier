@@ -137,14 +137,13 @@ function followUpsOf(reference, reports) {
 // of which only `outcome` is kept), `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
 // `reports` (id → report text, read in the reference branch), `historyInput` ({ repositories, mergesUnavailable }, see
 // historySection) and `problemsInput` ({ refs, worktrees, staleDays, warnings, referenceBranch,
-// integrationRefOf }, see problemsSection; `referenceBranch` must be repeated there, otherwise the plans of
+// integrationRefOf, projectDeclared, declaredRefOf }, see problemsSection; `referenceBranch` must be repeated there, otherwise the plans of
 // the EPICs are not checked and a `no-reference-branch` warning is added; its `integrationRefOf` also
 // says where the lots are read) are given by the caller. One line per section.
 export function overviewModel({ index, versions, ready, states = new Map(), referenceBranch, fetch = { outcome: 'no-remote' }, currentBranch, mode, generatedAt, reports = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) }, historyInput = { repositories: [] } }) {
   const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
   const companion = mode === 'companion'
-  const { integrationRefOf = () => null } = problemsInput
-  const planRefOf = epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf })
+  const planRefOf = epicPlanRefs(index, { ...problemsInput, currentBranch, companion, referenceBranch })
   const lotOf = lotFinder(index, { currentBranch, planRefOf })
   const workItems = workItemsOf(versions, { index, reference, states, lotOf })
   return {

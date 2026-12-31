@@ -2,8 +2,10 @@
 // and the filter dropping files of a SPIKE reverted to the base after its review (`withoutSpikeRevertedFiles`).
 
 import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
-import { BRANCH_BASE_KEY, baseHiddenBy, declaredBase, declaredRefChoice, headerDeclaredBase, workItemBase, integrationRefChoice, mergeBaseMissingMessage, openIntegrationEpics } from '../integration.mjs'
-import { parseRelations } from '../relations.mjs'
+import { BRANCH_BASE_KEY, baseHiddenBy, declaredBase, declaredEpicBranch, declaredRefChoice, epicBranchChoice, headerDeclaredBase, workItemBase, integrationRefChoice, mergeBaseMissingMessage, openIntegrationEpics } from '../integration.mjs'
+import { CLOSED_STATUSES, headerOf, parseRelations } from '../relations.mjs'
+import { ambiguousRefusal, divergedRefusal } from '../pointer.mjs'
+import { companionDivergedRefusal } from '../pointer-companion.mjs'
 import { findProjectRoot, git, gitObjectExists, gitOutput, gitPaths, isAncestor, requireConfig } from './common.mjs'
 import { activeWorkItem, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
 import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch } from './remote.mjs'
@@ -11,6 +13,42 @@ import { defaultBranchUnknownAdvice, remoteRefusalMessage } from '../remote.mjs'
 import { shortRefName } from '../common.mjs'
 import { workItemIndex } from './relations.mjs'
 import { activeUnreadable, unreadableText } from './language.mjs'
+import { readCompanionOfficial, readOfficialBranch } from './pointer-official.mjs'
+
+// ---------- Branch of an EPIC delivered as a whole ----------
+
+// The two ways to read the integration branch of an EPIC (see workItemBase), one for each base computed. In
+// its official version, for the commands that act or judge (ADR 0084); `index` is the one of the base.
+export function officialEpicBranches(projectRoot, config, index) {
+  const companion = config.mode === 'companion'
+  const read = new Map()
+  const officialChoice = (id, entry) => {
+    const header = headerOf(entry)
+    // The official branch is not judged for an EPIC closed in the current tree.
+    if (CLOSED_STATUSES.includes(entry.here?.status)) {
+      return epicBranchChoice(id, header.branch)
+    }
+    const official = companion
+      ? readCompanionOfficial(projectRoot, header)
+      : readOfficialBranch(projectRoot, config, id, currentBranch(projectRoot), index)
+    let refusal = null
+    if (official.kind === 'ambiguous') {
+      refusal = ambiguousRefusal(id, official)
+    } else if (official.kind === 'diverged') {
+      refusal = companion ? companionDivergedRefusal(official) : divergedRefusal(id, official)
+    }
+    return epicBranchChoice(id, header.branch, official, refusal)
+  }
+  return (id, entry) => {
+    if (!read.has(id)) {
+      read.set(id, officialChoice(id, entry))
+    }
+    return read.get(id)
+  }
+}
+
+// From the versions already read, for the displays and the hooks of each turn.
+export const declaredEpicBranches = () => declaredEpicBranch
 
 // ---------- Base of a work item ----------
 
@@ -40,21 +78,22 @@ export function projectDeclaredBase(config) {
 }
 
 // Base of a work item whose parent is `parentId`, declaring `ownDeclared` (see workItemBase). The index of
-// work items is only built for a work item with a parent; `index` reuses one already built.
-export function baseOfParent(projectRoot, config, parentId, index = null, ownDeclared = null) {
+// work items is only built for a work item with a parent; `index` reuses one already built. `epicBranches`
+// says how the branch of an EPIC is read (officialEpicBranches or declaredEpicBranches).
+export function baseOfParent(projectRoot, config, parentId, index = null, ownDeclared = null, epicBranches = officialEpicBranches) {
   const parentIndex = parentId ? index ?? workItemIndex(projectRoot, config) : null
-  return workItemBase(parentIndex, parentId, defaultBranchOf(projectRoot), projectDeclaredBase(config), ownDeclared)
+  return workItemBase(parentIndex, parentId, defaultBranchOf(projectRoot), projectDeclaredBase(config), ownDeclared, epicBranches(projectRoot, config, parentIndex))
 }
 
 // Base of the active work item, from the base and the parent declared in its spec; unavailable when that
 // spec is unreadable.
-export function workItemBaseOf(projectRoot, config, workItem, index = null) {
+export function workItemBaseOf(projectRoot, config, workItem, index = null, epicBranches = officialEpicBranches) {
   const unreadable = activeUnreadable(config, workItem)
   if (unreadable) {
     return baseHiddenBy(workItem.id, unreadable)
   }
   const header = workItem?.spec?.data
-  return baseOfParent(projectRoot, config, parseRelations(header).parent[0] ?? null, index, headerDeclaredBase(header))
+  return baseOfParent(projectRoot, config, parseRelations(header).parent[0] ?? null, index, headerDeclaredBase(header), epicBranches)
 }
 
 // Existing refs of the integration branch `branch`: { local, remote, remoteName }, each ref full or
@@ -91,17 +130,26 @@ function declaredRefs(projectRoot, declared) {
 }
 
 // The base of the work item when something names it, with its existing refs: the integration branch of an
-// ancestor EPIC or a declared base ({ branch, local, remote, ... }, each ref full or null), or
-// { unreadableError } when an unreadable spec hides it; null when the base is the default branch.
-// Computed once per command and passed to baseRefOf and namedBaseRefs.
-export function namedBaseOf(projectRoot, config, workItem, index = null) {
-  return namedBaseFrom(projectRoot, config, workItemBaseOf(projectRoot, config, workItem, index))
+// ancestor EPIC or a declared base ({ branch, local, remote, ... }, each ref full or null), { epicError }
+// when the branch of that EPIC is unavailable, or { unreadableError } when an unreadable spec hides it; null
+// when the base is the default branch. Computed once per command and passed to baseRefOf and namedBaseRefs.
+export function namedBaseOf(projectRoot, config, workItem, index = null, epicBranches = officialEpicBranches) {
+  return namedBaseFrom(projectRoot, config, workItemBaseOf(projectRoot, config, workItem, index, epicBranches))
+}
+
+// Same from the versions already read, for the displays and the hooks of each turn.
+export function shownBaseOf(projectRoot, config, workItem, index = null) {
+  return namedBaseOf(projectRoot, config, workItem, index, declaredEpicBranches)
 }
 
 // Same, from a base already computed by workItemBaseOf (which also carries its warning).
 export function namedBaseFrom(projectRoot, config, base) {
   if (base.unreadableSpec) {
     return { branch: null, remoteName: null, unreadableError: baseProblemOf(projectRoot, config, base) }
+  }
+  if (base.epicError) {
+    const remoteName = base.branch ? remoteOfBranch(projectRoot, base.branch).remote : null
+    return { branch: base.branch, remoteName, epicError: base.epicError }
   }
   if (base.epic) {
     return { branch: base.branch, ...integrationRefs(projectRoot, base.branch) }
@@ -121,15 +169,18 @@ export function baseRefOf(projectRoot, namedBase) {
 }
 
 // Same choice without throwing: { ref } (null when the default branch is unknown), or { error, reason }
-// (see declaredRefChoice and integrationRefChoice; 'remote-unchosen' when several remotes remain without
+// (see declaredRefChoice, epicBranchChoice and integrationRefChoice; 'remote-unchosen' when several remotes remain without
 // a choice, 'spec-unreadable' when an unreadable spec hides the base).
 export function baseRefChoiceOf(projectRoot, namedBase) {
   if (!namedBase) {
     return { ref: defaultBaseRef(projectRoot) }
   }
-  const { declared, branch, local, remote, remoteName, refusal, unreadableError } = namedBase
+  const { declared, branch, local, remote, remoteName, refusal, epicError, unreadableError } = namedBase
   if (unreadableError) {
     return { error: unreadableError, reason: 'spec-unreadable' }
+  }
+  if (epicError) {
+    return epicError
   }
   if (declared) {
     return declaredRefChoice({ declared, ref: remote ?? local, remoteName, refusal })
@@ -152,28 +203,37 @@ export function baseRefChoiceOf(projectRoot, namedBase) {
   return { ref: choice.ref === 'local' ? local : remote }
 }
 
-// Why `base` (see workItemBase) cannot be used, or null: an unreadable spec hides it, or the branch it
-// declares cannot be read. An integration branch is not judged here.
-export function baseProblemOf(projectRoot, config, { unreadableSpec, declared }) {
+// Why `base` (see workItemBase) cannot be used, or null: an unreadable spec hides it, the branch of its
+// EPIC is unavailable, or the branch it declares cannot be read. The refs of an integration branch are not
+// judged here.
+export function baseProblemOf(projectRoot, config, { unreadableSpec, epicError, declared }) {
   if (unreadableSpec) {
     return `base indisponible : ${unreadableText(projectRoot, config, unreadableSpec.id, unreadableSpec.unreadable)}`
+  }
+  if (epicError) {
+    return epicError.error
   }
   return declared ? baseRefChoiceOf(projectRoot, declaredRefs(projectRoot, declared)).error ?? null : null
 }
 
-// Existing refs of the named base (see namedBaseOf), [] without one: commits reachable from them are
-// not the work item's.
-export function namedBaseRefs(namedBase) {
-  return namedBase ? [namedBase.local, namedBase.remote].filter(Boolean) : []
+// Refs of the base of the work item (see namedBaseOf), and of no other branch: the commits reachable from
+// them are not the work item's (ADR 0086). Without a named base, those of the default branch, local and
+// remote-tracking. [] when the base is unavailable.
+export function namedBaseRefs(projectRoot, namedBase) {
+  if (namedBase) {
+    return [namedBase.local, namedBase.remote].filter(Boolean)
+  }
+  const base = defaultBaseRef(projectRoot)
+  return base ? [base, `refs/heads/${defaultBranchName(projectRoot, base)}`] : []
 }
 
 // Net delivery of a work item: { base (full hash of the merge base with the base ref, recomputed at
 // each call, so a merge of the default branch into the branch adds nothing), atHead (true when the
 // base is HEAD itself: no commit of its own), files (changed from the base to HEAD, renames split) },
 // or { error } when the base cannot be found or used (see baseRefChoiceOf).
-export function netDiffOf(projectRoot, config, workItem, index = null) {
+export function netDiffOf(projectRoot, config, workItem, index = null, readBase = namedBaseOf) {
   try {
-    const ref = baseRefOf(projectRoot, namedBaseOf(projectRoot, config, workItem, index))
+    const ref = baseRefOf(projectRoot, readBase(projectRoot, config, workItem, index))
     if (!ref) {
       return { error: `base introuvable (${defaultBranchUnknownDetail(projectRoot)}).` }
     }
@@ -188,11 +248,11 @@ export function netDiffOf(projectRoot, config, workItem, index = null) {
 // Committed `files` of a SPIKE without those brought back to the base (see withoutRevertedToBase),
 // once its work item review is recorded. Unchanged before, for another type of work item, when the
 // base cannot be found (never an error) or is HEAD (no diff to compare with).
-export function withoutSpikeRevertedFiles(projectRoot, config, workItem, files, index = null) {
+export function withoutSpikeRevertedFiles(projectRoot, config, workItem, files, index = null, readBase = namedBaseOf) {
   if (!isSpikeWorkItemReviewed(workItem) || files.length === 0) {
     return files
   }
-  const net = netDiffOf(projectRoot, config, workItem, index)
+  const net = netDiffOf(projectRoot, config, workItem, index, readBase)
   return withoutRevertedToBase(workItem, files, net.error || net.atHead ? null : net.files)
 }
 
@@ -238,7 +298,12 @@ function commandBaseJson(options) {
   }
   const index = workItemIndex(projectRoot, config)
   const parent = active ? parseRelations(active.spec.data).parent[0] ?? null : given?.toUpperCase() ?? null
-  const computedBase = active ? workItemBaseOf(projectRoot, config, active, index) : baseOfParent(projectRoot, config, parent, index)
+  // One reader for the base and the list of EPICs: the official branch of an EPIC is read once.
+  const epicBranchOf = officialEpicBranches(projectRoot, config, index)
+  const sameReader = () => epicBranchOf
+  const computedBase = active
+    ? workItemBaseOf(projectRoot, config, active, index, sameReader)
+    : baseOfParent(projectRoot, config, parent, index, null, sameReader)
   const { epic, warning } = computedBase
   const namedBase = namedBaseFrom(projectRoot, config, computedBase)
   let base = namedBase ? namedBaseReport(projectRoot, namedBase) : defaultBranchReport(projectRoot)
@@ -259,8 +324,8 @@ function commandBaseJson(options) {
     }
     return reports.get(name)
   }
-  const epics = openIntegrationEpics(index, { currentBranch: currentBranch(projectRoot), chosenRefOf: (name) => reportOf(name).ref })
-    .map(({ id, branch: name }) => ({ id, ...reportOf(name) }))
+  const epics = openIntegrationEpics(index, { currentBranch: currentBranch(projectRoot), chosenRefOf: (name) => reportOf(name).ref, epicBranchOf })
+    .map(({ id, branch, epicError }) => ({ id, ...(epicError ? namedBaseReport(projectRoot, namedBaseFrom(projectRoot, config, { branch, epicError })) : reportOf(branch)) }))
   console.log(JSON.stringify({ parent, epic, warning, base, mergeBase, defaultBranch: defaultBranchReport(projectRoot), epics }, null, 2))
 }
 
