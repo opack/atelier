@@ -2,7 +2,7 @@
 // and the filter dropping files of a SPIKE reverted to the base after its review (`withoutSpikeRevertedFiles`).
 
 import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
-import { BRANCH_BASE_KEY, baseHiddenBy, declaredBase, declaredEpicBranch, declaredRefChoice, epicBranchChoice, headerDeclaredBase, workItemBase, integrationRefChoice, mergeBaseMissingMessage, openIntegrationEpics } from '../integration.mjs'
+import { BRANCH_BASE_FIELD, BRANCH_BASE_KEY, baseHiddenBy, declaredBase, declaredEpicBranch, declaredRefChoice, epicBranchChoice, headerDeclaredBase, workItemBase, integrationRefChoice, mergeBaseMissingMessage, openIntegrationEpics } from '../integration.mjs'
 import { CLOSED_STATUSES, headerOf, parseRelations } from '../relations.mjs'
 import { ambiguousRefusal, divergedRefusal } from '../pointer.mjs'
 import { companionDivergedRefusal } from '../pointer-companion.mjs'
@@ -303,14 +303,17 @@ function openEpicReports(projectRoot, config, index, epicBranchOf) {
     .map(({ id, branch, epicError }) => ({ id, ...(epicError ? unavailableReport(branch, epicError) : reportOf(branch)) }))
 }
 
-const BASE_USAGE = 'Usage : atelier base --json [--parent <ID> | --no-parent] (sans option : base du chantier actif ; --parent <ID> : base d’un chantier à ouvrir sous l’EPIC <ID> ; --no-parent : sans parent)'
+const BASE_USAGE = 'Usage : atelier base --json [--parent <ID> | --no-parent] [--branch-base <branche>] (sans option : base du chantier actif ; --parent <ID> : base d’un chantier à ouvrir sous l’EPIC <ID> ; --no-parent : sans parent ; --branch-base <branche> : base demandée pour ce chantier)'
 
 // `atelier base --json`: the bases and starting points the skills read (see test/integration-base.test.mjs).
 function commandBaseJson(options) {
   const position = options.indexOf('--parent')
   const given = position >= 0 ? options[position + 1] : null
   const noParent = options.includes('--no-parent')
-  if ((position >= 0 && (!given || given.startsWith('-'))) || (position >= 0 && noParent)) {
+  const askedPosition = options.indexOf('--branch-base')
+  const asked = askedPosition >= 0 ? options[askedPosition + 1] : undefined
+  const missingValue = (at, value) => at >= 0 && (!value || value.startsWith('-'))
+  if (missingValue(position, given) || missingValue(askedPosition, asked) || (position >= 0 && noParent)) {
     console.error(BASE_USAGE)
     process.exit(1)
   }
@@ -326,9 +329,11 @@ function commandBaseJson(options) {
   // One reader for the base and the list of EPICs: the official branch of an EPIC is read once.
   const epicBranchOf = officialEpicBranches(projectRoot, config, index)
   const sharedReader = () => epicBranchOf
-  const computedBase = active
+  // A requested base is taken as the one the work item declares: check-spec judges whether it may declare it.
+  const requested = declaredBase(BRANCH_BASE_FIELD, asked)
+  const computedBase = active && !requested
     ? workItemBaseOf(projectRoot, config, active, index, sharedReader)
-    : baseOfParent(projectRoot, config, parent, index, null, sharedReader)
+    : baseOfParent(projectRoot, config, parent, index, requested, sharedReader)
   const { epic, warning } = computedBase
   const namedBase = namedBaseFrom(projectRoot, config, computedBase)
   let base = namedBase ? namedBaseReport(projectRoot, namedBase) : defaultBranchReport(projectRoot)
@@ -347,8 +352,10 @@ function commandBaseJson(options) {
 }
 
 export function commandBase(options) {
-  // Only --json, --parent <ID> and --no-parent exist, and --json is mandatory: anything else is refused.
-  const known = options.filter((option, i) => ['--json', '--parent', '--no-parent'].includes(option) || options[i - 1] === '--parent')
+  // Only --json, --parent <ID>, --no-parent and --branch-base <branch> exist, and --json is mandatory: anything else
+  // is refused.
+  const valued = ['--parent', '--branch-base']
+  const known = options.filter((option, i) => ['--json', '--no-parent', ...valued].includes(option) || valued.includes(options[i - 1]))
   if (known.length !== options.length || !options.includes('--json')) {
     console.error(BASE_USAGE)
     process.exit(1)

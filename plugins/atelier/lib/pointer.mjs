@@ -1,7 +1,7 @@
 // Active work item: the pointer of the working copy, then the `branch:` header of the specs.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, parseFrontMatter, specStatus } from './common.mjs'
+import { matchesAny, specStatus } from './common.mjs'
 import { nonCodePaths } from './common-code-paths.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
@@ -92,7 +92,7 @@ export function isClosed(header) {
 }
 
 // An EPIC without integration branch is not led on any branch: never a candidate of the fallback.
-function isLedOnABranch(header) {
+export function isLedOnABranch(header) {
   return !isEpicHeader(header.data) || hasIntegrationBranch(header.data)
 }
 
@@ -153,6 +153,16 @@ export function actionsText(actions) {
 // (the CLIs of use and move no longer pass it: they read the companion's rule by readCompanionOfficial).
 export function officialRuleApplies({ branch, companion = false, header = null }) {
   return isOnBranch(branch) && !companion && !(header && isEpicHeader(header) && !hasIntegrationBranch(header))
+}
+
+// Refusal to work on `branch`, protected as `protection` says (see protectionOf): `consequence` says what is
+// refused, `elsewhere` then `retry` what to do about it, `untrack` the command that stops following.
+export function protectedRefusal({ branch, protection, defaultBranch, consequence, elsewhere = 'Passe sur une branche de travail', retry = 'relance la commande', untrack = 'git branch --unset-upstream' }) {
+  const { name, followed } = protection
+  const kind = name === defaultBranch ? 'la branche par défaut' : 'une base déclarée, protégée'
+  const subject = followed ? `${branch} suit ${name}, ${kind}` : `${branch} est ${kind}`
+  const remedy = followed ? `Retire le suivi (${untrack})` : elsewhere
+  return `${subject} : ${consequence}. ${remedy}, puis ${retry}.`
 }
 
 // Refusal that proposes to merge the remote branch of the official branch into it.
@@ -252,9 +262,12 @@ export function leavingGuard({ id, branch, headers = [], entries = {}, changedFi
 // (the official branch is the current one, its version is on the remote ref only and HEAD already contains it)
 // and `discardedTracks` ([{ ref, branch, local }]: the discarded remote refs `r/b`, `local` whether `b` exists); null when the rule
 // does not apply (an EPIC without integration branch, which is attached to the current branch).
-// With `here` (`--here`, a fork: the work item becomes active on the current branch, `branch:` unchanged): the
-// current branch must not be `defaultBranch` (unless it is the official branch of the work item, found or diverged
-// from its remote ref), and `forkFacts` ({ holds, behind }, see forkDecision) tell whether HEAD holds the
+// `protection` says why the current branch is protected (see protectionOf), null when it is not: no work item is then
+// attached to it, except an EPIC delivered lot by lot and a work item already declared on `defaultBranch`. A switch
+// is still given.
+// With `here` (`--here`, a fork: the work item becomes active on the current branch, `branch:` unchanged): a
+// protected current branch is refused before any fast-forward (unless it is the official branch of the work item,
+// found or diverged from its remote ref), and `forkFacts` ({ holds, behind }, see forkDecision) tell whether HEAD holds the
 // official version, else it is fast-forwarded to it (never a switch).
 // `fetched` is the outcome of the fetch of the remote ({ outcome, message }), null when none was made yet: on a path
 // where the work item or its official branch is not found, the decision then asks for it ({ fetch: { branch } },
@@ -263,7 +276,7 @@ export function leavingGuard({ id, branch, headers = [], entries = {}, changedFi
 // Returns { refusal } (a message), { fetch }, { actions } (the git commands to run first, nothing is written) or
 // { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
 // written, when it is empty), with `warnings`.
-export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [], here = false, defaultBranch = null, forkFacts = null, fetched = undefined, shallow = false }) {
+export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [], here = false, defaultBranch = null, protection = null, forkFacts = null, fetched = undefined, shallow = false }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -273,10 +286,11 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   // An EPIC without integration branch is attached to the current branch whatever the flag: `--here` is `use`.
   const known = headers.find((candidate) => candidate.id === id)?.data ?? official?.header ?? null
   const fork = here && !(known && isEpicHeader(known) && !hasIntegrationBranch(known))
-  // On its official branch (found, or diverged from its remote ref), even the default one, `--here` follows the
+  const protectedCurrent = () => ({ refusal: protectedRefusal({ branch, protection, defaultBranch, consequence: 'un chantier ne s’y rattache pas' }) })
+  // On its official branch (found, or diverged from its remote ref), even a protected one, `--here` follows the
   // path of `use`. An ambiguous or unfound rule has no branch (null): the refusal stands.
-  if (fork && defaultBranch && branch === defaultBranch && official?.branch !== branch) {
-    return { refusal: `${branch} est la branche par défaut : un chantier ne s’y rattache pas avec --here. Passe sur une branche de travail, puis relance la commande.` }
+  if (fork && protection && official?.branch !== branch) {
+    return protectedCurrent()
   }
   const target = headers.find((header) => header.id === id)
   const absent = absentRefusal(id)
@@ -350,49 +364,14 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   if (!target) {
     return { refusal: absent }
   }
+  const declaredOnDefault = branch === defaultBranch && target.data?.branch === branch
+  if (protection && isLedOnABranch(target) && !declaredOnDefault) {
+    return protectedCurrent()
+  }
   const guard = leavingGuard({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase })
   if (guard.refusal) {
     return guard
   }
   warnings.push(...guard.warnings)
   return { attach: true, write, warnings }
-}
-
-// Why `branch: <branch>` would not be read back as `branch` from the spec text (null when it would):
-// a `#` (comment), a trailing quote or a duplicated `branch:` line change the value read.
-export function branchHeaderProblem(text, branch) {
-  if (parseFrontMatter(text).data.branch === branch) {
-    return null
-  }
-  return `le nom de la branche « ${branch} » ne se relirait pas dans « branch: » de la spec (caractère spécial ou ligne branch: en double) : rien n’a été écrit.`
-}
-
-// Text of a spec with `branch: <branch>` in its header: the existing line replaced, else a line added
-// at the end of the header. The rest is kept byte for byte, line endings included (mixed LF/CRLF),
-// which is why this does not use setFrontMatterValues (it rewrites every separator as LF).
-// null when the spec has no header.
-export function withBranchHeader(text, branch) {
-  const match = text.match(/^---(\r?\n)([\s\S]*?)(\r?\n)---/)
-  if (!match) {
-    return null
-  }
-  const [whole, , header, newline] = match
-  const lines = header.split(/\r?\n/)
-  const index = lines.findIndex((line) => line.startsWith('branch:'))
-  const updated = index >= 0 ? lines.map((line, position) => (position === index ? `branch: ${branch}` : line)) : [...lines, `branch: ${branch}`]
-  const separators = header.match(/\r?\n/g) ?? []
-  const joined = updated.reduce((result, line, position) => result + (position > 0 ? (separators[position - 1] ?? newline) : '') + line, '')
-  return `---${match[1]}${joined}${newline}---${text.slice(whole.length)}`
-}
-
-// What to do with a spec after `atelier use`: { commit, reason }. `commit` is no (nothing to commit), yes
-// (only the `branch:` header differs: commit it without asking) or ask (ask the user first). `reason`:
-// untracked (HEAD does not hold the spec), unchanged, branch-only or other-lines. The caller has git judge,
-// with its filters (line endings, `core.autocrlf`): `inHead` (HEAD holds the spec), `unchanged` (the file on disk
-// is, once filtered, the blob of HEAD), `branchOnly` (it is, once filtered, the blob of HEAD with the `branch:`
-// line of the disk written in: see `withBranchHeader`).
-export function specCommitDecision({ inHead, unchanged, branchOnly }) {
-  if (!inHead) return { commit: 'ask', reason: 'untracked' }
-  if (unchanged) return { commit: 'no', reason: 'unchanged' }
-  return branchOnly ? { commit: 'yes', reason: 'branch-only' } : { commit: 'ask', reason: 'other-lines' }
 }

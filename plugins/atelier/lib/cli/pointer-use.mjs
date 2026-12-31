@@ -7,11 +7,14 @@ import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import { parseWorktrees } from '../common.mjs'
-import { actionsText, decideUse, officialRuleApplies, specCommitDecision, withBranchHeader } from '../pointer.mjs'
+import { actionsText, decideUse, officialRuleApplies } from '../pointer.mjs'
+import { specCommitDecision, withBranchHeader } from '../pointer-spec.mjs'
 import { committedFileText, findProjectRoot, gitOutput, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { activeLanguageInstruction } from './language.mjs'
 import { defaultBranchOf } from './integration.mjs'
+import { protectionOfBranch } from './protected-branches.mjs'
+import { workItemIndex } from './relations.mjs'
 import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
 import { decideWithFetch, isShallow } from './pointer-fetch.mjs'
 import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
@@ -78,7 +81,8 @@ export function commandUse(args) {
   const shallow = isShallow(projectRoot)
   // The facts of git are read again after a fetch (see decideWithFetch).
   const decision = decideWithFetch(projectRoot, (fetched) => {
-    const official = applies ? (companion ? readCompanionOfficial(projectRoot, target?.data) : readOfficialBranch(projectRoot, config, id, branch)) : null
+    const index = workItemIndex(projectRoot, config)
+    const official = applies ? (companion ? readCompanionOfficial(projectRoot, target?.data) : readOfficialBranch(projectRoot, config, id, branch, index)) : null
     // A fork keeps the current branch: whether HEAD holds the official version, or is behind it (to fast-forward).
     // In a companion the documents are not in the code: HEAD holds them, there is never a fast-forward.
     const forkFacts = hereFlag && official?.kind === 'found' && official.branch !== branch ? (companion ? { holds: true, behind: false } : forkFactsOf(projectRoot, official)) : null
@@ -94,7 +98,8 @@ export function commandUse(args) {
       ignoreCase: config.ignoreCase,
       official,
       here: hereFlag,
-      defaultBranch: hereFlag ? defaultBranchOf(projectRoot) : null,
+      defaultBranch: defaultBranchOf(projectRoot),
+      protection: protectionOfBranch(projectRoot, config, branch, index),
       forkFacts,
       worktrees: official ? parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? '') : [],
       fetched,

@@ -121,10 +121,18 @@ export function declaredRefChoice({ declared: { key, value, branch }, ref, remot
   if (!ref) {
     // The branch is named in the fetch: a single-branch clone would not bring it back otherwise.
     return unavailable('base-missing', remoteName
-      ? `branche absente des refs de ${remoteName} : pousse-la si elle n’y est pas, puis lance « git fetch ${remoteName} +refs/heads/${branch}:refs/remotes/${remoteName}/${branch} »`
+      ? `branche absente des refs de ${remoteName} : pousse-la si elle n’y est pas, puis lance « git fetch ${remoteName} ${shellArgument(`+refs/heads/${branch}:refs/remotes/${remoteName}/${branch}`)} »`
       : 'branche introuvable dans ce dépôt, qui n’a pas de remote : crée-la')
   }
   return { ref }
+}
+
+// ---------- Command shown to the user ----------
+
+// `argument` as written in a command the user copies into a shell: bare when the shell takes it as is, else
+// between apostrophes (`l'x` gives `'l'\''x'`).
+export function shellArgument(argument) {
+  return /^[\p{L}\p{M}\p{N}_./+:@-]+$/u.test(argument) ? argument : `'${argument.replaceAll("'", "'\\''")}'`
 }
 
 // ---------- Base of a work item ----------
@@ -188,6 +196,22 @@ function baseOfAncestors(index, parentId, epicBranchOf) {
   return {}
 }
 
+// The closest EPIC delivered as a whole among `parentId` and its ancestors, or null: under it, the base is
+// its branch, whatever is declared in between.
+export function wholeAncestor(index, parentId) {
+  const visited = new Set()
+  let current = parentId ?? null
+  while (current && !visited.has(current)) {
+    visited.add(current)
+    const data = headerOf(index.get(current))
+    if (hasIntegrationBranch(data)) {
+      return current
+    }
+    current = parseRelations(data).parent[0] ?? null
+  }
+  return null
+}
+
 const baseDeclaredBy = (declared) => ({ branch: declared.branch, epic: null, warning: null, declared })
 
 // Base of a work item declaring `ownDeclared` (see headerDeclaredBase), whose parent is `parentId` (null
@@ -227,7 +251,7 @@ export function workItemBase(index, parentId, defaultBranch, projectDeclared = n
 export function integrationAction(branch, reason, remoteName) {
   switch (reason) {
     case 'diverged':
-      return `synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit ${remoteName}/${branch}, puis git push)`
+      return `synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit ${shellArgument(`${remoteName}/${branch}`)}, puis git push)`
     case 'missing':
       return 'récupère-la (git fetch) ou pousse-la'
     default:

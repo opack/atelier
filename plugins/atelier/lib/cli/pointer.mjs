@@ -5,7 +5,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, parseFrontMatter, FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
-import { branchHeaderProblem, INVALID_ENTRIES, parsePointer, withBranchHeader } from '../pointer.mjs'
+import { INVALID_ENTRIES, parsePointer } from '../pointer.mjs'
+import { branchHeaderProblem, withBranchHeader } from '../pointer-spec.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 
 export function pointerPath(projectRoot) {
