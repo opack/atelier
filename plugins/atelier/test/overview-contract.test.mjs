@@ -44,11 +44,11 @@ function typeOfKey(text, name, key) {
 }
 
 describe('contract of atelier overview --json', () => {
-  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 4 [FEAT-87 AC-8]', () => {
+  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 5 [FEAT-87 AC-8]', () => {
     const { model } = overviewOf(overviewWorld())
     const text = readFileSync(typesPath, 'utf8')
     assertDeclared(text, 'OverviewModel', model)
-    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*4\b/)
+    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*5\b/)
     for (const workItem of model.workItems) {
       assertDeclared(text, 'OverviewWorkItem', workItem)
       if (workItem.slice) {
