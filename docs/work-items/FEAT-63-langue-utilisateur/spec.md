@@ -3,7 +3,6 @@ id: FEAT-63
 type: FEAT
 title: Langue de l'utilisateur
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
 branch: feat/FEAT-63-langue-utilisateur
 created_at: 2026-12-03
 signed_by:
