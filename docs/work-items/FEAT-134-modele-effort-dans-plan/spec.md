@@ -17,6 +17,7 @@ slice: work-item
 overfit_checked_at: 
 slice_base: 29b8f7216929adfc2254d2ce5d4104f378547471
 last_slice: 8
+slice_supervision: full
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan

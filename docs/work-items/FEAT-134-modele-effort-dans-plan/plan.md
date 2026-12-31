@@ -18,24 +18,24 @@ Chemins relatifs à `plugins/atelier/`, sauf le site.
 - `site/` : pages listées au §3 de la spec, `agent/autopilot.md` et `reference/limites.md` ; descriptions des options dans `.claude-plugin/plugin.json`.
 
 ## Tranches
-1. Lecture de la nouvelle forme (tableau partagé, lecteur, vocabulaire, dossier de décisions, templates, reprise des tests) — AC couverts : AC-1, AC-2, AC-6, AC-22 — TDD : oui
+1. Lecture de la nouvelle forme (tableau partagé, lecteur, vocabulaire, dossier de décisions, templates, reprise des tests) — AC couverts : AC-1, AC-2, AC-6, AC-22 — TDD : oui — Supervision : full
    - Toute la reprise des tests existants se fait ici, avant que le gel ne protège leurs lignes (SD10), en deux commits : passage à un utilitaire commun encore à l'ancienne forme (suite verte), puis bascule de l'utilitaire et tests nouveaux (rouges).
    - `planOf` (`test/helpers.mjs`) n'écrit aucun TDD : lui en donner un, réglable, sinon ses plans sont illisibles en tranche 3.
    - Retirer ce qui ne sert plus : `segmentSeparators`, les expressions régulières de segments, `planReasonOf`.
    - Lecture testée aussi en CRLF.
-2. Problèmes de forme dans `check-plan` — AC couverts : AC-3, AC-4, AC-5 — TDD : oui
-3. Plan illisible du chantier actif : statut, hooks, autopilote, refus des commandes — AC couverts : AC-7, AC-9 — TDD : oui
+2. Problèmes de forme dans `check-plan` — AC couverts : AC-3, AC-4, AC-5 — TDD : oui — Supervision : full
+3. Plan illisible du chantier actif : statut, hooks, autopilote, refus des commandes — AC couverts : AC-7, AC-9 — TDD : oui — Supervision : full
    - AC-7 sauf `agent-settings`, couvert en tranche 5.
    - `stop-hook` : ne pas appliquer `headerOnly` à cette cause, il effacerait une réouverture de tests en attente.
    - Le cas « TDD non déclaré » de `setReviewedUpdate` devient inatteignable. Son test (`tdd-slice.test.mjs`) se retire en tranche 1, avant le gel ; le code, ici.
-4. Plan illisible dans `list` et `overview` — AC couverts : AC-8, AC-9 — TDD : oui
-5. Modèle et effort lus dans le plan — AC couverts : AC-7, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16 — TDD : oui
+4. Plan illisible dans `list` et `overview` — AC couverts : AC-8, AC-9 — TDD : oui — Supervision : full
+5. Modèle et effort lus dans le plan — AC couverts : AC-7, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16 — TDD : oui — Supervision : full
    - La commande ne lit le disque que pour un sous-agent réglable, et n'échoue ni hors projet ni sans configuration.
-6. Skills et agents — AC couverts : AC-17, AC-18 — TDD : non
+6. Skills et agents — AC couverts : AC-17, AC-18 — TDD : non (textes vérifiés en revue) — Supervision : full
    - `test/agent-settings-docs.test.mjs` fige les sources citées par les skills : y ajouter `plan`, seulement là où le sous-agent est réglable.
    - En `minimal`, l'entrée `(Claude)` du journal renvoie au « Détail » du plan sans le recopier (ADR 0070).
-7. Site et « Mise à jour » — AC couverts : AC-19 — TDD : non
-8. Essai sous l'autopilote et ADR 0062 — AC couverts : AC-20, AC-21 — TDD : non — sans livrable de code
+7. Site et « Mise à jour » — AC couverts : AC-19 — TDD : non (textes vérifiés en revue) — Supervision : full
+8. Essai sous l'autopilote et ADR 0062 — AC couverts : AC-20, AC-21 — TDD : non — Supervision : full — sans livrable de code
    - `/atelier:autopilot` est réservé à l'utilisateur : l'essai demande sa participation.
 
 ## Preuves ponctuelles
