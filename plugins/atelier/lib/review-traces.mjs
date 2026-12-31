@@ -6,9 +6,6 @@ import { sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
-// Header fields of the traces, written only by the atelier command.
-export const REVIEW_TRACE_FIELDS = ['spec_reviewed_at', 'tests_reviewed_at', 'overfit_checked_at', 'adrs_reviewed']
-
 // The header field holding the date of each reviewer's pass.
 const REVIEWER_FIELDS = {
   'spec-critic': 'spec_reviewed_at',

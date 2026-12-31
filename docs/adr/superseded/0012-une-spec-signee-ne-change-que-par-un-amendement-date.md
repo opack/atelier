@@ -2,8 +2,8 @@
 
 - Date : 2026-12-02
 - Décision prise le : 2026-11-26
-- Statut : acceptée
 - Chantiers d'origine : TEC-1, TEC-3
+- Remplacée par : 0076
 
 ## Contexte
 La signature dit « cette spec suffit pour lancer le chantier ». Les tests, le plan, la revue et la clôture s'appuient sur elle. Une spec qui change en silence après la signature retire ce sens à tout le reste : un critère affaibli pendant l'implémentation passe la revue, puisque la revue compare le code à la spec du moment. Mais une spec ne peut pas non plus être figée : on découvre des oublis en avançant.

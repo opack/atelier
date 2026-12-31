@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { appendFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { git, makeWorkItemsRepository, pointTo, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { git, makeWorkItemsRepository, planNotAccepted, pointTo, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { commitAll, overviewOf, run } from './helpers-overview.mjs'
 
@@ -13,7 +13,8 @@ const FOLLOW_UP_KEYS = ['by', 'closedAt', 'id', 'origin', 'state', 'text']
 
 const report = (suites) => `# Bilan : essai\n\n## 6. Dette assumée\n- une limite.\n\n## 7. Suites\n${suites}\n`
 const done = (id, doneAt, suites, relations = {}) => ({ id, status: 'done', relations: { done_at: doneAt, ...relations }, files: { 'report.md': report(suites) } })
-const citing = (id, status, origin, relations = {}) => ({ id, status, relations: { rel_origin: origin, ...relations } })
+// A work item that takes up the follow-up `origin`, its plan not accepted yet.
+const citing = (id, status, origin, relations = {}) => ({ id, status, relations: { ...planNotAccepted, rel_origin: origin, ...relations } })
 
 const FIX_10_SUITES = [
   '- F1 : relire les messages',
@@ -79,10 +80,10 @@ describe('atelier overview --json, follow-ups judged in the reference branch', (
   const followUp = (id) => modelOf().followUps.find((entry) => entry.id === id)
   const ids = () => modelOf().followUps.map((entry) => entry.id)
 
-  it('clé followUps aux entrées de clés exactes, dans l’ordre de atelier follow-ups (date de clôture, numéro de chantier, numéro de suite), schemaVersion 5 [FEAT-88 AC-1]', () => {
+  it('clé followUps aux entrées de clés exactes, dans l’ordre de atelier follow-ups (date de clôture, numéro de chantier, numéro de suite), schemaVersion 6 [FEAT-88 AC-1]', () => {
     const model = modelOf()
     assert.equal(model.referenceBranch, 'origin/main')
-    assert.equal(model.schemaVersion, 5)
+    assert.equal(model.schemaVersion, 6)
     assert.deepEqual(model.unavailable, [])
     assert.deepEqual(ids(), ['REF-20/F1', 'FIX-10/F1', 'FIX-10/F2', 'FIX-10/F5', 'FIX-10/F6', 'FIX-10/F7', 'FIX-10/F8', 'FIX-10/F9'])
     for (const entry of model.followUps) {

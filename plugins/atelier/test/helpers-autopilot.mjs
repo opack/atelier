@@ -1,8 +1,7 @@
 // Shared by the autopilot tests (FEAT-79): the facts `autopilotDecision` reads.
 
 // The summary of a signed FEAT, in slice 1 of 3 writing its tests, without proposed ADR; `workItem`
-// and the other keys override it; `workItem: null` stands for no active work item. `workItem.tdd` is
-// the `tdd` of the spec, which the CLI adds to the summary.
+// and the other keys override it; `workItem: null` stands for no active work item.
 function facts({ workItem = {}, ...rest } = {}) {
   return {
     installed: true,
@@ -15,7 +14,6 @@ function facts({ workItem = {}, ...rest } = {}) {
       title: 'Essai',
       type: 'FEAT',
       status: 'signed',
-      tdd: 'yes',
       testDrivenPhase: 'writing-tests',
       testsCommit: null,
       slice: 1,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { assertLine, atelierOk, atelierRun, commitSpec, git, makeRepository, makeWorkItemsRepository, writeWorkItem } from './helpers.mjs'
+import { assertLine, atelierOk, atelierRun, commitSpec, git, makeRepository, makeWorkItemsRepository, planNotAccepted, writeWorkItem } from './helpers.mjs'
 import { overviewOf } from './helpers-overview.mjs'
 
 // The `atelier follow-ups` command: open and in-progress follow-ups of the work items done in the
@@ -8,7 +8,8 @@ import { overviewOf } from './helpers-overview.mjs'
 
 const report = (suites) => `# Bilan : essai\n\n## 6. Dette assumée\n- une limite.\n\n## 7. Suites\n${suites}\n`
 const done = (id, doneAt, suites, relations = {}) => ({ id, status: 'done', relations: { done_at: doneAt, ...relations }, files: { 'report.md': report(suites) } })
-const citing = (id, status, origin) => ({ id, status, relations: { rel_origin: origin } })
+// A work item that takes up the follow-up `origin`, its plan not accepted yet.
+const citing = (id, status, origin) => ({ id, status, relations: { ...planNotAccepted, rel_origin: origin } })
 
 // main: REF-29 (done 2026-11-10, F10 written before F2), TEC-9 and FIX-22 (done 2026-11-20, sorted
 // by number), TEC-51 (done, closes FIX-22/F4), FEAT-52 (signed, works on REF-29/F1), FEAT-53
@@ -83,7 +84,7 @@ describe('atelier follow-ups', () => {
 })
 
 describe('state of a follow-up that another work item works on', () => {
-  const started = (id, origin) => ({ ...citing(id, 'signed', origin), files: { 'plan.md': '# Plan\n' } })
+  const started = (id, origin) => ({ id, status: 'signed', relations: { rel_origin: origin }, files: { 'plan.md': '# Plan\n' } })
   const summaryOf = (followUps) => followUps.map(({ id, state, by }) => ({ id, state, by }))
 
   // Fails unless `atelier follow-ups` and `atelier overview` both give the follow-ups `expected`.

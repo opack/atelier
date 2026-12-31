@@ -81,7 +81,7 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 
 ## Process (atelier)
 - Toute modification passe par un chantier : `docs/work-items/<ID>-<slug>/`, branche `<type>/<ID>-<slug>` (convention recommandée : atelier ne lit plus le nom de la branche, le chantier actif se désigne par `/atelier:use <ID>`).
-- Pas de modification de code tant que `spec.md` n'a pas `status: signed`.
+- Pas de modification de code ni de test tant que `spec.md` n'a pas `status: signed` et que son plan n'est pas accepté (`/atelier:plan`).
 - Avant de déclarer une tâche terminée : contrôles de `.claude/atelier.json` verts.
 - Commits : `<prefix>(<scope>): [<ID>] <description>` ; titre de PR : `[<ID>] <titre>`.
 - Décision prise en cours de chantier : une entrée datée dans `decisions.md`.

@@ -42,6 +42,7 @@ import { commandSwitchAfterNew } from './cli/switch-after-new.mjs'
 import { hookGate } from './cli/stop-hook.mjs'
 import { commandTitle } from './cli/title.mjs'
 import { hookTitle } from './cli/title-hook.mjs'
+import { commandSetSupervision } from './cli/supervision.mjs'
 import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChanged } from './cli/tdd.mjs'
 import { commandSetUser } from './cli/user.mjs'
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
@@ -75,6 +76,7 @@ export const commands = {
   'freeze-tests': commandFreezeTests,
   'reopen-tests': commandReopenTests,
   'set-tdd': commandSetTdd,
+  'set-supervision': commandSetSupervision,
   'set-reviewed': commandSetReviewed,
   'record-review': commandRecordReview,
   'record-delivery': commandRecordDelivery,

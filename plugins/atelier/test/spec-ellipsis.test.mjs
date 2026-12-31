@@ -49,7 +49,7 @@ function spec(type, additions = {}) {
       return `## ${index + 1}. ${title}\n${content}${extra}\n`
     })
     .join('\n')
-  return `---\nid: ${type}-1\ntype: ${type}\ntitle: Essai\nstatus: draft\ntdd: no\n---\n\n# ${type}-1 Essai\n\n${body}`
+  return `---\nid: ${type}-1\ntype: ${type}\ntitle: Essai\nstatus: draft\n---\n\n# ${type}-1 Essai\n\n${body}`
 }
 
 // A spec whose section `title` holds `content` only.

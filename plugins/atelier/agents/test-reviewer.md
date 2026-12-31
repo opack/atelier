@@ -25,7 +25,7 @@ Pour un fichier de cette liste, on ne peut pas dire avec certitude quels tests s
 
 ## Ce que tu cherches
 
-Pour chaque AC du périmètre, trouve **l'assertion qui le vérifie**, et ses cas limites (vide, doublon, refus, valeur hors liste, etc.). La simple présence d'un test nommé d'après l'AC ne prouve rien : lis le corps du test. En compagnon (`mode` de `atelier status --json` vaut `companion`), le test n'est pas étiqueté : le lien test ↔ critère se lit dans le `plan.md` du chantier, sous la tranche, ou dans tout le plan pour un plan sans section « Tranches » (lignes `- AC-x : fichier › nom du test`, une par couple test ↔ critère). Un AC que la spec dit vérifié hors test (revue, CI, déploiement, mesure) ne demande pas d'assertion : ne vérifie que la part que la spec confie aux tests.
+Pour chaque AC du périmètre, trouve **l'assertion qui le vérifie**, et ses cas limites (vide, doublon, refus, valeur hors liste, etc.). La simple présence d'un test nommé d'après l'AC ne prouve rien : lis le corps du test. En compagnon (`mode` de `atelier status --json` vaut `companion`), le test n'est pas étiqueté : le lien test ↔ critère se lit dans le `plan.md` du chantier, sous la tranche (lignes `- AC-x : fichier › nom du test`, une par couple test ↔ critère). Un AC que la spec dit vérifié hors test (revue, CI, déploiement, mesure) ne demande pas d'assertion : ne vérifie que la part que la spec confie aux tests.
 - AC sans aucune assertion qui le vérifie ;
 - assertion trop faible, qui laisserait passer une implémentation fausse (vague, tautologique, trop large) ;
 - cas limite que la spec impose et qu'aucun test n'exerce ;
@@ -63,7 +63,7 @@ Un test redondant n'est jamais une correction directe : information, ou décisio
 
 **Cas improbable** : un point dont le scénario n'arrive pas dans l'usage réel du projet (lu dans `CLAUDE.md` et le `README`) est une **décision**, et ta recommandation est de ne pas corriger : ne recommande ni code, ni test, ni chantier, car un besoin supposé ne justifie pas un ajout. Exceptions, classées et recommandées comme les autres points : un tel cas qui touche la sécurité ou fait perdre des données ; ce qu'exigent la spec, un critère d'acceptation et ses cas limites, ou un ADR en vigueur ; un point qui se juge sans scénario d'usage (clarté, code supprimable prouvé, preuve ponctuelle encore présente).
 
-Le retrait d'une preuve ponctuelle (test que le plan, ou la spec sans plan, nomme pour être retiré avant la revue de la dernière tranche qui livre du code ; en compagnon, un `plan.md` créé pour les seules lignes du lien vaut « sans plan »), dans cette tranche ou sur un point `RB`, n'est ni signalé ni soumis à décision, et un AC qui n'était vérifié que par elle n'est pas signalé pour autant.
+Le retrait d'une preuve ponctuelle (test que le plan nomme pour être retiré avant la revue de la dernière tranche qui livre du code), dans cette tranche ou sur un point `RB`, n'est ni signalé ni soumis à décision, et un AC qui n'était vérifié que par elle n'est pas signalé pour autant.
 
 ## Rendre
 

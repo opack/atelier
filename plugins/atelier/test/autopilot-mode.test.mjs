@@ -62,7 +62,6 @@ describe('autopilot: mode of a step', () => {
       ['clos', { workItem: { status: 'done' } }],
       ['abandonné', { workItem: { status: 'abandoned' } }],
       ['EPIC', { workItem: { type: 'EPIC' } }],
-      ['SPIKE sans TDD', { workItem: { type: 'SPIKE', tdd: 'no' } }],
       ['supervision illisible', { workItem: { supervisionProblem: 'Valeur inconnue.' } }],
       ['ADR proposé', { nextCommand: '/atelier:close', proposedAdrs: ['0047-x.md'] }],
       ['commande réservée', { nextCommand: '/atelier:close' }],

@@ -124,7 +124,7 @@ describe('review and next slice', () => {
   })
 
   it('sans TDD, la revue de la tranche 1 sur 2 passe à la tranche 2 ; prochaine étape /atelier:build [FEAT-7 AC-18]', () => {
-    const directory = makeSlicedRepository({ tdd: 'no', plan: planOf([1, 2]) })
+    const directory = makeSlicedRepository({ tdd: 'no', plan: planOf([1, 2], { tdd: 'no' }) })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
     const head = headOf(directory)
     writeReview(directory, 'FEAT-20', ['tranche 1'])

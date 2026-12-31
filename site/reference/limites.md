@@ -124,7 +124,7 @@ Il compare des lignes : il ne voit ni une assertion ajoutée dans un test exista
 
 ### La supervision `minimal` et le dossier de décisions
 
-La délégation est appliquée par des consignes aux commandes, pas par une barrière. Le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions) ne montre que ce qui est consigné ou visible dans git ; pour le reste, la revue est la seule parade.
+La délégation est appliquée par des consignes aux commandes, pas par une barrière, de même que la règle « seul l’utilisateur change un niveau » : par le shell, l’agent peut lancer `atelier set-supervision` sans son accord, ce que trace `decisions.md`. `atelier check-plan` ne refuse pas une tranche de code sans TDD qui n’en donne pas la raison : le dossier la signale. Le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions) ne montre que ce qui est consigné ou visible dans git ; pour le reste, la revue est la seule parade.
 
 - **Assertions qu’il ne voit pas** : une assertion neutralisée par des lignes ajoutées (un retour anticipé, par exemple) ; un test du projet antérieur au chantier, modifié avant le premier gel des tests de la tranche 1 ; une ligne retirée dont une copie identique est ajoutée ailleurs ; une ligne perdue pendant la revue du chantier quand l’historique d’un clone superficiel s’arrête pendant cette revue.
 - **Tranches sans TDD absentes** : la tranche 1, si la branche a ensuite été fusionnée dans la branche par défaut ; les tranches antérieures à un renommage du dossier du chantier ; dans un clone superficiel, une tranche finie avant la limite de l’historique et sortie du TDD sans correction du plan.
@@ -132,7 +132,10 @@ La délégation est appliquée par des consignes aux commandes, pas par une barr
 - **Journal et points** : un `OB` cité nulle part n’y est pas ; un `OB` reporté à une tranche dans `decisions.md` n’est rappelé par aucune commande ; après la seule suppression d’une ligne dans une entrée, le commit cité est antérieur à cette suppression ; un titre qui cite `(Claude)` en code en ligne y figure.
 - **Contestation** : quand l’entrée contestée est une perte d’assertion que la correction rétablit, elle quitte le dossier ; le point `RD` et sa correction restent dans `review.md`.
 - **Preuves ponctuelles** : une puce sans `fichier › nom` n’est pas signalée comme telle (seules ses lignes perdues le sont) ; un commentaire collé au-dessus d’une preuve sort comme « non rattaché » ; une preuve qui porte le nom d’un groupe de tests exempte le groupe entier ; en C# ou Kotlin compact, un test voisin annoté sur sa propre ligne et collé à la preuve est retiré avec elle sans signalement ; une preuve renommée et affaiblie dans le même changement passe pour retirée.
-- **Réouverture impossible** : à la revue du chantier ou dans un chantier à tranche unique, si le chantier est signé `tdd: no` et qu’aucune tranche n’a figé de test, un test ancien ne se rouvre pas sans changer le TDD du chantier.
+
+### La tranche unique sans livrable de code
+
+La déclaration « sans livrable de code » n’est lue que dans un chantier à plusieurs tranches : pour une tranche unique, `atelier status` propose `/atelier:build` même une fois le document commité, et l’autopilot s’arrête faute de progrès.
 
 ### La configuration de Claude Code
 
@@ -253,7 +256,7 @@ Le plan d’un EPIC se lit et s’écrit dans l’arbre courant : `atelier epic-
 
 ### Le travail commencé
 
-Un FEAT ou un REF est commencé quand son `plan.md` existe. Pendant sa conception, et tant que son plan n’est pas poussé, `atelier list --ready` le dit encore prêt aux autres clones, qui peuvent le prendre aussi.
+Un chantier est commencé quand son plan est accepté (`atelier check-plan`). Pendant sa conception, et tant que son plan n’est pas poussé, `atelier list --ready` le dit encore prêt aux autres clones, qui peuvent le prendre aussi.
 
 ### L’identifiant non réservé
 
@@ -331,7 +334,7 @@ Sous Windows, PowerShell et cmd lancent `atelier` par son lanceur `bin/atelier.c
 - `&`, `|`, `<`, `>` et `^` hors guillemets ;
 - les variables `%NOM%`.
 
-Une raison libre (`atelier bypass on`, `atelier set-tdd no`, `atelier reopen-tests`) qui contient ces caractères peut donc être tronquée. La parade consiste à écrire la raison sans eux, ou à lancer la commande depuis Git Bash. Dans cmd, écrire le nom de la commande entre guillemets (`"atelier" status`) peut aussi faire chercher le script au mauvais endroit : écrire `atelier status`.
+Une raison libre (`atelier bypass on`, `atelier set-tdd`, `atelier set-supervision`, `atelier reopen-tests`) qui contient ces caractères peut donc être tronquée. La parade consiste à écrire la raison sans eux, ou à lancer la commande depuis Git Bash. Dans cmd, écrire le nom de la commande entre guillemets (`"atelier" status`) peut aussi faire chercher le script au mauvais endroit : écrire `atelier status`.
 
 ### Le modèle et l’effort annoncés
 

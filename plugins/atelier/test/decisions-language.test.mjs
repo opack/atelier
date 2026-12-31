@@ -13,8 +13,8 @@ import { englishReviewTextOf, pseudoVocabulary } from './helpers-language.mjs'
 
 // `atelier decisions` reads the documents of a work item in its language (FEAT-62). What it does with them is tested
 // in the other files of the domain. Contract of the JSON: see helpers-decisions.mjs; in English, the references are
-// « slice N », « previous freeze : <hash> » and, composed by the command (no document holds them), « review of the work
-// item » and « TDD dropped at signature : slices 1, 2 » (« slice 1 » for a single one).
+// « slice N », « previous freeze : <hash> » and, composed by the command (no document holds it), « review of the work
+// item ».
 
 const ID = 'FEAT-20'
 const ONE = 'test/one.test.mjs'
@@ -31,7 +31,7 @@ const DOCUMENTS = {
     review: (contests) => reviewTextOf([{ title: 'Revue 1 : chantier : 2026-01-10', blocking: [['RB1. Fuite', FILE, 'écarté (Claude, faux positif)'], ['RB2. Panne', FILE, 'corrigé (aaa1111)']], discuss: contests }]),
     contest: 'Contestation de',
     withoutTdd: ['TDD : oui', 'TDD : non'],
-    composed: { review: 'revue du chantier', one: 'TDD écarté à la signature : tranche 1', several: 'TDD écarté à la signature : tranches 1, 2' },
+    composed: { review: 'revue du chantier', slices: ['tranche 1', 'tranche 2'] },
     fixed: 'corrigé',
     journal: journalOf(journalEntry('contrôleur', ['OB1 : écarté (Claude, voulu)', 'OB2 : corrigé (bbb2222)']), journalEntry('cache', ['Écarté : un fichier'], { marker: true })),
   },
@@ -42,7 +42,7 @@ const DOCUMENTS = {
     review: (contests) => englishReviewTextOf([{ title: 'Review 1 : work item : 2026-01-10', blocking: [['RB1. Leak', FILE, 'dismissed (Claude, false positive)'], ['RB2. Crash', FILE, 'fixed (aaa1111)']], discuss: contests }]),
     contest: 'Challenge to',
     withoutTdd: ['TDD : yes', 'TDD : no'],
-    composed: { review: 'review of the work item', one: 'TDD dropped at signature : slice 1', several: 'TDD dropped at signature : slices 1, 2' },
+    composed: { review: 'review of the work item', slices: ['slice 1', 'slice 2'] },
     fixed: 'fixed',
     journal: journalOf(journalEntry('checker', ['OB1 : dismissed (Claude, intended)', 'OB2 : fixed (bbb2222)']), journalEntry('cache', ['Rejected : a file'], { marker: true })),
   },
@@ -115,19 +115,19 @@ describe('atelier decisions: the documents of an English work item', () => {
 
 describe('atelier decisions: the references that no document holds', () => {
   for (const language of ['en', 'fr']) {
-    it(`sans TDD à la signature, la revue du chantier et les tranches groupées ont une référence dans la langue du chantier, et se contestent par elle quelle que soit l’espace avant les deux-points, chantier ${language} [FEAT-62 AC-5]`, () => {
+    it(`la revue du chantier et les tranches sans TDD ont une référence dans la langue du chantier, et se contestent par elle quelle que soit l’espace avant les deux-points, chantier ${language} [FEAT-62 AC-5]`, () => {
       const { header, plan, withoutTdd, composed, review } = DOCUMENTS[language]
       const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': plan.replace(...withoutTdd) } })
       // The other entries come from the review and the plan.
       const shown = (key) => decisionsOf(directory).entries.filter(({ category }) => [2, 3].includes(category)).map((entry) => entry[key])
-      setHeader(directory, ID, { ...header, status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', tdd: 'no', slice_tdd: 'no' })
+      setHeader(directory, ID, { ...header, status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'no' })
       commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n', [ONE]: 'line a\nline b\n' }, 'feat: one')
-      assert.deepEqual(shown('reference'), [composed.one], 'une seule tranche')
+      assert.deepEqual(shown('reference'), composed.slices.slice(0, 1), 'une seule tranche')
       setHeader(directory, ID, { slice: '2', slice_base: headOf(directory), slice_tdd: 'no' })
       commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat: two')
       setHeader(directory, ID, { slice: 'work-item', last_slice: '2', slice_base: headOf(directory), slice_tdd: '' })
       commitFiles(directory, { [ONE]: 'line a\n' }, 'fix: review')
-      const references = [composed.review, composed.several]
+      const references = [composed.review, ...composed.slices]
       assert.deepEqual(shown('reference'), references)
       for (const [index, colon] of [' :', ':', '\u00a0:'].entries()) {
         commitDocuments(directory, 5 + index, { 'review.md': review(contestRows(language, references)).replaceAll(' :', colon) })
@@ -201,9 +201,8 @@ describe('decisions in a pseudo-language', () => {
 
   // What reading the documents must do with any vocabulary, given the functions that do it.
   function assertDecisionsInPseudoLanguage(functions) {
-    const proofs = functions.oneOffProofs(PLAN, '', pseudoVocabulary)
+    const proofs = functions.oneOffProofs(PLAN, pseudoVocabulary)
     assert.deepEqual([proofs.file, proofs.proofs.map(({ reference }) => reference)], ['plan.md', ['test/a.test.mjs › uno', 'test/a.test.mjs › dos']])
-    assert.equal(functions.oneOffProofs('# x\n\n## Tranches\n', PLAN, pseudoVocabulary).file, 'spec.md', 'plan sans section des tranches')
 
     const reopenings = functions.reopeningsOf(SPEC, pseudoVocabulary)
     assert.deepEqual(reopenings.map(({ leftFreeze, refrozen, marked }) => [leftFreeze, refrozen, marked]), [['abc1234', 'def5678', true], ['1234567', null, false]])
@@ -212,18 +211,15 @@ describe('decisions in a pseudo-language', () => {
     assert.ok(frozenTests[1].problems[0].includes('([Claude~])'), frozenTests[1].problems[0])
 
     assert.deepEqual(functions.slicesBeforeHistory([{ slice: '3' }], PLAN, pseudoVocabulary).map(({ number }) => number), [1, 2])
-    const slices = functions.sliceRecords({ slices: [1, 2].map((number) => ({ number, unknown: false, lost: [] })), planText: PLAN, signedWithoutTdd: false, signatureLine: 1 }, pseudoVocabulary)
+    const slices = functions.sliceRecords({ slices: [1, 2].map((number) => ({ number, unknown: false, lost: [] })), planText: PLAN }, pseudoVocabulary)
     assert.deepEqual(slices.map(({ reference, reason, lines }) => [reference, reason, lines]), [['[tranche~] 1', 'medida', [4]], ['[tranche~] 2', '', [5]]])
     assert.deepEqual(slices[0].problems, [])
     assert.ok(slices[1].problems.join('\n').includes('[TDD~] : [non~]'), slices[1].problems.join('\n'))
 
-    // The references that no document holds: which terms compose them is free, but none is written out of the vocabulary.
-    const [review] = functions.workItemReviewRecords([{ file: 'test/a.test.mjs' }], pseudoVocabulary)
-    const grouped = [[1], [1, 2]].map((numbers) => functions.sliceRecords({ slices: numbers.map((number) => ({ number, unknown: false, lost: [] })), planText: PLAN, signedWithoutTdd: true, signatureLine: 1 }, pseudoVocabulary)[0])
-    for (const { reference } of [review, ...grouped]) {
-      assert.match(reference, /\[[^\]]+~\]/)
-      assert.match(reference.replace(/\[[^\]]+~\]/g, ''), /^[\s:,\d]*$/, `terme hors du vocabulaire : ${reference}`)
-    }
+    // The reference that no document holds: which terms compose it is free, but none is written out of the vocabulary.
+    const [{ reference }] = functions.workItemReviewRecords([{ file: 'test/a.test.mjs' }], pseudoVocabulary)
+    assert.match(reference, /\[[^\]]+~\]/)
+    assert.match(reference.replace(/\[[^\]]+~\]/g, ''), /^[\s:,\d]*$/, `terme hors du vocabulaire : ${reference}`)
 
     const { records, unmarkedCount } = functions.decisionRecords({ reviewText: REVIEW, decisionsText: JOURNAL, signedDecisionsText: null, frozenTests: [], slices: [], proofs }, pseudoVocabulary)
     assert.deepEqual(records.map(({ category, reference, problems, contestedBy }) => [category, reference, problems.length, contestedBy]).sort(), [

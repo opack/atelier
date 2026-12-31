@@ -246,8 +246,7 @@ describe('closing of a follow-up of another work item in a slice', () => {
   })
 
   it('set-reviewed dit vide la tranche déclarée sans livrable de code qui ne porte que la fermeture d’une suite [FIX-130 AC-2]', () => {
-    const entry = '2. Tranche 2 — AC couverts : AC-2'
-    const plan = threeSlices.replace(entry, `${entry} — TDD : non — sans livrable de code`)
+    const plan = planOf([1, 2, 3], { tdd: 'no' }).replace(/^2\. Tranche 2 .*$/m, '$& — sans livrable de code')
     const output = assertRefusedAsEmpty(closeFollowUp(secondSlice({ plan })), 2)
     assert.match(output, /déclarée « sans livrable de code »/)
   })

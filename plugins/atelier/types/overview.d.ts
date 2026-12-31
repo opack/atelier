@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 5
+  schemaVersion: 6
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null

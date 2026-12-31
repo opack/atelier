@@ -31,9 +31,9 @@ export { pseudoVocabulary }
 const englishPlan = `# Plan : FEAT-20
 
 ## Slices
-1. One — ACs covered : AC-1 — TDD : yes
-2. Two — ACs covered : AC-2 — TDD : yes
-3. Three — ACs covered : AC-3 — TDD : no
+1. One — ACs covered : AC-1 — TDD : yes — Supervision : full
+2. Two — ACs covered : AC-2 — TDD : yes — Supervision : full
+3. Three — ACs covered : AC-3 — TDD : no — Supervision : full
 `
 
 // A review.md in English, from the same sections as `reviewTextOf` (helpers.mjs).

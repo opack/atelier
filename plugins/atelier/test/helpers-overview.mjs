@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { commit, git, makeRepository, planOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { commit, git, makeRepository, planNotAccepted, planOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // Shared by the tests of `atelier overview` (FEAT-87): a repository whose work items cover the cases
@@ -39,7 +39,7 @@ function overviewWorld() {
   writeWorkItem(directory, { id: 'FEAT-24', tdd: 'yes', relations: { slice: 5 }, files: PLAN_OF_FOUR })
   writeWorkItem(directory, { id: 'TEC-25', status: 'draft', relations: { created_at: '2026-12-07' } })
   writeWorkItem(directory, { id: 'FEAT-45', status: 'done' })
-  writeWorkItem(directory, { id: 'FEAT-46', relations: { rel_depends_on: 'FEAT-100' } })
+  writeWorkItem(directory, { id: 'FEAT-46', relations: { ...planNotAccepted, rel_depends_on: 'FEAT-100' } })
   writeWorkItem(directory, {
     id: 'FEAT-30',
     status: 'draft',

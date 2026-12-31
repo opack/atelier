@@ -3,7 +3,7 @@
 // Pure functions: the disk and git are read by cli/decisions.mjs.
 
 import { FIXED_NAMES, unclosedBlockProblems } from './common.mjs'
-import { CATEGORY, journalRecords, rawLines, treatmentProblems } from './decisions-entries.mjs'
+import { CATEGORY, journalRecords, rawLines, treatmentProblems, unmarkedProblem } from './decisions-entries.mjs'
 import { uncitedProofRecords } from './decisions-proofs.mjs'
 import { parseReviewPoints } from './review-points.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -80,15 +80,19 @@ function hiddenRecords(name, text) {
   return problems.length ? [{ category: CATEGORY.blocking, reference: name, reason: '', problems, lines: [last] }] : []
 }
 
-// The decisions of a work item, in the order of the dossier, each with the `file` and the `lines`
-// that hold it, the points that contest it (`contestedBy`), and the count of the unmarked entries of
-// decisions.md since the signature.
+// The decisions of a work item, in the order of the dossier, and the count of the unmarked entries of
+// decisions.md since the signature. Each record has the `file` and `lines` that hold it, `forUser`
+// (see isToPresent) and the points that contest it (`contestedBy`).
 // Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature;
 // `frozenTests` and `slices` are the records of the lost test lines and of the slices without TDD
 // (see reopeningRecords and sliceRecords); `proofs`, the one-off proofs (see oneOffProofs).
 export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs }, vocabulary = VOCABULARY) {
   const journal = journalRecords(decisionsText, signedDecisionsText, vocabulary)
-  const of = (file, text, records) => [...hiddenRecords(file, text), ...records].map((record) => ({ ...record, file }))
+  const unmarked = unmarkedProblem(vocabulary)
+  // A record whose only fault is to lack the marker is taken for a decision of the user.
+  const onlyLacksMarker = ({ problems }) => problems.length === 1 && problems[0] === unmarked
+  const of = (file, text, records) => [...hiddenRecords(file, text), ...records]
+    .map((record) => ({ ...record, file, forUser: !onlyLacksMarker(record) }))
   const records = [
     ...of(FIXED_NAMES.review, reviewText, reviewRecords(reviewText, vocabulary)),
     ...of(FIXED_NAMES.decisions, decisionsText, journal.records),
@@ -102,6 +106,11 @@ export function decisionRecords({ reviewText, decisionsText, signedDecisionsText
     unmarkedCount: journal.unmarkedCount,
   }
 }
+
+// Whether the user is shown the dossier at the review that ends the work item, supervised at `level`. Slices
+// without TDD and lost test lines alone do not require it, unless the changed code of such a slice is
+// unknown.
+export const isToPresent = (level, records) => level === 'minimal' || records.some(({ forUser }) => forUser)
 
 // ---------- Commits ----------
 

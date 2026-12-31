@@ -51,7 +51,7 @@ Sans nom réglé, la signature est refusée. En session cloud, le réglage durab
 /atelier:new FEAT Afficher le total des enveloppes sur le tableau de bord
 ```
 
-atelier choisit le prochain identifiant (`FEAT-27`), crée la branche `feat/FEAT-27-total-enveloppes` et le dossier du chantier, puis construit la spec avec l’utilisateur. Il ne pose des questions que sur ce qui manque, et demande toujours à l’utilisateur : « ce chantier se fait-il en TDD ? ».
+atelier choisit le prochain identifiant (`FEAT-27`), crée la branche `feat/FEAT-27-total-enveloppes` et le dossier du chantier, puis construit la spec avec l’utilisateur. Il ne pose des questions que sur ce qui manque.
 
 Pour retrouver un chantier existant (celui de l’utilisateur, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape (et signale leurs incohérences sur demande) ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant ; `/atelier:overview` ouvre une page qui montre tous les chantiers d’un coup d’œil, avec ce qui est prêt, ce qui est bloqué, les suites ouvertes des bilans, les incohérences (doublons, chantiers à l’arrêt, débrayages oubliés, plans d’EPIC), l’historique des 90 derniers jours par défaut et leurs relations ; `/atelier:branches` nettoie les branches locales des chantiers terminés, sur confirmation de l’utilisateur.
 
@@ -61,7 +61,7 @@ Pour retrouver un chantier existant (celui de l’utilisateur, celui d’un coé
 /atelier:sign
 ```
 
-Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis signe. À partir de là, le code est débloqué.
+Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis signe. La signature ouvre la conception ; le code se débloque une fois le plan accepté.
 
 ## 6. Concevoir, tester, implémenter
 
@@ -71,8 +71,8 @@ Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis sig
 /atelier:build
 ```
 
-- `plan` propose une approche et un découpage en tranches.
-- `write-tests` écrit les tests à partir des critères d’acceptation, vérifie qu’ils échouent, et les commite (si TDD).
+- `plan` propose une approche et un découpage en tranches, et fixe le TDD et la [supervision](../fondations/supervision) de chacune.
+- `write-tests` écrit les tests à partir des critères d’acceptation, vérifie qu’ils échouent, et les commite (si la tranche est en TDD).
 - `build` implémente jusqu’à ce que tout passe, sans toucher aux tests, [refactorise](../cycle/implementation#la-passe-de-refactorisation), puis commite après accord de l’utilisateur.
 
 `write-tests`, `build` et `review` se répètent pour chaque tranche du plan : `/atelier:status` indique la tranche en cours.

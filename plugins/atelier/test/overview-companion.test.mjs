@@ -10,7 +10,7 @@ import { versionFacts } from '../lib/work-item-facts.mjs'
 import { git, headOf } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, excludeFileOf, inClient, writeRegistry } from './helpers-companion.mjs'
 import { embeddedModel } from './helpers-overview-page.mjs'
-import { commitFiles, writeWorkItem } from './helpers.mjs'
+import { commitFiles, planNotAccepted, writeWorkItem } from './helpers.mjs'
 
 // `atelier overview` in a project followed by a companion (FEAT-87 slice 4): work items and
 // configuration read in the companion, the page written in the `.atelier/` of the project repository,
@@ -71,6 +71,16 @@ describe('atelier overview in a companion, without the exclusion of .atelier/', 
 })
 
 describe('state of the work items of atelier overview in a companion', () => {
+  // The same world, FEAT-1 and FEAT-2 waiting for their plan.
+  function worldToPlan() {
+    const made = world()
+    for (const id of ['FEAT-1', 'FEAT-2']) {
+      writeWorkItem(made.companion, { id, relations: planNotAccepted })
+    }
+    commitFiles(made.companion, {}, 'docs(work-items): specs')
+    return made
+  }
+
   // The states of the model, as { id: state }.
   function statesOf(project, configDir) {
     const result = inClient(project, configDir, 'overview', '--json')
@@ -79,7 +89,7 @@ describe('state of the work items of atelier overview in a companion', () => {
   }
 
   it('un chantier done est delivered une fois sa livraison enregistrée ou s’il n’a rien à livrer ; sinon il est done et attend sa livraison [FEAT-146 AC-1]', () => {
-    const { companion, project, configDir } = world()
+    const { companion, project, configDir } = worldToPlan()
     git(project, 'switch', '-q', '-c', 'feature/two')
     commitFiles(project, { 'src/two.js': 'export const two = 2\n' }, 'feat: two')
     const notMerged = headOf(project)
@@ -100,10 +110,11 @@ describe('state of the work items of atelier overview in a companion', () => {
     ])
   })
 
-  it('un FEAT signé passe de ready à in-progress quand son plan est commité dans le compagnon [FEAT-143 AC-20]', () => {
-    const { companion, project, configDir } = world()
+  it('un FEAT signé passe de ready à in-progress quand son plan accepté est commité dans le compagnon [FEAT-143 AC-20]', () => {
+    const { companion, project, configDir } = worldToPlan()
     assert.deepEqual(statesOf(project, configDir), { 'FEAT-1': 'ready', 'FEAT-2': 'ready' })
-    commitFiles(companion, { 'docs/work-items/FEAT-1-x/plan.md': '# Plan\n' }, 'docs(work-items): [FEAT-1] plan')
+    writeWorkItem(companion, { id: 'FEAT-1', files: { 'plan.md': '# Plan\n' } })
+    commitFiles(companion, {}, 'docs(work-items): [FEAT-1] plan')
     assert.deepEqual(statesOf(project, configDir), { 'FEAT-1': 'in-progress', 'FEAT-2': 'ready' })
   })
 })

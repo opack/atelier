@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { AGENT_DEFAULTS, resolveAgentSettings } from '../lib/agent-settings.mjs'
-import { atelier, atelierRun, makeRepository } from './helpers.mjs'
+import { atelier, atelierRun, makeRepository, makeSlicedRepository } from './helpers.mjs'
 
 // Result shape: { model, effort, sources: { model, effort }, rest, warnings, refusal }
 // sources are 'argument' | 'user' | 'recommended'; refusal is null unless the resolution fails.
@@ -267,6 +269,70 @@ describe('agent settings: codes of the sources', () => {
       const sourcesOf = (...options) => JSON.parse(atelier(directory, 'agent-settings', agent, ...options)).sources
       assert.deepEqual(sourcesOf('--user-model', 'recommandé (opus)', '--user-effort', 'low'), { model: 'recommended', effort: 'user' }, agent)
       assert.deepEqual(sourcesOf('--user-model', 'sonnet', '--user-effort', 'recommandé (high)', '--args', 'haiku'), { model: 'argument', effort: 'recommended' }, agent)
+    }
+  })
+})
+
+describe('agent settings: level wished for a plan and recommended effort', () => {
+  // `atelier agent-settings planner` with `options`, in a repository whose project default of supervision is `projectDefault`.
+  function planner(options, projectDefault, directory = makeRepository('main')) {
+    if (projectDefault !== undefined) {
+      writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', supervision: projectDefault }))
+    }
+    return atelierRun(directory, 'agent-settings', 'planner', ...options)
+  }
+  const settingsOf = (...values) => {
+    const { status, stdout, output } = planner(...values)
+    assert.equal(status, 0, output)
+    return JSON.parse(stdout)
+  }
+
+  it('le niveau souhaité vaut l’argument, seul ou avec un modèle et un effort, sinon le défaut du projet, sinon full [FEAT-147 AC-7]', () => {
+    for (const [args, projectDefault, level, source] of [
+      ['light', 'minimal', 'light', 'argument'],
+      ['sonnet Minimal medium', 'full', 'minimal', 'argument'],
+      ['light light', 'full', 'light', 'argument'],
+      ['full', 'max', 'full', 'argument'],
+      ['', 'minimal', 'minimal', 'project'],
+      ['opus', '', 'full', 'recommended'],
+      ['', undefined, 'full', 'recommended'],
+    ]) {
+      const result = settingsOf(['--args', args], projectDefault)
+      assert.deepEqual(result.supervision, { level, source }, `« ${args} », défaut ${projectDefault}`)
+      assert.deepEqual(result.warnings, [], args)
+    }
+    const { model, effort } = settingsOf(['--args', 'sonnet minimal medium'])
+    assert.deepEqual([model, effort], ['sonnet', 'medium'])
+  })
+
+  it('deux niveaux différents, ou un défaut du projet invalide sans argument, sont refusés [FEAT-147 AC-7]', () => {
+    const twice = planner(['--args', 'full light'])
+    assert.equal(twice.status, 2, twice.output)
+    assert.match(twice.output, /full, light/)
+    const invalid = planner(['--args', 'opus'], 'max')
+    assert.equal(invalid.status, 2, invalid.output)
+    assert.match(invalid.output, /"max".*atelier\.json/)
+  })
+
+  it('sur un EPIC, un niveau en argument est refusé ; sans argument, aucun niveau n’est donné, quel que soit le défaut du projet [FEAT-147 AC-7]', () => {
+    const epic = () => makeSlicedRepository({ id: 'EPIC-20', plan: null })
+    const refused = planner(['--args', 'light'], undefined, epic())
+    assert.equal(refused.status, 2, refused.output)
+    assert.match(refused.output, /EPIC/)
+    for (const projectDefault of [undefined, 'minimal', 'max']) {
+      assert.deepEqual(settingsOf([], projectDefault, epic()).supervision, { level: null, source: null }, `défaut ${projectDefault}`)
+    }
+  })
+
+  it('l’effort recommandé cède à l’argument et à l’option de l’utilisateur, et remplace la valeur par défaut [FEAT-147 AC-7]', () => {
+    for (const [options, effort, source] of [
+      [[], 'low', 'recommended'],
+      [['--user-effort', 'recommandé (high)'], 'low', 'recommended'],
+      [['--user-effort', 'max'], 'max', 'user'],
+      [['--user-effort', 'max', '--args', 'medium'], 'medium', 'argument'],
+    ]) {
+      const result = settingsOf(['--recommended-effort', 'low', ...options])
+      assert.deepEqual([result.effort, result.sources.effort], [effort, source], options.join(' '))
     }
   })
 })

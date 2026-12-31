@@ -20,6 +20,9 @@ function version(id, status, fields = {}, { plan = true } = {}) {
   return { id, directory: `${id}-x`, data, facts: versionFacts({ data, specBody: '', planText: '', files }) }
 }
 
+// The conduct `atelier check-plan` writes in the header of a work item whose plan it accepts.
+const planAccepted = { slice_tdd: 'no', slice_supervision: 'full' }
+
 // Index built from versions: `disk` (current tree on disk), `head` (committed version of the current
 // branch), `branches` (branch name → versions; a name starting with origin/ is a remote branch).
 function indexOf({ disk = [], head = [], branches = {} }) {
@@ -50,7 +53,7 @@ describe('ready work items', () => {
         main: [
           version('FIX-2', 'draft'),
           version('FEAT-3', 'signed', { rel_depends_on: 'FIX-10' }, { plan: false }),
-          version('TEC-4', 'signed'),
+          version('TEC-4', 'signed', planAccepted),
           version('FIX-5', 'done'),
           version('FIX-6', 'abandoned'),
           version('EPIC-7', 'draft'),
@@ -165,8 +168,8 @@ describe('report of --ready: the state of the example of the spec', () => {
       main: [
         version('EPIC-73', 'signed'),
         version('EPIC-95', 'signed', { integration_branch: 'yes' }),
-        version('FEAT-86', 'signed', { rel_parent: 'EPIC-73' }),
-        version('TEC-92', 'signed'),
+        version('FEAT-86', 'signed', { rel_parent: 'EPIC-73', ...planAccepted }),
+        version('TEC-92', 'signed', planAccepted),
         version('FIX-12', 'abandoned'),
       ],
       'feat/FEAT-80-x': [version('FEAT-80', 'done')],
@@ -224,7 +227,7 @@ describe('report of --ready: the state of the example of the spec', () => {
 
 describe('empty sections of --ready', () => {
   it('aucun chantier non commencé : une seule ligne le dit ; JSON avec ready et blocked vides [FEAT-86 AC-15]', () => {
-    const result = report(indexOf({ branches: { main: [version('TEC-1', 'signed'), version('FIX-2', 'done'), version('EPIC-3', 'draft')] } }))
+    const result = report(indexOf({ branches: { main: [version('TEC-1', 'signed', planAccepted), version('FIX-2', 'done'), version('EPIC-3', 'draft')] } }))
     assert.deepEqual(result.ready, [])
     assert.deepEqual(result.blocked, [])
     const lines = formatReady(result).trim().split(/\r?\n/)
@@ -259,8 +262,8 @@ describe('drafts apart, work in progress limited to the started work items', () 
         version('TEC-61', 'draft', { rel_depends_on: 'FEAT-64' }, { plan: false }),
         version('FEAT-62', 'signed', {}, { plan: false }),
         version('FEAT-63', 'signed', { rel_depends_on: 'FEAT-64' }, { plan: false }),
-        version('FEAT-64', 'signed'),
-        version('REF-65', 'signed'),
+        version('FEAT-64', 'signed', planAccepted),
+        version('REF-65', 'signed', planAccepted),
         version('FIX-66', 'done'),
         version('FIX-67', 'abandoned'),
         version('EPIC-68', 'draft', {}, { plan: false }),

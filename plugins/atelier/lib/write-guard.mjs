@@ -9,8 +9,8 @@ import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
-import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
-import { headerProblem, headerProblemMessage, sliceProblem } from './slices.mjs'
+import { headerProblem, headerProblemMessage, needsPlan, sliceProblem } from './slices.mjs'
+import { COMMAND_SPEC_FIELDS, REVIEW_TRACE_FIELDS } from './spec-fields.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -20,15 +20,10 @@ import { VOCABULARY } from './vocabulary.mjs'
 // Start of the line of a commit message that records a bypass: `Atelier-Bypass: <reason>`.
 export const BYPASS_TRAILER = 'Atelier-Bypass'
 
-// Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
-// reopen-tests, set-reviewed, check-plan, set-tdd, use, record-review, record-delivery).
-export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch', 'delivered_at', ...REVIEW_TRACE_FIELDS]
-
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
-// the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
-// directory and the next step; `integration_branch` is the base of the EPIC's children; `language` is
-// the one the signed documents are written in.
-const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', INTEGRATION_FIELD, 'language']
+// the command fields: `id` and `type` are bound to the directory and the next step; `integration_branch` is
+// the base of the EPIC's children; `language` is the one the signed documents are written in.
+const FROZEN_AFTER_SIGNATURE_FIELDS = ['id', 'type', INTEGRATION_FIELD, 'language']
 
 // A document of the atelier root as the messages name it: absolute with a companion.
 function shownDocumentPath(config, path) {
@@ -94,9 +89,6 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   }
   const status = specStatus(existingSpec)
   const frozenChanges = FROZEN_AFTER_SIGNATURE_FIELDS.filter((field) => valueOf(before, field) !== valueOf(after, field))
-  if (frozenChanges.includes('tdd')) {
-    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « tdd » ne change plus que par « atelier set-tdd <yes|no> <raison> », tracé en amendement.`
-  }
   if (frozenChanges.includes(INTEGRATION_FIELD)) {
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « ${INTEGRATION_FIELD} » ne change plus après la signature (les enfants de l’EPIC en dépendent). Si c’est vraiment nécessaire, abandonne cet EPIC et ouvre-en un nouveau.`
   }
@@ -242,6 +234,12 @@ export function decideWrite(context) {
   // An unknown `slice` would be read as a slice; an unknown language only fails when something is read.
   if (sliceProblem(workItem.spec.data)) {
     return { allowed: false, reason: unreadableRefusal(workItem.spec.data, specPath) }
+  }
+  if (needsPlan(workItem)) {
+    return {
+      allowed: false,
+      reason: `atelier : le plan de ${workItem.id} n’est pas accepté : ni code ni test avant « atelier check-plan ». Conçois-le avec /atelier:plan.`,
+    }
   }
   let phase
   try {
