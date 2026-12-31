@@ -251,3 +251,22 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Informations :
   - Bilan à reprendre : F1 et F2 faites, compte des revues.
   - `site/reference/mises-a-jour.md` n'annonce pas les messages d'`atelier close-check`, eux aussi changés ; sans effet sur un script.
+
+## Revue 4 : chantier : 2026-12-31
+- Commit revu : 3d4b2d8d87cf49fd50bf7c4edd6c44f0ead242cf
+- Base : 9bd82da9aee43e0993f977ff4e108f4fe01465ca (`origin/main`) ; relu : 5efe41e..3d4b2d8
+- Corrections depuis la revue 3 : 9861631 (test RD11), 0bb9560 (RD11, RD12, RD13)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD11, RD12 et RD13 confirmés ; chaque consigne du contrôle de clôture est exacte dans les sept cas affichés.
+  - Le libellé de RD11 change aussi dans `stepLabel` d'`atelier list --json` ; le code `epic-abandon`, fait pour les scripts, ne change pas.

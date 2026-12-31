@@ -27,6 +27,7 @@ AC-7, AC-12 et AC-16 ont été supprimés par l'amendement du 2026-12-28.
 
 Écarts :
 - Ajout à la spec : sur une phrase comme « ça y est, FEAT-12 est livré », Claude propose d'enregistrer la livraison et n'écrit que sur un oui (`decisions.md`, 2026-12-30).
+- Vocabulaire : les messages qui disaient « livré » pour un chantier `done` disent « clos » (causes de blocage, contrôle de clôture, étape d'un EPIC, site), « Livré » voulant dire fusionné chez le client (`decisions.md`, 2026-12-31).
 - Lot 9 d'EPIC-14 : son objectif annonce le lien de la PR. Il n'est pas livré, git l'ayant rendu inutile.
 
 ## 3. Choix techniques
@@ -59,11 +60,10 @@ AC-7, AC-12 et AC-16 ont été supprimés par l'amendement du 2026-12-28.
 - Pas essayés : git 2.39 à 2.42, GitLab et Bitbucket.
 
 ## 7. Suites
-- F1 : préciser dans `site/projet/compagnon.md` et `site/reference/commandes.md` qu'un commit revu absent n'est demandé au remote que si la récupération du remote a abouti.
-- F2 : revoir les causes de blocage « pas livrée » et « livrée mais pas dans la branche de base » (`lib/ready.mjs`, `lib/overview-page-texts.mjs`) : elles parlent du statut `done`, alors que « Livré » a maintenant un autre sens en compagnon.
+Aucune.
 
 ## 8. Verdict de revue
-Dix revues, toutes validées : tranches 1, 2, 3 et 5 (une chacune), tranches 4 et 6 (deux chacune), chantier (deux, la seconde après la fusion de FEAT-151). Aucun bloquant.
+Douze revues : tranches 1, 2, 3 et 5 (une chacune), tranches 4 et 6 (deux chacune), chantier (quatre : une avant la fusion de FEAT-151, une après, deux sur les corrections de vocabulaire). Aucun bloquant.
 
 | Point | Traitement |
 |---|---|
@@ -75,6 +75,7 @@ Dix revues, toutes validées : tranches 1, 2, 3 et 5 (une chacune), tranches 4 e
 | RD6, RD7, RD8 | corrigé (ca833ba) |
 | RD9 | sans objet : essai sous Windows réussi le 2026-12-31 |
 | RD10 | corrigé (c88eb8e) |
+| RD11, RD12, RD13 | corrigé (0bb9560) |
 
 - Verdict :
 - Validé par :
