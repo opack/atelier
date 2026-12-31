@@ -4,7 +4,7 @@
 // `startTable` (overview-table-script.mjs).
 
 import { rowAnchor } from './overview-page-links.mjs'
-import { bulletList, citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml, titledChoices, titlesById } from './overview-page-table.mjs'
+import { bulletList, citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml, titlesById } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
 import { GROUPS } from './overview-page-work-items.mjs'
 import { followUpReference } from './relations.mjs'
@@ -78,7 +78,7 @@ function citersCell({ by }, { link }) {
 
 function row(followUp, titles, writers) {
   const { e } = writers
-  const named = { workItem: [[followUp.origin, followUp.originTitle]], epic: namedItems(followUp.epics, titles), citer: namedItems(citersOf(followUp), titles) }
+  const named = { workItem: namedItems([followUp.origin], titles), epic: namedItems(followUp.epics, titles), citer: namedItems(citersOf(followUp), titles) }
   const attributes = `id="${e(rowAnchor(followUp.id))}" class="state-${e(followUp.state)}" data-row ${namedAttribute(named, e)} data-filter-state="${e(followUp.state)}"`
 
   return rowHtml(followUp, COLUMNS, attributes, writers)
@@ -95,28 +95,28 @@ function stateCounters(followUps, e) {
 // The fields of the headers, by column key: that of the origin proposes the origins present, by number, each
 // with its title; « EPIC », the EPICs of the rows; « Traitée par », the work items that resume one.
 function headerFields(followUps, titles, e) {
-  const originTitles = new Map(followUps.map((followUp) => [followUp.origin, followUp.originTitle]))
-  const originField = { key: 'origin', kind: 'workItem', label: TEXTS.followUps.originField, choices: titledChoices(originTitles) }
+  const origins = followUps.map((followUp) => followUp.origin)
+  const originField = { key: 'origin', kind: 'workItem', label: TEXTS.followUps.originField }
   const epics = followUps.flatMap((followUp) => followUp.epics)
   const epicField = { key: 'origin-epic', kind: 'epic', label: TEXTS.followUps.columns.epic }
   const citers = followUps.flatMap(citersOf)
   const citerField = { key: 'origin-citer', kind: 'citer', label: TEXTS.followUps.columns.by }
 
   return {
-    id: columnFilterHtml(originField, e),
+    id: columnFilterHtml(citedField(originField, origins, titles), e),
     epic: columnFilterHtml(citedField(epicField, epics, titles), e),
     by: columnFilterHtml(citedField(citerField, citers, titles), e),
   }
 }
 
-// The follow-ups of the model, each with what its origin gives: `epics`, its parents, its `lot` and
-// `originTitle`; none, null and '' when it is not in the model.
+// The follow-ups of the model, each with what its origin gives: `epics`, its parents, and its `lot`; none and
+// null when it is not in the model.
 function withOrigins({ followUps, workItems }) {
   const itemsById = new Map(workItems.map((item) => [item.id, item]))
 
   return followUps.map((followUp) => {
     const origin = itemsById.get(followUp.origin)
-    return { ...followUp, epics: origin?.parent ?? [], lot: origin?.lot ?? null, originTitle: origin?.title ?? '' }
+    return { ...followUp, epics: origin?.parent ?? [], lot: origin?.lot ?? null }
   })
 }
 

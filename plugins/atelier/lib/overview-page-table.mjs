@@ -137,11 +137,6 @@ export function identifiersCell(ids, link) {
   return { html, sortValue: first ? workItemNumber(first) : null }
 }
 
-// The choices [identifier, title] of a field of a work item: `titles` gives the title by identifier; by number.
-export function titledChoices(titles) {
-  return [...titles.keys()].sort(compareWorkItemIds).map((id) => [id, titles.get(id)])
-}
-
 export const titlesById = (workItems) => new Map(workItems.map((item) => [item.id, item.title]))
 
 // The [identifier, title] of the work items or EPICs `ids`: `titles` gives the title by identifier; one that is
@@ -156,9 +151,11 @@ export function namedAttribute(named, e) {
   return `data-named="${e(JSON.stringify(named))}"`
 }
 
-// The field { key, kind, label } that proposes each work item or EPIC of `ids` once, with its title.
+// The field { key, kind, label } that proposes each work item or EPIC of `ids` once, by number, with its title.
 export function citedField({ key, kind, label }, ids, titles) {
-  return { key, kind, label, choices: titledChoices(new Map(namedItems(ids, titles))) }
+  const cited = [...new Set(ids)].sort(compareWorkItemIds)
+
+  return { key, kind, label, choices: namedItems(cited, titles) }
 }
 
 // What the header and the cells of a column share; `attributes`: its own, already written.

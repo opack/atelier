@@ -128,7 +128,7 @@ export const TEXTS = {
     search: 'Recherche',
     reset: 'Effacer les filtres',
     clearSorts: 'Effacer les tris',
-    // On hover, in a table whose headers have fields.
+    // On hover.
     clearSortsAndFields: 'Rend l’ordre par défaut et vide aussi les champs de filtre des colonnes',
     choices: 'Liste des choix',
     clearField: 'Vider le champ',

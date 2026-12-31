@@ -3,7 +3,7 @@
 // `data-` attributes are read by `startTable` (overview-table-script.mjs), which activates the controls.
 
 import { WORK_ITEM_TYPES } from './common.mjs'
-import { citedField, columnFilterHtml, countersHtml, filterBarHtml, titledChoices } from './overview-page-table.mjs'
+import { citedField, columnFilterHtml, countersHtml, filterBarHtml } from './overview-page-table.mjs'
 import { TEXTS } from './overview-page-texts.mjs'
 
 export const CLOSED_STATES = ['done', 'delivered', 'abandoned']
@@ -50,14 +50,15 @@ export const citedByCauses = ({ causes }) => causes.flatMap(({ dependency }) => 
 // The fields of the headers, by column key, written with their filter button. `titles`: those of the work
 // items by identifier.
 export function workItemsHeaderFields(workItems, titles, e) {
-  const itemField = { key: 'work-item', kind: 'workItem', label: TEXTS.workItems.itemField, choices: titledChoices(titles) }
+  const itemField = { key: 'work-item', kind: 'workItem', label: TEXTS.workItems.itemField }
+  const ids = workItems.map((item) => item.id)
   const epics = workItems.flatMap((item) => item.parent)
   const epicField = { key: 'work-item-epic', kind: 'epic', label: TEXTS.workItems.columns.epic }
   const causes = workItems.flatMap(citedByCauses)
   const causeField = { key: 'work-item-cause', kind: 'cause', label: TEXTS.workItems.columns.causes }
 
   return {
-    id: columnFilterHtml(itemField, e),
+    id: columnFilterHtml(citedField(itemField, ids, titles), e),
     epic: columnFilterHtml(citedField(epicField, epics, titles), e),
     causes: columnFilterHtml(citedField(causeField, causes, titles), e),
   }
