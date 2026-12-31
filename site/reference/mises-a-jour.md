@@ -20,7 +20,7 @@ Les tranches du plan changent de [forme](../cycle/conception#la-forme-dans-plan-
 
 Les plans ouverts se reprennent à la main :
 
-1. après la mise à jour, repérer les chantiers « plan illisible » par `atelier list`, sur chaque branche et dans les [compagnons](../projet/compagnon) ;
+1. après la mise à jour, dans chaque projet ([compagnons](../projet/compagnon) compris), lancer `git fetch` dans le dépôt des chantiers (le compagnon, le cas échéant), puis repérer les chantiers « plan illisible » par `atelier list`, qui lit toutes les branches connues ;
 2. sur chacun (`/atelier:use <ID>`), réécrire la section « Tranches » en gardant les numéros. La raison d’une tranche sans TDD passe en « Détail » de la ligne « TDD », « sans livrable de code » devient « Livrable : sans code », et les liens test ↔ critère d’un compagnon se placent sous le tableau de leur tranche ;
 3. vérifier par `atelier check-plan`, puis commiter par `atelier commit-docs`.
 

@@ -317,7 +317,7 @@ La branche d’intégration d’un EPIC (`epic/<ID>-<slug>`) ne suit pas `branch
 
 ## Modèle et effort des sous-agents
 
-Ce sont des options du plugin, réglées par `/plugin configure atelier` et valables pour tous les projets de l’utilisateur : elles ne passent pas par `.claude/atelier.json`. Pour chaque sous-agent, une option règle le modèle et une autre l’effort. L’ordre de résolution (argument de la commande, [plan du chantier](../cycle/conception#modele-et-effort-dans-le-plan), option, valeur recommandée) est décrit dans [Les sous-agents](../agent/modes) : un choix du plan l’emporte sur l’option.
+Ce sont des options du plugin, réglées par `/plugin configure atelier` et valables pour tous les projets de l’utilisateur : elles ne passent pas par `.claude/atelier.json`. Pour chaque sous-agent, une option règle le modèle et une autre l’effort. L’ordre de résolution (argument de la commande, [plan du chantier](../cycle/conception#modele-et-effort-dans-le-plan), option, valeur recommandée) est décrit dans [Les sous-agents](../agent/modes).
 
 | Option | Valeurs possibles |
 |---|---|
@@ -342,7 +342,7 @@ Les valeurs recommandées de la version installée sont dans [Les sous-agents](.
 
 Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la valeur recommandée.
 
-`step_runner_*` règle le sous-agent d’étape de [l’autopilot](../agent/autopilot) (`opus` / `high` recommandés) : `/atelier:autopilot` le résout une fois par lancement et n’accepte aucun argument de réglage (seulement `stop`). `test_writer_*` règle l’auteur des tests de `/atelier:write-tests` (`opus` / `high` recommandés), lancé neuf à chaque passage ; l’argument de cette commande est la raison d’une réouverture, jamais un réglage. Sans argument pour ces deux sous-agents, la résolution se limite, pour `test_writer_*`, au plan, aux options et à la valeur recommandée et, pour `step_runner_*`, aux options et à la valeur recommandée.
+`step_runner_*` règle le sous-agent d’étape de [l’autopilot](../agent/autopilot) (`opus` / `high` recommandés) : `/atelier:autopilot` le résout une fois par lancement et n’accepte aucun argument de réglage (seulement `stop`). `test_writer_*` règle l’auteur des tests de `/atelier:write-tests` (`opus` / `high` recommandés), lancé neuf à chaque passage ; l’argument de cette commande est la raison d’une réouverture, jamais un réglage.
 
 ## Titre de session
 
