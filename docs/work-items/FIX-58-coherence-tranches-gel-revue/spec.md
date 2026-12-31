@@ -3,7 +3,6 @@ id: FIX-58
 type: FIX
 title: Cohérence des tranches, du gel des tests et de la revue
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
 branch: fix/FIX-58-coherence-tranches-gel-revue
 created_at: 2026-12-03
 source:
