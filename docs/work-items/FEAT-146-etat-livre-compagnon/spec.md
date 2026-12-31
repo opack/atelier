@@ -14,8 +14,8 @@ rel_depends_on: FEAT-143
 spec_reviewed_at: 2026-12-27
 adrs_reviewed: 0068, 0078, 0079
 slice_tdd: 
-tests_reviewed_at: 2026-12-31
-tests_commit: c6fd6de
+tests_reviewed_at: 
+tests_commit: 
 slice: work-item
 overfit_checked_at: 
 slice_base: bb196b238ca09adf6776f66bb1b3ef2a907fbd3b
@@ -145,3 +145,4 @@ Dépôts git temporaires avec un remote local, fusionnés par commit de fusion, 
 - 2026-12-30 : tests regelés : d66fce6
 - 2026-12-31 : tests rouverts (gel quitté : bb196b238ca09adf6776f66bb1b3ef2a907fbd3b) : fusion de FEAT-151 (accord de l’utilisateur) : AC-9, le bouton « Montrer les clos » n’existe plus, le test libère la pastille « Ouverts » ; AC-1, schemaVersion 5 au lieu de 4, déjà publié avec un autre contenu
 - 2026-12-31 : tests regelés : c6fd6de
+- 2026-12-31 : tests rouverts (gel quitté : c6fd6de) : F2 (accord de l’utilisateur) : les causes de blocage disent « close » au lieu de « livrée », « Livré » voulant dire fusionné chez le client
