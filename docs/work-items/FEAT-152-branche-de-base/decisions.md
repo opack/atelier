@@ -228,7 +228,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-31 : tests figés que rendent faux les branches protégées (tranche 4)
 - Le motif `default-branch` devient `protected-branch` dans les trois tests TEC-96 AC-2 d'`atelier remote`. Écartés : le renommer aussi dans `atelier branches`, dont le contrat se reprend en tranche 6 ; garder deux motifs pour une même consigne.
-- Les tests FEAT-52 AC-10 (deux) et AC-12 créent une branche de travail avant de rattacher leur chantier ; assertions inchangées. Écarté : tolérer un premier rattachement à la branche par défaut, contraire à AC-17 et à l'ADR 0085.
+- Les tests FEAT-52 AC-10 (deux) et AC-12 (deux) créent une branche de travail avant de rattacher leur chantier ; assertions inchangées. Écarté : tolérer un premier rattachement à la branche par défaut, contraire à AC-17 et à l'ADR 0085.
 - Les skills `new`, `use` et `move` prennent le nouveau motif en tranche 4, avec le code. Écarté : attendre la tranche 7, ce qui laisserait les skills et la CLI en désaccord.
 
 ## 2026-12-31 : `atelier base --branch-base` rend la base demandée, même sous un EPIC livré d'un bloc
