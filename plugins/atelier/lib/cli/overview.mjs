@@ -10,10 +10,12 @@ import { urlPathOf } from '../overview-page-links.mjs'
 import { explorerFor } from '../list-open.mjs'
 import { fetchWarning } from '../pointer-fetch.mjs'
 import { launch } from './list-open.mjs'
+import { deliveryLines, unverifiableWarnings } from '../delivery.mjs'
+import { deliveryProofs } from './delivery.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { clearBaseRefCache, currentBranch } from './identifiers.mjs'
-import { fetchRemote } from './remote.mjs'
+import { defaultBranchRemote, fetchRemote } from './remote.mjs'
 import { readProjectRefs, readWorkItemIndex } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
 import { problemsInputs, referenceFromRefs } from './problems.mjs'
@@ -26,6 +28,12 @@ const DEFAULT_PAGE = join('.atelier', 'overview.html')
 // Revision of the committed tree of the reference branch: its full ref, or HEAD when it is the current
 // branch; undefined when the reference branch is unknown.
 const referenceRevision = ({ referenceBranch, branch, fullRefs }) => (referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch))
+
+// Full ref of the branch `name` among the refs read (`branchRefs`), or undefined.
+function fullRefOf(branchRefs, name) {
+  const found = branchRefs.find(({ branch }) => branch === name)
+  return found && `refs/${found.local ? 'heads' : 'remotes'}/${found.branch}`
+}
 
 // Reports of the work items done in the reference branch: Map id → text, read in one batch in the
 // repository holding the documents. An object missing from the tree has no entry.
@@ -75,6 +83,22 @@ function writePage(target, html) {
   }
 }
 
+// Opens the page at `target`; returns what to say of it, its path included.
+async function openPage(target) {
+  const explorer = explorerFor(process.platform, process.env)
+  if (!explorer.command) {
+    return `${target}\nLa page n’a pas été ouverte : ${explorer.reason}.`
+  }
+  const { error, code } = await launch(explorer.command, target)
+  if (error) {
+    return `${target}\n${explorer.command} n’a pas pu être lancé : ${error.message}. La page n’a pas été ouverte.`
+  }
+  if (code && !explorer.ignoreExitCode) {
+    return `${target}\n${explorer.command} a échoué (code ${code}) : la page n’a pas été ouverte.`
+  }
+  return `Page ouverte : ${target}`
+}
+
 export async function commandOverview(argumentList) {
   const parsed = parseOverviewArguments(argumentList)
   if (parsed.error) {
@@ -101,6 +125,17 @@ export async function commandOverview(argumentList) {
   const projectBranches = project
     ? { refs: project.branchRefs, referenceBranch: referenceFromRefs(projectRoot, project.branchRefs, project.symrefs) }
     : { refs: branchRefs, referenceBranch }
+  // In a companion, git is asked whether the code of the done work items reached the reference branch. The
+  // remote is asked for the commits that the clone lacks only when the fetch above reached it.
+  const proofs = project
+    ? deliveryProofs(projectRoot, versions, {
+      referenceRef: fullRefOf(project.branchRefs, projectBranches.referenceBranch),
+      remote: fetched.outcome === 'done' ? defaultBranchRemote(projectRoot).remote : null,
+    })
+    : new Map()
+  for (const line of unverifiableWarnings(proofs)) {
+    console.error(line)
+  }
   const model = overviewModel({
     index,
     versions,
@@ -115,6 +150,7 @@ export async function commandOverview(argumentList) {
     generatedAt,
     historyInput: historyInputs(projectRoot, config, generatedAt, index, referenceRevision({ referenceBranch, branch, fullRefs }), { ...projectBranches, versions }),
     problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf, projectRefs: project?.branchRefs }),
+    deliveryProofs: proofs,
   })
   if (parsed.mode === 'json') {
     console.log(JSON.stringify(model, null, 2))
@@ -125,21 +161,6 @@ export async function commandOverview(argumentList) {
     ensureAtelierDirectory(projectRoot, config)
   }
   writePage(target, renderOverviewPage(model, { documentsBase: documentsBaseOf(target, atelierRootOf(projectRoot, config)) }))
-  if (parsed.mode === 'html') {
-    console.log(target)
-    return
-  }
-  const explorer = explorerFor(process.platform, process.env)
-  if (!explorer.command) {
-    console.log(`${target}\nLa page n’a pas été ouverte : ${explorer.reason}.`)
-    return
-  }
-  const { error, code } = await launch(explorer.command, target)
-  if (error) {
-    console.log(`${target}\n${explorer.command} n’a pas pu être lancé : ${error.message}. La page n’a pas été ouverte.`)
-  } else if (code && !explorer.ignoreExitCode) {
-    console.log(`${target}\n${explorer.command} a échoué (code ${code}) : la page n’a pas été ouverte.`)
-  } else {
-    console.log(`Page ouverte : ${target}`)
-  }
+  const outcome = parsed.mode === 'html' ? target : await openPage(target)
+  console.log([outcome, ...deliveryLines(proofs)].join('\n'))
 }

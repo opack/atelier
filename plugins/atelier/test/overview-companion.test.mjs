@@ -2,7 +2,12 @@ import assert from 'node:assert/strict'
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { git } from './helpers.mjs'
+import { shownVersions } from '../lib/list-versions.mjs'
+import { overviewModel } from '../lib/overview.mjs'
+import { readyAnalysis } from '../lib/ready.mjs'
+import { buildWorkItemIndex } from '../lib/relations.mjs'
+import { versionFacts } from '../lib/work-item-facts.mjs'
+import { git, headOf } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, excludeFileOf, inClient, writeRegistry } from './helpers-companion.mjs'
 import { embeddedModel } from './helpers-overview-page.mjs'
 import { commitFiles, planNotAccepted, writeWorkItem } from './helpers.mjs'
@@ -83,11 +88,26 @@ describe('state of the work items of atelier overview in a companion', () => {
     return Object.fromEntries(JSON.parse(result.stdout).workItems.map(({ id, state }) => [id, state]))
   }
 
-  it('un chantier done dans la branche courante du compagnon est done, jamais delivered [FEAT-143 AC-2]', () => {
+  it('un chantier done est delivered une fois sa livraison enregistrée ou s’il n’a rien à livrer ; sinon il est done et attend sa livraison [FEAT-146 AC-1]', () => {
     const { companion, project, configDir } = worldToPlan()
-    writeWorkItem(companion, { id: 'FEAT-1', status: 'done' })
+    git(project, 'switch', '-q', '-c', 'feature/two')
+    commitFiles(project, { 'src/two.js': 'export const two = 2\n' }, 'feat: two')
+    const notMerged = headOf(project)
+    git(project, 'switch', '-q', 'main')
+    writeWorkItem(companion, { id: 'FEAT-1', status: 'done', relations: { delivered_at: '2026-12-20' } })
+    writeWorkItem(companion, { id: 'FEAT-2', status: 'done', relations: { reviewed_commit: notMerged } })
+    writeWorkItem(companion, { id: 'SPIKE-3', status: 'done' })
+    writeWorkItem(companion, { id: 'EPIC-4', status: 'done' })
     commitFiles(companion, {}, 'docs(work-items): [FEAT-1] done')
-    assert.deepEqual(statesOf(project, configDir), { 'FEAT-1': 'done', 'FEAT-2': 'ready' })
+
+    const result = inClient(project, configDir, 'overview', '--json')
+    assert.equal(result.status, 0, result.output)
+    assert.deepEqual(JSON.parse(result.stdout).workItems.map(({ id, state, awaitingDelivery }) => [id, state, awaitingDelivery]), [
+      ['FEAT-1', 'delivered', false],
+      ['FEAT-2', 'done', true],
+      ['SPIKE-3', 'delivered', false],
+      ['EPIC-4', 'delivered', false],
+    ])
   })
 
   it('un FEAT signé passe de ready à in-progress quand son plan accepté est commité dans le compagnon [FEAT-143 AC-20]', () => {
@@ -96,5 +116,98 @@ describe('state of the work items of atelier overview in a companion', () => {
     writeWorkItem(companion, { id: 'FEAT-1', files: { 'plan.md': '# Plan\n' } })
     commitFiles(companion, {}, 'docs(work-items): [FEAT-1] plan')
     assert.deepEqual(statesOf(project, configDir), { 'FEAT-1': 'in-progress', 'FEAT-2': 'ready' })
+  })
+})
+
+// The delivery of the work items, on an index in memory. `deliveryProofs`: the answer of git for each
+// work item whose proof was sought, as a Map id → { code: 'proven' | 'not-proven' } or
+// { code: 'unverifiable', cause }.
+describe('delivery of the work items of the model, from proofs given in memory', () => {
+  const BRANCH = 'trunk'
+
+  // The [state, awaitingDelivery, delivery] of each work item of `headers` ({ id, status, … }), all of
+  // them committed on the current branch, which is also the reference branch.
+  function deliveriesOf(headers, { mode = 'companion', referenceBranch = BRANCH, proofs = {} } = {}) {
+    const versions = headers.map((header) => {
+      const data = { type: header.id.split('-')[0], title: `Essai ${header.id}`, ...header }
+      return { id: data.id, directory: `${data.id}-x`, data, facts: versionFacts({ data, specBody: '', planText: '', files: ['spec.md'] }) }
+    })
+    const index = buildWorkItemIndex(versions.map((version) => ({ ...version, path: `/p/docs/work-items/${version.directory}` })), [], versions)
+    const { states, report } = readyAnalysis(index, { currentBranch: BRANCH, baseOf: () => null, referenceBranch: mode === 'companion' ? null : referenceBranch })
+    const model = overviewModel({
+      index,
+      versions: shownVersions(index, BRANCH),
+      ready: report,
+      states,
+      referenceBranch,
+      currentBranch: BRANCH,
+      mode,
+      generatedAt: '2026-12-28T12:00:00.000Z',
+      deliveryProofs: new Map(Object.entries(proofs)),
+    })
+    return Object.fromEntries(model.workItems.map(({ id, state, awaitingDelivery, delivery }) => [id, [state, awaitingDelivery, delivery]]))
+  }
+
+  it('un chantier done est delivered si git prouve sa livraison ; non prouvée ou non vérifiable, il reste done et attend, avec la cause [FEAT-146 AC-1]', () => {
+    const headers = ['FEAT-1', 'FEAT-2', 'FEAT-3'].map((id) => ({ id, status: 'done' }))
+    headers.push({ id: 'EPIC-4', status: 'done', integration_branch: 'yes' }, { id: 'EPIC-5', status: 'done', integration_branch: 'yes' })
+    const proofs = {
+      'FEAT-1': { code: 'proven' },
+      'FEAT-2': { code: 'not-proven' },
+      'FEAT-3': { code: 'unverifiable', cause: 'commit-not-found' },
+      'EPIC-4': { code: 'proven' },
+      'EPIC-5': { code: 'not-proven' },
+    }
+    assert.deepEqual(deliveriesOf(headers, { proofs }), {
+      'FEAT-1': ['delivered', false, { code: 'proven' }],
+      'FEAT-2': ['done', true, { code: 'not-proven' }],
+      'FEAT-3': ['done', true, { code: 'unverifiable', cause: 'commit-not-found' }],
+      'EPIC-4': ['delivered', false, { code: 'proven' }],
+      'EPIC-5': ['done', true, { code: 'not-proven' }],
+    })
+  })
+
+  it('branche de référence inconnue : un chantier done dont la livraison n’est pas prouvée reste done et attend sa livraison [FEAT-146 AC-1]', () => {
+    assert.deepEqual(deliveriesOf([{ id: 'FEAT-1', status: 'done' }], { referenceBranch: null, proofs: { 'FEAT-1': { code: 'not-proven' } } }), {
+      'FEAT-1': ['done', true, { code: 'not-proven' }],
+    })
+  })
+
+  it('une livraison enregistrée porte sa date, un SPIKE et un EPIC sans branche d’intégration n’ont rien à livrer [FEAT-146 AC-1]', () => {
+    const headers = [
+      { id: 'FEAT-1', status: 'done', delivered_at: '2026-12-20' },
+      { id: 'SPIKE-2', status: 'done' },
+      { id: 'EPIC-3', status: 'done' },
+    ]
+    assert.deepEqual(deliveriesOf(headers), {
+      'FEAT-1': ['delivered', false, { code: 'recorded', at: '2026-12-20' }],
+      'SPIKE-2': ['delivered', false, { code: 'nothing-to-deliver' }],
+      'EPIC-3': ['delivered', false, { code: 'nothing-to-deliver' }],
+    })
+  })
+
+  it('un chantier pas done garde son état et n’a pas de livraison, même sans rien à livrer [FEAT-146 AC-1]', () => {
+    const headers = [
+      { id: 'FEAT-1', status: 'signed' },
+      { id: 'SPIKE-2', status: 'draft' },
+      { id: 'SPIKE-3', status: 'abandoned' },
+    ]
+    assert.deepEqual(deliveriesOf(headers), {
+      'FEAT-1': ['signed', false, null],
+      'SPIKE-2': ['draft', false, null],
+      'SPIKE-3': ['abandoned', false, null],
+    })
+  })
+
+  it('en projet, l’état vient de la seule branche de référence, sans livraison dans le modèle [FEAT-146 AC-1]', () => {
+    const headers = [{ id: 'FEAT-1', status: 'done', delivered_at: '2026-12-20' }, { id: 'SPIKE-2', status: 'done' }]
+    assert.deepEqual(deliveriesOf(headers, { mode: 'project' }), {
+      'FEAT-1': ['delivered', false, null],
+      'SPIKE-2': ['delivered', false, null],
+    })
+    assert.deepEqual(deliveriesOf(headers, { mode: 'project', referenceBranch: null }), {
+      'FEAT-1': ['done', false, null],
+      'SPIKE-2': ['done', false, null],
+    })
   })
 })

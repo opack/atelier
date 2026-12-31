@@ -26,4 +26,10 @@ L'historique des 90 derniers jours (ou du nombre de jours de la clé `historyDay
 - Relaie tels quels les avertissements de la sortie d'erreur (récupération du remote impossible, qui rend la page peut-être incomplète, configuration invalide de `atelier list --ready`, branche de référence introuvable, `commitFormat` refusé, avec lequel l’historique ne rattache par son sujet qu’un commit du projet qui annonce `[<ID>]`…). Ceux de la section « Incohérences » (`staleDays` ou `historyDays` invalide, plans d’EPIC non vérifiés faute de branche de référence) n’y sont pas : la page les montre.
 - En cas d'erreur (code 1), relaie le message tel quel.
 
-N'ajoute rien d'autre.
+En compagnon, la commande affiche après le chemin une ligne par cas de livraison. Relaie ces lignes sans rejuger ni vérifier :
+
+- « Livraison à enregistrer pour … » : git prouve la livraison de ces chantiers. Propose en une ligne de les enregistrer tous ensemble ; n'écris que sur un oui explicite, en suivant les étapes 3 à 5 de `/atelier:delivered` (`${CLAUDE_PLUGIN_ROOT}/skills/delivered/SKILL.md`).
+- « Livraison non prouvée pour … » : ne veut pas dire « pas livré » ; ne propose pas de les enregistrer.
+- « Livraison non vérifiable pour … » : la sortie d'erreur redit ces chantiers avec la cause. Ne nomme chacun qu'une fois, par la ligne de la sortie d'erreur.
+
+N'ajoute rien d'autre que ce qui précède.

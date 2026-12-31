@@ -8,8 +8,8 @@ import { CLOSED_STATUSES, RELATION_FIELDS } from './relations.mjs'
 export const REVIEW_TRACE_FIELDS = ['spec_reviewed_at', 'tests_reviewed_at', 'overfit_checked_at', 'adrs_reviewed']
 
 // Header fields written only by the atelier command (sign, set-status, freeze-tests, reopen-tests,
-// set-reviewed, check-plan, set-tdd, set-supervision, use, record-review).
-export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'slice_supervision', 'branch', ...REVIEW_TRACE_FIELDS]
+// set-reviewed, check-plan, set-tdd, set-supervision, use, record-review, record-delivery).
+export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'slice_supervision', 'branch', 'delivered_at', ...REVIEW_TRACE_FIELDS]
 
 // `source` and `notion` are written by /atelier:new.
 const KNOWN_FIELDS = new Set([...COMMAND_SPEC_FIELDS, 'id', 'type', 'title', 'created_at', 'source', 'notion', 'language', INTEGRATION_FIELD, ...Object.values(RELATION_FIELDS)])

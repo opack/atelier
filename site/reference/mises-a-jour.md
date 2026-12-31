@@ -2,7 +2,7 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
-## Mise à jour vers 0.58
+## Mise à jour vers 0.59
 
 La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](../fondations/supervision) se déclarent au plan, tranche par tranche. Il n’y a ni migration ni lecture de l’ancien format. Rupture :
 
@@ -19,7 +19,7 @@ La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](..
 | `workItem.supervision` de `atelier status --json` | niveau en vigueur, `null` avant l’acceptation du plan |
 | `workItem.supervisionProblem` | problème du niveau en vigueur seul |
 | `workItem.supervisionDefaultProblem`, `workItem.needsPlan` | clés ajoutées |
-| `schemaVersion` de `atelier overview --json` | 4 → 5 |
+| `schemaVersion` de `atelier overview --json` | 5 → 6 |
 | `step`, `state`, `ready`, `blocked` et `wip.count` de `atelier overview --json`, `atelier list --json` et `atelier list --ready --json` | un chantier signé dont le plan n’est pas accepté est à l’étape `plan`, prêt ou bloqué, et ne compte plus dans les travaux en cours |
 | `atelier decisions --json` | clé `toPresent` ajoutée |
 | `atelier agent-settings planner` | clé `supervision` (`level`, `source`) ajoutée |
@@ -38,6 +38,22 @@ Un chantier clos n’est pas contrôlé : il n’y a rien à y corriger. Les aut
 4. Lancer `atelier check-plan` : il nomme chaque tranche à corriger, puis écrit dans la spec le TDD et le niveau de la tranche en cours qui manquent (pendant la revue du chantier, le niveau le plus strict du plan). Commiter la spec avec le plan.
 
 Un écart qu’affiche `check-plan` entre une valeur en vigueur et le plan s’aligne par [`atelier set-tdd` ou `atelier set-supervision`](../cycle/debrayage#changer-la-conduite-en-cours-de-route).
+
+## Mise à jour vers 0.58
+
+Un compagnon suit la [livraison chez le client](../projet/compagnon#livraison-chez-le-client). Rupture :
+
+- **git 2.39 ou plus récent** est requis, en projet comme en compagnon (voir [La version de git](./limites#la-version-de-git)) ;
+- **anciens chantiers déjà livrés** : en compagnon, un chantier clos dont git ne prouve pas la livraison s’affiche « Clos » et attend sa livraison. Les enregistrer en une fois par `/atelier:delivered <ID> <ID>…` ;
+- **modèle de la vue d’ensemble** : les scripts qui lisent `atelier overview --json` sont à adapter ;
+- **causes de blocage** : `atelier list --ready` et la page disent « close » au lieu de « livrée » ; les codes JSON sont inchangés.
+
+| Sortie de `atelier overview --json` | Avant | À partir de 0.58 |
+|---|---|---|
+| `schemaVersion` | 4 | 5 |
+| `delivery` d’un chantier | absente | livraison en compagnon, sinon `null` |
+| `state` en compagnon | jamais `delivered` | `delivered` quand la livraison est établie |
+| `awaitingDelivery` en compagnon | toujours `false` | `true` pour un chantier `done` pas encore livré |
 
 ## Mise à jour vers 0.57
 

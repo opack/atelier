@@ -1,6 +1,7 @@
 // Texts of the page of the overview (FEAT-87). Pure: the texts of the section « Incohérences » and of the history
 // are kept with them.
 
+import { UNVERIFIABLE_CAUSES } from './delivery.mjs'
 import { HISTORY_PAGE_TEXTS } from './overview-page-history.mjs'
 import { PROBLEMS_PAGE_TEXTS } from './overview-page-problems.mjs'
 import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
@@ -49,7 +50,7 @@ export const TEXTS = {
     abandoned: 'abandonné',
     'epic-children': 'en attente de ses enfants',
     'epic-close': 'enfants clos : à clôturer',
-    'epic-abandon': 'enfants clos, aucun livré : à abandonner',
+    'epic-abandon': 'enfants tous abandonnés : à abandonner',
     unreadable: 'illisible',
   },
   states: STATES,
@@ -64,9 +65,12 @@ export const TEXTS = {
     missing: (branch) => `base indisponible : la branche d’intégration ${branch} est introuvable ; récupère-la (git fetch) ou pousse-la`,
   },
   causes: {
+    // Why git cannot verify a delivery.
+    ...UNVERIFIABLE_CAUSES,
+    // Why a work item cannot start.
     'not-found': (cause) => `${cause.dependency} : introuvable`,
     abandoned: (cause) => `${cause.dependency} : abandonnée`,
-    'not-done': (cause) => `${cause.dependency} : pas livrée (statut : ${cause.status})`,
+    'not-done': (cause) => `${cause.dependency} : pas close (statut : ${cause.status})`,
     'not-in-base': (cause) => {
       const places = []
       if (cause.branches.length) {
@@ -75,7 +79,7 @@ export const TEXTS = {
       if (cause.uncommitted) {
         places.push('done sur le disque, pas commitée')
       }
-      return `${cause.dependency} : livrée mais pas dans la branche de base (${places.join(' ; ')})`
+      return `${cause.dependency} : close mais pas dans la branche de base (${places.join(' ; ')})`
     },
     'base-unavailable': (cause) => {
       const text = textOf(TEXTS.baseUnavailable, cause.reason)
@@ -163,6 +167,9 @@ export const TEXTS = {
     noResult: `Aucun chantier à montrer. Les clos sont peut-être masqués : choisir « ${STATES.done} », « ${STATES.delivered} » ou « ${STATES.abandoned} ».`,
   },
   awaitingDelivery: 'Clos (en attente de livraison)',
+  // In a companion, what git answered of the delivery that is awaited.
+  unprovenDelivery: 'livraison non prouvée',
+  unverifiableDelivery: (cause) => `livraison non vérifiable : ${cause}`,
   shownIn: (location) => `(lu dans ${location})`,
   readFrom: (location) => `Lu dans ${location}`,
   // The documents of a work item that the page links to, by their key in the model, in the order shown.

@@ -47,7 +47,7 @@ describe('page of the overview: causes of a blocked work item', () => {
     assert.equal(shownText(cell), sentences.join(' '))
 
     // The first word of the second cause follows the last one of the first.
-    for (const typed of ['introuvable', 'fix-91', 'livree', 'introuvable signed']) {
+    for (const typed of ['introuvable', 'fix-91', 'close', 'introuvable signed']) {
       table.search(typed)
       assert.deepEqual(table.shownIds(), ['FEAT-51'], `recherche « ${typed} »`)
     }

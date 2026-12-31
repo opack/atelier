@@ -83,7 +83,7 @@ function epicStep(version, versions) {
   if (children.some((child) => child.data.status === 'done')) {
     return { step: 'epic-close', stepLabel: 'enfants clos : à clôturer' }
   }
-  return { step: 'epic-abandon', stepLabel: 'enfants clos, aucun livré : à abandonner' }
+  return { step: 'epic-abandon', stepLabel: 'enfants tous abandonnés : à abandonner' }
 }
 
 // ---------- Arguments ----------

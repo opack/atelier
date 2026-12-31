@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, writeWorkItem } from './helpers.mjs'
+import { causesOf, commit, draftsWithCauses, draftsWithoutCause, git, planNotAccepted, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // `atelier list --ready` in a project followed by a companion: work items and configuration read in
@@ -50,5 +50,20 @@ describe('atelier list --ready in a companion', () => {
     assert.ok(![...result.ready, ...result.blocked].some((item) => item.id === 'FEAT-9'), 'le leurre du client n’est pas un chantier')
 
     assert.deepEqual({ companion: status(companion), project: status(project) }, before)
+  })
+
+  it('une dépendance done mais pas livrée chez le client est levée [FEAT-146 AC-10]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([], { branchFormat: null })
+    writeWorkItem(companion, { id: 'FIX-10', status: 'done', relations: { reviewed_commit: 'a'.repeat(40) } })
+    writeWorkItem(companion, { id: 'FEAT-3', relations: { ...planNotAccepted, rel_depends_on: 'FIX-10' } })
+    commitAll(companion)
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+
+    const run = inClient(clientWithDecoys(), configDir, 'list', '--ready', '--json')
+    assert.equal(run.status, 0, run.output)
+    const { ready, blocked } = JSON.parse(run.stdout)
+    assert.deepEqual(ready.map((item) => item.id), ['FEAT-3'])
+    assert.deepEqual(blocked, [])
   })
 })

@@ -5,7 +5,8 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { nextStep } from '../lib/next-step.mjs'
 import { reviewCodeFiles } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
-import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview, pointTo } from './helpers.mjs'
+import { clientWithDecoys, companionRepository, configDirectory, inClient, seed, writeRegistry } from './helpers-companion.mjs'
 
 describe('close decision', () => {
   const reviewed = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -82,6 +83,22 @@ describe('dependencies checked at close', () => {
     const { status, output } = atelierRun(directory, 'set-status', 'done')
     assert.equal(status, 0, output)
     assert.equal(specData(directory, 'SPIKE-13').status, 'done')
+  })
+
+  it('en compagnon, laisse clore quand une dépendance est done mais pas livrée chez le client [FEAT-146 AC-10]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([])
+    seed(companion, { id: 'FEAT-10', status: 'done', relations: { reviewed_commit: 'a'.repeat(40) } })
+    seed(companion, { id: 'SPIKE-13', relations: { rel_depends_on: 'FEAT-10' } })
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    git(project, 'switch', '-q', '-c', 'spike/explore')
+    setHeader(companion, 'SPIKE-13', { reviewed_commit: headOf(project), reviewed_companion_commit: headOf(companion) })
+    pointTo(project, 'SPIKE-13')
+
+    const { status, output } = inClient(project, configDir, 'set-status', 'done')
+    assert.equal(status, 0, output)
+    assert.equal(specData(companion, 'SPIKE-13').status, 'done')
   })
 })
 
