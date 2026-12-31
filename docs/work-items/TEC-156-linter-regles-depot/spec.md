@@ -3,8 +3,6 @@ id: TEC-156
 type: TEC
 title: Linter du dépôt et règles de contribution écrites
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-156-linter-regles-depot
 created_at: 2026-12-30
 signed_by:
