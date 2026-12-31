@@ -8,6 +8,7 @@ created_at: 2026-12-10
 signed_by: Opack
 signed_at: 2026-12-10
 slice_tdd: yes
+slice_supervision: full
 ---
 
 # FEAT-110 Sortir le bandeau d'état du plugin principal
