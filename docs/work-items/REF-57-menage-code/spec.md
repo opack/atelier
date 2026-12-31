@@ -3,7 +3,6 @@ id: REF-57
 type: REF
 title: Ménage du code relevé en revue
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
 branch: ref/REF-57-menage-code
 created_at: 2026-12-03
 signed_by:
