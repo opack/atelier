@@ -247,3 +247,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la spec demande cet essai sous Windows ; la revue de la tranche 6 l'avait reporté avant la clôture.
 - Résultat : fait par l'utilisateur sur un client et un compagnon jetables, conforme à l'attendu : `/atelier:overview` avec un non puis un oui, enregistrement proposé sur une phrase, `/atelier:delivered` tapée.
 - Conséquence : RD9 est levé, rien ne reste à essayer avant la clôture.
+
+## 2026-12-31 : fusion de FEAT-151 (0.57.0), livré en premier
+- Contexte : FEAT-151 refait la page de la vue d'ensemble et a publié `schemaVersion` 4 avec un autre contenu.
+- Décision : la structure de FEAT-151 sert de base, l'état et le résultat de la livraison s'y ajoutent. `schemaVersion` passe à 5, l'annonce du site à 0.58. Tests rouverts : AC-9 libère la pastille « Ouverts » au lieu de cliquer « Montrer les clos », supprimé, et rejoint le groupe des chantiers clos ; huit fichiers attendent la version 5.
+- Écarté : garder 4 (deux contenus différents sous le même numéro).
+- Conséquence : le code résolu à la fusion est relu par une nouvelle revue du chantier.
+
+## 2026-12-31 : état d'une suite reprise par un chantier livré, en compagnon
+- Contexte : l'ADR 0077 veut pour une suite l'état que la vue d'ensemble donne au chantier qui la reprend. En compagnon, un chantier livré lui donne « Clos » : la livraison n'est ajoutée qu'à la liste des chantiers.
+- Décision : laisser, et le noter au bilan. Le cas demande un chantier clos sur une autre branche du compagnon ; sinon la suite est fermée.
+- Écarté : interroger git sur la livraison dans `atelier follow-ups` aussi.
