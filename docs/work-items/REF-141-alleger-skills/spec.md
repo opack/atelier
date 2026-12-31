@@ -3,8 +3,6 @@ id: REF-141
 type: REF
 title: Alléger les skills et les agents
 status: draft
-tdd: no
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: ref/REF-141-alleger-skills
 created_at: 2026-12-24
 signed_by:
