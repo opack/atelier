@@ -198,3 +198,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - La règle d'OD12 vit dans `workItemBaseOf` : elle vaut pour toutes les commandes qui lisent la base du chantier actif. Écarté : la traiter commande par commande.
 - OD11 : le texte « base indisponible » vaut pour toute base demandée et non obtenue, branche d'intégration sans remote choisi comprise.
 - OD14 corrigé : un commentaire citait encore l'ancien nom `unreadableEpic`.
+
+## 2026-12-31 : tests figés que rend faux la branche officielle d'un EPIC (tranche 3)
+- Le test FEAT-89 AC-19 de `problems-epic-plans-base.test.mjs` (branche nommée d'après le dossier) est retiré, remplacé par celui d'AC-12 du même fichier. Écarté : l'inverser, ce qui ferait doublon.
+- Le motif `epic-directory-not-found` disparaît du code, de la page de la vue d'ensemble et des types ; ses mentions sont retirées des tests FEAT-86 AC-8 et FEAT-87 AC-5. Écarté : n'adapter que le premier, ce qui laisserait un texte et un type sans usage.
+- Le titre du test FEAT-21 AC-4 dit « la branche que déclare l'EPIC » ; assertion inchangée.
+
+## 2026-12-31 : `review-measures` reconnaît la base du chantier en tranche 7
+- Contexte : le champ `from` d'une fusion vaut `default-branch` ou `other` ; pour un EPIC basé sur `dev`, une fusion de `dev` est prise pour celle d'un enfant.
+- Écarté : le faire en tranche 3, parce que `reviewer.md`, qui lit ce champ, est réécrit en tranche 7.
+- Conséquence : d'ici là, ce classement est faux pour un EPIC basé ailleurs que sur la branche par défaut.

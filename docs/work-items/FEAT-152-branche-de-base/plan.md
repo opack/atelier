@@ -36,6 +36,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 6. `atelier branches` : preuve cherchée dans la branche de livraison, branches protégées gardées — AC couverts : AC-20, AC-26, AC-28, AC-29 — TDD : oui
 7. Skills et `reviewer` ; retrait du champ `defaultBranch` d'`atelier base --json` — AC couverts : AC-11, AC-30 — TDD : oui
    - Seul le retrait du champ est testé ; les textes se vérifient en revue.
+   - `review-measures` : le champ `from` d'une fusion reconnaît la base du chantier, plus la seule branche par défaut ; à tester.
 8. Site, `README.md`, `CLAUDE.md` et « Mise à jour vers X.Y » — AC couverts : AC-25 — TDD : non
 
 ## Preuves ponctuelles
