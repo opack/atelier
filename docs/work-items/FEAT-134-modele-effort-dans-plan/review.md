@@ -205,3 +205,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Tranche 7 : `site/cycle/tests.md:50` et `site/projet/compagnon.md:117` disent encore « sous la tranche » (suite de RD7).
 - Bilan de la revue : RD6 et RD7 réglés, aucun point nouveau.
 - Validée par : utilisateur (supervision full : validée par l’utilisateur)
+
+## Revue 1 : tranche 7 : 2026-12-31
+- Commit revu : 70c4b4957ba0779bb87d50e378d4ebd42b88c8b2
+- Base : 9982d368e4c7a3ac8b8da80781114ad1b25e9ddd
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. `test-writer` encore dit réglable par ses seules options | site/cycle/tests.md:35 | corrigé (5735bb1) |
+| RD9. « Mise à jour vers 0.57 » faisait lancer `atelier list` sur chaque branche, alors qu'il lit toutes les branches connues | site/reference/mises-a-jour.md:23 | corrigé (5735bb1) |
+| RD10. Phrase embrouillée qui répétait l'ordre de résolution | site/reference/configuration.md:320, 345 | corrigé (5735bb1) |
+
+- Informations :
+  - `cycle/conception.md` écrit `oui`, `non` et `sans code` en code dans le tableau des champs, pas dans l'exemple : sans effet à la lecture.
+  - « Plan illisible » ne dit pas que la garde d'écriture suit encore la phase de l'en-tête.
+- Bilan de la revue : trois points de texte, corrigés ; le reste du site est conforme au code.
