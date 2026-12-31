@@ -3,8 +3,6 @@ id: FEAT-92
 type: FEAT
 title: Onglet ADR dans la vue d'ensemble
 status: signed
-tdd: yes
-supervision: minimal    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-92-recherche-decisions-adr
 created_at: 2026-12-07
 signed_by: Opack
@@ -145,3 +143,4 @@ Modèles fournis en mémoire pour la page ; dépôts git de test pour les états
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-31 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : supervision `minimal`, TDD oui.
