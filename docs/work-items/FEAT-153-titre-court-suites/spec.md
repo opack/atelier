@@ -3,8 +3,6 @@ id: FEAT-153
 type: FEAT
 title: Titre court pour chaque suite de bilan
 status: signed
-tdd: yes
-supervision: minimal  # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-153-titre-court-suites
 created_at: 2026-12-29
 signed_by: Opack
@@ -125,3 +123,4 @@ Bilans fournis en mémoire (français et anglais, ancien format) ; dépôts git 
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->
+- 2026-12-31 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : supervision `minimal`, TDD oui.
