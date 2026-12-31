@@ -63,7 +63,7 @@ AC-7, AC-12 et AC-16 ont été supprimés par l'amendement du 2026-12-28.
 Aucune.
 
 ## 8. Verdict de revue
-Douze revues : tranches 1, 2, 3 et 5 (une chacune), tranches 4 et 6 (deux chacune), chantier (quatre : une avant la fusion de FEAT-151, une après, deux sur les corrections de vocabulaire). Aucun bloquant.
+Douze revues, toutes validées : tranches 1, 2, 3 et 5 (une chacune), tranches 4 et 6 (deux chacune), chantier (quatre : une avant la fusion de FEAT-151, une après, deux sur les corrections de vocabulaire). Aucun bloquant.
 
 | Point | Traitement |
 |---|---|
@@ -77,6 +77,6 @@ Douze revues : tranches 1, 2, 3 et 5 (une chacune), tranches 4 et 6 (deux chacun
 | RD10 | corrigé (c88eb8e) |
 | RD11, RD12, RD13 | corrigé (0bb9560) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-31

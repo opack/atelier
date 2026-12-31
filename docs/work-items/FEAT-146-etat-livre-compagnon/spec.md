@@ -2,7 +2,7 @@
 id: FEAT-146
 type: FEAT
 title: État « Livré » d'un chantier en mode compagnon
-status: signed
+status: done
 tdd: yes
 supervision: light      # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-146-etat-livre-compagnon
@@ -21,6 +21,7 @@ overfit_checked_at:
 slice_base: bb196b238ca09adf6776f66bb1b3ef2a907fbd3b
 last_slice: 6
 reviewed_commit: 5583a244901e328dbb53bc2cbfa371ff64764f45
+done_at: 2026-12-31
 ---
 
 # FEAT-146 État « Livré » d'un chantier en mode compagnon
