@@ -317,3 +317,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : la page dit ce que fait la commande ; le refus devient une suite, à porter au bilan. Il rendra aussi exact l'AC-1 d'EPIC-68.
 - Écarté : le refus dès ce chantier, du code dans une tranche sans code pour un cas qui reste visible.
 - Autre suite à porter au bilan : `atelier check-commits` refuse le commit qui amende un `EPIC` depuis la branche d'un enfant (`bd552f6`), car il n'accepte que les chantiers dont `branch:` est la branche courante.
+
+## 2026-12-31 : version du modèle de la vue d'ensemble (RB1)
+- Contexte : un chantier n'est plus commencé avant l'acceptation de son plan. `step`, `state`, `ready`, `blocked` et `wip.count` changent donc de sens dans `atelier overview --json`, ce que l'ADR 0024 fait suivre d'une nouvelle `schemaVersion`.
+- Décision : `schemaVersion` passe de 4 à 5 ; les sept assertions de tests d'autres chantiers qui citaient 4 citent 5.
+- Écarté : tenir ces codes pour inchangés, contre le précédent de FEAT-143, et sans rien signaler à un script qui les lit.
+
+## 2026-12-31 : tests venus de `main` et nouveau sens de « commencé »
+- Contexte : les tests de FEAT-143 et FEAT-151 supposaient un chantier commencé par son `plan.md` ou, pour un `FIX` ou un `TEC`, par sa signature.
+- Décision : adapter leurs seules données de départ (plan accepté ou non dans l'en-tête) et deux titres, dans les commits de fusion 3cca75e et a369ced. Aucune assertion n'y change.

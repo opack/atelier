@@ -214,3 +214,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Parcours éprouvé de bout en bout avec la CLI de la branche (`FEAT` à deux tranches, `FIX`, `SPIKE`), sauf la fin de la clôture.
   - La clôture se lance avec `minor` : la rupture demande une version mineure, `version.onClose` vaut `patch`.
 - Bilan de la revue : aucun bloquant ; `main` est ensuite fusionné dans la branche (décision de l'utilisateur), une revue 2 porte sur les corrections et la fusion.
+
+## Revue 2 : chantier : 2026-12-31
+- Commit revu : a369ced4512e302f45c15d79a7da09f92967a986
+- Base : 9bd82da9aee43e0993f977ff4e108f4fe01465ca
+- Corrections depuis la revue 1 : c2e7c21 (RD22, RD23, RD25), fusions de `main` 3cca75e (0.56.0) et a369ced (0.57.0)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Le modèle de la vue d'ensemble change de sens sans nouvelle `schemaVersion` (ADR 0024) | `plugins/atelier/lib/overview.mjs`, `plugins/atelier/types/overview.d.ts`, `site/reference/mises-a-jour.md` | corrigé (be4e5ff) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. Les limites du site gardent l'ancienne définition d'un chantier commencé | `site/reference/limites.md` | corrigé (be4e5ff) |
+
+- Informations :
+  - Aucune règle de `main` ni du chantier perdue dans les deux fusions.
+  - `plugins/atelier/test/helpers-overview.mjs` décrit `FEAT-21` « signed without plan » alors que son en-tête porte un plan accepté ; aucun test n'en dépend.
+- Bilan de la revue : un bloquant et une correction de forme, corrigés, sans troisième revue (un numéro de version et des phrases).
