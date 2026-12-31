@@ -361,3 +361,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `overview-page-table.test.mjs` est à 400 lignes juste.
   - Vérifié dans Chromium ; Firefox et Safari non vérifiés.
 - Bilan de la revue : revue demandée par la neuvième série d'ajustements de l'utilisateur, sur son seul diff ; aucun bloquant ni décision, une correction de forme sur des commentaires ; RD70 à RD74 réalisés, sans régression.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
