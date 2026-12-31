@@ -262,5 +262,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-31 : chantier rouvert avant sa fusion pour F1 et F2
 - Contexte : le bilan reportait en suites deux défauts dus au chantier : une phrase inexacte du site sur la récupération d'un commit revu absent (F1), et des causes de blocage qui disent « livrée » pour « close » (F2), alors que « Livré » veut maintenant dire « fusionné chez le client ».
 - Décision : les corriger ici. La clôture est annulée, la version reste 0.58.0. « pas livrée » devient « pas close », « livrée mais pas dans la branche de base » devient « close mais pas dans la branche de base », dans `atelier list --ready`, la page et le contrôle de clôture ; les textes attendus par les tests figés suivent.
+- Étendu, dans le même sens : messages du contrôle de clôture sur les enfants d'un EPIC, skills `close` et `new`, pages `cycle/cloture`, `fondations/chantier` et `fondations/types`.
 - Écarté : un chantier séparé après la livraison (la 0.58 sortirait avec un vocabulaire ambigu).
 - Conséquence : une nouvelle revue sur ces changements, puis un nouveau verdict.
