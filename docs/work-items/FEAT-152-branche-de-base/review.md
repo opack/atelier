@@ -68,7 +68,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD4. `list --ready` dit « Prêts : aucun » quand des chantiers ne sont pas jugés et qu'un brouillon existe | `plugins/atelier/lib/ready.mjs`, `formatReady` | reporté (tranche 5), qui reprend cet affichage ; décidé par l'utilisateur |
-| RD5. `close-check` conseille de fusionner la branche par défaut dans un chantier basé ailleurs | `plugins/atelier/lib/relations.mjs`, `lib/close.mjs` | reporté (tranche 3), qui traite la fusion de la base ; décidé par l'utilisateur |
+| RD5. `close-check` conseille de fusionner la branche par défaut dans un chantier basé ailleurs | `plugins/atelier/lib/relations.mjs`, `lib/close.mjs` | corrigé (8d2432f), reporté de la tranche 2 |
 | RD6. La commande `git fetch` proposée ne protège pas du shell le nom de branche | `plugins/atelier/lib/integration.mjs`, `declaredRefChoice` | reporté (tranche 4), qui écrit les contrôles de `branch_base` ; décidé par l'utilisateur |
 
 - Informations :
@@ -83,3 +83,31 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `lib/cli/next-step.mjs` atteint 397 lignes.
 - Bilan de la revue : AC-1 à AC-7, AC-10 (`branch_base`) et AC-23 (base des enfants) couverts ; aucun bloquant, trois points reportés à une tranche suivante.
 - Validée par : utilisateur (supervision light, mais 3 point(s) attendent l’utilisateur)
+
+## Revue 1 : tranche 3 : 2026-12-31
+
+- Commit revu : 4bf5261be2e1abf0861710bc7b959aa9516018fb
+- Base : 2ae1d18c4d59ee4f2ee481f6c715f6c3be2f4a10
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Le refus de fin de tour ne parle que d'une fusion de la branche par défaut | `plugins/atelier/lib/stop-hook.mjs` | corrigé (69f44f9) |
+| RD8. `namedBaseRefs` rend aussi les refs d'une base que rien ne nomme | `plugins/atelier/lib/cli/integration.mjs` | corrigé (69f44f9), renommée `workItemBaseRefs` |
+| RD9. `fallback` a deux formes dans `workItemBase` | `plugins/atelier/lib/integration.mjs` | corrigé (69f44f9) |
+| RD10. `mergeBaseOf` refait le test de clone superficiel que le fichier importe | `plugins/atelier/lib/cli/integration.mjs` | corrigé (69f44f9) |
+
+- Informations :
+  - Branche d'un EPIC renommée à la main, sans `atelier move` : la base est `missing` et le message conseille `git fetch` ; le remède est `/atelier:move`.
+  - En compagnon, ce message dit qu'aucune branche ne porte l'EPIC, alors que la branche manque dans le projet ; le remède donné reste bon.
+  - `integrationAction` écrit aussi un nom de branche dans une commande `git merge` : à joindre à RD6, tranche 4.
+  - Motifs d'`atelier new-tests` disparates (`integration-missing`, mais `ambiguous`) : à documenter en tranche 8.
+  - `/atelier:new` ne décrit que deux des quatre erreurs d'un EPIC, et `skills/close/SKILL.md` présente encore `epic/<ID>-<slug>` : tranche 7.
+  - `epicBranches` (fabrique) et `epicBranchOf` (lecteur) se confondent à la lecture ; à revoir si `baseOfParent` reçoit encore un paramètre.
+  - `close-check` relit plusieurs fois la branche officielle d'un même EPIC.
+- Bilan de la revue : AC-12, AC-13, AC-14, AC-15 et AC-22 couverts, RD5 réglé ; aucun bloquant, quatre corrections directes.
