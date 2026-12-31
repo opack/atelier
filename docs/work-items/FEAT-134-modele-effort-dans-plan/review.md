@@ -226,3 +226,22 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `cycle/conception.md` écrit `oui`, `non` et `sans code` en code dans le tableau des champs, pas dans l'exemple : sans effet à la lecture.
   - « Plan illisible » ne dit pas que la garde d'écriture suit encore la phase de l'en-tête.
 - Bilan de la revue : trois points de texte, corrigés ; le reste du site est conforme au code.
+
+## Revue 2 : tranche 7 : 2026-12-31
+- Commit revu : 5a134e168b9c308174250b227e6f214ac3fbd016
+- Base : 9982d368e4c7a3ac8b8da80781114ad1b25e9ddd
+- Corrections depuis la revue 1 : 5735bb1
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune.
+- Bilan de la revue : RD8, RD9 et RD10 réglés, aucun point nouveau.
+- Validée par : utilisateur (supervision full : validée par l’utilisateur)
