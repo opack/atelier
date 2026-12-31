@@ -3,7 +3,6 @@ id: EPIC-94
 type: EPIC
 title: Lots d'EPIC
 status: draft
-tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-94-lots-epic
 integration_branch: no  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
 created_at: 2026-12-07
