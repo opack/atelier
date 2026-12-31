@@ -3,8 +3,6 @@ id: FEAT-159
 type: FEAT
 title: Journal de chantier : un seul fichier et sa page HTML
 status: draft
-tdd: yes
-supervision: full
 branch: feat/FEAT-159-journal-de-chantier
 created_at: 2026-12-31
 signed_by:
@@ -101,7 +99,8 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **Lectures à reprendre** : 18 modules de `lib/` citent `decisions.md` ou `review.md`, dont la garde, la revue, la clôture, l'historique de la vue d'ensemble (ADR 0060) et l'état des tests.
 - **Décisions à couvrir par un ADR à la conception** : le journal remplace les emplacements de l'ADR 0070 et change le lieu de l'amendement de l'ADR 0012.
 - **Suite EPIC-50/F1** (juger si le bruit des `decisions.md` gêne la lecture) : les filtres y répondent.
-- **Chantiers en cours** : FEAT-154 et FEAT-147, signés, touchent la revue et les traces de `decisions.md` ; vérifier leur état avant la conception.
+- **Chantiers en cours** : FEAT-154, signé, touche la revue ; vérifier son état avant la conception. FEAT-147, livré, inscrit les changements de TDD et de supervision dans `decisions.md` : ces traces vont au journal, et la CLI dit déjà si les choix de l'IA sont à présenter (`toPresent`).
+- **TDD** : souhaité par l'utilisateur au cadrage ; à déclarer au plan, tranche par tranche.
 - Skills, agents, templates et site : à aligner, avec l'annonce dans `mises-a-jour.md`.
 - Ce chantier se mène à l'ancien format : le plugin actif est celui de `main` (ADR 0008).
 
