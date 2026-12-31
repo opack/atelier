@@ -154,3 +154,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Premier lancement écarté : le `PATH` hérité appelait la commande `atelier` 0.55.0 de `main`, qui ne connaît pas les choix du plan. `--plugin-dir` ne suffit donc pas depuis une session où un autre atelier est déjà dans le `PATH` : y mettre d'abord le `bin/` de la branche.
 - Non éprouvé : le mode `step-runner` (l'imbrication des sous-agents est coupée en session cloud). Les skills d'étape y sont les mêmes.
 - AC-20 : ADR 0062 accepté le 2026-12-28, 0032 rangé dans `superseded/` ; à revérifier à la clôture.
+
+## 2026-12-31 : fusion de FEAT-147, ce qui a été tranché
+- Tests contredits par l'amendement du même jour, sur décision de l'utilisateur : `set-reviewed` refuse un plan où la conduite manque à une tranche déjà passée ou lointaine. Écarté : garder les deux tests de FEAT-147 qui l'acceptaient, parce qu'il aurait fallu tolérer un plan incomplet. Le test de FEAT-82 sur les preuves lues dans la spec est retiré : FEAT-147 a supprimé cette lecture.
+- `nextConductRefusal` est retiré : le refus d'un plan illisible couvre déjà ses cas. Le message de ce refus renvoie désormais à `atelier check-plan`.
+- La rupture est annoncée pour la 0.60, `main` étant en 0.59 : numéro à revoir à la clôture.
+- Les documents de ce chantier passent au format 0.59 dans une nouvelle session, sur décision de l'utilisateur. Écarté : finir avec la 0.55, comme le dit encore le §3 de la spec, à amender en même temps que le retrait de `tdd` et `supervision`.
+
+## 2026-12-31 : reste à faire après la fusion, en tests d'abord
+- Code et test : `set-supervision` refuse un plan illisible, avec le même message que les autres commandes, sans rien écrire (AC-7).
+- Tests seuls, le comportement étant déjà obtenu :
+  - plan illisible jamais accepté : `status` désigne `/atelier:plan` et les commandes refusent (AC-7) ; `list` et `overview` donnent l'étape d'un plan à faire (AC-8) ;
+  - supervision absente, répétée ou invalide dans un plan accepté : `status` et `list` disent le plan illisible (AC-7, AC-8) ;
+  - niveau écrit avec des accents graves (AC-2) ;
+  - `SPIKE` : les choix du plan s'appliquent, et un plan illisible l'arrête (AC-7, AC-10).
+- Puis la revue du chantier, jamais faite. Elle porte aussi sur la résolution de la fusion : 53 fichiers en conflit.
