@@ -3,7 +3,6 @@ id: FIX-59
 type: FIX
 title: Défauts de spec non signalés par check-spec
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
 branch: fix/FIX-59-controles-spec
 created_at: 2026-12-03
 source:
