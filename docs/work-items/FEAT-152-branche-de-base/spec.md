@@ -14,7 +14,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086
 tests_reviewed_at: 2026-12-31
-tests_commit: 
+tests_commit: 6f6b80f
 slice: 3
 overfit_checked_at: 
 slice_base: 2ae1d18c4d59ee4f2ee481f6c715f6c3be2f4a10
@@ -157,3 +157,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2026-12-30 : tests rouverts (gel quitté : f0710cb) : OD9 à OD12 : parent illisible au type non lu, motifs de base indisponible, texte de list --ready sans chantier jugé, base d’une spec illisible
 - 2026-12-30 : tests regelés : 8f30c84
 - 2026-12-31 : tests rouverts (gel quitté : 2ae1d18c4d59ee4f2ee481f6c715f6c3be2f4a10) : AC-12 : tests figés de la branche nommée d’après le dossier (FEAT-89 AC-19 retiré, FEAT-86 AC-8 et FEAT-87 AC-5 sans epic-directory-not-found, FEAT-21 AC-4 renommé)
+- 2026-12-31 : tests regelés : 6f6b80f
