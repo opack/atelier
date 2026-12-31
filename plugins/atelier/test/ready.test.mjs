@@ -144,8 +144,8 @@ describe('dependencies living only on the current branch', () => {
 
   it('en texte : « done sur le disque, pas commitée » [FEAT-86 AC-3]', () => {
     const lines = formatReady(report(index)).split(/\r?\n/)
-    assert.match(lines.find((line) => /\bFEAT-52 :/.test(line)) ?? '', /livrée mais pas dans la branche de base.*done sur le disque, pas commitée/)
-    assert.match(lines.find((line) => /\bFEAT-50 :/.test(line)) ?? '', new RegExp(`livrée mais pas dans la branche de base.*done sur ${CURRENT}`))
+    assert.match(lines.find((line) => /\bFEAT-52 :/.test(line)) ?? '', /close mais pas dans la branche de base.*done sur le disque, pas commitée/)
+    assert.match(lines.find((line) => /\bFEAT-50 :/.test(line)) ?? '', new RegExp(`close mais pas dans la branche de base.*done sur ${CURRENT}`))
     assert.doesNotMatch(lines.find((line) => /\bFEAT-50 :/.test(line)) ?? '', /pas commitée/)
   })
 })
@@ -214,9 +214,9 @@ describe('report of --ready: the state of the example of the spec', () => {
     assert.match(lines[positions[2]], /\bdraft\b.*brouillon.*\bici\b.*parent EPIC-98/)
     assert.match(lines[positions[0]], /Contrat et page locale.*origin\/feat\/FEAT-87-page.*parent EPIC-73/)
     const causesUnder = (id, next) => lines.slice(itemLine(lines, id) + 1, next === null ? undefined : itemLine(lines, next)).join('\n')
-    assert.match(causesUnder('FEAT-87', 'FEAT-88'), /^\s+FEAT-86 : pas livrée \(statut : signed\)$/m)
+    assert.match(causesUnder('FEAT-87', 'FEAT-88'), /^\s+FEAT-86 : pas close \(statut : signed\)$/m)
     const tec = causesUnder('TEC-91', null)
-    assert.match(tec, /^\s+FEAT-80 : livrée mais pas dans la branche de base \(done sur feat\/FEAT-80-x, origin\/feat\/FEAT-80-x\)$/m)
+    assert.match(tec, /^\s+FEAT-80 : close mais pas dans la branche de base \(done sur feat\/FEAT-80-x, origin\/feat\/FEAT-80-x\)$/m)
     assert.match(tec, /^\s+FIX-12 : abandonnée$/m)
     assert.match(tec, /^\s+TEC-99 : introuvable$/m)
   })
@@ -294,7 +294,7 @@ describe('drafts apart, work in progress limited to the started work items', () 
     const lines = text.split(/\r?\n/)
     assert.match(lines[itemLine(lines, 'FEAT-62')], /à planifier/)
     for (const id of ['FEAT-63', 'TEC-61']) {
-      assert.match(lines[itemLine(lines, id) + 1] ?? '', /^\s+FEAT-64 : pas livrée \(statut : signed\)$/, id)
+      assert.match(lines[itemLine(lines, id) + 1] ?? '', /^\s+FEAT-64 : pas close \(statut : signed\)$/, id)
     }
     for (const id of ['FEAT-64', 'REF-65', 'FIX-66', 'FIX-67', 'EPIC-68', 'EPIC-69', 'EPIC-70', 'FEAT-71']) {
       assert.ok(!lines.some((line) => line.startsWith(`${id} `)), `${id} listé :\n${text}`)
