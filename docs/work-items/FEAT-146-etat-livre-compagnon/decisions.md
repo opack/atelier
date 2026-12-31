@@ -258,3 +258,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : l'ADR 0077 veut pour une suite l'état que la vue d'ensemble donne au chantier qui la reprend. En compagnon, un chantier livré lui donne « Clos » : la livraison n'est ajoutée qu'à la liste des chantiers.
 - Décision : laisser, et le noter au bilan. Le cas demande un chantier clos sur une autre branche du compagnon ; sinon la suite est fermée.
 - Écarté : interroger git sur la livraison dans `atelier follow-ups` aussi.
+
+## 2026-12-31 : chantier rouvert avant sa fusion pour F1 et F2
+- Contexte : le bilan reportait en suites deux défauts dus au chantier : une phrase inexacte du site sur la récupération d'un commit revu absent (F1), et des causes de blocage qui disent « livrée » pour « close » (F2), alors que « Livré » veut maintenant dire « fusionné chez le client ».
+- Décision : les corriger ici. La clôture est annulée, la version reste 0.58.0. « pas livrée » devient « pas close », « livrée mais pas dans la branche de base » devient « close mais pas dans la branche de base », dans `atelier list --ready`, la page et le contrôle de clôture ; les textes attendus par les tests figés suivent.
+- Écarté : un chantier séparé après la livraison (la 0.58 sortirait avec un vocabulaire ambigu).
+- Conséquence : une nouvelle revue sur ces changements, puis un nouveau verdict.

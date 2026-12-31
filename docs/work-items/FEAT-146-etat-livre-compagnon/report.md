@@ -76,6 +76,6 @@ Dix revues, toutes validées : tranches 1, 2, 3 et 5 (une chacune), tranches 4 e
 | RD9 | sans objet : essai sous Windows réussi le 2026-12-31 |
 | RD10 | corrigé (c88eb8e) |
 
-- Verdict : accepté
-- Validé par : Opack
-- Date : 2026-12-31
+- Verdict :
+- Validé par :
+- Date :
