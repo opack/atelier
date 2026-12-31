@@ -3,8 +3,6 @@ id: TEC-105
 type: TEC
 title: Version du plugin en session cloud
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full
 branch: tec/TEC-105-version-plugin-cloud
 created_at: 2026-12-08
 signed_by:
