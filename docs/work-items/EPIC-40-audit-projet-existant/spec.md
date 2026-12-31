@@ -3,7 +3,6 @@ id: EPIC-40
 type: EPIC
 title: Auditer un projet existant
 status: signed
-tdd: no              # un EPIC n'implémente rien : toujours no
 integration_branch: no
 created_at: 2026-11-29
 signed_by: Opack
@@ -105,3 +104,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-31 : clé `tdd` retirée de l'en-tête, parce que la spec ne porte plus aucun réglage de conduite (FEAT-147, ADR 0071).
