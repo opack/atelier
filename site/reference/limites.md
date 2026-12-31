@@ -254,7 +254,7 @@ Le plan d’un EPIC se lit et s’écrit dans l’arbre courant : `atelier epic-
 
 ### Le travail commencé
 
-Un FEAT ou un REF est commencé quand son `plan.md` existe. Pendant sa conception, et tant que son plan n’est pas poussé, `atelier list --ready` le dit encore prêt aux autres clones, qui peuvent le prendre aussi.
+Un chantier est commencé quand son plan est accepté (`atelier check-plan`). Pendant sa conception, et tant que son plan n’est pas poussé, `atelier list --ready` le dit encore prêt aux autres clones, qui peuvent le prendre aussi.
 
 ### L’identifiant non réservé
 

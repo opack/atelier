@@ -14,7 +14,7 @@ import { problemsSection, staleDaysOf } from './problems.mjs'
 import { epicPlanRefs, factsAt } from './problems-epic-plans.mjs'
 import { sliceState } from './slices.mjs'
 
-export const SCHEMA_VERSION = 4
+export const SCHEMA_VERSION = 5
 
 // Relations of the model, in the order of the output.
 const RELATION_KINDS = [['parent', 'parent'], ['dependsOn', 'depends-on'], ['origin', 'origin'], ['replaces', 'replaces']]

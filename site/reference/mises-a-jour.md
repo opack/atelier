@@ -8,7 +8,7 @@ La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](..
 
 - **clés `tdd` et `supervision` de la spec** : atelier ne les connaît plus, et refuse toute clé inconnue dans l’en-tête d’un chantier non clos, `EPIC` compris. `atelier check-spec` et `atelier sign` la refusent, `atelier status` la signale ;
 - **plan obligatoire** pour tous les types, `FIX`, `TEC` et `SPIKE` compris : sans plan accepté, ni code ni test ne s’écrivent. Chaque tranche, y compris la tranche unique, déclare son `TDD` et sa `Supervision` ;
-- **travaux en cours** : `atelier list --ready` ne compte plus un chantier signé tant que son plan n’est pas accepté, `FIX`, `TEC` et `SPIKE` compris ;
+- **travaux en cours** : `atelier list --ready` ne compte plus un chantier signé tant que son plan n’est pas accepté, `FIX`, `TEC` et `SPIKE` compris. Une limite `wipLimit` réglée d’après l’ancien compte est à revoir ;
 - **preuves ponctuelles** : lues dans le plan seul ;
 - **`SPIKE` sans TDD** : il suit le cycle des autres types, et sa revue est exigée. L’arrêt `spike-without-tdd` de l’autopilot et l’argument de tranche de `/atelier:build` sont retirés ;
 - **`atelier set-tdd`** : la commande ne change que la tranche en cours, après acceptation du plan, et s’inscrit dans `decisions.md`, plus dans les amendements de la spec ;
@@ -19,6 +19,8 @@ La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](..
 | `workItem.supervision` de `atelier status --json` | niveau en vigueur, `null` avant l’acceptation du plan |
 | `workItem.supervisionProblem` | problème du niveau en vigueur seul |
 | `workItem.supervisionDefaultProblem`, `workItem.needsPlan` | clés ajoutées |
+| `schemaVersion` de `atelier overview --json` | 4 → 5 |
+| `step`, `state`, `ready`, `blocked` et `wip.count` de `atelier overview --json`, `atelier list --json` et `atelier list --ready --json` | un chantier signé dont le plan n’est pas accepté est à l’étape `plan`, prêt ou bloqué, et ne compte plus dans les travaux en cours |
 | `atelier decisions --json` | clé `toPresent` ajoutée |
 | `atelier agent-settings planner` | clé `supervision` (`level`, `source`) ajoutée |
 
