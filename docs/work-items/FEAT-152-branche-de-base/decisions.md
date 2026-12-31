@@ -213,3 +213,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `status` et `list --ready` nomment l'EPIC et le champ `branch` quand il est vide, comme pour un EPIC illisible. Écarté : n'exiger que la base absente, ce qui laisserait un enfant disparaître de `list --ready` sans explication.
 - `base.error.reason` vaut `ambiguous` pour une branche officielle ambiguë et `epic-branch-empty` pour un `branch` vide ; l'EPIC en erreur reste dans `epics`. Écarté : choisir les codes à l'implémentation, parce que ce contrat est public.
 - Conséquence : deux motifs de plus à documenter en tranche 8.
+
+## 2026-12-31 : choix d'implémentation de la tranche 3
+- Refs neutres pour la revue : celles de la base nommée ; sans base nommée, celles de la branche par défaut, comme avant ; aucune quand la base est indisponible. Écarté : garder `main` neutre dans ce dernier cas, ce qui laisserait passer du code non relu.
+- `check-merge` lit le `branch:` de l'EPIC dans la spec de `HEAD`. Écarté : la branche officielle, qu'aucun critère ne demande ici. Conséquence : après un `move`, une PR d'enfant qui porte l'ancienne copie de l'EPIC est jugée d'après l'ancienne branche.
+- Un EPIC `by_lot` rattaché à un EPIC `whole` a toujours son plan lu dans la branche de référence (FEAT-89/F1, hors périmètre).
+- Une branche d'intégration qui existe mais ne porte aucune version de l'EPIC qui s'y déclare est introuvable (`missing`), selon l'ADR 0084.
+- `base --json` : un EPIC en erreur garde dans `epics` sa `branch`, `null` si elle est vide ou ambiguë.
+- `close-check` conseille « la base X », ou « la base de ce chantier, une fois disponible ». Écarté : le texte « branche par défaut », gardé seulement quand rien ne déclare de base.
+
+## 2026-12-31 : points de surapprentissage de la tranche 3
+- OD16 reporté (tranche 5) : `list --problems` ne dit pas qu'il n'a pas vérifié le plan d'un EPIC dont la base déclarée est indisponible. Écarté : le corriger ici, ce qui rouvrirait les tests, parce que RD4 traite le même silence en tranche 5.
+- OD17 corrigé, sans test : dans un clone superficiel, le refus d'une branche officielle ambiguë ou divergée conseille aussi `git fetch --unshallow`, comme `use` et `move`.

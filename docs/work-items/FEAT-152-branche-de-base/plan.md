@@ -33,6 +33,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
    - RD6 : protéger du shell le nom de branche dans la commande `git fetch` proposée (`integration.mjs`).
 5. Livraison dans `list --ready`, `overview` et `list --problems` — AC couverts : AC-19, AC-21, AC-28, AC-29 — TDD : oui
    - RD4 : dire dans la sortie normale de `list --ready` que des chantiers ne sont pas jugés, même quand la liste n'est pas vide.
+   - OD16 : `list --problems` dit que le plan d'un EPIC n'est pas vérifié quand sa base déclarée est indisponible.
 6. `atelier branches` : preuve cherchée dans la branche de livraison, branches protégées gardées — AC couverts : AC-20, AC-26, AC-28, AC-29 — TDD : oui
 7. Skills et `reviewer` ; retrait du champ `defaultBranch` d'`atelier base --json` — AC couverts : AC-11, AC-30 — TDD : oui
    - Seul le retrait du champ est testé ; les textes se vérifient en revue.
