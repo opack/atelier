@@ -43,7 +43,7 @@ function namedAsFollowUp(output, file) {
 // conforming) on its own branch `spike/SPIKE-20-x`, which it declares.
 function spikeRepository({ defaultBranch = 'main', mainFiles = {} } = {}) {
   const directory = makeRepository(defaultBranch)
-  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', decisionsDir: ADR_DIR }))
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', adrDir: ADR_DIR }))
   commitFiles(directory, { 'src/kept.mjs': 'export const kept = 1\n', ...mainFiles }, 'chore: project')
   git(directory, 'switch', '-q', '-c', SPIKE_BRANCH)
   writeWorkItem(directory, { id: 'SPIKE-20', tdd: 'no' })
@@ -134,6 +134,8 @@ describe('close of a SPIKE: only its documents are delivered', () => {
     assert.match(refused(orphan, 'ni origin, ni main, ni master'), /base/i)
 
     const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
     writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
     git(directory, 'add', '-A')
@@ -208,7 +210,7 @@ function reviewedTddSpike() {
   commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
   const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
   commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n', [PLAN_PATH]: threeSlices }, 'feat(explore): [SPIKE-20] explore')
-  setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: 'chantier', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
+  setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: 'work-item', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
   return directory
 }
 
@@ -270,7 +272,7 @@ describe('close of a SPIKE: code removed after the review', () => {
 
 describe('frozen tests of a SPIKE before the review of the work item', () => {
   it('signale un test figé supprimé ou une modification figée annulée tant que la revue du chantier n’est pas enregistrée (OB1) [FIX-54 AC-9]', () => {
-    for (const header of [{ slice: '1' }, { slice: 'chantier', last_slice: '3' }]) {
+    for (const header of [{ slice: '1' }, { slice: 'work-item', last_slice: '3' }]) {
       const directory = spikeRepository({ mainFiles: { 'test/kept.test.mjs': KEPT_TEST } })
       commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
       const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
@@ -305,11 +307,11 @@ describe('close of a SPIKE with a single slice: code removed after the review', 
 // ---------- FEAT-52 (RD28): close of a SPIKE in a companion ----------
 
 // A client repository with decoys on the branch `spike/explore`, without any commit of its own, and
-// its registered companion (`decisionsDir`: docs/decisions) holding SPIKE-20, signed, without TDD,
+// its registered companion (`adrDir`: docs/adr) holding SPIKE-20, signed, without TDD,
 // with a conforming report, active on that branch.
 function spikeInCompanion() {
   const configDir = configDirectory()
-  const companion = companionRepository([], { decisionsDir: 'docs/decisions' })
+  const companion = companionRepository([], { adrDir: 'docs/adr' })
   writeWorkItem(companion, { id: 'SPIKE-20', tdd: 'no' })
   git(companion, 'add', '-A')
   commit(companion, 'docs(work-items): [SPIKE-20] spec')
@@ -321,13 +323,13 @@ function spikeInCompanion() {
 }
 
 describe('close of a SPIKE in a companion', () => {
-  it('signale un fichier du projet sous docs/decisions/ comme tout autre fichier de son diff net [FEAT-52 AC-26]', () => {
+  it('signale un fichier du projet sous docs/adr/ comme tout autre fichier de son diff net [FEAT-52 AC-26]', () => {
     const { configDir, project } = spikeInCompanion()
-    commitFiles(project, { 'docs/decisions/0001-choix.md': '# ADR du client\n', 'docs/guide.md': '# Guide\n' }, 'docs: notes')
+    commitFiles(project, { 'docs/adr/0001-choix.md': '# ADR du client\n', 'docs/guide.md': '# Guide\n' }, 'docs: notes')
     const run = inClient(project, configDir, 'close-check')
     assert.notEqual(run.status, 0, run.output)
     namedAsCode(run.output, 'docs/guide.md')
-    namedAsCode(run.output, 'docs/decisions/0001-choix.md')
+    namedAsCode(run.output, 'docs/adr/0001-choix.md')
   })
 
   it('accepte un SPIKE sans aucun commit dans le projet [FEAT-52 AC-26]', () => {

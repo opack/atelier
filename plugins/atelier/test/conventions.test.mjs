@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierBin, commit, git, makeRepository } from './helpers.mjs'
+import { atelierBin, makeRepository, runCli } from './helpers.mjs'
 
 // Branch and commit conventions declared in .claude/atelier.json (FEAT-47): `branchFormat` and
 // `commitFormat`, their defaults, `null`, the refused templates, and the names and subjects built
-// by `atelier conventions branch|commit`, and whether `atelier conventions reserves-id` says an
-// identifier is reserved.
+// by `atelier conventions branch|commit`.
 
 const DEFAULT_BRANCH = '<type>/<ID>-<slug>'
 const DEFAULT_COMMIT = '<prefix>(<scope>): [<ID>] <description>'
@@ -23,12 +22,8 @@ function configure(directory, conventions = {}) {
 
 // Runs atelier and keeps stdout and stderr apart: a built name or subject is read on stdout alone.
 function run(directory, ...cliArguments) {
-  const result = spawnSync(process.execPath, [atelierBin, ...cliArguments], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-  })
-  return { status: result.status, stdout: result.stdout ?? '', output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+  const result = runCli(directory, cliArguments)
+  return { status: result.status, stdout: result.stdout, output: result.output }
 }
 
 // The single line printed by a successful `atelier conventions …`.
@@ -205,55 +200,14 @@ describe('atelier conventions commit', () => {
   })
 })
 
-// Answer of `atelier conventions reserves-id`: true for « oui », false for « non » (first word printed).
-function reserves(directory, ...cliArguments) {
-  const result = run(directory, 'conventions', 'reserves-id', ...cliArguments)
-  assert.equal(result.status, 0, result.output)
-  assert.match(result.stdout, /^(oui|non)\b/, result.output)
-  return result.stdout.startsWith('oui')
-}
-
-describe('atelier conventions reserves-id', () => {
-  it('répond oui pour une branche qui porte l’identifiant, quel que soit le format de commit [FEAT-47 AC-17]', () => {
+describe('the usage of atelier conventions', () => {
+  it('une sous-commande hors branch et commit répond par l’usage, qui ne cite que branch et commit [FEAT-125 AC-11]', () => {
     const directory = makeRepository()
-    for (const commitFormat of [undefined, '<ID>: <description>', '<prefix>: <description>', null]) {
-      configure(directory, commitFormat === undefined ? {} : { commitFormat })
-      assert.equal(reserves(directory, 'FEAT-12', 'feature/FEAT-12-export'), true, String(commitFormat))
-    }
-  })
-
-  it('juge une branche sans identifiant d’après le format de commit [FEAT-47 AC-17]', () => {
-    const directory = makeRepository()
-    const cases = [[undefined, true], ['<ID>: <description>', true], ['<prefix>: <description>', false], [null, false]]
-    for (const [commitFormat, expected] of cases) {
-      configure(directory, commitFormat === undefined ? {} : { commitFormat })
-      assert.equal(reserves(directory, 'FEAT-12', 'wip'), expected, String(commitFormat))
-    }
-  })
-
-  it('répond non pour une branche où l’identifiant n’ouvre pas un segment, sans convention de commit [FEAT-47 AC-17]', () => {
-    const directory = makeRepository()
-    configure(directory, { commitFormat: null })
-    assert.equal(reserves(directory, 'FEAT-12', 'feature/export-FEAT-12'), false)
-  })
-
-  it('juge la branche courante sans branche donnée [FEAT-47 AC-17]', () => {
-    const directory = makeRepository()
-    configure(directory, { commitFormat: null })
-    git(directory, 'switch', '-q', '-c', 'wip')
-    assert.equal(reserves(directory, 'FEAT-12'), false)
-    git(directory, 'switch', '-q', '-c', 'feature/FEAT-12-export')
-    assert.equal(reserves(directory, 'FEAT-12'), true)
-  })
-
-  it('répond comme next-id compte : un sujet construit par conventions commit fait avancer le compteur si et seulement si oui [FEAT-47 AC-17]', () => {
-    for (const commitFormat of ['<ID>: <description>', '<prefix>: <description>']) {
-      const directory = makeRepository()
-      configure(directory, { commitFormat })
-      git(directory, 'switch', '-q', '-c', 'wip')
-      commit(directory, built(directory, 'commit', 'docs', 'work-items', 'FEAT-12', 'spec draft'))
-      const next = run(directory, 'next-id', 'FEAT').stdout.trim()
-      assert.equal(next === 'FEAT-13', reserves(directory, 'FEAT-12'), commitFormat)
-    }
+    const result = run(directory, 'conventions', 'inconnue')
+    assert.equal(result.status, 1, result.output)
+    assert.equal(result.stdout, '')
+    assert.match(result.output, /^Usage : atelier conventions /)
+    const cited = [...result.output.matchAll(/atelier conventions (\S+)/g)].map((match) => match[1])
+    assert.deepEqual(cited, ['branch', 'commit'], result.output)
   })
 })

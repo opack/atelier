@@ -2,13 +2,17 @@
 
 import { readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { codeLogArguments, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
-import { checkPlanValues, deliveredFiles, planProblems, sliceState } from '../slices.mjs'
+import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { epicPlanProblems } from '../epic-lots.mjs'
+import { isEpicHeader } from '../integration.mjs'
+import { parseRelations } from '../relations.mjs'
+import { checkPlanValues, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
-import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
-import { defaultBaseRef, defaultBranchName, requireActiveWorkItem } from './identifiers.mjs'
+import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
+import { defaultBaseRef, defaultBranchName, findWorkItemDirectory, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 
 // ---------- Code of the work item and of the slice ----------
@@ -24,10 +28,11 @@ export function slicePosition(workItem) {
 // of the default branch brought by a merge do not count, only the resolution of the merge does.
 // `fallbackDiffMerges` keeps the caller's former command without a ref to exclude. `baseRefs` are
 // the refs of the integration branch of the work item's EPIC (see integrationRefsOf), whose commits
-// brought by a merge do not count either.
-export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
+// brought by a merge do not count either. `to` ends the range for a past slice.
+export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = [], to = 'HEAD') {
   return gitPaths(projectRoot, codeLogArguments({
     from,
+    to,
     excludedRefs: refsToExclude(projectRoot, from, baseRefs),
     fallbackDiffMerges,
   }))
@@ -50,7 +55,9 @@ export function refsToExclude(projectRoot, from, baseRefs) {
 
 // Files delivered by the current slice, committed since its start: `slice_base`, or for the first
 // slice the merge base with the work item's base (see baseRefOf: the default branch, or the
-// integration branch of its EPIC); null (no check) without one. See deliveredFiles for what counts.
+// integration branch of its EPIC); null (no check) without one. See withoutAtelierWrites and
+// deliveredFiles for what counts; for a slice declared without code deliverable, the documents of the
+// work item's folder count too (see sliceDocumentFiles).
 // Throws when the integration branch cannot be resolved. `index` reuses an index of work items
 // already built.
 export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null) {
@@ -58,35 +65,92 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
   const baseRef = sliceBase ? null : baseRefOf(projectRoot, integration)
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
-  const workItemFolder = toProjectRelativePath(projectRoot, workItem.directory)
-  const files = codeFilesSince(projectRoot, base, null, integrationRefsOf(integration))
-  return deliveredFiles(files, { workItemFolder, testDriven, config })
+  const workItemFolder = projectDocumentPath(projectRoot, config, workItem.directory)
+  const commits = codeCommitsWithFilesSince(projectRoot, base, null, integrationRefsOf(integration))
+  const parentPlans = parentPlanPaths(projectRoot, config, workItem)
+  const kept = withoutAtelierWrites(commits, { workItemFolder, parentPlans, config })
+  const delivered = deliveredFiles(kept.flat(), { workItemFolder, testDriven, config })
+  if (!sliceIsDeclaredNoCode(config, workItem)) return delivered
+  return [...new Set([...delivered, ...sliceDocumentFiles(commits.map(({ files }) => files), { workItemFolder, config })])]
+}
+
+// The `plan.md` of the parent EPIC declared by the work item (`rel_parent`), relative to the project
+// root; empty without a parent that has a folder here, and in companion mode.
+function parentPlanPaths(projectRoot, config, workItem) {
+  return parseRelations(workItem.spec?.data).parent
+    .map((id) => findWorkItemDirectory(projectRoot, config, id))
+    .map((directory) => directory && projectDocumentPath(projectRoot, config, join(directory, FIXED_NAMES.plan)))
+    .filter(Boolean)
+}
+
+// Same log as codeFilesSince, fallback included, commit by commit: { hash, parents, subject, files }.
+export function codeCommitsWithFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
+  const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs), fallbackDiffMerges })
+    .map((argument) => (argument === '--format=' ? '--format=%x01%H%x09%P%x09%s' : argument))
+  return commitsWithFilesOfLog(gitRaw(projectRoot, logArguments))
+}
+
+// Whether the slice in progress is resumed (FEAT-77, see sliceResumed), for `status --json`: null
+// outside a signed work item or for an EPIC. The spec is read in the repository of the documents at
+// the start of the slice: the commit `slice_base` (in a companion, where `slice_base` is a commit of
+// the code repository, the companion commit that wrote it into the spec), else the commit that added
+// plan.md, else the creation of the spec (every entry counts). A start that cannot be read there
+// (unknown commit, not an ancestor of HEAD, git error) makes the slice resumed.
+export function resumedSliceFact(projectRoot, config, workItem) {
+  const data = workItem?.spec?.data
+  if (!data || specStatus(workItem.spec) !== 'signed' || isEpicHeader(data)) return null
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const specPath = join(workItem.directory, FIXED_NAMES.spec)
+  const relativePath = (name) => toProjectRelativePath(atelierRoot, join(workItem.directory, name))
+  try {
+    const start = sliceStartCommit(atelierRoot, config, data, relativePath)
+    if (start === '') return sliceResumed('', readFileSync(specPath, 'utf8'))
+    if (!start || !isAncestorOfHead(atelierRoot, start)) return true
+    return sliceResumed(committedFileText(atelierRoot, relativePath(FIXED_NAMES.spec), start) ?? '', readFileSync(specPath, 'utf8'))
+  } catch {
+    return true
+  }
+}
+
+// The commit of the repository of the documents where the slice starts, '' for the creation of the
+// spec, null when it cannot be found.
+function sliceStartCommit(atelierRoot, config, data, relativePath) {
+  const oldest = (gitArguments) => git(atelierRoot, gitArguments).split('\n').filter(Boolean).at(-1) ?? null
+  if (data.slice_base) {
+    if (config.mode !== 'companion') return data.slice_base
+    return oldest(['log', '--format=%H', '-S', `slice_base: ${data.slice_base}`, '--', relativePath(FIXED_NAMES.spec)])
+  }
+  return oldest(['log', '--diff-filter=A', '--format=%H', '--', relativePath(FIXED_NAMES.plan)]) ?? ''
 }
 
 // ---------- check-plan ----------
 
 // Checks the plan of the active work item (or the plan at `planPath`) against its spec before the
 // plan is committed. Exit code: 0 without problems, 2 with problems, 1 when the plan is missing.
-// On a plan without problems, writes the TDD of slice 1 into the spec (see checkPlanValues).
+// On a plan without problems, writes the TDD of slice 1 into the spec (see checkPlanValues);
+// the plan of an EPIC is checked on its « Lots » table (see epicPlanProblems), nothing is written.
 export function commandCheckPlan([planPath]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
-  if ((workItem.spec.data.type ?? '').toUpperCase() === 'EPIC') {
-    console.log(`${workItem.id} est un EPIC : ses lots n’ont pas de TDD, le plan n’est pas contrôlé.`)
-    return
-  }
   const ownPlan = join(workItem.directory, FIXED_NAMES.plan)
   const path = planPath ? resolve(process.cwd(), planPath) : ownPlan
   if (!statSync(path, { throwIfNoEntry: false })?.isFile()) {
     console.error(`Plan introuvable : ${planPath ?? FIXED_NAMES.plan}.`)
     process.exit(1)
   }
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const withPlan = { ...workItem, plan: readFileSync(path, 'utf8') }
-  const problems = planProblems(withPlan)
+  const isEpic = (workItem.spec.data.type ?? '').toUpperCase() === 'EPIC'
+  const problems = isEpic ? epicPlanProblems(withPlan.plan, vocabulary) : planProblems(withPlan)
   if (problems.length) {
     console.error(`Le plan de ${workItem.id} a des problèmes :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)
+  }
+  // The lots of an EPIC have no TDD: nothing to write.
+  if (isEpic) {
+    console.log('Plan sans problème.')
+    return
   }
   // Only the work item's own plan decides the TDD of slice 1: another file is checked, nothing more.
   if (path !== resolve(ownPlan)) {
@@ -96,6 +160,7 @@ export function commandCheckPlan([planPath]) {
   const values = checkPlanValues(withPlan)
   if (values.slice_tdd) {
     updateSpec(projectRoot, config, values)
+    // Shown text, in French whatever the language of the documents.
     console.log(`Plan sans problème. TDD de la tranche 1 : ${values.slice_tdd === 'yes' ? VOCABULARY.plan.yes : VOCABULARY.plan.no} (slice_tdd écrit dans la spec). Commite la spec avec le plan.`)
     return
   }

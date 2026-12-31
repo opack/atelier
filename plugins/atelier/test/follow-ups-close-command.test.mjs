@@ -120,6 +120,27 @@ describe('atelier close-follow-up : suite déjà fermée ou en cours', () => {
   })
 })
 
+describe('atelier close-follow-up : suite reprise par un chantier qui n’existe que sur sa branche', () => {
+  const citedOnItsBranch = (status) => makeWorkItemsRepository({
+    main: [done('FIX-22', '2026-11-20', '- F1 : relire les messages')],
+    branches: { 'feat/FEAT-9-x': [citing('FEAT-9', status, 'FIX-22/F1')], 'chore/tri': [] },
+    checkout: 'chore/tri',
+  })
+
+  it('ferme une suite que seul un chantier abandonné reprenait [FEAT-151 AC-15]', () => {
+    const directory = citedOnItsBranch('abandoned')
+    const before = reportOf(directory, 'FIX-22')
+    const result = closeRun(directory, ['FIX-22/F1', 'dismissed'], 'plus utile')
+
+    assert.equal(result.status, 0, result.output)
+    assert.equal(reportOf(directory, 'FIX-22'), insertedAfter(before, '- F1 : relire les messages\n', `  - écartée le ${today()} : plus utile\n`))
+  })
+
+  it('refuse une suite reprise par un brouillon, en donnant cet état et sa branche [FEAT-151 AC-15]', () => {
+    assertRefused(citedOnItsBranch('draft'), ['FIX-22/F1', 'dismissed'], 'inutile', [/FIX-22\/F1 est reprise par FEAT-9 \(brouillon\), sur feat\/FEAT-9-x/])
+  })
+})
+
 describe('atelier close-follow-up : refus', () => {
   it('refuse une référence mal formée ou inconnue [FEAT-67 AC-6]', () => {
     const directory = repository()

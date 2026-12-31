@@ -4,6 +4,7 @@ type: FEAT
 title: {{TITLE}}
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+supervision:         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch:              # rempli par `atelier use`, ne pas éditer à la main
 created_at: {{DATE}}
 signed_by:
@@ -21,7 +22,7 @@ Questions si manquant : quel problème utilisateur, observé où ? Que se passe-
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
 ## 3. Points techniques identifiés
-<!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
+<!-- Contraintes, dépendances ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Optionnel. -->
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
@@ -44,4 +45,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
 
 ## Amendements
-<!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+<!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->

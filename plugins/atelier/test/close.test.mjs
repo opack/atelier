@@ -5,7 +5,7 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { nextStep } from '../lib/next-step.mjs'
 import { reviewCodeFiles } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
-import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview } from './helpers.mjs'
 
 describe('close decision', () => {
   const reviewed = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -166,51 +166,33 @@ describe('close of a sliced chantier', () => {
   })
 
   it('en revue du chantier sans reviewed_commit, demande la revue du chantier [FEAT-7 AC-21]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', tdd: 'no', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', tdd: 'no', extra: { last_slice: '3' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /revue du chantier/i)
   })
 
   it('refuse la clôture quand le plan compte une tranche après last_slice [FEAT-7 AC-22]', () => {
-    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4]), header: { slice: 'chantier', last_slice: '3' } })
+    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4]), header: { slice: 'work-item', last_slice: '3' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /tranche 4 du plan non revue/i)
   })
 
-  it('clôture possible avec la revue du chantier à jour, et pour un chantier de l’ancien modèle revu [FEAT-7 AC-23]', () => {
-    const sliced = reviewedWorkItem({ header: { slice: 'chantier', last_slice: '3' } })
+  it('clôture possible avec la revue du chantier à jour [FEAT-7 AC-23]', () => {
+    const sliced = reviewedWorkItem({ header: { slice: 'work-item', last_slice: '3' } })
     const slicedResult = atelierRun(sliced, 'close-check')
     assert.equal(slicedResult.status, 0, slicedResult.output)
-    const legacy = makeSlicedRepository({ tdd: 'yes' })
-    commitFiles(legacy, { 'test/a.test.mjs': 'test\n' }, 'test: a')
-    const testsCommit = git(legacy, 'rev-parse', '--short', 'HEAD').trim()
-    commitFiles(legacy, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    setHeader(legacy, 'FEAT-20', { tests_commit: testsCommit, reviewed_commit: headOf(legacy) })
-    const legacyResult = atelierRun(legacy, 'close-check')
-    assert.equal(legacyResult.status, 0, legacyResult.output)
   })
 
   it('un SPIKE en TDD suit le cycle par tranche et sa clôture exige la revue du chantier [FEAT-7 AC-25]', () => {
     const spike = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40) }, { type: 'SPIKE' })
     assert.equal(sliceState(spike).model, 'sliced')
     assert.match(nextStep(spike), /^Tranche 2\/3 : .*\/atelier:write-tests/)
-    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes', header: { slice: 'chantier', last_slice: '3', tests_commit: 'abc1234' } })
+    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes', header: { slice: 'work-item', last_slice: '3', tests_commit: 'abc1234' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /revue du chantier/i)
-  })
-
-  it('un SPIKE en TDD de l’ancien modèle se clôt sans revue exigée [FEAT-7 AC-25]', () => {
-    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes' })
-    commitFiles(directory, { 'test/a.test.mjs': 'test\n' }, 'test: a')
-    const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
-    commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    commitFiles(directory, { 'src/a.mjs': null, 'test/a.test.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
-    setHeader(directory, 'SPIKE-20', { tests_commit: testsCommit })
-    const { status, output } = atelierRun(directory, 'close-check')
-    assert.equal(status, 0, output)
   })
 
   it('un SPIKE sans TDD reste hors tranches : pas de slice, pas de message de tranche, clôture sans revue [FEAT-7 AC-25]', () => {
@@ -225,7 +207,24 @@ describe('close of a sliced chantier', () => {
     assert.equal(summary.workItem.sliceCount, null)
     const closeResult = atelierRun(directory, 'close-check')
     assert.equal(closeResult.status, 0, closeResult.output)
+    writeReview(directory, 'SPIKE-20', ['chantier'])
     atelierOk(directory, 'set-reviewed')
     assert.equal(specData(directory, 'SPIKE-20').slice, undefined)
+  })
+})
+
+describe('close-check : aucune trace de relecture exigée', () => {
+  it('accepte la clôture d’un chantier signé sans aucune trace de relecture dans l’en-tête [FEAT-109 AC-17]', () => {
+    const directory = makeSlicedRepository({ tdd: 'no' })
+    commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
+    writeReview(directory, 'FEAT-20', ['chantier'])
+    git(directory, 'add', '-A')
+    git(directory, 'commit', '-q', '-m', 'docs(work-items): [FEAT-20] review')
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
+    const data = specData(directory, 'FEAT-20')
+    for (const field of ['spec_reviewed_at', 'tests_reviewed_at', 'overfit_checked_at', 'adrs_reviewed']) {
+      assert.equal(data[field], undefined, `${field} absent`)
+    }
+    atelierOk(directory, 'close-check')
   })
 })

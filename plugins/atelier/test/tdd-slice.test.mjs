@@ -29,23 +29,20 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
     assert.equal(testDrivenPhase(spike), 'none')
   })
 
-  it('sans slice_tdd, la phase suit le tdd du chantier et tests_commit, comme avant [FIX-20 AC-4]', () => {
+  it('sans slice_tdd, la phase suit le tdd du chantier et tests_commit [FIX-20 AC-4]', () => {
     const cases = [
       ['tranche non déclarée, TDD', slicedWorkItem({ slice: '2', slice_base: base }), 'writing-tests'],
       ['tranche non déclarée, tests figés', slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }), 'implementing'],
       ['tranche non déclarée, sans TDD', slicedWorkItem({ slice: '2', slice_base: base }, { tdd: 'no' }), 'none'],
       ['chantier sans plan', slicedWorkItem({}, { plan: null }), 'writing-tests'],
-      ['modèle legacy', slicedWorkItem({ tests_commit: 'abc1234' }, { plan: null }), 'implementing'],
-      ['modèle legacy sans TDD', slicedWorkItem({ reviewed_commit: base }, { plan: null, tdd: 'no' }), 'none'],
       ['tranche absente du plan', slicedWorkItem({ slice: '5', slice_base: base }), 'writing-tests'],
     ]
     for (const [label, workItem, phase] of cases) {
       assert.equal(testDrivenPhase(workItem), phase, label)
     }
-    assert.equal(sliceState(slicedWorkItem({ tests_commit: 'abc1234' }, { plan: null })).model, 'legacy')
   })
 
-  it('sans slice_tdd, l’enregistrement d’une revue et la clôture restent ceux d’avant [FIX-20 AC-4]', () => {
+  it('sans slice_tdd, l’enregistrement d’une revue et la clôture suivent le tdd du chantier [FIX-20 AC-4]', () => {
     const sliceOne = slicedWorkItem({ slice: '1', tests_commit: 'abc1234' }, { plan: planOf([1, 2]) })
     const update = setReviewedUpdate(sliceOne, base)
     assert.equal(update.values.slice, '2')
@@ -54,8 +51,8 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
     const writing = slicedWorkItem({ slice: '2', slice_base: base })
     const refusal = setReviewedRefusal({ workItem: writing, uncommittedCode: [], specUncommitted: false, changedTests: [] })
     assert.match(refusal, /pas figés/)
-    const legacy = slicedWorkItem({ reviewed_commit: base }, { plan: null })
-    const problems = closeProblems({ workItem: legacy, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null })
+    const withoutPlan = slicedWorkItem({ reviewed_commit: base }, { plan: null })
+    const problems = closeProblems({ workItem: withoutPlan, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null })
     assert.ok(problems.some((problem) => /pas figés/.test(problem)), problems.join('\n'))
   })
 
@@ -68,7 +65,7 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
   })
 
   it('après une dernière tranche « TDD : non », la revue du chantier ne réclame pas de tests figés [FIX-20 AC-7]', () => {
-    const workItem = slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: base })
+    const workItem = slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: base })
     assert.equal(testDrivenPhase(workItem), 'none')
     assert.match(nextStep(workItem, 'none'), /^Revue du chantier : faire relire l.ensemble : \/atelier:review/)
     const refusal = setReviewedRefusal({ workItem, uncommittedCode: [], specUncommitted: false, changedTests: [] })
@@ -130,6 +127,7 @@ describe('slice TDD across transitions and commands', () => {
 
   it('set-tdd est refusé si les tests de la tranche sont figés, ou si une réouverture est en attente [FIX-20 AC-9]', () => {
     const frozen = atSliceTwo().directory
+    atelierOk(frozen, 'record-review', 'test-reviewer')
     commitFiles(frozen, { 'test/two.test.mjs': 'test 2\n' }, 'test: two')
     atelierOk(frozen, 'freeze-tests')
     commitSpec(frozen)
@@ -150,7 +148,6 @@ describe('slice TDD across transitions and commands', () => {
   it('un chantier repassé en tdd: no après le gel, sans TDD de tranche, n’a plus de tests figés [FIX-20 AC-4]', () => {
     for (const workItem of [
       slicedWorkItem({ slice: '1', tests_commit: 'abc1234' }, { plan: null, tdd: 'no' }),
-      slicedWorkItem({ tests_commit: 'abc1234' }, { plan: null, tdd: 'no' }),
       slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { tdd: 'no' }),
     ]) {
       assert.equal(testDrivenPhase(workItem), 'none', JSON.stringify(workItem.spec.data))
@@ -184,6 +181,7 @@ describe('slice TDD across transitions and commands', () => {
 
   it('en tranche TDD, un gel sans test dans le dernier commit indique comment déclarer la tranche sans TDD [FIX-20 AC-10]', () => {
     const { directory } = atSliceTwo()
+    atelierOk(directory, 'record-review', 'test-reviewer')
     commitFiles(directory, { 'site/page.md': 'texte\n' }, 'docs: page')
     const { status, output } = atelierRun(directory, 'freeze-tests')
     assert.notEqual(status, 0)
@@ -194,16 +192,17 @@ describe('slice TDD across transitions and commands', () => {
 
   it('en revue d’ensemble après une dernière tranche sans TDD, les tests se rouvrent puis se regèlent ; set-reviewed avait vidé slice_tdd [FIX-20 AC-15]', () => {
     const last = setReviewedUpdate(slicedWorkItem({ slice: '3', slice_base: base, slice_tdd: 'no' }, { plan: planWithSecond('oui') }), base)
-    assert.equal(last.values.slice, 'chantier')
+    assert.equal(last.values.slice, 'work-item')
     assert.equal(last.values.slice_tdd, '')
-    assert.equal(reopenTestsRefusal(slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: base })), null)
+    assert.equal(reopenTestsRefusal(slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: base })), null)
 
     const { directory } = atSliceTwo()
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3' })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3' })
     assert.equal(phaseOf(directory), 'none')
     atelierOk(directory, 'reopen-tests', 'cas', 'oublié')
     commitSpec(directory)
     assert.equal(phaseOf(directory), 'writing-tests')
+    atelierOk(directory, 'record-review', 'test-reviewer')
     commitFiles(directory, { 'test/forgotten.test.mjs': 'cas oublié\n' }, 'test: forgotten case')
     atelierOk(directory, 'freeze-tests')
     commitSpec(directory)
@@ -215,7 +214,7 @@ describe('slice TDD of a chantier without TDD, and of a plan with a single slice
   const base = 'a'.repeat(40)
 
   it('en revue d’ensemble d’un chantier tdd: no, des tests figés par une tranche TDD restent figés [FIX-20 AC-15]', () => {
-    const workItem = slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: base, tests_commit: 'abc1234' }, { tdd: 'no' })
+    const workItem = slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: base, tests_commit: 'abc1234' }, { tdd: 'no' })
     assert.equal(testDrivenPhase(workItem), 'implementing')
     assert.equal(decide({ workItem, relativePath: 'test/one.test.mjs' }).allowed, false)
   })
@@ -223,13 +222,13 @@ describe('slice TDD of a chantier without TDD, and of a plan with a single slice
   it('en revue d’ensemble d’un chantier tdd: no, reopen-tests est accepté si une tranche a figé des tests, refusé sinon [FIX-20 AC-15]', () => {
     const frozen = atSliceTwo({ tdd: 'no' }).directory
     setHeader(frozen, 'FEAT-20', { slice: '3', slice_tdd: 'yes', tests_commit: 'abc1234' })
-    setHeader(frozen, 'FEAT-20', { slice: 'chantier', last_slice: '3', slice_tdd: '', tests_commit: '' })
+    setHeader(frozen, 'FEAT-20', { slice: 'work-item', last_slice: '3', slice_tdd: '', tests_commit: '' })
     atelierOk(frozen, 'reopen-tests', 'cas', 'oublié')
     commitSpec(frozen)
     assert.equal(phaseOf(frozen), 'writing-tests')
 
     const never = atSliceTwo({ tdd: 'no' }).directory
-    setHeader(never, 'FEAT-20', { slice: 'chantier', last_slice: '3' })
+    setHeader(never, 'FEAT-20', { slice: 'work-item', last_slice: '3' })
     const refused = atelierRun(never, 'reopen-tests', 'cas', 'oublié')
     assert.notEqual(refused.status, 0)
     assert.match(refused.output, /ne suit pas le TDD/)
@@ -252,5 +251,24 @@ describe('first slice without TDD, before any review', () => {
     assert.deepEqual(sliceState(sliceOne), { model: 'sliced', slice: 1, sliceCount: 2 })
     assert.equal(testDrivenPhase(sliceOne), 'none')
     assert.equal(setReviewedUpdate(sliceOne, 'a'.repeat(40)).values.slice, '2')
+  })
+})
+
+describe('reopening of the tests marked as decided by the AI (reopen-tests --ai)', () => {
+  it('reopen-tests --ai écrit une réouverture marquée (Claude), que le regel traite comme toute réouverture [FEAT-77 AC-12]', () => {
+    const { directory } = atSliceTwo()
+    atelierOk(directory, 'record-review', 'test-reviewer')
+    commitFiles(directory, { 'test/two.test.mjs': 'test deux\n' }, 'test: two')
+    atelierOk(directory, 'freeze-tests')
+    commitSpec(directory)
+    atelierOk(directory, 'reopen-tests', '--ai', 'RD3', 'cas oublié')
+    commitSpec(directory)
+    const entries = parseAmendments(specFileText(directory, 'FEAT-20')).entries
+    assert.match(entries.at(-1), /^- \d{4}-\d{2}-\d{2} : tests rouverts \(gel quitté : [0-9a-f]+\) \(Claude\) : RD3 cas oublié$/)
+    assert.ok(!specData(directory, 'FEAT-20').tests_commit)
+    atelierOk(directory, 'record-review', 'test-reviewer')
+    commitFiles(directory, { 'test/three.test.mjs': 'cas oublié\n' }, 'test: forgotten case')
+    atelierOk(directory, 'freeze-tests')
+    assert.match(parseAmendments(specFileText(directory, 'FEAT-20')).entries.at(-1), /tests regelés/)
   })
 })

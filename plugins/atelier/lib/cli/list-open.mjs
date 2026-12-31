@@ -42,7 +42,7 @@ const EXPLORER_WAIT_MS = 1500
 
 // Launches the explorer detached and resolves { error } when it cannot be launched,
 // { code } when it ended within the wait, or {} when still running (then released).
-function launch(command, path) {
+export function launch(command, path) {
   return new Promise((resolvePromise) => {
     const child = spawn(command, [path], { detached: true, stdio: 'ignore', shell: false })
     let timer = null

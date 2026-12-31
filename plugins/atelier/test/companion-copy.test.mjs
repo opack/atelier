@@ -7,6 +7,7 @@ import { commit, git, makeRepository, pointTo, temporaryDirectory, writeWorkItem
 import {
   clientWithDecoys, companionRepository, configDirectory, excludeFileOf, hookIn, inClient, statusOf, writeRegistry,
 } from './helpers-companion.mjs'
+import { clientWithCompanionInside, PLACES, worktreeOf } from './helpers-companion.mjs'
 
 // The working copy of a project with a companion (FEAT-52, slice 4): `atelier companion setup`, and the
 // exclusion of `.atelier/` laid before any creation of the folder, from a worktree too.
@@ -241,5 +242,87 @@ describe('creating .atelier/ with a companion', () => {
       assert.equal(readOrNull(excludeFileOf(project)), before, name)
     }
     assert.equal(existsSync(join(project, '.atelier')), true)
+  })
+})
+
+describe('atelier companion setup with a companion inside the project', () => {
+  it('configure la copie dont l’arbre contient le compagnon sans l’ajouter aux dossiers additionnels [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, project } = clientWithCompanionInside({ relativePath: place })
+      writeLocalSettings(project, { model: 'opus', permissions: { allow: ['Bash(npm test)'] } })
+      const run = setup(project, configDir)
+      assert.equal(run.status, 0, `${place} : ${run.output}`)
+      assert.deepEqual(readLocalSettings(project), { model: 'opus', permissions: { allow: ['Bash(npm test)'] } }, place)
+      assert.doesNotMatch(run.output, /ajouté aux dossiers additionnels/, place)
+      assert.equal(exclusionLines(project, '.atelier/').length, 1, `${place} : .atelier/ exclu`)
+      assert.equal(gitStatus(project), '', place)
+      assert.equal(statusOf(project, configDir).copyConfigured, true, place)
+    }
+  })
+
+  it('sans réglages locaux, n’en crée pas pour un compagnon de l’arbre [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, project } = clientWithCompanionInside({ relativePath: place })
+      const run = setup(project, configDir)
+      assert.equal(run.status, 0, `${place} : ${run.output}`)
+      assert.equal(existsSync(settingsPathOf(project)), false, place)
+      assert.equal(exclusionLines(project, '.atelier/').length, 1, place)
+      assert.equal(setup(project, configDir).status, 0, `${place} : relancée`)
+      assert.equal(exclusionLines(project, '.atelier/').length, 1, `${place} : relancée`)
+    }
+  })
+
+  it('ne refuse pas des réglages locaux versionnés, sans les toucher, et compte la copie configurée [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, project } = clientWithCompanionInside({ relativePath: place })
+      writeLocalSettings(project, { permissions: { allow: ['Bash(npm test)'] } })
+      git(project, 'add', '.claude/settings.local.json')
+      commit(project, 'chore: réglages partagés')
+      const settingsBefore = readOrNull(settingsPathOf(project))
+      const run = setup(project, configDir)
+      assert.equal(run.status, 0, `${place} : ${run.output}`)
+      assert.doesNotMatch(run.output, /versionné|add-dir/, place)
+      assert.equal(readOrNull(settingsPathOf(project)), settingsBefore, place)
+      assert.equal(exclusionLines(project, '.atelier/').length, 1, place)
+      assert.equal(gitStatus(project), '', place)
+      assert.equal(statusOf(project, configDir).copyConfigured, true, place)
+    }
+  })
+
+  it('configure un worktree lié avec le compagnon de la copie principale dans ses dossiers additionnels [FEAT-111 AC-8]', () => {
+    const { configDir, companion, project } = clientWithCompanionInside()
+    const worktree = worktreeOf(project)
+    assert.equal(statusOf(worktree, configDir).copyConfigured, false, 'worktree neuf')
+    const run = setup(worktree, configDir)
+    assert.equal(run.status, 0, run.output)
+    assert.deepEqual(readLocalSettings(worktree), { permissions: { additionalDirectories: [companion] } })
+    assert.equal(existsSync(settingsPathOf(project)), false, 'la copie principale n’est pas touchée')
+    assert.equal(gitStatus(worktree), '')
+    assert.equal(statusOf(worktree, configDir).copyConfigured, true)
+  })
+
+  it('n’exclut pas des réglages locaux versionnés et ne les annonce pas exclus de git, pour un compagnon de l’arbre [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, project } = clientWithCompanionInside({ relativePath: place })
+      writeLocalSettings(project, { permissions: { allow: ['Bash(npm test)'] } })
+      git(project, 'add', '.claude/settings.local.json')
+      commit(project, 'chore: réglages partagés')
+      const run = setup(project, configDir)
+      assert.equal(run.status, 0, `${place} : ${run.output}`)
+      assert.equal(exclusionLines(project, '.claude/settings.local.json').length, 0, place)
+      assert.doesNotMatch(readOrNull(excludeFileOf(project)) ?? '', /settings\.local\.json/, place)
+      assert.doesNotMatch(run.output, /settings\.local\.json/, place)
+    }
+  })
+
+  it('sans réglages locaux, n’exclut ni n’annonce `.claude/settings.local.json` pour un compagnon de l’arbre [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, project } = clientWithCompanionInside({ relativePath: place })
+      const run = setup(project, configDir)
+      assert.equal(run.status, 0, `${place} : ${run.output}`)
+      assert.doesNotMatch(readOrNull(excludeFileOf(project)) ?? '', /settings\.local\.json/, place)
+      assert.doesNotMatch(run.output, /settings\.local\.json/, place)
+      assert.equal(exclusionLines(project, '.atelier/').length, 1, place)
+    }
   })
 })

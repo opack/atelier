@@ -1,15 +1,11 @@
 // Follow-ups of a report (« Suites » section): reading the F<n> items and their closing lines, inserting
-// a closing line, and the state of a follow-up given the work items that cite it. Pure functions: no access to the disk.
+// a closing line, and the state of a follow-up given the work items that cite it (ADR 0077). Pure functions: no
+// access to the disk.
 
-import { escapeRegExp, hasUnclosedCodeBlock, hasUnclosedComment, visibleLines, FIXED_NAMES } from './common.mjs'
+import { escapeRegExp, isRealDate, unclosedBlockProblems, visibleLines, FIXED_NAMES } from './common.mjs'
+import { TEXTS } from './overview-page-texts.mjs'
 import { RELATION_FIELDS } from './relations.mjs'
-import { VOCABULARY } from './vocabulary.mjs'
-
-const FOLLOW_UPS = VOCABULARY.followUps
-
-const SECTION_TITLE = new RegExp(`^(?:\\d+\\.?\\s+)?${escapeRegExp(FOLLOW_UPS.section)}$`)
-
-const DEBT_AND_FOLLOW_UPS_TITLE = new RegExp(`^(?:\\d+\\.?\\s+)?${escapeRegExp(FOLLOW_UPS.debtAndFollowUps)}$`)
+import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // The one list marker shared by every form of a line of the section: `-`, `*`, `+`, `1.` or `1)`.
 const MARKER = '(?:[-*+]|\\d+[.)])'
@@ -18,20 +14,25 @@ const ITEM_PREFIX = new RegExp(`^\\s*${MARKER}\\s+`)
 const TOP_ITEM = new RegExp(`^ {0,1}${MARKER}\\s+(.*\\S)\\s*$`)
 const SUB_ITEM = new RegExp(`^\\s+${MARKER}\\s+(.*\\S)\\s*$`)
 
-const KIND_BY_KEYWORD = new Map(Object.entries(FOLLOW_UPS.closures).map(([kind, keyword]) => [keyword, kind]))
-const KEYWORDS = [...KIND_BY_KEYWORD.keys()].map(escapeRegExp).join('|')
-
-const CLOSURE_START = new RegExp(`^(${KEYWORDS})(?![\\p{L}\\d])`, 'iu')
 // A line written like a follow-up (« F2 : texte ») but without list marker.
 const MISPLACED_ITEM = /^F\d+\s*:/
 
-const DATE_MARKER = escapeRegExp(FOLLOW_UPS.dateMarker)
-const CLOSURE = new RegExp(`^(${KEYWORDS})\\s+${DATE_MARKER}\\s+(\\d{4}-\\d{2}-\\d{2})\\s*:\\s*(\\S.*)$`, 'iu')
-
-function isRealDate(date) {
-  const parsed = new Date(`${date}T00:00:00Z`)
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
-}
+// What is read with a vocabulary in a report: the titles of the follow-ups section and of the old
+// « Dette et suites » section, the closing keywords (and the kind each one means), the start of a
+// closing line and a whole closing line. No `\b` after a keyword, which may end with any character.
+const termsOf = perVocabulary((vocabulary) => {
+  const { section, debtAndFollowUps, closures, dateMarker } = vocabulary.followUps
+  const titlePattern = (title) => new RegExp(`^(?:\\d+\\.?\\s+)?${escapeRegExp(title)}$`)
+  const kindByKeyword = new Map(Object.entries(closures).map(([kind, keyword]) => [keyword, kind]))
+  const keywords = [...kindByKeyword.keys()].map(escapeRegExp).join('|')
+  return {
+    sectionTitle: titlePattern(section),
+    debtAndFollowUpsTitle: titlePattern(debtAndFollowUps),
+    kindByKeyword,
+    closureStart: new RegExp(`^(${keywords})(?![\\p{L}\\d])`, 'iu'),
+    closure: new RegExp(`^(${keywords})\\s+${escapeRegExp(dateMarker)}\\s+(\\d{4}-\\d{2}-\\d{2})\\s*:\\s*(\\S.*)$`, 'iu'),
+  }
+})
 
 // Reads the « Suites » section of a report: { found (level-2 section present), debtAndFollowUps (the
 // old « Dette et suites » section is present), followUps (the F<n> items of the section, numbered or
@@ -41,7 +42,10 @@ function isRealDate(date) {
 // A sub-item « écartée le AAAA-MM-JJ : raison » or « faite le AAAA-MM-JJ : constat » closes the follow-up;
 // one that starts with a closing keyword but is malformed (no date, invalid date, no text) closes nothing
 // and is listed in `malformedClosures`. Other sub-items are the `details`.
-export function readFollowUpsSection(reportText) {
+// The titles and keywords are those of `vocabulary`, the language of the report.
+export function readFollowUpsSection(reportText, vocabulary = VOCABULARY) {
+  const { none } = vocabulary.followUps
+  const { sectionTitle, debtAndFollowUpsTitle, kindByKeyword, closureStart, closure: closureLine } = termsOf(vocabulary)
   const result = { found: false, debtAndFollowUps: false, followUps: [], strayItems: [], looseLines: [], hasNone: false }
   let inSection = false
   let current = null
@@ -51,9 +55,9 @@ export function readFollowUpsSection(reportText) {
   for (const [index, line] of visibleLines(reportText).entries()) {
     const heading = /^ {0,3}##(?!#)\s+(.*?)\s*$/.exec(line)
     if (heading) {
-      inSection = SECTION_TITLE.test(heading[1])
+      inSection = sectionTitle.test(heading[1])
       result.found ||= inSection
-      result.debtAndFollowUps ||= DEBT_AND_FOLLOW_UPS_TITLE.test(heading[1])
+      result.debtAndFollowUps ||= debtAndFollowUpsTitle.test(heading[1])
       current = null
       listOpen = false
       afterItem = false
@@ -91,7 +95,7 @@ export function readFollowUpsSection(reportText) {
     if (top) {
       // A top-level list item that is not an F<n> cuts the current follow-up; a closing line without
       // indentation is kept as malformed on the previous one, without closing it.
-      if (current && CLOSURE_START.test(top[1])) {
+      if (current && closureStart.test(top[1])) {
         current.malformedClosures.push(top[1])
       }
       result.strayItems.push(top[1])
@@ -101,10 +105,10 @@ export function readFollowUpsSection(reportText) {
     }
     const sub = SUB_ITEM.exec(line)
     if (!sub) {
-      result.hasNone ||= line.trim() === FOLLOW_UPS.none
+      result.hasNone ||= line.trim() === none
       // A continuation line cannot be a follow-up or a closing line written without list marker.
-      const misplaced = MISPLACED_ITEM.test(line.trim()) || CLOSURE_START.test(line.trim())
-      if ((!afterItem || misplaced) && line.trim() !== FOLLOW_UPS.none) {
+      const misplaced = MISPLACED_ITEM.test(line.trim()) || closureStart.test(line.trim())
+      if ((!afterItem || misplaced) && line.trim() !== none) {
         result.looseLines.push(line.trim())
       }
       afterItem = afterItem && listOpen && !misplaced
@@ -131,13 +135,13 @@ export function readFollowUpsSection(reportText) {
       subSeen = true
     }
     const content = sub[1]
-    if (!CLOSURE_START.test(content)) {
+    if (!closureStart.test(content)) {
       current.details.push(content)
       continue
     }
-    const closure = CLOSURE.exec(content)
+    const closure = closureLine.exec(content)
     if (closure && isRealDate(closure[2])) {
-      current.closure ??= { kind: KIND_BY_KEYWORD.get(closure[1].toLowerCase()), date: closure[2], text: closure[3].trim() }
+      current.closure ??= { kind: kindByKeyword.get(closure[1].toLowerCase()), date: closure[2], text: closure[3].trim() }
     } else {
       current.malformedClosures.push(content)
     }
@@ -146,8 +150,8 @@ export function readFollowUpsSection(reportText) {
 }
 
 // The follow-ups of a report: the `followUps` of its « Suites » section.
-export function parseFollowUps(reportText) {
-  return readFollowUpsSection(reportText).followUps
+export function parseFollowUps(reportText, vocabulary = VOCABULARY) {
+  return readFollowUpsSection(reportText, vocabulary).followUps
 }
 
 const projection = ({ followUps, strayItems, looseLines, hasNone }) => JSON.stringify({
@@ -161,11 +165,13 @@ const projection = ({ followUps, strayItems, looseLines, hasNone }) => JSON.stri
 // the last line of the follow-up, by position in the raw text (no other byte changes). The result is read
 // back and refused unless it closes exactly that follow-up with that text and changes nothing else.
 // Returns { report, line (the closing line written, without indentation or marker) } or { error }.
-export function closeFollowUp(reportText, id, { kind, date, text }) {
-  const keyword = Object.hasOwn(FOLLOW_UPS.closures, kind) ? FOLLOW_UPS.closures[kind] : undefined
+// The line is written with the keywords of `vocabulary`, the language of the report.
+export function closeFollowUp(reportText, id, { kind, date, text }, vocabulary = VOCABULARY) {
+  const { closures, dateMarker, section } = vocabulary.followUps
+  const keyword = Object.hasOwn(closures, kind) ? closures[kind] : undefined
   const cleaned = String(text ?? '').trim()
   if (!keyword) {
-    return { error: `genre de fermeture inconnu « ${kind} » (attendu ${Object.keys(FOLLOW_UPS.closures).join(' ou ')}).` }
+    return { error: `genre de fermeture inconnu « ${kind} » (attendu ${Object.keys(closures).join(' ou ')}).` }
   }
   if (!isRealDate(date)) {
     return { error: `date « ${date} » invalide (attendu AAAA-MM-JJ).` }
@@ -173,12 +179,12 @@ export function closeFollowUp(reportText, id, { kind, date, text }) {
   if (!cleaned) {
     return { error: 'texte de fermeture vide.' }
   }
-  const before = readFollowUpsSection(reportText)
+  const before = readFollowUpsSection(reportText, vocabulary)
   const target = before.followUps.find((followUp) => followUp.id === id)
   if (!target) {
-    return { error: `suite ${id} introuvable dans la section « ${FOLLOW_UPS.section} ».` }
+    return { error: `suite ${id} introuvable dans la section « ${section} ».` }
   }
-  const line = `${keyword} ${FOLLOW_UPS.dateMarker} ${date} : ${cleaned}`
+  const line = `${keyword} ${dateMarker} ${date} : ${cleaned}`
   const newLine = `${target.subIndent}- ${line}`
   // Offset of the end of the target's last line, whose terminator the new line takes.
   let end = -1
@@ -199,15 +205,35 @@ export function closeFollowUp(reportText, id, { kind, date, text }) {
   }
   const expected = structuredClone(before)
   expected.followUps.find((followUp) => followUp.id === id).closure = { kind, date, text: cleaned.normalize('NFC') }
-  const after = readFollowUpsSection(report)
+  const after = readFollowUpsSection(report, vocabulary)
   if (projection(after) !== projection(expected)) {
     return { error: `le texte de fermeture changerait la lecture du bilan (retour à la ligne, titre ou suite dans le texte ?) : ${id} non fermée.` }
   }
   return { report, line }
 }
 
+// The states a citing work item gives to a follow-up, from the least advanced to the most.
+const CITER_STATES = ['draft', 'signed', 'blocked', 'ready', 'in-progress', 'done', 'delivered']
+
+// A work item in one of these states is over elsewhere than in the tree where the follow-ups are judged.
+const OVER_ELSEWHERE = ['done', 'delivered']
+
+// The French word of a state of a follow-up: the label of the page, in lower case.
+const stateWord = (state) => TEXTS.followUps.states[state].toLowerCase()
+
+// A citer with its state and where it lives: « FEAT-9 (brouillon), sur feat/FEAT-9-x ». Without another
+// branch it is « ici », except once over: it is so elsewhere, and no place is written.
+function citerText({ id, state, branches }) {
+  const here = OVER_ELSEWHERE.includes(state) ? '' : ', ici'
+  const place = branches.length ? `, sur ${branches.join(', ')}` : here
+
+  return `${id} (${stateWord(state)})${place}`
+}
+
+const citersText = (by) => by.map(citerText).join(' ; ')
+
 // Why a follow-up cannot be closed by hand, in French, or null when it is open. `followUp`: { id (the
-// reference <ID>/F<n>), closure }; `citing`: [{ id, status, branches, doneAt }] (see followUpState).
+// reference <ID>/F<n>), closure }; `citing`: [{ id, status, state, branches, doneAt }] (see followUpState).
 export function closeRefusal(followUp, citing) {
   const { state, by } = followUpState(followUp, citing)
   if (state === 'open') {
@@ -215,49 +241,49 @@ export function closeRefusal(followUp, citing) {
   }
   if (followUp.closure) {
     const { kind, date } = followUp.closure
-    return `${followUp.id} est déjà fermée : ${FOLLOW_UPS.closures[kind]} ${FOLLOW_UPS.dateMarker} ${date}.`
+    const { closures, dateMarker } = VOCABULARY.followUps
+    return `${followUp.id} est déjà fermée : ${closures[kind]} ${dateMarker} ${date}.`
   }
   if (state === 'closed') {
     const closer = citing.find((item) => item.status === 'done')
     return `${followUp.id} est déjà fermée par ${closer.id} (done le ${closer.doneAt}).`
   }
-  const names = by.map(({ id, branches }) => `${id} (${branches.length ? branches.join(', ') : 'ici'})`).join(', ')
   const [these, its] = by.length > 1 ? ['ces chantiers', 'leur'] : ['ce chantier', 'son']
-  return `${followUp.id} est en cours : citée par ${names}. Abandonne ${these} ou retire la référence de ${its} ${RELATION_FIELDS.origin} pour l’écarter.`
+  const remedy = OVER_ELSEWHERE.includes(state)
+    ? 'Elle se fermera à la fusion ou à la mise à jour de la branche.'
+    : `Abandonne ${these} ou retire la référence de ${its} ${RELATION_FIELDS.origin} pour l’écarter.`
+
+  return `${followUp.id} est reprise par ${citersText(by)}. ${remedy}`
 }
 
 // Why a report cannot close its work item, as a list (null: no report). Pure: the caller prefixes the
-// problems with the file name.
-export function reportCloseProblems(reportText) {
-  const title = FOLLOW_UPS.section
+// problems with the file name. The report is read in the language of `vocabulary`, whose titles and
+// keywords the messages cite.
+export function reportCloseProblems(reportText, vocabulary = VOCABULARY) {
+  const { section: title, debtAndFollowUps, assumedDebt, closures, dateMarker, none } = vocabulary.followUps
+  const { closureStart } = termsOf(vocabulary)
   if (reportText === null || reportText === undefined) {
     return [`bilan absent : écris-le (${FIXED_NAMES.report}), avec une section « ${title} ».`]
   }
-  const problems = []
-  if (hasUnclosedComment(reportText)) {
-    problems.push('commentaire HTML non refermé (`<!--` sans `-->`) : il masque la fin du bilan.')
-  }
-  if (hasUnclosedCodeBlock(reportText)) {
-    problems.push('bloc de code non refermé (``` ou ~~~ sans fermeture) : il masque la fin du bilan.')
-  }
-  const section = readFollowUpsSection(reportText)
+  const problems = unclosedBlockProblems(reportText, 'la fin du bilan')
+  const section = readFollowUpsSection(reportText, vocabulary)
   if (section.debtAndFollowUps) {
-    problems.push(`section « ${FOLLOW_UPS.debtAndFollowUps} » à répartir entre « ${FOLLOW_UPS.assumedDebt} » et « ${title} ».`)
+    problems.push(`section « ${debtAndFollowUps} » à répartir entre « ${assumedDebt} » et « ${title} ».`)
   }
   if (!section.found) {
-    problems.push(`section « ${title} » absente : ajoute-la (« ${FOLLOW_UPS.none} » s’il n’y en a pas).`)
+    problems.push(`section « ${title} » absente : ajoute-la (« ${none} » s’il n’y en a pas).`)
     return problems
   }
   section.strayItems.forEach((text) => problems.push(`« ${title} » : l’élément « ${text} » n’a pas d’identifiant F<n> en tête (« - F1 : texte »).`))
   section.looseLines.forEach((text) => {
-    if (MISPLACED_ITEM.test(text) || CLOSURE_START.test(text)) {
-      problems.push(`« ${title} » : ligne « ${text} » sans marqueur de liste : une suite s’écrit « - F2 : texte », une fermeture « - ${FOLLOW_UPS.closures.done} ${FOLLOW_UPS.dateMarker} AAAA-MM-JJ : constat » en sous-élément ; sinon reformule.`)
+    if (MISPLACED_ITEM.test(text) || closureStart.test(text)) {
+      problems.push(`« ${title} » : ligne « ${text} » sans marqueur de liste : une suite s’écrit « - F2 : texte », une fermeture « - ${closures.done} ${dateMarker} AAAA-MM-JJ : constat » en sous-élément ; sinon reformule.`)
     } else {
       problems.push(`« ${title} » : la ligne « ${text} » n’est ni un élément de liste, ni un sous-élément d’une suite, ni la suite d’une ligne précédente.`)
     }
   })
   section.followUps.forEach(({ id, malformedClosures }) => malformedClosures.forEach((text) => {
-    problems.push(`« ${title} » : ${id} : fermeture mal formée « ${text} » (attendu : ${Object.values(FOLLOW_UPS.closures).map((keyword) => `« ${keyword} ${FOLLOW_UPS.dateMarker} AAAA-MM-JJ : texte »`).join(' ou ')}).`)
+    problems.push(`« ${title} » : ${id} : fermeture mal formée « ${text} » (attendu : ${Object.values(closures).map((keyword) => `« ${keyword} ${dateMarker} AAAA-MM-JJ : texte »`).join(' ou ')}).`)
   }))
   const seen = new Set()
   const numbers = []
@@ -281,41 +307,46 @@ export function reportCloseProblems(reportText) {
   }
   const hasItems = section.followUps.length > 0 || section.strayItems.length > 0
   if (section.hasNone && hasItems) {
-    problems.push(`« ${title} » : « ${FOLLOW_UPS.none} » à côté de suites ; garde l’un ou l’autre.`)
+    problems.push(`« ${title} » : « ${none} » à côté de suites ; garde l’un ou l’autre.`)
   } else if (!section.hasNone && !hasItems) {
-    problems.push(`« ${title} » : section vide ; liste les suites (« - F1 : texte ») ou écris « ${FOLLOW_UPS.none} ».`)
+    problems.push(`« ${title} » : section vide ; liste les suites (« - F1 : texte ») ou écris « ${none} ».`)
   }
   return problems
 }
 
 // State of a follow-up: `closed` by a closing line, else by a citing work item done in the current tree;
-// `in-progress` when a citing work item is neither done nor abandoned (status null: only on other
-// branches), all listed in `by`; otherwise `open`. `citing` items: { id, status, branches }.
+// otherwise the most advanced state of the citing work items that resume it, all listed in `by`, or
+// `open` when none does. An abandoned work item resumes nothing, nor does one without state (no shown
+// version). `citing` items: { id, status (in the tree where the follow-ups are judged), state (the one of
+// the overview), branches }.
 export function followUpState(followUp, citing) {
   if (followUp.closure || citing.some((item) => item.status === 'done')) {
     return { state: 'closed', by: [] }
   }
   const by = citing
-    .filter((item) => item.status !== 'abandoned')
-    .map((item) => ({ id: item.id, branches: item.branches }))
-  return by.length ? { state: 'in-progress', by } : { state: 'open', by: [] }
+    .filter(({ state }) => CITER_STATES.includes(state))
+    .map(({ id, state, branches }) => ({ id, state, branches }))
+  const mostAdvanced = CITER_STATES.findLast((state) => by.some((citer) => citer.state === state))
+
+  return { state: mostAdvanced ?? 'open', by }
 }
 
 const numberOf = (id) => Number(/(\d+)$/.exec(id)?.[1] ?? 0)
 
-// The citers { id, status, branches } of the follow-up `followUpId` of the work item `origin`.
+// The citers { id, status, state, branches } of the follow-up `followUpId` of the work item `origin`.
 export function citersOf(citers, origin, followUpId) {
   return citers
     .filter(({ references }) => references.some(([id, number]) => id === origin && number === followUpId))
-    .map(({ id, status, branches }) => ({ id, status, branches }))
+    .map(({ id, status, state, branches }) => ({ id, status, state, branches }))
 }
 
-// Open and in-progress follow-ups of the done work items. `origins`: [{ id, doneAt, reportText }];
-// `citers`: [{ id, status, branches, references: [[origin id, follow-up id]] }] (`branches` is empty
-// for a citer of the current tree). Sorted by closing date of the origin, work item number, follow-up
+// Follow-ups not closed (open or resumed) of the done work items. `origins`: [{ id, doneAt, reportText,
+// vocabulary (the one of the report) }];
+// `citers`: [{ id, status, state, branches, references: [[origin id, follow-up id]] }] (`branches` is
+// empty for a citer of the current tree). Sorted by closing date of the origin, work item number, follow-up
 // number. Entries: { id, origin, text, state, closedAt, by, malformed (malformed closing lines) }.
 export function openFollowUps(origins, citers) {
-  const entries = origins.flatMap(({ id: origin, doneAt, reportText }) => parseFollowUps(reportText).flatMap((followUp) => {
+  const entries = origins.flatMap(({ id: origin, doneAt, reportText, vocabulary }) => parseFollowUps(reportText, vocabulary).flatMap((followUp) => {
     const citing = citersOf(citers, origin, followUp.id)
     const { state, by } = followUpState(followUp, citing)
     return state === 'closed'
@@ -335,9 +366,9 @@ export function followUpJson({ id, origin, text, state, closedAt, by }) {
 
 // Text lines of a follow-up, in French.
 export function followUpLines(entry) {
-  const state = entry.state === 'open' ? 'ouverte' : 'en cours'
-  const by = entry.by.map(({ id, branches }) => `${id} (${branches.length ? branches.join(', ') : 'ici'})`).join(', ')
-  const lines = [`${entry.id} : ${entry.text} [${state}, bilan clos le ${entry.closedAt}]${by ? ` : ${by}` : ''}`]
-  entry.malformed.forEach((text) => lines.push(`  ${entry.id} : fermeture mal formée « ${text} », la suite reste ${state}.`))
+  const state = stateWord(entry.state)
+  const by = entry.by.length ? ` : reprise par ${citersText(entry.by)}` : ''
+  const lines = [`${entry.id} : ${entry.text} [${state}, bilan clos le ${entry.closedAt}]${by}`]
+  entry.malformed.forEach((text) => lines.push(`  ${entry.id} : fermeture mal formée « ${text} », sans effet sur la suite.`))
   return lines
 }

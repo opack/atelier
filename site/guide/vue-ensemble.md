@@ -1,10 +1,10 @@
 # Vue d’ensemble du cycle
 
-## Une fois par projet
+## Préparation, une fois par projet
 
 [Installer atelier](../projet/installation) et écrire un [CLAUDE.md](../projet/pret-pour-ia) utile. C’est la base sur laquelle chaque chantier s’appuie.
 
-## À chaque chantier
+## Cycle de chaque chantier
 
 <figure class="cycle-diagram">
 <svg viewBox="0 0 460 660" role="img" aria-labelledby="cycle-title cycle-desc">
@@ -69,25 +69,27 @@
 .cycle-label { fill: var(--vp-c-text-2); font-family: var(--vp-font-family-base); font-size: 12px; }
 </style>
 
-| Étape | Vous | L’agent | Ce qui la garantit |
+| Étape | L’utilisateur | L’agent | Ce qui la garantit |
 |---|---|---|---|
-| [1. Intention](../cycle/intention) | Décidez du périmètre et du TDD | Rédige, questionne les manques | Contrôle de complétude |
-| [2. Signature](../cycle/signature) | Signez | Prépare, relit de façon critique | Hook : pas de code avant |
-| [3. Conception](../cycle/conception) | Challengez, validez | Propose approche et tranches | Votre validation |
-| [4. Tests d’abord](../cycle/tests) | Relisez les tests | Écrit les tests, les fait échouer | Hook : seuls les tests sont modifiables |
-| [5. Implémentation](../cycle/implementation) | Validez chaque tranche | Code jusqu’au vert | Hooks : tests figés, contrôles verts |
-| [6. Revue](../cycle/revue) | Tranchez chaque point, validez chaque revue | Fait relire chaque tranche, puis le chantier ; corrige | Sous-agent indépendant, passage de tranche à votre validation, commit revu enregistré |
-| [7. Clôture](../cycle/cloture) | Rendez le verdict | Vérifie, écrit le bilan | Aucun code depuis la revue, votre verdict |
-| [Amendement](../cycle/amendement) | Validez à nouveau | Modifie la spec, montre l’impact | Hook : aucune modification sans entrée datée |
+| [1. Intention](../cycle/intention) | Décide du périmètre et du TDD | Rédige, questionne les manques | Contrôle de complétude |
+| [2. Signature](../cycle/signature) | Signe | Prépare, fait relire par `spec-critic` | Hook : pas de code avant ; CLI : pas de signature sans relecture |
+| [3. Conception](../cycle/conception) | Met à l’épreuve, valide (`full`, `light`) | Propose approche et tranches ; en `minimal`, valide le plan | Validation de l’utilisateur, ou de l’IA en `minimal` |
+| [4. Tests d’abord](../cycle/tests) | Relit les tests après le relecteur de tests (`full`), ou tranche ses seules décisions (`light`) | Écrit les tests, les fait échouer, les fait relire par `test-reviewer` | Hook : seuls les tests sont modifiables ; CLI : pas de gel sans relecture |
+| [5. Implémentation](../cycle/implementation) | Valide chaque tranche (`full`) ; en `light`, seulement quand une décision l’attend ; en `minimal`, jamais | Code jusqu’au vert, refactorise, fait vérifier le surapprentissage | Hooks : tests figés, contrôles verts |
+| [6. Revue](../cycle/revue) | Tranche les décisions et les bloquants (tous les points en `full`), valide la revue du chantier et celle de chaque tranche (en `light`, seulement quand un point l’attend) ; en `minimal`, valide la seule revue du chantier, sur le dossier de décisions | Fait relire chaque tranche, puis le chantier ; corrige | Sous-agent indépendant ; CLI : pas de revue enregistrée sans section de la portée ni, en TDD, sans vérification du surapprentissage ; passage de tranche à la validation de l’utilisateur, ou à celle que donne la CLI en `light` et `minimal`, commit revu enregistré |
+| [7. Clôture](../cycle/cloture) | Rend le verdict | Vérifie, écrit le bilan | Aucun code depuis la revue, verdict de l’utilisateur |
+| [Amendement](../cycle/amendement) | Valide à nouveau | Modifie la spec, montre l’impact | Hook : aucune modification sans entrée datée |
 
 ## Les portes
 
 Chaque passage d’étape a une **porte** :
 
-- une **porte automatique** quand une machine peut vérifier (spec complète, tests rouges, contrôles verts, code inchangé depuis la revue) ;
-- une **porte humaine** quand le jugement ne se délègue pas (signature, plan, amendement, verdict).
+- une **porte automatique** quand une machine peut vérifier (spec complète, tests rouges, contrôles verts, code inchangé depuis la revue, relecture faite) ;
+- une **porte humaine** quand le jugement ne se délègue pas (signature, plan en `full` et `light`, amendement, verdict).
 
-C’est la règle centrale : **les hooks font les contrôles, les commandes portent les décisions humaines.** Jamais l’inverse.
+C’est la règle centrale : les hooks font les contrôles, les commandes portent les décisions humaines. Jamais l’inverse.
+
+Chaque relecture par un sous-agent que prescrit le process (spec, tests, surapprentissage, code, ADR) est exigée par la commande qui clôt l’étape : sans trace de son passage, la commande refuse, à tous les niveaux de supervision. Voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli).
 
 Ces contrôles sont des garde-fous contre l’oubli, pas une barrière : voir [Garanties et limites](../reference/limites).
 
