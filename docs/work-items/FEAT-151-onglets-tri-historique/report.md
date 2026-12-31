@@ -177,6 +177,6 @@ Points et traitements : `review.md`. Ceux qui ont amendé la spec viennent tous 
 - RD73 a amendé la spec (AC-27, AC-39) : « Chantier » et « Chantier lié » des relations sans filtre d'en-tête
 - RD74 a amendé la spec (AC-57) : « Type » et « Auteur » de « Sans chantier » sans tri, « Auteur » sans filtre
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-31

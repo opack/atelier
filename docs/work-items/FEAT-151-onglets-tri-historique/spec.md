@@ -2,7 +2,7 @@
 id: FEAT-151
 type: FEAT
 title: Onglets, tri et historique par chantier dans la vue d'ensemble
-status: signed
+status: done
 tdd: yes
 supervision: minimal  # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-151-onglets-tri-historique
@@ -21,6 +21,7 @@ overfit_checked_at:
 slice_base: 0d2bf84cfa52e3505f9e8ed4fb822bc5541027a0
 last_slice: 3
 reviewed_commit: 91a98d351462d630975822199467053650d6c205
+done_at: 2026-12-31
 ---
 
 # FEAT-151 Onglets, tri et historique par chantier dans la vue d'ensemble
