@@ -3,7 +3,6 @@ id: FEAT-84
 type: FEAT
 title: /atelier:new crée le worktree du chantier
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
 branch: feat/FEAT-84-atelier-new-cree-worktree
 created_at: 2026-12-07
 signed_by:
