@@ -445,3 +445,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD72 : les en-têtes à boutons de tri ont une marge latérale réduite, les trois boutons de « Causes » faisant sinon défiler la page à 1280 px ; écarté : rétrécir les boutons partout.
 - RD73 : le cadre de « Chantier lié » s'ouvre vers la droite, où il tient ; seul celui d'« Auteur » rejoint ceux qui s'ouvrent vers la gauche.
 - RD74 : l'`id` d'un choix de liste est formé de son rang, un nom d'auteur pouvant contenir des espaces ; écarté : nettoyer le nom, deux noms pouvant alors donner le même `id`.
+
+## 2026-12-31 : passe de simplification avant la clôture, demandée par l'utilisateur
+- Contexte : au verdict, l'utilisateur préfère retarder la livraison pour simplifier un code qui va rester ; les neuf séries d'ajustements n'avaient pas eu de passe d'ensemble.
+- Retenu : paramètres à une seule valeur, `Map` de titres et textes écrits plusieurs fois, objet transmis entre deux modules des chantiers ; tests inchangés, HTML identique à l'octet près sur un même modèle.
+- Écarté : découper `startTable`, dont les parties se passeraient tout leur état, les scripts embarqués n'ayant pas de variable libre.
+- Conséquence : une revue de plus, et sa validation redemandée.

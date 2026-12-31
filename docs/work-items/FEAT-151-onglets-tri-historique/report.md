@@ -112,9 +112,13 @@ Dans `plugins/atelier/lib/`, à lire dans cet ordre :
 - Une page copiée ailleurs perd ses liens « Revue » et « Bilan » ; écrite hors du dépôt par `--html`, elle y porte le chemin du dossier personnel. Le cas de la page publiée est inscrit dans la spec de FEAT-93.
 - `overview-page-table.test.mjs` est à 400 lignes juste : le prochain chantier qui le complète le scinde.
 
+Ce qui restait à prévoir est inscrit là où il sera traité :
+- FEAT-117, amendé : tableau des relations et couleurs des traits ;
+- FEAT-93 : liens « Revue » et « Bilan » dans la page publiée ;
+- FEAT-157, en brouillon : `/atelier:overview --watch`, après amendement d'EPIC-73.
+
 ## 6. Suites
-- F1 : amender FEAT-117 avant de le reprendre : sa spec garde une « liste texte » inchangée, devenue un tableau, et les traits du graphe ont déjà la couleur de leur relation.
-- F2 : `/atelier:overview --watch`, qui régénère la page quand les chantiers changent, retenu par l'utilisateur. Demande d'abord d'amender EPIC-73, qui exclut tout rafraîchissement automatique.
+Aucune.
 
 ## 7. Verdict de revue
 Points et traitements : `review.md`. Ceux qui ont amendé la spec viennent tous de l'utilisateur, sauf RD15, relevé à la revue et accepté par lui.
