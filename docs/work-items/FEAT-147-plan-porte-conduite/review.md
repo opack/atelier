@@ -253,3 +253,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 - Informations :
   - Dans `plugins/atelier/test/overview-companion.test.mjs`, le test de FEAT-146 AC-1 part de `worldToPlan()` alors que `world()` suffit ; sans effet.
 - Bilan de la revue : aucun point ; RB1 et RD26 bien corrigés, rien de perdu dans la fusion.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
