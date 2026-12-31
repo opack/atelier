@@ -30,6 +30,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
+- Liens « Revue » et « Bilan » de la colonne « Documents » (FEAT-151) : leurs chemins sont relatifs à l'emplacement de la page sur le disque et ne mèneraient nulle part une fois la page publiée. Choisir au cadrage leur adresse dans la page publiée (fichiers chez l'hébergeur du dépôt, ou documents publiés avec la page), ou les retirer de cette page ; en faire un critère d'acceptation.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
