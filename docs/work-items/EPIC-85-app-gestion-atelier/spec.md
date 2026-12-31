@@ -3,7 +3,6 @@ id: EPIC-85
 type: EPIC
 title: App de gestion atelier
 status: draft
-tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-85-app-gestion-atelier
 integration_branch:  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
 created_at: 2026-12-07
