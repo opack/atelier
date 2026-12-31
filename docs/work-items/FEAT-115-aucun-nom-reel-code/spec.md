@@ -3,8 +3,6 @@ id: FEAT-115
 type: FEAT
 title: Aucun nom de personne réelle dans le code
 status: signed
-tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-115-aucun-nom-reel-code
 created_at: 2026-12-10
 signed_by: Opack
@@ -87,3 +85,4 @@ Noms fictifs uniquement (« Alice Martin », « Bob », « Claude Dupont »), ja
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-31 : clés `tdd` et `supervision` retirées de l'en-tête, parce que la conduite se déclare au plan, tranche par tranche (FEAT-147, ADR 0071). Choix de départ, à reprendre au plan : supervision `full`, TDD oui.
