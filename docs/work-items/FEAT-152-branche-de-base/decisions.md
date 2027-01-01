@@ -340,3 +340,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `atelier review-measures --json` : `from` vaut `base-branch` pour la fusion de la base du chantier, à la place de `default-branch` (ADR 0037) ; deux assertions figées changent de valeur. Écarté : garder l'ancien mot, faux pour un EPIC basé sur `dev`.
 - `atelier remote --json` gagne `project.protected`, vrai quand la branche courante est protégée. Écarté : lire `push.reason`, qui ne le dit ni sans remote ni sans remote choisi.
 - Conséquence : trois changements de contrat à documenter en tranche 8.
+
+## 2027-01-01 : cas limites des tests de la tranche 7
+- D1, `main` avec plusieurs remotes sans choix possible : `project.protected` vaut `false`, parce que la branche par défaut est alors inconnue, comme pour `use` et `move` (ADR 0085). Écarté : `true` d'après le seul nom ; `null`, un troisième cas pour la skill. Conséquence : `/atelier:new` peut y garder `main` si l'utilisateur le demande ; le push reste refusé.
+- D2, lecture de la branche par défaut en compagnon : le test d'`integration-base-companion` la vérifie par `base --json --no-parent`. Écarté : raccourcir son titre et perdre cette vérification.
+- Base héritée d'un EPIC parent : `review-measures.test.mjs` gagne ce cas, à la relecture de `test-reviewer`. Écarté : s'en remettre à la revue du code, qui laisserait passer une lecture limitée à `branch_base` puis `branchBase`.

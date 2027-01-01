@@ -12,7 +12,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0089
 tests_reviewed_at: 2027-01-01
-tests_commit: 
+tests_commit: 078f64e
 slice: 7
 overfit_checked_at: 
 slice_base: 5c09af04c87f09d51034a0ff27f4e6d0ef793db5
@@ -176,3 +176,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2027-01-01 : tests rouverts (gel quitté : 791e929) (Claude) : RD17 : une spec illisible dans la branche de livraison, mais lisible ailleurs, fait garder la branche (AC-23), test ajouté
 - 2027-01-01 : tests regelés : b9f4939
 - 2027-01-01 : tests rouverts (gel quitté : 5c09af04c87f09d51034a0ff27f4e6d0ef793db5) : tranche 7 : retrait du champ defaultBranch d’atelier base --json et valeur base-branch de from dans atelier review-measures --json (décision de l’utilisateur)
+- 2027-01-01 : tests regelés : 078f64e
