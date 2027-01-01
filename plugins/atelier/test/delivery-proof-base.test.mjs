@@ -8,6 +8,7 @@ import { develop, deliveryIn, followed, gitProcessesOf, NOT_PROVEN, PROVEN, squa
 // where the work item is delivered (ADR 0083): its base, or the one of its EPIC delivered as a whole.
 
 const RELEASE = { branch_base: 'release/1.x' }
+const DELETED_BASE = { branch_base: 'release/2.x' }
 
 // Creates `base` on the remote of the client, as its clone knows it, with `branches` squashed into it; no local
 // branch of that name is left.
@@ -27,10 +28,18 @@ function overviewIn({ run }) {
   return { model: JSON.parse(result.stdout), stderr: result.stderr }
 }
 
+const awaitsDelivery = (model, id) => model.workItems.find((workItem) => workItem.id === id).awaitingDelivery
+
+// Without its base, git can prove nothing: only the user can say that the work item was delivered.
+function assertAwaitsDeclaration(model, id) {
+  assert.deepEqual(deliveryIn(model, id), unverifiable('base-not-found'))
+  assert.equal(awaitsDelivery(model, id), true, `${id} n’attend pas sa livraison`)
+}
+
 describe('delivery proven in the base of the work item, in a companion', () => {
   // A client whose companion declares dev as the base of the project. Each branch of code is named after the base that
-  // receives it: `release-*` in release/1.x, `dev-*` in dev, `epic-*` in the branch of EPIC-5, open. The code of FIX-9,
-  // whose base no longer exists, is in main too.
+  // receives it: `release-*` in release/1.x, `dev-*` in dev, `epic-*` in the branch of EPIC-5, open. The code of FIX-9
+  // and FIX-10, whose base no longer exists, is in main too; only FIX-10 was declared delivered.
   function worldOfBases() {
     const project = clientWithDecoys()
     const reviewed = Object.fromEntries(['release-fix', 'release-epic', 'dev-fix', 'dev-feature', 'dev-orphan', 'main-feature', 'epic-feature']
@@ -51,7 +60,8 @@ describe('delivery proven in the base of the work item, in a companion', () => {
       closedAt('FEAT-6', reviewed['epic-feature'], { rel_parent: 'EPIC-5' }),
       closedAt('EPIC-7', reviewed['release-epic'], { ...RELEASE, epic_delivery: 'whole', branch: 'epic/billing' }),
       closedAt('FEAT-8', reviewed['release-epic'], { rel_parent: 'EPIC-7' }),
-      closedAt('FIX-9', reviewed['dev-orphan'], { branch_base: 'release/2.x' }),
+      closedAt('FIX-9', reviewed['dev-orphan'], DELETED_BASE),
+      closedAt('FIX-10', reviewed['dev-orphan'], { ...DELETED_BASE, delivered_at: '2026-12-20' }),
     ])
     commitFiles(world.companion, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', branchFormat: null, branchBase: 'dev' }) })
     return world
@@ -74,16 +84,20 @@ describe('delivery proven in the base of the work item, in a companion', () => {
     assertDeliveries({ 'FEAT-6': NOT_PROVEN, 'EPIC-7': PROVEN, 'FEAT-8': PROVEN })
   })
 
-  it('base disparue : livraison non vérifiable de cause base-not-found, même si son code est dans une autre branche, que rien n’attend, sans rien sur la sortie d’erreur [FEAT-152 AC-29]', () => {
+  it('base disparue : livraison non vérifiable de cause base-not-found, même si son code est dans une autre branche, en attente de sa déclaration, sans rien sur la sortie d’erreur [FEAT-152 AC-29]', () => {
     const { model, stderr } = overview()
-    assertDeliveries({ 'FIX-9': unverifiable('base-not-found') })
-    assert.equal(model.workItems.find(({ id }) => id === 'FIX-9').awaitingDelivery, false)
+    assertAwaitsDeclaration(model, 'FIX-9')
     assert.equal(stderr, '')
+  })
+
+  it('base disparue, livraison déclarée : chantier livré, qui n’est plus en attente [FEAT-152 AC-29]', () => {
+    assertDeliveries({ 'FIX-10': ['delivered', { code: 'recorded', at: '2026-12-20' }] })
+    assert.equal(awaitsDelivery(overview().model, 'FIX-10'), false)
   })
 })
 
 describe('delivery of the child of an unreadable EPIC, in a companion', () => {
-  it('sa base est inconnue : livraison non vérifiable de cause base-not-found, même si son code est dans la branche par défaut [FEAT-152 AC-23]', () => {
+  it('sa base est inconnue : livraison non vérifiable de cause base-not-found, même si son code est dans la branche par défaut, en attente de sa déclaration [FEAT-152 AC-23]', () => {
     const project = clientWithDecoys()
     const reviewed = develop(project, 'feature', { 'src/feature.js': 'code\n' })
     squashMerge(project, 'feature')
@@ -93,12 +107,12 @@ describe('delivery of the child of an unreadable EPIC, in a companion', () => {
       { id: 'EPIC-1', relations: { unknown_key: 'yes' } },
       closedAt('FEAT-2', reviewed, { rel_parent: 'EPIC-1' }),
     ]))
-    assert.deepEqual(deliveryIn(model, 'FEAT-2'), unverifiable('base-not-found'))
+    assertAwaitsDeclaration(model, 'FEAT-2')
   })
 })
 
 describe('delivery when the base of the project cannot be found, in a companion', () => {
-  it('livraison non vérifiable de cause base-not-found, même si le code est dans la branche par défaut [FEAT-152 AC-3, AC-4]', () => {
+  it('livraison non vérifiable de cause base-not-found, même si le code est dans la branche par défaut, en attente de sa déclaration [FEAT-152 AC-3, AC-4]', () => {
     const project = clientWithDecoys()
     const reviewed = develop(project, 'feature', { 'src/feature.js': 'code\n' })
     squashMerge(project, 'feature')
@@ -106,7 +120,7 @@ describe('delivery when the base of the project cannot be found, in a companion'
 
     const world = followed(project, [closedAt('FEAT-2', reviewed)])
     commitFiles(world.companion, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', branchBase: 'develop' }) })
-    assert.deepEqual(deliveryIn(overviewIn(world).model, 'FEAT-2'), unverifiable('base-not-found'))
+    assertAwaitsDeclaration(overviewIn(world).model, 'FEAT-2')
   })
 })
 
