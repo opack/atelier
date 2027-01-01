@@ -5,8 +5,8 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 
 ## Fichiers et couches touchés
 - `plugins/atelier/lib/header.mjs` (nouveau) : problèmes d'en-tête ; la liste des clés connues est dans `spec-fields.mjs`, venu de `main` ; reçoit `headerProblem` et `headerProblemMessage` de `slices.mjs`.
-- `plugins/atelier/lib/` (logique pure) : `integration`, `slices`, `remote`, `write-guard`, `spec`, `close`, `ready`, `overview`, `problems`, `problems-epic-plans`, `branches`, `pointer`, `pointer-move`, `work-item-facts`.
-- `plugins/atelier/lib/cli/` (entrées / sorties) : `integration`, `identifiers`, `slices`, `review`, `review-measures`, `tdd`, `new-tests`, `conventions`, `decisions`, `version-bump`, `close`, `check-merge`, `spec`, `language`, `ready`, `overview`, `problems`, `branches`, `next-step`, `remote-command`, `pointer-move`, `pointer-use`, `pointer-official`, `follow-ups`.
+- `plugins/atelier/lib/` (logique pure) : `integration`, `slices`, `remote`, `write-guard`, `spec`, `close`, `ready`, `overview`, `problems`, `problems-epic-plans`, `branches`, `pointer`, `pointer-move`, `work-item-facts`, `delivery`, `history`, `check-merge`, `overview-page-texts`.
+- `plugins/atelier/lib/cli/` (entrées / sorties) : `integration`, `identifiers`, `slices`, `review`, `review-measures`, `tdd`, `new-tests`, `conventions`, `decisions`, `version-bump`, `close`, `check-merge`, `spec`, `language`, `ready`, `overview`, `problems`, `branches`, `next-step`, `remote-command`, `pointer-move`, `pointer-use`, `pointer-official`, `follow-ups`, `delivery`, `history`, `stop-hook`.
 - `plugins/atelier/types/` : contrats `index`, `overview` (`schemaVersion` 7) et `branches`.
 - `plugins/atelier/templates/spec-epic.md` et `templates/en/spec-epic.md` : `epic_delivery`.
 - `plugins/atelier/skills/` : `new`, `plan`, `review`, `close`, `write-tests`, `follow-ups`, `use`, `move` ; `agents/reviewer.md`.
@@ -82,6 +82,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 - Accorder les messages quand un parent est introuvable et que `branchBase` est absente du dépôt : ils se contredisent.
 - Livraison en compagnon (FEAT-146, ADR 0078) : la preuve se cherche aujourd'hui dans la seule branche par défaut du client ; la chercher dans la branche de livraison du chantier, avec un ADR qui remplace le 0078.
 - `schemaVersion` d'`overview --json` : partir de 6, valeur de `main`.
+- Ajouté en cours de tranche (surapprentissage) : `overview` signale une `branchBase` illisible dans les deux modes (OB1), et l'historique en compagnon la prend pour référence (OD21).
 
 ### 6. `atelier branches` : preuve cherchée dans la branche de livraison, branches protégées gardées
 

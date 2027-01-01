@@ -287,3 +287,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-01 (Claude) : corrections directes du surapprentissage de la tranche 5
 - OD20 test ajouté : un enfant clos sous un EPIC illisible n'est pas livré, en projet comme en compagnon.
 - OD21 corrigé : en compagnon, l'historique de la vue d'ensemble prend la `branchBase` déclarée pour branche de référence du dépôt du projet, comme le veut l'ADR 0083.
+- La ligne qu'écrit `overview` pour OB1 ne dit pas « Les chantiers basés sur elle ne sont pas jugés. » Écarté : le message de `list --ready`, faux en compagnon, où les chantiers sont jugés et où seule la livraison reste inconnue.
+- OD23 corrigé : garde superflue et commentaires de `readyOfIndex`.
+
+## 2027-01-01 (Claude) : écart au plan de la tranche 5
+- Modules ajoutés à la liste du plan : `delivery`, `history`, `check-merge`, `overview-page-texts`, et côté CLI `delivery`, `history`, `stop-hook`. Livraison en compagnon, messages sur une clé inconnue et corrections OB1 et OD21 passent par eux. Écarté : laisser la liste incomplète.
