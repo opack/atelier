@@ -206,6 +206,32 @@ describe('closed work items whose base no longer exists', () => {
   })
 })
 
+describe('closed work items whose base is hidden by an unreadable EPIC', () => {
+  const UNKNOWN_KEY = { unknown_key: 'yes' }
+
+  it('overview ne les compte ni livrés ni à livrer, même clos dans la branche par défaut, que l’EPIC soit livré d’un bloc ou non [FEAT-152 AC-23]', () => {
+    const directory = repositoryWithBases({ workItems: [
+      { id: 'EPIC-1', relations: UNKNOWN_KEY },
+      { id: 'FEAT-2', status: 'done', relations: { rel_parent: 'EPIC-1' } },
+      { id: 'EPIC-3', relations: { ...UNKNOWN_KEY, epic_delivery: 'whole', branch: 'epic/crm' } },
+      { id: 'FEAT-4', status: 'done', relations: { rel_parent: 'EPIC-3' } },
+    ] })
+    assertDeliveries(jsonOf(directory, 'overview', '--json'), {
+      'FEAT-2': ['done', false],
+      'FEAT-4': ['done', false],
+    })
+  })
+})
+
+describe('closed work items when the base of the project cannot be found', () => {
+  it('overview ne les compte ni livrés ni à livrer, même clos dans la branche par défaut, qui ne devient pas la branche de référence [FEAT-152 AC-3]', () => {
+    const directory = repositoryWithBases({ config: { branchBase: 'develop' }, workItems: [{ id: 'FEAT-2', status: 'done' }] })
+    const model = jsonOf(directory, 'overview', '--json')
+    assertDeliveries(model, { 'FEAT-2': ['done', false] })
+    assert.equal(model.referenceBranch, null)
+  })
+})
+
 describe('cost of the delivery judged in a declared base', () => {
   it('autant de processus git pour trois chantiers clos sur une même base que pour un seul', () => {
     const closedOnRelease = (id) => ({ id, relations: RELEASE })

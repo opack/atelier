@@ -82,6 +82,34 @@ describe('delivery proven in the base of the work item, in a companion', () => {
   })
 })
 
+describe('delivery of the child of an unreadable EPIC, in a companion', () => {
+  it('sa base est inconnue : livraison non vérifiable de cause base-not-found, même si son code est dans la branche par défaut [FEAT-152 AC-23]', () => {
+    const project = clientWithDecoys()
+    const reviewed = develop(project, 'feature', { 'src/feature.js': 'code\n' })
+    squashMerge(project, 'feature')
+    git(project, 'update-ref', 'refs/remotes/origin/main', 'main')
+
+    const { model } = overviewIn(followed(project, [
+      { id: 'EPIC-1', relations: { unknown_key: 'yes' } },
+      closedAt('FEAT-2', reviewed, { rel_parent: 'EPIC-1' }),
+    ]))
+    assert.deepEqual(deliveryIn(model, 'FEAT-2'), unverifiable('base-not-found'))
+  })
+})
+
+describe('delivery when the base of the project cannot be found, in a companion', () => {
+  it('livraison non vérifiable de cause base-not-found, même si le code est dans la branche par défaut [FEAT-152 AC-3, AC-4]', () => {
+    const project = clientWithDecoys()
+    const reviewed = develop(project, 'feature', { 'src/feature.js': 'code\n' })
+    squashMerge(project, 'feature')
+    git(project, 'update-ref', 'refs/remotes/origin/main', 'main')
+
+    const world = followed(project, [closedAt('FEAT-2', reviewed)])
+    commitFiles(world.companion, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', branchBase: 'develop' }) })
+    assert.deepEqual(deliveryIn(overviewIn(world).model, 'FEAT-2'), unverifiable('base-not-found'))
+  })
+})
+
 describe('cost of the proof sought in a declared base', () => {
   it('autant de processus git pour trois chantiers clos sur une même base que pour un seul', () => {
     const project = clientWithDecoys()
