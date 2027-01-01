@@ -67,12 +67,16 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 
 ### 5. Livraison dans `list --ready`, `overview` et `list --problems`
 
-| Champ       | Valeur                     | Détail |
-|-------------|----------------------------|--------|
-| AC couverts | AC-19, AC-21, AC-28, AC-29 |        |
-| TDD         | oui                        |        |
-| Supervision | light                      |        |
+| Champ       | Valeur                            | Détail                                  |
+|-------------|-----------------------------------|-----------------------------------------|
+| AC couverts | AC-19, AC-21, AC-23, AC-28, AC-29 | AC-23 pour les corrections de la fusion |
+| TDD         | oui                               |                                         |
+| Supervision | light                             |                                         |
 
+- En premier, trois corrections de la fusion de `main` (`53be232`), trouvées par sa relecture, tests d'abord :
+  - `write-guard.mjs` (`specWriteRefusal`) : sur une spec signée à clé inconnue, l'entrée d'amendement ajoutée par une première édition, puis le retrait de la clé par une seconde, sont aujourd'hui refusés tous les deux. Accepter aussi l'édition qui laisse l'en-tête inchangé et ne fait qu'ajouter une entrée à la fin d'« Amendements », quand la clé inconnue est le seul problème ; l'ordre inverse reste refusé. Test : deux `Edit` successifs, face à la version commitée.
+  - `cli/integration.mjs` (`workItemBaseOf`) : un plan illisible rend la base indisponible, avec le motif `spec-unreadable`. N'y juger que l'en-tête de la spec. Test : spec saine et plan mal formé.
+  - Messages sur une clé inconnue (`write-guard`, `cli/language`, `check-merge`, `status`) : dire de la retirer, par une entrée d'amendement si la spec est signée, et nommer toutes les clés dans `status` ; garder « seul l'utilisateur » pour une valeur invalide.
 - RD4 : dire dans la sortie normale de `list --ready` que des chantiers ne sont pas jugés, même quand la liste n'est pas vide.
 - OD16 : `list --problems` dit que le plan d'un EPIC n'est pas vérifié quand sa base déclarée est indisponible.
 - Accorder les messages quand un parent est introuvable et que `branchBase` est absente du dépôt : ils se contredisent.
@@ -102,6 +106,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 - `new` : ne pas garder une base déclarée comme branche courante (§3), retirer le remote du nom demandé, et dire « branche protégée » au §7 ; `follow-ups` (§4) : même refus, et retrait du suivi.
 - `new` et `close` : les quatre erreurs d'une base d'EPIC, et la branche que déclare l'EPIC à la place d'`epic/<ID>-<slug>`.
 - Textes des skills et des agents venus de `main` (0.57 à 0.60) qui disent encore `integration_branch` ou « branche par défaut » : les reprendre aussi.
+- `amend` : citer `epic_delivery` parmi les champs figés (§1), et dire quoi faire d'une spec close à clé inconnue, que son §0 refuse.
 
 ### 8. Site, `README.md`, `CLAUDE.md` et « Mise à jour vers X.Y »
 
@@ -118,6 +123,8 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 - Commentaires du code et skill `plan` qui citent encore les ADR remplacés 0028, 0029, 0041, 0045, 0050, 0075, 0076 et 0077.
 - « Mise à jour vers X.Y » : les specs closes de chaque projet, compagnons compris, sont à convertir ; donner les clés à retirer et l'entrée d'amendement.
 - `configuration.md` et `amendement.md` : la liste fermée des clés et les champs figés disent encore `integration_branch`, et que les chantiers clos ne sont pas lus.
+- « Mise à jour vers X.Y » et ADR 0080 : `integration_branch: yes` se remplace à la main par `epic_delivery: whole` et ne se retire jamais seule, car l'EPIC passerait en `by_lot` et ses enfants changeraient de base. Nuancer la phrase de l'ADR « rien de ce qu'atelier lit ne change ».
+- Écrire au bilan la suite « convertir EPIC-85 et EPIC-94 » (voir `decisions.md`, 2027-01-01).
 
 ## Preuves ponctuelles
 Aucune.

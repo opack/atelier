@@ -260,3 +260,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - La garde laisse l'agent retirer une clé inconnue d'une spec signée, avec une entrée d'amendement (règle de FEAT-147), et lui refuse toute autre correction (règle de ce chantier). Écarté : tout réserver à l'utilisateur, ce qui l'obligerait à éditer à la main chaque chantier ouvert.
 - Les ADR 0080, 0083 et 0086 reprennent les règles ajoutées par les 0076, 0077 et 0075, et les remplacent. Écarté : de nouveaux numéros, parce que les trois premiers n'ont pas encore quitté cette branche.
 - L'ADR 0078 (livraison en compagnon) cherche encore la preuve dans la branche par défaut du client : à reprendre en tranche 5.
+
+## 2027-01-01 : EPIC-85 et EPIC-94 convertis après la fusion, par une suite du bilan
+- Ces deux brouillons ne vivent que sur leur branche, et la 0.60 ne connaît pas `epic_delivery` : convertis avant la fusion de ce chantier, ils y auraient une clé inconnue.
+- À écrire dans « Suites » du bilan : dans la branche de chacun, fusionner `main`, puis remplacer `integration_branch: no` par `epic_delivery: by_lot` (EPIC-94) et `integration_branch` vide par `epic_delivery` vide (EPIC-85).
