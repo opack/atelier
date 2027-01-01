@@ -29,7 +29,7 @@ export function commandRecordDelivery(argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   if (config.mode !== 'companion') {
-    fail('La livraison d’un chantier ne s’enregistre qu’avec un compagnon : dans un projet, « Livré » se déduit de la branche de référence.')
+    fail('La livraison d’un chantier ne s’enregistre qu’avec un compagnon : dans un projet, « Livré » se déduit de la branche où le chantier est livré (sa base).')
   }
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   const index = workItemIndex(projectRoot, config, branch)
@@ -220,7 +220,7 @@ function lotsToSimulate(read, graph, tip, based) {
 
 // Fills `proofs` with the answer of git for every work item of `pending` ([{ id, commit }]), in a number
 // of git processes that does not grow with them (ADR 0077), the requests of absent commits being bounded.
-// Called once for each reference branch.
+// Called once for each ref, with the work items for which it is the branch where it is delivered.
 function seekProofs(run, referenceRef, pending, proofs, fetchAbsent) {
   const read = readerOf(run)
   const { tip, present } = findCommits(read, referenceRef, pending, proofs, fetchAbsent)
@@ -239,16 +239,16 @@ function seekProofs(run, referenceRef, pending, proofs, fetchAbsent) {
 
 // The proofs of delivery of the work items of `versions` ([{ id, data }]) that await one, sought in the
 // project `projectRoot`: Map id → { code: 'proven' | 'not-proven' } or { code: 'unverifiable', cause }.
-// `referenceRef` is the full ref of the reference branch, undefined when unknown; `referenceRefOf(version)`,
-// when given, says it for each work item, null when its base is gone; `remote`, the one asked
-// for the reviewed commits absent from the clone, null or undefined to ask none. Never throws for git:
-// after `limitMs`, or a failure of git, the proofs already given stand and the others are unverifiable.
-export function deliveryProofs(projectRoot, versions, { referenceRef, referenceRefOf = () => referenceRef, remote, limitMs = PROOF_LIMIT_MS }) {
+// `referenceRef` is the full ref of the reference branch, undefined when unknown; `proofRefOf(version)`,
+// when given, says for each work item the branch where it is delivered, null when its base is gone; `remote`,
+// the one asked for the reviewed commits absent from the clone, null or undefined to ask none. Never throws
+// for git: after `limitMs`, or a failure of git, the proofs already given stand and the others are unverifiable.
+export function deliveryProofs(projectRoot, versions, { referenceRef, proofRefOf = () => referenceRef, remote, limitMs = PROOF_LIMIT_MS }) {
   const proofs = new Map()
   const pending = []
   for (const version of versions.filter(({ data }) => awaitsProof(data))) {
     const { id, data } = version
-    const ref = referenceRefOf(version)
+    const ref = proofRefOf(version)
     if (ref === null) {
       proofs.set(id, unverifiable('base-not-found'))
     } else if (!isFullHash(data.reviewed_commit)) {

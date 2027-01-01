@@ -164,7 +164,7 @@ export async function commandOverview(argumentList) {
   // delivered. The remote is asked for the commits that the clone lacks only when the fetch above reached it.
   const proofs = project
     ? deliveryProofs(projectRoot, versions, {
-      referenceRefOf: proofRefs(config, index, project),
+      proofRefOf: proofRefs(config, index, project),
       remote: fetched.outcome === 'done' ? defaultBranchRemote(projectRoot).remote : null,
     })
     : new Map()
