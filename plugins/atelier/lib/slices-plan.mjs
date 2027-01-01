@@ -43,9 +43,11 @@ const termsOf = perVocabulary(({ slices, plan }) => ({
 // The slices of a plan, in order, the choices for the review of the whole work item, and what is
 // wrong with the form of the plan. HTML comments, code blocks and the free text under each table
 // are ignored.
-// - slices: { number, line, criteria, tdd, tddRow, noCode, agents } each; `line` is that of the
-//   title (from 1); `tdd` is 'yes', 'no', or null when not declared; `tddRow` is { line, detail },
-//   null without a TDD field;
+// - slices: { number, line, criteria, tdd, tddRow, supervision, hasSupervisionRow, noCode, agents }
+//   each; `line` is that of the title (from 1); `tdd` is 'yes', 'no', or null when not declared or
+//   refused; `tddRow` is { line, detail }, null without a TDD field; `supervision` is the level of
+//   the slice, null when not declared or refused; `hasSupervisionRow` tells whether the table has the
+//   supervision field, whatever its value;
 // - workItemReview: { declared, agents }; `declared` tells whether the plan has the subsection;
 // - agents: { model, effort } by subagent, null for the one not chosen;
 // - hasSlicesSection: whether the plan has the slices section;
