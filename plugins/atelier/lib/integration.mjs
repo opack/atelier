@@ -3,6 +3,7 @@
 // whole, `epic_delivery: whole`, else its own `branch_base`), or the base of the project (`branchBase`).
 // Pure functions: no access to the disk, git or the environment.
 
+import { shellArgument } from './common.mjs'
 import { DEFAULT_REMOTE } from './remote.mjs'
 import { CLOSED_STATUSES, headerOf, parseRelations, unreadableOf } from './relations.mjs'
 
@@ -125,14 +126,6 @@ export function declaredRefChoice({ declared: { key, value, branch }, ref, remot
       : 'branche introuvable dans ce dépôt, qui n’a pas de remote : crée-la')
   }
   return { ref }
-}
-
-// ---------- Command shown to the user ----------
-
-// `argument` as written in a command the user copies into a shell: bare when the shell takes it as is, else
-// between apostrophes (`l'x` gives `'l'\''x'`).
-export function shellArgument(argument) {
-  return /^[\p{L}\p{M}\p{N}_./+:@-]+$/u.test(argument) ? argument : `'${argument.replaceAll("'", "'\\''")}'`
 }
 
 // ---------- Base of a work item ----------

@@ -10,7 +10,7 @@ import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch, remote
 
 // What the skills read about a repository (`atelier remote --json`): its remotes, the remote of the rule
 // for its current branch, whether a remote can register a companion, the branch and the push to run.
-function remoteReport(root, companion, protection = {}) {
+function remoteReport(root, companion, pushLimits = {}) {
   const remotes = remotesOf(root)
   const head = currentBranch(root)
   const branch = head && head !== 'HEAD' ? head : null
@@ -27,13 +27,13 @@ function remoteReport(root, companion, protection = {}) {
     defaultBranchDetail: companion ? null : defaultBranchUnknownDetail(root),
     defaultRemote: companion ? null : defaultBranchRemote(root).remote,
     trackedMerge: merge ? merge.replace(/^refs\/heads\//, '') : null,
-    ...protection,
+    ...pushLimits,
   })
   return { remotes, remote, usable: repositoryKeys(root).length > 0, branch, push }
 }
 
 // What the push of the project must know of the branches it may not push to (see pushPlan).
-function projectProtection(projectRoot, config) {
+function projectPushLimits(projectRoot, config) {
   const projectBase = config ? projectDeclaredBase(config) : null
   return {
     protectedBranches: protectedBranchesOf(projectRoot, config),
@@ -51,7 +51,7 @@ export function commandRemote(rest) {
   const { roots, config } = resolveConfig(projectRoot)
   const companionRoot = roots.mode === 'companion' && !roots.problem ? roots.atelierRoot : null
   console.log(JSON.stringify({
-    project: remoteReport(projectRoot, false, projectProtection(projectRoot, config)),
+    project: remoteReport(projectRoot, false, projectPushLimits(projectRoot, config)),
     companion: companionRoot ? remoteReport(companionRoot, true) : null,
   }, null, 2))
 }

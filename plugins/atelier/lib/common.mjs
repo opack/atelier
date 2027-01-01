@@ -61,6 +61,12 @@ export function escapeRegExp(text) {
   return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+// `argument` as written in a command the user copies into a shell: bare when the shell takes it as is, else
+// between apostrophes (`l'x` gives `'l'\''x'`).
+export function shellArgument(argument) {
+  return /^[\p{L}\p{M}\p{N}_./+:@-]+$/u.test(argument) ? argument : `'${argument.replaceAll("'", "'\\''")}'`
+}
+
 // The lines of a Markdown text with code blocks and HTML comment blocks blanked out, so that line
 // numbers are kept and an example table in either is not read. As in CommonMark, a fence closes on
 // the same character, at least as long, and a comment block starts with `<!--` at the start of a
