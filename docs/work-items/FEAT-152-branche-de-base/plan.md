@@ -40,6 +40,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
    - Seul le retrait du champ est testé ; les textes se vérifient en revue.
    - `review-measures` : le champ `from` d'une fusion reconnaît la base du chantier, plus la seule branche par défaut ; à tester.
 8. Site, `README.md`, `CLAUDE.md` et « Mise à jour vers X.Y » — AC couverts : AC-25 — TDD : non
+   - OD19 : dire que la protection au push suppose que `push.default` ne vaut pas `upstream`.
 
 ## Preuves ponctuelles
 Aucune.

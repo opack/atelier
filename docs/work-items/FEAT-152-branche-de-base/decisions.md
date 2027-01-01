@@ -235,3 +235,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la spec ne dit rien de cette demande, qu'AC-8 interdit.
 - Écarté : la refuser dès cette commande, au prix d'un motif public de plus.
 - Conséquence : `check-spec` et la signature refusent, une fois la branche créée.
+
+## 2026-12-31 : choix d'implémentation de la tranche 4
+- La règle des branches protégées a son module, `protected-branches`. Écarté : `integration.mjs`, parce qu'elle sert au push et au rattachement, pas à la base. `pointer.mjs` est scindé (`pointer-spec.mjs`) pour rester sous 400 lignes.
+- Un chantier est clos dès qu'une de ses versions l'est, et le `branch:` de toute version d'un chantier ouvert compte comme branche où il est mené. Écarté : calculer la branche officielle de chacun, trop coûteux en appels git. Limite : après un `move`, une copie périmée peut lever la protection d'une base déclarée sur l'ancienne branche.
+- Une branche locale suit une branche protégée d'après `branch.<b>.merge`, quel que soit le remote.
+- `check-spec` et `sign` ne jugent pas le `branch_base` d'un chantier clos ; sous un EPIC livré d'un bloc, ils ne donnent que cette raison.
+- `close-follow-up` refuse toujours quand la branche par défaut est inconnue, même si `branchBase` est lisible : AC-27 ne parle que du push.
+- Sur une branche protégée, `protected-branch` passe avant `default-branch-unknown`.
+- Sans atelier installé, `atelier remote` ne protège que la branche par défaut.
+- `--branch-base` remplace aussi la base du chantier actif, sans `--parent` ni `--no-parent`.
+- RD6 ne vise que les commandes d'`integration.mjs` ; le `git merge` affiché par la page de la vue d'ensemble reste sans protection du shell.
+
+## 2027-01-01 : points de surapprentissage de la tranche 4
+- OD18 corrigé : `move` n'a plus de repli propre à la branche par défaut, déjà dans l'ensemble protégé.
+- OD19 exception acceptée : depuis une branche locale qui suit une branche protégée, le push rendu part vers cette dernière si la configuration git porte `push.default=upstream` (vérifié dans un dépôt d'essai). Écarté : écrire la destination (`<branche>:<branche>`), ce qui modifierait trois assertions figées pour un cas rare. Conséquence : le « jamais » de l'ADR 0085 suppose un autre réglage ; à documenter en tranche 8.
