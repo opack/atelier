@@ -314,3 +314,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-01 : cas limites d'`atelier branches` ajoutés à la relecture des tests de la tranche 6
 - La branche d'un chantier clos dont la propre spec porte une clé inconnue est gardée, jusqu'à la conversion de la spec : une spec illisible ne dit pas sa base. Écarté : la juger sur son contenu, par exception.
 - L'enfant d'un EPIC illisible qui déclare sa base reste jugé dans celle-ci ; les enfants d'un EPIC livré restent supprimables une fois sa branche supprimée ; une `branchBase` lisible suffit pour juger, même si la branche par défaut est inconnue.
+
+## 2027-01-01 : `atelier branches` dit `base-not-found` quand la branche de livraison est inconnue
+- Base disparue, EPIC illisible ou spec du chantier illisible : la branche est gardée, motif `base-not-found`, celui d'`overview` pour le même cas. Écarté : `history-incomplete`, dont le remède (récupérer l'historique) n'y sert à rien. Conséquence : un code de plus au contrat, à documenter en tranche 8.
+
+## 2027-01-01 (Claude) : choix de code de la tranche 6
+- La version montrée d'un chantier dit où il est livré ; son statut et son `branch:` se lisent ensuite dans cette branche. Écarté : lire l'en-tête dans la branche de référence, qui ne connaît pas toujours le chantier.
+- Livré ailleurs que dans la branche de référence et absent de là, un chantier garde le lien avec sa branche par le `branch:` de sa version montrée. Écarté : ne lire que la branche de livraison, une branche au nom sans identifiant passant alors pour « sans chantier », donc supprimable.
+- La protection contre la suppression porte sur le nom de la branche. Une branche locale d'un autre nom qui suit `dev` se juge sur son contenu : la spec ne protège ce suivi que pour le push.
