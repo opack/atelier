@@ -279,3 +279,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `epic-base-unavailable` porte `{ code, epic, key, value, reason, remote, remotes? }`, d'où la page et le terminal tirent le même message. Écarté : `code` et `epic` seuls, qui ne disent pas quoi corriger. Conséquence : des champs publics de plus.
 - Parent introuvable et base du projet absente : `base-fallback` n'est plus dans le JSON, le lien cassé n'est dit que sur la sortie d'erreur. Écarté : un code dédié, pour un cas rare. Conséquence : un lecteur du JSON ne voit pas ce lien cassé tant que la base manque.
 - En compagnon, la base cachée par un EPIC illisible donne aussi `base-not-found`. Écarté : une cause distincte, l'EPIC étant déjà signalé lui-même. Conséquence : un texte approximatif tant que l'EPIC n'est pas corrigé.
+
+## 2027-01-01 : points de surapprentissage de la tranche 5
+- OB1 : corrigé (en compagnon, une `branchBase` introuvable, invalide ou au remote non choisi retirait en silence les chantiers clos des livraisons en attente ; `overview` la signale une fois sur la sortie d'erreur, dans les deux modes, et le silence reste pour le seul `branch_base` d'un chantier clos)
+- OD22 écarté : le message « Retire cette clé » ne nuance pas le cas `integration_branch: yes`, qu'aucune spec de ce dépôt ne porte, sur aucune branche. Écarté : un texte nuancé, un message dédié ou un refus par la garde, sans cas réel. Conséquence : seule la page de mise à jour du site (tranche 8) le dit.
+
+## 2027-01-01 (Claude) : corrections directes du surapprentissage de la tranche 5
+- OD20 test ajouté : un enfant clos sous un EPIC illisible n'est pas livré, en projet comme en compagnon.
+- OD21 corrigé : en compagnon, l'historique de la vue d'ensemble prend la `branchBase` déclarée pour branche de référence du dépôt du projet, comme le veut l'ADR 0083.
