@@ -11,8 +11,8 @@ signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086
-tests_reviewed_at: 2027-01-01
-tests_commit: 102583e
+tests_reviewed_at: 
+tests_commit: 
 slice: 5
 overfit_checked_at: 
 slice_base: 2cbebd8bf223082672d0df26174f5c5d47d4de8a
@@ -165,3 +165,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2027-01-01 : mise au format 0.60 après la fusion de `main` (FEAT-147, FEAT-134). `tdd: yes` et `supervision: light` retirés de l'en-tête : la conduite se décide au plan (ADR 0071). Une clé inconnue rend illisible une spec close comme une spec ouverte (§2, AC-23) ; les 111 specs closes de ce dépôt qui portent `tdd` ou `supervision` sont converties (§2, AC-24), et le site dit de faire de même ailleurs (AC-25). L'agent peut retirer une clé inconnue d'une spec signée, avec une entrée d'amendement (§2, AC-23), comme le veut FEAT-147. Les ADR 0075, 0076 et 0077, acceptés entre-temps, remplacent les 0045, 0012 et 0041 dans la liste du §3. Pourquoi : une seule règle de lecture, sans exception selon le statut (choix de l'utilisateur).
 - 2027-01-01 : tests rouverts (gel quitté : 2cbebd8bf223082672d0df26174f5c5d47d4de8a) : schemaVersion du modèle de la vue d’ensemble à 7 (plan, tranche 5) : 6 remplacé par 7 dans les tests figés FEAT-87 AC-1 et AC-8, FEAT-88 AC-1, FEAT-89 AC-1, FEAT-90 AC-1, FIX-142 AC-3 et dans helpers-overview-page.mjs
 - 2027-01-01 : tests regelés : 102583e
+- 2027-01-01 : tests rouverts (gel quitté : 102583e) : AC-3, AC-4 et AC-23 : overview signale une branchBase introuvable dans les deux modes, même sans chantier à juger (OB1) ; enfants clos d’un EPIC illisible non livrés (OD20) ; branche de référence de l’historique en compagnon (OD21)
