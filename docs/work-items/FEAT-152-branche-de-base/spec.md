@@ -10,7 +10,7 @@ signed_by: Opack
 signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
 slice_tdd: yes
-adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086
+adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0089
 tests_reviewed_at: 2027-01-01
 tests_commit: f7cc610
 slice: 5
