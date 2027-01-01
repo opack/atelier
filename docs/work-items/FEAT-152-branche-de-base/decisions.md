@@ -250,3 +250,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-01 : points de surapprentissage de la tranche 4
 - OD18 corrigé : `move` n'a plus de repli propre à la branche par défaut, déjà dans l'ensemble protégé.
 - OD19 exception acceptée : depuis une branche locale qui suit une branche protégée, le push rendu part vers cette dernière si la configuration git porte `push.default=upstream` (vérifié dans un dépôt d'essai). Écarté : écrire la destination (`<branche>:<branche>`), ce qui modifierait trois assertions figées pour un cas rare. Conséquence : le « jamais » de l'ADR 0085 suppose un autre réglage ; à documenter en tranche 8.
+
+## 2027-01-01 (Claude) : reports de la revue de la tranche 4
+- Les textes des skills `new` et `follow-ups` sont inscrits à la tranche 7, ceux du site à la tranche 8 : ces fichiers y sont déjà prévus. Écarté : les reprendre en tranche 4, hors de ses critères.

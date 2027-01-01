@@ -69,7 +69,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 |---|---|---|
 | RD4. `list --ready` dit « Prêts : aucun » quand des chantiers ne sont pas jugés et qu'un brouillon existe | `plugins/atelier/lib/ready.mjs`, `formatReady` | reporté (tranche 5), qui reprend cet affichage ; décidé par l'utilisateur |
 | RD5. `close-check` conseille de fusionner la branche par défaut dans un chantier basé ailleurs | `plugins/atelier/lib/relations.mjs`, `lib/close.mjs` | corrigé (8d2432f), reporté de la tranche 2 |
-| RD6. La commande `git fetch` proposée ne protège pas du shell le nom de branche | `plugins/atelier/lib/integration.mjs`, `declaredRefChoice` | reporté (tranche 4), qui écrit les contrôles de `branch_base` ; décidé par l'utilisateur |
+| RD6. La commande `git fetch` proposée ne protège pas du shell le nom de branche | `plugins/atelier/lib/integration.mjs`, `declaredRefChoice` | corrigé (8b8173c), reporté de la tranche 2 |
 
 - Informations :
   - Jusqu'à la tranche 5, `list --ready` juge dans la branche par défaut même quand `branchBase` est lisible ; si `main` est absente du remote, il répond « branche de référence introuvable ».
@@ -132,3 +132,27 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Trois commentaires de `tdd.mjs` parlaient encore des fusions de la branche par défaut ; corrigés dans le même commit.
 - Bilan de la revue : RD8, RD9 et RD10 réglés ; aucun bloquant, une correction de forme.
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 4 : 2027-01-01
+
+- Commit revu : 5b98e8f60fab5916dee051b188e9ea118c8653c0
+- Base : eaac067e24bf9bdc3590a4ab65c24de819a57c96
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. `shellArgument` est rangée dans `integration.mjs` alors qu'un autre domaine s'en sert | `plugins/atelier/lib/integration.mjs` | corrigé (1d08bad), déplacée dans `lib/common.mjs` |
+| RD12. `protection` désigne deux choses différentes | `plugins/atelier/lib/cli/remote-command.mjs` | corrigé (1d08bad), renommée `pushLimits` |
+
+- Informations :
+  - Chantier ouvert déjà déclaré sur `dev` quand on pose `branchBase: "dev"` : le refus d'`atelier use` tourne en rond ; le remède est `atelier move` depuis une branche de travail. À dire sur le site, tranche 8.
+  - Sans test : le nom de branche dans `git branch --unset-upstream <cible>` de `move`, et l'absence de contrôle du `branch_base` d'un chantier clos.
+  - `remoteRefusalMessage` affiche aussi un nom de branche sans protection du shell ; hors de RD6.
+  - Textes des skills `new` et `follow-ups` à reprendre : inscrits à la tranche 7.
+  - `--branch-base origin/dev` donne un `git fetch` qui échouera : `/atelier:new` retirera le remote du nom, tranche 7.
+- Bilan de la revue : AC-8, AC-9, AC-11 (valeur de la CLI), AC-17, AC-18 et AC-27 couverts, RD6 réglé ; aucun bloquant, deux corrections de forme.

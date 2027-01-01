@@ -39,8 +39,11 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 7. Skills et `reviewer` ; retrait du champ `defaultBranch` d'`atelier base --json` — AC couverts : AC-11, AC-30 — TDD : oui
    - Seul le retrait du champ est testé ; les textes se vérifient en revue.
    - `review-measures` : le champ `from` d'une fusion reconnaît la base du chantier, plus la seule branche par défaut ; à tester.
+   - `new` : ne pas garder une base déclarée comme branche courante (§3), retirer le remote du nom demandé, et dire « branche protégée » au §7 ; `follow-ups` (§4) : même refus, et retrait du suivi.
+   - `new` et `close` : les quatre erreurs d'une base d'EPIC, et la branche que déclare l'EPIC à la place d'`epic/<ID>-<slug>`.
 8. Site, `README.md`, `CLAUDE.md` et « Mise à jour vers X.Y » — AC couverts : AC-25 — TDD : non
    - OD19 : dire que la protection au push suppose que `push.default` ne vaut pas `upstream`.
+   - Dire qu'un chantier ouvert sur `dev` avant `branchBase: "dev"` se déplace par `atelier move` ; `commandes.md` : motif `protected-branch` et option `--branch-base`.
 
 ## Preuves ponctuelles
 Aucune.
