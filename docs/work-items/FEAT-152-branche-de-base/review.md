@@ -250,3 +250,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - La branche par défaut est lue deux fois par commande, à coût git constant.
   - Lancé depuis une branche ouverte avant la conversion des specs, `atelier branches` garde les branches des chantiers clos : fusionner la base d'abord (SD20, tranche 8).
   - `proofsIn` cite l'ADR 0029, remplacé par le 0082 : tranche 8.
+
+## Revue 2 : tranche 6 : 2027-01-01
+
+- Commit revu : 5c09af04c87f09d51034a0ff27f4e6d0ef793db5
+- Base : 83a794eab4efed48b24259c2de889fa57d21760f
+- Corrections depuis la revue 1 : b9f4939, 23d2fd5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - L'amendement de réouverture ne cite que RD17 ; la retouche de commentaire OD27, dans le même commit, n'est tracée que dans `decisions.md`.
+- Bilan de la revue : RD17 à RD20 réglés, aucune régression.
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
