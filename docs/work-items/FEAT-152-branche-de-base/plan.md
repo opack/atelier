@@ -34,8 +34,9 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 5. Livraison dans `list --ready`, `overview` et `list --problems` — AC couverts : AC-19, AC-21, AC-28, AC-29 — TDD : oui
    - RD4 : dire dans la sortie normale de `list --ready` que des chantiers ne sont pas jugés, même quand la liste n'est pas vide.
    - OD16 : `list --problems` dit que le plan d'un EPIC n'est pas vérifié quand sa base déclarée est indisponible.
+   - Accorder les messages quand un parent est introuvable et que `branchBase` est absente du dépôt : ils se contredisent.
 6. `atelier branches` : preuve cherchée dans la branche de livraison, branches protégées gardées — AC couverts : AC-20, AC-26, AC-28, AC-29 — TDD : oui
-   - Trancher si le motif `default-branch` d'`atelier branches` devient lui aussi `protected-branch`.
+   - Trancher si le motif `default-branch` d'`atelier branches` devient lui aussi `protected-branch` : `branches.test.mjs`, `branches-git.test.mjs` et FEAT-100 AC-9 le figent.
 7. Skills et `reviewer` ; retrait du champ `defaultBranch` d'`atelier base --json` — AC couverts : AC-11, AC-30 — TDD : oui
    - Seul le retrait du champ est testé ; les textes se vérifient en revue.
    - `review-measures` : le champ `from` d'une fusion reconnaît la base du chantier, plus la seule branche par défaut ; à tester.
@@ -44,6 +45,9 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 8. Site, `README.md`, `CLAUDE.md` et « Mise à jour vers X.Y » — AC couverts : AC-25 — TDD : non
    - OD19 : dire que la protection au push suppose que `push.default` ne vaut pas `upstream`.
    - Dire qu'un chantier ouvert sur `dev` avant `branchBase: "dev"` se déplace par `atelier move` ; `commandes.md` : motif `protected-branch` et option `--branch-base`.
+   - Ajouter `branchBase` à `DEFAULT_CONFIG`, « sans le remote » ; documenter les motifs `base-invalid`, `base-missing`, `spec-unreadable`, `ambiguous` et `epic-branch-empty`, et dire que toute clé personnelle d'en-tête rend la spec illisible.
+   - Pages à reprendre : `fondations/types.md`, `fondations/chantier.md`, `agent/autopilot.md`, `reference/{configuration,limites,commandes}.md`.
+   - Commentaires du code qui citent encore les ADR remplacés 0028, 0029, 0041, 0045 et 0050.
 
 ## Preuves ponctuelles
 Aucune.

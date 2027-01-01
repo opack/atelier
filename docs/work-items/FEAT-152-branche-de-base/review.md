@@ -156,3 +156,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Textes des skills `new` et `follow-ups` à reprendre : inscrits à la tranche 7.
   - `--branch-base origin/dev` donne un `git fetch` qui échouera : `/atelier:new` retirera le remote du nom, tranche 7.
 - Bilan de la revue : AC-8, AC-9, AC-11 (valeur de la CLI), AC-17, AC-18 et AC-27 couverts, RD6 réglé ; aucun bloquant, deux corrections de forme.
+
+## Revue 2 : tranche 4 : 2027-01-01
+
+- Commit revu : 2cbebd8bf223082672d0df26174f5c5d47d4de8a
+- Base : eaac067e24bf9bdc3590a4ab65c24de819a57c96
+- Corrections depuis la revue 1 : 1d08bad
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `lib/common.mjs` fait 397 lignes : le prochain ajout demandera sans doute une scission.
+- Bilan de la revue : RD11 et RD12 réglés, comportement inchangé, rien à reprendre.
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
