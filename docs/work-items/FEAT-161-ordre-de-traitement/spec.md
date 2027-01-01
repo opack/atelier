@@ -7,6 +7,7 @@ branch: feat/FEAT-161-ordre-de-traitement
 created_at: 2027-01-01
 signed_by:
 signed_at:
+rel_parent: EPIC-73
 rel_origin: FEAT-151
 ---
 
@@ -41,7 +42,6 @@ Hors périmètre : glisser-déposer, renumérotation automatique, pastille de fi
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Rattachement à EPIC-73, et à quel lot ? (Brouillon sans parent.)
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
