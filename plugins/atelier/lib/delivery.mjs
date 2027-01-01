@@ -1,4 +1,4 @@
-// Delivery of a work item to the client, followed in a companion only (ADR 0078): what may be written
+// Delivery of a work item to the client, followed in a companion only (ADR 0089): what may be written
 // in the header of its spec (`delivered_at`), what the overview says of it, and the rule of the proof
 // by git that its reviewed code is in the branch of the project where it is delivered.
 // Pure functions: no access to the disk, git or the environment.
@@ -179,7 +179,7 @@ export function proofsFromSimulations(simulations, output, cause = 'timeout') {
   return proofs
 }
 
-// The proofs the command says on its outputs: a gone base is only in the model, where nothing waits for it.
+// The proofs the command says on its outputs: a gone base is only in the model, not to be repeated at each run.
 const reportedProofs = (proofs) => [...proofs].filter(([, proof]) => proof.cause !== 'base-not-found')
 
 // One line per cause for the deliveries that git cannot verify, `proofs` being Map id → proof.

@@ -41,8 +41,7 @@ export type OverviewWorkItem = {
   location: string | null
   closed: boolean
   // Done in the shown version but not delivered: in a project, not done in the branch where it is delivered
-  // (false when that branch is unknown or gone); in a companion, its `delivery` not established (false when
-  // its base is gone).
+  // (false when that branch is unknown or gone); in a companion, its `delivery` not established.
   awaitingDelivery: boolean
   // In a companion, for a work item done in the shown version; else null, as when no proof was sought.
   delivery: OverviewDelivery | null

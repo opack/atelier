@@ -64,7 +64,7 @@ function lotFinder(index, { currentBranch, planRefOf }) {
 // index), `origin` normalized as parseRelations does; `parent` as the ready report reads it. Closed:
 // status of the shown version (ADR 0025). Awaiting delivery: done there and, in a project, not done in the
 // branch where it is delivered (`isDeliveredThere`, see deliveryJudge: null when unknown or gone) or, in a
-// companion, its delivery not established, a gone base excepted. In a companion, deliveryOf gives the
+// companion, its delivery not established. In a companion, deliveryOf gives the
 // `delivery` of a done work item (`deliveryProofs`: id → answer of git); once established, its state is `delivered`.
 function workItemEntry(version, step, { index, isDeliveredThere, states, lotOf, companion, deliveryProofs, documents }) {
   const { id, type, title, status, parent: own } = listEntry(version)
@@ -88,7 +88,7 @@ function workItemEntry(version, step, { index, isDeliveredThere, states, lotOf, 
     location: version.location ?? null,
     closed: CLOSED_STATUSES.includes(status),
     awaitingDelivery: done && (companion
-      ? !delivered && delivery?.cause !== 'base-not-found'
+      ? !delivered
       : isDeliveredThere({ id, parent: parent[0] ?? null, header: version.data }) === false),
     delivery,
     parent,
