@@ -69,7 +69,7 @@ describe('verdict : branches protégées et worktrees', () => {
   it('garde la branche par défaut locale, même contenue dans la branche de référence [FEAT-100 AC-9]', () => {
     const judgment = judge({ name: 'main', candidates: [], status: null, contained: true, delivery: undefined })
     assert.equal(judgment.verdict, 'kept')
-    assert.equal(judgment.reason, 'default-branch')
+    assert.equal(judgment.reason, 'protected-branch')
   })
 
   it('garde la branche de référence quand elle est locale [FEAT-100 AC-9]', () => {

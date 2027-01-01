@@ -118,7 +118,7 @@ describe('atelier branches --json sur un dépôt réel', () => {
 
   it('branche par défaut locale non extraite et branche courante : gardées [FEAT-100 AC-9]', () => {
     assert.equal(entry('main').verdict, 'kept')
-    assert.equal(entry('main').reason, 'default-branch')
+    assert.equal(entry('main').reason, 'protected-branch')
     assert.equal(entry('travail').verdict, 'kept')
     assert.equal(entry('travail').reason, 'current-branch')
   })
