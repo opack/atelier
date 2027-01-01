@@ -264,3 +264,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-01 : EPIC-85 et EPIC-94 convertis après la fusion, par une suite du bilan
 - Ces deux brouillons ne vivent que sur leur branche, et la 0.60 ne connaît pas `epic_delivery` : convertis avant la fusion de ce chantier, ils y auraient une clé inconnue.
 - À écrire dans « Suites » du bilan : dans la branche de chacun, fusionner `main`, puis remplacer `integration_branch: no` par `epic_delivery: by_lot` (EPIC-94) et `integration_branch` vide par `epic_delivery` vide (EPIC-85).
+
+## 2027-01-01 : contrats publics de la tranche 5 (livraison dans la base)
+- `schemaVersion` d'`overview --json` passe de 6 à 7, et les tests figés qui fixent 6 sont corrigés (choix de l'utilisateur). Écarté : garder 6, parce qu'un script lirait un autre sens de `delivered` et `awaitingDelivery` sous le même numéro (ADR 0024).
+- OD16 est un avertissement de `problems.warnings`, de code `epic-base-unavailable`, qui nomme l'EPIC, et que la page de la vue d'ensemble affiche aussi (choix de l'utilisateur). Écarté : le texte seul, qui laisserait la vue d'ensemble muette. Conséquence : un code public de plus.
+- En compagnon, un chantier clos dont la base a disparu a une livraison `unverifiable` de cause `base-not-found`, `awaitingDelivery: false`, sans rien sur la sortie d'erreur (choix de l'utilisateur). Écarté : réutiliser `no-reference-branch`, dont le message serait faux et signalerait la base, contre AC-29. Conséquence : une cause publique de plus, à écrire dans l'ADR qui remplace le 0078.
+- `overview --html` n'écrit pas non plus ce chantier sur la sortie standard : la cause reste dans le JSON et sur la page (choix de l'utilisateur). Écarté : garder « Livraison non vérifiable pour… », répété à chaque lancement sans cause ni remède. Conséquence : un test de plus.
