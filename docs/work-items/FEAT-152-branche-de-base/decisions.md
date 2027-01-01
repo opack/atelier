@@ -329,3 +329,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-01 : corrections directes du surapprentissage de la tranche 6
 - OD24, motif `base-not-found` non vérifié : test ajouté pour une base disparue, un EPIC illisible et une spec de chantier illisible.
 - OD25, lien entre un chantier livré ailleurs et une branche au nom sans identifiant, non vérifié : test ajouté, branche fusionnée dans `main` seul par un commit de fusion.
+
+## 2027-01-01 : points de la tranche 6 tranchés à la revue et au second passage du surapprentissage
+- RD20, message de `base-not-found` sans piste : il renvoie à `atelier list --all`, qui nomme la spec illisible et sa clé. Écarté : un texte par cause, qui élargirait un contrat partagé avec `list` et `overview` ; un avertissement sur la sortie d'erreur, dont la skill ne saurait que faire.
+- OD28, ce renvoi ne montre rien quand la spec est réparée sur la branche courante mais pas encore dans la branche de livraison : laissé tel quel, le cas disparaît à la fusion et la branche reste gardée.
+- OD27, en-tête de `branches.test.mjs` au nom de paramètre disparu : corrigé, commentaire seul.

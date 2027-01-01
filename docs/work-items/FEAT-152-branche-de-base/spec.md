@@ -12,7 +12,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0089
 tests_reviewed_at: 2027-01-01
-tests_commit: 
+tests_commit: b9f4939
 slice: 6
 overfit_checked_at: 
 slice_base: 83a794eab4efed48b24259c2de889fa57d21760f
@@ -174,3 +174,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2027-01-01 : tests rouverts (gel quitté : 13faf79) : OD24, OD25 et OD26 : motif base-not-found (AC-23, AC-29), branche au nom sans identifiant d’un chantier livré ailleurs (AC-20, AC-29), schemaVersion d’atelier branches à 2 dans les tests figés (décision de l’utilisateur)
 - 2027-01-01 : tests regelés : 791e929
 - 2027-01-01 : tests rouverts (gel quitté : 791e929) (Claude) : RD17 : une spec illisible dans la branche de livraison, mais lisible ailleurs, fait garder la branche (AC-23), test ajouté
+- 2027-01-01 : tests regelés : b9f4939
