@@ -345,3 +345,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - D1, `main` avec plusieurs remotes sans choix possible : `project.protected` vaut `false`, parce que la branche par défaut est alors inconnue, comme pour `use` et `move` (ADR 0085). Écarté : `true` d'après le seul nom ; `null`, un troisième cas pour la skill. Conséquence : `/atelier:new` peut y garder `main` si l'utilisateur le demande ; le push reste refusé.
 - D2, lecture de la branche par défaut en compagnon : le test d'`integration-base-companion` la vérifie par `base --json --no-parent`. Écarté : raccourcir son titre et perdre cette vérification.
 - Base héritée d'un EPIC parent : `review-measures.test.mjs` gagne ce cas, à la relecture de `test-reviewer`. Écarté : s'en remettre à la revue du code, qui laisserait passer une lecture limitée à `branch_base` puis `branchBase`.
+
+## 2027-01-01 : section Process et branches protégées
+- En tranche 8, l'autorisation permanente de pousser exclut toute branche protégée (branche par défaut ou base déclarée), dans `templates/process.md`, `templates/en/process.md` et le `CLAUDE.md` du dépôt. Écarté : laisser le texte, où un agent pourrait lire qu'il a le droit de pousser `dev`. Conséquence : les projets existants régénèrent leur section Process.
+
+## 2027-01-01 (Claude) : choix de code et de textes de la tranche 7
+- `review-measures` prend pour base les refs qui laissent la revue à jour (`workItemBaseRefs`, ADR 0086), locales et distantes. Écarté : la seule ref retenue pour la base, qui classerait `other` une fusion que la revue tient pour celle de la base.
+- `review-measures` exige `.claude/atelier.json`, comme `atelier base`. Écarté : un repli sur la branche par défaut, sans cas réel. À dire en tranche 8.
+- `branch_base` n'est pas dans les templates de spec : `/atelier:new` ajoute la ligne quand une base est demandée. Écarté : un champ vide dans chaque template.
+- `/atelier:close` passe le `branch_base` de la spec à `--branch-base` quand le chantier n'est pas actif. Écarté : une option de la CLI qui désigne un chantier.
+- `/atelier:new`, base demandée sous un EPIC `whole` : la skill le dit avant de créer la branche. Écarté : attendre le refus de `check-spec`.
+- `/atelier:plan` propose toujours `epic/<dossier>` pour un EPIC `whole`, et admet un autre nom, puisque seul `branch:` compte.
