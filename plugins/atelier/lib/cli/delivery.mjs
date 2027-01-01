@@ -29,7 +29,7 @@ export function commandRecordDelivery(argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   if (config.mode !== 'companion') {
-    fail('La livraison d’un chantier ne s’enregistre qu’avec un compagnon : dans un projet, « Livré » se déduit de la branche où le chantier est livré (sa base).')
+    fail('La livraison d’un chantier ne s’enregistre qu’avec un compagnon : dans un projet, « Livré » se déduit de la branche où le chantier est livré.')
   }
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   const index = workItemIndex(projectRoot, config, branch)
