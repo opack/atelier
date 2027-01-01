@@ -12,7 +12,7 @@ spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086
 tests_reviewed_at: 2027-01-01
-tests_commit: 
+tests_commit: f7cc610
 slice: 5
 overfit_checked_at: 
 slice_base: 2cbebd8bf223082672d0df26174f5c5d47d4de8a
@@ -166,3 +166,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2027-01-01 : tests rouverts (gel quitté : 2cbebd8bf223082672d0df26174f5c5d47d4de8a) : schemaVersion du modèle de la vue d’ensemble à 7 (plan, tranche 5) : 6 remplacé par 7 dans les tests figés FEAT-87 AC-1 et AC-8, FEAT-88 AC-1, FEAT-89 AC-1, FEAT-90 AC-1, FIX-142 AC-3 et dans helpers-overview-page.mjs
 - 2027-01-01 : tests regelés : 102583e
 - 2027-01-01 : tests rouverts (gel quitté : 102583e) : AC-3, AC-4 et AC-23 : overview signale une branchBase introuvable dans les deux modes, même sans chantier à juger (OB1) ; enfants clos d’un EPIC illisible non livrés (OD20) ; branche de référence de l’historique en compagnon (OD21)
+- 2027-01-01 : tests regelés : f7cc610
