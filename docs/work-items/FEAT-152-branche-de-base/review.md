@@ -67,7 +67,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD4. `list --ready` dit « Prêts : aucun » quand des chantiers ne sont pas jugés et qu'un brouillon existe | `plugins/atelier/lib/ready.mjs`, `formatReady` | reporté (tranche 5), qui reprend cet affichage ; décidé par l'utilisateur |
+| RD4. `list --ready` dit « Prêts : aucun » quand des chantiers ne sont pas jugés et qu'un brouillon existe | `plugins/atelier/lib/ready.mjs`, `formatReady` | corrigé (dc0bf8d), reporté de la tranche 2 |
 | RD5. `close-check` conseille de fusionner la branche par défaut dans un chantier basé ailleurs | `plugins/atelier/lib/relations.mjs`, `lib/close.mjs` | corrigé (8d2432f), reporté de la tranche 2 |
 | RD6. La commande `git fetch` proposée ne protège pas du shell le nom de branche | `plugins/atelier/lib/integration.mjs`, `declaredRefChoice` | corrigé (8b8173c), reporté de la tranche 2 |
 
@@ -177,3 +177,29 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `lib/common.mjs` fait 397 lignes : le prochain ajout demandera sans doute une scission.
 - Bilan de la revue : RD11 et RD12 réglés, comportement inchangé, rien à reprendre.
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 5 : 2027-01-01
+
+- Commit revu : 077b8e8c487b23943b7d3827771914fae19f33bf
+- Base : 2cbebd8bf223082672d0df26174f5c5d47d4de8a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. `referenceRefOf` ne désigne pas la branche de référence | `plugins/atelier/lib/cli/delivery.mjs` | corrigé (e63a516), renommée `proofRefOf` |
+| RD14. Le refus de `record-delivery` décrit l'ancienne règle | `plugins/atelier/lib/cli/delivery.mjs` | corrigé (e63a516) |
+| RD15. `main` porte une spec close à clés inconnues, FEAT-132, absente de la conversion | `docs/work-items/FEAT-132-supervision-par-tranche/spec.md` | reporté (tranche 8), voir `decisions.md` |
+
+- Informations :
+  - Spec close elle-même illisible : `overview` la dit « livrée » si elle est `done` dans la base du projet, même quand la clé fautive est un `branch_base` mal écrit.
+  - EPIC parent à plusieurs clés inconnues : le message « base indisponible » ne nomme que la première.
+  - En compagnon, un échec de git sur une base arrête aussi la recherche pour les suivantes, rendues « non vérifiables » avec leur cause ; lu, pas reproduit.
+  - Textes du site sur la livraison et `schemaVersion` 7 : inscrits à la tranche 8.
+  - `referenceRef` (`deliveryProofs`) n'est plus passé que par des tests figés.
+  - `lib/cli/next-step.mjs` fait 400 lignes et `lib/common.mjs` 399 : le prochain ajout demandera une scission.
+- Bilan de la revue : AC-19, AC-21, AC-23, AC-28 et AC-29 couverts (part d'`atelier branches` en tranche 6), RD4 réglé ; aucun bloquant.
