@@ -356,7 +356,7 @@ function commandBaseJson(options) {
     }
   }
   const epics = openEpicReports(projectRoot, config, index, epicBranchOf)
-  console.log(JSON.stringify({ parent, epic, warning, base, mergeBase, defaultBranch: defaultBranchReport(projectRoot), epics }, null, 2))
+  console.log(JSON.stringify({ parent, epic, warning, base, mergeBase, epics }, null, 2))
 }
 
 export function commandBase(options) {

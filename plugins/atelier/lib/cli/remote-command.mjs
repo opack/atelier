@@ -5,7 +5,8 @@ import { repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, resolveConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { baseProblemOf, defaultBranchOf, projectDeclaredBase } from './integration.mjs'
-import { protectedBranchesOf } from './protected-branches.mjs'
+import { workItemIndex } from './relations.mjs'
+import { protectedBranchesOf, protectionOfBranch } from './protected-branches.mjs'
 import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch, remotesOf } from './remote.mjs'
 
 // What the skills read about a repository (`atelier remote --json`): its remotes, the remote of the rule
@@ -33,12 +34,21 @@ function remoteReport(root, companion, pushLimits = {}) {
 }
 
 // What the push of the project must know of the branches it may not push to (see pushPlan).
-function projectPushLimits(projectRoot, config) {
+function projectPushLimits(projectRoot, config, index) {
   const projectBase = config ? projectDeclaredBase(config) : null
   return {
-    protectedBranches: protectedBranchesOf(projectRoot, config),
+    protectedBranches: protectedBranchesOf(projectRoot, config, index),
     projectBaseReadable: Boolean(projectBase) && !baseProblemOf(projectRoot, config, { declared: projectBase }),
   }
+}
+
+// The project: its report, and `protected`, whether its current branch, or the one it follows, is protected
+// (false in detached HEAD), whatever the remotes allow to push.
+function projectReport(projectRoot, config) {
+  const index = config ? workItemIndex(projectRoot, config) : null
+  const report = remoteReport(projectRoot, false, projectPushLimits(projectRoot, config, index))
+  const { branch } = report
+  return { ...report, protected: Boolean(branch && protectionOfBranch(projectRoot, config, branch, index)) }
 }
 
 // `atelier remote --json`: the project and, in companion mode, the companion.
@@ -51,7 +61,7 @@ export function commandRemote(rest) {
   const { roots, config } = resolveConfig(projectRoot)
   const companionRoot = roots.mode === 'companion' && !roots.problem ? roots.atelierRoot : null
   console.log(JSON.stringify({
-    project: remoteReport(projectRoot, false, projectPushLimits(projectRoot, config)),
+    project: projectReport(projectRoot, config),
     companion: companionRoot ? remoteReport(companionRoot, true) : null,
   }, null, 2))
 }

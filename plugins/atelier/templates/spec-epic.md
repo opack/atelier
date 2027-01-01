@@ -4,7 +4,7 @@ type: EPIC
 title: {{TITLE}}
 status: draft
 branch:              # rempli par `atelier use`, ne pas éditer à la main
-epic_delivery:       # whole | by_lot (vide : by_lot) : whole livre l'EPIC d'un bloc par une branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
+epic_delivery:       # whole | by_lot (vide : by_lot) : whole livre l'EPIC d'un bloc par une branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la base de l'EPIC ; figée à la signature
 created_at: {{DATE}}
 signed_by:
 signed_at:
