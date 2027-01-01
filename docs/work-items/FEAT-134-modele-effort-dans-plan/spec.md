@@ -2,7 +2,7 @@
 id: FEAT-134
 type: FEAT
 title: Modèle et effort par tranche dans le plan
-status: signed
+status: done
 branch: feat/FEAT-134-modele-effort-dans-plan
 created_at: 2026-12-23
 signed_by: Opack
@@ -19,6 +19,7 @@ slice_base: 29b8f7216929adfc2254d2ce5d4104f378547471
 last_slice: 8
 slice_supervision: full
 reviewed_commit: 03b349cad050770fba110407bec5c010289cb486
+done_at: 2027-01-01
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan

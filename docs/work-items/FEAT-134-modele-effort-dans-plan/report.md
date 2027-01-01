@@ -15,7 +15,7 @@ Livré avec la CLI, les hooks, les skills, les agents, l'ADR 0062 et le site. C'
 | AC-8, AC-9 | Livré | `plan-unreadable.test.mjs` |
 | AC-10 à AC-16 | Livré | `agent-settings-plan.test.mjs` |
 | AC-17, AC-18 | Livré | Revue de la tranche 6, revue du chantier |
-| AC-19 | Livré | Revue de la tranche 7, revue du chantier ; rupture annoncée au §1, plans ouverts en F1 |
+| AC-19 | Livré | Revue de la tranche 7, revue du chantier ; rupture annoncée au §1 ; plans ouverts repris dès la fusion : FEAT-110, FEAT-152 et ceux du projet client en compagnon |
 | AC-20 | Livré | ADR 0062 accepté le 2026-12-28, ADR 0032 rangé dans `superseded/` |
 | AC-21 | Livré | Essai sous l'autopilote rejoué après la fusion de FEAT-147 (`decisions.md`, 2026-12-31, RD15) |
 | AC-22 | Livré | `decisions-slices.test.mjs` |
@@ -29,7 +29,7 @@ Chaque test porte l'étiquette `[FEAT-134 AC-x]`.
 - `decisions.md` : 3483 mots pour 1000, parce que chaque entrée porte une option écartée qui n'est écrite nulle part ailleurs.
 - `review.md` : 2402 mots pour 800, parce qu'il porte quatorze revues.
 - `plan.md` : 774 mots pour 500, parce qu'il décrit huit tranches.
-- `report.md` : 857 mots pour 800, parce que les onze fichiers de tests et les cinq limites acceptées sont à nommer.
+- `report.md` : 836 mots pour 800, parce que les onze fichiers de tests et les cinq limites acceptées sont à nommer.
 
 ## 3. Choix techniques
 - ADR 0062 : le plan d'un chantier peut remplacer les modèles et efforts de l'utilisateur (remplace l'ADR 0032).
@@ -54,16 +54,15 @@ Chaque test porte l'étiquette `[FEAT-134 AC-x]`.
 - L'accord de l'utilisateur pour changer un modèle en cours de chantier est une consigne de skill, pas une barrière (ADR 0004).
 
 ## 6. Suites
-- F1 : reprendre à la nouvelle forme les plans ouverts : FEAT-110 (3 tranches) et FEAT-152 (8 tranches, arrêté en tranche 4, à reprendre aussi pour la 0.59), plus ceux du projet client en compagnon, à relever par `atelier list`.
-- F2 : éprouver les choix du plan sous l'autopilote en mode `step-runner`, indisponible en session cloud ; seul le mode `direct` l'a été.
-- F3 : dire dans `CLAUDE.md` que, pour éprouver la branche par `--plugin-dir`, le `bin/` de la branche doit être en tête du `PATH` : une commande `atelier` déjà installée l'emporte sinon.
-- F4 : ne plus compter la ponctuation isolée (`|`, `-`, `:`, `##`) comme des mots dans `countWords` (FEAT-145), puis mesurer de nouveau les seuils, calculés avec ce compte.
+- F1 : éprouver les choix du plan sous l'autopilote en mode `step-runner`, indisponible en session cloud ; seul le mode `direct` l'a été.
+- F2 : dire dans `CLAUDE.md` que, pour éprouver la branche par `--plugin-dir`, le `bin/` de la branche doit être en tête du `PATH` : une commande `atelier` déjà installée l'emporte sinon.
+- F3 : ne plus compter la ponctuation isolée (`|`, `-`, `:`, `##`) comme des mots dans `countWords` (FEAT-145), puis mesurer de nouveau les seuils, calculés avec ce compte.
 
 ## 7. Verdict de revue
 Points et traitements : `review.md`.
 - RD3 accepté en exception : seconde « Revue du chantier » ou seconde section « Tranches » perdue sans message.
 - RD16 accepté en exception : plan accepté sans titre « Tranches » lu comme une tranche unique.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté avec exceptions (RD3, RD16)
+- Validé par : Opack
+- Date : 2027-01-01
