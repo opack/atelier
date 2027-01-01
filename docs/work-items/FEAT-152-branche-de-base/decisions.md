@@ -318,7 +318,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-01 : `atelier branches` dit `base-not-found` quand la branche de livraison est inconnue
 - Base disparue, EPIC illisible ou spec du chantier illisible : la branche est gardée, motif `base-not-found`, celui d'`overview` pour le même cas. Écarté : `history-incomplete`, dont le remède (récupérer l'historique) n'y sert à rien. Conséquence : un code de plus au contrat, à documenter en tranche 8.
 
-## 2027-01-01 (Claude) : choix de code de la tranche 6
+## 2027-01-01 : choix de code de la tranche 6
 - La version montrée d'un chantier dit où il est livré ; son statut et son `branch:` se lisent ensuite dans cette branche. Écarté : lire l'en-tête dans la branche de référence, qui ne connaît pas toujours le chantier.
 - Livré ailleurs que dans la branche de référence et absent de là, un chantier garde le lien avec sa branche par le `branch:` de sa version montrée. Écarté : ne lire que la branche de livraison, une branche au nom sans identifiant passant alors pour « sans chantier », donc supprimable.
 - La protection contre la suppression porte sur le nom de la branche. Une branche locale d'un autre nom qui suit `dev` se juge sur son contenu : la spec ne protège ce suivi que pour le push.
@@ -326,6 +326,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-01 : surapprentissage de la tranche 6
 - OD26 : `schemaVersion` d'`atelier branches --json` passe de 1 à 2, parce qu'un code est renommé et un autre ajouté, comme 6 → 7 pour `overview`. Écarté : garder 1 faute de lecteur connu. Conséquence : ce nombre change dans des tests figés de `branches-git` et `branches-delete`.
 
-## 2027-01-01 (Claude) : corrections directes du surapprentissage de la tranche 6
+## 2027-01-01 : corrections directes du surapprentissage de la tranche 6
 - OD24, motif `base-not-found` non vérifié : test ajouté pour une base disparue, un EPIC illisible et une spec de chantier illisible.
 - OD25, lien entre un chantier livré ailleurs et une branche au nom sans identifiant, non vérifié : test ajouté, branche fusionnée dans `main` seul par un commit de fusion.

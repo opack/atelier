@@ -14,7 +14,7 @@ adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0089
 tests_reviewed_at: 2027-01-01
 tests_commit: 791e929
 slice: 6
-overfit_checked_at: 
+overfit_checked_at: 2027-01-01
 slice_base: 83a794eab4efed48b24259c2de889fa57d21760f
 slice_supervision: light
 ---
