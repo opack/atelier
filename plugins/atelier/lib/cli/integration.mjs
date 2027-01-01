@@ -305,32 +305,40 @@ function openEpicReports(projectRoot, config, index, epicBranchOf) {
 
 const BASE_USAGE = 'Usage : atelier base --json [--parent <ID> | --no-parent] [--branch-base <branche>] (sans option : base du chantier actif ; --parent <ID> : base d’un chantier à ouvrir sous l’EPIC <ID> ; --no-parent : sans parent ; --branch-base <branche> : base demandée pour ce chantier)'
 
+// Value given to the option `name`: undefined when the option is absent, null when no value follows it.
+function optionValue(options, name) {
+  const position = options.indexOf(name)
+  if (position < 0) {
+    return undefined
+  }
+  const value = options[position + 1]
+  return value && !value.startsWith('-') ? value : null
+}
+
 // `atelier base --json`: the bases and starting points the skills read (see test/integration-base.test.mjs).
 function commandBaseJson(options) {
-  const position = options.indexOf('--parent')
-  const given = position >= 0 ? options[position + 1] : null
+  const givenParent = optionValue(options, '--parent')
+  const askedBase = optionValue(options, '--branch-base')
   const noParent = options.includes('--no-parent')
-  const askedPosition = options.indexOf('--branch-base')
-  const asked = askedPosition >= 0 ? options[askedPosition + 1] : undefined
-  const missingValue = (at, value) => at >= 0 && (!value || value.startsWith('-'))
-  if (missingValue(position, given) || missingValue(askedPosition, asked) || (position >= 0 && noParent)) {
+  if (givenParent === null || askedBase === null || (givenParent && noParent)) {
     console.error(BASE_USAGE)
     process.exit(1)
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const active = position < 0 && !noParent ? activeWorkItem(projectRoot, config).workItem : null
-  if (position < 0 && !noParent && !active?.spec) {
+  const ofActiveWorkItem = !givenParent && !noParent
+  const active = ofActiveWorkItem ? activeWorkItem(projectRoot, config).workItem : null
+  if (ofActiveWorkItem && !active?.spec) {
     console.error(`Aucun chantier actif. ${BASE_USAGE}`)
     process.exit(1)
   }
   const index = workItemIndex(projectRoot, config)
-  const parent = active ? parseRelations(active.spec.data).parent[0] ?? null : given?.toUpperCase() ?? null
+  const parent = active ? parseRelations(active.spec.data).parent[0] ?? null : givenParent?.toUpperCase() ?? null
   // One reader for the base and the list of EPICs: the official branch of an EPIC is read once.
   const epicBranchOf = officialEpicBranches(projectRoot, config, index)
   const sharedReader = () => epicBranchOf
   // A requested base is taken as the one the work item declares: check-spec judges whether it may declare it.
-  const requested = declaredBase(BRANCH_BASE_FIELD, asked)
+  const requested = declaredBase(BRANCH_BASE_FIELD, askedBase)
   const computedBase = active && !requested
     ? workItemBaseOf(projectRoot, config, active, index, sharedReader)
     : baseOfParent(projectRoot, config, parent, index, requested, sharedReader)

@@ -72,7 +72,9 @@ export function pushPlan({ branch, remotes, remote, companion, defaultBranch, de
   if (remote === null) return none('remote-unchosen', remoteRefusalMessage(remotes, 'branch', branch))
   if (companion) return { args: ['push', remote, branch], reason: null, message: null }
   const isProtected = (name) => name === defaultBranch || protectedBranches.has(name)
-  if (isProtected(branch)) return none('protected-branch')
+  if (isProtected(branch)) {
+    return none('protected-branch')
+  }
   if (defaultBranch === null && !projectBaseReadable) {
     const unknown = `branche par défaut inconnue (${defaultBranchDetail}) : atelier ne peut pas savoir si ${branch} en est une, rien n’est poussé`
     // `defaultRemote` null: no remote is chosen for the default branch, only renaming a remote helps (the detail says it).

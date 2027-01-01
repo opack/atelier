@@ -160,6 +160,22 @@ export function baseHiddenBy(id, unreadable) {
   return { branch: null, epic: null, warning: null, unreadableSpec: { id, unreadable } }
 }
 
+// The closest EPIC delivered as a whole among `parentId` and its ancestors, or null: under it, the base is
+// its branch, whatever is declared in between.
+export function wholeAncestor(index, parentId) {
+  const visited = new Set()
+  let current = parentId ?? null
+  while (current && !visited.has(current)) {
+    visited.add(current)
+    const data = headerOf(index.get(current))
+    if (hasIntegrationBranch(data)) {
+      return current
+    }
+    current = parseRelations(data).parent[0] ?? null
+  }
+  return null
+}
+
 // What the ancestors of a work item give, following `rel_parent` from `parentId` (null without parent):
 // { base } from the closest EPIC that fixes one (see workItemBase), or from an unreadable parent, which hides
 // it; else { fallback: { reason, parent, detail } } when the chain is broken (see fallbackReasonText), else {}.
@@ -194,22 +210,6 @@ function baseOfAncestors(index, parentId, epicBranchOf) {
     current = parseRelations(data).parent[0] ?? null
   }
   return {}
-}
-
-// The closest EPIC delivered as a whole among `parentId` and its ancestors, or null: under it, the base is
-// its branch, whatever is declared in between.
-export function wholeAncestor(index, parentId) {
-  const visited = new Set()
-  let current = parentId ?? null
-  while (current && !visited.has(current)) {
-    visited.add(current)
-    const data = headerOf(index.get(current))
-    if (hasIntegrationBranch(data)) {
-      return current
-    }
-    current = parseRelations(data).parent[0] ?? null
-  }
-  return null
 }
 
 const baseDeclaredBy = (declared) => ({ branch: declared.branch, epic: null, warning: null, declared })

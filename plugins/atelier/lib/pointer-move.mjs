@@ -32,16 +32,15 @@ export function moveEntry({ date, id, from, to, reason = '', fromExists = true, 
   return lines.join('\n')
 }
 
-// Messages shared by the found and the unfound paths.
-// Why `to` cannot become the official branch of `id` (see protectionOf), or null.
+// Why `to` cannot become the official branch of `id` (see protectionOf), or null. Shared by the found and the unfound
+// paths.
 function targetRefusal({ id, to, branch, protection, defaultBranch }) {
-  const blocked = protection ?? (to === defaultBranch ? { name: to, followed: false } : null)
-  if (!blocked) {
+  if (!protection) {
     return null
   }
   // `git branch --unset-upstream` alone would untrack the current branch.
   const untrack = to === branch ? undefined : `git branch --unset-upstream ${shellArgument(to)}`
-  return protectedRefusal({ branch: to, protection: blocked, defaultBranch, consequence: `elle ne peut pas devenir la branche officielle de ${id}`, untrack })
+  return protectedRefusal({ branch: to, protection, defaultBranch, consequence: `elle ne peut pas devenir la branche officielle de ${id}`, untrack })
 }
 
 function staleBranchWarning(from, defaultBranch, companion = false) {
