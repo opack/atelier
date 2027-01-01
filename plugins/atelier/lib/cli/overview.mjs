@@ -2,16 +2,20 @@
 
 import { shownVersions } from '../list-versions.mjs'
 import { mkdirSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { OVERVIEW_USAGE, followUpReports, overviewModel, parseOverviewArguments } from '../overview.mjs'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { OVERVIEW_USAGE, documentCandidates, documentsOf, followUpReports, overviewModel, parseOverviewArguments } from '../overview.mjs'
 import { renderOverviewPage } from '../overview-page.mjs'
+import { urlPathOf } from '../overview-page-links.mjs'
 import { explorerFor } from '../list-open.mjs'
 import { fetchWarning } from '../pointer-fetch.mjs'
 import { launch } from './list-open.mjs'
+import { deliveryLines, unverifiableWarnings } from '../delivery.mjs'
+import { deliveryProofs } from './delivery.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { clearBaseRefCache, currentBranch } from './identifiers.mjs'
-import { fetchRemote } from './remote.mjs'
+import { defaultBranchRemote, fetchRemote } from './remote.mjs'
 import { readProjectRefs, readWorkItemIndex } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
 import { problemsInputs, referenceFromRefs } from './problems.mjs'
@@ -25,6 +29,12 @@ const DEFAULT_PAGE = join('.atelier', 'overview.html')
 // branch; undefined when the reference branch is unknown.
 const referenceRevision = ({ referenceBranch, branch, fullRefs }) => (referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch))
 
+// Full ref of the branch `name` among the refs read (`branchRefs`), or undefined.
+function fullRefOf(branchRefs, name) {
+  const found = branchRefs.find(({ branch }) => branch === name)
+  return found && `refs/${found.local ? 'heads' : 'remotes'}/${found.branch}`
+}
+
 // Reports of the work items done in the reference branch: Map id → text, read in one batch in the
 // repository holding the documents. An object missing from the tree has no entry.
 function readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }) {
@@ -35,6 +45,24 @@ function readReports(projectRoot, config, index, { referenceBranch, branch, full
   }
   const objects = catFileBatch(atelierRootOf(projectRoot, config), wanted.map(({ directory }) => `${ref}:${config.workItemsDir}/${directory}/${FIXED_NAMES.report}`))
   return new Map(wanted.flatMap(({ id }, position) => objects[position]?.type === 'blob' ? [[id, objects[position].content.toString('utf8')]] : []))
+}
+
+// Documents of the work items in the current tree of the repository that holds them.
+function readDocuments(projectRoot, config, index) {
+  const root = atelierRootOf(projectRoot, config)
+  const isFile = ({ path }) => statSync(join(root, path), { throwIfNoEntry: false })?.isFile()
+
+  return documentsOf(documentCandidates(index, config.workItemsDir).filter(isFile))
+}
+
+// Address of the root of the repository of the documents, seen from the page written at `target`: relative,
+// except on another volume of Windows, where no relative path leads.
+function documentsBaseOf(target, documentsRoot) {
+  const path = relative(dirname(target), documentsRoot)
+  if (isAbsolute(path)) {
+    return `${pathToFileURL(path).href}/`
+  }
+  return path === '' ? '' : `${urlPathOf(path)}/`
 }
 
 function fail(message) {
@@ -53,6 +81,22 @@ function writePage(target, html) {
   } catch (error) {
     fail(`La page n’a pas pu être écrite dans ${target} : ${error.message}`)
   }
+}
+
+// Opens the page at `target`; returns what to say of it, its path included.
+async function openPage(target) {
+  const explorer = explorerFor(process.platform, process.env)
+  if (!explorer.command) {
+    return `${target}\nLa page n’a pas été ouverte : ${explorer.reason}.`
+  }
+  const { error, code } = await launch(explorer.command, target)
+  if (error) {
+    return `${target}\n${explorer.command} n’a pas pu être lancé : ${error.message}. La page n’a pas été ouverte.`
+  }
+  if (code && !explorer.ignoreExitCode) {
+    return `${target}\n${explorer.command} a échoué (code ${code}) : la page n’a pas été ouverte.`
+  }
+  return `Page ouverte : ${target}`
 }
 
 export async function commandOverview(argumentList) {
@@ -81,6 +125,17 @@ export async function commandOverview(argumentList) {
   const projectBranches = project
     ? { refs: project.branchRefs, referenceBranch: referenceFromRefs(projectRoot, project.branchRefs, project.symrefs) }
     : { refs: branchRefs, referenceBranch }
+  // In a companion, git is asked whether the code of the done work items reached the reference branch. The
+  // remote is asked for the commits that the clone lacks only when the fetch above reached it.
+  const proofs = project
+    ? deliveryProofs(projectRoot, versions, {
+      referenceRef: fullRefOf(project.branchRefs, projectBranches.referenceBranch),
+      remote: fetched.outcome === 'done' ? defaultBranchRemote(projectRoot).remote : null,
+    })
+    : new Map()
+  for (const line of unverifiableWarnings(proofs)) {
+    console.error(line)
+  }
   const model = overviewModel({
     index,
     versions,
@@ -89,11 +144,13 @@ export async function commandOverview(argumentList) {
     referenceBranch,
     fetch: fetched,
     reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),
+    documents: readDocuments(projectRoot, config, index),
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt,
     historyInput: historyInputs(projectRoot, config, generatedAt, index, referenceRevision({ referenceBranch, branch, fullRefs }), { ...projectBranches, versions }),
     problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf, projectRefs: project?.branchRefs }),
+    deliveryProofs: proofs,
   })
   if (parsed.mode === 'json') {
     console.log(JSON.stringify(model, null, 2))
@@ -103,22 +160,7 @@ export async function commandOverview(argumentList) {
   if (parsed.path === null) {
     ensureAtelierDirectory(projectRoot, config)
   }
-  writePage(target, renderOverviewPage(model))
-  if (parsed.mode === 'html') {
-    console.log(target)
-    return
-  }
-  const explorer = explorerFor(process.platform, process.env)
-  if (!explorer.command) {
-    console.log(`${target}\nLa page n’a pas été ouverte : ${explorer.reason}.`)
-    return
-  }
-  const { error, code } = await launch(explorer.command, target)
-  if (error) {
-    console.log(`${target}\n${explorer.command} n’a pas pu être lancé : ${error.message}. La page n’a pas été ouverte.`)
-  } else if (code && !explorer.ignoreExitCode) {
-    console.log(`${target}\n${explorer.command} a échoué (code ${code}) : la page n’a pas été ouverte.`)
-  } else {
-    console.log(`Page ouverte : ${target}`)
-  }
+  writePage(target, renderOverviewPage(model, { documentsBase: documentsBaseOf(target, atelierRootOf(projectRoot, config)) }))
+  const outcome = parsed.mode === 'html' ? target : await openPage(target)
+  console.log([outcome, ...deliveryLines(proofs)].join('\n'))
 }

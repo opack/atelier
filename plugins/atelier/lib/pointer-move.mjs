@@ -2,7 +2,7 @@
 // facts of git come in as data (see lib/cli/pointer-move.mjs).
 
 import { VOCABULARY } from './vocabulary.mjs'
-import { shellArgument } from './common.mjs'
+import { shellArgument } from './common-shell.mjs'
 import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, protectedRefusal, switchAction, trackAction, UNKNOWN_BRANCH, worktreeRefusal } from './pointer.mjs'
 import { fetchNote, fetchWarning, shallowAdvice, unknownRefusal } from './pointer-fetch.mjs'
 import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'

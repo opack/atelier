@@ -8,7 +8,7 @@ import {
 } from './helpers.mjs'
 import { configDirectory, hookIn } from './helpers-companion.mjs'
 import { overviewOf } from './helpers-overview.mjs'
-import { rowText } from './helpers-overview-page.mjs'
+import { workItemCell } from './helpers-overview-page.mjs'
 
 // A spec with an unknown header key, as the commands meet it: unreadable, like one of unknown language. Its
 // file and the key are named, and the other work items are read.
@@ -61,7 +61,7 @@ describe('work items with an unknown header key', () => {
   it('la page de la vue d’ensemble montre chaque chantier illisible avec sa clé inconnue, avec ou sans valeur [FEAT-152 AC-23]', () => {
     const page = renderOverviewPage(overviewOf(directory).model)
     for (const [id, , key] of UNREADABLE) {
-      assert.match(rowText(page, id), unknownKeyMention(key), id)
+      assert.match(workItemCell(page, id, 'Avancement'), unknownKeyMention(key), id)
     }
   })
 

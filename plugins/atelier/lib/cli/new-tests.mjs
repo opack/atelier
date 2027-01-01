@@ -7,7 +7,7 @@ import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
 import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { requireWorkItemVocabulary } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
 import { baseRefChoiceOf, namedBaseFrom, mergeBaseOf, workItemBaseOf } from './integration.mjs'
 
@@ -100,6 +100,7 @@ export function commandNewTests() {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   try {
     const { start, mergeBase, warning } = testsStartOfWorkItem(projectRoot, config, workItem, vocabulary)
     // A merge-base that is an ancestor of the starting point counts for nothing: only the starting point does (OD9).

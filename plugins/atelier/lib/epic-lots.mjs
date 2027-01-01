@@ -2,6 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, visibleLines, WORK_ITEM_TYPES } from './common.mjs'
+import { rowCells, SEPARATOR_ROW } from './common-tables.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // Heading of the lots section in the language of the plan.
@@ -9,31 +10,8 @@ const lotsHeadingOf = perVocabulary((vocabulary) => new RegExp(`^##\\s+${escapeR
 const WORK_ITEM_ID = new RegExp(`^(?:${WORK_ITEM_TYPES.join('|')})-[1-9]\\d*$`)
 // Order of a lot: a positive integer without leading zero.
 const LOT_ORDER = /^[1-9]\d*$/
-const SEPARATOR_ROW = /^\|?[\s:|-]+\|?$/
 // Separator of the work item identifiers of a « Chantier » cell: a comma and a space.
 const IDENTIFIER_SEPARATOR = ', '
-
-// Cells of a table row line: raw text between the pipes, with its bounds in the whole text
-// (`start` inclusive, `end` exclusive) and its trimmed `text`.
-function rowCells(line, lineStart) {
-  const first = line.indexOf('|')
-  const cells = []
-  let start = first + 1
-  const bounds = []
-  for (let index = first + 1; index < line.length; index++) {
-    if (line[index] === '|') {
-      bounds.push([start, index])
-      start = index + 1
-    }
-  }
-  if (line.slice(start).trim()) {
-    bounds.push([start, line.length])
-  }
-  for (const [from, to] of bounds) {
-    cells.push({ start: lineStart + from, end: lineStart + to, text: line.slice(from, to).trim() })
-  }
-  return cells
-}
 
 // The « Lots » table of an EPIC plan, its section and columns in the language of `vocabulary`, read
 // by the name of its columns, HTML comment blocks and code blocks ignored (as `visibleLines` sees
@@ -341,7 +319,7 @@ export function shownLotText(text) {
 // `children` the children of the EPIC known anywhere, [{ id, branches }] (describeRelation: `branches`
 // is empty when the child is in the current tree). A child is « elsewhere » when it is absent from the
 // current tree and from the plan, whatever its status on its branches: only the current tree judges a
-// status (ADR 0041).
+// status (ADR 0077).
 export function epicLotListing({ epic, workItem, table, replaces, children }) {
   const lots = table.rows.map((row) => lotOf(table, row))
   const cited = new Set(lots.flatMap((lot) => lot.identifiers))

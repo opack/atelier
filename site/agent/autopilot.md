@@ -31,7 +31,9 @@ La commande agit sur le chantier actif ([`/atelier:use`](../reference/commandes)
 2. Sur `run`, après avoir [interrogé l’utilisateur sur un ADR proposé](#la-question-sur-un-adr-propose) s’il y en a un nouveau, elle confie l’étape à un sous-agent d’étape, ou la mène dans la session de l’utilisateur si l’imbrication des sous-agents est coupée ([mode direct](#le-mode-direct)).
 3. À son retour, elle recommence, jusqu’à un arrêt.
 
-L’autopilot lance aussi la revue du chantier, y compris la revue unique d’un chantier à tranche unique : c’est une étape comme les autres, dont la validation est demandée à l’utilisateur (en `minimal`, sur le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions), présenté en entier).
+L’autopilot n’accepte pas de niveau de supervision : `/atelier:plan` part du défaut du projet, puis chaque tranche suit le niveau que le plan lui déclare. Un `SPIKE` est mené comme les autres types.
+
+L’autopilot lance aussi la revue du chantier, y compris la revue unique d’un chantier à tranche unique : c’est une étape comme les autres, dont la validation est demandée à l’utilisateur, sur le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions) quand il est à présenter.
 
 ## Les sous-agents d’étape et l’historique
 
@@ -82,12 +84,11 @@ L’autopilot s’arrête en disant pourquoi et quelle commande l’utilisateur 
 |---|---|---|
 | `reserved-command` | la prochaine commande est réservée à l’utilisateur | `/atelier:sign`, `/atelier:close` |
 | `adr-to-accept` | la prochaine commande est `/atelier:close` et un ADR du chantier est encore proposé | `/atelier:adr NNNN` |
-| `unreadable` | l’en-tête de la spec porte une valeur inconnue (`language`, `slice`) | corriger la spec à la main |
+| `unreadable` | l’en-tête de la spec porte une valeur inconnue (`language`, `slice`), ou le [plan est illisible](../reference/configuration#plan-illisible) | corriger la spec ou le plan à la main |
 | `no-spec` | le chantier désigné n’a pas de spec | `/atelier:new` |
 | `epic` | un EPIC : l’autopilot ne mène que les chantiers, un par un | un chantier enfant |
-| `spike-without-tdd` | un SPIKE sans TDD n’est pas mené | l’étape à la main |
 | `not-installed`, `companion` | projet non installé, compagnon inutilisable | `/atelier:init` |
-| `supervision-invalid` | supervision illisible | corriger la spec ou la configuration |
+| `supervision-invalid` | niveau en vigueur illisible ou, tant que le plan reste à faire, défaut du projet invalide | `atelier set-supervision`, ou corriger la configuration |
 | `closed` | chantier clos ou abandonné | rien à enchaîner |
 | `no-work-item` | aucun chantier actif | `/atelier:use <ID>` |
 | `no-progress` | une étape s’est terminée sans faire avancer l’état du chantier (même empreinte avant et après) : elle attend l’utilisateur, ou a échoué | la commande de l’étape, à la main, pour voir ce qui bloque ; avec un ADR proposé, peut-être `/atelier:adr NNNN` |

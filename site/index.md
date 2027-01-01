@@ -17,7 +17,7 @@ features:
     details: Chaque modification est un chantier identifié. Rien ne se code tant que l’utilisateur n’a pas signé l’intention.
   - icon: 🧪
     title: Tests d’abord, quand c’est pertinent
-    details: L’utilisateur décide du TDD chantier par chantier. En TDD, les hooks font respecter le cycle tests, commit, code.
+    details: Le TDD se décide tranche par tranche, à la conception. En TDD, les hooks font respecter le cycle tests, commit, code.
   - icon: 🔍
     title: Une revue indépendante
     details: Un agent qui n’a pas écrit le code vérifie conformité, sécurité, performance, accessibilité et maintenabilité.

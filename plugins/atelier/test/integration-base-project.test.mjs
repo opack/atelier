@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { escapeRegExp } from '../lib/common.mjs'
-import { assertLine, atelierOk, atelierRun, git } from './helpers.mjs'
+import { assertLine, atelierOk, atelierRun, git, planNotAccepted } from './helpers.mjs'
 import { advanceRemoteBranch, baseOf, jsonOf, repositoryWithBases, startWork, unavailableMessage } from './helpers-base.mjs'
 
 // The base of a project: the branch its configuration declares (`branchBase`), else the default branch of git.
@@ -70,7 +70,7 @@ describe('base of a project that declares none', () => {
 describe('base declared by the project that cannot be used', () => {
   // FEAT-3, signed and without a dependency, active in a project whose `branchBase` is `declared`.
   function projectDeclaring(declared) {
-    const directory = repositoryWithBases({ remote: 'upstream', config: { branchBase: declared }, workItems: [{ id: 'FEAT-3' }] })
+    const directory = repositoryWithBases({ remote: 'upstream', config: { branchBase: declared }, workItems: [{ id: 'FEAT-3', relations: planNotAccepted }] })
     startWork(directory, { id: 'FEAT-3' })
     return directory
   }

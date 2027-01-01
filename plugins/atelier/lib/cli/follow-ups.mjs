@@ -1,4 +1,4 @@
-// `atelier follow-ups`: open and in-progress follow-ups of the work items done in the current tree.
+// `atelier follow-ups`: follow-ups not closed (open or resumed) of the work items done in the current tree.
 // `atelier close-follow-up`: closes one by writing its closing line in the report of origin.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,15 +16,17 @@ import { protectionOfBranch } from './protected-branches.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { workItemVocabulary } from '../language.mjs'
-import { readWorkItemIndex, workItemIndex } from './relations.mjs'
+import { readWorkItemIndex } from './relations.mjs'
+import { readyOfIndex } from './ready.mjs'
 import { requireWorkItemVocabulary, warnUnreadable } from './language.mjs'
 
 export function commandFollowUps(argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const branch = currentBranch(atelierRootOf(projectRoot, config))
-  const { index } = readWorkItemIndex(projectRoot, config, branch)
+  const { index, refs } = readWorkItemIndex(projectRoot, config, branch)
   warnUnreadable(projectRoot, config, shownVersions(index, branch))
+  const { states } = readyOfIndex(projectRoot, config, branch, index, refs)
   const origins = []
   for (const entry of index.values()) {
     if (statusHere(entry) === 'done' && entry.herePath && !entry.hereFacts.unreadable) {
@@ -34,7 +36,7 @@ export function commandFollowUps(argumentList) {
       }
     }
   }
-  const followUps = openFollowUps(origins, followUpCiters(index))
+  const followUps = openFollowUps(origins, followUpCiters(index, states))
   if (argumentList.includes('--json')) {
     console.log(JSON.stringify(followUps.map(followUpJson), null, 2))
   } else if (!followUps.length) {
@@ -95,7 +97,7 @@ export function commandCloseFollowUp(argumentList) {
   if (!branch || branch === 'HEAD') {
     refuse(`${name} : aucune branche courante (HEAD détachée) : crée d’abord une branche, puis ferme la suite.`)
   }
-  const index = workItemIndex(projectRoot, config)
+  const { index, refs } = readWorkItemIndex(projectRoot, config, branch)
   // A companion has a single branch, the default one, which is where its commits go: only a project protects branches.
   if (config.mode !== 'companion') {
     const defaultBranch = defaultBranchOf(atelierRoot)
@@ -132,7 +134,8 @@ export function commandCloseFollowUp(argumentList) {
   if (!followUp) {
     refuse(`${name} : suite ${followUpId} introuvable dans le bilan ${relativePath}.`)
   }
-  const citing = citersOf(followUpCiters(index), originId, followUpId)
+  const { states } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const citing = citersOf(followUpCiters(index, states), originId, followUpId)
     .map((citer) => ({ ...citer, doneAt: String(index.get(citer.id)?.here?.done_at ?? '') }))
   const refusal = closeRefusal({ id: name, closure: followUp.closure }, citing)
   if (refusal) {

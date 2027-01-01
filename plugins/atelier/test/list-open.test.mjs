@@ -42,7 +42,7 @@ describe('atelier path', () => {
     const directory = makeRepository('main')
     writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'suivi/chantiers' }))
     mkdirSync(join(directory, 'suivi', 'chantiers', 'FIX-18-gel'), { recursive: true })
-    writeFileSync(join(directory, 'suivi', 'chantiers', 'FIX-18-gel', 'spec.md'), '---\nid: FIX-18\ntype: FIX\ntitle: Gel\nstatus: signed\ntdd: yes\n---\n')
+    writeFileSync(join(directory, 'suivi', 'chantiers', 'FIX-18-gel', 'spec.md'), '---\nid: FIX-18\ntype: FIX\ntitle: Gel\nstatus: signed\n---\n')
     const result = run(directory, ['path', 'FIX-18'])
     assert.equal(result.status, 0, result.output)
     samePath(result.stdout, join(directory, 'suivi', 'chantiers', 'FIX-18-gel'))

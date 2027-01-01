@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { isShown } from './helpers-overview-dom.mjs'
 import { modelOf, workItemOf } from './helpers-overview-page.mjs'
 import { hover, popupContent, popupOf } from './helpers-overview-popup.mjs'
 import { linksIn, openPage, tableReader } from './helpers-overview-table.mjs'
@@ -53,13 +54,13 @@ const CONTENT = {
     EPIC: 'EPIC-7',
     Lot: '2',
     État: 'Bloqué',
-    Causes: ['FEAT-21 : pas livrée (statut : signed)', 'FIX-22 : pas livrée (statut : draft)'],
-    'dépend de': ['FEAT-21', 'FIX-22'],
-    'attendu par': ['FEAT-40', 'FEAT-41'],
-    'a pour origine': ['TEC-30/F2', 'TEC-30/F10'],
-    'à l’origine de': ['FEAT-41', 'FIX-43'],
-    remplace: ['FEAT-31'],
-    'remplacé par': ['FEAT-42'],
+    Causes: ['FEAT-21 : pas close (statut : signed)', 'FIX-22 : pas close (statut : draft)'],
+    'Dépend de': ['FEAT-21', 'FIX-22'],
+    'Attendu par': ['FEAT-40', 'FEAT-41'],
+    'A pour origine': ['TEC-30/F2', 'TEC-30/F10'],
+    'À l’origine de': ['FEAT-41', 'FIX-43'],
+    Remplace: ['FEAT-31'],
+    'Remplacé par': ['FEAT-42'],
   },
   'FEAT-21': {
     Identifiant: 'FEAT-21',
@@ -68,7 +69,7 @@ const CONTENT = {
     Lot: '10',
     État: 'En cours',
     Avancement: 'implémentation, tranche 2/5',
-    'attendu par': ['FEAT-20'],
+    'Attendu par': ['FEAT-20'],
   },
   'FEAT-23': { Identifiant: 'FEAT-23', Titre: 'Nettoyage', État: 'Prêt' },
 }
@@ -110,6 +111,13 @@ describe('popup of an identifier: what it says of a work item', () => {
     assertContent(open().hoverRow('FEAT-20'), CONTENT['FEAT-20'])
   })
 
+  it('chaque cause d’un chantier bloqué y est sur sa propre ligne [FEAT-151 AC-54]', () => {
+    const popup = open().hoverRow('FEAT-20')
+    const causes = popup.querySelector('[data-popup-column="causes"] dd').textContent
+
+    assert.deepEqual(causes.split('\n').map((line) => line.trim()), CONTENT['FEAT-20'].Causes)
+  })
+
   it('un chantier en cours montre son avancement ; un chantier illisible, sa mention [FEAT-143 AC-15]', () => {
     const unreadable = workItemOf('FEAT-24', {
       title: 'Bandeau',
@@ -131,13 +139,13 @@ describe('popup of an identifier: what it says of a work item', () => {
   it('chaque relation se lit aussi depuis l’autre chantier, nommé une seule fois même s’il reprend plusieurs suites ; un EPIC n’énumère pas ses enfants [FEAT-143 AC-15]', () => {
     const { hoverRow } = open()
     const EXAMPLES = {
-      'FIX-22': { 'attendu par': ['FEAT-20'] },
-      'TEC-30': { 'à l’origine de': ['FEAT-20'] },
-      'FEAT-31': { 'remplacé par': ['FEAT-20'] },
-      'FEAT-40': { 'dépend de': ['FEAT-20'] },
-      'FEAT-41': { 'dépend de': ['FEAT-20'], 'a pour origine': ['FEAT-20'] },
-      'FEAT-42': { remplace: ['FEAT-20'] },
-      'FIX-43': { 'a pour origine': ['FEAT-20/F1'] },
+      'FIX-22': { 'Attendu par': ['FEAT-20'] },
+      'TEC-30': { 'À l’origine de': ['FEAT-20'] },
+      'FEAT-31': { 'Remplacé par': ['FEAT-20'] },
+      'FEAT-40': { 'Dépend de': ['FEAT-20'] },
+      'FEAT-41': { 'Dépend de': ['FEAT-20'], 'A pour origine': ['FEAT-20'] },
+      'FEAT-42': { Remplace: ['FEAT-20'] },
+      'FIX-43': { 'A pour origine': ['FEAT-20/F1'] },
     }
 
     for (const [id, expected] of Object.entries(EXAMPLES)) {
@@ -159,6 +167,14 @@ describe('popup of an identifier: what it says of a work item', () => {
     for (const id of ['FEAT-20', 'FEAT-23', 'FEAT-21', 'FEAT-20']) {
       assertContent(hoverRow(id), CONTENT[id])
     }
+  })
+
+  it('chaque libellé, ceux des relations compris, commence par une majuscule [FEAT-151 AC-19]', () => {
+    const labels = [...open().hoverRow('FEAT-20').querySelectorAll('dt')].filter(isShown).map((label) => label.textContent)
+    const withoutCapital = labels.filter((label) => !/^\p{Lu}/u.test(label))
+
+    assert.equal(labels.length, Object.keys(CONTENT['FEAT-20']).length)
+    assert.deepEqual(withoutCapital, [])
   })
 
   it('elle n’a ni lien ni bouton, même quand la ligne du chantier a des liens [FEAT-143 AC-15]', () => {

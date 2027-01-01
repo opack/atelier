@@ -10,8 +10,8 @@ import { headerProblem, headerProblemMessage, unknownKeyProblem } from './header
 import { EPIC_DELIVERY_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
-import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
-import { sliceProblem } from './slices.mjs'
+import { needsPlan, sliceProblem } from './slices.mjs'
+import { COMMAND_SPEC_FIELDS, isKnownField, REVIEW_TRACE_FIELDS, unknownFields } from './spec-fields.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -21,15 +21,10 @@ import { VOCABULARY } from './vocabulary.mjs'
 // Start of the line of a commit message that records a bypass: `Atelier-Bypass: <reason>`.
 export const BYPASS_TRAILER = 'Atelier-Bypass'
 
-// Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
-// reopen-tests, set-reviewed, check-plan, set-tdd, use, record-review).
-export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch', ...REVIEW_TRACE_FIELDS]
-
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
-// the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
-// directory and the next step; `epic_delivery` decides the base of the EPIC's children; `language` is
-// the one the signed documents are written in.
-const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', EPIC_DELIVERY_FIELD, 'language']
+// the command fields: `id` and `type` are bound to the directory and the next step; `epic_delivery` decides
+// the base of the EPIC's children; `language` is the one the signed documents are written in.
+const FROZEN_AFTER_SIGNATURE_FIELDS = ['id', 'type', EPIC_DELIVERY_FIELD, 'language']
 
 // A document of the atelier root as the messages name it: absolute with a companion.
 function shownDocumentPath(config, path) {
@@ -41,6 +36,14 @@ function shownDocumentPath(config, path) {
 function unreadableRefusal(data, shownPath) {
   const problem = headerProblem(data)
   return problem && `atelier : ${headerProblemMessage(shownPath, problem)} La spec est signée : seul l’utilisateur peut corriger « ${problem.key} », à la main dans ce fichier. Signale-le-lui.`
+}
+
+// Whether the edit only takes out of the header keys that atelier does not know, the other lines being kept: the
+// one correction of an unreadable signed spec left to the agent, as nothing that atelier reads changes.
+function onlyRemovesUnknownKeys(before, after) {
+  const removed = Object.keys(before).filter((key) => !Object.hasOwn(after, key))
+  const kept = Object.entries(after).every(([key, value]) => before[key] === value)
+  return kept && removed.length > 0 && removed.every((key) => !isKnownField(key))
 }
 
 // The vocabulary of the documents the active work item writes, a new ADR included: French without an
@@ -64,7 +67,8 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   }
   const guarded = specStatus(existingSpec) !== 'draft' || (committedSpec && specStatus(committedSpec) !== 'draft')
   const onDisk = (existingSpec ?? committedSpec)?.data ?? {}
-  const headerRefusal = guarded ? unreadableRefusal(onDisk, shownPath) : null
+  const isCorrected = toolName !== 'Write' && proposedSpec && onlyRemovesUnknownKeys(onDisk, proposedSpec.data)
+  const headerRefusal = guarded && !isCorrected ? unreadableRefusal(onDisk, shownPath) : null
   if (headerRefusal) {
     return headerRefusal
   }
@@ -93,16 +97,13 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   if (!guarded) {
     return null
   }
-  // The spec on disk is readable here: an unknown key comes from this edit, which the agent can still fix.
-  const addedKey = unknownKeyProblem(after)
-  if (addedKey) {
-    return `atelier : ${headerProblemMessage(shownPath, addedKey)} Cette édition rendrait la spec signée illisible : corrige-la (orthographe de « ${addedKey.key} » ?) avant de la refaire.`
+  // An unknown key that the spec on disk does not have comes from this edit, which the agent can still fix.
+  const addedKey = unknownFields(after).find((key) => !Object.hasOwn(before, key))
+  if (addedKey !== undefined) {
+    return `atelier : ${headerProblemMessage(shownPath, { key: addedKey })} Cette édition rendrait la spec signée illisible : corrige-la (orthographe de « ${addedKey} » ?) avant de la refaire.`
   }
   const status = specStatus(existingSpec)
   const frozenChanges = FROZEN_AFTER_SIGNATURE_FIELDS.filter((field) => valueOf(before, field) !== valueOf(after, field))
-  if (frozenChanges.includes('tdd')) {
-    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « tdd » ne change plus que par « atelier set-tdd <yes|no> <raison> », tracé en amendement.`
-  }
   if (frozenChanges.includes(EPIC_DELIVERY_FIELD)) {
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « ${EPIC_DELIVERY_FIELD} » ne change plus après la signature (les enfants de l’EPIC en dépendent). Si c’est vraiment nécessaire, abandonne cet EPIC et ouvre-en un nouveau.`
   }
@@ -249,6 +250,12 @@ export function decideWrite(context) {
   // fails when something is read.
   if (sliceProblem(workItem.spec.data) || unknownKeyProblem(workItem.spec.data)) {
     return { allowed: false, reason: unreadableRefusal(workItem.spec.data, specPath) }
+  }
+  if (needsPlan(workItem)) {
+    return {
+      allowed: false,
+      reason: `atelier : le plan de ${workItem.id} n’est pas accepté : ni code ni test avant « atelier check-plan ». Conçois-le avec /atelier:plan.`,
+    }
   }
   let phase
   try {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { assertLine, atelierOk, commitFiles, git, planOf, pointTo, writeWorkItem } from './helpers.mjs'
+import { assertLine, atelierOk, commitFiles, git, planNotAccepted, planOf, pointTo, writeWorkItem } from './helpers.mjs'
 import { atelierRun } from './helpers.mjs'
 import { advanceRemoteBranch, baseOf, baseOfWorkItem, jsonOf, repositoryWithBases, startWork, unavailableMessage } from './helpers-base.mjs'
 
@@ -181,11 +181,11 @@ describe('base of the children of an unreadable EPIC', () => {
   function childrenOfUnreadable(epicHeader) {
     const directory = repositoryWithBases({ config: PROJECT, workItems: [
       { id: 'EPIC-1', relations: epicHeader },
-      { id: 'FEAT-2', relations: { rel_parent: 'EPIC-1' } },
-      { id: 'FEAT-3', relations: { rel_parent: 'EPIC-1', branch_base: 'main' } },
+      { id: 'FEAT-2', relations: { ...planNotAccepted, rel_parent: 'EPIC-1' } },
+      { id: 'FEAT-3', relations: { ...planNotAccepted, rel_parent: 'EPIC-1', branch_base: 'main' } },
       { id: 'EPIC-4', relations: { rel_parent: 'EPIC-1' } },
-      { id: 'FEAT-5', relations: { rel_parent: 'EPIC-4' } },
-      { id: 'FEAT-6' },
+      { id: 'FEAT-5', relations: { ...planNotAccepted, rel_parent: 'EPIC-4' } },
+      { id: 'FEAT-6', relations: planNotAccepted },
     ] })
     startWork(directory)
     return directory
@@ -218,7 +218,7 @@ describe('base of the children of an unreadable EPIC', () => {
 
   // Without its `type`, nothing but its place in the chain says that the parent is an EPIC.
   it('un parent dont la clé type est mal écrite rend aussi la base de son enfant indisponible [FEAT-152 AC-23]', () => {
-    const directory = repositoryWithBases({ config: PROJECT, workItems: [{ id: 'FEAT-2', relations: { rel_parent: 'EPIC-1' } }] })
+    const directory = repositoryWithBases({ config: PROJECT, workItems: [{ id: 'FEAT-2', relations: { ...planNotAccepted, rel_parent: 'EPIC-1' } }] })
     startWork(directory, { id: 'FEAT-2' })
     const misspelledSpec = '---\nid: EPIC-1\ntyp: EPIC\ntitle: Essai\nstatus: signed\nbranch_base: release/1.x\n---\n\n# EPIC-1\n'
     commitFiles(directory, { 'docs/work-items/EPIC-1-x/spec.md': misspelledSpec })

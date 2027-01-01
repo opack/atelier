@@ -28,6 +28,11 @@ export function specFileOf(config, directory) {
   return posix.join(config.workItemsDir.replaceAll('\\', '/'), directory, FIXED_NAMES.spec)
 }
 
+// Same for the plan.md of that folder.
+export function planFileOf(config, directory) {
+  return posix.join(posix.dirname(specFileOf(config, directory)), FIXED_NAMES.plan)
+}
+
 // Work items of the current tree, read from disk (uncommitted changes included): [{ id, directory,
 // data (spec header), facts (see versionFacts), path (absolute) }], sorted by directory name.
 // Directories without spec.md are ignored.

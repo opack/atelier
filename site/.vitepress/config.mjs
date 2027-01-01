@@ -67,7 +67,7 @@ export default defineConfig({
           { text: '7. Clôture : bilan et verdict', link: '/cycle/cloture' },
           { text: 'Amender la spec', link: '/cycle/amendement' },
           { text: 'Corriger un bug : la voie rapide', link: '/cycle/correction' },
-          { text: 'Urgence : le débrayage', link: '/cycle/debrayage' },
+          { text: 'Débrayage', link: '/cycle/debrayage' },
         ],
       },
       {

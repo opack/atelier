@@ -25,13 +25,14 @@
 // `unmarkedCount`: `## ` titles of decisions.md without `(Claude)`, whatever their form, written since the
 //   signature. A title holding `(Claude)` is an entry of category 4 instead, whenever it was written.
 //   `(Claude, tranche 2)` in a title is read as `(Claude)` out of its form; `(Claude Code 2.1.3)` is not a marker.
+// `toPresent`: whether the dossier is to be shown to the user, see decisions.test.mjs.
 // Each entry also has `contestedBy`: see decisions-contested.test.mjs. In a shallow clone: see decisions-shallow.test.mjs.
 // Without `--json`, the same as text, with short hashes.
 
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path, { join } from 'node:path'
-import { atelierRun, commitOnDay, git, headOf, makeRepository, pointTo, reviewTextOf, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commitOnDay, git, headOf, makeRepository, pointTo, reviewTextOf, slicesSection, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 
 const ID = 'FEAT-20'
 
@@ -53,10 +54,10 @@ function commitDocuments(directory, day, documents) {
 
 // Work item with a single slice in TDD, on its branch: draft committed on day 1 with `drafted` documents, signed on
 // day 2 (`signed: false` leaves the draft).
-function decisionsRepository({ supervision = 'minimal', drafted = {}, signed = true } = {}) {
+function decisionsRepository({ drafted = {}, signed = true } = {}) {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', `feat/${ID}-x`)
-  writeWorkItem(directory, { id: ID, status: 'draft', tdd: 'yes', relations: supervision ? { supervision } : {}, files: drafted })
+  writeWorkItem(directory, { id: ID, status: 'draft', files: drafted })
   pointTo(directory, ID)
   commitOnDay(directory, 1)
   if (signed) {
@@ -66,6 +67,15 @@ function decisionsRepository({ supervision = 'minimal', drafted = {}, signed = t
     commitOnDay(directory, 2)
   }
   return directory
+}
+
+// The TDD of a slice given to `planOfSlices`: followed, or not, with the reason the plan gives.
+const inTdd = { tdd: 'yes' }
+const withoutTdd = (reason) => ({ tdd: 'no', reason })
+
+// A plan.md in `language` whose slices, all covering AC-1, are `slices` (see slicesSection), in order.
+function planOfSlices(slices, { language } = {}) {
+  return `# Plan : ${ID}\n\n${slicesSection(slices.map((slice) => ({ criteria: ['AC-1'], ...slice })), { language })}`
 }
 
 // A review.md with one section per item of `reviews`: { blocking, discuss }, rows `[point, treatment]`.
@@ -106,4 +116,4 @@ function entryOf({ entries }, reference) {
   return found[0]
 }
 
-export { commitDocuments, decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf, reviewOf, writeDocuments }
+export { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, referencesOf, reviewOf, withoutTdd, writeDocuments }

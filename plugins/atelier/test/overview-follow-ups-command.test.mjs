@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { appendFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { git, makeWorkItemsRepository, pointTo, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { git, makeWorkItemsRepository, planNotAccepted, pointTo, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { commitAll, overviewOf, run } from './helpers-overview.mjs'
 
@@ -13,7 +13,8 @@ const FOLLOW_UP_KEYS = ['by', 'closedAt', 'id', 'origin', 'state', 'text']
 
 const report = (suites) => `# Bilan : essai\n\n## 6. Dette assumée\n- une limite.\n\n## 7. Suites\n${suites}\n`
 const done = (id, doneAt, suites, relations = {}) => ({ id, status: 'done', relations: { done_at: doneAt, ...relations }, files: { 'report.md': report(suites) } })
-const citing = (id, status, origin, relations = {}) => ({ id, status, relations: { rel_origin: origin, ...relations } })
+// A work item that takes up the follow-up `origin`, its plan not accepted yet.
+const citing = (id, status, origin, relations = {}) => ({ id, status, relations: { ...planNotAccepted, rel_origin: origin, ...relations } })
 
 const FIX_10_SUITES = [
   '- F1 : relire les messages',
@@ -79,10 +80,10 @@ describe('atelier overview --json, follow-ups judged in the reference branch', (
   const followUp = (id) => modelOf().followUps.find((entry) => entry.id === id)
   const ids = () => modelOf().followUps.map((entry) => entry.id)
 
-  it('clé followUps aux entrées de clés exactes, dans l’ordre de atelier follow-ups (date de clôture, numéro de chantier, numéro de suite), schemaVersion 3 [FEAT-88 AC-1]', () => {
+  it('clé followUps aux entrées de clés exactes, dans l’ordre de atelier follow-ups (date de clôture, numéro de chantier, numéro de suite), schemaVersion 6 [FEAT-88 AC-1]', () => {
     const model = modelOf()
     assert.equal(model.referenceBranch, 'origin/main')
-    assert.equal(model.schemaVersion, 3)
+    assert.equal(model.schemaVersion, 6)
     assert.deepEqual(model.unavailable, [])
     assert.deepEqual(ids(), ['REF-20/F1', 'FIX-10/F1', 'FIX-10/F2', 'FIX-10/F5', 'FIX-10/F6', 'FIX-10/F7', 'FIX-10/F8', 'FIX-10/F9'])
     for (const entry of model.followUps) {
@@ -91,12 +92,12 @@ describe('atelier overview --json, follow-ups judged in the reference branch', (
     assert.deepEqual(followUp('FIX-10/F1'), { id: 'FIX-10/F1', origin: 'FIX-10', text: 'relire les messages', state: 'open', closedAt: '2026-11-20', by: [] })
   })
 
-  it('fermée sur la seule branche courante (ligne commitée ou non, citeur done absent de la référence) : la suite reste, en cours avec la branche courante pour le citeur [FEAT-88 AC-2]', () => {
+  it('fermée sur la seule branche courante (ligne commitée ou non, citeur done absent de la référence) : la suite reste, à l’état done avec la branche courante pour le citeur [FEAT-88 AC-2]', () => {
     assert.equal(followUp('FIX-10/F7')?.state, 'open', 'fermeture commitée sur la branche courante seulement')
     assert.equal(followUp('FIX-10/F8')?.state, 'open', 'fermeture non commitée')
     assert.deepEqual(followUp('FIX-10/F9'), {
-      id: 'FIX-10/F9', origin: 'FIX-10', text: 'citée par un chantier absent de la référence', state: 'in-progress', closedAt: '2026-11-20',
-      by: [{ id: 'FEAT-15', branches: ['feat/FEAT-15-x'] }],
+      id: 'FIX-10/F9', origin: 'FIX-10', text: 'citée par un chantier absent de la référence', state: 'done', closedAt: '2026-11-20',
+      by: [{ id: 'FEAT-15', state: 'done', branches: ['feat/FEAT-15-x'] }],
     })
   })
 
@@ -107,15 +108,15 @@ describe('atelier overview --json, follow-ups judged in the reference branch', (
     assert.deepEqual(followUp('REF-20/F1'), { id: 'REF-20/F1', origin: 'REF-20', text: 'lue dans la branche de référence', state: 'open', closedAt: '2026-11-10', by: [] })
   })
 
-  it('citeurs jugés dans la référence : done ferme, en cours met en cours avec branches vides même done ailleurs, abandonné ignoré, ligne de fermeture ferme [FEAT-88 AC-4]', () => {
+  it('citeurs jugés dans la référence : done ferme, signé donne son état avec branches vides même done ailleurs, abandonné ignoré, ligne de fermeture ferme [FEAT-88 AC-4]', () => {
     assert.ok(!ids().includes('FIX-10/F4'), 'citée par un chantier done')
     assert.ok(!ids().includes('FIX-10/F3'), 'fermée par une ligne')
-    assert.deepEqual(followUp('FIX-10/F2')?.by, [{ id: 'FEAT-11', branches: [] }])
-    assert.equal(followUp('FIX-10/F2')?.state, 'in-progress')
+    assert.deepEqual(followUp('FIX-10/F2')?.by, [{ id: 'FEAT-11', state: 'ready', branches: [] }])
+    assert.equal(followUp('FIX-10/F2')?.state, 'ready')
     assert.deepEqual(followUp('FIX-10/F5')?.by, [])
     assert.equal(followUp('FIX-10/F5')?.state, 'open')
-    assert.deepEqual(followUp('FIX-10/F6')?.by, [{ id: 'FEAT-14', branches: [] }])
-    assert.equal(followUp('FIX-10/F6')?.state, 'in-progress')
+    assert.deepEqual(followUp('FIX-10/F6')?.by, [{ id: 'FEAT-14', state: 'done', branches: [] }])
+    assert.equal(followUp('FIX-10/F6')?.state, 'done')
   })
 })
 
@@ -161,7 +162,7 @@ describe('atelier overview --json in a companion, follow-ups', () => {
     assert.equal(model.referenceBranch, 'trunk')
     assert.deepEqual(model.followUps, [
       { id: 'FEAT-1/F1', origin: 'FEAT-1', text: 'ouverte', state: 'open', closedAt: '2026-11-20', by: [] },
-      { id: 'FEAT-1/F2', origin: 'FEAT-1', text: 'citée par FEAT-2', state: 'in-progress', closedAt: '2026-11-20', by: [{ id: 'FEAT-2', branches: [] }] },
+      { id: 'FEAT-1/F2', origin: 'FEAT-1', text: 'citée par FEAT-2', state: 'ready', closedAt: '2026-11-20', by: [{ id: 'FEAT-2', state: 'ready', branches: [] }] },
     ])
   })
 })

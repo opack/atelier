@@ -4,7 +4,6 @@ type: EPIC
 title: {{TITLE}}
 language: en
 status: draft
-tdd: no              # an EPIC implements nothing: always no
 branch:              # filled in by `atelier use`, do not edit by hand
 epic_delivery:       # whole | by_lot (empty: by_lot): whole delivers the EPIC at once through an integration branch; children start from the EPIC branch and are merged into it by merge commit, overall review before a single merge into the default branch; frozen at signature
 created_at: {{DATE}}

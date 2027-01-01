@@ -6,7 +6,7 @@ import { recordReviewRefusal, recordReviewValues, REVIEWERS } from '../review-tr
 import { proposedAdrNames } from './adr.mjs'
 import { findProjectRoot, requireConfig, today } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { requireWorkItemVocabulary, shownSpecPath } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary, shownDocumentFile } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 
 const USAGE = `Usage : atelier record-review <${REVIEWERS.join('|')}> [--adr NNNN]`
@@ -31,6 +31,7 @@ export function commandRecordReview([reviewer, ...options]) {
     adr = options[1]
   }
   requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const refusal = recordReviewRefusal(workItem, reviewer, { adr, adrExists: adr !== null && /^\d{4}$/.test(adr) && proposedAdrNames(workItem, adr).length === 1 })
   if (refusal) {
     refuse(`Enregistrement refusé : ${refusal}\n${USAGE}`)
@@ -38,5 +39,5 @@ export function commandRecordReview([reviewer, ...options]) {
   const values = recordReviewValues(workItem.spec.data, reviewer, { adr, date: today() })
   const { specPath } = updateSpec(projectRoot, config, values)
   const label = adr === null ? reviewer : `${reviewer} ${adr}`
-  console.log(`Relecture enregistrée : ${label}. Commite la spec : atelier commit-docs ${workItem.id} 'review ${label}' "${shownSpecPath(projectRoot, config, specPath)}"`)
+  console.log(`Relecture enregistrée : ${label}. Commite la spec : atelier commit-docs ${workItem.id} 'review ${label}' "${shownDocumentFile(projectRoot, config, specPath)}"`)
 }

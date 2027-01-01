@@ -181,7 +181,7 @@ describe('integration branch checked out', () => {
     writeWorkItem(directory, { id: 'FIX-4', status: 'done', files: PLAN })
 
     assert.deepEqual(causesOf(ready(directory), 'FEAT-2'), [{ cause: 'not-in-base', dependency: 'FIX-4', status: 'done', branches: [], uncommitted: true }])
-    assert.match(run(directory).stdout, /^\s+FIX-4 : livrée mais pas dans la branche de base \(done sur le disque, pas commitée\)$/m)
+    assert.match(run(directory).stdout, /^\s+FIX-4 : close mais pas dans la branche de base \(done sur le disque, pas commitée\)$/m)
     commitAll(directory, 'docs(work-items): FIX-4 done')
     assert.deepEqual(ids(draftsWithoutCause(ready(directory))), ['FEAT-2'])
   })

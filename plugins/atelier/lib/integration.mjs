@@ -3,7 +3,7 @@
 // whole, `epic_delivery: whole`, else its own `branch_base`), or the base of the project (`branchBase`).
 // Pure functions: no access to the disk, git or the environment.
 
-import { shellArgument } from './common.mjs'
+import { shellArgument } from './common-shell.mjs'
 import { DEFAULT_REMOTE } from './remote.mjs'
 import { CLOSED_STATUSES, headerOf, parseRelations, unreadableOf } from './relations.mjs'
 

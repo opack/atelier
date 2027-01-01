@@ -25,7 +25,7 @@ import { VOCABULARY } from './vocabulary.mjs'
 // first failure as { check, command, output }, or null) }.
 export function decideStop(context) {
   const decision = stopDecision(context)
-  // The spec to correct is named whatever is decided, without being part of the state.
+  // The document to correct (spec or plan) is named whatever is decided, without being part of the state.
   if (!context.unreadable) return decision
   return { ...decision, message: [decision.message, context.unreadable].filter(Boolean).join('\n\n') }
 }

@@ -20,7 +20,7 @@ import { defaultBranchOf, netDiffOf, officialEpicBranches, workItemBaseOf } from
 import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex, specFileOf } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
-import { requireWorkItemVocabulary, shownSpecPath, warnUnreadable } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary, shownDocumentFile, warnUnreadable } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 import { requireUserName } from './user.mjs'
 import { versionKeyWarnings } from './version-bump.mjs'
@@ -37,7 +37,7 @@ function childReviewsOf(projectRoot, config, workItem, index) {
   const done = childrenOf(index, workItem.id).filter((entry) => entry.here?.status === 'done')
   warnUnreadable(projectRoot, config, done.map((entry) => ({ id: entry.id, unreadable: unreadableCause(entry.here, specFileOf(config, basename(entry.herePath))) })))
   return done
-    .filter((entry) => !isReviewExempt({ id: entry.id, spec: { data: entry.here, body: '' }, plan: null }))
+    .filter((entry) => !isReviewExempt({ spec: { data: entry.here } }))
     .map((entry) => {
       const reviewedCommit = entry.here.reviewed_commit || null
       const inHistory = Boolean(reviewedCommit) && gitObjectExists(projectRoot, `${reviewedCommit}^{commit}`) && isAncestorOfHead(projectRoot, reviewedCommit)
@@ -64,6 +64,7 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
 // Deterministic checks before closing (see closeProblems in lib/close.mjs). Runs the project checks.
 function closeCheckProblems(projectRoot, config, workItem) {
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   let uncommittedCode = []
   let uncommittedError = null
   let reviewUncommitted = false
@@ -162,7 +163,7 @@ export function commandSetStatus([status]) {
   const open = status === 'abandoned' && isEpic(workItem) ? openChildren(workItemIndex(projectRoot, config), workItem.id) : []
   const values = status === 'done' ? { status, done_at: today() } : { status }
   const { specPath } = updateSpec(projectRoot, config, values)
-  console.log(shownSpecPath(projectRoot, config, specPath))
+  console.log(shownDocumentFile(projectRoot, config, specPath))
   if (open.length) {
     const lines = open.map((child) => `- ${child.id} (${child.status ?? `sur ${child.branches.join(', ')}`})`)
     console.log(`Enfants encore ouverts de ${workItem.id}, à clore ou abandonner un par un :\n${lines.join('\n')}`)

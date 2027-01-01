@@ -5,12 +5,13 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { nextStep } from '../lib/next-step.mjs'
 import { reviewCodeFiles } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
-import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview, pointTo } from './helpers.mjs'
+import { clientWithDecoys, companionRepository, configDirectory, inClient, seed, writeRegistry } from './helpers-companion.mjs'
 
 describe('close decision', () => {
   const reviewed = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
   const nominal = { workItem: signedTec, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null }
-  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
+  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE' } } }
   const refused = (overrides, message, label = JSON.stringify(overrides)) => {
     const problems = closeProblems({ ...nominal, ...overrides })
     assert.ok(problems.length, label)
@@ -46,9 +47,10 @@ describe('close decision', () => {
     refused({ workItem: draftWorkItem }, /pas signée/)
   })
 
-  it('lets a SPIKE close without review, or after changes since its review, other checks still applied', () => {
-    assert.deepEqual(closeProblems({ ...nominal, workItem: spike, reviewFacts: { reviewedCommit: null } }), [])
-    assert.deepEqual(closeProblems({ ...nominal, workItem: spike, reviewFacts: { ...reviewed, isAncestor: false, codeFilesSince: ['src/a.ts'], amendmentsChanged: true } }), [])
+  it('asks a SPIKE for a current review, as any other type, other checks still applied', () => {
+    assert.deepEqual(closeProblems({ ...nominal, workItem: spike }), [])
+    refused({ workItem: spike, reviewFacts: { reviewedCommit: null } }, /Aucune revue/)
+    refused({ workItem: spike, ...since(['src/a.ts']) }, /src\/a\.ts/)
     refused({ workItem: spike, reviewFacts: { reviewedCommit: null }, uncommittedCode: ['src/a.ts'] }, /pas commité/)
   })
 })
@@ -77,9 +79,26 @@ describe('dependencies checked at close', () => {
       branches: { 'spike/SPIKE-13-x': [{ id: 'SPIKE-13', relations: { rel_depends_on: 'TEC-10' } }] },
       checkout: 'spike/SPIKE-13-x',
     })
+    setHeader(directory, 'SPIKE-13', { reviewed_commit: headOf(directory) })
     const { status, output } = atelierRun(directory, 'set-status', 'done')
     assert.equal(status, 0, output)
     assert.equal(specData(directory, 'SPIKE-13').status, 'done')
+  })
+
+  it('en compagnon, laisse clore quand une dépendance est done mais pas livrée chez le client [FEAT-146 AC-10]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([])
+    seed(companion, { id: 'FEAT-10', status: 'done', relations: { reviewed_commit: 'a'.repeat(40) } })
+    seed(companion, { id: 'SPIKE-13', relations: { rel_depends_on: 'FEAT-10' } })
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    git(project, 'switch', '-q', '-c', 'spike/explore')
+    setHeader(companion, 'SPIKE-13', { reviewed_commit: headOf(project), reviewed_companion_commit: headOf(companion) })
+    pointTo(project, 'SPIKE-13')
+
+    const { status, output } = inClient(project, configDir, 'set-status', 'done')
+    assert.equal(status, 0, output)
+    assert.equal(specData(companion, 'SPIKE-13').status, 'done')
   })
 })
 
@@ -149,7 +168,7 @@ describe('closing an EPIC', () => {
 
 describe('close of a sliced chantier', () => {
   // Code committed, then the review recorded by hand at that commit (spec committed after it).
-  function reviewedWorkItem({ plan = threeSlices, header = {}, tdd = 'no', id = 'FEAT-20' } = {}) {
+  function reviewedWorkItem({ tdd = 'no', plan = planOf([1, 2, 3], { tdd }), header = {}, id = 'FEAT-20' } = {}) {
     const directory = makeSlicedRepository({ plan, tdd, id })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
     setHeader(directory, id, { ...header, reviewed_commit: headOf(directory) })
@@ -173,7 +192,7 @@ describe('close of a sliced chantier', () => {
   })
 
   it('refuse la clôture quand le plan compte une tranche après last_slice [FEAT-7 AC-22]', () => {
-    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4]), header: { slice: 'work-item', last_slice: '3' } })
+    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4], { tdd: 'no' }), header: { slice: 'work-item', last_slice: '3' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /tranche 4 du plan non revue/i)
@@ -193,23 +212,6 @@ describe('close of a sliced chantier', () => {
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /revue du chantier/i)
-  })
-
-  it('un SPIKE sans TDD reste hors tranches : pas de slice, pas de message de tranche, clôture sans revue [FEAT-7 AC-25]', () => {
-    const spike = slicedWorkItem({}, { type: 'SPIKE', tdd: 'no' })
-    assert.equal(sliceState(spike).model, 'none')
-    assert.doesNotMatch(nextStep(spike), /tranche/i)
-    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no' })
-    commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    commitFiles(directory, { 'src/a.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
-    const summary = JSON.parse(atelierOk(directory, 'status', '--json'))
-    assert.equal(summary.workItem.slice, null)
-    assert.equal(summary.workItem.sliceCount, null)
-    const closeResult = atelierRun(directory, 'close-check')
-    assert.equal(closeResult.status, 0, closeResult.output)
-    writeReview(directory, 'SPIKE-20', ['chantier'])
-    atelierOk(directory, 'set-reviewed')
-    assert.equal(specData(directory, 'SPIKE-20').slice, undefined)
   })
 })
 

@@ -244,7 +244,7 @@ function causeLine(cause, remotes) {
     case 'not-found':
       return `${cause.dependency} : introuvable`
     case 'not-done':
-      return `${cause.dependency} : pas livrée (statut : ${cause.status})`
+      return `${cause.dependency} : pas close (statut : ${cause.status})`
     case 'not-in-base': {
       const places = []
       if (cause.branches.length) {
@@ -253,7 +253,7 @@ function causeLine(cause, remotes) {
       if (cause.uncommitted) {
         places.push('done sur le disque, pas commitée')
       }
-      return `${cause.dependency} : livrée mais pas dans la branche de base (${places.join(' ; ')})`
+      return `${cause.dependency} : close mais pas dans la branche de base (${places.join(' ; ')})`
     }
     case 'base-unavailable':
       switch (cause.reason) {

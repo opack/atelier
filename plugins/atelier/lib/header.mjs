@@ -1,28 +1,15 @@
-// Header of a spec: the keys atelier knows, and what it cannot read in one.
-// Pure functions: no access to the disk, git or the environment.
+// What atelier cannot read in the header of a spec. Pure functions: no access to the disk, git or the
+// environment.
 
-import { BRANCH_BASE_FIELD, EPIC_DELIVERY_FIELD, EPIC_DELIVERY_VALUES, epicDeliveryProblem } from './integration.mjs'
+import { EPIC_DELIVERY_FIELD, EPIC_DELIVERY_VALUES, epicDeliveryProblem } from './integration.mjs'
 import { languageMessage, languageProblem } from './language.mjs'
-import { RELATION_FIELDS } from './relations.mjs'
-import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
 import { sliceProblem, WORK_ITEM_REVIEW } from './slices.mjs'
+import { isKnownField, unknownFields, unknownFieldText } from './spec-fields.mjs'
 
-// Every key atelier writes, proposes in a template or reads. A renamed or misspelled key is refused
-// rather than silently ignored.
-const KNOWN_KEYS = new Set([
-  'id', 'type', 'title', 'language', 'status', 'tdd', 'supervision', 'branch', 'source', EPIC_DELIVERY_FIELD, BRANCH_BASE_FIELD,
-  'created_at', 'signed_by', 'signed_at', 'done_at',
-  'tests_commit', 'reviewed_commit', 'reviewed_companion_commit',
-  'slice', 'slice_base', 'last_slice', 'slice_tdd',
-  ...Object.values(RELATION_FIELDS),
-  ...REVIEW_TRACE_FIELDS,
-])
-
-export const isKnownHeaderKey = (key) => KNOWN_KEYS.has(key)
-
-// { key, value } of the first key of the header atelier does not know, empty value included, else null.
+// { key, value } of the first key of the header atelier does not know, empty value included, else null. A
+// renamed or misspelled key is refused rather than silently ignored.
 export function unknownKeyProblem(data) {
-  const key = Object.keys(data).find((name) => !isKnownHeaderKey(name))
+  const [key] = unknownFields(data)
   return key === undefined ? null : { key, value: data[key] }
 }
 
@@ -34,12 +21,22 @@ export function headerProblem(data) {
 
 // What is said of the problem (see headerProblem) of the spec `origin`.
 export function headerProblemMessage(origin, { key, value }) {
-  if (!isKnownHeaderKey(key)) {
-    return `${origin} : clé d’en-tête inconnue « ${key} ».`
+  if (!isKnownField(key)) {
+    return `${origin} : ${unknownFieldText(key)}`
   }
   if (key === 'language') {
     return languageMessage(origin, value)
   }
   const admitted = key === EPIC_DELIVERY_FIELD ? EPIC_DELIVERY_VALUES.join(', ') : `numéro de tranche, ${WORK_ITEM_REVIEW}`
   return `${origin} : « ${key} » vaut ${JSON.stringify(value)} (valeurs admises : ${admitted}).`
+}
+
+// The messages of the problems of a header (see headerProblem), every unknown key being named at once.
+export function headerProblemMessages(origin, data) {
+  const problem = headerProblem(data)
+  if (!problem) {
+    return []
+  }
+  const problems = isKnownField(problem.key) ? [problem] : unknownFields(data).map((key) => ({ key }))
+  return problems.map((each) => headerProblemMessage(origin, each))
 }

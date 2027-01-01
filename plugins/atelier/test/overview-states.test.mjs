@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { git, makeRepository, writeWorkItem } from './helpers.mjs'
+import { git, makeRepository, planNotAccepted, writeWorkItem } from './helpers.mjs'
 import { commitAll, overviewOf, run } from './helpers-overview.mjs'
 
 // The state of each work item in `atelier overview --json` (`state`, and `causes`: why it cannot
@@ -33,9 +33,10 @@ function valuesOf(model, key, ids) {
 function statesWorld() {
   const directory = makeRepository('main')
   const waiting = { rel_depends_on: 'FEAT-4' }
+  const toPlan = planNotAccepted
   writeWorkItem(directory, { id: 'TEC-1', status: 'draft', relations: waiting })
-  writeWorkItem(directory, { id: 'FEAT-2' })
-  writeWorkItem(directory, { id: 'FEAT-3', relations: waiting })
+  writeWorkItem(directory, { id: 'FEAT-2', relations: toPlan })
+  writeWorkItem(directory, { id: 'FEAT-3', relations: { ...toPlan, ...waiting } })
   writeWorkItem(directory, { id: 'FEAT-4', relations: { rel_parent: 'EPIC-6', rel_depends_on: 'TEC-1' }, files: PLAN })
   writeWorkItem(directory, { id: 'EPIC-5', files: PLAN })
   writeWorkItem(directory, { id: 'EPIC-6', files: PLAN })
@@ -48,9 +49,9 @@ function statesWorld() {
   writeWorkItem(directory, { id: 'FEAT-15', relations: { ...UNREADABLE, ...waiting } })
   writeWorkItem(directory, { id: 'FEAT-16', relations: UNREADABLE, files: PLAN })
   writeWorkItem(directory, { id: 'EPIC-17', relations: { epic_delivery: 'whole', branch: 'epic/EPIC-17-x' }, files: PLAN })
-  writeWorkItem(directory, { id: 'FEAT-18', relations: { rel_parent: 'EPIC-17' } })
+  writeWorkItem(directory, { id: 'FEAT-18', relations: { ...toPlan, rel_parent: 'EPIC-17' } })
   writeWorkItem(directory, { id: 'TEC-20', status: 'draft', relations: UNREADABLE })
-  writeWorkItem(directory, { id: 'FEAT-22', relations: { rel_depends_on: 'FEAT-9' } })
+  writeWorkItem(directory, { id: 'FEAT-22', relations: { ...toPlan, rel_depends_on: 'FEAT-9' } })
   commitAll(directory)
   git(directory, 'branch', '-q', 'feat/FEAT-30-x')
   git(directory, 'switch', '-q', '-c', 'feat/FEAT-8-x')
@@ -130,8 +131,8 @@ describe('state of the work items without a reference branch', () => {
     const directory = makeRepository('trunk')
     const waiting = { rel_depends_on: 'TEC-99' }
     writeWorkItem(directory, { id: 'FEAT-1', status: 'done' })
-    writeWorkItem(directory, { id: 'FEAT-2' })
-    writeWorkItem(directory, { id: 'FEAT-3', relations: waiting })
+    writeWorkItem(directory, { id: 'FEAT-2', relations: planNotAccepted })
+    writeWorkItem(directory, { id: 'FEAT-3', relations: { ...planNotAccepted, ...waiting } })
     writeWorkItem(directory, { id: 'EPIC-4' })
     writeWorkItem(directory, { id: 'FEAT-5', files: PLAN })
     writeWorkItem(directory, { id: 'TEC-6', status: 'draft', relations: waiting })
@@ -148,7 +149,7 @@ describe('state of the work items without a reference branch', () => {
 
   it('l’enfant signé pas commencé d’un EPIC à branche d’intégration est prêt ou bloqué, avec sa cause, comme dans atelier list --ready [FEAT-143 AC-2]', () => {
     const directory = makeRepository('trunk')
-    const parent = { rel_parent: 'EPIC-1' }
+    const parent = { ...planNotAccepted, rel_parent: 'EPIC-1' }
     writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: 'epic/EPIC-1-x' } })
     writeWorkItem(directory, { id: 'FEAT-2', relations: parent })
     writeWorkItem(directory, { id: 'FEAT-3', relations: { ...parent, rel_depends_on: 'FEAT-4' } })
@@ -172,10 +173,10 @@ describe('state of the work items without a reference branch', () => {
 })
 
 describe('start of a work item in a project', () => {
-  it('un FEAT signé passe de ready à in-progress quand son plan est commité sur sa branche, vu d’une autre branche [FEAT-143 AC-20]', () => {
+  it('un FEAT signé passe de ready à in-progress quand son plan accepté est commité sur sa branche, vu d’une autre branche [FEAT-143 AC-20]', () => {
     const directory = makeRepository('main')
     const workItem = { id: 'FEAT-1', relations: { branch: 'feat/FEAT-1-x' } }
-    writeWorkItem(directory, workItem)
+    writeWorkItem(directory, { ...workItem, relations: { ...workItem.relations, ...planNotAccepted } })
     commitAll(directory)
     assert.deepEqual(valuesOf(overviewOf(directory).model, 'state', ['FEAT-1']), { 'FEAT-1': 'ready' })
 

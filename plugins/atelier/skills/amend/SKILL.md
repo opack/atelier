@@ -19,12 +19,12 @@ Une spec signée est un engagement. L'amender, c'est corriger une erreur ou fair
 
 - `atelier status --json` : il faut une spec `signed`. En brouillon, elle se modifie librement (`/atelier:sign` ensuite) ; `done` ou `abandoned` : le chantier est clos, propose un nouveau chantier.
 - `git -C "<atelierRoot>" status --porcelain -- "<dossier du chantier>/spec.md"` doit être vide : la spec ne doit avoir **aucun changement non commité**. Sinon, arrête-toi et demande à l'utilisateur de commiter ou d'annuler ces changements : l'annulation de l'étape 3 les perdrait.
-- **Si l'amendement change la décision TDD** : c'est une décision à part, prise avant le reste. Demande explicitement à l'utilisateur : « Je passe <ID> en TDD <oui|non> ? » (seul un « oui » de sa part vaut accord). Sur accord, lance `atelier set-tdd <yes|no> <raison>`, qui ajoute lui-même son entrée d'amendement, puis commite aussitôt la spec seule : `atelier commit-docs <ID> 'set tdd' "<dossier du chantier>/spec.md"`. Ce commit ne contient que l'écriture de la commande ; un refus ultérieur de l'amendement ne l'annule pas. Si le reste de l'amendement ne portait que sur le TDD, arrête-toi là et passe à l'étape 4.
+- Ni le TDD ni la supervision ne s'amendent : la spec ne les porte pas. Une tranche à venir se change au plan, la tranche en cours par `atelier set-tdd` ou `atelier set-supervision` (voir `/atelier:build`).
 
 ## 1. Modifier la spec
 
 1. **D'abord**, ajoute une entrée à la fin de la section `## Amendements` (crée la section en fin de spec si elle manque) : une ligne `- AAAA-MM-JJ : <quoi>, <pourquoi>`, à la date du jour. Si l'amendement répond à un point de relecture, le pourquoi le cite en une ligne qui se comprend seule : identifiant (`RB2`, `SD1`, `AD1`, `OD4`…), sujet, décision ; s'il traite un point de `review.md`, ce point y reçoit le traitement `spec amendée`. Les lignes de suite éventuelles sont indentées. Ne modifie ni ne supprime les entrées existantes.
-2. **Puis** modifie la spec par **éditions ciblées**, jamais en la réécrivant. Le hook d'atelier refuse toute modification du corps sans nouvelle entrée, toute réécriture complète, et tout changement de `id`, `type`, `tdd` ou des champs écrits par la commande. `tdd` ne change que par `atelier set-tdd`, à l'étape 0, jamais au milieu des éditions.
+2. **Puis** modifie la spec par **éditions ciblées**, jamais en la réécrivant. Le hook d'atelier refuse toute modification du corps sans nouvelle entrée, toute réécriture complète, et tout changement de `id`, `type` ou des champs écrits par la commande.
 
 **Relations** : ajouter ou retirer un champ `rel_*` (rattacher le chantier à un EPIC après coup, retirer une dépendance abandonnée) est un amendement comme un autre. Un chantier déjà clos ne se rattache pas : c'est l'EPIC qui le cite dans son contexte comme travail antérieur. Après une modification des relations, lance `atelier check-spec <spec>` : identifiant inconnu, parent qui n'est pas un EPIC ouvert ou cycle sont à corriger avant l'accord. Une spec TEC, REF ou EPIC sans critère numéroté y est aussi signalée : ajoute-lui un `AC-1` dans le même amendement.
 
@@ -47,6 +47,6 @@ Montre le diff de la spec (`git -C "<atelierRoot>" diff -- "<dossier du chantier
 
 ## 4. Suite
 
-- **Après un changement de TDD** à l'étape 0 : `set-tdd yes` → `/atelier:write-tests` (les tests s'écrivent et se figent avant de reprendre le code) ; `set-tdd no` → `/atelier:build` ou `/atelier:review`.
+- **Plan**, d'abord : si des critères ont bougé, mets-le à jour et commite-le (qui décide : « Écart au plan » de `/atelier:build`), ou reconçois-le (`/atelier:plan`).
 - **En TDD** (`testDrivenPhase` ≠ `none`), si des critères ont bougé : les tests doivent suivre. Si les tests sont figés, `/atelier:write-tests <raison>` les rouvre (la commande lance `atelier reopen-tests` et commite la spec) ; sinon, `/atelier:write-tests` reprend leur écriture.
 - **Sinon** : retour à `/atelier:build` si du code est à reprendre, ou à `/atelier:review` si l'amendement suit une remarque de revue.

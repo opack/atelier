@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { commit, git, writeWorkItem } from './helpers.mjs'
+import { commit, git, planNotAccepted, writeWorkItem } from './helpers.mjs'
 import { pointTo } from './helpers.mjs'
 import { clientRepository, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
@@ -78,7 +78,7 @@ describe('declared bases: companion mode', () => {
     // FEAT-1 is done on the current branch of the companion only, not on its dev.
     const { inProject } = projectDeclaringDev([
       { id: 'FEAT-1', status: 'done' },
-      { id: 'FEAT-2', relations: { rel_depends_on: 'FEAT-1' } },
+      { id: 'FEAT-2', relations: { ...planNotAccepted, rel_depends_on: 'FEAT-1' } },
     ])
     const { status, stdout, output } = inProject('list', '--ready', '--json')
     assert.equal(status, 0, output)

@@ -17,32 +17,38 @@ export function haltedWorkItems(stale, staleDays, displayedAt) {
     .map((entry) => ({ id: entry.id, lastCommitAt: entry.lastCommitAt, age: Math.floor((Date.parse(displayedAt) - Date.parse(entry.lastCommitAt)) / day) }))
 }
 
-// Marks the halted work items on the page: `halted` comes from `haltedWorkItems`, `texts` is { before, after }
-// (the mark is before + age + after, set by `textContent`). The halted items move to the head of their list,
-// the oldest first, the others keep their order; with at least one, the element `[data-problems-none]` is hidden.
-// An id of `halted` absent from the page is ignored. Stands alone: no free variable, no import.
+// Brings the table of the signed work items to the date of display: `halted` comes from `haltedWorkItems`,
+// `texts` is { before, after, afterOne } (the mark is before + age + after, `afterOne` for one day, set by
+// `textContent`). The halted ones move to the head, the oldest first, the others keep their order; the dated ones
+// that advance are removed, from the table (`[data-stale-id]`) and from the list of its field
+// (`[data-stale-choice]`). Without a row left, `[data-halted-table]` gives way to `[data-halted-none]`. An id of
+// `halted` absent from the page is ignored. To be called before `startTable`, which counts the rows.
 export function markHalted(document, halted, texts) {
-  var items = document.querySelectorAll('[data-stale-id]')
-  var byId = {}
-  for (var i = 0; i < items.length; i++) {
-    byId[items[i].getAttribute('data-stale-id')] = items[i]
-  }
-  for (var j = halted.length - 1; j >= 0; j--) {
-    var item = Object.prototype.hasOwnProperty.call(byId, halted[j].id) ? byId[halted[j].id] : null
-    if (!item) {
+  const rows = [...document.querySelectorAll('[data-stale-id]')]
+  const rowsById = new Map(rows.map((row) => [row.getAttribute('data-stale-id'), row]))
+
+  // The youngest first, each one put at the head.
+  for (const { id, age } of [...halted].reverse()) {
+    const row = rowsById.get(id)
+    if (!row) {
       continue
     }
-    var mark = item.querySelector('[data-halted-mark]')
-    if (mark) {
-      mark.textContent = texts.before + halted[j].age + texts.after
-    }
-    var parent = item.parentNode
-    if (parent && parent.firstChild !== item) {
-      parent.insertBefore(item, parent.firstChild)
+    row.querySelector('[data-halted-mark]').textContent = texts.before + age + (age === 1 ? texts.afterOne : texts.after)
+    if (row.parentNode.firstChild !== row) {
+      row.parentNode.insertBefore(row, row.parentNode.firstChild)
     }
   }
-  var none = document.querySelector('[data-problems-none]')
-  if (none && halted.length > 0) {
-    none.hidden = true
+
+  const haltedIds = new Set(halted.map(({ id }) => id))
+  const choices = [...document.querySelectorAll('[data-stale-choice]')]
+  const isAdvancing = (element) => !haltedIds.has(element.getAttribute('data-stale-id') ?? element.getAttribute('data-stale-choice'))
+  for (const element of [...rows, ...choices].filter(isAdvancing)) {
+    element.remove()
+  }
+
+  const table = document.querySelector('[data-halted-table]')
+  if (table && !table.querySelector('[data-row]')) {
+    table.remove()
+    document.querySelector('[data-halted-none]').hidden = false
   }
 }

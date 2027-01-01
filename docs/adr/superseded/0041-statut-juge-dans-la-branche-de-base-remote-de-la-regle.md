@@ -3,7 +3,7 @@
 - Date : 2026-12-10
 - Chantiers d'origine : FEAT-4, FEAT-86, TEC-96
 - Remplace : 0025
-- Remplacée par : 0083
+- Remplacée par : 0077
 
 ## Contexte
 L'ADR 0001 (FEAT-4) juge le statut d'un chantier dans l'arbre courant et ses liens dans toutes les branches. Chaque chantier vit sur sa branche jusqu'à sa fusion : sa spec, donc son statut et ses relations (`rel_*`), peut différer d'une branche à l'autre, et tout ce qui raisonne sur plusieurs chantiers doit dire quelle version fait foi. La règle de l'ADR 0001 est juste pour ce qui agit depuis la branche où l'on est : clôture d'un chantier ou d'un EPIC, `atelier status`. La vue d'ensemble des chantiers (prêts et bloqués, incohérences, refs et branches supprimables, page de synthèse) répond à une autre question : où en est le projet, indépendamment de la branche où l'on se trouve. Jugée dans l'arbre courant, sa réponse change avec cette branche : depuis une branche de chantier, une dépendance close seulement sur cette branche paraît livrée, une dépendance livrée sur la branche par défaut après le départ de la branche paraît manquante, et une branche déjà fusionnée paraît encore utile. L'ADR 0025 a remplacé l'ADR 0001 dans ce sens ; il désignait la branche de référence par `origin/HEAD`, `origin/main`, `origin/master`, puis les branches locales `main` et `master`. L'ADR 0028 (TEC-96) fixe une seule règle pour le remote et la branche par défaut d'un dépôt, sans `origin` en dur ni repli sur les branches locales quand un remote existe : cet ADR reprend l'ADR 0025 à l'identique, sauf la désignation de la branche de référence, qui suit désormais l'ADR 0028, les cas où une base est indisponible qu'elle ajoute, et l'appel git qu'ajoute le choix du remote d'une branche d'intégration.

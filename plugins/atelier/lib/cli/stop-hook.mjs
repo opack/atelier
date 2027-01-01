@@ -39,8 +39,9 @@ function gate(projectRoot) {
   }
   const { branch, workItem: active } = activeWorkItem(projectRoot, config)
   const unreadable = activeUnreadable(config, active)
-  // The checks do not depend on the language: an unreadable work item keeps the phase its header gives.
-  const workItem = unreadable ? headerOnly(active) : active
+  // The checks do not depend on the language: an unreadable header leaves the phase it gives. With an
+  // unreadable plan the spec is still read, or a pending reopening of the tests would be lost.
+  const workItem = unreadable && !unreadable.problems ? headerOnly(active) : active
   ensureAtelierDirectory(projectRoot, config)
   const atelierRoot = atelierRootOf(projectRoot, config)
   const tree = workingTreeId(projectRoot)

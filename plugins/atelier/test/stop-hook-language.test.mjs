@@ -5,6 +5,8 @@ import { describe, it } from 'node:test'
 import { commitFiles, implementedSlice, temporaryDirectory } from './helpers.mjs'
 import { hookIn } from './helpers-companion.mjs'
 import { setHeader } from './helpers.mjs'
+import { atelierOk, commitSpec, threeSlices } from './helpers.mjs'
+import { assertNamesPlan, UNKNOWN_FIELD, withUnknownField, writePlan } from './helpers-plan-unreadable.mjs'
 
 // The end of turn when the active work item is signed in an unknown language: the checks of the project do
 // not depend on that language, so they run as for a readable work item, and the spec to correct is named.
@@ -63,5 +65,30 @@ describe('hook-gate: active work item that cannot be read, tests first', () => {
       assert.doesNotMatch(systemMessage, /impossible/, key)
       for (const pattern of [/docs\/work-items\/FEAT-20-x\/spec\.md/, new RegExp(`\\b${key}\\b`), new RegExp(`["«]\\s*${value}\\s*["»]`)]) assert.match(systemMessage, pattern)
     }
+  })
+})
+
+describe('hook-gate: active work item whose plan cannot be read', () => {
+  it('un contrôle rouge bloque la fin de tour comme pour un plan lisible, et le message nomme aussi le plan à corriger [FEAT-134 AC-7]', () => {
+    const { directory, runs } = changedCodeIn('fr', { fails: true })
+    writePlan(directory, 'FEAT-20', withUnknownField(threeSlices))
+    const { status, stdout, stderr } = endOfTurn(directory)
+    assert.equal(runs(), 1, `contrôle lancé\n${stdout}${stderr}`)
+    assert.equal(status, 2, `${stdout}${stderr}`)
+    assert.match(stderr, /« compteur » échoue/)
+    assertNamesPlan(stderr, UNKNOWN_FIELD)
+  })
+
+  it('pendant une réouverture des tests en revue du chantier, la fin de tour ne lance aucun contrôle, et le message nomme le plan [FEAT-134 AC-7]', () => {
+    const { directory, runs } = changedCodeIn('fr', { fails: true })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3' })
+    atelierOk(directory, 'reopen-tests', 'cas oublié')
+    commitSpec(directory)
+    writePlan(directory, 'FEAT-20', withUnknownField(threeSlices))
+    writeFileSync(join(directory, 'src', 'now.mjs'), 'export const now = 3\n')
+    const { status, stdout, stderr } = endOfTurn(directory)
+    assert.equal(status, 0, `${stdout}${stderr}`)
+    assert.equal(runs(), 0, `aucun contrôle attendu\n${stdout}${stderr}`)
+    assertNamesPlan(stdout, UNKNOWN_FIELD)
   })
 })

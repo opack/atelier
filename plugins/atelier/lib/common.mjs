@@ -61,18 +61,17 @@ export function escapeRegExp(text) {
   return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-// `argument` as written in a command the user copies into a shell: bare when the shell takes it as is, else
-// between apostrophes (`l'x` gives `'l'\''x'`).
-export function shellArgument(argument) {
-  return /^[\p{L}\p{M}\p{N}_./+:@-]+$/u.test(argument) ? argument : `'${argument.replaceAll("'", "'\\''")}'`
-}
-
 // The lines of a Markdown text with code blocks and HTML comment blocks blanked out, so that line
 // numbers are kept and an example table in either is not read. As in CommonMark, a fence closes on
 // the same character, at least as long, and a comment block starts with `<!--` at the start of a
 // line and ends with the line holding `-->`: a `<!--` inside a cell does not hide the rows after it.
 export function visibleLines(text) {
   return scanVisibleLines(text).lines
+}
+
+// The numbers (from 1) of the lines that `visibleLines` blanks as part of an HTML comment block.
+export function commentLineNumbers(text) {
+  return scanVisibleLines(text).commentLines
 }
 
 // Whether the text ends inside an HTML comment block that is never closed (which hides what follows).
@@ -101,8 +100,10 @@ export function unclosedBlockProblems(text, hidden) {
 function scanVisibleLines(text) {
   let fence = null
   let comment = false
-  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line) => {
+  const commentLines = new Set()
+  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line, index) => {
     if (comment) {
+      commentLines.add(index + 1)
       comment = !line.includes('-->')
       return ''
     }
@@ -119,12 +120,13 @@ function scanVisibleLines(text) {
     }
     const open = /^ {0,3}<!--/.exec(line)
     if (open) {
+      commentLines.add(index + 1)
       comment = !line.slice(open[0].length).includes('-->')
       return ''
     }
     return line
   })
-  return { lines, unclosedComment: comment, unclosedFence: fence !== null }
+  return { lines, commentLines, unclosedComment: comment, unclosedFence: fence !== null }
 }
 
 // ---------- Front matter ----------

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { describe, it } from 'node:test'
-import { atelierBin, atelierRun, commit, commitFiles, draftsWithoutCause, epicPlan, git, makeRepository, planOf, pointTo, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { atelierBin, atelierRun, commit, commitFiles, draftsWithoutCause, epicPlan, git, headOf, makeRepository, planOf, pointTo, setHeader, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // The rule of the remote (ADR 0028) applied by the commands that read a remote: the remote of a
@@ -56,7 +56,7 @@ function childOfIntegration(directory) {
   writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
   commitAll(directory, 'docs(work-items): [EPIC-1] spec')
   git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
-  writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': planOf([1, 2]) } })
+  writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': planOf([1, 2], { tdd: 'no' }) } })
   commitAll(directory, 'docs(work-items): [FEAT-2] spec')
   pointTo(directory, 'FEAT-2')
 }
@@ -206,6 +206,7 @@ describe('close-check reads the remote of the rule', () => {
     pointTo(directory, 'SPIKE-20')
     git(directory, 'branch', '-q', '-D', 'main')
     commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n' }, 'chore: explore')
+    setHeader(directory, 'SPIKE-20', { reviewed_commit: headOf(directory) })
     commitFiles(directory, { 'src/explore.mjs': null }, 'chore: remove exploration code')
 
     const result = atelierRun(directory, 'close-check')

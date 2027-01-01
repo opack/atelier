@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { assertLine, atelierOk, atelierRun, commitFiles, commitSpec, git, setHeader, specData, writeWorkItem } from './helpers.mjs'
+import { assertLine, atelierOk, atelierRun, commitFiles, commitSpec, git, planNotAccepted, setHeader, specData, writeWorkItem } from './helpers.mjs'
 import { advanceRemoteBranch, baseOf, jsonOf, repositoryWithBases, startWork, unavailableMessage } from './helpers-base.mjs'
 
 // The base of the children of an EPIC delivered as a whole: the official branch of that EPIC (ADR 0084), never a
@@ -13,7 +13,7 @@ const NAMED_AFTER_DIRECTORY = 'epic/EPIC-1-x'
 const CHILD_BRANCH = 'feat/FEAT-2-x'
 const EPIC_NOTES = 'docs/work-items/EPIC-1-x/notes.md'
 
-const CHILD = { id: 'FEAT-2', relations: { rel_parent: 'EPIC-1' } }
+const CHILD = { id: 'FEAT-2', relations: { ...planNotAccepted, rel_parent: 'EPIC-1' } }
 
 function wholeEpic(branch = EPIC_BRANCH, status = 'signed') {
   return { id: 'EPIC-1', status, relations: { epic_delivery: 'whole', branch } }

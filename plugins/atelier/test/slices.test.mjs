@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { planSliceCount, sliceState } from '../lib/slices.mjs'
-import { planOf, threeSlices, slicedWorkItem, makeSlicedRepository, atelierOk } from './helpers.mjs'
-import { atelierRun, commitFiles, git, headOf, setHeader, specFileText, writeReview } from './helpers.mjs'
-import { sliceResumed } from '../lib/slices.mjs'
+import { planSliceCount, sliceResumed, sliceState } from '../lib/slices.mjs'
+import { atelierOk, commit, commitFiles, git, headOf, makeRepository, makeSlicedRepository, planOf, pointTo, setHeader, slicedWorkItem, specFileText, threeSlices, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setFrontMatterValues } from '../lib/common.mjs'
-import { commit, makeRepository, pointTo, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, GIT_ENV, writeRegistry } from './helpers-companion.mjs'
 
 describe('plan and current slice', () => {
-  it('compte les entrées numérotées de premier niveau de « Tranches » (sous-listes, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
+  it('compte les sous-sections numérotées de « Tranches » (texte libre, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
     assert.equal(planSliceCount(threeSlices), 3)
     assert.equal(planSliceCount(threeSlices.replace(/\n/g, '\r\n')), 3, 'plan en CRLF')
   })
@@ -60,10 +57,9 @@ describe('resumed slice', () => {
   const reopened = '2026-12-10 : tests rouverts (gel quitté : abc1234) : test faux'
   const reopenedByAi = '2026-12-10 : tests rouverts (gel quitté : abc1234) (Claude) : RD3 cas oublié'
   const refrozen = '2026-12-10 : tests regelés : def5678'
-  const tdd = '2026-12-10 : TDD de la tranche désactivé : rendu visuel'
 
-  it('une entrée décidée par l’utilisateur depuis le début de la tranche (amendement, TDD, réouverture non marquée) : la tranche est reprise [FEAT-77 AC-12]', () => {
-    for (const [label, entry] of [['amendement', amendment], ['TDD', tdd], ['réouverture', reopened]]) {
+  it('une entrée décidée par l’utilisateur depuis le début de la tranche (amendement, réouverture non marquée) : la tranche est reprise [FEAT-77 AC-12]', () => {
+    for (const [label, entry] of [['amendement', amendment], ['réouverture', reopened]]) {
       assert.equal(sliceResumed(specWith(), specWith(entry)), true, label)
       assert.equal(sliceResumed(specWith(amendment), specWith(amendment, entry, refrozen)), true, `${label} après une entrée ancienne`)
     }
@@ -147,7 +143,7 @@ describe('start of the slice for the resumed slice (OD8, OD9)', () => {
   it('en compagnon, le début de la tranche est le commit du compagnon qui a écrit slice_base : faux sans entrée, vrai après un amendement [FEAT-77 AC-12]', () => {
     const configDir = configDirectory()
     const companion = companionRepository([], { branchFormat: null })
-    writeWorkItem(companion, { id: 'FEAT-21', tdd: 'no', files: { 'plan.md': threeSlices } })
+    writeWorkItem(companion, { id: 'FEAT-21', tdd: 'no', files: { 'plan.md': planOf([1, 2, 3], { tdd: 'no' }) } })
     git(companion, 'add', '-A')
     commit(companion, 'docs(work-items): [FEAT-21] spec')
     const client = clientWithDecoys()

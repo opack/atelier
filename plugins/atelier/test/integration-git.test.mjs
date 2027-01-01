@@ -34,7 +34,7 @@ function deliverSibling(directory, id, files, back) {
 }
 
 // FEAT-2 (without TDD), child of EPIC-1, on `branch` started from the integration branch.
-function childBranch(directory, { branch = 'feat/FEAT-2-x', plan = twoSlices } = {}) {
+function childBranch(directory, { branch = 'feat/FEAT-2-x', plan = planOf([1, 2], { tdd: 'no' }) } = {}) {
   git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
   writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: plan === null ? {} : { 'plan.md': plan } })
   git(directory, 'add', '-A')

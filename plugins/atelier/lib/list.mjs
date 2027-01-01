@@ -3,12 +3,11 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { WORK_ITEM_TYPES, specStatus } from './common.mjs'
-import { isKnownHeaderKey } from './header.mjs'
+import { isKnownField } from './spec-fields.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
-import { needsPlan } from './next-step.mjs'
-import { normalize } from './overview-table-script.mjs'
+import { normalize } from './overview-rows-script.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
-import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
+import { needsPlan, sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // Re-exported because the frozen tests of slice 1 import it from here; defined in
@@ -37,7 +36,7 @@ function stepOf(version, versions) {
   const type = (data.type ?? '').toUpperCase()
   if (version.unreadable) {
     const { key, value } = version.unreadable
-    const cause = isKnownHeaderKey(key) ? `${key} : ${JSON.stringify(value)}` : `clé inconnue : ${key}`
+    const cause = isKnownField(key) ? `${key} : ${JSON.stringify(value)}` : `clé inconnue : ${key}`
     return { step: 'unreadable', stepLabel: `illisible (${cause})` }
   }
   if (status === 'abandoned') {
@@ -49,14 +48,18 @@ function stepOf(version, versions) {
   if (status !== 'signed') {
     return { step: 'draft', stepLabel: NOT_STARTED_LABELS.draft }
   }
-  if (needsPlan(type, files)) {
+  const facts = { sliceCount: version.sliceCount, refreezing: version.refreezing }
+  const workItem = { id: version.id, spec: { data }, files, facts }
+  if (needsPlan(workItem)) {
     return { step: 'plan', stepLabel: NOT_STARTED_LABELS.plan }
+  }
+  // Only an accepted plan stops a work item: before, it is still to be written.
+  if (version.planUnreadable) {
+    return { step: 'plan-unreadable', stepLabel: 'plan illisible' }
   }
   if (type === 'EPIC') {
     return epicStep(version, versions)
   }
-  const facts = { sliceCount: version.sliceCount, refreezing: version.refreezing }
-  const workItem = { id: version.id, spec: { data }, facts }
   const { model, slice, sliceCount } = sliceState(workItem)
   const prefix = model === 'sliced' && slice !== WORK_ITEM_REVIEW ? `${sliceLabel(slice, sliceCount)} : ` : ''
   if (testDrivenPhase(workItem) === 'writing-tests') {
@@ -86,7 +89,7 @@ function epicStep(version, versions) {
   if (children.some((child) => child.data.status === 'done')) {
     return { step: 'epic-close', stepLabel: 'enfants clos : à clôturer' }
   }
-  return { step: 'epic-abandon', stepLabel: 'enfants clos, aucun livré : à abandonner' }
+  return { step: 'epic-abandon', stepLabel: 'enfants tous abandonnés : à abandonner' }
 }
 
 // ---------- Arguments ----------

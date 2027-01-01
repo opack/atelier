@@ -4,7 +4,7 @@ import { describe, it } from 'node:test'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { headerProblem, headerProblemMessage } from '../lib/header.mjs'
 import { RELATION_FIELDS } from '../lib/relations.mjs'
-import { COMMAND_SPEC_FIELDS } from '../lib/write-guard.mjs'
+import { COMMAND_SPEC_FIELDS } from '../lib/spec-fields.mjs'
 
 // The keys of a spec header: an unknown one makes the spec unreadable, so every key that atelier writes,
 // proposes or reads has to be known.

@@ -13,9 +13,10 @@ import { codeCommittedMatters, companionProblemStep, nextAction, unreadableStep 
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { hasTrace, reviewTraces } from '../review-traces.mjs'
 import { CLOSED_STATUSES } from '../relations.mjs'
-import { sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
+import { needsPlan, sliceCriteria, sliceLabel } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
-import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
+import { checkSpecInHeaderLanguage } from '../spec.mjs'
+import { configSupervisionProblem, supervisionInForce, supervisionLabel } from '../supervision.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, gitOutput, isAncestorOfHead, resolveConfig } from './common.mjs'
@@ -105,21 +106,26 @@ function codeReferencesDirectory(atelierRoot) {
   return existsSync(directory) && readdirSync(directory).length > 0 ? slashed(directory) : null
 }
 
-// Supervision of the work item for the summaries: { supervision, supervisionProblem }, both null without a spec.
+// Supervision of the work item for the summaries: the level in force and, apart, the problem of the
+// default of the project (`supervisionDefaultProblem`); all null without a spec.
 function supervisionFacts(projectRoot, config, workItem) {
-  if (!workItem?.spec) return { supervision: null, supervisionProblem: null }
-  const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
-  return { supervision, supervisionProblem: problem }
+  if (!workItem?.spec) {
+    return { supervision: null, supervisionProblem: null, supervisionDefaultProblem: null }
+  }
+  const inForce = supervisionInForce(workItem.spec.data)
+  return { ...inForce, supervisionDefaultProblem: configSupervisionProblem(config, configFileLabel(projectRoot, config)) }
 }
 
-// The spec problems that count as gaps of the spec: the configuration problem is reported on its own line.
-function specGaps(projectRoot, config, workItem) {
-  return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
-}
+const specProblemsOf = (workItem) => checkSpecInHeaderLanguage(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'))
 
-// The slices of the work item as the summaries show them: none read for an unreadable one.
+// The slices of the work item as the summaries show them: none read for an unreadable one, and no
+// slice in progress for an abandoned one, whose plan may no longer be readable.
 function shownSlicePosition(workItem, unreadable) {
-  return unreadable ? { slice: null, sliceCount: null, sliceTdd: null } : slicePosition(workItem)
+  if (unreadable) {
+    return { slice: null, sliceCount: null, sliceTdd: null }
+  }
+  const position = slicePosition(workItem)
+  return workItem.spec?.data.status === 'abandoned' ? { ...position, slice: null, sliceCount: null } : position
 }
 
 // The active work item and the facts its next step comes from. `indexNeeded(workItem)` says whether the
@@ -131,7 +137,7 @@ export function activeState(projectRoot, config, indexNeeded) {
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
   const index = workItem?.spec && indexNeeded(workItem) ? workItemIndex(projectRoot, config) : null
   const relations = index ? relationsSummary(projectRoot, config, workItem, index) : null
-  // Nothing is read from the documents of an unreadable work item: only its header counts.
+  // Nothing is derived from the documents of an unreadable work item: what to correct is its next step.
   const unreadable = activeUnreadable(config, workItem)
   if (unreadable) {
     const review = { reviewedCommit: null, reviewState: 'none', reviewProblems: [] }
@@ -144,18 +150,18 @@ export function activeState(projectRoot, config, indexNeeded) {
   return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable }
 }
 
-// Reads the state of the project and of its active work item: { summary, workItem }. `summary` is the
-// JSON status; it is `{ installed: false }` without atelier here, and carries `companionProblem` when the
-// companion cannot be used. `options`: the options of the status command (`--json` adds what only it shows).
+// Reads the state of the project and of its active work item, as the JSON status: it is
+// `{ installed: false }` without atelier here, and carries `companionProblem` when the companion cannot
+// be used. `options`: the options of the status command (`--json` adds what only it shows).
 // Shared by status and autopilot: one reading of the state.
 export function readStatus(options) {
   const projectRoot = findProjectRoot()
   const { config, roots } = resolveConfig(projectRoot, { withIgnored: options.includes('--json') })
   if (roots.problem) {
-    return { summary: companionProblemSummary(projectRoot, roots, options), workItem: null }
+    return companionProblemSummary(projectRoot, roots, options)
   }
   if (!config) {
-    return { summary: { installed: false }, workItem: null }
+    return { installed: false }
   }
   const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable } = activeState(projectRoot, config, needsIndex)
   const languageProblem = configLanguageProblem(projectRoot, config)
@@ -165,9 +171,8 @@ export function readStatus(options) {
     console.error(base.warning)
   }
   // Silent for a closed work item (its base may be deleted, ADR 0081) and an unreadable one (the next step says it).
-  const baseProblem = base && !unreadable && !CLOSED_STATUSES.includes(workItem.spec.data.status)
-    ? baseProblemOf(projectRoot, config, base)
-    : null
+  const isBaseShown = base && !unreadable && !CLOSED_STATUSES.includes(workItem.spec.data.status)
+  const baseProblem = isBaseShown ? baseProblemOf(projectRoot, config, base) : null
   if (baseProblem) {
     console.error(baseProblem)
   }
@@ -185,7 +190,7 @@ export function readStatus(options) {
     ...(languageProblem && { languageProblem }),
     languageInstruction: activeLanguageInstruction(config, workItem),
     branch,
-    // Only the JSON output carries it (full hash of HEAD, to write in a review section).
+    // Only in the JSON output: full hash of HEAD, to write in a review section.
     head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
     workItemSource: source,
     candidates,
@@ -200,6 +205,7 @@ export function readStatus(options) {
           ...(unreadable && { unreadable }),
           testDrivenPhase: workItem.spec && !unreadable ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
+          ...(workItem.spec && { needsPlan: needsPlan(workItem) }),
           ...shownSlicePosition(workItem, unreadable),
           sliceCriteria: unreadable ? null : sliceCriteria(workItem),
           resumedSlice: options.includes('--json') && !unreadable ? resumedSliceFact(projectRoot, config, workItem) : null,
@@ -212,7 +218,7 @@ export function readStatus(options) {
           baseEpic: base?.epic ?? null,
           files: workItem.files,
           ...supervisionFacts(projectRoot, config, workItem),
-          specProblems: workItem.spec ? specGaps(projectRoot, config, workItem) : [],
+          specProblems: workItem.spec ? specProblemsOf(workItem) : [],
         }
       : null,
     checksProblems: reducedCommandProblems(config),
@@ -221,11 +227,11 @@ export function readStatus(options) {
     nextStep: next.step,
     nextCommand: next.command,
   }
-  return { summary, workItem }
+  return summary
 }
 
 export function commandStatus(options) {
-  const { summary, workItem } = readStatus(options)
+  const summary = readStatus(options)
   if (!summary.installed) {
     console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify(summary))
     return
@@ -244,18 +250,13 @@ export function commandStatus(options) {
     console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
     return
   }
-  console.log(formatStatus(summary, sliceModelOf(summary, workItem)))
+  console.log(formatStatus(summary))
 }
 
-function sliceModelOf(summary, workItem) {
-  return summary.workItem?.unreadable ? 'none' : sliceState(workItem).model
-}
-
-// `sliceModel`: slice model of the work item (see sliceState), to tell a single-slice work item from the others.
-function formatStatus(summary, sliceModel) {
+function formatStatus(summary) {
   const lines = [`Branche : ${summary.branch ?? '(aucune)'}`]
   if (summary.workItem) {
-    const { id, title, type, status, files, specProblems, supervisionProblem } = summary.workItem
+    const { id, title, type, status, files, specProblems, supervisionProblem, supervisionDefaultProblem } = summary.workItem
     const bySource = summary.workItemSource === 'header' ? ' (par `branch:`)' : ''
     lines.push(`Chantier : ${id}${title ? ` — ${title}` : ''} (${type ?? '?'}, ${status ?? 'pas de spec'})${bySource}`)
     lines.push(`Documents : ${files.length ? files.join(', ') : 'aucun'}`)
@@ -263,8 +264,10 @@ function formatStatus(summary, sliceModel) {
     if (level) {
       lines.push(level)
     }
-    if (supervisionProblem) {
-      lines.push(supervisionProblem)
+    for (const problem of [supervisionProblem, supervisionDefaultProblem]) {
+      if (problem) {
+        lines.push(problem)
+      }
     }
     if (summary.workItem.fork) {
       lines.push(`Fork : le \`branch:\` de ce chantier est ${summary.workItem.fork.branch}, pas la branche courante.`)
@@ -276,13 +279,13 @@ function formatStatus(summary, sliceModel) {
       'writing-tests': 'tests d’abord — aucune implémentation tant que les tests ne sont pas commités',
       implementing: 'implémentation — tests figés, ne pas les modifier',
     }
-    const { slice, sliceCount } = summary.workItem
-    const { sliceTdd } = summary.workItem
+    const { slice, sliceCount, sliceTdd } = summary.workItem
     if (sliceTdd) {
       const tddLabel = `${VOCABULARY.plan.tdd} : ${sliceTdd === 'yes' ? VOCABULARY.plan.yes : VOCABULARY.plan.no}`
       if (typeof slice === 'number') {
         lines.push(`${sliceLabel(slice, sliceCount)} : ${tddLabel}`)
-      } else if (sliceModel === 'single') {
+      } else if (slice === null) {
+        // A single slice: at the review of the whole work item, `slice` is not null.
         lines.push(tddLabel)
       }
     }
@@ -307,7 +310,7 @@ function formatStatus(summary, sliceModel) {
     lines.push(summary.languageProblem)
   }
   if (summary.bypass) {
-    lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
+    lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Chantier à mener après coup (/atelier:new).`)
   }
   lines.push(`Prochaine étape : ${summary.nextStep}`)
   return lines.join('\n')
@@ -355,7 +358,7 @@ export function hookSessionStart() {
     nextStep: next.step,
   }
   const statusText = summary.workItem
-    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceModelOf(summary, workItem))
+    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } })
     : formatStatus(summary)
   const lines = [...notices, 'Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d\'abord, bilan).']
   if (roots.mode === 'companion') {

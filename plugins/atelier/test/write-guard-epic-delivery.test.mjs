@@ -55,6 +55,25 @@ describe('write guard on a signed spec with an unknown header key', () => {
   })
 })
 
+describe('write guard on an edit that removes an unknown header key from a signed spec', () => {
+  const unreadable = { integration_branch: 'no', rel_origin: 'FEAT-3' }
+  const decideRemoval = (header, entries) => decideEdit(epicSpec({ header: unreadable }), epicSpec({ header, entries }))
+
+  it('l’accepte avec une entrée d’amendement, et le refuse sans [FEAT-152 AC-23]', () => {
+    const { allowed, reason } = decideRemoval({ rel_origin: 'FEAT-3' }, `${FIRST_ENTRY}${NEW_ENTRY}`)
+    assert.equal(allowed, true, reason)
+    assert.match(decideRemoval({ rel_origin: 'FEAT-3' }, FIRST_ENTRY).reason, /entrée « - AAAA-MM-JJ/)
+  })
+
+  it('refuse qu’une autre clé change dans la même édition [FEAT-152 AC-23]', () => {
+    for (const [label, header] of [['modifiée', { rel_origin: 'FEAT-4' }], ['retirée', {}], ['ajoutée', { rel_origin: 'FEAT-3', branch_base: 'dev' }]]) {
+      const { allowed, reason } = decideRemoval(header, `${FIRST_ENTRY}${NEW_ENTRY}`)
+      assert.equal(allowed, false, label)
+      assert.match(reason, /\bintegration_branch\b/, label)
+    }
+  })
+})
+
 describe('write guard on an edit that adds a header key to a spec', () => {
   // The decision on an edit of a readable signed spec that leaves it with `header`, traced by a new entry.
   const decideAmendedHeader = (header) => decideEdit(
@@ -109,7 +128,7 @@ describe('write guard on the code of a signed work item with an unknown header k
 
   it('refuse un fichier de code en nommant la spec et la clé, tests figés ou sans TDD [FEAT-152 AC-23]', () => {
     assertRefusedForKey({ tests_commit: 'abc1234' }, 'src/app.mjs', 'tests figés')
-    assertRefusedForKey({ tdd: 'no' }, 'src/app.mjs', 'sans TDD')
+    assertRefusedForKey({ slice_tdd: 'no' }, 'src/app.mjs', 'sans TDD')
   })
 
   it('refuse un fichier de test en nommant la spec et la clé [FEAT-152 AC-23]', () => {

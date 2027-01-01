@@ -2,18 +2,17 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import * as specModule from '../lib/spec.mjs'
-import { atelierOk, makeWorkItemsRepository } from './helpers.mjs'
+import { SUPERVISION_LABELS } from '../lib/supervision.mjs'
+import { atelierOk, makeWorkItemsRepository, planNotAccepted } from './helpers.mjs'
 
 const ALLOWED = ['full', 'light', 'minimal']
-const { SUPERVISION_LABELS } = specModule
-const LEVEL_NAMES = Object.values(SUPERVISION_LABELS ?? {})
+const LEVEL_NAMES = Object.values(SUPERVISION_LABELS)
 
-// A repository on the branch of work item `id` (header fields `header`, `main` merged before),
+// A repository on the branch of work item `id` (header fields `header`),
 // its configuration holding `config` (written as JSON, so `null` stays `null`).
-function repositoryOf(id, header = {}, config = {}, main = []) {
+function repositoryOf(id, header = {}, config = {}) {
   const branch = `${id.split('-')[0].toLowerCase()}/${id}-x`
-  const directory = makeWorkItemsRepository({ main, branches: { [branch]: [{ id, relations: header }] }, checkout: branch })
+  const directory = makeWorkItemsRepository({ branches: { [branch]: [{ id, relations: header }] }, checkout: branch })
   writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', ...config }))
   return directory
 }
@@ -34,56 +33,19 @@ function assertProblemLine(text, problem, label = problem) {
 }
 
 describe('supervision level exposed by status', () => {
-  it('workItem.supervision : le champ de la spec, sinon la configuration, sinon full [FEAT-74 AC-1]', () => {
-    for (const [label, header, config, expected] of [
-      ['spec minimal, projet full', { supervision: 'minimal' }, { supervision: 'full' }, 'minimal'],
-      ['spec sans champ, projet minimal', {}, { supervision: 'minimal' }, 'minimal'],
-      ['rien nulle part', {}, {}, 'full'],
-      ['champ vide, projet minimal', { supervision: '' }, { supervision: 'minimal' }, 'minimal'],
-    ]) {
-      const { workItem } = statusJson(repositoryOf('TEC-40', header, config))
-      assert.equal(workItem.supervision, expected, label)
-      assert.equal(workItem.supervisionProblem, null, label)
-    }
-  })
-
-  it('une valeur de spec invalide : status répond, sans niveau, avec le problème [FEAT-74 AC-2]', () => {
-    for (const value of ['Light', 'max']) {
-      const { workItem } = statusJson(repositoryOf('TEC-40', { supervision: value }, { supervision: 'full' }))
-      assert.equal(workItem.supervision, null, value)
-      assert.equal(typeof workItem.supervisionProblem, 'string', value)
-      assert.ok(workItem.supervisionProblem.includes(value), `${value} : ${workItem.supervisionProblem}`)
-      ALLOWED.forEach((allowed) => assert.ok(workItem.supervisionProblem.includes(allowed), value))
-    }
-  })
-
-  it('une configuration invalide sans champ dans la spec : sans niveau, le problème nomme le fichier relatif ; "" vaut non déclaré [FEAT-74 AC-3]', () => {
+  it('une configuration invalide : le niveau en vigueur est gardé, le problème du défaut nomme le fichier relatif ; "" vaut non déclaré [FEAT-74 AC-3]', () => {
     for (const value of ['Light', 'max', 1, null, ['full']]) {
       const directory = repositoryOf('TEC-40', {}, { supervision: value })
       const { workItem } = statusJson(directory)
-      assert.equal(workItem.supervision, null, JSON.stringify(value))
-      assert.ok(workItem.supervisionProblem?.includes('.claude/atelier.json'), `${JSON.stringify(value)} : ${workItem.supervisionProblem}`)
-      assert.ok(!workItem.supervisionProblem.includes(directory) && !workItem.supervisionProblem.includes(directory.replaceAll('\\', '/')),
-        `chemin relatif attendu : ${workItem.supervisionProblem}`)
-      ALLOWED.forEach((allowed) => assert.ok(workItem.supervisionProblem.includes(allowed), JSON.stringify(value)))
+      assert.equal(workItem.supervision, 'full', JSON.stringify(value))
+      assert.ok(workItem.supervisionDefaultProblem?.includes('.claude/atelier.json'), `${JSON.stringify(value)} : ${workItem.supervisionDefaultProblem}`)
+      assert.ok(!workItem.supervisionDefaultProblem.includes(directory) && !workItem.supervisionDefaultProblem.includes(directory.replaceAll('\\', '/')),
+        `chemin relatif attendu : ${workItem.supervisionDefaultProblem}`)
+      ALLOWED.forEach((allowed) => assert.ok(workItem.supervisionDefaultProblem.includes(allowed), JSON.stringify(value)))
     }
     const { workItem } = statusJson(repositoryOf('TEC-40', {}, { supervision: '' }))
     assert.equal(workItem.supervision, 'full')
-    assert.equal(workItem.supervisionProblem, null)
-  })
-
-  it('une spec valide garde son niveau malgré une configuration invalide, dont le problème est exposé [FEAT-74 AC-3]', () => {
-    const { workItem } = statusJson(repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'max' }))
-    assert.equal(workItem.supervision, 'minimal')
-    assert.ok(workItem.supervisionProblem?.includes('.claude/atelier.json'), workItem.supervisionProblem)
-  })
-
-  it('spec et configuration invalides : les deux problèmes, spec puis configuration [FEAT-74 AC-3]', () => {
-    const { workItem } = statusJson(repositoryOf('TEC-40', { supervision: 'Light' }, { supervision: 1 }))
-    assert.equal(workItem.supervision, null)
-    const problem = workItem.supervisionProblem ?? ''
-    assert.ok(problem.includes('Light') && problem.includes('.claude/atelier.json'), problem)
-    assert.ok(problem.indexOf('Light') < problem.indexOf('.claude/atelier.json'), problem)
+    assert.equal(workItem.supervisionDefaultProblem, null)
   })
 
   it('un EPIC n’a pas de niveau, même déclaré par le projet ; avec une configuration invalide, son problème est exposé [FEAT-74 AC-4]', () => {
@@ -92,12 +54,7 @@ describe('supervision level exposed by status', () => {
     assert.equal(declared.supervisionProblem, null)
     const invalid = statusJson(repositoryOf('EPIC-5', {}, { supervision: 'max' })).workItem
     assert.equal(invalid.supervision, null)
-    assert.ok(invalid.supervisionProblem?.includes('.claude/atelier.json'), invalid.supervisionProblem)
-  })
-
-  it('un enfant d’EPIC prend le niveau du projet, même quand l’EPIC en déclare un [FEAT-74 AC-4]', () => {
-    const directory = repositoryOf('TEC-40', { rel_parent: 'EPIC-5' }, { supervision: 'minimal' }, [{ id: 'EPIC-5', relations: { supervision: 'full' } }])
-    assert.equal(statusJson(directory).workItem.supervision, 'minimal')
+    assert.ok(invalid.supervisionDefaultProblem?.includes('.claude/atelier.json'), invalid.supervisionDefaultProblem)
   })
 
   it('sans chantier actif, même avec une configuration invalide, aucun niveau ni problème [FEAT-74 AC-4]', () => {
@@ -111,22 +68,6 @@ describe('supervision level exposed by status', () => {
 })
 
 describe('supervision level shown by status, the session start and the band', () => {
-  it('affiche le nom du niveau effectif, défaut compris, venu de SUPERVISION_LABELS [FEAT-74 AC-5]', () => {
-    for (const [level, header, config] of [
-      ['full', {}, { supervision: 'full' }],
-      ['full', {}, {}],
-      ['light', { supervision: 'light' }, {}],
-      ['minimal', { supervision: 'minimal' }, { supervision: 'full' }],
-    ]) {
-      const name = SUPERVISION_LABELS?.[level]
-      assert.ok(name, `SUPERVISION_LABELS.${level}`)
-      const directory = repositoryOf('TEC-40', header, config)
-      assert.ok(statusText(directory).includes(name), `${level} : status`)
-      assert.ok(sessionStart(directory).includes(name), `${level} : démarrage de session`)
-      assert.equal(bandSegment(firstBandLine(directory), name)?.tone, 'normal', `${level} : bandeau`)
-    }
-  })
-
   it('n’affiche aucun niveau pour un EPIC [FEAT-74 AC-5]', () => {
     const directory = repositoryOf('EPIC-5', {}, { supervision: 'full' })
     assert.ok(!showsALevel(statusText(directory)), 'status')
@@ -134,48 +75,10 @@ describe('supervision level shown by status, the session start and the band', ()
     assert.ok(!firstBandLine(directory).some((segment) => showsALevel(segment.text)), 'bandeau')
   })
 
-  it('une spec invalide : « supervision invalide » partout, la ligne dédiée du texte donne le problème [FEAT-74 AC-2]', () => {
-    const directory = repositoryOf('TEC-40', { supervision: 'Light' })
-    const invalid = SUPERVISION_LABELS?.invalid
-    assert.ok(invalid, 'SUPERVISION_LABELS.invalid')
-    const text = statusText(directory)
-    assert.ok(text.includes(invalid), text)
-    assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
-    assert.ok(sessionStart(directory).includes(invalid), 'démarrage de session')
-    assert.equal(bandSegment(firstBandLine(directory), invalid)?.tone, 'warning', 'bandeau')
-  })
-
-  it('une configuration invalide sans champ dans la spec : comme une spec invalide [FEAT-74 AC-3]', () => {
-    const directory = repositoryOf('TEC-40', {}, { supervision: 'max' })
-    const invalid = SUPERVISION_LABELS?.invalid
-    const text = statusText(directory)
-    assert.ok(text.includes(invalid), text)
-    assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
-    assert.ok(sessionStart(directory).includes(invalid), 'démarrage de session')
-    assert.equal(bandSegment(firstBandLine(directory), invalid)?.tone, 'warning', 'bandeau')
-  })
-
-  it('une spec valide et une configuration invalide : le nom du niveau, en avertissement dans le bandeau, et le problème de la configuration [FEAT-74 AC-3]', () => {
-    const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'max' })
-    const name = SUPERVISION_LABELS?.minimal
-    const text = statusText(directory)
-    assert.ok(text.includes(name), text)
-    assert.ok(!text.includes(SUPERVISION_LABELS?.invalid), text)
-    assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
-    assert.equal(bandSegment(firstBandLine(directory), name)?.tone, 'warning', 'bandeau')
-  })
-
-  it('spec et configuration invalides : la ligne dédiée donne les deux problèmes, spec puis configuration [FEAT-74 AC-3]', () => {
-    const directory = repositoryOf('TEC-40', { supervision: 'Light' }, { supervision: 1 })
-    const line = linesOf(statusText(directory)).find((candidate) => candidate.includes('Light') && candidate.includes('.claude/atelier.json'))
-    assert.ok(line, statusText(directory))
-    assert.ok(line.indexOf('Light') < line.indexOf('.claude/atelier.json'), line)
-  })
-
   it('un EPIC avec une configuration invalide : la ligne dédiée du texte seule, rien dans le bandeau [FEAT-74 AC-4]', () => {
     const directory = repositoryOf('EPIC-5', {}, { supervision: 'max' })
     const text = statusText(directory)
-    assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
+    assertProblemLine(text, statusJson(directory).workItem.supervisionDefaultProblem)
     assert.ok(!showsALevel(text), text)
     const line = firstBandLine(directory)
     assert.ok(!line.some((segment) => segment.text.includes('supervision')), JSON.stringify(line))
@@ -190,24 +93,107 @@ describe('supervision level shown by status, the session start and the band', ()
 
 describe('supervision problem kept apart from the spec gaps', () => {
   it('une spec valide et une configuration invalide : le démarrage de session donne le niveau de la spec et le problème de la configuration [FEAT-74 AC-3]', () => {
-    const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'max' })
+    const directory = repositoryOf('TEC-40', { slice_supervision: 'minimal' }, { supervision: 'max' })
     const text = sessionStart(directory)
     assert.ok(text.includes(SUPERVISION_LABELS?.minimal), text)
     assert.ok(!text.includes(SUPERVISION_LABELS?.invalid), text)
-    assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
+    assertProblemLine(text, statusJson(directory).workItem.supervisionDefaultProblem)
   })
 
   it('le problème de la configuration n’est pas dans specProblems, il est signalé à part [FEAT-74 AC-3]', () => {
     const { workItem } = statusJson(repositoryOf('TEC-40', { status: 'draft' }, { supervision: 'max' }))
-    assert.ok(workItem.supervisionProblem?.includes('.claude/atelier.json'), workItem.supervisionProblem)
+    assert.ok(workItem.supervisionDefaultProblem?.includes('.claude/atelier.json'), workItem.supervisionDefaultProblem)
     assert.ok(!workItem.specProblems.some((problem) => problem.includes('.claude/atelier.json') || problem.includes('supervision')), workItem.specProblems.join('\n'))
   })
 
   it('quand tout est valide, le texte de status n’a pas de ligne dédiée au problème de supervision [FEAT-74 AC-5]', () => {
-    const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'full' })
+    const directory = repositoryOf('TEC-40', { slice_supervision: 'minimal' }, { supervision: 'full' })
     assert.equal(statusJson(directory).workItem.supervisionProblem, null)
     const lines = linesOf(statusText(directory))
     assert.ok(!lines.some((line) => line.includes('.claude/atelier.json') || ALLOWED.every((allowed) => line.includes(allowed))), lines.join('\n'))
     assert.equal(lines.filter((line) => line.includes('supervision')).length, 1, lines.join('\n'))
+  })
+})
+
+// The level in force of the current slice is the one the CLI wrote in the header (`slice_supervision`), never the
+// default of the project, which only gives the level wished for a plan still to be written.
+describe('level in force shown by status, the session start and the band', () => {
+  // What each of the three outputs shows, as text.
+  const shownTexts = (directory) => [
+    ['status', statusText(directory)],
+    ['démarrage de session', sessionStart(directory)],
+    ['bandeau', firstBandLine(directory).map((segment) => segment.text).join(' · ')],
+  ]
+
+  it('les trois donnent le niveau en vigueur, et lui seul, quel que soit le défaut du projet [FEAT-147 AC-15]', () => {
+    for (const [level, config] of [
+      ['full', { supervision: 'minimal' }],
+      ['light', {}],
+      ['minimal', { supervision: 'full' }],
+    ]) {
+      const directory = repositoryOf('TEC-40', { slice_supervision: level }, config)
+      const { supervision, supervisionProblem } = statusJson(directory).workItem
+      assert.deepEqual({ supervision, supervisionProblem }, { supervision: level, supervisionProblem: null }, level)
+      for (const [output, text] of shownTexts(directory)) {
+        assert.deepEqual(LEVEL_NAMES.filter((name) => text.includes(name)), [SUPERVISION_LABELS[level]], `${level} : ${output}`)
+      }
+      assert.equal(bandSegment(firstBandLine(directory), SUPERVISION_LABELS[level]).tone, 'normal', `${level} : ton du bandeau`)
+    }
+  })
+
+  it('un niveau en vigueur illisible : « supervision invalide » dans les trois, sans repli, et le problème cite la valeur et les valeurs admises [FEAT-147 AC-15]', () => {
+    for (const value of ['Light', 'max']) {
+      const directory = repositoryOf('TEC-40', { slice_supervision: value }, { supervision: 'full' })
+      const { supervision, supervisionProblem } = statusJson(directory).workItem
+      assert.equal(supervision, null, value)
+      assert.ok(supervisionProblem?.includes(value), `${value} : ${supervisionProblem}`)
+      assertProblemLine(statusText(directory), supervisionProblem, value)
+      for (const [output, text] of shownTexts(directory)) {
+        assert.deepEqual(LEVEL_NAMES.filter((name) => text.includes(name)), [SUPERVISION_LABELS.invalid], `${value} : ${output}`)
+      }
+      assert.equal(bandSegment(firstBandLine(directory), SUPERVISION_LABELS.invalid).tone, 'warning', `${value} : ton du bandeau`)
+    }
+  })
+
+  it('avant le plan accepté, aucun niveau n’est affiché, que le défaut du projet soit valide ou non [FEAT-147 AC-15]', () => {
+    for (const [label, header] of [
+      ['brouillon', { status: 'draft', ...planNotAccepted }],
+      ['signé, plan pas encore accepté', planNotAccepted],
+    ]) {
+      for (const projectDefault of ['minimal', 'max']) {
+        const directory = repositoryOf('TEC-40', header, { supervision: projectDefault })
+        const { supervision, supervisionProblem } = statusJson(directory).workItem
+        assert.deepEqual({ supervision, supervisionProblem }, { supervision: null, supervisionProblem: null }, `${label}, défaut ${projectDefault}`)
+        for (const [output, text] of shownTexts(directory)) {
+          assert.ok(!showsALevel(text), `${label}, défaut ${projectDefault}, ${output} :\n${text}`)
+        }
+      }
+    }
+  })
+
+  it('un défaut du projet invalide reste signalé par status, avant comme après le plan, sans toucher au niveau en vigueur [FEAT-147 AC-15]', () => {
+    for (const [label, id, header, level] of [
+      ['plan accepté', 'TEC-40', { slice_supervision: 'light' }, 'light'],
+      ['plan pas encore accepté', 'TEC-40', planNotAccepted, null],
+      ['EPIC', 'EPIC-5', {}, null],
+    ]) {
+      const directory = repositoryOf(id, header, { supervision: 'max' })
+      const { supervision, supervisionProblem, supervisionDefaultProblem } = statusJson(directory).workItem
+      assert.deepEqual({ supervision, supervisionProblem }, { supervision: level, supervisionProblem: null }, label)
+      assert.ok(supervisionDefaultProblem?.includes('.claude/atelier.json'), `${label} : ${supervisionDefaultProblem}`)
+      assertProblemLine(statusText(directory), supervisionDefaultProblem, label)
+    }
+    const accepted = repositoryOf('TEC-40', { slice_supervision: 'light' }, { supervision: 'max' })
+    assert.equal(bandSegment(firstBandLine(accepted), SUPERVISION_LABELS.light)?.tone, 'normal', 'bandeau')
+  })
+
+  it('un niveau en vigueur et un défaut du projet invalides sont deux problèmes distincts [FEAT-147 AC-15]', () => {
+    const directory = repositoryOf('TEC-40', { slice_supervision: 'Light' }, { supervision: 'max' })
+    const { supervisionProblem, supervisionDefaultProblem } = statusJson(directory).workItem
+    assert.ok(supervisionProblem.includes('Light') && !supervisionProblem.includes('atelier.json'), supervisionProblem)
+    assert.ok(supervisionDefaultProblem?.includes('atelier.json') && !supervisionDefaultProblem.includes('Light'), supervisionDefaultProblem)
+    const text = statusText(directory)
+    assertProblemLine(text, supervisionProblem)
+    assertProblemLine(text, supervisionDefaultProblem)
   })
 })

@@ -14,7 +14,7 @@ const OTHER_VALUES = { spec_reviewed_at: '2026-12-10', tests_reviewed_at: '2026-
 function specWith(status, fields = {}) {
   const signature = status === 'draft' ? 'signed_by:\nsigned_at:' : 'signed_by: Ana\nsigned_at: 2026-11-20'
   const extra = Object.entries(fields).map(([field, value]) => `${field}: ${value}`).join('\n')
-  return `---\nid: FEAT-12\ntype: FEAT\ntitle: Essai\nstatus: ${status}\ntdd: yes\n${signature}\n${extra ? `${extra}\n` : ''}---\n# FEAT-12\n\n## 1. Contexte\nTexte.\n\n## Amendements\n- 2026-11-21 : entrée existante\n`
+  return `---\nid: FEAT-12\ntype: FEAT\ntitle: Essai\nstatus: ${status}\n${signature}\n${extra ? `${extra}\n` : ''}---\n# FEAT-12\n\n## 1. Contexte\nTexte.\n\n## Amendements\n- 2026-11-21 : entrée existante\n`
 }
 
 function write(existingText, proposedText, toolName = 'Edit') {
