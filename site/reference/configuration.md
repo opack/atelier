@@ -256,10 +256,12 @@ Un plan est **illisible** quand les tranches ne peuvent pas en être lues sans r
 
 Un seul problème suffit. La couverture des critères n’en fait pas partie : [`atelier check-plan`](./commandes#ligne-de-commande-atelier) seul la contrôle. Un EPIC, sans tranches à lire, n’est pas concerné. Un plan sans section « Tranches », comme celui qui ne porte que les liens test ↔ critère d’un [compagnon](../projet/compagnon), reste lisible.
 
-**Effets sur un chantier signé** :
+**Effets sur un chantier signé au plan accepté** :
 
 - `atelier status` nomme `plan.md`, la sous-section et l’élément fautif ; la prochaine étape est de corriger le plan, sans commande, et l’autopilot s’arrête ;
 - `list` et la vue d’ensemble donnent l’étape `plan-unreadable` (« plan illisible »), sans numéro de tranche.
+
+Tant que le plan n’a jamais été accepté, la prochaine étape reste `/atelier:plan` et l’étape affichée « à planifier » ; les commandes ci-dessous refusent quand même.
 
 **Commandes refusées**, avec le même message, sans rien écrire ni rendre de valeur de repli : `freeze-tests`, `reopen-tests`, `new-tests`, `set-tdd`, `set-supervision`, `set-reviewed`, `record-review`, `review-ids`, `decisions`, `close-check`, `set-status done`, et `agent-settings` pour un sous-agent réglable par le plan. Elles le refusent pour tout chantier qui n’est plus un brouillon, clos compris. `check-plan`, `commit-docs`, `adr` et `set-status abandoned` restent permises.
 
