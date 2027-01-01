@@ -33,10 +33,11 @@ Prévu (`plan.md`) confronté au réalisé :
 
 Écarts au plan :
 - Quatre lots au lieu des trois de la spec (`decisions.md`, 2026-12-04), puis un cinquième : le niveau a quitté la spec pour le plan, tranche par tranche (amendement du 2026-12-30).
-- Niveau par défaut `full` au lieu de `light` (amendement du 2026-12-07).
-- L'autopilot pose les décisions et reprend seul, au lieu de s'arrêter à chacune ; il lance aussi la revue du chantier (amendements du 2026-12-10 et du 2026-12-11).
+- Défaut `full` au lieu de `light`, autopilot qui reprend seul après une décision et lance la revue du chantier : amendements de la spec.
 - Mode `direct` ajouté à l'autopilot, pour les sessions cloud où l'imbrication des sous-agents est coupée (FEAT-79).
 - L'AC-10 a été vérifié sur FEAT-69, chantier hors de l'EPIC.
+
+Document long : spec.md : 3696 mots pour 1350, parce qu'une spec signée ne se raccourcit pas.
 
 ## 3. Choix techniques
 - ADR 0071 : la conduite (TDD et supervision) se décide au plan, tranche par tranche.
@@ -49,12 +50,9 @@ Prévu (`plan.md`) confronté au réalisé :
 - `plugins/atelier/lib/supervision.mjs` et `lib/slices.mjs` : niveau souhaité, niveau en vigueur, plan accepté.
 - `plugins/atelier/lib/autopilot.mjs` et `skills/autopilot/SKILL.md` : la décision de chaque étape et la boucle.
 - `plugins/atelier/lib/decisions.mjs` : le dossier de décisions.
-- Le détail est dans les bilans des enfants.
 
 ## 5. Dette assumée
-- L'essai réel de l'AC-6 n'est consigné dans aucun bilan.
 - Les essais de l'AC-5 et de l'AC-10 ont tourné en mode `direct` ; le mode `step-runner` reste à éprouver (`FEAT-134/F1`).
-- L'essai en `minimal` n'a montré ni bloquant écarté, ni assertion figée modifiée, ni entrée contestée (bilan de FEAT-69).
 - La table « qui décide quoi » s'applique surtout par des consignes de skills, que la garde ne contrôle pas.
 - Les suites ouvertes des enfants restent dans leurs bilans.
 
