@@ -7,18 +7,20 @@ Livré avec la CLI, les hooks, les skills, les agents, l'ADR 0062 et le site. C'
 ## 2. Livré vs spécifié
 | Critère | Statut | Test |
 |---|---|---|
-| AC-1, AC-2 | Livré | `slices-plan.test.mjs`, `[FEAT-134 AC-1]`, `[FEAT-134 AC-2]` |
-| AC-3, AC-4 | Livré | `plan-form.test.mjs`, `slices-language.test.mjs`, `[FEAT-134 AC-3]`, `[FEAT-134 AC-4]` |
-| AC-5 | Livré | `plan-form.test.mjs`, `[FEAT-134 AC-5]` |
-| AC-6 | Livré | `plan.test.mjs`, `[FEAT-134 AC-6]` |
-| AC-7 | Livré | `plan-unreadable.test.mjs`, `plan-supervision.test.mjs`, `agent-settings-plan.test.mjs`, `decisions-proofs.test.mjs`, `stop-hook-language.test.mjs`, `title-command.test.mjs`, `[FEAT-134 AC-7]` |
-| AC-8, AC-9 | Livré | `plan-unreadable.test.mjs`, `[FEAT-134 AC-8]`, `[FEAT-134 AC-9]` |
-| AC-10 à AC-16 | Livré | `agent-settings-plan.test.mjs`, `[FEAT-134 AC-10]` à `[FEAT-134 AC-16]` |
+| AC-1, AC-2 | Livré | `slices-plan.test.mjs` |
+| AC-3, AC-4 | Livré | `plan-form.test.mjs`, `slices-language.test.mjs` |
+| AC-5 | Livré | `plan-form.test.mjs` |
+| AC-6 | Livré | `plan.test.mjs` |
+| AC-7 | Livré | `plan-unreadable.test.mjs`, `plan-supervision.test.mjs`, `agent-settings-plan.test.mjs`, `decisions-proofs.test.mjs`, `stop-hook-language.test.mjs`, `title-command.test.mjs` |
+| AC-8, AC-9 | Livré | `plan-unreadable.test.mjs` |
+| AC-10 à AC-16 | Livré | `agent-settings-plan.test.mjs` |
 | AC-17, AC-18 | Livré | Revue de la tranche 6, revue du chantier |
 | AC-19 | Livré | Revue de la tranche 7, revue du chantier ; rupture annoncée au §1, plans ouverts en F1 |
 | AC-20 | Livré | ADR 0062 accepté le 2026-12-28, ADR 0032 rangé dans `superseded/` |
 | AC-21 | Livré | Essai sous l'autopilote rejoué après la fusion de FEAT-147 (`decisions.md`, 2026-12-31, RD15) |
-| AC-22 | Livré | `decisions-slices.test.mjs`, `[FEAT-134 AC-22]` |
+| AC-22 | Livré | `decisions-slices.test.mjs` |
+
+Chaque test porte l'étiquette `[FEAT-134 AC-x]`.
 
 Écarts :
 - FEAT-147, fusionné pendant ce chantier, a fait de « Supervision » un champ obligatoire et limité l'arrêt aux plans acceptés (amendement de la spec, 2026-12-31).
@@ -36,10 +38,10 @@ Livré avec la CLI, les hooks, les skills, les agents, l'ADR 0062 et le site. C'
 - La vue d'ensemble n'expose qu'un code, `plan-unreadable`, sans la cause (`decisions.md`, 2026-12-30).
 
 ## 4. Éléments de code principaux
-- `lib/slices-plan.mjs` : `planForm`, seul lecteur du plan (tranches, choix de « Revue du chantier », problèmes de forme). À lire en premier.
+- `lib/slices-plan.mjs` : `planForm`, seul lecteur du plan (tranches, choix de « Revue du chantier », problèmes de forme).
 - `lib/common-tables.mjs` : lecture de tableau, partagée avec `lib/epic-lots.mjs`.
 - `lib/agent-settings.mjs` : `resolveAgentSettings` (argument, plan, option, défaut) et `PLAN_AGENTS`, les cinq sous-agents réglables.
-- `lib/cli/language.mjs` : `requireReadablePlan` (refus des commandes) et `activeUnreadable` (arrêt de `status`, des hooks et de l'autopilote).
+- `lib/cli/language.mjs` : `requireReadablePlan` et `activeUnreadable`.
 - `skills/plan/SKILL.md`, `agents/planner.md`, `templates/plan.md` : forme du plan et choix proposés.
 - `site/cycle/conception.md`, `site/reference/configuration.md` : la forme et « Plan illisible », pour l'utilisateur.
 
@@ -58,8 +60,8 @@ Livré avec la CLI, les hooks, les skills, les agents, l'ADR 0062 et le site. C'
 
 ## 7. Verdict de revue
 Points et traitements : `review.md`.
-- RD3 accepté en exception : seconde « Revue du chantier » ou seconde section « Tranches » perdue sans message, cas improbable.
-- RD16 accepté en exception : plan accepté sans titre « Tranches » lu comme une tranche unique, correction disproportionnée.
+- RD3 accepté en exception : seconde « Revue du chantier » ou seconde section « Tranches » perdue sans message.
+- RD16 accepté en exception : plan accepté sans titre « Tranches » lu comme une tranche unique.
 
 - Verdict :
 - Validé par :
