@@ -9,10 +9,10 @@ import { branchesOf, branchesWorld, commitAll, refsAndWorktrees, run } from './h
 
 // `atelier branches` in reading (FEAT-100 slice 3): facts read from git (reference branch, work items
 // of its tree, worktrees, containment, remote branches, merge commit and content), verdict of each
-// local branch, text output and `--json` (schemaVersion: 1, contract in types/branches.d.ts). The
+// local branch, text output and `--json` (schemaVersion: 2, contract in types/branches.d.ts). The
 // command changes no ref and no worktree.
 //
-// --json → { schemaVersion: 1, referenceBranch, remote, prunableWorktrees: [path…], branches: [{ name,
+// --json → { schemaVersion: 2, referenceBranch, remote, prunableWorktrees: [path…], branches: [{ name,
 // workItem: null | { id, status }, verdict, reason, text, upstream: null | { name, gone, ahead } }],
 // unavailable: null | { reason: 'no-reference' | 'companion', text } }.
 
@@ -35,10 +35,10 @@ describe('atelier branches --json sur un dépôt réel', () => {
     return found
   }
 
-  it('sort un seul objet JSON aux clés du contrat, schemaVersion 1, branche de référence origin/main, remote origin, disponible [FEAT-100 AC-12]', () => {
+  it('sort un seul objet JSON aux clés du contrat, schemaVersion 2, branche de référence origin/main, remote origin, disponible [FEAT-100 AC-12]', () => {
     const result = resultOf()
     assert.deepEqual(Object.keys(result).sort(), TOP_LEVEL_KEYS)
-    assert.equal(result.schemaVersion, 1)
+    assert.equal(result.schemaVersion, 2)
     assert.equal(result.referenceBranch, 'origin/main')
     assert.equal(result.remote, 'origin')
     assert.equal(result.unavailable, null)
@@ -236,12 +236,12 @@ describe('remote de la branche de référence', () => {
 })
 
 describe('atelier branches non disponible', () => {
-  // Expected JSON when unavailable: schemaVersion 1, the reason in `unavailable`, no branch.
+  // Expected JSON when unavailable: schemaVersion 2, the reason in `unavailable`, no branch.
   function assertUnavailable(result, reason) {
     assert.equal(result.status, 1, result.output)
     const parsed = JSON.parse(result.stdout)
     assert.deepEqual(Object.keys(parsed).sort(), TOP_LEVEL_KEYS)
-    assert.equal(parsed.schemaVersion, 1)
+    assert.equal(parsed.schemaVersion, 2)
     assert.equal(parsed.unavailable.reason, reason)
     assert.equal(typeof parsed.unavailable.text, 'string')
     assert.deepEqual(parsed.branches, [])
@@ -327,11 +327,11 @@ describe('contract of atelier branches --json', () => {
     }
   }
 
-  it('chaque clé du résultat est déclarée dans le type de son niveau, schemaVersion: 1, codes d’indisponibilité énumérés [FEAT-100 AC-12, AC-13]', () => {
+  it('chaque clé du résultat est déclarée dans le type de son niveau, schemaVersion: 2, codes d’indisponibilité énumérés [FEAT-100 AC-12, AC-13]', () => {
     const result = branchesOf(branchesWorld().directory)
     const text = readFileSync(typesPath, 'utf8')
     assertDeclared(text, 'BranchesResult', result)
-    assert.match(declarationOf(text, 'BranchesResult'), /\bschemaVersion\s*:\s*1\b/)
+    assert.match(declarationOf(text, 'BranchesResult'), /\bschemaVersion\s*:\s*2\b/)
     for (const branch of result.branches) {
       assertDeclared(text, 'BranchEntry', branch)
       if (branch.workItem) assertDeclared(text, 'BranchWorkItem', branch.workItem)

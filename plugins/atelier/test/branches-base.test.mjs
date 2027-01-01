@@ -37,6 +37,14 @@ function squashInto(directory, target, branch, workItems = []) {
   git(directory, 'switch', '-q', 'main')
 }
 
+// Merges `branch` into `target` of origin only, by a merge commit: unlike a squash, `target` then contains its commits.
+function mergeInto(directory, target, branch) {
+  git(directory, 'switch', '-q', '--detach', `origin/${target}`)
+  git(directory, 'merge', '-q', '--no-ff', '-m', `chore: merge ${branch}`, branch)
+  git(directory, 'update-ref', `refs/remotes/origin/${target}`, 'HEAD')
+  git(directory, 'switch', '-q', 'main')
+}
+
 // Closes a work item on its branch, then merges it into `target`, where it started.
 function deliver(directory, target, workItem) {
   const branch = closeOnBranch(directory, { start: target, ...workItem })
@@ -276,6 +284,38 @@ describe('branch of a closed work item whose own spec is unreadable', () => {
     const branch = deliver(directory, 'main', { id: 'FIX-2', relations: UNKNOWN_KEY })
 
     assert.equal(branchIn(branchesOf(directory), branch).verdict, 'kept')
+  })
+})
+
+describe('branches of the closed work items whose delivery branch is unknown', () => {
+  it('base disparue, EPIC illisible ou spec du chantier illisible : gardées sous le motif base-not-found [FEAT-152 AC-23, AC-29]', () => {
+    const directory = repositoryWithBases({ workItems: [{ id: 'EPIC-1', relations: UNKNOWN_KEY }] })
+    const branchOfCause = {
+      'base disparue': deliver(directory, 'main', { id: 'FIX-2', relations: DELETED_BASE }),
+      'EPIC illisible': deliver(directory, 'main', { id: 'FIX-3', relations: { rel_parent: 'EPIC-1' } }),
+      'spec du chantier illisible': deliver(directory, 'main', { id: 'FIX-4', relations: UNKNOWN_KEY }),
+    }
+
+    const judged = branchesOf(directory)
+    for (const [cause, branch] of Object.entries(branchOfCause)) {
+      const { verdict, reason } = branchIn(judged, branch)
+      assert.deepEqual({ verdict, reason }, { verdict: 'kept', reason: 'base-not-found' }, cause)
+    }
+    assert.ok(BRANCH_REASON_CODES.includes('base-not-found'))
+  })
+})
+
+describe('branches without an identifier in their name, merged only into the default branch', () => {
+  // Only the `branch:` of their specs, which main alone holds, links them to their work items. Without that link, they
+  // would pass for branches without a work item, contained in main, so deletable.
+  it('chantier clos à livrer dans une autre base, existante ou disparue : gardées [FEAT-152 AC-20, AC-29]', () => {
+    const directory = repositoryWithBases()
+    const elsewhere = closeOnBranch(directory, { id: 'FIX-2', start: 'main', branch: 'hotfix/login', relations: RELEASE })
+    const nowhere = closeOnBranch(directory, { id: 'FIX-3', start: 'main', branch: 'hotfix/search', relations: DELETED_BASE })
+    mergeInto(directory, 'main', elsewhere)
+    mergeInto(directory, 'main', nowhere)
+
+    assert.deepEqual(verdictsOf(branchesOf(directory), [elsewhere, nowhere]), { [elsewhere]: 'kept', [nowhere]: 'kept' })
   })
 })
 

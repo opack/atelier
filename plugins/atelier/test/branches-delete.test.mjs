@@ -149,7 +149,7 @@ describe('atelier branches --delete --json', () => {
     const directory = deleteWorld()
     const { status, output, result } = deleteJson(directory)
     assert.equal(status, 0, output)
-    assert.equal(result.schemaVersion, 1)
+    assert.equal(result.schemaVersion, 2)
     assert.equal(result.referenceBranch, 'origin/main')
     assert.equal(result.unavailable, null)
     assert.deepEqual(result.refused, [])
