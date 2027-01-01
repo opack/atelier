@@ -253,3 +253,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2027-01-01 (Claude) : reports de la revue de la tranche 4
 - Les textes des skills `new` et `follow-ups` sont inscrits à la tranche 7, ceux du site à la tranche 8 : ces fichiers y sont déjà prévus. Écarté : les reprendre en tranche 4, hors de ses critères.
+
+## 2027-01-01 : fusion de `main` (0.60) et conversion des chantiers clos
+- Une seule liste de clés d'en-tête connues (`spec-fields.mjs`), et une spec illisible dès qu'une clé manque à cette liste, quel que soit le statut du chantier. Écarté : la dispense des chantiers clos posée par FEAT-147, au profit de leur conversion (choix de l'utilisateur).
+- Les plans des chantiers clos restent à l'ancienne forme : seule `atelier decisions` les relit tranche par tranche, et leur texte reste lisible tel quel.
+- La garde laisse l'agent retirer une clé inconnue d'une spec signée, avec une entrée d'amendement (règle de FEAT-147), et lui refuse toute autre correction (règle de ce chantier). Écarté : tout réserver à l'utilisateur, ce qui l'obligerait à éditer à la main chaque chantier ouvert.
+- Les ADR 0080, 0083 et 0086 reprennent les règles ajoutées par les 0076, 0077 et 0075, et les remplacent. Écarté : de nouveaux numéros, parce que les trois premiers n'ont pas encore quitté cette branche.
+- L'ADR 0078 (livraison en compagnon) cherche encore la preuve dans la branche par défaut du client : à reprendre en tranche 5.

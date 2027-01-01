@@ -3,8 +3,6 @@ id: FEAT-152
 type: FEAT
 title: Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
 status: signed
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-152-branche-de-base
 created_at: 2026-12-28
 rel_origin: FEAT-52/F2
@@ -18,6 +16,7 @@ tests_commit:
 slice: 5
 overfit_checked_at: 
 slice_base: 2cbebd8bf223082672d0df26174f5c5d47d4de8a
+slice_supervision: light
 ---
 
 # FEAT-152 Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
@@ -62,6 +61,8 @@ Cette base donne le point de départ, la base de revue, la cible de PR et la bra
 
 **Rupture** : `integration_branch` devient une clé d'en-tête inconnue. Ce chantier ajoute le contrôle des clés d'en-tête : une clé inconnue rend la spec illisible partout où atelier la relit, comme une `language` inconnue aujourd'hui (SB7). Le site et le bilan disent par quoi la remplacer (SB3). Les dix specs de ce dépôt qui la portent (`no` ou vide) passent à `epic_delivery: by_lot`, chacune avec une entrée datée dans « Amendements ». La garde refusant cette édition, un script ponctuel, non commité, l'applique, et le diff complet est présenté à l'utilisateur, qui l'accepte avant le commit (SB4).
 
+La lecture stricte ne dépend pas du statut : une spec close qui garde une clé inconnue est illisible elle aussi. Les 111 specs closes de ce dépôt qui portent encore `tdd` ou `supervision`, retirés par FEAT-147, perdent donc ces clés de la même façon : script ponctuel, entrée datée qui garde la valeur retirée, diff accepté avant le commit. Sur une spec signée, la garde laisse l'agent retirer une clé inconnue s'il ajoute une entrée d'amendement ; elle refuse toute autre correction, dont le renommage d'un champ figé.
+
 Hors périmètre :
 - branches d'environnement (`staging`, `preprod`) : elles relèvent du déploiement ; atelier ne suit pas les promotions ;
 - report d'un correctif d'une version à l'autre, et signalement d'un report oublié ;
@@ -76,7 +77,7 @@ Hors périmètre :
 - `branchBase` et `branch_base` se lisent sur le remote de la branche par défaut (`origin`, sinon l'unique remote), sans tenir compte du suivi local, et jamais sur une branche locale quand un remote existe (SD8).
 - Le `branch` d'un EPIC `whole` se lit dans sa version officielle (ADR 0050), car la copie présente sur la branche d'un enfant peut être antérieure à un déplacement. Toutes les commandes paient ce calcul, sauf `status`, le bandeau, la vue d'ensemble et ce qui tourne à chaque tour, qui s'en tiennent aux versions déjà lues et peuvent donc retarder après un déplacement (SD17). Les skills prennent donc la base et la cible de PR dans `atelier base --json` (SB1).
 - En compagnon, `branchBase` désigne une branche du dépôt du projet, jamais du compagnon.
-- ADR à remplacer, proposés pendant la conception et acceptés avant la clôture : 0012 (champs figés, renommage d'un champ figé lors d'une rupture), 0028 (remote d'une base déclarée), 0029 (preuve de livraison dans la base du chantier), 0041 (base et référence), 0045 (fusion de la base du chantier) et 0050 (coût de la lecture de la branche officielle de l'EPIC).
+- ADR à remplacer, proposés pendant la conception et acceptés avant la clôture : 0076 (champs figés, renommage ou suppression d'un champ lors d'une rupture), 0028 (remote d'une base déclarée), 0029 (preuve de livraison dans la base du chantier), 0077 (base et référence), 0075 (fusion de la base du chantier) et 0050 (coût de la lecture de la branche officielle de l'EPIC).
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
@@ -123,14 +124,15 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-29 : Étant donné un chantier clos dont le `branch_base` n'existe plus, quand on lance `atelier overview --json` et `atelier list --problems`, alors aucune base introuvable n'est signalée pour lui, il n'est compté ni en cours ni livré, et `atelier branches` garde sa branche.
 
 **Rupture et documentation**
-- [ ] AC-23 : Étant donné une spec qui porte une clé d'en-tête inconnue, dont `integration_branch`, quand une commande la relit (`check-spec`, `status`, `list`, `overview`, contrôle de fin de tour, `close-check`, `check-merge`), alors elle la traite comme illisible, comme une `language` inconnue aujourd'hui, en nommant le fichier et la clé ; si cette spec est celle d'un EPIC, la base de ses enfants qui n'en déclarent pas est indisponible, et les autres chantiers restent lus.
-- [ ] AC-24 : Étant donné la branche de ce chantier à sa clôture, quand on cherche `integration_branch` dans les en-têtes de `docs/work-items/`, alors aucun ne le porte (recherche faite en revue).
+- [ ] AC-23 : Étant donné une spec, ouverte ou close, qui porte une clé d'en-tête inconnue, dont `integration_branch`, `tdd` et `supervision`, quand une commande la relit (`check-spec`, `status`, `list`, `overview`, contrôle de fin de tour, `close-check`, `check-merge`), alors elle la traite comme illisible, comme une `language` inconnue aujourd'hui, en nommant le fichier et la clé ; si cette spec est celle d'un EPIC, la base de ses enfants qui n'en déclarent pas est indisponible, et les autres chantiers restent lus. Quand l'agent retire cette clé d'une spec signée, alors la garde l'accepte seulement avec une entrée d'amendement et si aucun autre champ d'en-tête ne change.
+- [ ] AC-24 : Étant donné la branche de ce chantier à sa clôture, quand on lit les en-têtes des specs de `docs/work-items/`, alors aucun ne porte de clé inconnue (`integration_branch`, `tdd` et `supervision` comprises).
 - [ ] AC-25 : Étant donné le site, quand on le construit, alors il décrit les trois réglages, les usages avec `dev`, un hotfix et des branches de version, la place de `staging`, et la rupture dans « Mise à jour vers X.Y » (construction en CI, contenu en revue). Il donne aussi ces limites :
   - une branche de version sans `branchBase` dans sa configuration fausse `list --ready`, `overview` et `branches` lancés depuis elle, tant que la clé n'y est pas reportée (SD11) ;
   - un EPIC dont un enfant est livré sur une autre base ne se clôt qu'après report (SD6) ;
   - l'historique et les suites d'un hotfix n'apparaissent qu'après report (SD5) ;
   - les filtres de branches de la CI sont à adapter aux bases et à la branche de l'EPIC, ce que `CLAUDE.md` rappelle pour ce dépôt (SD13) ;
   - après le déplacement d'un EPIC `whole`, `status` et la vue d'ensemble peuvent montrer l'ancienne base (SD17) ;
+  - les specs de chaque projet, closes et compagnons compris, sont à convertir : une clé inconnue les rend illisibles ;
   - avant de reprendre une branche ouverte avant la rupture, y fusionner d'abord la branche par défaut, commande git donnée (SD20).
 - [ ] AC-30 : Étant donné une skill qui met à jour une branche de chantier ou d'EPIC, quand elle y fusionne une branche, alors c'est la base du chantier, jamais la branche par défaut de git en tant que telle (vérifié en revue, SD10).
 
@@ -160,3 +162,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2026-12-31 : tests regelés : 6f6b80f
 - 2026-12-31 : tests rouverts (gel quitté : eaac067e24bf9bdc3590a4ab65c24de819a57c96) : AC-17 : tests figés des branches protégées (motif protected-branch dans trois tests TEC-96 AC-2, préparation sur une branche de travail dans FEAT-52 AC-10 et AC-12)
 - 2026-12-31 : tests regelés : ab19e39
+- 2027-01-01 : mise au format 0.60 après la fusion de `main` (FEAT-147, FEAT-134). `tdd: yes` et `supervision: light` retirés de l'en-tête : la conduite se décide au plan (ADR 0071). Une clé inconnue rend illisible une spec close comme une spec ouverte (§2, AC-23) ; les 111 specs closes de ce dépôt qui portent `tdd` ou `supervision` sont converties (§2, AC-24), et le site dit de faire de même ailleurs (AC-25). L'agent peut retirer une clé inconnue d'une spec signée, avec une entrée d'amendement (§2, AC-23), comme le veut FEAT-147. Les ADR 0075, 0076 et 0077, acceptés entre-temps, remplacent les 0045, 0012 et 0041 dans la liste du §3. Pourquoi : une seule règle de lecture, sans exception selon le statut (choix de l'utilisateur).
