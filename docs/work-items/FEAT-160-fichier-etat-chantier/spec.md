@@ -8,7 +8,7 @@ created_at: 2026-12-31
 signed_by:
 signed_at:
 rel_depends_on: FEAT-158
-spec_reviewed_at: 2026-12-31
+spec_reviewed_at: 2027-01-01
 ---
 
 # FEAT-160 Fichier d'état du chantier, séparé de la spec
