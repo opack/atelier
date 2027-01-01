@@ -225,3 +225,28 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `skills/delivered/SKILL.md` dit encore que « Livré » se déduit de la branche par défaut : à reprendre en tranche 7.
 - Bilan de la revue : RD13, RD14 et RD4 réglés, RD15 inscrit à la tranche 8 ; RD16, texte seul, corrigé sans nouvelle revue.
 - Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
+
+## Revue 1 : tranche 6 : 2027-01-01
+
+- Commit revu : 920a407c1c12ee9a1e75b02b776abfd72a50e2a6
+- Base : 83a794eab4efed48b24259c2de889fa57d21760f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Spec illisible dans la branche de livraison mais lisible ailleurs : aucun test | `plugins/atelier/test/branches-base.test.mjs` | test ajouté (b9f4939) |
+| RD18. `referenceItems` et `workItems` ne désignent plus ce que leur nom dit | `plugins/atelier/lib/branches.mjs`, `plugins/atelier/lib/cli/branches.mjs` | corrigé (23d2fd5) |
+| RD19. Le commentaire de `judgeBranch` décrit mal l'absence de `deliveryBranch` | `plugins/atelier/lib/branches.mjs` | corrigé (23d2fd5) |
+| RD20. Le message de `base-not-found` ne dit pas où chercher | `plugins/atelier/lib/branches.mjs` | corrigé (23d2fd5, renvoi à `atelier list --all`, voir decisions.md) |
+
+- Informations :
+  - `workItemsWhereDelivered` : le cas `ref === reference ? undefined : data.branch` n'est exercé par aucun test.
+  - La lecture du parent suivie de `deliveryRefOf` existe aussi dans `lib/cli/overview.mjs` et `lib/ready.mjs`.
+  - La branche par défaut est lue deux fois par commande, à coût git constant.
+  - Lancé depuis une branche ouverte avant la conversion des specs, `atelier branches` garde les branches des chantiers clos : fusionner la base d'abord (SD20, tranche 8).
+  - `proofsIn` cite l'ADR 0029, remplacé par le 0082 : tranche 8.
