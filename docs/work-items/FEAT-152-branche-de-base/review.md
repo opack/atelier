@@ -224,3 +224,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `seekProofs` et `findCommits` nomment encore `referenceRef` un paramètre qui reçoit la branche de livraison.
   - `skills/delivered/SKILL.md` dit encore que « Livré » se déduit de la branche par défaut : à reprendre en tranche 7.
 - Bilan de la revue : RD13, RD14 et RD4 réglés, RD15 inscrit à la tranche 8 ; RD16, texte seul, corrigé sans nouvelle revue.
+- Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)

@@ -11,11 +11,11 @@ signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0089
-tests_reviewed_at: 2027-01-01
-tests_commit: 564c696
-slice: 5
-overfit_checked_at: 2027-01-01
-slice_base: 2cbebd8bf223082672d0df26174f5c5d47d4de8a
+tests_reviewed_at: 
+tests_commit: 
+slice: 6
+overfit_checked_at: 
+slice_base: 83a794eab4efed48b24259c2de889fa57d21760f
 slice_supervision: light
 ---
 
