@@ -292,3 +292,23 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `common.mjs` (399 lignes), `helpers.mjs` (397) et `cli/next-step.mjs` (396) sont presque à la limite de 400.
   - Bilan : `atelier list` de la branche ne montre « plan illisible » que pour FEAT-110 et FEAT-134 ; la liste du §3 de la spec a vieilli.
 - Bilan de la revue : aucun bloquant, six points ; `set-supervision` et les tests ajoutés après la fusion sont conformes.
+
+## Revue 2 : chantier : 2027-01-01
+- Commit revu : aab271dfc2fe240ed063ae211aecb36f25629f4b
+- Base : 6a8ecf5a142993ac3421b9cd10a410cccb45efa3 (`origin/main`)
+- Corrections depuis la revue 1 : 34e7586, 9688fd9, d2edfdd
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `site/agent/autopilot.md:87` et `site/reference/configuration.md:59` et `:96` parlent de « plan illisible » sans rappeler qu'il faut un plan accepté ; ils renvoient à la section qui le dit.
+  - Le plan de ce chantier, à l'ancienne forme, est illisible pour la CLI de la branche : la clôture se fait avec celle de `main`.
+- Bilan de la revue : RD11 à RD15 réglés, RD16 en exception, aucun point nouveau.
