@@ -278,12 +278,12 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD11. Trois textes décrivent encore l'ancien refus de `set-reviewed`, limité à la tranche suivante, retiré à la fusion | `site/cycle/revue.md:204`, `site/reference/commandes.md:82`, `plugins/atelier/skills/review/SKILL.md:142` | |
-| RD12. Le site ne dit pas qu'un plan illisible jamais accepté garde l'étape « à planifier » | `site/reference/configuration.md:259`, `site/reference/commandes.md:42` | |
-| RD13. Le contrat commenté de `planForm` oublie `supervision` et `hasSupervisionRow` | `plugins/atelier/lib/slices-plan.mjs:43` | |
-| RD14. Le dossier de décisions cherche encore dans `plan.md` un commentaire non refermé, déjà refusé avant lui : code inatteignable | `plugins/atelier/lib/decisions.mjs:94`, `plugins/atelier/lib/decisions-proofs.mjs:54` | |
-| RD15. L'essai d'AC-21 précède la fusion : son plan, sans « Supervision », ne serait plus valide | `decisions.md`, 2026-12-31 | |
-| RD16. Un plan accepté qui perd son titre « Tranches » redevient en silence un chantier à tranche unique | `plugins/atelier/lib/slices-plan.mjs`, `plugins/atelier/lib/slices.mjs` | |
+| RD11. Trois textes décrivent encore l'ancien refus de `set-reviewed`, limité à la tranche suivante, retiré à la fusion | `site/cycle/revue.md:204`, `site/reference/commandes.md:82`, `plugins/atelier/skills/review/SKILL.md:142` | corrigé (d2edfdd) |
+| RD12. Le site ne dit pas qu'un plan illisible jamais accepté garde l'étape « à planifier » | `site/reference/configuration.md:259`, `site/reference/commandes.md:42` | corrigé (d2edfdd) |
+| RD13. Le contrat commenté de `planForm` oublie `supervision` et `hasSupervisionRow` | `plugins/atelier/lib/slices-plan.mjs:43` | corrigé (9688fd9) |
+| RD14. Le dossier de décisions cherche encore dans `plan.md` un commentaire non refermé, déjà refusé avant lui : code inatteignable | `plugins/atelier/lib/decisions.mjs:94`, `plugins/atelier/lib/decisions-proofs.mjs:54` | corrigé (9688fd9) |
+| RD15. L'essai d'AC-21 précède la fusion : son plan, sans « Supervision », ne serait plus valide | `decisions.md`, 2026-12-31 | corrigé (34e7586), essai rejoué, voir decisions.md |
+| RD16. Un plan accepté qui perd son titre « Tranches » redevient en silence un chantier à tranche unique | `plugins/atelier/lib/slices-plan.mjs`, `plugins/atelier/lib/slices.mjs` | exception acceptée (utilisateur, cas improbable, voir decisions.md) |
 
 - Informations :
   - Fusion : aucun comportement ni test de `main` perdu en silence ; les 16 titres de tests absents sont réécrits, remplacés par le refus d'AC-7 ou retirés par décision consignée.
