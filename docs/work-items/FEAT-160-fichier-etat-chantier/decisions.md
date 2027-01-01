@@ -19,7 +19,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-31 : reprise d'un coup par un script jetable, en dérogation à l'ADR 0037
 - Contexte : sans conversion, les chantiers en cours et à venir seraient perdus.
 - Écarté : un ADR plus permissif, parce qu'il ferait de l'exception une règle ; ne reprendre que les chantiers ouverts, parce que l'historique des clos serait perdu.
-- Conséquence : la dérogation ne vaut que pour ce chantier ; l'ADR 0037 reste en vigueur.
+- Conséquence : la dérogation ne vaut que pour ce chantier, et couvre aussi les ADR 0076 et 0087 (SB4 : specs signées modifiées sans amendement, `state.md` créés par le script) ; ces ADR restent entiers.
 
 ## 2027-01-01 : signatures, verdicts et clôtures placés à la date de leur document
 - Contexte : le premier commit qui les porte devient celui de la conversion.

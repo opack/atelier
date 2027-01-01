@@ -49,5 +49,5 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - `git log -p state.md` raconte la vie du chantier ; un humain lit l'état sans le plugin.
 - Coût : la spec seule ne dit plus si elle est signée ; il faut ouvrir le second fichier.
 - Coût : une fusion peut réunir sans conflit un amendement d'un côté et une revue de l'autre. La péremption de la revue par un amendement (ADR 0075, ADR 0076) couvre ce cas.
-- Coût : une erreur dans l'état ne se corrige pas par une édition ; il faut une commande, git ou le débrayage.
+- Coût : une erreur dans l'état ne se corrige pas par une édition ; il faut une commande, git ou l'utilisateur, à la main : le débrayage ne lève pas le refus de la garde.
 - Limite : la protection ne vaut que contre les outils d'édition (ADR 0004).

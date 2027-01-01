@@ -15,7 +15,7 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du chantier. -->
 
 La signature d'une spec, le verdict et la clôture d'un chantier sont des décisions humaines que l'historique d'un projet doit distinguer des autres commits. L'auteur git ne dit rien : en local les commits de l'agent portent le nom de l'utilisateur, en session cloud c'est l'inverse.
 
-L'ADR 0060 attribue une décision au premier commit connu qui la porte, et place l'événement à ce commit. Ce commit n'est pas stable : un squash le remplace par celui de la fusion, et déplacer ou réécrire le document fait passer ce changement pour la décision. Le document, lui, porte sa date. Cet ADR remplace l'ADR 0060 ; il en garde la reconnaissance par le contenu et la façon de chercher le premier commit, et change la place de la décision et l'affichage du commit.
+L'ADR 0060 attribue une décision au premier commit connu qui la porte, et place l'événement à ce commit. Ce commit n'est pas stable : un squash le remplace par celui de la fusion, et déplacer ou réécrire le document fait passer ce changement pour la décision. Le document, lui, porte sa date. Cet ADR remplace l'ADR 0060 ; il en garde la reconnaissance par le contenu et la façon de chercher le premier commit, et change trois choses : la place de la décision, l'affichage de son commit, et la fusion, datée par son commit, que remplace la clôture, datée par son document.
 
 ## Décision
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
@@ -47,6 +47,6 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Une décision garde sa place dans l'historique, quels que soient la façon de fusionner et les réécritures du document.
 - Une correction du signataire ou de la date dans le document corrige l'historique.
 - Coût : une date de décision est au jour près ; l'ordre des décisions d'un même jour n'est pas connu.
-- Coût : une fusion faite plusieurs jours après la clôture n'est plus montrée comme décision ; la clôture s'affiche à sa date, et le commit de fusion comme un commit ordinaire.
+- Coût : une fusion n'est plus montrée comme décision ; la clôture s'affiche à sa date, et le commit de fusion comme un commit ordinaire.
 - Limite : une réécriture du document le jour même ou le lendemain de la décision peut montrer le mauvais commit.
 - Limite : le nom et la date montrés sont ceux qu'a enregistrés le document, pas une preuve d'identité (ADR 0013).

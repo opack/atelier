@@ -2,11 +2,11 @@
 id: FEAT-160
 type: FEAT
 title: Fichier d'état du chantier, séparé de la spec
-status: draft
+status: signed
 branch: feat/FEAT-160-fichier-etat-chantier
 created_at: 2026-12-31
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2027-01-01
 rel_depends_on: FEAT-158
 spec_reviewed_at: 2027-01-01
 ---
@@ -74,15 +74,16 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 **Reprise en une fois.** Atelier ne lit que le nouveau format, sans double lecture (ADR 0037). Un script jetable, hors du plugin, convertit tous les chantiers, clos compris. Il retire aussi de l'en-tête des specs les clés qu'atelier ne connaît plus (`tdd`, `supervision`), si bien que les chantiers clos ne sont plus exemptés du contrôle des clés inconnues. Ordre :
 1. Avant : ménage des vieilles branches par `/atelier:branches`, et liste des chantiers entre plan et clôture, hors EPIC. Convertis en cours de route, ils perdent une partie de leurs choix passés dans `atelier decisions` ; l'utilisateur décide de les finir d'abord ou d'accepter cette perte.
 2. Sur la branche de ce chantier, avant sa clôture : conversion de tous les chantiers présents, puis suite du cycle avec la CLI de la branche. Essai du script sur une copie de chaque branche ouverte.
-3. Après la fusion : sur chaque branche ouverte, fusionner `main`, puis convertir le seul chantier propre à la branche. Ses copies des autres chantiers viennent ainsi de `main`, sans conflit.
+3. Après la fusion : sur chaque branche ouverte, fusionner `main`, puis convertir tout chantier encore sans `state.md` (celui de la branche, et les enfants que porte une branche d'EPIC). Les copies des autres chantiers viennent ainsi de `main`. Si `main` apporte aussi l'état du chantier propre à la branche, vérifier qu'il est à jour.
 4. Sur le poste de l'utilisateur : conversion du seul compagnon existant.
-5. Suppression du script. Les étapes 3 à 5 sont des suites du bilan.
+5. Suppression du script, qui vit d'ici là dans le dossier de ce chantier. Il n'y compte pas comme du code : sa relecture est à demander à la revue. Les étapes 3 à 5 sont des suites du bilan.
 
 Les commits de conversion portent sur plusieurs chantiers : ils sont la seule exception à `atelier commit-docs`, qui n'en accepte qu'un.
 
 **Dérogation à l'ADR 0037**, décidée par l'utilisateur et propre à ce chantier. L'ADR interdit d'écrire une migration ; il reste en vigueur, sans remplacement, et la dérogation ne crée pas de précédent :
 - raison : sans conversion, les chantiers en cours et à venir seraient perdus, et l'historique avec les chantiers clos ;
-- limite : un seul passage, par un script hors du plugin, supprimé ensuite ; aucun code livré ne lit ni ne reconnaît l'ancien format.
+- limite : un seul passage, par un script hors du plugin, supprimé ensuite ; aucun code livré ne lit ni ne reconnaît l'ancien format ;
+- la dérogation vaut aussi pour les ADR 0076 et 0087 (SB4, accepté par l'utilisateur) : le script crée les `state.md`, et retire les champs d'état et les clés inconnues des specs signées sans entrée d'amendement.
 
 **Historique de la vue d'ensemble** (ADR 0088, proposé). Une signature, un verdict ou une clôture se place à la date que porte son document (`signed_at`, date du verdict, `done_at`). Son commit se recherche comme aujourd'hui, et ne s'affiche que s'il est du même jour, à un jour près. La conversion ne déplace donc aucune décision. Limite acceptée : une décision prise la veille ou le jour de la conversion peut afficher le commit de conversion.
 
@@ -122,11 +123,11 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-4 : Étant donné un `state.md`, quand un outil d'édition veut le créer, le modifier ou le supprimer, alors la garde refuse et nomme la voie à suivre, quel que soit le statut (test).
 - [ ] AC-5 : Étant donné une spec signée, quand son corps ou un champ de son en-tête est modifié, alors la garde exige un amendement comme aujourd'hui (test).
 - [ ] AC-6 : Étant donné un `state.md` absent, sans tableau lisible, avec une clé inconnue ou en double, ou une valeur hors domaine, quand une commande le lit, alors elle le signale en nommant le fichier et le défaut ; `list` et la vue d'ensemble signalent ce chantier et affichent les autres, et ne signalent pas une copie invalide sur une branche dont ils ne montrent pas la version (test).
-- [ ] AC-7 : Étant donné une spec qui porte une clé inconnue, champ d'état compris, quand atelier la lit, alors il la signale en nommant la clé, chantier clos compris, et n'en tire aucune valeur (test).
-- [ ] AC-8 : Étant donné les mêmes chantiers à l'ancien puis au nouveau format, quand on compare les sorties `--json` de `atelier list` et `atelier overview` avant et après conversion, alors elles sont identiques, hors historique et version du modèle (comparaison à la revue, sur ce dépôt).
+- [ ] AC-7 : Étant donné une spec qui porte une clé inconnue, champ d'état compris, quand atelier la lit, alors il la signale en nommant la clé, chantier clos compris, et n'en tire aucune valeur ; `atelier list` et la vue d'ensemble la signalent aussi, dans la version qu'ils montrent (test).
+- [ ] AC-8 : Étant donné les mêmes chantiers à l'ancien puis au nouveau format, quand on compare les sorties `--json` de `atelier list` et `atelier overview` avant et après conversion, alors elles sont identiques, hors historique et version du modèle (comparaison à la revue, dans le clone d'essai d'AC-11, où toutes les branches ouvertes sont converties).
 - [ ] AC-9 : Étant donné des chantiers répartis sur plusieurs branches, quand la vue d'ensemble les lit, alors le nombre d'appels git est le même qu'avant (test).
 - [ ] AC-10 : Étant donné un compagnon, quand une commande change l'état, alors `state.md` est commité et poussé dans le compagnon, et le début de tranche s'y retrouve (test).
-- [ ] AC-11 : Étant donné l'arbre de la branche converti, quand `atelier list --all` et `atelier list --problems` sont lancés avec la CLI de la branche, alors aucun chantier de cet arbre n'est signalé invalide ; l'essai du script sur une copie de chaque branche ouverte donne le même résultat ; le script n'est pas dans le plugin, et le bilan porte en suites la conversion des branches, celle du compagnon et la suppression du script (vérifié avant la clôture, résultat au bilan).
+- [ ] AC-11 : Étant donné l'arbre de la branche converti, quand `atelier list --all` et `atelier list --problems` sont lancés avec la CLI de la branche, alors aucun chantier de cet arbre n'est signalé invalide ; l'essai du script dans un clone où chaque branche ouverte est convertie donne le même résultat, toutes branches comprises ; le script n'est pas dans le plugin, et le bilan porte en suites la conversion des branches, celle du compagnon et la suppression du script (vérifié avant la clôture, résultat au bilan).
 - [ ] AC-12 : Étant donné les templates, les skills, les agents, le site et le `CLAUDE.md` de ce dépôt, quand on les lit, alors aucun ne place plus l'état dans la spec, et la page des mises à jour annonce la rupture, la reprise et la section « Process » à remplacer dans le `CLAUDE.md` des projets (test de parité des templates, et revue).
 - [ ] AC-13 : Étant donné une signature, un verdict et une clôture, quand la vue d'ensemble affiche l'historique, alors chacun est à la date de son document, avec le premier commit qui le porte si ce commit est du même jour à un jour près, et sans commit sinon (conversion, squash plus tardif) ; avec une date illisible, il est à la date de son commit et signalé comme tel, comme aujourd'hui (test).
 - [ ] AC-14 : Étant donné le `state.md` d'un vrai chantier, quand l'utilisateur l'ouvre sur GitHub, alors il le juge lisible (vérifié par l'utilisateur, à la revue du chantier).
