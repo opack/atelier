@@ -203,3 +203,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `referenceRef` (`deliveryProofs`) n'est plus passé que par des tests figés.
   - `lib/cli/next-step.mjs` fait 400 lignes et `lib/common.mjs` 399 : le prochain ajout demandera une scission.
 - Bilan de la revue : AC-19, AC-21, AC-23, AC-28 et AC-29 couverts (part d'`atelier branches` en tranche 6), RD4 réglé ; aucun bloquant.
+
+## Revue 2 : tranche 5 : 2027-01-01
+
+- Commit revu : f89f31d94296a0f0ecc677b879d61fb8f9782dfb
+- Base : 2cbebd8bf223082672d0df26174f5c5d47d4de8a
+- Corrections depuis la revue 1 : e63a516
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. Le refus de `record-delivery` confond la branche de livraison et la base | `plugins/atelier/lib/cli/delivery.mjs` | corrigé (18d1433) |
+
+- Informations :
+  - `seekProofs` et `findCommits` nomment encore `referenceRef` un paramètre qui reçoit la branche de livraison.
+  - `skills/delivered/SKILL.md` dit encore que « Livré » se déduit de la branche par défaut : à reprendre en tranche 7.
+- Bilan de la revue : RD13, RD14 et RD4 réglés, RD15 inscrit à la tranche 8 ; RD16, texte seul, corrigé sans nouvelle revue.
