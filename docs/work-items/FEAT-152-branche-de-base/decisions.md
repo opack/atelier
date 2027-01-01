@@ -303,3 +303,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2027-01-01 : FEAT-132, arrivé sur `main` après la conversion des specs, se convertit à la prochaine fusion
 - RD15 : la spec close de FEAT-132 garde `tdd` et `supervision`, clés inconnues. Sa conversion, avec le contrôle de toutes les specs de `main`, est inscrite à la tranche 8. Écarté : fusionner `main` en pleine revue de la tranche 5, d'autres specs pouvant encore arriver. Conséquence : AC-24 est à revérifier à cette fusion.
+
+## 2027-01-01 : `atelier branches` nomme `protected-branch` toute branche protégée
+- Le motif `default-branch` d'`atelier branches` devient `protected-branch`, comme dans `atelier remote` ; le texte dit laquelle est la branche par défaut. Écartés : deux motifs pour une même consigne ; garder `default-branch`, faux pour `dev` ou `release/1.x`. Conséquences : deux tests figés rouverts (`branches.test.mjs`, `branches-git.test.mjs`, FEAT-100 AC-9) et une rupture du contrat JSON, à annoncer sur le site (tranche 8).
