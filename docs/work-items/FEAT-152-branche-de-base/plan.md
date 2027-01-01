@@ -86,13 +86,14 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 
 ### 6. `atelier branches` : preuve cherchée dans la branche de livraison, branches protégées gardées
 
-| Champ       | Valeur                     | Détail |
-|-------------|----------------------------|--------|
-| AC couverts | AC-20, AC-26, AC-28, AC-29 |        |
-| TDD         | oui                        |        |
-| Supervision | light                      |        |
+| Champ       | Valeur                                  | Détail                                |
+|-------------|-----------------------------------------|---------------------------------------|
+| AC couverts | AC-3, AC-20, AC-23, AC-26, AC-28, AC-29 | AC-3 et AC-23 : `atelier branches` seul |
+| TDD         | oui                                     |                                       |
+| Supervision | light                                   |                                       |
 
 - Le motif `default-branch` d'`atelier branches` devient `protected-branch` : `branches.test.mjs` et `branches-git.test.mjs` rouverts (voir `decisions.md`).
+- `branchBase` introuvable ou invalide : `atelier branches` refuse de juger, code `no-reference`. Enfant clos d'un EPIC illisible : branche gardée.
 
 ### 7. Skills et `reviewer` ; retrait du champ `defaultBranch` d'`atelier base --json`
 

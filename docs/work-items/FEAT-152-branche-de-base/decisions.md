@@ -306,3 +306,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2027-01-01 : `atelier branches` nomme `protected-branch` toute branche protégée
 - Le motif `default-branch` d'`atelier branches` devient `protected-branch`, comme dans `atelier remote` ; le texte dit laquelle est la branche par défaut. Écartés : deux motifs pour une même consigne ; garder `default-branch`, faux pour `dev` ou `release/1.x`. Conséquences : deux tests figés rouverts (`branches.test.mjs`, `branches-git.test.mjs`, FEAT-100 AC-9) et une rupture du contrat JSON, à annoncer sur le site (tranche 8).
+
+## 2027-01-01 : `atelier branches` ne juge rien quand la base du projet manque
+- `branchBase` introuvable ou invalide : la commande refuse de juger, nomme la clé, sa valeur et le remède (AC-3, ajouté à la tranche 6), et garde le code `no-reference`. Écartés : juger les seules branches qui n'en dépendent pas, pour un contrat à revoir ; ne rien faire, `--delete` pouvant supprimer sur la foi de `main`.
+- La branche de l'enfant clos d'un EPIC illisible est gardée (AC-23, ajouté à la tranche 6), comme quand la base a disparu.
