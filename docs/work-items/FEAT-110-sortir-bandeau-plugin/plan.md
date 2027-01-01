@@ -22,9 +22,30 @@ Le mod est déplacé tel quel (`git mv`) dans `plugins/atelier-band/`, avec ses 
 - `.claude/settings.json` : `atelier-band@atelier` activé (dernière tranche).
 
 ## Tranches
-1. Le mod passe dans `atelier-band`, manifestes, marketplace et versions accordées ; le mod lance la CLI du dossier voisin — AC couverts : AC-1, AC-2, AC-3, AC-5, AC-7 — TDD : oui — Supervision : full
-2. Recherche de la CLI installée (cache, `installed_plugins.json`, chargement en place avec une entrée présente, chemins Windows, échecs silencieux) — AC couverts : AC-4, AC-5, AC-6, AC-7 — TDD : oui — Supervision : full
-3. Documentation et publication : site, README, CLAUDE.md, fusion de `main`, version, `.claude/settings.json`, essais et validation consignés — AC couverts : AC-8, AC-9, AC-10, AC-11 — TDD : non — Supervision : full
+
+### 1. Le mod passe dans `atelier-band`, manifestes, marketplace et versions accordées ; le mod lance la CLI du dossier voisin
+
+| Champ       | Valeur                       | Détail |
+|-------------|------------------------------|--------|
+| AC couverts | AC-1, AC-2, AC-3, AC-5, AC-7 |        |
+| TDD         | oui                          |        |
+| Supervision | full                         |        |
+
+### 2. Recherche de la CLI installée (cache, `installed_plugins.json`, chargement en place avec une entrée présente, chemins Windows, échecs silencieux)
+
+| Champ       | Valeur                 | Détail |
+|-------------|------------------------|--------|
+| AC couverts | AC-4, AC-5, AC-6, AC-7 |        |
+| TDD         | oui                    |        |
+| Supervision | full                   |        |
+
+### 3. Documentation et publication : site, README, CLAUDE.md, fusion de `main`, version, `.claude/settings.json`, essais et validation consignés
+
+| Champ       | Valeur                   | Détail |
+|-------------|--------------------------|--------|
+| AC couverts | AC-8, AC-9, AC-10, AC-11 |        |
+| TDD         | non                      |        |
+| Supervision | full                     |        |
 
 ## Risques et points d'attention
 - Tests existants rendus faux par la spec (FEAT-44 AC-8 et AC-9, FEAT-65 AC-12, FEAT-98 AC-12 : argv `/plugin/bin/atelier`, déclaration du mod) : retouchés à l'écriture des tests de la tranche 1, avant le gel, et signalés.
