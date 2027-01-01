@@ -312,3 +312,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `site/agent/autopilot.md:87` et `site/reference/configuration.md:59` et `:96` parlent de « plan illisible » sans rappeler qu'il faut un plan accepté ; ils renvoient à la section qui le dit.
   - Le plan de ce chantier, à l'ancienne forme, est illisible pour la CLI de la branche : la clôture se fait avec celle de `main`.
 - Bilan de la revue : RD11 à RD15 réglés, RD16 en exception, aucun point nouveau.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
