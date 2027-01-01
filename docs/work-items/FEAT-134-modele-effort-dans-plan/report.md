@@ -29,7 +29,7 @@ Chaque test porte l'étiquette `[FEAT-134 AC-x]`.
 - `decisions.md` : 3483 mots pour 1000, parce que chaque entrée porte une option écartée qui n'est écrite nulle part ailleurs.
 - `review.md` : 2402 mots pour 800, parce qu'il porte quatorze revues.
 - `plan.md` : 774 mots pour 500, parce qu'il décrit huit tranches.
-- `report.md` : 850 mots pour 800, parce que les sept fichiers de tests et les cinq limites acceptées sont à nommer.
+- `report.md` : 847 mots pour 800, parce que les onze fichiers de tests et les cinq limites acceptées sont à nommer.
 
 ## 3. Choix techniques
 - ADR 0062 : le plan d'un chantier peut remplacer les modèles et efforts de l'utilisateur (remplace l'ADR 0032).
