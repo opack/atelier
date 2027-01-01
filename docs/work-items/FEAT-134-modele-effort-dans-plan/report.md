@@ -29,7 +29,7 @@ Chaque test porte l'étiquette `[FEAT-134 AC-x]`.
 - `decisions.md` : 3483 mots pour 1000, parce que chaque entrée porte une option écartée qui n'est écrite nulle part ailleurs.
 - `review.md` : 2402 mots pour 800, parce qu'il porte quatorze revues.
 - `plan.md` : 774 mots pour 500, parce qu'il décrit huit tranches.
-- `report.md` : 847 mots pour 800, parce que les onze fichiers de tests et les cinq limites acceptées sont à nommer.
+- `report.md` : 857 mots pour 800, parce que les onze fichiers de tests et les cinq limites acceptées sont à nommer.
 
 ## 3. Choix techniques
 - ADR 0062 : le plan d'un chantier peut remplacer les modèles et efforts de l'utilisateur (remplace l'ADR 0032).
@@ -54,10 +54,10 @@ Chaque test porte l'étiquette `[FEAT-134 AC-x]`.
 - L'accord de l'utilisateur pour changer un modèle en cours de chantier est une consigne de skill, pas une barrière (ADR 0004).
 
 ## 6. Suites
-- F1 : reprendre à la nouvelle forme les plans ouverts : FEAT-110 (accepté, illisible dès la fusion) et FEAT-152 (pas encore accepté, à l'ancienne forme), plus ceux du projet client en compagnon, à relever par `atelier list`.
+- F1 : reprendre à la nouvelle forme les plans ouverts : FEAT-110 (3 tranches) et FEAT-152 (8 tranches, arrêté en tranche 4, à reprendre aussi pour la 0.59), plus ceux du projet client en compagnon, à relever par `atelier list`.
 - F2 : éprouver les choix du plan sous l'autopilote en mode `step-runner`, indisponible en session cloud ; seul le mode `direct` l'a été.
 - F3 : dire dans `CLAUDE.md` que, pour éprouver la branche par `--plugin-dir`, le `bin/` de la branche doit être en tête du `PATH` : une commande `atelier` déjà installée l'emporte sinon.
-- F4 : ne plus compter les `|` des tableaux dans le seuil de mots de `plan.md`, que la nouvelle forme gonfle.
+- F4 : ne plus compter la ponctuation isolée (`|`, `-`, `:`, `##`) comme des mots dans `countWords` (FEAT-145), puis mesurer de nouveau les seuils, calculés avec ce compte.
 
 ## 7. Verdict de revue
 Points et traitements : `review.md`.
