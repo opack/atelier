@@ -175,3 +175,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2027-01-01 : tests regelés : 791e929
 - 2027-01-01 : tests rouverts (gel quitté : 791e929) (Claude) : RD17 : une spec illisible dans la branche de livraison, mais lisible ailleurs, fait garder la branche (AC-23), test ajouté
 - 2027-01-01 : tests regelés : b9f4939
+- 2027-01-01 : tests rouverts (gel quitté : 5c09af04c87f09d51034a0ff27f4e6d0ef793db5) : tranche 7 : retrait du champ defaultBranch d’atelier base --json et valeur base-branch de from dans atelier review-measures --json (décision de l’utilisateur)
