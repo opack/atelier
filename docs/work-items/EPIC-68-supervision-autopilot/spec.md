@@ -2,12 +2,13 @@
 id: EPIC-68
 type: EPIC
 title: Supervision ajustable et autopilot
-status: signed
+status: done
 branch: epic/EPIC-68-supervision-autopilot
 integration_branch: no  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
 created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-04
+done_at: 2027-01-01
 ---
 
 # EPIC-68 Supervision ajustable et autopilot

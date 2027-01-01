@@ -37,7 +37,9 @@ Prévu (`plan.md`) confronté au réalisé :
 - Mode `direct` ajouté à l'autopilot, pour les sessions cloud où l'imbrication des sous-agents est coupée (FEAT-79).
 - L'AC-10 a été vérifié sur FEAT-69, chantier hors de l'EPIC.
 
-Document long : spec.md : 3696 mots pour 1350, parce qu'une spec signée ne se raccourcit pas.
+Documents longs :
+- spec.md : 3696 mots pour 1350, parce qu'une spec signée ne se raccourcit pas.
+- report.md : environ 850 mots pour 800, parce qu'il confronte cinq lots et douze critères à leurs preuves.
 
 ## 3. Choix techniques
 - ADR 0071 : la conduite (TDD et supervision) se décide au plan, tranche par tranche.
@@ -62,6 +64,6 @@ Aucune.
 ## 7. Verdict de revue
 EPIC sans branche d'intégration : pas de revue propre, chaque enfant a eu la sienne.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté avec exception : l'essai réel de l'AC-6 (une étape lancée à la main n'enchaîne pas) n'est consigné dans aucun bilan
+- Validé par : Opack
+- Date : 2027-01-01
