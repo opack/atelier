@@ -1,4 +1,4 @@
-// Verdict on a local branch and result of `atelier branches --json` (schemaVersion: 1).
+// Verdict on a local branch and result of `atelier branches --json` (schemaVersion: 2).
 
 export type BranchVerdict = 'deletable' | 'manual' | 'kept';
 
@@ -86,7 +86,7 @@ export interface BranchesUnavailable {
  * when a name is refused or a deletion fails.
  */
 export interface BranchesResult {
-  schemaVersion: 1;
+  schemaVersion: 2;
   /** Base of the project (`branchBase`, else the default branch); null only when unavailable. */
   referenceBranch: string | null;
   /** Remote of the reference branch; null when it is local. */

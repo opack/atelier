@@ -88,6 +88,17 @@ function proofsIn(projectRoot, config, deliveryBranch, judged) {
   return { deliveries, upstreamDeliveries }
 }
 
+// Proofs of the branches `judged`, each searched in the branch where its work item is delivered (ADR 0082), in the
+// shape of proofsIn.
+function proofsByDeliveryBranch(projectRoot, config, judged) {
+  const proofs = [...Map.groupBy(judged, ({ deliveryBranch }) => deliveryBranch)]
+    .map(([deliveryBranch, group]) => proofsIn(projectRoot, config, deliveryBranch, group))
+  return {
+    deliveries: new Map(proofs.flatMap((proof) => [...proof.deliveries])),
+    upstreamDeliveries: new Map(proofs.flatMap((proof) => [...proof.upstreamDeliveries])),
+  }
+}
+
 // Facts of the local branches, judged: the result of the command. Git calls, independent of the number
 // of branches: the work item index (constant), the local branches, the worktrees, the branches contained
 // in the reference, the remotes, the existence of the reference as a remote ref and the default branch, then, for
@@ -109,10 +120,7 @@ function readResult(projectRoot, config, reference, current) {
   }
   const inputs = branchInputs({ locals, worktrees, referenceItems, contained })
   const judged = inputs.filter((input) => needsDelivery(input, context))
-  const proofs = [...Map.groupBy(judged, ({ deliveryBranch }) => deliveryBranch)]
-    .map(([deliveryBranch, group]) => proofsIn(projectRoot, config, deliveryBranch, group))
-  const deliveries = new Map(proofs.flatMap((proof) => [...proof.deliveries]))
-  const upstreamDeliveries = new Map(proofs.flatMap((proof) => [...proof.upstreamDeliveries]))
+  const { deliveries, upstreamDeliveries } = proofsByDeliveryBranch(projectRoot, config, judged)
   return branchesResult({
     referenceBranch: reference,
     remote,

@@ -150,7 +150,7 @@ export function deletionTargets(judgments, names) {
 
 // ---------- Facts read from git, assembled into the result of `atelier branches` ----------
 
-export const BRANCHES_SCHEMA_VERSION = 1
+export const BRANCHES_SCHEMA_VERSION = 2
 
 // Local branches printed by `git for-each-ref --format=%(refname)%00%(upstream:short)%00%(upstream:track)%00%(upstream)
 // refs/heads` → [{ name, upstream: null | { name, gone, ahead }, upstreamRef? }]. `ahead` is the number of
@@ -180,24 +180,22 @@ export function branchInputs({ locals, worktrees, referenceItems, contained }) {
   })
 }
 
-// Status of a work item of the reference branch from its projected entry: normalized (`draft` by
-// default), never the raw header status.
-export const referenceStatus = (header) => specStatus({ data: header })
-
 // The work items as the branch where each one is delivered knows them: [{ id, branch, status, deliveryBranch }],
-// `status` null when absent there. `versions`: their shown versions (see shownVersions), which say where each one is
-// delivered, through `deliveryRefOf({ parent, header })` (see deliveryRefs). `deliveryBranch` is null when that branch
-// is gone or hidden, or when an unreadable spec of the work item says nothing of it.
+// `status` normalized (`draft` by default, never the raw header status), null when absent there. `versions`: their
+// shown versions (see shownVersions), which say where each one is delivered, through `deliveryRefOf({ parent, header })`
+// (see deliveryRefs). `deliveryBranch` is null when that branch is gone or hidden, or when an unreadable spec of the
+// work item says nothing of it.
 export function workItemsWhereDelivered(index, versions, { currentBranch, reference, deliveryRefOf }) {
   const projectedOn = projectionsOf(index, currentBranch)
   return versions.map(({ id, data, unreadable }) => {
     const parent = parentsOf(index, id, parseRelations(data).parent)[0] ?? null
     const ref = unreadable ? null : deliveryRefOf({ parent, header: data })
-    const there = ref ? projectedOn(ref).get(id) : null
-    const deliveryBranch = there?.here && unreadableOf(there) ? null : ref
+    const entry = ref ? projectedOn(ref).get(id) : null
+    const header = entry?.here
+    const deliveryBranch = header && unreadableOf(entry) ? null : ref
     // Away from the reference branch, a branch that only its `branch:` names must not pass for one without a work item.
-    const branch = there?.here?.branch ?? (ref === reference ? undefined : data.branch)
-    const status = deliveryBranch && there.here ? referenceStatus(there.here) : null
+    const branch = header?.branch ?? (ref === reference ? undefined : data.branch)
+    const status = deliveryBranch && header ? specStatus({ data: header }) : null
     return { id, branch, status, deliveryBranch }
   })
 }
