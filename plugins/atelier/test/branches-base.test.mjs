@@ -285,6 +285,19 @@ describe('branch of a closed work item whose own spec is unreadable', () => {
 
     assert.equal(branchIn(branchesOf(directory), branch).verdict, 'kept')
   })
+
+  // A version readable elsewhere, here on the current branch, does not make up for a spec unreadable in the branch where
+  // the work item is delivered.
+  it('illisible dans sa branche de livraison, bien que lisible dans la branche courante : gardée sous le motif base-not-found [FEAT-152 AC-23]', () => {
+    const directory = repositoryWithBases()
+    const branch = deliver(directory, 'main', { id: 'FIX-2', relations: UNKNOWN_KEY })
+    startWork(directory, { start: 'origin/main' })
+    writeWorkItem(directory, { id: 'FIX-2', status: 'done', relations: { branch } })
+    commitFiles(directory, {}, 'docs(work-items): [FIX-2] remove the unknown key')
+
+    const { verdict, reason } = branchIn(branchesOf(directory), branch)
+    assert.deepEqual({ verdict, reason }, { verdict: 'kept', reason: 'base-not-found' })
+  })
 })
 
 describe('branches of the closed work items whose delivery branch is unknown', () => {

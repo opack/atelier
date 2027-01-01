@@ -4,13 +4,14 @@ import { describe, it } from 'node:test'
 import { BRANCH_REASON_CODES, BRANCH_VERDICTS, deletionTargets, judgeBranch, sortJudgments, workItemOfBranch } from '../lib/branches.mjs'
 
 // Verdict on a local branch (`atelier branches`), computed from facts given as data:
-// - `workItemOfBranch(name, referenceWorkItems)`: candidate work items of a branch, from the work
-//   items of the reference tree ([{ id, branch }], `branch` being their `branch:` field, possibly
-//   missing) → { candidates: [id…] } ;
+// - `workItemOfBranch(name, workItems)`: candidate work items of a branch, from the work items
+//   received ([{ id, branch }], `branch` being their `branch:` field, possibly missing)
+//   → { candidates: [id…] } ;
 // - `judgeBranch(branch, context)`: branch = { name, worktree: null | { path, prunable },
-//   candidates: [id…], status (status of the sole candidate on the reference branch, null when
-//   absent), contained (last commit contained in the reference branch), delivery (for a `done`
-//   work item: { commit, base, differingFiles }, `commit` or `base` null when not found) } ;
+//   candidates: [id…], status (status of the sole candidate in the branch where it is delivered,
+//   null when absent there), contained (last commit contained in the reference branch), delivery
+//   (for a `done` work item: { commit, base, differingFiles }, `commit` or `base` null when not
+//   found) } ;
 //   context = { reference, defaultBranch, currentBranch } → { name, verdict, reason, text }.
 
 const CONTEXT = { reference: 'origin/main', defaultBranch: 'main', currentBranch: 'feat/FEAT-100-x' }
