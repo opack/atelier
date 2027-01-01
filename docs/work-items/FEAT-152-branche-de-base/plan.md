@@ -103,8 +103,8 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 | TDD         | oui          |        |
 | Supervision | light        |        |
 
-- Seul le retrait du champ est testé ; les textes se vérifient en revue.
-- `review-measures` : le champ `from` d'une fusion reconnaît la base du chantier, plus la seule branche par défaut ; à tester.
+- Testés : le retrait du champ `defaultBranch`, le champ `from` de `review-measures` et le champ `project.protected` d'`atelier remote --json` ; les textes se vérifient en revue.
+- `review-measures` : le champ `from` d'une fusion vaut `base-branch` pour celle de la base du chantier, à la place de `default-branch`.
 - `new` : ne pas garder une base déclarée comme branche courante (§3), retirer le remote du nom demandé, et dire « branche protégée » au §7 ; `follow-ups` (§4) : même refus, et retrait du suivi.
 - `new` et `close` : les quatre erreurs d'une base d'EPIC, et la branche que déclare l'EPIC à la place d'`epic/<ID>-<slug>`.
 - Textes des skills et des agents venus de `main` (0.57 à 0.60) qui disent encore `integration_branch` ou « branche par défaut » : les reprendre aussi.
@@ -130,6 +130,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 - RD15 (AC-24) : juste après la prochaine fusion de `main`, vérifier toutes ses specs et convertir celles qui gardent une clé inconnue, FEAT-132 (`tdd`, `supervision`) au moins ; diff accepté par l'utilisateur.
 - Livraison : `projet/compagnon.md` (preuve cherchée dans la branche par défaut) ; `commandes.md` : `schemaVersion` 7, cause `base-not-found`, avertissement `epic-base-unavailable`, sens de `delivered` et `awaitingDelivery`. « Mise à jour vers X.Y » : `schemaVersion` 6 → 7.
 - `atelier branches --json` : `schemaVersion` 1 → 2, motif `protected-branch` à la place de `default-branch`, motif `base-not-found` ajouté, à annoncer aussi dans « Mise à jour vers X.Y » ; `commandes.md` dit encore que le statut et la preuve se lisent sur la branche de référence.
+- Contrats de la tranche 7 : retrait de `defaultBranch` (`base --json`), `from` à `base-branch` (`review-measures --json`), `project.protected` (`remote --json`).
 
 ## Preuves ponctuelles
 Aucune.

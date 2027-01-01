@@ -334,3 +334,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD20, message de `base-not-found` sans piste : il renvoie à `atelier list --all`, qui nomme la spec illisible et sa clé. Écarté : un texte par cause, qui élargirait un contrat partagé avec `list` et `overview` ; un avertissement sur la sortie d'erreur, dont la skill ne saurait que faire.
 - OD28, ce renvoi ne montre rien quand la spec est réparée sur la branche courante mais pas encore dans la branche de livraison : laissé tel quel, le cas disparaît à la fusion et la branche reste gardée.
 - OD27, en-tête de `branches.test.mjs` au nom de paramètre disparu : corrigé, commentaire seul.
+
+## 2027-01-01 : contrats JSON de la tranche 7
+- `atelier base --json` perd son champ `defaultBranch` : les tests figés d'`integration-base` et d'`integration-base-companion` perdent les assertions qui le lisent, et celui des messages de branche par défaut inconnue les lit dans `base`. Écarté : garder le champ, avec lequel une skill pourrait encore fusionner la branche par défaut à la place de la base (AC-30).
+- `atelier review-measures --json` : `from` vaut `base-branch` pour la fusion de la base du chantier, à la place de `default-branch` (ADR 0037) ; deux assertions figées changent de valeur. Écarté : garder l'ancien mot, faux pour un EPIC basé sur `dev`.
+- `atelier remote --json` gagne `project.protected`, vrai quand la branche courante est protégée. Écarté : lire `push.reason`, qui ne le dit ni sans remote ni sans remote choisi.
+- Conséquence : trois changements de contrat à documenter en tranche 8.
