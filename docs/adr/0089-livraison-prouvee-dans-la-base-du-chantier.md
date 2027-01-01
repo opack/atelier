@@ -1,6 +1,6 @@
 # 0089. Dans un compagnon, la livraison d’un chantier se prouve par git dans sa branche de livraison, ou se déclare dans sa spec, sans changer son statut
 
-- Date :
+- Date : 2027-01-01
 - Chantiers d'origine : FEAT-152
 - Remplace : 0078
 
@@ -18,8 +18,8 @@ Dans un compagnon, la livraison d'un chantier qui a du code à fusionner chez le
 
 La branche de livraison est celle que définit l'ADR 0083, lue dans le dépôt du client selon l'ADR 0081. L'enfant d'un EPIC livré d'un bloc ne doit être prouvé que dans la branche de livraison de cet EPIC (ADR 0082), jamais dans la branche d'un EPIC. En compagnon, l'ADR 0083 continue de juger si un chantier est clos, ce qu'il y appelle livraison ; la livraison chez le client, date enregistrée comprise, suit cet ADR.
 
-Quand la branche de livraison est introuvable, la preuve ne doit jamais se chercher dans une autre : la livraison est non vérifiable, et le chantier doit rester en attente de livraison jusqu'à ce que l'utilisateur la déclare. La cause doit dire ce qui manque :
-- une base déclarée introuvable, ou cachée par un EPIC illisible, a sa propre cause, que la page montre ; dans le terminal, seule la base du projet doit être signalée, une fois, avec sa clé et sa valeur, jamais la base déclarée par un chantier clos ;
+Quand la branche de livraison est introuvable, la preuve ne doit jamais se chercher dans une autre : la livraison est non vérifiable, et le chantier doit rester en attente de livraison tant qu'elle n'est ni prouvée ni déclarée. La cause doit dire ce qui manque :
+- une base déclarée introuvable, ou cachée par un EPIC illisible, a sa propre cause, que la page montre ; dans le terminal, pour un chantier clos, seule la base du projet doit être signalée, une fois, avec sa clé et sa valeur ;
 - une branche par défaut inconnue est une autre cause, signalée dans le terminal.
 
 La preuve doit porter sur le contenu de tout le code revu, jamais sur le nom d'une branche, le message d'un commit ou l'état d'une PR. Sa recherche ne doit rien écrire dans les documents, ni créer ou déplacer une référence, ni toucher aux fichiers du client ; elle peut récupérer du remote le commit revu qui lui manque, jamais approfondir un clone superficiel. Son résultat est une observation, pas un état enregistré du chantier (ADR 0003). Elle doit suivre la règle de coût de l'ADR 0083 : le nombre d'appels git dépend du nombre de bases distinctes, jamais du nombre de chantiers.
@@ -38,7 +38,7 @@ Dans un projet sans compagnon, la livraison se lit dans la branche de livraison 
 - Replier sur la branche par défaut quand la base a disparu : la livraison serait jugée, en silence, dans une branche qui n'est pas la sienne.
 - Sortir des livraisons en attente un chantier clos dont la base a disparu : un chantier jamais fusionné serait oublié, alors qu'une déclaration règle le cas.
 - Signaler dans le terminal la base disparue d'un chantier clos : supprimer une branche de version est normal, et l'avertissement reviendrait à chaque lancement.
-- Confondre cette cause avec une branche de référence inconnue : le message serait faux, et demanderait un réglage inutile.
+- Confondre cette cause avec une branche par défaut inconnue : le message serait faux, et demanderait un réglage inutile.
 - Prouver l'enfant d'un EPIC livré d'un bloc dans la branche de l'EPIC : le projet annoncerait livré ce qui n'a pas rejoint sa base.
 - Lire l'état de la PR du client : la réponse dépend de l'hébergeur, d'un outil et d'une connexion, et manque partout ailleurs (ADR 0079).
 - Une commande réglable par projet : chaque outil rend un format et des mots différents, à traduire par l'utilisateur.

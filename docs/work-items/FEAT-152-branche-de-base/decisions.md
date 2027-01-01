@@ -297,3 +297,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AB7 et AD19 : en compagnon, un chantier clos dont la base a disparu, ou est cachée par un EPIC illisible, reste en attente de livraison (`awaitingDelivery: true`) jusqu'à ce que l'utilisateur la déclare. Remplace, sur ce seul point, la décision du même jour sur `base-not-found` (`awaitingDelivery: false`). Écarté : le sortir de l'attente, parce qu'un chantier jamais fusionné serait oublié. Conséquence : des tests figés à rouvrir ; rien de plus dans le terminal.
 - AB6 : l'enfant d'un EPIC livré d'un bloc se prouve dans la branche de livraison de cet EPIC, EPIC imbriqués compris, comme le veut l'ADR 0082. Texte seul, le code le fait déjà.
 - AD18 : l'ADR dit que l'ADR 0083 juge si le chantier est clos, et l'ADR 0089 la livraison chez le client. Texte seul.
+- AD21, AD22 et AD23 : dans l'ADR, le silence du terminal ne vise que les chantiers clos, l'attente cesse aussi quand la livraison redevient prouvable, et la cause écartée s'appelle « branche par défaut inconnue ». Texte seul.
+
+## 2027-01-01 : ADR 0089 acceptée par Opack
