@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { assertLine, atelierOk, commitFiles, git, planNotAccepted, planOf, pointTo, writeWorkItem } from './helpers.mjs'
 import { atelierRun } from './helpers.mjs'
+import { assertNamesPlan, UNKNOWN_FIELD, withUnknownField } from './helpers-plan-unreadable.mjs'
 import { advanceRemoteBranch, baseOf, baseOfWorkItem, jsonOf, repositoryWithBases, startWork, unavailableMessage } from './helpers-base.mjs'
 
 // The base of a work item, the first rule that applies: its own `branch_base`, what its closest ancestor EPIC
@@ -256,6 +257,19 @@ describe('base of a work item whose own spec is unreadable', () => {
       assert.equal(statusOf(directory).baseBranch, null)
     })
   }
+})
+
+describe('base of a work item whose plan is unreadable', () => {
+  // The base is declared in the spec, which is sound: a plan to correct does not hide it.
+  it('base --json et status --json donnent la base que déclare sa spec [FEAT-152 AC-23]', () => {
+    const unreadablePlan = { 'plan.md': withUnknownField(planOf([1, 2])) }
+    const directory = repositoryWithBases({ config: PROJECT, workItems: [{ id: 'FEAT-3', relations: { branch_base: 'release/1.x' }, files: unreadablePlan }] })
+    startWork(directory, { start: 'origin/release/1.x', id: 'FEAT-3' })
+    assertNamesPlan(jsonOf(directory, 'status', '--json').nextStep, UNKNOWN_FIELD)
+
+    assert.deepEqual(baseOf(directory).base, RELEASE)
+    assert.equal(statusOf(directory).baseBranch, 'release/1.x')
+  })
 })
 
 describe('reason of an unavailable base', () => {

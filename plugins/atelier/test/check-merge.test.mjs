@@ -166,6 +166,14 @@ describe('check-merge: unknown header key', () => {
     }
   })
 
+  it('le refus dit de retirer la clé, par une entrée d’amendement si la spec est signée ou close [FEAT-152 AC-23]', () => {
+    for (const [status, isAmended] of [['draft', false], ['signed', true], ['done', true]]) {
+      pullRequest({ workItems: [{ id: 'FEAT-20', status, relations: { tdd: 'yes' } }], files: CODE })
+      assertRefused([/FEAT-20-x\/spec\.md/, /\btdd\b/, /retir/i])
+      assert.equal(/amendement/i.test(checkMerge().output), isAmended, status)
+    }
+  })
+
   it('accepte une PR sans code dont une spec modifiée porte une clé inconnue [FEAT-152 AC-23]', () => {
     pullRequest({ workItems: [{ id: 'EPIC-1', relations: { integration_branch: 'no' } }], files: { 'docs/adr/0001-choix.md': '# 0001. Choix\n' } })
     assertAccepted()

@@ -5,6 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { commitAll, run } from './helpers-overview.mjs'
 import { commitFiles } from './helpers.mjs'
+import { assertLine } from './helpers.mjs'
+import { escapeRegExp } from '../lib/common.mjs'
+import { renderOverviewPage } from '../lib/overview-page.mjs'
+import { problemsWarningMessage } from '../lib/problems.mjs'
+import { sectionTitled, visibleText } from './helpers-overview-page.mjs'
 
 // `atelier list --problems`, section `epicPlans` (FEAT-89 slice 7): the base branch where the plan of
 // an EPIC is read, on real repositories. An EPIC with an integration branch is read in that branch
@@ -292,5 +297,71 @@ describe('atelier list --problems: plan of an EPIC read in its own base', () => 
   it('EPIC livré lot par lot dont la base est absente du remote : plan non vérifié, jamais lu dans une autre branche [FEAT-152 AC-3, AC-5]', () => {
     assert.deepEqual(epicPlansOf(worldOfBases({ epicHeader: { branch_base: 'release/2.x' } })), [])
     assert.deepEqual(epicPlansOf(worldOfBases({ config: { branchBase: 'develop' } })), [])
+  })
+
+  // Where a base that origin does not have is declared: the key, its value, and the options of worldOfBases.
+  const UNAVAILABLE_BASES = [
+    ['branch_base', 'release/2.x', { epicHeader: { branch_base: 'release/2.x' } }],
+    ['branchBase', 'develop', { config: { branchBase: 'develop' } }],
+  ]
+
+  // worldOfBases, plus EPIC-8 whose base is unavailable too: without a plan, it has nothing to check.
+  function worldWithEpicWithoutPlan(world) {
+    const directory = worldOfBases(world)
+    writeWorkItem(directory, { id: 'EPIC-8', relations: { branch_base: 'release/3.x' } })
+    commitAll(directory)
+    return directory
+  }
+
+  it('EPIC livré lot par lot dont la base est absente du remote : la sortie dit que son plan n’est pas vérifié, avec le git fetch à lancer [FEAT-152 AC-3, AC-5]', () => {
+    for (const [key, declared, world] of UNAVAILABLE_BASES) {
+      const directory = worldWithEpicWithoutPlan(world)
+      const { status, output } = run(directory, 'list', '--problems')
+      assert.equal(status, 0, output)
+      assertLine(output, [/\bplans?\b/i, new RegExp(`\\b${key}\\b`), new RegExp(escapeRegExp(declared)), /git fetch origin\b/], key)
+      assert.doesNotMatch(output, /release\/3\.x/, key)
+    }
+  })
+
+  it('EPIC livré lot par lot dont la base est absente du remote : un avertissement epic-base-unavailable nomme l’EPIC ; aucun quand sa base se lit [FEAT-152 AC-3, AC-5]', () => {
+    for (const [key, , world] of UNAVAILABLE_BASES) {
+      const warnings = problemsWarningsOf(worldWithEpicWithoutPlan(world))
+      assert.deepEqual(warnings.map(({ code, epic }) => ({ code, epic })), [{ code: 'epic-base-unavailable', epic: 'EPIC-7' }], key)
+    }
+    assert.deepEqual(problemsWarningsOf(worldOfBases({ config: { branchBase: 'dev' } })), [])
+  })
+
+  it('EPIC livré lot par lot dont la base n’est pas un nom de branche : même avertissement, et la sortie nomme la clé et sa valeur sans proposer de git fetch [FEAT-152 AC-3, AC-5]', () => {
+    const invalidBases = { branch_base: { epicHeader: { branch_base: 'dev..x' } }, branchBase: { config: { branchBase: 'dev..x' } } }
+    for (const [key, world] of Object.entries(invalidBases)) {
+      const directory = worldOfBases(world)
+      const warnings = problemsWarningsOf(directory)
+      assert.deepEqual(warnings.map(({ code, epic }) => ({ code, epic })), [{ code: 'epic-base-unavailable', epic: 'EPIC-7' }], key)
+
+      const { status, output } = run(directory, 'list', '--problems')
+      assert.equal(status, 0, output)
+      assertLine(output, [/\bplans?\b/i, new RegExp(`\\b${key}\\b`), /dev\.\.x/], key)
+      assert.doesNotMatch(output, /git fetch/, key)
+    }
+  })
+
+  it('la page de la vue d’ensemble montre cet avertissement dans « Incohérences », dans les mots de la CLI [FEAT-152 AC-3, AC-5]', () => {
+    for (const [key, declared, world] of UNAVAILABLE_BASES) {
+      const model = JSON.parse(run(worldOfBases(world), 'overview', '--json').stdout)
+      const warning = model.problems.warnings.find(({ code }) => code === 'epic-base-unavailable')
+      assert.ok(warning, `${key} : avertissement absent du modèle`)
+
+      const shown = visibleText(sectionTitled(renderOverviewPage(model), 'Incohérences'))
+      for (const words of ['EPIC-7', declared, problemsWarningMessage(warning)]) {
+        assert.ok(shown.includes(words), `${key} : « ${words} » absent de ${shown}`)
+      }
+      assert.doesNotMatch(shown, /epic-base-unavailable/, key)
+    }
+  })
+
+  it('le code epic-base-unavailable et l’EPIC qu’il nomme sont déclarés dans ProblemsWarning [FEAT-152 AC-3, AC-5]', () => {
+    const contract = readFileSync(fileURLToPath(new URL('../types/overview.d.ts', import.meta.url)), 'utf8')
+    const declaration = contract.match(/^export type ProblemsWarning\b[\s\S]*?(?=^export )/m)[0]
+    assert.match(declaration, /code: 'epic-base-unavailable'[^}]*\bepic: string/)
   })
 })

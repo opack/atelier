@@ -175,3 +175,46 @@ describe('base declared by the project that cannot be used', () => {
     })
   }
 })
+
+describe('list --ready when the base of some work items only is unavailable', () => {
+  const SAYS_NOT_JUDGED = [/\bjugé/i, /\bbase\b/i]
+
+  // FEAT-3 and the draft TEC-5 have the base of the project, `branchBase`; FEAT-4 declares main.
+  const projectWithMixedBases = (branchBase) => repositoryWithBases({
+    config: { branchBase },
+    workItems: [
+      { id: 'FEAT-3', relations: planNotAccepted },
+      { id: 'FEAT-4', relations: { ...planNotAccepted, branch_base: 'main' } },
+      { id: 'TEC-5', status: 'draft' },
+    ],
+  })
+
+  it('la sortie normale dit que des chantiers ne sont pas jugés, à côté de ceux qui le sont [FEAT-152 AC-3]', () => {
+    const { status, stdout, output } = atelierRun(projectWithMixedBases('develop'), 'list', '--ready')
+    assert.equal(status, 0, output)
+    assertLine(stdout, [/^FEAT-4 /])
+    assertLine(stdout, [/^TEC-5 /])
+    assertLine(stdout, SAYS_NOT_JUDGED)
+  })
+
+  it('elle n’en dit rien quand chaque base se lit [FEAT-152 AC-3]', () => {
+    const { stdout } = atelierRun(projectWithMixedBases('dev'), 'list', '--ready')
+    assertLine(stdout, [/^FEAT-3 /])
+    assert.doesNotMatch(stdout, /\bjugé/i)
+  })
+
+  it('un parent introuvable n’est pas dit remplacé par la base du projet quand celle-ci manque aussi [FEAT-152 AC-3]', () => {
+    const stderrWith = (branchBase) => atelierRun(repositoryWithBases({
+      config: { branchBase },
+      workItems: [{ id: 'FEAT-3', relations: { ...planNotAccepted, rel_parent: 'EPIC-404' } }],
+    }), 'list', '--ready').stderr
+    const saysBaseTaken = /\bprise sur\b/
+
+    assertLine(stderrWith('dev'), [/FEAT-3/, /EPIC-404/, saysBaseTaken])
+
+    const stderr = stderrWith('develop')
+    assertLine(stderr, [/EPIC-404/, /introuvable/])
+    assertLine(stderr, [/\bbranchBase\b/, /develop/, /git fetch origin\b/])
+    assert.doesNotMatch(stderr, saysBaseTaken)
+  })
+})

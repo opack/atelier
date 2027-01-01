@@ -74,6 +74,46 @@ describe('write guard on an edit that removes an unknown header key from a signe
   })
 })
 
+describe('write guard on the successive edits that take unknown header keys out of a signed spec', () => {
+  const readableHeader = { rel_origin: 'FEAT-3' }
+  const unreadableHeader = { ...readableHeader, integration_branch: 'no', tdd: 'yes' }
+  const TRACED = `${FIRST_ENTRY}${NEW_ENTRY}`
+
+  it('accepte l’entrée d’amendement, puis le retrait des clés, face à la version commitée [FEAT-152 AC-23]', () => {
+    const committedSpec = epicSpec({ header: unreadableHeader })
+    const tracedSpec = epicSpec({ header: unreadableHeader, entries: TRACED })
+    const correctedSpec = epicSpec({ header: readableHeader, entries: TRACED })
+    for (const [label, existingSpec, proposedSpec] of [['entrée', committedSpec, tracedSpec], ['retrait', tracedSpec, correctedSpec]]) {
+      const { allowed, reason } = decide({ relativePath, toolName: 'Edit', existingSpec, proposedSpec, committedSpec })
+      assert.equal(allowed, true, `${label} : ${reason}`)
+    }
+  })
+
+  it('tant que la clé reste, refuse toute autre édition que l’ajout d’une entrée à la fin [FEAT-152 AC-23]', () => {
+    const isAllowed = (proposedSpec) => decideEdit(epicSpec({ header: unreadableHeader }), proposedSpec).allowed
+    const tracedSpec = epicSpec({ header: unreadableHeader, entries: TRACED })
+    assert.equal(isAllowed(tracedSpec), true, 'entrée seule')
+
+    for (const [label, proposedSpec] of [
+      ['corps modifié', { ...tracedSpec, body: tracedSpec.body.replace('Texte.', 'Autre texte.') }],
+      ['champ connu modifié', epicSpec({ header: { ...unreadableHeader, rel_origin: 'FEAT-4' }, entries: TRACED })],
+      ['entrée ajoutée avant les autres', epicSpec({ header: unreadableHeader, entries: `${NEW_ENTRY}${FIRST_ENTRY}` })],
+      ['entrée existante remplacée', epicSpec({ header: unreadableHeader, entries: NEW_ENTRY })],
+    ]) {
+      assert.equal(isAllowed(proposedSpec), false, label)
+    }
+  })
+
+  it('refuse l’entrée quand l’en-tête a aussi une valeur invalide, que seul l’utilisateur corrige [FEAT-152 AC-23]', () => {
+    const decideEntry = (header) => decideEdit(epicSpec({ header }), epicSpec({ header, entries: TRACED }))
+    assert.equal(decideEntry(unreadableHeader).allowed, true, 'clés inconnues seules')
+
+    for (const [key, value] of [['language', 'de'], ['slice', 'chantier'], ['epic_delivery', 'yes']]) {
+      assert.equal(decideEntry({ ...unreadableHeader, [key]: value }).allowed, false, key)
+    }
+  })
+})
+
 describe('write guard on an edit that adds a header key to a spec', () => {
   // The decision on an edit of a readable signed spec that leaves it with `header`, traced by a new entry.
   const decideAmendedHeader = (header) => decideEdit(
@@ -133,6 +173,16 @@ describe('write guard on the code of a signed work item with an unknown header k
 
   it('refuse un fichier de test en nommant la spec et la clé [FEAT-152 AC-23]', () => {
     assertRefusedForKey({}, 'test/app.test.mjs', 'tests à écrire')
+  })
+
+  it('le refus dit de retirer la clé, par une entrée d’amendement ; pour une valeur invalide, il renvoie au seul utilisateur [FEAT-152 AC-23]', () => {
+    const refusalUnder = (header) => decideUnder(header, 'src/app.mjs').reason
+    const unknownKeyRefusal = refusalUnder({ integration_branch: 'no' })
+    for (const pattern of [/retir/i, /amendement/i]) {
+      assert.match(unknownKeyRefusal, pattern)
+    }
+    assert.doesNotMatch(unknownKeyRefusal, /seul l’utilisateur/)
+    assert.match(refusalUnder({ slice: 'chantier' }), /seul l’utilisateur/)
   })
 })
 

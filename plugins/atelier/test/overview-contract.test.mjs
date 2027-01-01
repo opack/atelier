@@ -44,11 +44,11 @@ function typeOfKey(text, name, key) {
 }
 
 describe('contract of atelier overview --json', () => {
-  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 6 [FEAT-87 AC-8]', () => {
+  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 7 [FEAT-87 AC-8]', () => {
     const { model } = overviewOf(overviewWorld())
     const text = readFileSync(typesPath, 'utf8')
     assertDeclared(text, 'OverviewModel', model)
-    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*6\b/)
+    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*7\b/)
     for (const workItem of model.workItems) {
       assertDeclared(text, 'OverviewWorkItem', workItem)
       if (workItem.slice) {
@@ -218,6 +218,12 @@ describe('codes declared in the contract of atelier overview --json', () => {
     for (const code of [...codes, ...causes]) {
       assert.match(declarationOf(text, type), new RegExp(`'${code}'`), `code ${code} absent de ${type}`)
     }
+  })
+
+  it('le type porte la cause d’une livraison non vérifiable parce que la base du chantier a disparu [FEAT-152 AC-29]', () => {
+    const contract = readFileSync(typesPath, 'utf8')
+    const type = typeOfKey(contract, 'OverviewWorkItem', 'delivery')
+    assert.match(declarationOf(contract, type), /code: 'unverifiable'; cause: [^}]*'base-not-found'/)
   })
 
   it('le type porte la liste des commits sans chantier, de la forme de ceux d’un chantier, avec la sorte de chacun [FEAT-151 AC-8, AC-28]', () => {

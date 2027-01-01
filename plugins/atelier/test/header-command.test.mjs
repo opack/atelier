@@ -74,6 +74,13 @@ describe('work items with an unknown header key', () => {
     }
   })
 
+  it('list --ready dit de retirer la clé de chacun, par une entrée d’amendement puisque sa spec est signée ou close [FEAT-152 AC-23]', () => {
+    const { stderr } = atelierRun(directory, 'list', '--ready')
+    for (const [id, , key] of UNREADABLE) {
+      assertLine(stderr, [...namesKey(id, key), /retir/i, /amendement/i], id)
+    }
+  })
+
   it('status nomme la spec et la clé du chantier actif, sans échouer [FEAT-152 AC-23]', () => {
     pointTo(directory, 'EPIC-20')
     const { unreadable } = JSON.parse(atelierOk(directory, 'status', '--json')).workItem
@@ -126,5 +133,28 @@ describe('active work item with an unknown header key', () => {
     assert.equal(status, 0, stderr)
     const { systemMessage = '' } = JSON.parse(stdout.trim() || '{}')
     assertLine(systemMessage, namesKey('FEAT-20', 'integration_branch'), 'message de fin de tour')
+  })
+})
+
+describe('next step of an active work item with several unknown header keys', () => {
+  const KEYS = ['integration_branch', 'tdd', 'supervision']
+
+  // The next step that status gives to FEAT-20, `status` in its header.
+  function nextStepOf(status) {
+    const directory = makeWorkItemsRepository({
+      main: [{ id: 'FEAT-20', status, relations: { integration_branch: 'no', tdd: 'yes', supervision: '' } }],
+    })
+    pointTo(directory, 'FEAT-20')
+    return JSON.parse(atelierOk(directory, 'status', '--json')).nextStep
+  }
+
+  it('status les nomme toutes et dit de les retirer, par une entrée d’amendement si la spec est signée ou close [FEAT-152 AC-23]', () => {
+    for (const [status, isAmended] of [['draft', false], ['signed', true], ['done', true]]) {
+      const nextStep = nextStepOf(status)
+      for (const pattern of [/FEAT-20-x\/spec\.md/, ...KEYS.map((key) => new RegExp(`« ${key} »`)), /retir/i]) {
+        assert.match(nextStep, pattern, status)
+      }
+      assert.equal(/amendement/i.test(nextStep), isAmended, `${status} : ${nextStep}`)
+    }
   })
 })

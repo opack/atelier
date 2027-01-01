@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
 import { commitFiles, git, headOf, writeWorkItem } from './helpers.mjs'
+import { temporaryDirectory } from './helpers.mjs'
 import { companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // Shared by the tests of the proof of delivery (delivery-proof*.test.mjs): the branches of a client project, its
@@ -52,3 +54,23 @@ const unverifiable = (cause) => ['done', { code: 'unverifiable', cause }]
 const unverifiableLines = ({ stderr }) => stderr.split(/\r?\n/).filter((line) => /non vérifiable/.test(line))
 
 export { CLIENT, UNKNOWN_COMMIT, develop, squashMerge, followed, reviewedAt, deliveryIn, PROVEN, NOT_PROVEN, unverifiable, unverifiableLines }
+
+// The number of git processes that `run` starts: one trace file each in a directory (GIT_TRACE2_EVENT).
+export function gitProcessesOf(run) {
+  const traces = temporaryDirectory('atelier-delivery-trace-')
+  const previous = process.env.GIT_TRACE2_EVENT
+  process.env.GIT_TRACE2_EVENT = traces
+  try {
+    run()
+  } finally {
+    if (previous === undefined) {
+      delete process.env.GIT_TRACE2_EVENT
+    } else {
+      process.env.GIT_TRACE2_EVENT = previous
+    }
+  }
+
+  const processes = readdirSync(traces).length
+  assert.ok(processes > 0, 'aucune trace de git : GIT_TRACE2_EVENT ignoré')
+  return processes
+}
