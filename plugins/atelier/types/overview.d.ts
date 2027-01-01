@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 6
+  schemaVersion: 7
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
@@ -24,7 +24,8 @@ export type OverviewWorkItem = {
   title: string
   status: string
   step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'plan-unreadable' | 'unreadable'
-  // `delivered`: done in the reference branch of a project; in a companion, done in the shown version
+  // `delivered`: in a project, done in the branch where it is delivered (its base, or that of its EPIC delivered
+  // as a whole); in a companion, done in the shown version
   // and its `delivery` recorded, proven or with nothing to deliver. `done`: done in the shown version,
   // its delivery not established. `signed`: signed and not started, not
   // judged: its base is unknown, or it is unreadable.
@@ -39,8 +40,9 @@ export type OverviewWorkItem = {
   branch: string | null
   location: string | null
   closed: boolean
-  // Done in the shown version but not delivered: in a project, not done in the reference branch (false
-  // without a reference branch); in a companion, its `delivery` not established.
+  // Done in the shown version but not delivered: in a project, not done in the branch where it is delivered
+  // (false when that branch is unknown or gone); in a companion, its `delivery` not established (false when
+  // its base is gone).
   awaitingDelivery: boolean
   // In a companion, for a work item done in the shown version; else null, as when no proof was sought.
   delivery: OverviewDelivery | null
@@ -60,13 +62,13 @@ export type OverviewDocuments = {
 }
 
 // Delivery to the client, in a companion. `recorded`: written in the spec, `at` being that day.
-// `proven` and `not-proven`: whether git proves that the reviewed code is in the reference branch of the
-// project; `unverifiable`: git cannot answer, `cause` saying why. `nothing-to-deliver`: a SPIKE, or an
+// `proven` and `not-proven`: whether git proves that the reviewed code is in the branch of the project where
+// the work item is delivered; `unverifiable`: git cannot answer, `cause` saying why. `nothing-to-deliver`: a SPIKE, or an
 // EPIC without an integration branch.
 export type OverviewDelivery =
   | { code: 'recorded'; at: string }
   | { code: 'proven' | 'not-proven' | 'nothing-to-deliver' }
-  | { code: 'unverifiable'; cause: 'commit-not-found' | 'no-reference-branch' | 'incomplete-history' | 'timeout' | 'git-failed' }
+  | { code: 'unverifiable'; cause: 'commit-not-found' | 'no-reference-branch' | 'incomplete-history' | 'timeout' | 'git-failed' | 'base-not-found' }
 
 // Why the documents of a work item cannot be read: the header key or value of its spec that atelier does
 // not know. `file`: the spec, from the root of the repository of the documents.
@@ -204,6 +206,9 @@ export type ProblemsWarning =
   | { code: 'invalid-history-days'; value: unknown }
   | { code: 'no-reference-branch' }
   | { code: 'worktree-other-volume' }
+  // The plan of `epic` is not checked: the base it takes, declared by `key`, cannot be read. `remotes`: with
+  // `remote-unchosen` only.
+  | { code: 'epic-base-unavailable'; epic: string; key: 'branchBase' | 'branch_base'; value: unknown; reason: 'base-invalid' | 'remote-unchosen' | 'base-missing'; remote: string | null; remotes?: string[] }
 
 // `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
 export type DuplicateProblem =

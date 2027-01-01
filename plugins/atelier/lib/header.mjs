@@ -31,12 +31,26 @@ export function headerProblemMessage(origin, { key, value }) {
   return `${origin} : « ${key} » vaut ${JSON.stringify(value)} (valeurs admises : ${admitted}).`
 }
 
+// How the `count` unknown keys of a spec at `status` (undefined when not known here) are taken out.
+function removalAdvice(count, status) {
+  const remove = count > 1 ? 'Retire ces clés' : 'Retire cette clé'
+  if (status === 'draft') {
+    return `${remove}.`
+  }
+  return `${remove}, par une entrée d’amendement (/atelier:amend) ${status ? 'puisque' : 'si'} la spec est signée ou close.`
+}
+
+// One message for each unknown key of the header `data`, then what to do about them.
+export function unknownKeyMessages(origin, data) {
+  const keys = unknownFields(data)
+  return [...keys.map((key) => headerProblemMessage(origin, { key })), removalAdvice(keys.length, data.status)]
+}
+
 // The messages of the problems of a header (see headerProblem), every unknown key being named at once.
 export function headerProblemMessages(origin, data) {
   const problem = headerProblem(data)
   if (!problem) {
     return []
   }
-  const problems = isKnownField(problem.key) ? [problem] : unknownFields(data).map((key) => ({ key }))
-  return problems.map((each) => headerProblemMessage(origin, each))
+  return isKnownField(problem.key) ? [headerProblemMessage(origin, problem)] : unknownKeyMessages(origin, data)
 }

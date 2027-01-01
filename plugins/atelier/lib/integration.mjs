@@ -240,6 +240,23 @@ export function workItemBase(index, parentId, defaultBranch, projectDeclared = n
   }
 }
 
+// The base (see workItemBase) of the branch where a work item is delivered: its own, except under an EPIC delivered
+// as a whole, which delivers its children with itself (ADR 0083). An unreadable EPIC on the way hides it; a base
+// that still names an EPIC (`epic`) comes from a cycle of such EPICs, and says nothing of the delivery.
+export function deliveryBaseOf(index, parentId, projectDeclared = null, ownDeclared = null, visited = new Set()) {
+  const epic = wholeAncestor(index, parentId)
+  if (!epic || visited.has(epic)) {
+    return workItemBase(index, parentId, null, projectDeclared, ownDeclared)
+  }
+  visited.add(epic)
+  const unreadable = unreadableOf(index.get(epic))
+  if (unreadable) {
+    return baseHiddenBy(epic, unreadable)
+  }
+  const header = headerOf(index.get(epic))
+  return deliveryBaseOf(index, parseRelations(header).parent[0] ?? null, projectDeclared, headerDeclaredBase(header), visited)
+}
+
 // Action to take when the integration branch `branch` is unavailable (`reason`: 'missing' | 'diverged').
 export function integrationAction(branch, reason, remoteName) {
   switch (reason) {

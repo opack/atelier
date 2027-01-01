@@ -35,7 +35,7 @@ function childReviewsOf(projectRoot, config, workItem, index) {
     return []
   }
   const done = childrenOf(index, workItem.id).filter((entry) => entry.here?.status === 'done')
-  warnUnreadable(projectRoot, config, done.map((entry) => ({ id: entry.id, unreadable: unreadableCause(entry.here, specFileOf(config, basename(entry.herePath))) })))
+  warnUnreadable(projectRoot, config, done.map((entry) => ({ id: entry.id, data: entry.here, unreadable: unreadableCause(entry.here, specFileOf(config, basename(entry.herePath))) })))
   return done
     .filter((entry) => !isReviewExempt({ spec: { data: entry.here } }))
     .map((entry) => {

@@ -13,7 +13,7 @@ import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch } from 
 import { defaultBranchUnknownAdvice, remoteRefusalMessage } from '../remote.mjs'
 import { shortRefName } from '../common.mjs'
 import { workItemIndex } from './relations.mjs'
-import { activeUnreadable, unreadableText } from './language.mjs'
+import { activeSpecCause, unreadableText } from './language.mjs'
 import { isShallow } from './pointer-fetch.mjs'
 import { readCompanionOfficial, readOfficialBranch } from './pointer-official.mjs'
 
@@ -96,9 +96,9 @@ export function baseOfParent(projectRoot, config, parentId, index = null, ownDec
 }
 
 // Base of the active work item, from the base and the parent declared in its spec; unavailable when that
-// spec is unreadable.
+// spec is unreadable, whatever its plan.
 export function workItemBaseOf(projectRoot, config, workItem, index = null, epicBranches = officialEpicBranches) {
-  const unreadable = activeUnreadable(config, workItem)
+  const unreadable = activeSpecCause(config, workItem)
   if (unreadable) {
     return baseHiddenBy(workItem.id, unreadable)
   }

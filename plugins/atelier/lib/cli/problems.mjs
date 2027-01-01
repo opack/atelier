@@ -9,13 +9,13 @@ import { gitOutput } from './common.mjs'
 import { readBranchRefs } from './relations.mjs'
 import { defaultBranchAmong, defaultBranchCandidates } from '../remote.mjs'
 import { defaultBranchRemote, remotesOf } from './remote.mjs'
-import { integrationResolver } from './ready.mjs'
+import { declaredResolver, integrationResolver } from './ready.mjs'
 import { bypassPath } from './write-guard.mjs'
 import { projectDeclaredBase } from './integration.mjs'
 import { canonicalPath } from './companion-roots.mjs'
 
-// { refs, worktrees, worktreeRoot, integrationRefOf, projectDeclared, declaredRefOf, referenceBranch, staleDays,
-// warnings } for problemsSection
+// { refs, worktrees, worktreeRoot, integrationRefOf, projectDeclared, declaredRefOf, defaultRemote,
+// referenceBranch, staleDays, warnings } for problemsSection
 // (`warnings`: those of staleDaysOf and `worktree-other-volume`). `branchRefs` are the
 // refs already read with the index (those of the atelier root); in a companion the branches and the
 // worktrees live in the project repository, which is read here (`projectRefs`: its branches, when the
@@ -36,27 +36,10 @@ export function problemsInputs(projectRoot, config, branchRefs, symrefs, { branc
     integrationRefOf: integrationOf ?? integrationResolver(projectRoot, new Set(refNames), branch, () => remotesOf(projectRoot)),
     projectDeclared: projectDeclaredBase(config),
     declaredRefOf: declaredResolver(projectRoot, new Set(refNames), branch),
+    defaultRemote: defaultBranchRemote(projectRoot),
     referenceBranch: companion ? null : referenceBranch === undefined ? referenceFromRefs(projectRoot, branchRefs, symrefs) : referenceBranch,
     staleDays: stale.staleDays,
     warnings: [...stale.warnings, ...worktreeWarnings],
-  }
-}
-
-// The function giving the ref of a declared base (see declaredBase) among the refs of the index
-// (`refNames`, the current branch excluded), read on the same remote as baseRefOf reads it (ADR 0081); null
-// when it is not there. The remote is chosen once.
-function declaredResolver(projectRoot, refNames, currentBranch) {
-  let choice = null
-  return ({ branch }) => {
-    if (!branch) {
-      return null
-    }
-    choice ??= defaultBranchRemote(projectRoot)
-    const { remote, remotes } = choice
-    if (remote) {
-      return refNames.has(`${remote}/${branch}`) ? `${remote}/${branch}` : null
-    }
-    return remotes.length === 0 && (refNames.has(branch) || branch === currentBranch) ? branch : null
   }
 }
 

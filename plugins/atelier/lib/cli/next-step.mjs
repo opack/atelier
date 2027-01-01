@@ -141,7 +141,7 @@ export function activeState(projectRoot, config, indexNeeded) {
   const unreadable = activeUnreadable(config, workItem)
   if (unreadable) {
     const review = { reviewedCommit: null, reviewState: 'none', reviewProblems: [] }
-    const next = unreadableStep(unreadableText(projectRoot, config, workItem.id, unreadable))
+    const next = unreadableStep(unreadableText(projectRoot, config, workItem.id, unreadable, workItem.spec.data))
     return { branch, workItem, source, candidates, index, review, relations, codeCommitted: null, next, unreadable }
   }
   const review = reviewSummary(projectRoot, config, workItem, index, shownBaseOf)

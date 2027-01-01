@@ -6,7 +6,7 @@ import { basename, isAbsolute, join, normalize } from 'node:path'
 import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { nonCodePaths } from './common-code-paths.mjs'
 import { configFile } from './companion.mjs'
-import { headerProblem, headerProblemMessage, unknownKeyProblem } from './header.mjs'
+import { headerProblem, headerProblemMessage, headerProblemMessages, unknownKeyProblem } from './header.mjs'
 import { EPIC_DELIVERY_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
@@ -31,11 +31,17 @@ function shownDocumentPath(config, path) {
   return config.mode === 'companion' && config.atelierRoot ? join(config.atelierRoot, path) : path
 }
 
-// Refusal for a signed spec with a header key or value atelier does not know (see headerProblem): it
-// cannot be read, and only the user corrects it. Null when the header is readable.
+// Refusal for a signed spec with a header key or value atelier does not know (see headerProblem): it cannot be
+// read. The agent may only take an unknown key out; the rest is the user's. Null when the header is readable.
 function unreadableRefusal(data, shownPath) {
   const problem = headerProblem(data)
-  return problem && `atelier : ${headerProblemMessage(shownPath, problem)} La spec est signée : seul l’utilisateur peut corriger « ${problem.key} », à la main dans ce fichier. Signale-le-lui.`
+  if (!problem) {
+    return null
+  }
+  if (!isKnownField(problem.key)) {
+    return `atelier : ${headerProblemMessages(shownPath, data).join(' ')} Toute autre correction, renommage compris, revient à l’utilisateur.`
+  }
+  return `atelier : ${headerProblemMessage(shownPath, problem)} La spec est signée : seul l’utilisateur peut corriger « ${problem.key} », à la main dans ce fichier. Signale-le-lui.`
 }
 
 // Whether the edit only takes out of the header keys that atelier does not know, the other lines being kept: the
@@ -44,6 +50,19 @@ function onlyRemovesUnknownKeys(before, after) {
   const removed = Object.keys(before).filter((key) => !Object.hasOwn(after, key))
   const kept = Object.entries(after).every(([key, value]) => before[key] === value)
   return kept && removed.length > 0 && removed.every((key) => !isKnownField(key))
+}
+
+// Whether the edit only adds entries at the end of the amendments of a spec whose sole problem is unknown keys:
+// the trace that may come in an edit before the one that removes them.
+function onlyTracesUnknownKeys(before, after) {
+  const known = Object.entries(before.data).filter(([key]) => isKnownField(key))
+  const sameHeader = Object.keys({ ...before.data, ...after.data }).every((key) => before.data[key] === after.data[key])
+  if (!unknownKeyProblem(before.data) || headerProblem(Object.fromEntries(known)) || !sameHeader) {
+    return false
+  }
+  const vocabulary = workItemVocabulary(before.data)
+  const [was, is] = [before, after].map((spec) => parseAmendments(spec.body ?? '', vocabulary))
+  return is.rest === was.rest && is.entries.length > was.entries.length && was.entries.every((entry, index) => is.entries[index] === entry)
 }
 
 // The vocabulary of the documents the active work item writes, a new ADR included: French without an
@@ -66,8 +85,10 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
     return `atelier : impossible de lire la version commitée de la spec (${committedSpecError}), donc de vérifier cette écriture, même pour une spec en brouillon. Signale-le à l’utilisateur.`
   }
   const guarded = specStatus(existingSpec) !== 'draft' || (committedSpec && specStatus(committedSpec) !== 'draft')
-  const onDisk = (existingSpec ?? committedSpec)?.data ?? {}
-  const isCorrected = toolName !== 'Write' && proposedSpec && onlyRemovesUnknownKeys(onDisk, proposedSpec.data)
+  const onDiskSpec = existingSpec ?? committedSpec
+  const onDisk = onDiskSpec?.data ?? {}
+  const isCorrected = toolName !== 'Write' && proposedSpec
+    && (onlyRemovesUnknownKeys(onDisk, proposedSpec.data) || (onDiskSpec && onlyTracesUnknownKeys(onDiskSpec, proposedSpec)))
   const headerRefusal = guarded && !isCorrected ? unreadableRefusal(onDisk, shownPath) : null
   if (headerRefusal) {
     return headerRefusal

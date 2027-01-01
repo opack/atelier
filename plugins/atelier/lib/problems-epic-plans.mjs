@@ -140,17 +140,30 @@ function integrationEpics(index, currentBranch, companion) {
     .map(({ id }) => [id, declaredEpicBranch(id, index.get(id)).branch]))
 }
 
-// Whether the reference branch being unknown (`referenceBranch` null, outside a companion) leaves
-// unchecked the plan of at least one EPIC not closed, without integration branch nor declared base, whose
-// shown version has a plan that would have been checked (a table of lots, valid or not).
-export function plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch, projectDeclared = null }) {
-  if (companion || referenceBranch) {
-    return false
+// The EPICs not closed, without integration branch, whose shown version has a plan that is checked (a table of
+// lots, valid or not), each with its own base (see workItemBase). Empty in a companion.
+function epicsCheckedInTheirBase(index, { currentBranch, companion, projectDeclared }) {
+  if (companion) {
+    return []
   }
   const integration = integrationEpics(index, currentBranch, companion)
-  return shownVersions(index, currentBranch).some(({ id, data, lots }) =>
-    isOpenEpic(data) && !integration.has(id) && !ownBaseOf(index, id, projectDeclared).declared
-    && Boolean(lots) && !UNCHECKED_PLAN_KINDS.includes(lots.kind))
+  return shownVersions(index, currentBranch)
+    .filter(({ id, data, lots }) => isOpenEpic(data) && !integration.has(id) && Boolean(lots) && !UNCHECKED_PLAN_KINDS.includes(lots.kind))
+    .map(({ id }) => ({ id, ...ownBaseOf(index, id, projectDeclared) }))
+}
+
+// Whether the reference branch being unknown (`referenceBranch` null, outside a companion) leaves unchecked the
+// plan of at least one EPIC without a declared base.
+export function plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch, projectDeclared = null }) {
+  return !referenceBranch && epicsCheckedInTheirBase(index, { currentBranch, companion, projectDeclared }).some(({ declared }) => !declared)
+}
+
+// The EPICs whose plan is left unchecked for want of the base they declare (`declaredRefOf` gives no ref for
+// it): [{ epic, declared }].
+export function plansSkippedForWantOfBase(index, { currentBranch, companion, projectDeclared = null, declaredRefOf = () => null }) {
+  return epicsCheckedInTheirBase(index, { currentBranch, companion, projectDeclared })
+    .filter(({ declared }) => declared && !declaredRefOf(declared))
+    .map(({ id, declared }) => ({ epic: id, declared }))
 }
 
 // ---------- Text ----------

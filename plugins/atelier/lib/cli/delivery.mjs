@@ -220,6 +220,7 @@ function lotsToSimulate(read, graph, tip, based) {
 
 // Fills `proofs` with the answer of git for every work item of `pending` ([{ id, commit }]), in a number
 // of git processes that does not grow with them (ADR 0077), the requests of absent commits being bounded.
+// Called once for each reference branch.
 function seekProofs(run, referenceRef, pending, proofs, fetchAbsent) {
   const read = readerOf(run)
   const { tip, present } = findCommits(read, referenceRef, pending, proofs, fetchAbsent)
@@ -238,20 +239,25 @@ function seekProofs(run, referenceRef, pending, proofs, fetchAbsent) {
 
 // The proofs of delivery of the work items of `versions` ([{ id, data }]) that await one, sought in the
 // project `projectRoot`: Map id → { code: 'proven' | 'not-proven' } or { code: 'unverifiable', cause }.
-// `referenceRef` is the full ref of the reference branch, undefined when unknown; `remote`, the one asked
+// `referenceRef` is the full ref of the reference branch, undefined when unknown; `referenceRefOf(version)`,
+// when given, says it for each work item, null when its base is gone; `remote`, the one asked
 // for the reviewed commits absent from the clone, null or undefined to ask none. Never throws for git:
 // after `limitMs`, or a failure of git, the proofs already given stand and the others are unverifiable.
-export function deliveryProofs(projectRoot, versions, { referenceRef, remote, limitMs = PROOF_LIMIT_MS }) {
+export function deliveryProofs(projectRoot, versions, { referenceRef, referenceRefOf = () => referenceRef, remote, limitMs = PROOF_LIMIT_MS }) {
   const proofs = new Map()
   const pending = []
-  for (const { id, data } of versions.filter(({ data }) => awaitsProof(data))) {
-    // Checked before the commit reaches git.
-    if (!isFullHash(data.reviewed_commit)) {
+  for (const version of versions.filter(({ data }) => awaitsProof(data))) {
+    const { id, data } = version
+    const ref = referenceRefOf(version)
+    if (ref === null) {
+      proofs.set(id, unverifiable('base-not-found'))
+    } else if (!isFullHash(data.reviewed_commit)) {
+      // Checked before the commit reaches git.
       proofs.set(id, unverifiable('commit-not-found'))
-    } else if (!referenceRef) {
+    } else if (!ref) {
       proofs.set(id, unverifiable('no-reference-branch'))
     } else {
-      pending.push({ id, commit: data.reviewed_commit })
+      pending.push({ id, commit: data.reviewed_commit, ref })
     }
   }
   if (!pending.length) {
@@ -260,7 +266,9 @@ export function deliveryProofs(projectRoot, versions, { referenceRef, remote, li
   try {
     const run = gitWithin(projectRoot, limitMs)
     const fetchAbsent = remote ? (commits) => fetchCommits(run, projectRoot, remote, commits) : null
-    seekProofs(run, referenceRef, pending, proofs, fetchAbsent)
+    for (const [ref, lot] of Map.groupBy(pending, ({ ref }) => ref)) {
+      seekProofs(run, ref, lot, proofs, fetchAbsent)
+    }
   } catch (error) {
     if (!(error instanceof SearchCut)) {
       throw error

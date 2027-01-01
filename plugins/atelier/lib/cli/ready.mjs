@@ -2,11 +2,11 @@
 // its base branch.
 // Reads git (reference branch, refs, ancestry); the rules are in ../ready.mjs and ../integration.mjs.
 
-import { headerDeclaredBase, workItemBase, integrationRefChoice } from '../integration.mjs'
+import { deliveryBaseOf, fallbackReasonText, headerDeclaredBase, workItemBase, integrationRefChoice } from '../integration.mjs'
 import { baseFallbackMessage, CONFIG_WARNING_CODES, configWarningMessage, formatReady, readyAnalysis } from '../ready.mjs'
 import { remoteRefusalMessage } from '../remote.mjs'
 import { isAncestor } from './common.mjs'
-import { remoteOfBranch, remotesOf, defaultBranchUnknownDetail } from './remote.mjs'
+import { defaultBranchRemote, remoteOfBranch, remotesOf, defaultBranchUnknownDetail } from './remote.mjs'
 import { referenceBranchRef } from './identifiers.mjs'
 import { baseProblemOf, projectDeclaredBase } from './integration.mjs'
 import { shownVersions } from '../list-versions.mjs'
@@ -86,8 +86,39 @@ function unusableBaseReader(projectRoot, config) {
   }
 }
 
+// The function giving the ref of a declared base (see declaredBase) among the refs of the index
+// (`refNames`, the current branch excluded), read on the same remote as baseRefOf reads it (ADR 0081); null
+// when it is not there. The remote is chosen once.
+export function declaredResolver(projectRoot, refNames, currentBranch) {
+  let choice = null
+  return ({ branch }) => {
+    if (!branch) {
+      return null
+    }
+    choice ??= defaultBranchRemote(projectRoot)
+    const { remote, remotes } = choice
+    if (remote) {
+      return refNames.has(`${remote}/${branch}`) ? `${remote}/${branch}` : null
+    }
+    return remotes.length === 0 && (refNames.has(branch) || branch === currentBranch) ? branch : null
+  }
+}
+
+// The function giving the ref of the branch where a work item ({ parent, header }) is delivered (see
+// deliveryBaseOf): `defaultRef` without a declared base, else what `declaredRefOf` gives for it; null when
+// that base is gone or hidden.
+export function deliveryRefs(index, { projectDeclared, defaultRef, declaredRefOf }) {
+  return ({ parent, header }) => {
+    const base = deliveryBaseOf(index, parent, projectDeclared, headerDeclaredBase(header))
+    if (base.unreadableSpec || base.epic) {
+      return null
+    }
+    return base.declared ? declaredRefOf(base.declared) : defaultRef
+  }
+}
+
 // The ready report of an index already built, the states of all its work items, the reference branch
-// used (null when unknown) and whether a base asked for was unavailable. The warnings are written on
+// used (the base of the project, null when unknown or gone), where each work item is delivered and whether a base asked for was unavailable. The warnings are written on
 // the standard error. Shared by `list --ready` and `overview`.
 export function readyOfIndex(projectRoot, config, branch, index, refs) {
   if (!branch) {
@@ -95,30 +126,39 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
     process.exit(1)
   }
   const refNames = new Set(refs)
-  const reference = config.mode === 'companion' ? branch : referenceBranchRef(projectRoot)
+  const companion = config.mode === 'companion'
+  const projectDeclared = companion ? null : projectDeclaredBase(config)
+  const declaredRefOf = declaredResolver(projectRoot, refNames, branch)
+  const defaultRef = companion ? branch : referenceBranchRef(projectRoot)
+  const reference = projectDeclared ? declaredRefOf(projectDeclared) : defaultRef
   const remotes = remotesOf(projectRoot)
   const remoteByBranch = {}
   const warnings = []
   const integrationOf = integrationResolver(projectRoot, refNames, branch, () => remotes, remoteByBranch)
   const isUnusable = unusableBaseReader(projectRoot, config)
-  const projectDeclared = projectDeclaredBase(config)
-  // Base of a candidate: the integration branch of an ancestor EPIC, otherwise the reference branch
-  // (null when unknown, or when the base of the candidate cannot be used: it is not judged). In a
-  // companion project the base is the branch of the companion.
+  // Base of a candidate: the integration branch of an ancestor EPIC, the base it or the project declares,
+  // otherwise the default branch (null when unknown, or when the base of the candidate cannot be used: it is
+  // not judged). In a companion project the base is the branch of the companion.
   const candidateBase = ({ id, parent, header }) => {
-    if (config.mode !== 'companion') {
-      const base = workItemBase(index, parent, null, projectDeclared, headerDeclaredBase(header))
-      if (base.epic && !base.epicError) {
-        return integrationOf(base.branch)
-      }
-      if (base.fallback) {
-        warnings.push({ code: 'base-fallback', id, ...base.fallback })
-      }
-      if (isUnusable(base)) {
-        return null
-      }
+    if (companion) {
+      return { ref: branch }
     }
-    return reference ? { ref: reference } : null
+    const base = workItemBase(index, parent, null, projectDeclared, headerDeclaredBase(header))
+    if (base.epic && !base.epicError) {
+      return integrationOf(base.branch)
+    }
+    const unusable = isUnusable(base)
+    if (base.fallback && unusable) {
+      // No base is taken instead of the parent's: only the broken link is said.
+      console.error(`Attention : ${id} : ${fallbackReasonText(base.fallback.reason, base.fallback.parent)}.`)
+    } else if (base.fallback) {
+      warnings.push({ code: 'base-fallback', id, ...base.fallback })
+    }
+    if (unusable) {
+      return null
+    }
+    const ref = base.declared ? declaredRefOf(base.declared) : defaultRef
+    return ref ? { ref } : null
   }
   let baseUnavailable = false
   const baseOf = (candidate) => {
@@ -126,13 +166,14 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
     baseUnavailable ||= !base
     return base
   }
-  if (!reference) {
+  // A declared base that cannot be read is said by the work items that ask for it, never as the default branch.
+  if (!reference && !projectDeclared) {
     warnings.push({ code: 'no-reference-branch' })
     console.error(`Attention : la branche de référence est introuvable (${defaultBranchUnknownDetail(projectRoot)}) : les chantiers qui en dépendent ne sont pas jugés.`)
   }
-  // A companion delivers nothing to a reference branch of the project (ADR 0017).
-  const delivery = config.mode === 'companion' ? null : reference
-  const { states, report } = readyAnalysis(index, { currentBranch: branch, baseOf, referenceBranch: delivery, config, warnings })
+  // A companion delivers nothing to a branch of the project (ADR 0017).
+  const deliveryRefOf = companion ? () => null : deliveryRefs(index, { projectDeclared, defaultRef, declaredRefOf })
+  const { states, report } = readyAnalysis(index, { currentBranch: branch, baseOf, deliveryRefOf, config, warnings })
   for (const warning of report.warnings) {
     if (warning.code === 'base-fallback') {
       console.error(baseFallbackMessage(warning))
@@ -140,7 +181,7 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
       console.error(configWarningMessage(warning))
     }
   }
-  return { report, states, referenceBranch: reference ?? null, remoteByBranch, integrationOf, baseUnavailable }
+  return { report, states, referenceBranch: reference ?? null, deliveryRefOf, remoteByBranch, integrationOf, baseUnavailable }
 }
 
 export function commandReady(projectRoot, config, options, branch, index, refs) {

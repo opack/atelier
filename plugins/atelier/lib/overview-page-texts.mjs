@@ -96,6 +96,7 @@ export const TEXTS = {
     'invalid-stale-days': PROBLEMS_WARNING_TEXTS['invalid-stale-days'],
     'invalid-history-days': PROBLEMS_WARNING_TEXTS['invalid-history-days'],
     'worktree-other-volume': PROBLEMS_WARNING_TEXTS['worktree-other-volume'],
+    'epic-base-unavailable': PROBLEMS_WARNING_TEXTS['epic-base-unavailable'],
     'unknown-epic': (warning) => `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`,
   },
   relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },

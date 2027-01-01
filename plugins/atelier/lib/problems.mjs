@@ -6,8 +6,9 @@ import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
 import { carriesCurrentBranch, carryingBranches, declaredName, shownVersions } from './list-versions.mjs'
 import { byNumber } from './list.mjs'
 import { isStale } from './overview-script.mjs'
-import { hasIntegrationBranchHere, isEpicHeader } from './integration.mjs'
-import { EPIC_PLAN_TEXTS, epicChildProblems, epicPlanRefs, formatEpicPlanProblem, plansSkippedForWantOfReference } from './problems-epic-plans.mjs'
+import { declaredRefChoice, hasIntegrationBranchHere, isEpicHeader } from './integration.mjs'
+import { EPIC_PLAN_TEXTS, epicChildProblems, epicPlanRefs, formatEpicPlanProblem, plansSkippedForWantOfBase, plansSkippedForWantOfReference } from './problems-epic-plans.mjs'
+import { remoteRefusalMessage } from './remote.mjs'
 import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 
 // Kept for the frozen tests of slice 4, which import parseWorktrees from this module.
@@ -20,18 +21,36 @@ export const STALE_DAYS = 14
 // families of inconsistencies, in codes. `refs` (see staleProblems), `worktrees` (see bypassProblems),
 // `staleDays` (see staleDaysOf) and `warnings` (those of staleDaysOf and modelWorktrees) are given by the caller, with `generatedAt` (ISO 8601)
 // and `referenceBranch` (null when unknown), `integrationRefOf`, `projectDeclared` and `declaredRefOf`,
-// where the plans of the EPICs are read (see epicPlanRefs).
-export function problemsSection(index, { currentBranch, companion, refs, worktrees = [], staleDays, warnings, generatedAt, referenceBranch = null, integrationRefOf, projectDeclared, declaredRefOf }) {
+// where the plans of the EPICs are read (see epicPlanRefs), and `defaultRemote` (see remoteChoice), which says
+// why a declared base is not read.
+export function problemsSection(index, { currentBranch, companion, refs, worktrees = [], staleDays, warnings, generatedAt, referenceBranch = null, integrationRefOf, projectDeclared, declaredRefOf, defaultRemote }) {
   return {
     duplicates: duplicateProblems(index, { currentBranch, companion }),
     stale: staleProblems(index, { currentBranch, refs, staleDays, generatedAt }),
     bypasses: bypassProblems(index, { currentBranch, refs, worktrees }),
     epicPlans: epicChildProblems(index, { currentBranch, planRefOf: epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf, projectDeclared, declaredRefOf }) }),
     staleDays,
-    warnings: plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch, projectDeclared })
-      ? [...warnings, { code: 'no-reference-branch' }]
-      : warnings,
+    warnings: [
+      ...warnings,
+      ...(plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch, projectDeclared }) ? [{ code: 'no-reference-branch' }] : []),
+      ...plansSkippedForWantOfBase(index, { currentBranch, companion, projectDeclared, declaredRefOf }).map((skipped) => epicBaseWarning(skipped, defaultRemote)),
+    ],
   }
+}
+
+// The `epic-base-unavailable` warning of an EPIC whose plan is not read (see plansSkippedForWantOfBase): why
+// its declared base gives no ref, as declaredRefChoice judges it.
+function epicBaseWarning({ epic, declared }, { remote = null, remotes = [] } = {}) {
+  const { key, value } = declared
+  const refusal = remote === null && remotes.length > 0 ? remoteRefusalMessage(remotes, 'default') : null
+  const { reason } = declaredRefChoice({ declared, ref: null, remoteName: remote, refusal })
+  return { code: 'epic-base-unavailable', epic, key, value, reason, remote, ...(reason === 'remote-unchosen' && { remotes }) }
+}
+
+function epicBaseWarningText({ epic, key, value, reason, remote, remotes }) {
+  const declared = { key, value, branch: reason === 'base-invalid' ? null : value }
+  const refusal = reason === 'remote-unchosen' ? remoteRefusalMessage(remotes, 'default') : null
+  return `Attention : plan de ${epic} non vérifié : ${declaredRefChoice({ declared, ref: null, remoteName: remote, refusal }).error}`
 }
 
 // The threshold of the configuration (`staleDays`): { staleDays, warnings }. Absent: the default;
@@ -294,6 +313,7 @@ export const PROBLEMS_WARNING_TEXTS = {
   'invalid-history-days': (warning) => `Attention : historyDays ${JSON.stringify(warning.value)} ignoré : un entier strictement positif est attendu.`,
   'worktree-other-volume': () => 'Attention : un worktree sur un autre volume que la racine du dépôt des documents n’est pas examiné : son débrayage n’est pas signalé.',
   'no-reference-branch': () => 'Attention : branche de référence introuvable : les plans d’EPIC qui s’y lisent ne sont pas vérifiés.',
+  'epic-base-unavailable': epicBaseWarningText,
 }
 
 // The message of a warning of the `problems` section; an unknown code is shown as written.

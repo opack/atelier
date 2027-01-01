@@ -49,7 +49,7 @@ function gate(projectRoot) {
   const decision = decideStop({
     config,
     workItem,
-    unreadable: unreadable ? unreadableText(projectRoot, config, workItem.id, unreadable) : undefined,
+    unreadable: unreadable ? unreadableText(projectRoot, config, workItem.id, unreadable, workItem.spec.data) : undefined,
     bypass: readBypass(projectRoot, branch),
     changedFiles: uncommittedFiles(projectRoot),
     // In a companion the ADRs live in the companion, not in the code repository.

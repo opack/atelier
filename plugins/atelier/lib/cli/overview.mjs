@@ -17,7 +17,9 @@ import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { clearBaseRefCache, currentBranch } from './identifiers.mjs'
 import { defaultBranchRemote, fetchRemote } from './remote.mjs'
 import { readProjectRefs, readWorkItemIndex } from './relations.mjs'
-import { readyOfIndex } from './ready.mjs'
+import { declaredResolver, deliveryRefs, readyOfIndex } from './ready.mjs'
+import { projectDeclaredBase } from './integration.mjs'
+import { parentsOf, parseRelations } from '../relations.mjs'
 import { problemsInputs, referenceFromRefs } from './problems.mjs'
 import { historyInputs } from './history.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
@@ -33,6 +35,18 @@ const referenceRevision = ({ referenceBranch, branch, fullRefs }) => (referenceB
 function fullRefOf(branchRefs, name) {
   const found = branchRefs.find(({ branch }) => branch === name)
   return found && `refs/${found.local ? 'heads' : 'remotes'}/${found.branch}`
+}
+
+// Where the code of a work item of a companion is proven delivered: the full ref, in the project, of the branch
+// where it is delivered (see deliveryRefs), `defaultRef` without a declared base, null when that base is gone.
+function proofRefs(projectRoot, config, index, branchRefs, defaultRef) {
+  const declaredNameOf = declaredResolver(projectRoot, new Set(branchRefs.map(({ branch }) => branch)), null)
+  const deliveryRefOf = deliveryRefs(index, {
+    projectDeclared: projectDeclaredBase(config),
+    defaultRef,
+    declaredRefOf: (declared) => fullRefOf(branchRefs, declaredNameOf(declared)) ?? null,
+  })
+  return ({ id, data }) => deliveryRefOf({ parent: parentsOf(index, id, parseRelations(data).parent)[0] ?? null, header: data })
 }
 
 // Reports of the work items done in the reference branch: Map id → text, read in one batch in the
@@ -117,7 +131,7 @@ export async function commandOverview(argumentList) {
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   // One construction of the index, shared by all the sections.
   const { index, refs, fullRefs, branchRefs, symrefs } = readWorkItemIndex(projectRoot, config, branch)
-  const { report, states, referenceBranch, integrationOf } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const { report, states, referenceBranch, deliveryRefOf, integrationOf } = readyOfIndex(projectRoot, config, branch, index, refs)
   const versions = shownVersions(index, branch)
   // In a companion, the index reads the refs of the companion: those of the project, and its own default
   // branch, attach the bypasses of the history.
@@ -125,11 +139,11 @@ export async function commandOverview(argumentList) {
   const projectBranches = project
     ? { refs: project.branchRefs, referenceBranch: referenceFromRefs(projectRoot, project.branchRefs, project.symrefs) }
     : { refs: branchRefs, referenceBranch }
-  // In a companion, git is asked whether the code of the done work items reached the reference branch. The
+  // In a companion, git is asked whether the code of the done work items reached the branch where each is delivered. The
   // remote is asked for the commits that the clone lacks only when the fetch above reached it.
   const proofs = project
     ? deliveryProofs(projectRoot, versions, {
-      referenceRef: fullRefOf(project.branchRefs, projectBranches.referenceBranch),
+      referenceRefOf: proofRefs(projectRoot, config, index, project.branchRefs, fullRefOf(project.branchRefs, projectBranches.referenceBranch)),
       remote: fetched.outcome === 'done' ? defaultBranchRemote(projectRoot).remote : null,
     })
     : new Map()
@@ -142,6 +156,7 @@ export async function commandOverview(argumentList) {
     ready: report,
     states,
     referenceBranch,
+    deliveryRefOf,
     fetch: fetched,
     reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),
     documents: readDocuments(projectRoot, config, index),

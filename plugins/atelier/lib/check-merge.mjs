@@ -3,7 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
-import { headerProblemMessage, unknownKeyProblem } from './header.mjs'
+import { headerProblemMessage, unknownKeyMessages, unknownKeyProblem } from './header.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
 import { epicDeliveryProblem, hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 
@@ -31,10 +31,13 @@ function unreadableSpecRefusal(workItems) {
   const problems = workItems
     .filter(({ specChanged }) => specChanged)
     .flatMap(({ data, specFile }) => {
-      const problem = unknownKeyProblem(data) ?? epicDeliveryProblem(data)
-      return problem ? [headerProblemMessage(specFile, problem)] : []
+      if (unknownKeyProblem(data)) {
+        return unknownKeyMessages(specFile, data)
+      }
+      const problem = epicDeliveryProblem(data)
+      return problem ? [`${headerProblemMessage(specFile, problem)} Corrige-la à la main.`] : []
     })
-  return problems.length ? `Fusion refusée : la PR porte du code et modifie une spec illisible. ${problems.join(' ')} Corrige-la à la main avant de fusionner.` : null
+  return problems.length ? `Fusion refusée : la PR porte du code et modifie une spec illisible. ${problems.join(' ')} Puis relance la fusion.` : null
 }
 
 // Why the pull request cannot be merged, or null. `codeFiles` are the code files of its net diff,
