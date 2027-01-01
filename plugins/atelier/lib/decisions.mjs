@@ -73,7 +73,8 @@ function contestsOf(reviewText, vocabulary = VOCABULARY) {
 
 // ---------- Dossier ----------
 
-// An HTML comment or a code block never closed hides what may be decisions.
+// An HTML comment or a code block never closed hides what may be decisions. In plan.md, it makes the
+// plan unreadable, which is refused before any dossier.
 function hiddenRecords(name, text) {
   const problems = unclosedBlockProblems(text ?? '', `la fin de ${name}`)
   const last = rawLines(text).findLastIndex((line) => line.trim()) + 1
@@ -91,14 +92,13 @@ export function decisionRecords({ reviewText, decisionsText, signedDecisionsText
   const unmarked = unmarkedProblem(vocabulary)
   // A record whose only fault is to lack the marker is taken for a decision of the user.
   const onlyLacksMarker = ({ problems }) => problems.length === 1 && problems[0] === unmarked
-  const of = (file, text, records) => [...hiddenRecords(file, text), ...records]
-    .map((record) => ({ ...record, file, forUser: !onlyLacksMarker(record) }))
+  const of = (file, records) => records.map((record) => ({ ...record, file, forUser: !onlyLacksMarker(record) }))
   const records = [
-    ...of(FIXED_NAMES.review, reviewText, reviewRecords(reviewText, vocabulary)),
-    ...of(FIXED_NAMES.decisions, decisionsText, journal.records),
+    ...of(FIXED_NAMES.review, [...hiddenRecords(FIXED_NAMES.review, reviewText), ...reviewRecords(reviewText, vocabulary)]),
+    ...of(FIXED_NAMES.decisions, [...hiddenRecords(FIXED_NAMES.decisions, decisionsText), ...journal.records]),
     ...frozenTests,
     ...slices,
-    ...of(proofs.file, proofs.text, uncitedProofRecords(proofs, decisionsText, vocabulary)),
+    ...of(proofs.file, uncitedProofRecords(proofs, decisionsText, vocabulary)),
   ]
   const contestedBy = contestsOf(reviewText, vocabulary)
   return {

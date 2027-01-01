@@ -3,7 +3,7 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { parseFrontMatter, setFrontMatterValues } from '../lib/common.mjs'
-import { atelierRun, commit, commitFiles, git, headOf, makeRepository, planOf, pointTo, specData, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commit, commitFiles, git, headOf, makeRepository, planOf, pointTo, slicesSection, specData, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, commitInCompanion, companionRepository, configDirectory, hookIn, inClient, onBranch, PLACES, seed, statusOf, writeRegistry } from './helpers-companion.mjs'
 
 // The review of a work item in a companion (FEAT-52, slice 6): `set-reviewed` records the commit of
@@ -137,8 +137,8 @@ function closeRefused(project, configDir) {
 describe('review in a companion: reviewed commits and staleness', () => {
   it('la validation d’une tranche intermédiaire n’écrit ni reviewed_commit ni reviewed_companion_commit [FEAT-52 AC-15]', () => {
     const { configDir, companion, project } = reviewableClient()
-    const plan = '# Plan : FEAT-3\n\n## Tranches\n1. Connexion — AC couverts : AC-1 — TDD : non — Supervision : full\n2. Déconnexion — AC couverts : AC-2 — TDD : non — Supervision : full\n'
-    writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-3'), 'plan.md'), plan)
+    const section = slicesSection([{ title: 'Connexion', criteria: ['AC-1'], tdd: 'no' }, { title: 'Déconnexion', criteria: ['AC-2'], tdd: 'no' }])
+    writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-3'), 'plan.md'), `# Plan : FEAT-3\n\n${section}`)
     writeReview(companion, 'FEAT-3', ['tranche 1'], [headOf(project)])
     setCompanionHeader(companion, { slice: '1', slice_base: git(project, 'rev-parse', 'HEAD~1').trim() })
     const run = inClient(project, configDir, 'set-reviewed')
@@ -192,7 +192,7 @@ describe('the files of a companion inside the project are not code', () => {
     for (const place of PLACES) {
       const { configDir, companion, project } = onBranch(place)
       const relations = { slice: '2', slice_base: headOf(project), slice_tdd: 'no', branch: 'feature/login' }
-      seed(companion, { id: 'FEAT-1', tdd: 'no', relations, files: { 'plan.md': planOf([1, 2]) } })
+      seed(companion, { id: 'FEAT-1', tdd: 'no', relations, files: { 'plan.md': planOf([1, 2], { tdd: 'no' }) } })
       commitInCompanion(companion)
       const empty = inClient(project, configDir, 'set-reviewed')
       assert.equal(empty.status, 2, `${place} : ${empty.output}`)

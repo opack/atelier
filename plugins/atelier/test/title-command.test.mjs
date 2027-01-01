@@ -9,6 +9,8 @@ import {
 } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, configDirectory, writeRegistry } from './helpers-companion.mjs'
 import { epicPlanIn } from './helpers-language.mjs'
+import { threeSlices } from './helpers.mjs'
+import { withUnknownField, writePlan } from './helpers-plan-unreadable.mjs'
 
 // `atelier title`: the title of the active work item, rendered with the format of the option or of the argument.
 
@@ -276,6 +278,12 @@ describe('title of a work item that cannot be read', () => {
       const label = JSON.stringify(values)
       assert.equal(titleOk(childWith('FEAT-20', values), {}, PLACEHOLDERS), 'id=FEAT-20;title=Essai FEAT-20;epic=55;lot=1;slice=;slices=', label)
     }
+  })
+
+  it('un chantier actif dont le plan est illisible garde son identifiant, son titre et son EPIC, sans tranche [FEAT-134 AC-7]', () => {
+    const directory = childOfLots(['FEAT-20'])
+    writePlan(directory, 'FEAT-20', withUnknownField(threeSlices))
+    assert.equal(titleOk(directory, {}, PLACEHOLDERS), 'id=FEAT-20;title=Essai FEAT-20;epic=55;lot=1;slice=;slices=')
   })
 
   it('un EPIC parent illisible laisse {lot} vide, le reste du titre se lit [FEAT-62 AC-4]', () => {

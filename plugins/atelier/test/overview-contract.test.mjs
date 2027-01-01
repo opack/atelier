@@ -194,7 +194,7 @@ describe('codes declared in the contract of atelier overview --json', () => {
     const text = readFileSync(typesPath, 'utf8')
     const codesOf = (type, key) => [...(declarationOf(text, type).match(new RegExp(`^ {2}${key}: (.*)$`, 'm'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])
     assert.deepEqual(codesOf('OverviewWorkItem', 'step').sort(), [
-      'abandoned', 'build', 'done', 'draft', 'epic-abandon', 'epic-children', 'epic-close', 'plan', 'reviewed', 'tests', 'unreadable', 'work-item-review',
+      'abandoned', 'build', 'done', 'draft', 'epic-abandon', 'epic-children', 'epic-close', 'plan', 'plan-unreadable', 'reviewed', 'tests', 'unreadable', 'work-item-review',
     ])
     assert.deepEqual(codesOf('OverviewUnreadable', 'key').sort(), ['language', 'slice'])
   })

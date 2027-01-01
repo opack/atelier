@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, git, makeSlicedRepository, planNotAccepted, planOf, specData, specFileText, tracedSlice, workItemDirectoryOf, writeReview } from './helpers.mjs'
+import { atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, git, makeSlicedRepository, planNotAccepted, planOf, slicesSection, specData, specFileText, tracedSlice, workItemDirectoryOf, writeReview } from './helpers.mjs'
 import { frenchToEnglishTerms, wholeTerm } from './helpers-language.mjs'
 import { entriesOfToday } from './helpers-move.mjs'
 
@@ -13,7 +13,7 @@ import { entriesOfToday } from './helpers-move.mjs'
 // work item.
 
 const ID = 'FEAT-20'
-const planOfLevels = (...levels) => `# Plan : ${ID}\n\n## Tranches\n${levels.map((level, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-${index + 1} — TDD : oui — Supervision : ${level}\n`).join('')}`
+const planOfLevels = (...levels) => `# Plan : ${ID}\n\n${slicesSection(levels.map((supervision, index) => ({ criteria: [`AC-${index + 1}`], supervision })))}`
 
 const documentOf = (directory, name) => {
   const path = join(workItemDirectoryOf(directory, ID), name)
@@ -76,7 +76,7 @@ describe('atelier set-supervision in a slice', () => {
   })
 
   it('écrit son entrée dans la langue du chantier [FEAT-147 AC-9]', () => {
-    const plan = `# Plan : ${ID}\n\n## Slices\n1. One — ACs covered : AC-1 — TDD : yes — Supervision : full\n2. Two — ACs covered : AC-2 — TDD : yes — Supervision : full\n`
+    const plan = `# Plan : ${ID}\n\n${slicesSection([{ criteria: ['AC-1'] }, { criteria: ['AC-2'] }], { language: 'en' })}`
     const { directory } = atSliceTwo({ plan, header: { language: 'en' } })
     atelierOk(directory, 'set-supervision', 'light', 'texts only')
     const [entry = '', ...others] = entriesOf(directory)

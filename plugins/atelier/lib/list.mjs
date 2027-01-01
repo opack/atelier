@@ -51,6 +51,10 @@ function stepOf(version, versions) {
   if (needsPlan(workItem)) {
     return { step: 'plan', stepLabel: NOT_STARTED_LABELS.plan }
   }
+  // Only an accepted plan stops a work item: before, it is still to be written.
+  if (version.planUnreadable) {
+    return { step: 'plan-unreadable', stepLabel: 'plan illisible' }
+  }
   if (type === 'EPIC') {
     return epicStep(version, versions)
   }

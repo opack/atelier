@@ -95,14 +95,19 @@ const FRENCH = {
     none: '—',
   },
   plan: {
-    // Separators of the segments of a slice entry (criteria, TDD, supervision), surrounded by spaces.
-    segmentSeparators: ['—', '–'],
+    // Header of the table of configuration of a slice.
+    columns: { field: 'Champ', value: 'Valeur', detail: 'Détail' },
     coverage: 'AC couverts',
     tdd: 'TDD',
     yes: 'oui',
     no: 'non',
+    deliverable: 'Livrable',
+    noCode: 'sans code',
     supervision: 'Supervision',
-    noCode: 'sans livrable de code',
+    // « Agent `name` »: the field that sets the model and the effort of a subagent.
+    agent: 'Agent',
+    // Title of the subsection that configures the review of the whole work item.
+    workItemReview: 'Revue du chantier',
   },
   review: {
     // First word of the title of a review section in review.md (`## Revue N : <scope> : <date>`).
@@ -270,13 +275,19 @@ const ENGLISH = {
     none: '—',
   },
   plan: {
-    segmentSeparators: ['—', '–'],
+    // Header of the table of configuration of a slice.
+    columns: { field: 'Field', value: 'Value', detail: 'Detail' },
     coverage: 'ACs covered',
     tdd: 'TDD',
     yes: 'yes',
     no: 'no',
+    deliverable: 'Deliverable',
+    noCode: 'no code',
     supervision: 'Supervision',
-    noCode: 'no code deliverable',
+    // « Agent `name` »: the field that sets the model and the effort of a subagent.
+    agent: 'Agent',
+    // Title of the subsection that configures the review of the whole work item.
+    workItemReview: 'Review of the work item',
   },
   review: {
     heading: 'Review',

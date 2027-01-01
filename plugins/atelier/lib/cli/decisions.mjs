@@ -16,7 +16,7 @@ import { supervisionInForce } from '../supervision.mjs'
 import { catFileBatch, committedFileText, findProjectRoot, git, gitObjectExists, requireConfig, workItemFilePath } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
-import { requireWorkItemVocabulary } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { testChangesBetween } from './tdd.mjs'
 
@@ -135,6 +135,7 @@ export function commandDecisions(options) {
   if (specStatus(workItem.spec) === 'draft' || !data.signed_at) {
     refuse(`la spec de ${workItem.id} n’est pas signée.`)
   }
+  requireReadablePlan(projectRoot, config, workItem)
   // The documents live in the companion repository in companion mode.
   const root = atelierRootOf(projectRoot, config)
   const pathOf = (name) => workItemFilePath(root, workItem, name)

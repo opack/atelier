@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { planProblems, planSlices } from '../lib/slices.mjs'
 import { checkSpec } from '../lib/spec.mjs'
+import { slicesSection } from './helpers.mjs'
 
 // Acceptance criteria are written AC-n.
 
@@ -10,11 +11,11 @@ function workItemOf(body, planText) {
   return { id: 'FIX-40', spec: { data: { status: 'signed', type: 'FIX' }, body }, plan: planText }
 }
 
-const planOf = (...entries) => `# Plan : FIX-40\n\n## Tranches\n${entries.join('\n')}\n`
+const planOf = (...slices) => `# Plan : FIX-40\n\n${slicesSection(slices)}`
 
 // The criteria of the spec covered by no slice: planProblems names each of them.
 function uncoveredCriteria(body) {
-  const problems = planProblems(workItemOf(body, planOf('1. Rien — TDD : non — Supervision : full')))
+  const problems = planProblems(workItemOf(body, planOf({ tdd: 'no' })))
   return problems.filter((problem) => /aucune tranche/.test(problem)).map((problem) => problem.match(/^\S+/)[0])
 }
 
@@ -42,8 +43,8 @@ describe('section obligatoire de critères dans check-spec', () => {
 })
 
 describe('couverture d’une tranche du plan', () => {
-  it('le segment « AC couverts » donne les critères de la tranche [TEC-37 AC-3]', () => {
-    assert.deepEqual(planSlices(planOf('1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui — Supervision : full')), [
+  it('le champ « AC couverts » donne les critères de la tranche [TEC-37 AC-3]', () => {
+    assert.deepEqual(planSlices(planOf({ criteria: ['AC-1', 'AC-2'] })), [
       { number: 1, criteria: ['AC-1', 'AC-2'], tdd: 'yes', supervision: 'full' },
     ])
   })

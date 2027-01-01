@@ -69,6 +69,11 @@ export function visibleLines(text) {
   return scanVisibleLines(text).lines
 }
 
+// The numbers (from 1) of the lines that `visibleLines` blanks as part of an HTML comment block.
+export function commentLineNumbers(text) {
+  return scanVisibleLines(text).commentLines
+}
+
 // Whether the text ends inside an HTML comment block that is never closed (which hides what follows).
 export function hasUnclosedComment(text) {
   return scanVisibleLines(text).unclosedComment
@@ -95,8 +100,10 @@ export function unclosedBlockProblems(text, hidden) {
 function scanVisibleLines(text) {
   let fence = null
   let comment = false
-  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line) => {
+  const commentLines = new Set()
+  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line, index) => {
     if (comment) {
+      commentLines.add(index + 1)
       comment = !line.includes('-->')
       return ''
     }
@@ -113,12 +120,13 @@ function scanVisibleLines(text) {
     }
     const open = /^ {0,3}<!--/.exec(line)
     if (open) {
+      commentLines.add(index + 1)
       comment = !line.slice(open[0].length).includes('-->')
       return ''
     }
     return line
   })
-  return { lines, unclosedComment: comment, unclosedFence: fence !== null }
+  return { lines, commentLines, unclosedComment: comment, unclosedFence: fence !== null }
 }
 
 // ---------- Front matter ----------

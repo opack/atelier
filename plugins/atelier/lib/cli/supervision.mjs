@@ -7,7 +7,7 @@ import { conductChangeRefusal, supervisionEntryTitle, SUPERVISION_LEVELS } from 
 import { findProjectRoot, requireConfig, today } from './common.mjs'
 import { addConductEntry } from './decisions-log.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { requireWorkItemVocabulary } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { shownScope } from './slices.mjs'
 import { updateSpec } from './spec.mjs'
 
@@ -20,6 +20,7 @@ export function commandSetSupervision([level, ...reasonWords]) {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const refusal = conductChangeRefusal(workItem)
   if (refusal) {
     console.error(`Supervision refusée : ${refusal}`)

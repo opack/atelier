@@ -2,10 +2,12 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, parseFrontMatter, FIXED_NAMES } from './common.mjs'
-import { criterionIds, listedCriteria } from './criteria.mjs'
+import { listedCriteria } from './criteria.mjs'
+import { isEpicHeader } from './integration.mjs'
 import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
+import { noSliceProblem, planForm, tddDeclaration } from './slices-plan.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
-import { strictestLevel, SUPERVISION_LEVELS } from './supervision.mjs'
+import { strictestLevel } from './supervision.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 export { commitsWithFilesOfLog, deliveredFiles, sliceDocumentFiles, withoutAtelierWrites } from './slices-delivered.mjs'
@@ -38,27 +40,14 @@ export function headerProblemMessage(origin, { key, value }) {
 
 // ---------- Slices ----------
 
-// What is read with a vocabulary in a plan and in the amendments of a spec:
-// - `slicesHeading`: the heading of the slices section of a plan;
-// - `segmentSeparator`: the separator of the segments of a slice entry;
-// - `coverageSegment`, `tddSegment`, `supervisionSegment`: the prefixes of its segments; spaces inside the
-//   coverage label match any whitespace run; no `\b` after the TDD keyword, which may end with an
-//   accented letter;
-// - `noCodeSegment`: the no-code segment closing a slice entry;
+// What is read with a vocabulary in the amendments of a spec:
 // - `reopeningEntry`: the start of an amendment entry recording a reopening or a refreeze of the tests;
 // - `unattendedEntry`: the entries that do not make a slice resumed: a refreeze, and a reopening marked
 //   as decided by the AI.
 // The space before a colon is optional when reading.
 const termsOf = perVocabulary((vocabulary) => {
-  const { plan, amendmentEntries: entries } = vocabulary
-  const separators = plan.segmentSeparators.map(escapeRegExp).join('|')
+  const { amendmentEntries: entries } = vocabulary
   return {
-    slicesHeading: new RegExp(`^##\\s+${escapeRegExp(vocabulary.slices)}\\s*$`),
-    segmentSeparator: new RegExp(`\\s+(?:${separators})\\s+`),
-    coverageSegment: new RegExp(`^${escapeRegExp(plan.coverage).replace(/ +/g, '\\s+')}\\s*:`, 'i'),
-    tddSegment: new RegExp(`^${escapeRegExp(plan.tdd)}\\s*:\\s*(${escapeRegExp(plan.yes)}|${escapeRegExp(plan.no)})(?![\\p{L}\\p{M}\\p{N}_])`, 'iu'),
-    supervisionSegment: new RegExp(`^${escapeRegExp(plan.supervision)}\\s*:\\s*(.*)$`, 'i'),
-    noCodeSegment: new RegExp(`\\s(?:${separators})\\s+${escapeRegExp(plan.noCode).replace(/ +/g, '\\s+')}\\s*$`, 'i'),
     reopeningEntry: new RegExp(`^(${escapeRegExp(entries.reopened)}|${escapeRegExp(entries.refrozen)})`),
     unattendedEntry: new RegExp(
       `^(${escapeRegExp(entries.refrozen)}\\s?: |${escapeRegExp(entries.reopened)} \\(${escapeRegExp(entries.leftFreeze)}\\s?: [^)]*\\) \\(${escapeRegExp(entries.aiMarker)}\\)\\s?: )`,
@@ -66,79 +55,21 @@ const termsOf = perVocabulary((vocabulary) => {
   }
 })
 
-// The line that opens the slices section of a plan.
-export const slicesHeadingOf = (vocabulary = VOCABULARY) => termsOf(vocabulary).slicesHeading
-
-// Entries of a plan: the first-level numbered lines of its slices section (HTML comments
-// and indented sub-lists ignored), in order, as { number, text }.
-function sliceEntries(planText, vocabulary) {
-  const { slicesHeading } = termsOf(vocabulary)
-  const lines = (planText ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n')
-  const start = lines.findIndex((line) => slicesHeading.test(line))
-  if (start < 0) {
-    return []
-  }
-  const entries = []
-  for (const line of lines.slice(start + 1)) {
-    if (/^#{1,2}\s/.test(line)) {
-      break
-    }
-    const match = /^(\d+)\.\s(.*)$/.exec(line)
-    if (match) {
-      entries.push({ number: Number(match[1]), text: match[2] })
-    }
-  }
-  return entries
-}
-
-// Slices of a plan: the first-level numbered entries of its slices section (HTML comments and
-// indented sub-lists ignored), in order. Each slice gives its number, the AC listed in its coverage
-// segment (any suffix after an identifier ignored), its declared TDD ('yes' | 'no') and its declared
-// supervision level; null for the TDD or the level the entry does not declare.
+// Slices of a plan (see planForm), in order: their number, the AC they cover, their declared TDD ('yes' |
+// 'no') and their declared supervision level; null for the TDD or the level the plan does not declare.
 export function planSlices(planText, vocabulary = VOCABULARY) {
-  return sliceEntries(planText, vocabulary).map(({ number, text }) => ({ number, ...sliceAttributes(text, vocabulary) }))
+  return planForm(planText, vocabulary).slices.map(({ number, criteria, tdd, supervision }) => ({ number, criteria, tdd, supervision }))
 }
 
-// Whether the entry of slice `number` ends with the no-code segment (any segment separator of the
-// vocabulary, case ignored): the slice delivers documents of the work item's folder only. Words in
-// the title do not count, the segment must close the line.
+// Whether the plan declares slice `number` without code: the slice delivers documents of the work
+// item's folder only.
 export function sliceDeclaredNoCode(planText, number, vocabulary = VOCABULARY) {
   return noCodeSlices(planText, vocabulary).includes(number)
 }
 
-// Slice numbers declared without code deliverable, in plan order.
+// Slice numbers declared without code, in plan order.
 export function noCodeSlices(planText, vocabulary = VOCABULARY) {
-  const { noCodeSegment } = termsOf(vocabulary)
-  return sliceEntries(planText, vocabulary).filter((entry) => noCodeSegment.test(` ${entry.text}`)).map((entry) => entry.number)
-}
-
-// Criteria, TDD and supervision of one slice entry, read from its « — » (or « – ») separated segments:
-// identifiers normalised to upper case, any text after the TDD keyword ignored.
-function sliceAttributes(text, vocabulary) {
-  const { segmentSeparator, coverageSegment, tddSegment, supervisionSegment } = termsOf(vocabulary)
-  const segments = text.split(segmentSeparator)
-  const coverage = segments.find((segment) => coverageSegment.test(segment.trim()))
-  const criteria = [...new Set(criterionIds(coverage))]
-  const declared = segments
-    .map((segment) => tddSegment.exec(segment.trim()))
-    .find(Boolean)
-  const tdd = declared ? (declared[1].toLowerCase() === vocabulary.plan.yes.toLowerCase() ? 'yes' : 'no') : null
-  return { criteria, tdd, supervision: declaredLevel(segments, supervisionSegment) }
-}
-
-// A level, exactly as written in SUPERVISION_LEVELS, alone or followed by a reason in parentheses. The
-// closing one is not required: a dash inside the reason ends the segment before it.
-const LEVEL_WITH_REASON = new RegExp(`^(${SUPERVISION_LEVELS.join('|')})(?:\\s*\\(.*)?$`)
-
-// The level of the only supervision segment of an entry; null without one, with several or with another value.
-function declaredLevel(segments, supervisionSegment) {
-  const values = segments
-    .map((segment) => supervisionSegment.exec(segment.trim())?.[1])
-    .filter((value) => value !== undefined)
-  if (values.length !== 1) {
-    return null
-  }
-  return LEVEL_WITH_REASON.exec(values[0])?.[1] ?? null
+  return planForm(planText, vocabulary).slices.filter((slice) => slice.noCode).map((slice) => slice.number)
 }
 
 // The strictest of the levels declared by `slices` (see planSlices), null without any.
@@ -168,46 +99,50 @@ export function sliceCriteria(workItem) {
   return specCriteria(workItem.spec.body)
 }
 
+// The choice of the plan for `agent` where the work item stands, the slice in progress or the review of
+// the whole work item: { model, effort }, null for the one not chosen. Null when the plan chooses nothing
+// for it there and for an EPIC.
+export function planChoiceOf(workItem, agent) {
+  const data = workItem?.spec?.data ?? {}
+  if (isEpicHeader(data)) {
+    return null
+  }
+  const { slice } = sliceState(workItem)
+  const { slices, workItemReview } = planForm(workItem.plan, workItemVocabulary(data))
+  // A work item with a single slice is in slice 1, which sliceState does not number.
+  const agents = slice === WORK_ITEM_REVIEW
+    ? workItemReview.agents
+    : slices.find(({ number }) => number === (slice ?? 1))?.agents
+  return agents?.[agent] ?? null
+}
+
 // Problems of the plan of a work item, read in its language, checked by `atelier check-plan` before
-// the plan is committed: no slice, a gap in the numbering, a slice number used twice, a slice
-// without declared TDD or supervision, a TDD slice without criteria, a criterion of the spec covered by
-// no slice, a criterion cited but absent from the spec. An EPIC is not checked: its lots have no TDD.
+// the plan is committed: those of its form (see planForm), no slice, a TDD slice without criteria
+// or without code, a criterion of the spec covered by no slice, a criterion cited but absent from
+// the spec, and the review choices that would never apply. An EPIC is not checked: its lots have no TDD.
 export function planProblems(workItem) {
-  if ((workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
+  const data = workItem?.spec?.data ?? {}
+  if ((data.type ?? '').toUpperCase() === 'EPIC') {
     return []
   }
-  const vocabulary = workItemVocabulary(workItem?.spec?.data ?? {})
+  const vocabulary = workItemVocabulary(data)
   const { plan } = vocabulary
-  const [tddYes, tddNo] = [`${plan.tdd} : ${plan.yes}`, `${plan.tdd} : ${plan.no}`]
-  const slices = planSlices(workItem?.plan, vocabulary)
+  const [tddYes, tddNo] = [tddDeclaration(vocabulary, 'yes'), tddDeclaration(vocabulary, 'no')]
+  const noCodeDeclaration = `${plan.deliverable} : ${plan.noCode}`
+  const form = planForm(workItem?.plan, vocabulary)
+  const { slices } = form
   const specIds = specCriteria(workItem?.spec?.body)
-  const problems = []
-  if (!slices.length) {
-    problems.push(`Aucune tranche : la section « ## ${vocabulary.slices} » du plan doit numéroter ses tranches (1., 2., …).`)
+  const problems = [...form.problems]
+  // A plan without the slices section has a readable form: it still lacks its slices.
+  if (!form.hasSlicesSection) {
+    problems.push(noSliceProblem(vocabulary))
   }
-  const numbers = [...new Set(slices.map((slice) => slice.number))].sort((a, b) => a - b)
-  const missing = numbers.length ? Array.from({ length: numbers.at(-1) }, (_, index) => index + 1).filter((number) => !numbers.includes(number)) : []
-  if (missing.length) {
-    problems.push(`Numérotation des tranches trouée : ${missing.map((number) => `tranche ${number}`).join(', ')} absente(s) du plan.`)
-  }
-  const noCode = noCodeSlices(workItem?.plan, vocabulary)
-  const seen = new Set()
-  const admittedLevels = SUPERVISION_LEVELS.map((level) => `« ${plan.supervision} : ${level} »`).join(', ')
-  for (const { number, criteria, tdd, supervision } of slices) {
-    if (seen.has(number)) {
-      problems.push(`Tranche ${number} : numéro en double dans le plan.`)
+  for (const { number, criteria, tdd, noCode } of slices) {
+    if (tdd === 'yes' && noCode) {
+      problems.push(`Tranche ${number} : « ${tddYes} » incompatible avec « ${noCodeDeclaration} » ; une tranche sans code se déclare « ${tddNo} ».`)
     }
-    seen.add(number)
-    if (tdd === 'yes' && noCode.includes(number)) {
-      problems.push(`Tranche ${number} : « ${tddYes} » incompatible avec « ${plan.noCode} » ; une tranche sans code se déclare « ${tddNo} ».`)
-    }
-    if (tdd === null) {
-      problems.push(`Tranche ${number} : TDD non déclaré (« ${tddYes} » ou « ${tddNo} »).`)
-    } else if (tdd === 'yes' && !criteria.length) {
+    if (tdd === 'yes' && !criteria.length) {
       problems.push(`Tranche ${number} : « ${tddYes} » sans AC couvert ; une tranche qui n’a rien à tester se déclare « ${tddNo} ».`)
-    }
-    if (supervision === null) {
-      problems.push(`Tranche ${number} : supervision non déclarée, répétée ou invalide (un seul segment parmi ${admittedLevels}, suivi au besoin d’une raison entre parenthèses).`)
     }
     for (const id of criteria.filter((criterion) => !specIds.includes(criterion))) {
       problems.push(`${id} : cité par la tranche ${number}, absent de la spec.`)
@@ -215,9 +150,17 @@ export function planProblems(workItem) {
   }
   const covered = new Set(slices.flatMap((slice) => slice.criteria))
   for (const id of specIds.filter((criterion) => !covered.has(criterion))) {
-    problems.push(`${id} : couvert par aucune tranche (segment à écrire : « ${plan.coverage} : ${id} »).`)
+    problems.push(`${id} : couvert par aucune tranche (champ à compléter : « ${plan.coverage} »).`)
   }
-  return problems
+  return [...problems, ...unusedReviewProblems(form, vocabulary)]
+}
+
+// A review of the work item apart from that of its only slice would never apply.
+function unusedReviewProblems({ slices, workItemReview }, { plan }) {
+  if (!workItemReview.declared || slices.length !== 1) {
+    return []
+  }
+  return [`${plan.workItemReview} : le plan a une seule tranche, dont la revue est celle du chantier ; retire la sous-section.`]
 }
 
 // Number of slices of a plan: the highest slice number read by planSlices; 0 without slices.

@@ -56,7 +56,7 @@ function childOfIntegration(directory) {
   writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
   commitAll(directory, 'docs(work-items): [EPIC-1] spec')
   git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
-  writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': planOf([1, 2]) } })
+  writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': planOf([1, 2], { tdd: 'no' }) } })
   commitAll(directory, 'docs(work-items): [FEAT-2] spec')
   pointTo(directory, 'FEAT-2')
 }

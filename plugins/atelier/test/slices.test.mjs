@@ -8,7 +8,7 @@ import { setFrontMatterValues } from '../lib/common.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, GIT_ENV, writeRegistry } from './helpers-companion.mjs'
 
 describe('plan and current slice', () => {
-  it('compte les entrées numérotées de premier niveau de « Tranches » (sous-listes, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
+  it('compte les sous-sections numérotées de « Tranches » (texte libre, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
     assert.equal(planSliceCount(threeSlices), 3)
     assert.equal(planSliceCount(threeSlices.replace(/\n/g, '\r\n')), 3, 'plan en CRLF')
   })
@@ -143,7 +143,7 @@ describe('start of the slice for the resumed slice (OD8, OD9)', () => {
   it('en compagnon, le début de la tranche est le commit du compagnon qui a écrit slice_base : faux sans entrée, vrai après un amendement [FEAT-77 AC-12]', () => {
     const configDir = configDirectory()
     const companion = companionRepository([], { branchFormat: null })
-    writeWorkItem(companion, { id: 'FEAT-21', tdd: 'no', files: { 'plan.md': threeSlices } })
+    writeWorkItem(companion, { id: 'FEAT-21', tdd: 'no', files: { 'plan.md': planOf([1, 2, 3], { tdd: 'no' }) } })
     git(companion, 'add', '-A')
     commit(companion, 'docs(work-items): [FEAT-21] spec')
     const client = clientWithDecoys()

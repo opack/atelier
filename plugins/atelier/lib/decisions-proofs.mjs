@@ -47,11 +47,11 @@ function proofItems(text, vocabulary = VOCABULARY) {
   return items
 }
 
-// The one-off proofs of a work item, each with the `item` that names it, and the plan that holds them.
+// The one-off proofs of a work item, each with the `item` that names it, and the file that holds them.
 export function oneOffProofs(planText, vocabulary = VOCABULARY) {
   const named = proofItems(planText, vocabulary).flatMap((item) => proofsNamedIn(item.text).map((proof) => ({ ...proof, item })))
   const byFileAndName = new Map(named.map((proof) => [`${proof.file}${SEPARATOR}${proof.name}`, proof]))
-  return { file: FIXED_NAMES.plan, text: planText, proofs: [...byFileAndName.values()] }
+  return { file: FIXED_NAMES.plan, proofs: [...byFileAndName.values()] }
 }
 
 // The records of the proofs that no marked entry of decisions.md cites, removed or not.

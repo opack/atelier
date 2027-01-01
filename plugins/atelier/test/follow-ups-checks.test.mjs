@@ -3,7 +3,7 @@ import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { reportCloseProblems } from '../lib/follow-ups.mjs'
-import { assertLine, atelierRun, commitFiles, headOf, makeSlicedRepository, makeWorkItemsRepository, setHeader, specData, threeSlices, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { assertLine, atelierRun, commitFiles, headOf, makeSlicedRepository, makeWorkItemsRepository, setHeader, specData, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 
 // Checks of the follow-ups: the « Suites » section of a report at close (close-check), and the
 // references <ID>/Fn of rel_origin before signature (check-spec).
@@ -87,7 +87,7 @@ describe('section « Suites » contrôlée à la clôture', () => {
 describe('close-check lit le bilan', () => {
   // Sliced work item at the review of the whole work item, code committed and reviewed: closable.
   function closable() {
-    const directory = makeSlicedRepository({ plan: threeSlices, tdd: 'no' })
+    const directory = makeSlicedRepository({ tdd: 'no' })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
     setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     return { directory, reportPath: join(workItemDirectoryOf(directory, 'FEAT-20'), 'report.md') }
@@ -231,7 +231,7 @@ describe('section « Suites » : lignes qui ne peuvent pas continuer une suite',
 
 describe('message de close-check quand seul le bilan est fautif', () => {
   it('renvoie vers la correction du bilan et close-check, pas vers une revue ; le succès cite le bilan [FEAT-45 AC-7]', () => {
-    const directory = makeSlicedRepository({ plan: threeSlices, tdd: 'no' })
+    const directory = makeSlicedRepository({ tdd: 'no' })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
     setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     const accepted = atelierRun(directory, 'close-check')

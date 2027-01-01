@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { atelierOk, atelierRun, commitFiles, git, headOf, makeRepository, makeSlicedRepository, setHeader, specFileText } from './helpers.mjs'
-import { commitDocuments, decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf, reviewOf } from './helpers-decisions.mjs'
+import { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, referencesOf, reviewOf, withoutTdd } from './helpers-decisions.mjs'
 
 // `atelier decisions [--json]` (FEAT-82): what the AI decided in the user's place, with its order, its
 // text, its empty state and its refusals (exit code 1 without an active work item, 2 for an EPIC or an
@@ -13,7 +13,7 @@ const PROOF = 'preuve ponctuelle `test/old.test.mjs › ancien nom absent`'
 // Decisions of the first and fourth categories; the document of the fourth is committed last.
 function repositoryWithDecisions() {
   const directory = decisionsRepository({
-    drafted: { 'plan.md': `# Plan : FEAT-20\n\n## Tranches\n1. Tout — AC couverts : AC-1 — TDD : oui\n\n## Preuves ponctuelles\n- L’ancien nom a disparu : \`test/old.test.mjs › ancien nom absent\` — écrite en tranche 1, retirée en tranche 1\n` },
+    drafted: { 'plan.md': `${planOfSlices([inTdd])}\n## Preuves ponctuelles\n- L’ancien nom a disparu : \`test/old.test.mjs › ancien nom absent\` — écrite en tranche 1, retirée en tranche 1\n` },
   })
   const review = commitDocuments(directory, 3, {
     'review.md': reviewOf({
@@ -216,20 +216,19 @@ describe('atelier decisions: whether the dossier is to be presented', () => {
   })
 
   it('en light comme en full, pas à présenter quand une tranche sans TDD, dont le plan donne la raison, modifie du code, même si elle retire une ligne d’un test existant [FEAT-147 AC-12]', () => {
-    const planWith = (...tdd) => `# Plan : ${ID}\n\n## Tranches\n${tdd.map((value, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${value} — Supervision : full\n`).join('')}`
     const assertNotPresented = (directory, expected, label) => {
       const { entries, toPresent } = decisionsOf(directory)
       assert.deepEqual(entries.map(({ category, reference, problems }) => ({ category, reference, problems })), expected, label)
       assert.equal(toPresent, false, label)
     }
     for (const level of ['light', 'full']) {
-      const single = atReview(level, { drafted: { 'plan.md': planWith('non (rendu visuel)') } })
+      const single = atReview(level, { drafted: { 'plan.md': planOfSlices([withoutTdd('rendu visuel')]) } })
       setHeader(single, ID, { slice_tdd: 'no' })
       commitFiles(single, { 'src/one.mjs': 'export const one = 1\n' }, 'feat: one')
       assertNotPresented(single, [{ category: 3, reference: 'tranche 1', problems: [] }], `code seul, ${level}`)
 
       // Slice 2 without TDD changes a test of slice 1, then the review of the work item starts.
-      const sliced = atReview(level, { drafted: { 'plan.md': planWith('oui', 'non (rendu visuel)') } })
+      const sliced = atReview(level, { drafted: { 'plan.md': planOfSlices([inTdd, withoutTdd('rendu visuel')]) } })
       commitFiles(sliced, { [TEST]: 'ligne a\nligne b\n' }, 'test: one')
       setHeader(sliced, ID, { slice: '2', slice_base: headOf(sliced), slice_tdd: 'no' })
       commitFiles(sliced, { 'src/two.mjs': 'export const two = 2\n', [TEST]: 'ligne a\n' }, 'feat: two')
@@ -242,7 +241,7 @@ describe('atelier decisions: whether the dossier is to be presented', () => {
   })
 
   it('un TDD ou un niveau changé pendant la tranche n’est à présenter que si l’IA l’a décidé, même quand le plan ne donne pas de raison à la tranche sans TDD [FEAT-147 AC-11, AC-12]', () => {
-    const plan = `# Plan : ${ID}\n\n## Tranches\n1. Tout — AC couverts : AC-1 — TDD : oui — Supervision : full\n`
+    const plan = planOfSlices([inTdd])
     for (const [ai, expected] of [[[], false], [['--ai'], true]]) {
       const directory = atReview('full', { drafted: { 'plan.md': plan } })
       atelierOk(directory, 'set-tdd', ...ai, 'no', 'rendu visuel')
@@ -256,7 +255,7 @@ describe('atelier decisions: whether the dossier is to be presented', () => {
 
   it('en light comme en full, pas à présenter quand une preuve ponctuelle du plan n’est citée par aucune entrée marquée, bien que signalée au dossier [FEAT-147 AC-12]', () => {
     const proof = 'test/old.test.mjs › ancien nom absent'
-    const plan = `# Plan : ${ID}\n\n## Tranches\n1. Tout — AC couverts : AC-1 — TDD : oui — Supervision : full\n\n## Preuves ponctuelles\n- L’ancien nom a disparu : \`${proof}\` — écrite en tranche 1, retirée en tranche 1\n`
+    const plan = `${planOfSlices([inTdd])}\n## Preuves ponctuelles\n- L’ancien nom a disparu : \`${proof}\` — écrite en tranche 1, retirée en tranche 1\n`
     for (const level of ['light', 'full']) {
       const { entries, toPresent } = decisionsOf(atReview(level, { drafted: { 'plan.md': plan } }))
       assert.deepEqual(entries.map(({ category, reference }) => ({ category, reference })), [{ category: 4, reference: proof }], level)
@@ -267,7 +266,7 @@ describe('atelier decisions: whether the dossier is to be presented', () => {
 
   it('en light comme en full, à présenter quand le commit de début ou de fin d’une tranche sans TDD est introuvable, son code modifié étant inconnu [FEAT-147 AC-12]', () => {
     const unknownCommit = '0123456789abcdef0123456789abcdef01234567'
-    const plan = `# Plan : ${ID}\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : oui — Supervision : full\n2. Deux — AC couverts : AC-1 — TDD : non (rendu visuel) — Supervision : full\n`
+    const plan = planOfSlices([inTdd, withoutTdd('rendu visuel')])
     for (const level of ['light', 'full']) {
       for (const [bound, start, end] of [['début', unknownCommit, null], ['fin', null, unknownCommit]]) {
         const label = `${bound} introuvable, ${level}`

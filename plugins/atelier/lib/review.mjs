@@ -61,29 +61,6 @@ export function reviewState(facts) {
   return reviewProblems(facts).length ? 'stale' : 'current'
 }
 
-// Why the plan does not allow to move on from a validated slice review, or null: the next slice must
-// declare a TDD and a level; entering the review of the whole work item, whose level is the strictest
-// of the plan, every slice must declare a level.
-function nextConductRefusal(workItem) {
-  const { model, slice, sliceCount } = sliceState(workItem)
-  if (model !== 'sliced' || slice === WORK_ITEM_REVIEW) {
-    return null
-  }
-  const slices = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data))
-  if (slice < sliceCount) {
-    const next = slices.find((entry) => entry.number === slice + 1)
-    if (next?.tdd && next.supervision) {
-      return null
-    }
-    return `le plan ne déclare pas un TDD et une supervision valides pour la tranche ${slice + 1}. Corrige le plan, puis relance atelier check-plan.`
-  }
-  const faulty = slices.filter((entry) => !entry.supervision).map((entry) => `tranche ${entry.number}`)
-  if (!faulty.length) {
-    return null
-  }
-  return `le plan ne déclare pas une supervision valide pour la ${faulty.join(', la ')}. Corrige le plan, puis relance atelier check-plan.`
-}
-
 // Why `atelier set-reviewed` is refused, or null. `context` = { workItem, uncommittedCode (code
 // files changed and not committed), specUncommitted, changedTests (frozen tests changed since
 // tests_commit) }. The points of `workItem.reviewText` (working copy of review.md) must all be treated.
@@ -128,7 +105,7 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   if (sliceDeliveredFiles && !sliceDeliveredFiles.length) {
     const tests = testDriven ? ' Les tests ne comptent pas.' : ''
     if (declaredNoCode) {
-      return `tranche vide : la tranche est déclarée « ${vocabulary.plan.noCode} », mais aucun document du dossier du chantier (hors ${FIXED_NAMES.spec} et ${FIXED_NAMES.review}) n’a été commité depuis le début de la tranche dans un commit qui ne touche ni l’un ni l’autre. Commite le livrable de la tranche avant de la faire valider.`
+      return `tranche vide : la tranche est déclarée « ${vocabulary.plan.deliverable} : ${vocabulary.plan.noCode} », mais aucun document du dossier du chantier (hors ${FIXED_NAMES.spec} et ${FIXED_NAMES.review}) n’a été commité depuis le début de la tranche dans un commit qui ne touche ni l’un ni l’autre. Commite le livrable de la tranche avant de la faire valider.`
     }
     return `tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche. La fermeture d’une suite et le plan de l’EPIC parent ne comptent pas.${tests} Implémente-la (/atelier:build) avant de la faire valider.`
   }
@@ -143,7 +120,7 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   if (pointProblems.length) {
     return `${FIXED_NAMES.review} a des points sans traitement ou mal formés :\n${pointProblems.map((problem) => `- ${problem}`).join('\n')}`
   }
-  return nextConductRefusal(workItem)
+  return null
 }
 
 // What `atelier set-reviewed` writes at `head` (full hash), and what it says. A validated slice
@@ -164,7 +141,7 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
   if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
     const slices = planSlices(workItem.plan, workItemVocabulary(workItem.spec.data))
     if (slice < sliceCount) {
-      // The plan declares the conduct of the next slice (see nextConductRefusal).
+      // A readable plan declares the conduct of the next slice.
       const { tdd, supervision } = slices.find((entry) => entry.number === slice + 1)
       const nextStep = tdd === 'yes'
         ? 'écrire ses tests : /atelier:write-tests'

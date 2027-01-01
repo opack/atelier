@@ -32,7 +32,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path, { join } from 'node:path'
-import { atelierRun, commitOnDay, git, headOf, makeRepository, pointTo, reviewTextOf, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commitOnDay, git, headOf, makeRepository, pointTo, reviewTextOf, slicesSection, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 
 const ID = 'FEAT-20'
 
@@ -67,6 +67,15 @@ function decisionsRepository({ drafted = {}, signed = true } = {}) {
     commitOnDay(directory, 2)
   }
   return directory
+}
+
+// The TDD of a slice given to `planOfSlices`: followed, or not, with the reason the plan gives.
+const inTdd = { tdd: 'yes' }
+const withoutTdd = (reason) => ({ tdd: 'no', reason })
+
+// A plan.md in `language` whose slices, all covering AC-1, are `slices` (see slicesSection), in order.
+function planOfSlices(slices, { language } = {}) {
+  return `# Plan : ${ID}\n\n${slicesSection(slices.map((slice) => ({ criteria: ['AC-1'], ...slice })), { language })}`
 }
 
 // A review.md with one section per item of `reviews`: { blocking, discuss }, rows `[point, treatment]`.
@@ -107,4 +116,4 @@ function entryOf({ entries }, reference) {
   return found[0]
 }
 
-export { commitDocuments, decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf, reviewOf, writeDocuments }
+export { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, referencesOf, reviewOf, withoutTdd, writeDocuments }

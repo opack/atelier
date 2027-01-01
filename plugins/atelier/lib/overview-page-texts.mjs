@@ -51,6 +51,7 @@ export const TEXTS = {
     'epic-children': 'en attente de ses enfants',
     'epic-close': 'enfants clos : à clôturer',
     'epic-abandon': 'enfants tous abandonnés : à abandonner',
+    'plan-unreadable': 'plan illisible',
     unreadable: 'illisible',
   },
   states: STATES,

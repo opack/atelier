@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, commitFiles, headOf, makeSlicedRepository, reviewTextOf, setHeader } from './helpers.mjs'
+import { atelierOk, commitFiles, headOf, makeSlicedRepository, reviewTextOf, setHeader, slicesSection } from './helpers.mjs'
 
 // `atelier review-ids --json` (FEAT-77): next to `next` and `open`, unchanged, the validation of the
 // review under way: scope, reviewCount, waiting, validation ('ai', 'user' or null), validationReason.
@@ -83,7 +83,7 @@ describe('atelier review-ids --json and the validation', () => {
 
 describe('atelier review-ids --json and the level of the slice', () => {
   it('l’utilisateur valide une tranche en full, l’IA une tranche en light ou minimal, quels que soient les autres tranches et le défaut du projet [FEAT-147 AC-8]', () => {
-    const planOfLevels = (levels) => `# Plan : FEAT-20\n\n## Tranches\n${levels.map((level, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-${index + 1} — TDD : oui — Supervision : ${level}\n`).join('')}`
+    const planOfLevels = (levels) => `# Plan : FEAT-20\n\n${slicesSection(levels.map((supervision, index) => ({ criteria: [`AC-${index + 1}`], supervision })))}`
     const reviewText = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD1. Un', '`a.mjs`', 'corrigé (bbb2222)'], ['RD2. Deux', '`b.mjs`', 'test ajouté (ccc3333)']] }])
     for (const [level, others, projectDefault, expected] of [
       ['full', 'minimal', 'minimal', 'user'],

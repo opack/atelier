@@ -8,7 +8,7 @@ import { setReviewedRefusal, setReviewedUpdate } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
 import { reopenTestsRefusal, testDrivenPhase } from '../lib/tdd.mjs'
 import { parseAmendments } from '../lib/spec.mjs'
-import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, decide, git, makeSlicedRepository, planNotAccepted, planOf, setHeader, slicedWorkItem, specData, specFileText, workItemDirectoryOf } from './helpers.mjs'
+import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, decide, git, makeSlicedRepository, planNotAccepted, planOf, setHeader, slicedWorkItem, slicesSection, specData, specFileText, workItemDirectoryOf } from './helpers.mjs'
 import { entriesOfToday } from './helpers-move.mjs'
 
 describe('effective TDD of the current slice (slice_tdd)', () => {
@@ -64,9 +64,9 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
   })
 })
 
-// Plan of three slices: the second « TDD : <second> », the others in TDD.
+// Plan of three slices: the second with the TDD `second` ('yes' or 'no'), the others in TDD.
 function planWithSecond(second) {
-  return `# Plan : FEAT-20\n\n## Tranches\n1. Un — AC couverts : AC-1 — TDD : oui — Supervision : full\n2. Deux — AC couverts : aucun — TDD : ${second} — Supervision : full\n3. Trois — AC couverts : AC-3 — TDD : oui — Supervision : full\n`
+  return `# Plan : FEAT-20\n\n${slicesSection([{ criteria: ['AC-1'] }, { tdd: second }, { criteria: ['AC-3'] }])}`
 }
 
 const phaseOf = (directory) => JSON.parse(atelierOk(directory, 'status', '--json')).workItem.testDrivenPhase
@@ -76,19 +76,19 @@ describe('slice TDD across transitions and commands', () => {
 
   it('la revue de la tranche 1 écrit le TDD de la tranche 2 et renvoie vers la bonne étape [FIX-20 AC-6]', () => {
     const reviewed = (second) => setReviewedUpdate(slicedWorkItem({ slice: '1', tests_commit: 'abc1234' }, { plan: planWithSecond(second) }), base)
-    const withoutTdd = reviewed('non')
+    const withoutTdd = reviewed('no')
     assert.equal(withoutTdd.values.slice, '2')
     assert.equal(withoutTdd.values.slice_tdd, 'no')
     assert.equal(withoutTdd.values.tests_commit, '')
     assert.match(withoutTdd.message, /\/atelier:build/)
     assert.doesNotMatch(withoutTdd.message, /write-tests/)
-    const withTdd = reviewed('oui')
+    const withTdd = reviewed('yes')
     assert.equal(withTdd.values.slice_tdd, 'yes')
     assert.match(withTdd.message, /\/atelier:write-tests/)
   })
 
   it('en tranche sans TDD, la prochaine étape le dit et renvoie vers /atelier:build puis la revue [FIX-20 AC-6]', () => {
-    const workItem = slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: 'no' }, { plan: planWithSecond('non') })
+    const workItem = slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: 'no' }, { plan: planWithSecond('no') })
     const step = nextStep(workItem, 'none')
     assert.match(step, /^Tranche 2\/3 : /)
     assert.match(step, /sans TDD pour cette tranche/)
@@ -149,7 +149,7 @@ describe('slice TDD across transitions and commands', () => {
   })
 
   it('en revue d’ensemble après une dernière tranche sans TDD, les tests se rouvrent puis se regèlent ; set-reviewed avait vidé slice_tdd [FIX-20 AC-15]', () => {
-    const last = setReviewedUpdate(slicedWorkItem({ slice: '3', slice_base: base, slice_tdd: 'no' }, { plan: planWithSecond('oui') }), base)
+    const last = setReviewedUpdate(slicedWorkItem({ slice: '3', slice_base: base, slice_tdd: 'no' }, { plan: planWithSecond('yes') }), base)
     assert.equal(last.values.slice, 'work-item')
     assert.equal(last.values.slice_tdd, '')
     assert.equal(reopenTestsRefusal(slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: base }), { frozenBefore: true }), null)

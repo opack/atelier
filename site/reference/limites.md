@@ -133,9 +133,9 @@ La délégation est appliquée par des consignes aux commandes, pas par une barr
 - **Contestation** : quand l’entrée contestée est une perte d’assertion que la correction rétablit, elle quitte le dossier ; le point `RD` et sa correction restent dans `review.md`.
 - **Preuves ponctuelles** : une puce sans `fichier › nom` n’est pas signalée comme telle (seules ses lignes perdues le sont) ; un commentaire collé au-dessus d’une preuve sort comme « non rattaché » ; une preuve qui porte le nom d’un groupe de tests exempte le groupe entier ; en C# ou Kotlin compact, un test voisin annoté sur sa propre ligne et collé à la preuve est retiré avec elle sans signalement ; une preuve renommée et affaiblie dans le même changement passe pour retirée.
 
-### La tranche unique sans livrable de code
+### La tranche unique « Livrable : sans code »
 
-La déclaration « sans livrable de code » n’est lue que dans un chantier à plusieurs tranches : pour une tranche unique, `atelier status` propose `/atelier:build` même une fois le document commité, et l’autopilot s’arrête faute de progrès.
+La déclaration « Livrable : sans code » n’est lue que dans un chantier à plusieurs tranches : pour une tranche unique, `atelier status` propose `/atelier:build` même une fois le document commité, et l’autopilot s’arrête faute de progrès.
 
 ### La configuration de Claude Code
 
@@ -340,7 +340,7 @@ Une raison libre (`atelier bypass on`, `atelier set-tdd`, `atelier set-supervisi
 
 Quand les variables d’environnement `CLAUDE_CODE_EFFORT_LEVEL` ou `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` sont définies, elles l’emportent sur la résolution d’atelier : le modèle ou l’effort annoncé par la commande n’est alors pas celui utilisé.
 
-Un modèle non disponible pour l’organisation de l’utilisateur fait échouer l’appel : la commande s’arrête et indique quoi changer (l’argument ou l’option).
+Un modèle non disponible pour l’organisation de l’utilisateur fait échouer l’appel : la commande s’arrête et indique quoi changer (l’argument, la ligne « Agent » du plan ou l’option).
 
 ### La qualité de l’implémentation
 

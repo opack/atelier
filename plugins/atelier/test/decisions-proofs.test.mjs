@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { atelierOk, commitFiles, commitSpec, headOf, setHeader, specData } from './helpers.mjs'
-import { decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf } from './helpers-decisions.mjs'
+import { atelierOk, atelierRun, commitFiles, commitSpec, headOf, setHeader, specData } from './helpers.mjs'
+import { decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, referencesOf, withoutTdd } from './helpers-decisions.mjs'
+import { assertNamesPlan, writePlan } from './helpers-plan-unreadable.mjs'
 
 // The one-off proofs (« preuves ponctuelles ») read by `atelier decisions` (FEAT-82): named in the section
 // `## Preuves ponctuelles` of the plan, one item per proof holding `fichier › nom` in inline code. The lines of a proof
@@ -35,8 +36,8 @@ const suite = (title, ...tests) => `describe('${title}', () => {\n${tests.join('
 const item = (proof, proves = 'L’ancien nom a disparu') => `- ${proves} : \`${proof}\` — écrite en tranche 1, retirée en tranche 2\n`
 // The comment of templates/plan.md, whose example is not a proof.
 const COMMENT = "<!-- Tests qui ne valident que ce chantier (migration, renommage, forme retirée, valeurs d'avant un REF) et qui ne se réécrivent pas en invariant durable : retirés de la suite avant la revue de la dernière tranche qui livre du code. « Aucune. » s'il n'y en a pas.\n- <ce qu'elle prouve> : `fichier › nom` — écrite en tranche N, retirée en tranche M -->\n"
-const sectionOf = (...items) => `\n## Preuves ponctuelles\n${COMMENT}${items.join('')}`
-const planOf = (...items) => `# Plan : ${ID}\n\n## Tranches\n${['oui', 'non (réglage)', 'non (script)'].map((tdd, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${tdd}\n`).join('')}${sectionOf(...items)}\n## Risques et points d'attention\n- aucun\n`
+const sectionOf = (...items) => `\n## Preuves ponctuelles\n${COMMENT}${items.join('') || 'Aucune.\n'}`
+const planOf = (...items) => `${planOfSlices([inTdd, withoutTdd('réglage'), withoutTdd('script')])}${sectionOf(...items)}\n## Risques et points d'attention\n- aucun\n`
 
 // The entry of decisions.md by which the AI names a proof, and the trace written before its removal, without a marker.
 const named = (proof) => journalEntry(`preuve ponctuelle \`${proof}\``, ['Écarté : la garder, parce que propre au chantier'], { marker: true })
@@ -222,10 +223,14 @@ describe('atelier decisions: a one-off proof that no entry of the AI cites', () 
 })
 
 describe('atelier decisions: what would hide one-off proofs', () => {
-  it('un commentaire HTML non refermé dans la section des preuves du plan est signalé au dossier, en première catégorie [FEAT-82 AC-5]', () => {
-    const { directory } = frozenRepository({ [OLD]: proofTest() }, { plan: planOf('<!-- à compléter\n', item(PROOF)) })
-    const { category, problems } = entryOf(decisionsOf(directory), 'plan.md')
-    assert.equal(category, 1)
-    assert.match(problems.join('\n'), /non refermé/)
+  it('un commentaire HTML non refermé dans la section des preuves du plan fait refuser le dossier, en nommant le plan et ce commentaire [FEAT-134 AC-7]', () => {
+    // The tests are frozen with a readable plan: freeze-tests refuses an unreadable one too.
+    const { directory } = frozenRepository({ [OLD]: proofTest() }, { plan: planOf(item(PROOF)) })
+    writePlan(directory, ID, planOf('<!-- à compléter\n', item(PROOF)))
+
+    const { status, stdout, stderr } = atelierRun(directory, 'decisions', '--json')
+    assert.notEqual(status, 0, `dossier rendu\n${stdout}`)
+    assertNamesPlan(stderr, [/commentaire HTML non refermé/i])
+    assert.equal(stdout, '')
   })
 })

@@ -2,6 +2,61 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
+## Mise à jour vers 0.60
+
+Les tranches du plan changent de [forme](../cycle/conception#la-forme-dans-plan-md), et le plan peut régler le [modèle et l’effort](../cycle/conception#modele-et-effort-dans-le-plan) des sous-agents. L’ancienne forme n’est ni lue ni convertie. Rupture :
+
+- **chantiers signés** : un plan accepté à l’ancienne forme est [illisible](./configuration#plan-illisible), et le chantier n’avance plus tant qu’il n’est pas repris. Un plan pas encore accepté laisse le chantier à l’étape `/atelier:plan`, qui le réécrit ;
+- **chantiers clos** : l’étape et le texte affichés sont les mêmes qu’avant, mais `atelier decisions` y refuse l’ancienne forme. Le nombre de tranches des sorties JSON peut changer ;
+- **chantiers abandonnés** : la tranche en cours ne s’affiche plus ;
+- **codes JSON** : les scripts qui lisent ces sorties sont à adapter. `schemaVersion` de `atelier overview --json` ne change pas.
+
+| Sortie | Avant | À partir de 0.60 |
+|---|---|---|
+| Étape de `atelier list --json` et `overview --json` | pas de code pour un plan | `plan-unreadable` |
+| `workItem.unreadable` de `atelier status --json` | `{ file, key, value }` | ou `{ file, problems }` pour un plan |
+| `sources` de `atelier agent-settings` | `argument`, `user`, `recommended` | et `plan` |
+| `atelier agent-settings planner` | sans `planChoices` | avec `planChoices` |
+
+Les plans ouverts se reprennent à la main :
+
+1. après la mise à jour, dans chaque projet ([compagnons](../projet/compagnon) compris), lancer `git fetch` dans le dépôt des chantiers (le compagnon, le cas échéant), puis repérer les chantiers « plan illisible » par `atelier list`, qui lit toutes les branches connues. Un chantier pas encore repris pour la [0.59](#mise-a-jour-vers-0-59) écrit directement la nouvelle forme ;
+2. sur chacun (`/atelier:use <ID>`), réécrire la section « Tranches » en gardant les numéros. Le segment « Supervision » devient une ligne « Supervision », sa raison allant en « Détail ». La raison d’une tranche sans TDD passe en « Détail » de la ligne « TDD », « sans livrable de code » devient « Livrable : sans code », et les liens test ↔ critère d’un compagnon se placent sous le tableau de leur tranche ;
+3. vérifier par `atelier check-plan`, puis commiter par `atelier commit-docs`.
+
+Avant :
+
+```markdown
+## Tranches
+1. Export CSV — AC couverts : AC-3, AC-4 — TDD : oui — Supervision : full (format délicat)
+   - Colonnes reprises de l’écran de liste.
+2. Journal de l’essai — TDD : non (rien à tester) — Supervision : light — sans livrable de code
+```
+
+Après :
+
+```markdown
+## Tranches
+
+### 1. Export CSV
+
+| Champ       | Valeur     | Détail         |
+|-------------|------------|----------------|
+| AC couverts | AC-3, AC-4 |                |
+| TDD         | oui        |                |
+| Supervision | full       | format délicat |
+
+- Colonnes reprises de l’écran de liste.
+
+### 2. Journal de l’essai
+
+| Champ       | Valeur    | Détail        |
+|-------------|-----------|---------------|
+| TDD         | non       | rien à tester |
+| Supervision | light     |               |
+| Livrable    | sans code |               |
+```
+
 ## Mise à jour vers 0.59
 
 La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](../fondations/supervision) se déclarent au plan, tranche par tranche. Il n’y a ni migration ni lecture de l’ancien format. Rupture :

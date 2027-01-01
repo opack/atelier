@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { commitFiles, commitSpec, git, headOf, pointTo, setHeader, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
-import { commitDocuments, entryOf, journalEntry, journalOf, reviewOf } from './helpers-decisions.mjs'
+import { commitDocuments, entryOf, inTdd, journalEntry, journalOf, planOfSlices, reviewOf, withoutTdd } from './helpers-decisions.mjs'
 
 // `atelier decisions` in a project followed by a companion (FEAT-82): the documents and the commits that wrote the
 // decisions are those of the companion; the freezes, the bounds of the slices and their files, those of the project.
@@ -34,7 +34,7 @@ describe('atelier decisions in companion mode', () => {
 
     writeWorkItem(companion, {
       id: ID, tdd: 'yes', relations: { slice_supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' },
-      files: { 'plan.md': `# Plan : ${ID}\n\n## Tranches\n${['oui', 'non (réglage)', 'non (texte)'].map((tdd, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${tdd}\n`).join('')}` },
+      files: { 'plan.md': planOfSlices([inTdd, withoutTdd('réglage'), withoutTdd('texte')]) },
     })
     commitSpec(companion)
     const planned = headOf(companion)
@@ -106,7 +106,7 @@ describe('atelier decisions in companion mode', () => {
     writeWorkItem(companion, {
       id: ID, tdd: 'yes', relations: { slice_supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' },
       files: {
-        'plan.md': `# Plan : ${ID}\n\n## Tranches\n1. Tout — AC couverts : AC-1 — TDD : oui\n   - AC-1 : ${cited.proof} (preuve retirée, voir decisions.md)\n   - AC-1 : ${ONE} › le double de 1 vaut 2\n\n## Preuves ponctuelles\n${[cited, uncited].map(({ proof }) => `- La forme a disparu : \`${proof}\` — écrite en tranche 1, retirée en tranche 1\n`).join('')}`,
+        'plan.md': `${planOfSlices([{ ...inTdd, text: `- AC-1 : ${cited.proof} (preuve retirée, voir decisions.md)\n- AC-1 : ${ONE} › le double de 1 vaut 2` }])}\n## Preuves ponctuelles\n${[cited, uncited].map(({ proof }) => `- La forme a disparu : \`${proof}\` — écrite en tranche 1, retirée en tranche 1\n`).join('')}`,
         'decisions.md': journalOf(...[cited, uncited].map(({ proof }) => journalEntry(`preuve ponctuelle \`${proof}\``, ['Dernier lancement : réussi, le 2026-01-05'], { marker: proof === cited.proof }))),
       },
     })

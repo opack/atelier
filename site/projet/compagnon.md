@@ -114,7 +114,7 @@ La branche officielle d’un chantier est le `branch:` de sa spec dans le compag
 
 Un écart est connu et attend sa suite : en compagnon, le débrayage ajoute encore le trailer `Atelier-Bypass:` aux commits du client.
 
-Les tests du projet n’y portent aucune étiquette `[<ID> AC-x]` : le lien entre un test et son critère s’écrit dans le `plan.md` du chantier, sous la tranche, une ligne `- AC-x : fichier › nom du test` par couple test ↔ critère, commitée dans le compagnon. Le dépôt du client reste neutre : les descriptions des commits de code qui lui sont envoyés décrivent le comportement et ne citent aucun identifiant du compagnon (`AC-x`, point de revue).
+Les tests du projet n’y portent aucune étiquette `[<ID> AC-x]` : le lien entre un test et son critère s’écrit dans le `plan.md` du chantier, sous le tableau de la tranche, une ligne `- AC-x : fichier › nom du test` par couple test ↔ critère, commitée dans le compagnon. Le dépôt du client reste neutre : les descriptions des commits de code qui lui sont envoyés décrivent le comportement et ne citent aucun identifiant du compagnon (`AC-x`, point de revue).
 
 Un EPIC sans branche d’intégration se clôt sans branche ni PR dans le projet. Un SPIKE se clôt sur sa propre branche du projet, sans PR.
 
@@ -172,7 +172,7 @@ atelier ne déplace pas un compagnon existant à la place de l’utilisateur. Po
 - **Un EPIC à branche d’intégration.** Sa branche `epic/<ID>-<slug>` est nommée par atelier et laisserait l’identifiant chez le client ; rien ne la refuse. Le suivi (nommer la branche selon `branchFormat`, la retrouver par le `branch:` de l’EPIC) est à traiter avant d’ouvrir un tel EPIC chez un client. Un EPIC sans branche d’intégration fonctionne.
 - **Azure DevOps et Bitbucket Server.** Leurs adresses https et ssh ne se rapprochent pas (le chemin n’est pas le même) : enregistrer les deux, par alias.
 - **Plusieurs machines.** Le compagnon n’est jamais tiré : deux copies divergeraient.
-- **Tranche « sans livrable de code ».** Dans un compagnon, cette déclaration du plan est ignorée : les documents du chantier vivent dans le compagnon, `atelier set-reviewed` refuse comme « tranche vide » toute tranche sans commit de code dans le projet.
+- **Tranche « Livrable : sans code ».** Dans un compagnon, cette déclaration du plan est ignorée : les documents du chantier vivent dans le compagnon, `atelier set-reviewed` refuse comme « tranche vide » toute tranche sans commit de code dans le projet.
 - **Pas de passage d’un mode à l’autre**, ni de plusieurs projets dans un même compagnon.
 - **Un compagnon atteint par un lien est refusé.** Un compagnon hors du projet qu’on atteint par un lien de l’arbre du projet (`<projet>/notes` vers `/ailleurs/compagnon`) est refusé, avec le motif qui demande d’écrire le chemin réel. Un compagnon enregistré ainsi se réenregistre par son chemin réel (`atelier companion register "<chemin-réel>"`).
 - **Une commande ssh qui n’est pas OpenSSH** (`plink`), en `core.sshCommand` comme en `GIT_SSH_COMMAND`, fait échouer le push du compagnon (avertissement, le commit reste local) et son clonage : atelier y ajoute `-o BatchMode=yes` pour ne jamais attendre une invite.

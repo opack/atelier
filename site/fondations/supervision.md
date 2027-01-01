@@ -32,7 +32,7 @@ Le niveau se donne à la conception (`/atelier:plan minimal`) ou, pour tout le p
 La spec ne porte aucun niveau. Il prend trois formes :
 
 - le **niveau souhaité** : l’argument de `/atelier:plan`, sinon le défaut du projet, sinon `full`. Il règle la [conception](../cycle/conception#niveau-souhaite) et n’est écrit nulle part ;
-- le **niveau déclaré** : chaque tranche du plan porte le sien (`Supervision : light`), avec sa raison entre parenthèses quand il s’écarte du niveau souhaité, ce qui demande l’accord de l’utilisateur ;
+- le **niveau déclaré** : chaque tranche du plan porte le sien (ligne « Supervision »), avec sa raison en « Détail » quand il s’écarte du niveau souhaité, ce qui demande l’accord de l’utilisateur ;
 - le **niveau en vigueur** : écrit dans la spec (`slice_supervision`) par les commandes seules, à l’acceptation du plan (`atelier check-plan`) puis à la validation de chaque revue de tranche (`atelier set-reviewed`).
 
 Une tranche suit son niveau en vigueur, de l’écriture des tests à la validation de sa revue. La revue du chantier prend le plus strict des niveaux déclarés au plan. Dans un chantier à tranche unique, la revue unique suit le niveau de sa tranche, et l’utilisateur la valide. En cours de route, [`atelier set-supervision`](../cycle/debrayage#supervision-en-vigueur) change le niveau de la tranche en cours ou de la revue du chantier ; seul l’utilisateur en décide, l’IA peut le proposer.

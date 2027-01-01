@@ -3,10 +3,11 @@ import { describe, it } from 'node:test'
 import { setReviewedUpdate } from '../lib/review.mjs'
 import { checkPlanValues, planProblems } from '../lib/slices.mjs'
 import {
-  atelierOk, atelierRun, commitFiles, makeSlicedRepository, planNotAccepted, setHeader, slicedWorkItem, specData, specFileText, tracedSlice, writeReview,
+  atelierOk, atelierRun, commitFiles, makeSlicedRepository, planNotAccepted, setHeader, slicedWorkItem, slicesSection, specData, specFileText, tracedSlice, writeReview,
 } from './helpers.mjs'
+import { assertNamesPlan } from './helpers-plan-unreadable.mjs'
 
-// Each slice of a plan declares its supervision next to its TDD (« Supervision : full », `light` or `minimal`). The CLI
+// Each slice of a plan declares its supervision next to its TDD (row « Supervision » : `full`, `light` or `minimal`). The CLI
 // alone writes the level in force in the header of the spec (`slice_supervision`): `atelier check-plan` for the current
 // slice, `atelier set-reviewed` for the next one, then the strictest of the plan for the review of the whole work item.
 
@@ -14,12 +15,12 @@ const ID = 'FEAT-20'
 const LEVELS = ['full', 'light', 'minimal']
 const criteria = '\n## Critères\n- [ ] AC-1 : un.\n- [ ] AC-2 : deux.\n- [ ] AC-3 : trois.\n'
 
-// The plan whose slice n covers AC-n and ends with the n-th of `conducts` (« TDD : … — Supervision : … »).
-const planWith = (...conducts) => `# Plan : ${ID}\n\n## Tranches\n${conducts.map((conduct, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-${index + 1} — ${conduct}\n`).join('')}`
-const planOfLevels = (...levels) => planWith(...levels.map((level) => `TDD : oui — Supervision : ${level}`))
-const threeLevels = planWith('TDD : oui — Supervision : full', 'TDD : non (textes) — Supervision : light (textes seuls)', 'TDD : oui — Supervision : minimal')
+// The plan whose slice n covers AC-n, configured by the n-th of `slices` (see slicesSection).
+const planWith = (...slices) => `# Plan : ${ID}\n\n${slicesSection(slices.map((slice, index) => ({ criteria: [`AC-${index + 1}`], ...slice })))}`
+const planOfLevels = (...levels) => planWith(...levels.map((supervision) => ({ supervision })))
+const threeLevels = planWith({ supervision: 'full' }, { tdd: 'no', reason: 'textes', supervision: 'light', deviation: 'textes seuls' }, { supervision: 'minimal' })
 // A plan with a single slice, which covers every criterion.
-const singleSlice = (conduct) => `# Plan : ${ID}\n\n## Tranches\n1. Tout — AC couverts : AC-1, AC-2, AC-3 — ${conduct}\n`
+const singleSlice = (slice) => `# Plan : ${ID}\n\n${slicesSection([{ title: 'Tout', criteria: ['AC-1', 'AC-2', 'AC-3'], ...slice }])}`
 
 // FEAT-20 signed with `plan`, its spec listing AC-1 to AC-3; `header` adds header fields.
 function repositoryWith(plan, header = {}) {
@@ -42,34 +43,36 @@ describe('supervision declared by each slice of the plan', () => {
 
   it('une tranche dont la supervision manque, se répète ou a une autre valeur est un problème, qui nomme la tranche et les valeurs admises [FEAT-147 AC-4]', () => {
     const faulty = [
-      'TDD : oui',
-      'TDD : oui — Supervision :',
-      'TDD : oui — Supervision : minimale',
-      'TDD : oui — Supervision : Full',
-      'TDD : oui — Supervision : fullish',
-      'TDD : oui — Supervision : full|light|minimal',
-      'TDD : oui — Supervision : full ou light',
-      'TDD : oui — Supervision : (textes seuls)',
-      'TDD : oui — Supervision : full — Supervision : light',
-      'TDD : oui — Supervision : light — Supervision : light',
-      'TDD : oui — Supervision : light — Supervision : minimale',
+      null,
+      '',
+      'minimale',
+      'Full',
+      'fullish',
+      'full / light / minimal',
+      'full ou light',
+      '(textes seuls)',
+      ['full', 'light'],
+      ['light', 'light'],
+      ['light', 'minimale'],
     ]
-    for (const conduct of faulty) {
-      const problems = problemsOf(planWith('TDD : oui — Supervision : full', conduct, 'TDD : oui — Supervision : light'))
-      assert.equal(problems.length, 1, `${conduct}\n${problems.join('\n')}`)
-      for (const expected of [/tranche 2/i, ...LEVELS.map((level) => new RegExp(`\\b${level}\\b`))]) assert.match(problems[0], expected, conduct)
+    for (const supervision of faulty) {
+      const label = JSON.stringify(supervision)
+      const problems = problemsOf(planWith({ supervision: 'full' }, { supervision }, { supervision: 'light' }))
+      assert.equal(problems.length, 1, `${label}\n${problems.join('\n')}`)
+      for (const expected of [/tranche 2/i, ...LEVELS.map((level) => new RegExp(`\\b${level}\\b`))]) assert.match(problems[0], expected, label)
     }
   })
 
-  it('chaque niveau est accepté, avec ou sans raison entre parenthèses, y compris pour une tranche unique [FEAT-147 AC-4]', () => {
+  it('chaque niveau est accepté, avec ou sans raison en « Détail », y compris pour une tranche unique [FEAT-147 AC-4]', () => {
     for (const level of LEVELS) {
-      assert.deepEqual(problemsOf(planOfLevels(level, `${level} (raison de l’écart)`, 'full')), [], level)
-      assert.deepEqual(problemsOf(singleSlice(`TDD : oui — Supervision : ${level} (raison de l’écart)`)), [], `${level}, tranche unique`)
+      const departing = { supervision: level, deviation: 'raison de l’écart' }
+      assert.deepEqual(problemsOf(planWith({ supervision: level }, departing, {})), [], level)
+      assert.deepEqual(problemsOf(singleSlice(departing)), [], `${level}, tranche unique`)
     }
   })
 
   it('atelier check-plan refuse le plan sans rien écrire dans la spec, y compris pour une tranche unique [FEAT-147 AC-4]', () => {
-    for (const plan of [planWith('TDD : oui', 'TDD : oui — Supervision : light', 'TDD : non — Supervision : light'), singleSlice('TDD : oui — Supervision : minimale')]) {
+    for (const plan of [planWith({ supervision: null }, { supervision: 'light' }, { tdd: 'no', supervision: 'light' }), singleSlice({ supervision: 'minimale' })]) {
       const directory = repositoryWith(plan, planNotAccepted)
       const before = specFileText(directory, ID)
       const { status, output } = atelierRun(directory, 'check-plan')
@@ -84,7 +87,7 @@ describe('conduct of the current slice written from the plan', () => {
   it('check-plan écrit le TDD et le niveau de la tranche 1, ou de la tranche unique [FEAT-147 AC-5]', () => {
     const cases = [
       [threeLevels, { tdd: 'yes', supervision: 'full' }],
-      [singleSlice('TDD : non (textes) — Supervision : minimal (textes seuls)'), { tdd: 'no', supervision: 'minimal' }],
+      [singleSlice({ tdd: 'no', reason: 'textes', supervision: 'minimal', deviation: 'textes seuls' }), { tdd: 'no', supervision: 'minimal' }],
     ]
     for (const [plan, expected] of cases) {
       const directory = repositoryWith(plan, planNotAccepted)
@@ -139,7 +142,7 @@ describe('conduct in force given by atelier status --json', () => {
   it('dès le plan accepté, donne le TDD et le niveau que le plan déclare pour la tranche 1 ou la tranche unique, pas le défaut du projet [FEAT-147 AC-5]', () => {
     const cases = [
       [threeLevels, { slice: 1, tdd: 'yes', supervision: 'full' }],
-      [singleSlice('TDD : non (textes) — Supervision : minimal (textes seuls)'), { slice: null, tdd: 'no', supervision: 'minimal' }],
+      [singleSlice({ tdd: 'no', reason: 'textes', supervision: 'minimal', deviation: 'textes seuls' }), { slice: null, tdd: 'no', supervision: 'minimal' }],
     ]
     for (const [plan, expected] of cases) {
       const directory = repositoryWith(plan, planNotAccepted)
@@ -183,32 +186,34 @@ describe('atelier set-reviewed on a plan that does not declare the conduct to co
   }
 
   it('refuse de passer à une tranche qui ne déclare pas un TDD et un niveau valides, sans rien écrire [FEAT-147 AC-23]', () => {
-    for (const conduct of ['Supervision : full', 'TDD : peut-être — Supervision : full', 'TDD : oui', 'TDD : oui — Supervision : minimale', 'TDD : oui — Supervision : full — Supervision : light']) {
-      assertRefused(reviewReady(1, planWith('TDD : oui — Supervision : full', conduct, 'TDD : oui — Supervision : full')), 2, conduct)
+    for (const slice of [{ tdd: null }, { tdd: 'peut-être' }, { supervision: null }, { supervision: 'minimale' }, { supervision: ['full', 'light'] }]) {
+      assertRefused(reviewReady(1, planWith({}, slice, {})), 2, JSON.stringify(slice))
     }
   })
 
   it('refuse d’entrer dans la revue du chantier si une tranche quelconque ne déclare pas un niveau valide, sans rien écrire [FEAT-147 AC-23]', () => {
-    for (const conduct of ['TDD : oui', 'TDD : oui — Supervision : minimale', 'TDD : oui — Supervision : full — Supervision : light']) {
+    for (const slice of [{ supervision: null }, { supervision: 'minimale' }, { supervision: ['full', 'light'] }]) {
       for (const faulty of [1, 2, 3]) {
-        const conducts = [1, 2, 3].map((number) => (number === faulty ? conduct : 'TDD : oui — Supervision : full'))
-        assertRefused(reviewReady(3, planWith(...conducts)), faulty, `tranche ${faulty}, ${conduct}`)
+        const slices = [1, 2, 3].map((number) => (number === faulty ? slice : {}))
+        assertRefused(reviewReady(3, planWith(...slices)), faulty, `tranche ${faulty}, ${JSON.stringify(slice)}`)
       }
     }
   })
 
-  it('un TDD absent d’une tranche passée n’empêche pas d’entrer dans la revue du chantier [FEAT-147 AC-23]', () => {
-    const directory = reviewReady(3, planWith('Supervision : full', 'TDD : oui — Supervision : light', 'TDD : oui — Supervision : light'))
-    setHeader(directory, ID, { slice_supervision: 'light' })
-    atelierOk(directory, 'set-reviewed')
-    assert.equal(specData(directory, ID).slice, 'work-item')
-    assert.equal(specData(directory, ID).slice_supervision, 'full', 'le niveau de la tranche 1 compte')
-  })
+  it('refuse aussi quand la conduite manque à une tranche déjà passée ou plus loin que la suivante, en nommant le plan et la tranche, sans rien écrire [FEAT-134 AC-7]', () => {
+    const cases = [
+      { label: 'TDD absent d’une tranche passée', reviewed: 3, plan: planWith({ tdd: null }, {}, {}), fault: [/tranche 1\b/i, /TDD/] },
+      { label: 'supervision absente après la tranche suivante', reviewed: 1, plan: planWith({}, {}, { supervision: null }), fault: [/tranche 3\b/i, /supervision/i] },
+    ]
+    for (const { label, reviewed, plan, fault } of cases) {
+      const directory = reviewReady(reviewed, plan)
+      const before = specFileText(directory, ID)
 
-  it('une déclaration manquante plus loin que la tranche suivante n’empêche pas d’avancer [FEAT-147 AC-23]', () => {
-    const directory = reviewReady(1, planWith('TDD : oui — Supervision : full', 'TDD : oui — Supervision : light', 'TDD : oui'))
-    atelierOk(directory, 'set-reviewed')
-    assert.deepEqual(conductOf(directory), { tdd: 'yes', supervision: 'light' })
+      const { status, output } = atelierRun(directory, 'set-reviewed')
+      assert.equal(status, 2, `${label}\n${output}`)
+      assertNamesPlan(output, [...fault, /atelier check-plan/], label)
+      assert.equal(specFileText(directory, ID), before, `${label} : spec inchangée`)
+    }
   })
 })
 
@@ -223,7 +228,7 @@ describe('atelier check-plan run again during the work item', () => {
   })
 
   it('écrit le niveau manquant même quand la tranche a des tests figés ou une revue enregistrée [FEAT-147 AC-24]', () => {
-    const written = (header) => checkPlanValues(slicedWorkItem({ slice_supervision: '', ...header }, { plan: singleSlice('TDD : oui — Supervision : light') }))
+    const written = (header) => checkPlanValues(slicedWorkItem({ slice_supervision: '', ...header }, { plan: singleSlice({ supervision: 'light' }) }))
     assert.deepEqual(written({ tests_commit: 'abc1234' }), { slice_supervision: 'light' }, 'tests figés')
     assert.deepEqual(written({ tests_commit: 'abc1234', reviewed_commit: base }), { slice_supervision: 'light' }, 'revue enregistrée')
   })
@@ -231,34 +236,34 @@ describe('atelier check-plan run again during the work item', () => {
   describe('TDD missing once the slice has frozen tests, reopened tests or a review', () => {
     const reopened = '- 2026-11-01 : tests rouverts (gel quitté : abc1234) : oubli\n'
     const refrozen = '- 2026-11-02 : tests regelés : def5678\n'
-    // The values written for slice 2, declared « TDD : <tdd> » and « Supervision : light », when both miss in the header.
+    // The values written for slice 2, declared with the TDD `tdd` and the level `light`, when both miss in the header.
     const written = (tdd, header, amendments = '') => {
-      const plan = planWith('TDD : oui — Supervision : full', `TDD : ${tdd} — Supervision : light`, 'TDD : oui — Supervision : full')
+      const plan = planWith({}, { tdd, supervision: 'light' }, {})
       const workItem = slicedWorkItem({ slice: '2', slice_base: base, ...planNotAccepted, ...header }, { plan })
       return checkPlanValues({ ...workItem, spec: { ...workItem.spec, body: `# x\n\n## Amendements\n${amendments}` } })
     }
 
     it('écrit toujours un TDD « oui » : tests figés, rouverts ou regelés, revue enregistrée [FEAT-147 AC-24]', () => {
       const expected = { slice_tdd: 'yes', slice_supervision: 'light' }
-      assert.deepEqual(written('oui', { tests_commit: 'abc1234' }), expected, 'tests figés')
-      assert.deepEqual(written('oui', {}, reopened), expected, 'tests rouverts')
-      assert.deepEqual(written('oui', { tests_commit: 'def5678' }, reopened + refrozen), expected, 'tests regelés')
-      assert.deepEqual(written('oui', { reviewed_commit: base }), expected, 'revue enregistrée sans tests figés')
-      assert.deepEqual(written('oui', { tests_commit: 'abc1234', reviewed_commit: base }), expected, 'revue enregistrée, tests figés')
+      assert.deepEqual(written('yes', { tests_commit: 'abc1234' }), expected, 'tests figés')
+      assert.deepEqual(written('yes', {}, reopened), expected, 'tests rouverts')
+      assert.deepEqual(written('yes', { tests_commit: 'def5678' }, reopened + refrozen), expected, 'tests regelés')
+      assert.deepEqual(written('yes', { reviewed_commit: base }), expected, 'revue enregistrée sans tests figés')
+      assert.deepEqual(written('yes', { tests_commit: 'abc1234', reviewed_commit: base }), expected, 'revue enregistrée, tests figés')
     })
 
     it('n’écrit pas un TDD « non » qui ferait sortir du gel : tests figés, ou rouverts et pas encore regelés [FEAT-147 AC-24]', () => {
       const levelOnly = { slice_supervision: 'light' }
-      assert.deepEqual(written('non', { tests_commit: 'abc1234' }), levelOnly, 'tests figés')
-      assert.deepEqual(written('non', {}, reopened), levelOnly, 'tests rouverts')
-      assert.deepEqual(written('non', { tests_commit: 'def5678' }, reopened + refrozen), levelOnly, 'tests regelés')
-      assert.deepEqual(written('non', { tests_commit: 'abc1234', reviewed_commit: base }), levelOnly, 'revue enregistrée, tests figés')
+      assert.deepEqual(written('no', { tests_commit: 'abc1234' }), levelOnly, 'tests figés')
+      assert.deepEqual(written('no', {}, reopened), levelOnly, 'tests rouverts')
+      assert.deepEqual(written('no', { tests_commit: 'def5678' }, reopened + refrozen), levelOnly, 'tests regelés')
+      assert.deepEqual(written('no', { tests_commit: 'abc1234', reviewed_commit: base }), levelOnly, 'revue enregistrée, tests figés')
     })
 
     it('écrit un TDD « non » quand la tranche n’a pas de tests figés, même après une revue ou le regel d’une tranche précédente [FEAT-147 AC-24]', () => {
       const expected = { slice_tdd: 'no', slice_supervision: 'light' }
-      assert.deepEqual(written('non', { reviewed_commit: base }), expected, 'revue enregistrée')
-      assert.deepEqual(written('non', {}, reopened + refrozen), expected, 'regel d’une tranche précédente')
+      assert.deepEqual(written('no', { reviewed_commit: base }), expected, 'revue enregistrée')
+      assert.deepEqual(written('no', {}, reopened + refrozen), expected, 'regel d’une tranche précédente')
     })
   })
 

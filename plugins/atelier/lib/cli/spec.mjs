@@ -8,7 +8,7 @@ import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
 import { appendAmendmentEntry, checkSpecInHeaderLanguage } from '../spec.mjs'
 import { workItemVocabulary } from '../language.mjs'
-import { requireReadableSpec, shownSpecPath } from './language.mjs'
+import { requireReadableSpec, shownDocumentFile } from './language.mjs'
 import { findProjectRoot, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { lotWarningFor } from './epic-lots.mjs'
@@ -25,7 +25,7 @@ export function updateSpec(projectRoot, config, values) {
   const workItem = requireActiveWorkItem(projectRoot, config)
   const specPath = join(workItem.directory, FIXED_NAMES.spec)
   // Before the first write: the amendment that may follow needs the language of the spec.
-  requireReadableSpec(workItem.spec.data, shownSpecPath(projectRoot, config, specPath))
+  requireReadableSpec(workItem.spec.data, shownDocumentFile(projectRoot, config, specPath))
   writeSpecHeader(specPath, values)
   return { workItem, specPath }
 }
@@ -91,7 +91,7 @@ export function commandSign() {
     process.exit(2)
   }
   const specFile = join(workItem.directory, FIXED_NAMES.spec)
-  requireReadableSpec(workItem.spec.data, shownSpecPath(projectRoot, config, specFile))
+  requireReadableSpec(workItem.spec.data, shownDocumentFile(projectRoot, config, specFile))
   const text = readFileSync(specFile, 'utf8')
   const { problems } = specProblems(projectRoot, config, text)
   if (problems.length) {
@@ -105,5 +105,5 @@ export function commandSign() {
     process.exit(2)
   }
   const { specPath } = updateSpec(projectRoot, config, { status: 'signed', signed_by: signer, signed_at: today() })
-  console.log(shownSpecPath(projectRoot, config, specPath))
+  console.log(shownDocumentFile(projectRoot, config, specPath))
 }

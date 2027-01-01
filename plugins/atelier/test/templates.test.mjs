@@ -19,7 +19,7 @@ const templateNames = readdirSync(templatesDirectory).filter((file) => file.ends
 // What the CLI reads in each template, given a vocabulary: `starts`, the titles whose first words alone are
 // read; `titles`, those read whole; `columns`, the header of its tables; `wordings`, the labels, keywords and
 // formats that it reads or replaces elsewhere in the text, `\n` standing for the start of a line and `"` for any
-// quotation mark. A template without `wordings` has none but its variables and its header values.
+// quotation mark; the padding of the columns of a table is ignored. A template without `wordings` has none but its variables and its header values.
 const READ_BY_CLI = {
   adr: {
     titles: ({ adr }) => Object.values(adr.sections),
@@ -28,10 +28,11 @@ const READ_BY_CLI = {
   decisions: { wordings: ({ adr }) => [`\n- ${adr.scope.label} : ${adr.scope.project}, ${adr.term} NNNN`] },
   plan: {
     titles: ({ slices }) => [slices],
-    wordings: ({ plan: { coverage, tdd, yes, no, supervision, noCode } }) => [
-      `— ${coverage} : AC-1, AC-2 — ${tdd} : ${yes}|${no} — ${supervision} : full|light|minimal`,
-      `— ${coverage} : AC-3 — ${tdd} : ${no} — ${supervision} : full — ${noCode}`,
-      `"${tdd} : ${yes}"`, `"${tdd} : ${no}"`, `"— ${noCode}"`,
+    columns: ({ plan }) => Object.values(plan.columns),
+    wordings: ({ plan: { coverage, tdd, yes, no, supervision, deliverable, noCode, agent, workItemReview } }) => [
+      `\n| ${coverage} | AC-1, AC-2 |`, `\n| ${tdd} | ${yes} |`, `\n| ${tdd} | ${no} |`, `\n| ${supervision} | full |`,
+      `\n| ${supervision} | light |`, `\n| ${deliverable} | ${noCode} |`, `\n| ${agent} \`reviewer\` |`, `\n### ${workItemReview}`,
+      `"${tdd} : ${yes}"`, `"${tdd} : ${no}"`,
     ],
   },
   'plan-epic': {
@@ -160,7 +161,7 @@ function wordingProblems(name, frenchText, englishText) {
     if (english.data[key] !== value) report(`${key} vaut « ${english.data[key]} » dans l’en-tête, attendu « ${value} »`)
   })
 
-  const textsOf = ({ sections }) => sections.map(({ title, lines }) => `\n${title}\n${lines.join('\n')}`.replace(/[«“]\s?|\s?[»”]/g, '"'))
+  const textsOf = ({ sections }) => sections.map(({ title, lines }) => `\n${title}\n${lines.join('\n')}`.replace(/[«“]\s?|\s?[»”]/g, '"').replace(/ +\|/g, ' |'))
   const [frenchTexts, englishTexts] = [french, english].map(textsOf)
   const variablesOf = (text = '') => (text.match(/\{\{.*?\}\}/g) ?? []).join(', ')
   frenchTexts.forEach((text, index) => {
@@ -231,8 +232,8 @@ describe('parity rule on fabricated templates', () => {
     '# {{NUMBER}}. {{TITLE}}\n\n- Date :\n- Originating work items : {{ID}}\n<!-- Optional :\n- Supersedes : NNNN -->\n\n## Context\n',
   ]
   const slicePlans = [
-    '# Plan : {{ID}}\n\n## Tranches\n<!-- Sans test : « TDD : non » ; « TDD : oui » exige un AC.\n1. <tranche> — AC couverts : AC-1, AC-2 — TDD : oui|non — Supervision : full|light|minimal\nFinit par « — sans livrable de code » :\n2. <tranche> — AC couverts : AC-3 — TDD : non — Supervision : full — sans livrable de code -->\n\n## Risques\n',
-    '# Plan : {{ID}}\n\n## Slices\n<!-- No test: “TDD : no”; “TDD : yes” needs an AC.\n1. <slice> — ACs covered : AC-1, AC-2 — TDD : yes|no — Supervision : full|light|minimal\nEnds with “— no code deliverable” :\n2. <slice> — ACs covered : AC-3 — TDD : no — Supervision : full — no code deliverable -->\n\n## Risks\n',
+    '# Plan : {{ID}}\n\n## Tranches\n<!-- Sans test : « TDD : non » ; « TDD : oui » exige un AC.\n### 1. <tranche>\n| Champ            | Valeur     | Détail |\n|------------------|------------|--------|\n| AC couverts      | AC-1, AC-2 |        |\n| TDD              | oui        |        |\n| Supervision      | full       |        |\n| Agent `reviewer` | `opus`     | raison |\n### 2. <tranche>\n| Champ | Valeur | Détail |\n|---|---|---|\n| TDD | non | raison |\n| Supervision | light | raison |\n| Livrable | sans code | |\n### Revue du chantier\n| Champ | Valeur | Détail |\n|---|---|---|\n| Agent `reviewer` | `high` | raison |\n-->\n\n## Risques\n',
+    '# Plan : {{ID}}\n\n## Slices\n<!-- No test: “TDD : no”; “TDD : yes” needs an AC.\n### 1. <slice>\n| Field            | Value      | Detail |\n|------------------|------------|--------|\n| ACs covered      | AC-1, AC-2 |        |\n| TDD              | yes        |        |\n| Supervision      | full       |        |\n| Agent `reviewer` | `opus`     | reason |\n### 2. <slice>\n| Field | Value | Detail |\n|---|---|---|\n| TDD | no | reason |\n| Supervision | light | reason |\n| Deliverable | no code | |\n### Review of the work item\n| Field | Value | Detail |\n|---|---|---|\n| Agent `reviewer` | `high` | reason |\n-->\n\n## Risks\n',
   ]
   const reports = [
     '# Bilan : {{ID}}\n\n## 7. Suites\n<!-- « Aucune. » s’il n’y en a pas.\n- F1 : une suite.\n  - faite le AAAA-MM-JJ : par quoi.\n  - écartée le AAAA-MM-JJ : pourquoi.\nFermée par `faite le` ou `écartée le`. -->\n',
@@ -243,6 +244,7 @@ describe('parity rule on fabricated templates', () => {
     assert.deepEqual(parityProblems('spec-tec', ...specs), [])
     assert.deepEqual(parityProblems('review', ...reviews), [])
     assert.deepEqual(parityProblems('plan-epic', ...plans), [])
+    assert.deepEqual(parityProblems('plan', ...slicePlans), [])
     for (const [name, versions] of [['spec-spike', spikes], ['adr', adrs], ['plan', slicePlans], ['report', reports]]) {
       assert.deepEqual(wordingProblems(name, ...versions), [], name)
     }
@@ -279,6 +281,7 @@ describe('parity rule on fabricated templates', () => {
       ['plan-epic', plans, 'Work item', 'Chantier', /colonnes/],
       ['plan-epic', plans, '<!-- A batch.\n', '<!-- A batch. -->\n', /lignes visibles sous « Batches »/],
       ['review', reviews, '- Base :\n', '', /lignes visibles sous « Review 1/],
+      ['plan', slicePlans, '| Field | Value | Detail |', '| Field | Value | Détail |', /colonnes « Field \| Value \| Détail »/],
     ])
   })
 
@@ -292,11 +295,13 @@ describe('parity rule on fabricated templates', () => {
       ['adr', adrs, 'Originating work items', 'Original work items', /« - Originating work items : {{ID}} » absent/],
       ['adr', adrs, '- Date :', 'Date :', /« - Date : » absent/],
       ['adr', adrs, '- Supersedes', '- Remplace', /« - Supersedes : » absent/],
-      ['plan', slicePlans, 'ACs covered : AC-1', 'Covered ACs : AC-1', /AC-1, AC-2 — TDD : yes\|no — Supervision : full\|light\|minimal » absent/],
-      ['plan', slicePlans, 'yes|no', 'oui|non', /AC-1, AC-2 — TDD : yes\|no — Supervision : full\|light\|minimal » absent/],
-      ['plan', slicePlans, 'full|light|minimal', 'complete|light|minimal', /AC-1, AC-2 — TDD : yes\|no — Supervision : full\|light\|minimal » absent/],
+      ['plan', slicePlans, 'ACs covered', 'Covered ACs', /« \| ACs covered \| AC-1, AC-2 \| » absent/],
+      ['plan', slicePlans, '| yes ', '| oui ', /« \| TDD \| yes \| » absent/],
+      ['plan', slicePlans, '| full ', '| complete ', /« \| Supervision \| full \| » absent/],
       ['plan', slicePlans, '“TDD : yes”', '“TDD : oui”', /« "TDD : yes" » absent/],
-      ['plan', slicePlans, 'no code deliverable -->', 'without code -->', /AC-3 — TDD : no — Supervision : full — no code deliverable » absent/],
+      ['plan', slicePlans, '| no code |', '| without code |', /« \| Deliverable \| no code \| » absent/],
+      ['plan', slicePlans, /Agent/g, 'Subagent', /« \| Agent `reviewer` \| » absent/],
+      ['plan', slicePlans, 'Review of the work item', 'Revue du chantier', /« ### Review of the work item » absent/],
       ['plan', slicePlans, /(<!--[^]*-->)(\n\n## Risks\n)/, '$2$1', /absent sous « Tranches »/],
       ['report', reports, '“None.”', '“Nothing.”', /« "None\." » absent/],
       ['report', reports, '  - done on', '- done on', /« - done on » absent/],

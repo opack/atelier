@@ -113,7 +113,7 @@ describe('review and next slice', () => {
   })
 
   it('un chantier à tranche unique enregistre le commit revu dans reviewed_commit [FEAT-7 AC-16]', () => {
-    for (const plan of [null, planOf([1])]) {
+    for (const plan of [null, planOf([1], { tdd: 'no' })]) {
       const directory = makeSlicedRepository({ tdd: 'no', plan })
       commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
       const head = headOf(directory)

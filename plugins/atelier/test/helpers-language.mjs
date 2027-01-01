@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { makeWorkItemsRepository, threeSlices } from './helpers.mjs'
+import { makeWorkItemsRepository, slicesSection, threeSlices } from './helpers.mjs'
 import { escapeRegExp } from '../lib/common.mjs'
 import { WORD } from './helpers.mjs'
 
@@ -30,11 +30,7 @@ export { pseudoVocabulary }
 // Documents of an English work item. Their terms are written in full, never taken from the vocabulary under test.
 const englishPlan = `# Plan : FEAT-20
 
-## Slices
-1. One — ACs covered : AC-1 — TDD : yes — Supervision : full
-2. Two — ACs covered : AC-2 — TDD : yes — Supervision : full
-3. Three — ACs covered : AC-3 — TDD : no — Supervision : full
-`
+${slicesSection([{ criteria: ['AC-1'] }, { criteria: ['AC-2'] }, { criteria: ['AC-3'], tdd: 'no' }], { language: 'en' })}`
 
 // A review.md in English, from the same sections as `reviewTextOf` (helpers.mjs).
 function englishReviewTextOf(sections) {

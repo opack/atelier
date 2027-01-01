@@ -10,7 +10,7 @@ Objectif : écrire le code qui satisfait la spec, tranche par tranche, avec des 
 
 atelier travaille sur la tranche en cours (`/atelier:status` l’indique : « Tranche 2/3 »). `implementer` reçoit les AC de la tranche (`workItem.sliceCriteria` d’`atelier status --json`).
 
-Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se règlent en argument (`/atelier:build opus high`), par option ou par la valeur recommandée : voir [Les sous-agents](../agent/modes).
+Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se règlent en argument (`/atelier:build opus high`), au [plan](./conception#modele-et-effort-dans-le-plan), par option ou par la valeur recommandée : voir [Les sous-agents](../agent/modes).
 
 ## Les tests figés en TDD
 

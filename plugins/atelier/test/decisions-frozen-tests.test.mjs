@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { assertLine, atelierOk, commitFiles, commitSpec, git, headOf, setHeader, specData, workItemDirectoryOf } from './helpers.mjs'
-import { commitDocuments, decisionsOf, decisionsRepository, entryOf, referencesOf, reviewOf } from './helpers-decisions.mjs'
+import { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, planOfSlices, referencesOf, reviewOf, withoutTdd } from './helpers-decisions.mjs'
 
 // The lines of frozen tests changed or removed, second category of `atelier decisions` (FEAT-82). A line moved as it
 // is, in its file or to another test file, is not lost (see unmatchedRemovedLines); nor is one changed by a merge of main.
@@ -29,12 +29,9 @@ const check = (value, expected = value * 2) => `it('double de ${value}', () => {
 const ONE = 'test/one.test.mjs'
 const TWO = 'test/two.test.mjs'
 
-// A plan with one slice per item, the text after « TDD : ».
-const planOf = (...slices) => `# Plan : ${ID}\n\n## Tranches\n${slices.map((tdd, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${tdd}\n`).join('')}`
-
 // Work item in TDD, its slice 1 with the tests ONE (doubles of 1 and 2) and TWO (double of 3) frozen.
-function frozenRepository({ secondSlice = 'oui', thirdSlice = 'oui' } = {}) {
-  const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': planOf('oui', secondSlice, thirdSlice) } })
+function frozenRepository({ secondSlice = inTdd, thirdSlice = inTdd } = {}) {
+  const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': planOfSlices([inTdd, secondSlice, thirdSlice]) } })
   const planned = headOf(directory)
   setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'yes', tests_reviewed_at: '2026-01-03' })
   commitFiles(directory, { [ONE]: `${check(1)}\n${check(2)}`, [TWO]: check(3) }, 'test: one')
@@ -82,7 +79,7 @@ function mergeFromMain(directory, files) {
 // Work item whose slice 1, without TDD, starts from ONE (doubles of 1, 2 and 3) and leaves it as `fromSlice`; during
 // slice 2, main, which leaves it as `fromMain`, is merged into the branch.
 function mainMergedAfterFirstSlice({ fromSlice, fromMain }) {
-  const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': planOf('non (réglage)', 'oui') } })
+  const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': planOfSlices([withoutTdd('réglage'), inTdd]) } })
   mergeFromMain(directory, { [ONE]: `${check(1)}\n${check(2)}\n${check(3)}` })
   setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'no' })
   commitFiles(directory, { [ONE]: fromSlice }, 'feat: one')
@@ -219,7 +216,7 @@ describe('atelier decisions: the frozen tests changed by a reopening', () => {
 
 describe('atelier decisions: the frozen tests changed without a reopening', () => {
   it('une ligne perdue pendant une tranche sans TDD est citée sous cette tranche ; une tranche sans TDD qui ne fait qu’ajouter des tests ne l’est pas [FEAT-82 AC-6]', () => {
-    const { directory, planned } = frozenRepository({ secondSlice: 'non (réglage)', thirdSlice: 'non (script)' })
+    const { directory, planned } = frozenRepository({ secondSlice: withoutTdd('réglage'), thirdSlice: withoutTdd('script') })
     commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n' }, 'feat: one')
     startSlice(directory, 2, 'no')
     commitFiles(directory, { [ONE]: check(1), [TWO]: `${check(3)}\n${check(4)}` }, 'feat: two')
@@ -236,7 +233,7 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
   })
 
   it('après une dernière tranche sans TDD, une ligne perdue pendant la revue du chantier est citée sous cette revue, pas sous la tranche [FEAT-82 AC-6]', () => {
-    const { directory } = frozenRepository({ thirdSlice: 'non (script)' })
+    const { directory } = frozenRepository({ thirdSlice: withoutTdd('script') })
     startSlice(directory, 2, 'yes')
     startSlice(directory, 3, 'no')
     commitFiles(directory, { [ONE]: check(1) }, 'feat: three')
@@ -252,7 +249,7 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
   })
 
   it('une ligne perdue pendant cette revue, par une réouverture ou avant elle, n’est citée que sous la réouverture [FEAT-82 AC-6]', () => {
-    const { directory } = frozenRepository({ secondSlice: 'non (réglage)', thirdSlice: 'non (script)' })
+    const { directory } = frozenRepository({ secondSlice: withoutTdd('réglage'), thirdSlice: withoutTdd('script') })
     startSlice(directory, 2, 'no')
     startSlice(directory, 3, 'no')
     commitFiles(directory, { 'src/three.mjs': 'export const three = 3\n' }, 'feat: three')
@@ -268,7 +265,7 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
   })
 
   it('une réouverture d’une tranche passée n’empêche pas de citer une ligne perdue pendant cette revue [FEAT-82 AC-6]', () => {
-    const { directory } = frozenRepository({ thirdSlice: 'non (script)' })
+    const { directory } = frozenRepository({ thirdSlice: withoutTdd('script') })
     const { reference } = reopen(directory, { [ONE]: check(1) })
     startSlice(directory, 2, 'yes')
     startSlice(directory, 3, 'no')
@@ -282,7 +279,7 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
   })
 
   it('un test du projet antérieur au chantier compte dès la première tranche sans TDD, même si aucun test n’a été figé [FEAT-82 AC-6]', () => {
-    const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': planOf('non (réglage)', 'oui') } })
+    const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': planOfSlices([withoutTdd('réglage'), inTdd]) } })
     const planned = headOf(directory)
     mergeFromMain(directory, { [ONE]: `${check(1)}\n${check(2)}`, [TWO]: check(3) })
     setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'no' })
@@ -297,7 +294,7 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
   })
 
   it('un test changé par la seule fusion de la branche par défaut n’est pas cité [FEAT-82 AC-6]', () => {
-    const { directory } = frozenRepository({ secondSlice: 'non (réglage)' })
+    const { directory } = frozenRepository({ secondSlice: withoutTdd('réglage') })
     const shared = 'test/shared.test.mjs'
     mergeFromMain(directory, { [shared]: check(8) })
     startSlice(directory, 2, 'no')
@@ -327,7 +324,7 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
 
 describe('atelier decisions: the frozen tests among the other decisions', () => {
   it('elles sortent après les bloquants et avant les tranches sans TDD, avec leur raison et leur commit, en texte comme en --json [FEAT-82 AC-4]', () => {
-    const { directory } = frozenRepository({ secondSlice: 'non (script jetable)' })
+    const { directory } = frozenRepository({ secondSlice: withoutTdd('script jetable') })
     const { reference, amended } = reopen(directory, { [ONE]: check(1) })
     startSlice(directory, 2, 'no')
     commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat: two')

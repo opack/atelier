@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { AGENT_DEFAULTS, EFFORTS, MODELS } from '../lib/agent-settings.mjs'
+import { AGENT_DEFAULTS, EFFORTS, MODELS, PLAN_AGENTS } from '../lib/agent-settings.mjs'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { readdirSync } from 'node:fs'
 
@@ -118,7 +118,7 @@ describe('agent settings: skills that launch the subagents', () => {
 })
 
 describe('agent settings: sources cited by the skills', () => {
-  it('chaque skill qui résout un sous-agent cite les codes argument, user et recommended, et annonce « recommandé » [FEAT-62 AC-14]', () => {
+  it('chaque skill qui résout un sous-agent cite les codes argument, user et recommended, plus plan si le plan peut régler ce sous-agent, et annonce « recommandé » [FEAT-62 AC-14]', () => {
     const texts = readdirSync(fileURLToPath(new URL('../skills/', import.meta.url))).map((name) => [name, pluginFile(`skills/${name}/SKILL.md`)])
     const resolving = texts.filter(([, text]) => text.includes('atelier agent-settings '))
     assert.ok(resolving.length > 0, 'aucune skill lue')
@@ -126,7 +126,10 @@ describe('agent settings: sources cited by the skills', () => {
       // The codes listed between parentheses after « sources ».
       const cited = [...text.matchAll(/\bsources \(([^)]*)\)/g)].map(([, list]) => [...list.matchAll(/`([^`]+)`/g)].map(([, code]) => code))
       assert.ok(cited.length > 0, `${name} : aucune liste de sources`)
-      for (const codes of cited) assert.deepEqual(codes, ['argument', 'user', 'recommended'], name)
+      const resolved = [...text.matchAll(/atelier agent-settings ([a-z-]+)/g)].map(([, agent]) => agent)
+      const planSets = resolved.some((agent) => PLAN_AGENTS.includes(agent))
+      const expected = planSets ? ['argument', 'plan', 'user', 'recommended'] : ['argument', 'user', 'recommended']
+      for (const codes of cited) assert.deepEqual(codes, expected, name)
       assert.match(text, /« [a-z-]+ : [a-z]+ \/ [a-z]+ \(recommandé\) »/, `${name} : annonce en français`)
     }
   })

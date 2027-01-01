@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { atelierOk, commitFiles, commitSpec, git, headOf, makeWorkItemsRepository, specData, specFileText } from './helpers.mjs'
+import { atelierOk, commitFiles, commitSpec, git, headOf, makeWorkItemsRepository, slicesSection, specData, specFileText } from './helpers.mjs'
 import { englishReportOf, englishReviewTextOf, frenchToEnglishTerms, wholeTerm } from './helpers-language.mjs'
 
 // An English work item led by the CLI from its draft spec to its closing. What each command reads and refuses is
@@ -27,10 +27,7 @@ Show the total of a budget.
 `
 const plan = `# Plan : ${ID} Example
 
-## Slices
-1. Total — ACs covered : AC-1 — TDD : yes — Supervision : full
-2. Empty budget — ACs covered : AC-2 — TDD : no — Supervision : light (two lines)
-`
+${slicesSection([{ title: 'Total', criteria: ['AC-1'] }, { title: 'Empty budget', criteria: ['AC-2'], tdd: 'no', supervision: 'light', deviation: 'two lines' }], { language: 'en' })}`
 const decisions = `# Decisions : ${ID} Example
 
 ## 2026-12-24 : rounding

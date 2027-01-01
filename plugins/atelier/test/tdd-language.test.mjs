@@ -4,18 +4,14 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { isRefreeze, lastPendingReopening, refreezeTestsEntry, reopenTestsEntry, reopeningStartOf } from '../lib/tdd.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, git, setHeader, specData, specFileText, workItemDirectoryOf } from './helpers.mjs'
+import { atSliceTwo, atelierOk, atelierRun, commitFiles, commitSpec, git, setHeader, slicesSection, specData, specFileText, workItemDirectoryOf } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
 import { entriesOfToday } from './helpers-move.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
 const ENGLISH_PLAN = `# Plan : FEAT-20
 
-## Slices
-1. One — ACs covered : AC-1 — TDD : yes — Supervision : full
-2. Two — ACs covered : AC-2 — TDD : yes — Supervision : full
-3. Three — ACs covered : AC-3 — TDD : yes — Supervision : full
-`
+${slicesSection([{ criteria: ['AC-1'] }, { criteria: ['AC-2'] }, { criteria: ['AC-3'] }], { language: 'en' })}`
 const DATE = '2026-12-10'
 
 // The ways of writing the space before a colon, applied to a text written with an ordinary space.

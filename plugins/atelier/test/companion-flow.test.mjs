@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { FIXED_NAMES } from '../lib/common.mjs'
-import { commit, git, headOf, makeRepository, reviewTextOf, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { commit, git, headOf, makeRepository, reviewTextOf, slicesSection, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
 // A whole TDD work item led through the CLI (FEAT-52, slice 8, AC-14): the same journey, step by step,
@@ -35,9 +35,7 @@ const SPEC_BODY = [
 
 const PLAN = [
   `# Plan : ${ID}`, '', '## Approche', 'Deux fonctions.', '',
-  '## Tranches',
-  '1. Connexion — AC couverts : AC-1 — TDD : oui — Supervision : full',
-  '2. Déconnexion — AC couverts : AC-2 — TDD : oui — Supervision : light', '',
+  slicesSection([{ title: 'Connexion', criteria: ['AC-1'] }, { title: 'Déconnexion', criteria: ['AC-2'], supervision: 'light' }]),
   "## Risques et points d'attention", '- aucun', '',
 ].join('\n')
 
