@@ -310,3 +310,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-01 : `atelier branches` ne juge rien quand la base du projet manque
 - `branchBase` introuvable ou invalide : la commande refuse de juger, nomme la clé, sa valeur et le remède (AC-3, ajouté à la tranche 6), et garde le code `no-reference`. Écartés : juger les seules branches qui n'en dépendent pas, pour un contrat à revoir ; ne rien faire, `--delete` pouvant supprimer sur la foi de `main`.
 - La branche de l'enfant clos d'un EPIC illisible est gardée (AC-23, ajouté à la tranche 6), comme quand la base a disparu.
+
+## 2027-01-01 : cas limites d'`atelier branches` ajoutés à la relecture des tests de la tranche 6
+- La branche d'un chantier clos dont la propre spec porte une clé inconnue est gardée, jusqu'à la conversion de la spec : une spec illisible ne dit pas sa base. Écarté : la juger sur son contenu, par exception.
+- L'enfant d'un EPIC illisible qui déclare sa base reste jugé dans celle-ci ; les enfants d'un EPIC livré restent supprimables une fois sa branche supprimée ; une `branchBase` lisible suffit pour juger, même si la branche par défaut est inconnue.
