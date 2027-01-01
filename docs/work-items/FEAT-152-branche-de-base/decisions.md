@@ -270,3 +270,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD16 est un avertissement de `problems.warnings`, de code `epic-base-unavailable`, qui nomme l'EPIC, et que la page de la vue d'ensemble affiche aussi (choix de l'utilisateur). Écarté : le texte seul, qui laisserait la vue d'ensemble muette. Conséquence : un code public de plus.
 - En compagnon, un chantier clos dont la base a disparu a une livraison `unverifiable` de cause `base-not-found`, `awaitingDelivery: false`, sans rien sur la sortie d'erreur (choix de l'utilisateur). Écarté : réutiliser `no-reference-branch`, dont le message serait faux et signalerait la base, contre AC-29. Conséquence : une cause publique de plus, à écrire dans l'ADR qui remplace le 0078.
 - `overview --html` n'écrit pas non plus ce chantier sur la sortie standard : la cause reste dans le JSON et sur la page (choix de l'utilisateur). Écarté : garder « Livraison non vérifiable pour… », répété à chaque lancement sans cause ni remède. Conséquence : un test de plus.
+
+## 2027-01-01 : en compagnon, la preuve de livraison se cherche dans la branche de livraison du chantier
+- Portée : projet, ADR 0089
