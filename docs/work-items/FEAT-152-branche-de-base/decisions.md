@@ -292,3 +292,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2027-01-01 (Claude) : écart au plan de la tranche 5
 - Modules ajoutés à la liste du plan : `delivery`, `history`, `check-merge`, `overview-page-texts`, et côté CLI `delivery`, `history`, `stop-hook`. Livraison en compagnon, messages sur une clé inconnue et corrections OB1 et OD21 passent par eux. Écarté : laisser la liste incomplète.
+
+## 2027-01-01 : relecture de l'ADR 0089, et chantier clos dont la base a disparu en compagnon
+- AB7 et AD19 : en compagnon, un chantier clos dont la base a disparu, ou est cachée par un EPIC illisible, reste en attente de livraison (`awaitingDelivery: true`) jusqu'à ce que l'utilisateur la déclare. Remplace, sur ce seul point, la décision du même jour sur `base-not-found` (`awaitingDelivery: false`). Écarté : le sortir de l'attente, parce qu'un chantier jamais fusionné serait oublié. Conséquence : des tests figés à rouvrir ; rien de plus dans le terminal.
+- AB6 : l'enfant d'un EPIC livré d'un bloc se prouve dans la branche de livraison de cet EPIC, EPIC imbriqués compris, comme le veut l'ADR 0082. Texte seul, le code le fait déjà.
+- AD18 : l'ADR dit que l'ADR 0083 juge si le chantier est clos, et l'ADR 0089 la livraison chez le client. Texte seul.
