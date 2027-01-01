@@ -7,7 +7,7 @@ branch: feat/FEAT-160-fichier-etat-chantier
 created_at: 2026-12-31
 signed_by: Opack
 signed_at: 2027-01-01
-rel_depends_on: FEAT-158
+rel_depends_on: FEAT-152, FEAT-158
 spec_reviewed_at: 2027-01-01
 ---
 
@@ -34,7 +34,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 | Fichier | Ce qu'il porte | Champs |
 |---|---|---|
-| `spec.md` | Le contrat et l'identité | `id`, `type`, `title`, `created_at`, `language`, `source`, `notion`, `integration_branch`, `rel_*` |
+| `spec.md` | Le contrat et l'identité | `id`, `type`, `title`, `created_at`, `language`, `source`, `notion`, `branch_base`, `epic_delivery`, `rel_*` |
 | `state.md`, cycle de vie | Où en est le chantier | `status`, `branch`, `signed_by`, `signed_at`, `spec_reviewed_at`, `adrs_reviewed`, `reviewed_commit`, `reviewed_companion_commit`, `done_at`, `delivered_at` |
 | `state.md`, avancement | Où en est la réalisation | `slice`, `slice_base`, `last_slice`, `slice_tdd`, `slice_supervision`, `tests_reviewed_at`, `tests_commit`, `overfit_checked_at` |
 
@@ -71,8 +71,8 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - Un `state.md` absent ou illisible rend l'état invalide : la commande le dit, nomme le fichier et renvoie à git pour le restaurer. Il ne passe jamais pour un brouillon. `atelier list` et la vue d'ensemble ne le signalent que dans la version du chantier qu'ils montrent, pas dans les copies des autres branches.
 - `atelier status`, `list`, la vue d'ensemble et le bandeau affichent les mêmes informations qu'aujourd'hui.
 
-**Reprise en une fois.** Atelier ne lit que le nouveau format, sans double lecture (ADR 0037). Un script jetable, hors du plugin, convertit tous les chantiers, clos compris. Il retire aussi de l'en-tête des specs les clés qu'atelier ne connaît plus (`tdd`, `supervision`), si bien que les chantiers clos ne sont plus exemptés du contrôle des clés inconnues. Ordre :
-1. Avant : ménage des vieilles branches par `/atelier:branches`, et liste des chantiers entre plan et clôture, hors EPIC. Convertis en cours de route, ils perdent une partie de leurs choix passés dans `atelier decisions` ; l'utilisateur décide de les finir d'abord ou d'accepter cette perte.
+**Reprise en une fois.** Atelier ne lit que le nouveau format, sans double lecture (ADR 0037). Un script jetable, hors du plugin, convertit tous les chantiers, clos compris. De l'en-tête des specs, il ne retire que les champs d'état : FEAT-152 a déjà retiré celles qu'atelier ne connaît plus (`tdd`, `supervision`, `integration_branch`) des specs de `main`, closes comprises, et demande de faire de même dans un compagnon. Ordre :
+1. Avant : ménage des vieilles branches par `/atelier:branches`, correction à la main des specs qui gardent une clé inconnue sur une branche ouverte (au 2027-01-01, EPIC-94, en brouillon), et liste des chantiers entre plan et clôture, hors EPIC. Convertis en cours de route, ils perdent une partie de leurs choix passés dans `atelier decisions` ; l'utilisateur décide de les finir d'abord ou d'accepter cette perte.
 2. Sur la branche de ce chantier, avant sa clôture : conversion de tous les chantiers présents, puis suite du cycle avec la CLI de la branche. Essai du script sur une copie de chaque branche ouverte.
 3. Après la fusion : sur chaque branche ouverte, fusionner `main`, puis convertir tout chantier encore sans `state.md` (celui de la branche, et les enfants que porte une branche d'EPIC). Les copies des autres chantiers viennent ainsi de `main`. Si `main` apporte aussi l'état du chantier propre à la branche, vérifier qu'il est à jour.
 4. Sur le poste de l'utilisateur : conversion du seul compagnon existant.
@@ -83,7 +83,7 @@ Les commits de conversion portent sur plusieurs chantiers : ils sont la seule ex
 **Dérogation à l'ADR 0037**, décidée par l'utilisateur et propre à ce chantier. L'ADR interdit d'écrire une migration ; il reste en vigueur, sans remplacement, et la dérogation ne crée pas de précédent :
 - raison : sans conversion, les chantiers en cours et à venir seraient perdus, et l'historique avec les chantiers clos ;
 - limite : un seul passage, par un script hors du plugin, supprimé ensuite ; aucun code livré ne lit ni ne reconnaît l'ancien format ;
-- la dérogation vaut aussi pour les ADR 0076 et 0087 (SB4, accepté par l'utilisateur) : le script crée les `state.md`, et retire les champs d'état et les clés inconnues des specs signées sans entrée d'amendement.
+- la dérogation vaut aussi pour les ADR 0076 et 0087 (SB4, accepté par l'utilisateur) : le script crée les `state.md`, et retire les champs d'état des specs signées sans entrée d'amendement.
 
 **Historique de la vue d'ensemble** (ADR 0088, proposé). Une signature, un verdict ou une clôture se place à la date que porte son document (`signed_at`, date du verdict, `done_at`). Son commit se recherche comme aujourd'hui, et ne s'affiche que s'il est du même jour, à un jour près. La conversion ne déplace donc aucune décision. Limite acceptée : une décision prise la veille ou le jour de la conversion peut afficher le commit de conversion.
 
@@ -149,3 +149,5 @@ Specs réelles converties : FEAT-147 (toutes les tranches et la revue), EPIC-68 
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->
+
+- 2027-01-01 : champs de la spec et reprise alignés sur FEAT-152, mené avant celui-ci : `epic_delivery` remplace `integration_branch`, `branch_base` s'ajoute, et le script ne retire plus les clés inconnues (§2, `rel_depends_on`). Pourquoi : FEAT-152 renomme ce champ, soumet les specs closes au contrôle des clés inconnues et convertit lui-même celles de ce dépôt. Aucun critère ne change.
