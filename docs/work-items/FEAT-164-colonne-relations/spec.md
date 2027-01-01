@@ -22,22 +22,27 @@ Cet onglet ne montre en outre que les relations dont un des deux chantiers au mo
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
-**Colonne « Relations ».** Le tableau « Chantiers » gagne une colonne « Relations », placée après « Causes ». Chaque relation que le chantier déclare y est une pastille :
-- sa couleur est celle de la relation dans l'onglet « Relations » ;
+**Colonne « Relations ».** Le tableau « Chantiers » gagne une colonne « Relations », placée après « Causes ». Le chantier de la ligne est le point de départ : toutes ses relations y sont, celles qu'il déclare comme celles que d'autres déclarent vers lui, clos compris. Chacune est une pastille :
+- sa couleur est celle de la relation dans l'onglet « Relations », la même dans les deux sens : le texte dit le sens ;
 - son texte est l'abréviation de la relation, puis l'identifiant du chantier lié : « par. EPIC-73 » ;
 - les pastilles suivent l'ordre du tableau ci-dessous, puis le numéro du chantier lié ; elles passent à la ligne entre elles, jamais au milieu d'une pastille ;
-- plusieurs suites d'un même chantier d'origine ne font qu'une pastille.
+- plusieurs suites reprises d'un même chantier ne font qu'une pastille, des deux côtés ;
+- au-delà de huit pastilles, les huit premières sont montrées et « +12 » déplie les autres sur place. Les enfants viennent en dernier : ce sont eux qu'un EPIC replie.
 
-| Relation | Abréviation |
+| Relation, vue du chantier de la ligne | Abréviation |
 |---|---|
 | a pour parent | par. |
 | dépend de | dép. |
+| est attendu par | att. |
 | a pour origine | orig. |
+| est à l'origine de | donne |
 | remplace | rempl. |
+| est remplacé par | rempl. par |
+| a pour enfant | enf. |
 
-Un chantier sans relation déclarée a une cellule vide.
+Un chantier qui n'a de relation dans aucun sens a une cellule vide.
 
-**Popup.** Au survol ou au focus d'une pastille, la popup de la page s'ouvre. Sa première ligne dit la relation en toutes lettres (« FEAT-143 a pour origine FEAT-89 (suite F2) »), ou « (introuvable) » quand le chantier lié n'est pas connu. Le titre et l'état du chantier lié suivent, s'il est connu.
+**Popup.** Au survol ou au focus d'une pastille, la popup de la page s'ouvre. Sa première ligne dit la relation en toutes lettres, vue du chantier de la ligne (« FEAT-143 a pour origine FEAT-89 (suite F2) », « FEAT-143 est à l'origine de FEAT-151 »), ou « (introuvable) » quand le chantier lié n'est pas connu. Le titre et l'état du chantier lié suivent, s'il est connu.
 
 **Clic.** Un clic sur une pastille ouvre l'onglet « Relations » sur toutes les relations du chantier de la ligne, dans les deux sens et de toutes sortes, et pas seulement sur celle de la pastille :
 - le champ « Chantier ou chantier lié » porte l'identifiant du chantier de la ligne ;
@@ -52,7 +57,7 @@ Un chantier sans relation déclarée a une cellule vide.
 Sans JavaScript, la colonne et les pastilles s'affichent, le lien mène au tableau des relations sans le filtrer, et ce tableau montre toutes les relations.
 
 Hors périmètre :
-- le graphe des relations, qui garde les relations dont un chantier au moins n'est pas clos (sa lisibilité est l'objet de FEAT-117) ;
+- le graphe des relations, qui garde les relations dont un chantier au moins n'est pas clos (sa lisibilité est l'objet de FEAT-117) ; y mettre en avant, à l'arrivée par une pastille, le chantier et tous ceux qui lui sont liés viendra après : l'adresse de la pastille, qui nomme le chantier, le permet déjà ;
 - un filtre par sorte de relation dans le tableau « Chantiers » : l'onglet « Relations » l'offre déjà ;
 - la popup des identifiants et la colonne « EPIC », inchangées.
 
@@ -61,21 +66,19 @@ Hors périmètre :
 - La page filtre le tableau des relations et dessine le graphe à partir d'une même liste (`graphLayout`) : les deux se séparent.
 - La popup se remplit d'après le texte de l'élément survolé, qui doit être un identifiant : une pastille porte aussi une abréviation.
 - ADR 0034 : le JavaScript va dans un module de `lib/` sans import. ADR 0024 : le modèle JSON porte déjà toutes les relations, il ne change pas.
+- `popupRelations` (`lib/overview-page-texts.mjs`) porte déjà les libellés des deux sens, sauf « a pour enfant ».
 - FEAT-162 (menu « Colonnes ») et FEAT-161 (colonne « Ordre ») touchent le même tableau : si FEAT-162 est fusionné avant, la colonne entre dans son menu.
 - Documentation : skill `overview`, `site/reference/mises-a-jour.md`.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- La colonne montre-t-elle aussi les relations que d'autres chantiers déclarent vers celui de la ligne (« attendu par », « à l'origine de », « remplacé par », enfants d'un EPIC) ? La spec est écrite pour les seules relations déclarées ; à trancher avant la signature.
+Aucune.
 
 ## 5. Critères d'acceptation
-<!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
-Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
-Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
-- [ ] AC-1 : Étant donné un chantier qui déclare un parent, une dépendance, une origine et un remplacement, quand la page est générée, alors sa cellule « Relations » porte quatre pastilles, « par. », « dép. », « orig. » et « rempl. », chacune suivie de l'identifiant lié, dans cet ordre, et de la classe de couleur de sa relation dans l'onglet « Relations » ; deux dépendances se suivent par numéro.
-- [ ] AC-2 : Étant donné un chantier sans relation déclarée, cité ou non par un autre, quand la page est générée, alors sa cellule est vide.
-- [ ] AC-3 : Étant donné un chantier né des suites F1 et F2 de TEC-1, quand la page est générée, alors il a une seule pastille « orig. TEC-1 », dont la popup nomme les deux suites.
-- [ ] AC-4 : Étant donné une pastille, quand elle est survolée ou reçoit le focus, alors la popup donne d'abord la relation en toutes lettres avec les deux identifiants, puis le titre et l'état du chantier lié ; pour un chantier lié introuvable, la relation et « (introuvable) » seulement. Échap la ferme. La popup d'un identifiant reste celle d'aujourd'hui.
+<!-- Format : - [ ] AC-1 : Étant donné un chantier qui déclare un parent, une dépendance, une origine et un remplacement, et que quatre autres citent comme dépendance, origine, chantier remplacé et parent, quand la page est générée, alors sa cellule « Relations » porte huit pastilles, avec l'abréviation de chacune et l'identifiant lié, dans l'ordre du tableau du §2 ; les deux sens d'une relation ont la classe de couleur de cette relation dans l'onglet « Relations » ; deux dépendances se suivent par numéro.
+- [ ] AC-2 : Étant donné un chantier qui ne déclare rien mais qu'un autre cite, quand la page est générée, alors sa cellule porte la pastille de cette relation ; un chantier sans relation dans aucun sens a une cellule vide.
+- [ ] AC-3 : Étant donné un chantier né des suites F1 et F2 de TEC-1, quand la page est générée, alors il a une seule pastille « orig. TEC-1 », TEC-1 une seule pastille « donne » vers lui, et la popup de chacune nomme les deux suites.
+- [ ] AC-4 : Étant donné une pastille, d'un sens ou de l'autre, quand elle est survolée ou reçoit le focus, alors la popup donne d'abord la relation en toutes lettres avec les deux identifiants, puis le titre et l'état du chantier lié ; pour un chantier lié introuvable, la relation et « (introuvable) » seulement. Échap la ferme. La popup d'un identifiant reste celle d'aujourd'hui.
 - [ ] AC-5 : Étant donné FEAT-1, qui déclare une relation et que deux autres chantiers citent, quand une de ses pastilles est cliquée, alors l'onglet « Relations » s'ouvre, son champ « Chantier ou chantier lié » vaut « FEAT-1 » et les trois relations sont montrées, aucune autre, pas même celles de FEAT-10.
 - [ ] AC-6 : Étant donné l'onglet « Relations » déjà filtré (pastille de relation, recherche, champ d'en-tête) et trié, quand une pastille de la colonne est cliquée, alors ces filtres sont effacés, « Ouvertes » est libérée, le tri est gardé et toutes les relations du chantier sont montrées, y compris entre deux chantiers clos. Cliquer de nouveau la même pastille après avoir changé les filtres donne le même résultat.
 - [ ] AC-7 : Étant donné une pastille cliquée depuis un tableau « Chantiers » filtré et trié, quand le bouton « Précédent » du navigateur est activé, alors l'onglet « Chantiers » revient avec les mêmes filtres et le même tri. L'adresse de la pastille, ouverte dans un nouvel onglet, montre directement l'onglet « Relations » filtré sur le chantier.
@@ -86,7 +89,8 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-12 : Étant donné des relations entre chantiers clos, quand la page est générée, alors le graphe ne les montre pas et reste identique à celui d'aujourd'hui.
 - [ ] AC-13 : Étant donné le clavier seul, quand on parcourt la colonne, alors chaque pastille s'atteint, Entrée suit son lien, et son nom annoncé dit la relation en toutes lettres et l'identifiant lié, pas l'abréviation.
 - [ ] AC-14 : Étant donné la page de ce dépôt ouverte dans un navigateur à 1280 px, quand le tableau « Chantiers » est affiché, alors les pastilles se lisent sur toutes les couleurs de ligne, aucune n'est coupée, et la colonne ne prend pas plus de largeur que deux pastilles côte à côte (vérifié dans un navigateur à la revue).
-- [ ] AC-15 : Étant donné le site et la skill `overview`, quand le chantier est clos, alors ils décrivent la colonne et la pastille « Ouvertes » (vérifié à la revue).
+- [ ] AC-15 : Étant donné un EPIC qui dépend de deux chantiers et a 18 enfants, quand la page est générée, alors sa cellule montre ses deux dépendances, ses six premiers enfants et « +12 » ; activer « +12 », à la souris ou au clavier, même sans JavaScript, montre les autres sur place, et l'activer de nouveau les replie. La recherche et le champ de l'en-tête trouvent aussi une relation repliée. À huit pastilles, rien n'est replié.
+- [ ] AC-16 : Étant donné le site et la skill `overview`, quand le chantier est clos, alors ils décrivent la colonne et la pastille « Ouvertes » (vérifié à la revue).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
