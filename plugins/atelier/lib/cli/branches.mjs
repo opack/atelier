@@ -105,8 +105,8 @@ function proofsByDeliveryBranch(projectRoot, config, judged) {
 // each branch where work items are delivered, the merge commits and the content comparisons (see
 // merge-commit.mjs), only for the branches that need them.
 function readResult(projectRoot, config, reference, current) {
-  const workItems = readWorkItemIndex(projectRoot, config, current)
-  const referenceItems = readWorkItems(projectRoot, config, workItems, reference, current)
+  const { index, refs } = readWorkItemIndex(projectRoot, config, current)
+  const workItems = readWorkItems(projectRoot, config, { index, refs }, reference, current)
   const locals = parseLocalBranches(gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(upstream:short)%00%(upstream:track)%00%(upstream)', 'refs/heads']))
   const worktrees = parseWorktrees(gitRaw(projectRoot, ['worktree', 'list', '--porcelain', '-z']))
   const contained = gitRaw(projectRoot, ['for-each-ref', `--merged=${reference}`, '--format=%(refname)', 'refs/heads']).split('\n').filter(Boolean).map(shortRefName)
@@ -116,9 +116,9 @@ function readResult(projectRoot, config, reference, current) {
     reference,
     defaultBranch: defaultBranchOf(projectRoot),
     currentBranch: current,
-    protectedBranches: protectedBranchesOf(projectRoot, config, workItems.index),
+    protectedBranches: protectedBranchesOf(projectRoot, config, index),
   }
-  const inputs = branchInputs({ locals, worktrees, referenceItems, contained })
+  const inputs = branchInputs({ locals, worktrees, workItems, contained })
   const judged = inputs.filter((input) => needsDelivery(input, context))
   const { deliveries, upstreamDeliveries } = proofsByDeliveryBranch(projectRoot, config, judged)
   return branchesResult({

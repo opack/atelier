@@ -29,9 +29,9 @@ export const BRANCH_REASON_CODES = [
 ]
 
 // Candidate work items of a branch: those whose `branch:` names it, otherwise those whose identifier
-// is read in its name (work item types of atelier only). referenceWorkItems: [{ id, branch }].
-export function workItemOfBranch(name, referenceWorkItems) {
-  const named = referenceWorkItems.filter((item) => item.branch === name).map((item) => item.id)
+// is read in its name (work item types of atelier only). workItems: [{ id, branch }].
+export function workItemOfBranch(name, workItems) {
+  const named = workItems.filter((item) => item.branch === name).map((item) => item.id)
   if (named.length > 0) return { candidates: [...new Set(named)] }
   const read = identifiersInName(name).filter((id) => WORK_ITEM_TYPES.includes(id.split('-')[0]))
   return { candidates: [...new Set(read)] }
@@ -52,11 +52,11 @@ function identifiersInName(name) {
 
 const verdictOf = (branch, verdict, reason, text) => ({ name: branch.name, verdict, reason, text })
 
-// branch = { name, worktree, candidates, status, contained, delivery, upstream, upstreamDelivery }
+// branch = { name, worktree, candidates, status, contained, delivery, upstream, upstreamDelivery, deliveryBranch }
 // (`upstream`: { name, gone, ahead } or null; `upstreamDelivery`: the content comparison applied to the
-// remote branch, { commit, base, differingFiles } or null when not computed; `deliveryBranch`: the branch where
-// the work item is delivered, null when unknown, absent for the reference branch), context = { reference,
-// defaultBranch, currentBranch, protectedBranches } (`protectedBranches`: Set of names, optional) →
+// remote branch, { commit, base, differingFiles } or null when not computed; `deliveryBranch`: name of the branch
+// where the work item is delivered, null when unknown, absent when no single known work item matches the
+// branch), context = { reference, defaultBranch, currentBranch, protectedBranches } (`protectedBranches`: Set of names, optional) →
 // { name, verdict, reason, text }. The first rule that applies wins.
 export function judgeBranch(branch, context) {
   const kept = (reason, text) => verdictOf(branch, 'kept', reason, text)
@@ -89,7 +89,7 @@ export function judgeBranch(branch, context) {
 
   // Without the branch where the work item is delivered, nothing can prove it (ADR 0082).
   if (branch.deliveryBranch === null) {
-    return kept('base-not-found', 'preuve impossible : branche de livraison du chantier inconnue (base introuvable ou spec illisible)')
+    return kept('base-not-found', 'preuve impossible : branche de livraison du chantier inconnue (base introuvable, ou spec illisible : voir `atelier list --all`)')
   }
   const deliveredIn = branch.deliveryBranch && branch.deliveryBranch !== context.reference
     ? `sa branche de livraison ${branch.deliveryBranch}`
@@ -167,14 +167,14 @@ export function parseLocalBranches(output) {
 }
 
 // Inputs of the verdict for each local branch: { name, worktree, candidates, status, deliveryBranch, contained,
-// upstream }. `referenceItems`: the work items (see workItemsWhereDelivered); `contained`: names of the
+// upstream }. `workItems`: the work items (see workItemsWhereDelivered); `contained`: names of the
 // branches whose last commit is in the reference branch.
-export function branchInputs({ locals, worktrees, referenceItems, contained }) {
+export function branchInputs({ locals, worktrees, workItems, contained }) {
   const checkedOut = new Map(worktrees.filter(({ branch }) => branch).map(({ branch, path, prunable }) => [branch, { path, prunable }]))
-  const items = new Map(referenceItems.map((item) => [item.id, item]))
+  const items = new Map(workItems.map((item) => [item.id, item]))
   const containedNames = new Set(contained)
   return locals.map(({ name, upstream, upstreamRef }) => {
-    const { candidates } = workItemOfBranch(name, referenceItems)
+    const { candidates } = workItemOfBranch(name, workItems)
     const { status = null, deliveryBranch } = (candidates.length === 1 && items.get(candidates[0])) || {}
     return { name, upstream, upstreamRef, worktree: checkedOut.get(name) ?? null, candidates, status, deliveryBranch, contained: containedNames.has(name) }
   })
