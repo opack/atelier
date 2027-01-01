@@ -300,3 +300,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD21, AD22 et AD23 : dans l'ADR, le silence du terminal ne vise que les chantiers clos, l'attente cesse aussi quand la livraison redevient prouvable, et la cause écartée s'appelle « branche par défaut inconnue ». Texte seul.
 
 ## 2027-01-01 : ADR 0089 acceptée par Opack
+
+## 2027-01-01 : FEAT-132, arrivé sur `main` après la conversion des specs, se convertit à la prochaine fusion
+- RD15 : la spec close de FEAT-132 garde `tdd` et `supervision`, clés inconnues. Sa conversion, avec le contrôle de toutes les specs de `main`, est inscrite à la tranche 8. Écarté : fusionner `main` en pleine revue de la tranche 5, d'autres specs pouvant encore arriver. Conséquence : AC-24 est à revérifier à cette fusion.
