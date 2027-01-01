@@ -9,6 +9,7 @@ import { atelierWithEnv, clientRepository, clientWithDecoys, companionRepository
 // register a companion (neither none nor only local paths), the current branch and the push to run.
 // Contract of a repository:
 //   { remotes, remote, usable, branch, push: { args, reason, message } }
+// and, for the project only, `protected` (see remote-protected.test.mjs).
 // `push.args` is the argument list of git (`['push', …]`), or null with `push.reason`:
 //   no-remote, detached, remote-unchosen, default-branch-unknown, protected-branch;
 // `push.message` explains remote-unchosen and default-branch-unknown, null otherwise.

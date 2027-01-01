@@ -9,11 +9,11 @@ import { atelierWithEnv } from './helpers-companion.mjs'
 //   atelier base --json --parent <ID>    a work item to open under <ID> (new §3)
 //   atelier base --json --no-parent      a work item to open without a parent (new §3)
 // Contract:
-//   { parent, epic, warning, base, mergeBase, defaultBranch, epics }
+//   { parent, epic, warning, base, mergeBase, epics }
 // `parent`: the parent considered (rel_parent of the active work item, <ID>, or null); `epic`: the EPIC
 // whose integration branch is the base, null when it is the default branch; `warning`: the fallback
 // warning (parent not found, cycle), or null.
-// `base` and `defaultBranch`: { branch, remote, ref, error }, where `branch` is the short name of the
+// `base`: { branch, remote, ref, error }, where `branch` is the short name of the
 // branch, `remote` the remote of the rule for it, `ref` the reference to fetch from, start from, merge
 // or compare with (short name: `upstream/main`, `epic/EPIC-1-x`…), null with `error` { reason, message },
 // reason among missing, diverged, remote-unchosen, default-branch-unknown.
@@ -74,6 +74,14 @@ function childOfIntegration(directory) {
   pointTo(directory, 'FEAT-2')
 }
 
+describe('atelier base --json: the fields of the result', () => {
+  // A skill merges and compares with the branch it reads here: no other branch may pass for the base.
+  it('la base est la seule branche rendue à côté de celles des EPIC ouverts [FEAT-152 AC-30]', () => {
+    const fields = Object.keys(baseOf(makeRepository('main'), '--no-parent'))
+    assert.deepEqual(fields.sort(), ['base', 'epic', 'epics', 'mergeBase', 'parent', 'warning'])
+  })
+})
+
 describe('atelier base --json: the base of the active work item', () => {
   it('sans parent, sans origin : la branche par défaut lue sur l’unique remote, sa ref distante et la base de fusion avec HEAD [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
@@ -90,9 +98,7 @@ describe('atelier base --json: the base of the active work item', () => {
     assert.equal(result.parent, null)
     assert.equal(result.epic, null)
     assert.equal(result.warning, null)
-    const expected = { branch: 'main', remote: 'upstream', ref: 'upstream/main', error: null }
-    assert.deepEqual(result.base, expected)
-    assert.deepEqual(result.defaultBranch, expected)
+    assert.deepEqual(result.base, { branch: 'main', remote: 'upstream', ref: 'upstream/main', error: null })
     assert.equal(result.mergeBase, mergeBaseOf(directory, 'upstream/main'))
     assert.deepEqual(result.epics, [])
   })
@@ -117,7 +123,6 @@ describe('atelier base --json: the base of the active work item', () => {
     assert.equal(result.epic, 'EPIC-1')
     assert.deepEqual(result.base, { branch: EPIC_BRANCH, remote: 'fork', ref: `fork/${EPIC_BRANCH}`, error: null })
     assert.equal(result.mergeBase, mergeBaseOf(directory, `fork/${EPIC_BRANCH}`))
-    assert.deepEqual(result.defaultBranch, { branch: 'main', remote: 'origin', ref: 'origin/main', error: null })
   })
 
   it('branche d’intégration locale en avance sur sa distante : la locale [TEC-96 AC-2]', () => {
@@ -168,14 +173,12 @@ describe('atelier base --json: the base of the active work item', () => {
     pointTo(directory, 'FEAT-3')
 
     const result = baseOf(directory)
-    for (const branch of [result.base, result.defaultBranch]) {
-      assert.equal(branch.remote, null)
-      assert.equal(branch.ref, null)
-      assert.equal(branch.error.reason, 'default-branch-unknown')
-      assert.match(branch.error.message, /alpha/)
-      assert.match(branch.error.message, /beta/)
-      assert.match(branch.error.message, /git remote rename/)
-    }
+    assert.equal(result.base.remote, null)
+    assert.equal(result.base.ref, null)
+    assert.equal(result.base.error.reason, 'default-branch-unknown')
+    assert.match(result.base.error.message, /alpha/)
+    assert.match(result.base.error.message, /beta/)
+    assert.match(result.base.error.message, /git remote rename/)
     assert.equal(result.mergeBase, null)
   })
 
@@ -302,9 +305,7 @@ describe('atelier base --json: bases without a remote, missing or without a merg
     pointTo(directory, 'FEAT-3')
 
     const result = baseOf(directory)
-    const expected = { branch: 'main', remote: null, ref: 'main', error: null }
-    assert.deepEqual(result.base, expected)
-    assert.deepEqual(result.defaultBranch, expected)
+    assert.deepEqual(result.base, { branch: 'main', remote: null, ref: 'main', error: null })
     assert.equal(result.mergeBase, mergeBaseOf(directory, 'main'))
   })
 
@@ -332,15 +333,15 @@ describe('atelier base --json: bases without a remote, missing or without a merg
     const chosen = makeRepository('main')
     addRemote(chosen, 'origin')
     git(chosen, 'switch', '-q', '-c', 'feat/FEAT-3-x')
-    const { defaultBranch } = baseOf(chosen, '--no-parent')
-    assert.equal(defaultBranch.error.reason, 'default-branch-unknown')
-    assert.ok(defaultBranch.error.message.includes('git fetch origin'), defaultBranch.error.message)
-    assert.ok(defaultBranch.error.message.includes('git remote set-head origin --auto'), defaultBranch.error.message)
+    const { base } = baseOf(chosen, '--no-parent')
+    assert.equal(base.error.reason, 'default-branch-unknown')
+    assert.ok(base.error.message.includes('git fetch origin'), base.error.message)
+    assert.ok(base.error.message.includes('git remote set-head origin --auto'), base.error.message)
 
     const unchosen = makeRepository('main')
     addRemote(unchosen, 'alpha')
     addRemote(unchosen, 'beta')
-    const other = baseOf(unchosen, '--no-parent').defaultBranch
+    const other = baseOf(unchosen, '--no-parent').base
     assert.equal(other.error.reason, 'default-branch-unknown')
     assert.doesNotMatch(other.error.message, /git fetch|set-head/)
   })

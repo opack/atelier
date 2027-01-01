@@ -39,8 +39,11 @@ describe('atelier base --json: companion mode', () => {
     const integration = { branch: EPIC_BRANCH, remote: 'origin', ref: `origin/${EPIC_BRANCH}`, error: null }
     assert.deepEqual(result.base, integration)
     assert.equal(result.mergeBase, git(project, 'merge-base', 'HEAD', `origin/${EPIC_BRANCH}`).trim())
-    assert.deepEqual(result.defaultBranch, { branch: 'main', remote: 'origin', ref: 'origin/main', error: null })
     assert.deepEqual(result.epics, [{ id: 'EPIC-1', ...integration }])
+
+    const withoutParent = inClient(project, configDir, 'base', '--json', '--no-parent')
+    assert.equal(withoutParent.status, 0, withoutParent.output)
+    assert.deepEqual(JSON.parse(withoutParent.stdout).base, { branch: 'main', remote: 'origin', ref: 'origin/main', error: null })
   })
 })
 

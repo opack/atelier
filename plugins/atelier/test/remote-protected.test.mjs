@@ -6,6 +6,8 @@ import { clientWithDecoys, companionRepository, configDirectory, inClient, write
 
 // The push that `atelier remote --json` gives never goes to a protected branch (ADR 0085): the default branch,
 // the base of the project, a base declared by a known work item, unless an open work item is led on it.
+// `project.protected` says whether the current branch is one, whatever the remotes: `push.reason` does not say it
+// without a remote, nor when none can be chosen. A companion has no protected branch, so no such field.
 
 const PROTECTED = { args: null, reason: 'protected-branch', message: null }
 
@@ -89,6 +91,64 @@ describe('push when the default branch of git is unknown', () => {
   })
 })
 
+describe('protection of the current branch', () => {
+  const WORK_ITEM_BRANCH = 'fix/FIX-2-x'
+
+  const isProtected = (directory) => jsonOf(directory, 'remote', '--json').project.protected
+
+  // A repository where each protected branch exists locally and whose only remotes are `remoteNames`, none of them
+  // fetched nor followed.
+  function repositoryWithRemotes(remoteNames) {
+    const directory = repositoryWithProtectedBranches()
+    PROTECTED_BRANCHES.forEach((branch) => followBranch(directory, branch))
+
+    git(directory, 'remote', 'remove', 'origin')
+    remoteNames.forEach((name) => git(directory, 'remote', 'add', name, directory))
+    return directory
+  }
+
+  // What the command answers on each of `branches`, checked out in turn: { <branch>: protected }.
+  function protectionByBranch(directory, branches) {
+    return Object.fromEntries(branches.map((branch) => {
+      git(directory, 'switch', '-q', branch)
+      return [branch, isProtected(directory)]
+    }))
+  }
+
+  for (const branch of PROTECTED_BRANCHES) {
+    it(`${branch} est protégée, comme une branche locale qui la suit [FEAT-152 AC-11]`, () => {
+      const directory = repositoryWithProtectedBranches()
+      followBranch(directory, branch)
+      assert.equal(isProtected(directory), true)
+
+      followBranch(directory, branch, 'local-work')
+      assert.equal(isProtected(directory), true, 'branche locale qui la suit')
+    })
+  }
+
+  it('la branche d’un chantier n’est pas protégée [FEAT-152 AC-11]', () => {
+    assert.equal(isProtected(repositoryWithProtectedBranches()), false)
+  })
+
+  it('sans aucun remote, la branche par défaut et les bases déclarées sont protégées, pas la branche d’un chantier [FEAT-152 AC-11]', () => {
+    const protection = protectionByBranch(repositoryWithRemotes([]), [...PROTECTED_BRANCHES, WORK_ITEM_BRANCH])
+    assert.deepEqual(protection, { main: true, dev: true, 'release/1.x': true, [WORK_ITEM_BRANCH]: false })
+  })
+
+  // The default branch is then unknown (ADR 0081): the name `main` alone does not make it protected.
+  it('avec plusieurs remotes sans choix possible, seules les bases déclarées sont protégées, pas main ni la branche d’un chantier [FEAT-152 AC-11]', () => {
+    const protection = protectionByBranch(repositoryWithRemotes(['alpha', 'beta']), [...PROTECTED_BRANCHES, WORK_ITEM_BRANCH])
+    assert.deepEqual(protection, { main: false, dev: true, 'release/1.x': true, [WORK_ITEM_BRANCH]: false })
+  })
+
+  it('une HEAD détachée n’est pas protégée, même sur le commit d’une branche protégée [FEAT-152 AC-11]', () => {
+    const directory = repositoryWithProtectedBranches()
+    git(directory, 'switch', '-q', '--detach', 'origin/dev')
+
+    assert.equal(isProtected(directory), false)
+  })
+})
+
 describe('push in companion mode', () => {
   // A companion that declares `branchBase: "dev"`, with its client project; each has its own branch dev checked out.
   function reportOnDevBranches() {
@@ -112,5 +172,12 @@ describe('push in companion mode', () => {
 
     assert.deepEqual(project.push, PROTECTED)
     assert.deepEqual(companion.push, pushed('origin', 'dev'))
+  })
+
+  it('seul le projet dit si sa branche est protégée, le compagnon n’en a pas [FEAT-152 AC-11]', () => {
+    const { project, companion } = reportOnDevBranches()
+
+    assert.equal(project.protected, true)
+    assert.ok(!('protected' in companion), 'champ protected dans le compagnon')
   })
 })
