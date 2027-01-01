@@ -3,8 +3,6 @@ id: FEAT-69
 type: FEAT
 title: Bascule réglable sur la branche créée par /atelier:new
 status: done
-tdd: yes
-supervision: minimal
 branch: feat/FEAT-69-bascule-apres-new
 created_at: 2026-12-03
 signed_by: Opack
@@ -114,3 +112,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-25 : supervision fixée à `minimal` (`full` par défaut jusqu'ici) et ajout de `rel_origin: FEAT-82/F1`, à la demande de l'utilisateur avant la conception : FEAT-69 est le premier chantier réel mené à ce niveau, que FEAT-82/F1 demande. Périmètre et critères inchangés.
+- 2027-01-01 : `tdd: yes` et `supervision: minimal` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

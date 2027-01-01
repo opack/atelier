@@ -3,8 +3,6 @@ id: TEC-64
 type: TEC
 title: Essai d'atelier sur un dépôt client
 status: done
-tdd: yes             # yes | no : décision humaine, obligatoire avant signature
-supervision: full     # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-64-essai-depot-client
 created_at: 2026-12-03
 signed_by: Opack
@@ -92,3 +90,4 @@ Retirer l'entrée d'Envo de `companions.json` et les lignes ajoutées par `init`
 - 2026-12-10 : AC-11 ne compte que les documents des commits qui ne touchent ni `spec.md` ni `review.md`, OD12 : `set-reviewed` pose `slice_base` avant le commit de revue, qui porte souvent `decisions.md` ; sans cela, une tranche déclarée passerait pour livrée dès son ouverture (choix de Didier).
 - 2026-12-10 : tests rouverts (gel quitté : 6f25058) : OD12 : le commit de revue qui porte decisions.md juste après slice_base ne doit pas rendre une tranche déclarée livrée ; OD14 : en compagnon, le refus ne cite pas « sans livrable de code »
 - 2026-12-10 : tests regelés : cdb41af
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

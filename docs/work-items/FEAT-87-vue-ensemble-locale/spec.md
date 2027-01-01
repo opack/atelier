@@ -3,8 +3,6 @@ id: FEAT-87
 type: FEAT
 title: Vue d'ensemble locale et son contrat JSON
 status: done
-tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-87-vue-ensemble-locale
 created_at: 2026-12-07
 signed_by: Opack
@@ -175,3 +173,4 @@ Dépôts de fixture : chantiers dans l'arbre courant, sur une branche locale et 
 - 2026-12-09 : tests regelés : a4ed64b
 - 2026-12-09 : tests rouverts (gel quitté : a4ed64b) : RD11 de la revue 1 du chantier : fixer l'ordre des sections de la page (chantiers, prêts et bloqués, relations)
 - 2026-12-09 : tests regelés : e9681d2
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

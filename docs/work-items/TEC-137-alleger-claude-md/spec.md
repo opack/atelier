@@ -3,8 +3,6 @@ id: TEC-137
 type: TEC
 title: Alléger le CLAUDE.md du dépôt
 status: done
-tdd: no
-supervision: full
 branch: claude/relaxed-ride-wpmb7b
 created_at: 2026-12-23
 signed_by: Opack
@@ -79,3 +77,4 @@ Annuler le commit d'allègement : aucun code n'en dépend.
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-23 : ligne « Mesure » du tableau des retraits (§3) reformulée, parce que `--suite` ne mesure que des durées et pas les processus lancés (RD3)
+- 2027-01-01 : `tdd: no` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

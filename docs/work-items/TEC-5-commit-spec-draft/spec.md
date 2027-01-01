@@ -3,7 +3,6 @@ id: TEC-5
 type: TEC
 title: Commiter la spec en brouillon
 status: done
-tdd: no
 created_at: 2026-11-20
 signed_by: Opack
 signed_at: 2026-11-20
@@ -84,3 +83,4 @@ Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-20 : règle de push du brouillon corrigée après la revue (tour 1, B1), parce que `git switch -c <branche> origin/main` crée un suivi vers `origin/main` et que le push « vers la branche de suivi » aurait alors publié le brouillon sur la branche par défaut. `new` §3 crée la branche avec `--no-track` ; `new` §7 lit la cible dans `branch.<b>.merge` et ne pousse jamais le brouillon sur la branche par défaut. La consigne de `sign` pour les retouches sans signature passe de §2 en fin de §3 (revue, D2). Vérification complétée en conséquence.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

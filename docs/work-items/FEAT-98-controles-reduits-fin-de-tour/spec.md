@@ -3,8 +3,6 @@ id: FEAT-98
 type: FEAT
 title: Contrôles réduits en fin de tour
 status: done
-tdd: yes
-supervision: full
 branch: feat/FEAT-98-controles-reduits-fin-de-tour
 created_at: 2026-12-08
 signed_by: Opack
@@ -104,3 +102,4 @@ Dépôts de test des utilitaires existants, avec des contrôles factices (`node 
 - 2026-12-09 : tests regelés : 960f696
 - 2026-12-09 : tests rouverts (gel quitté : 5ad9b39) : RD6 (revue 1 tranche 4) : script lancé par un chemin qui passe par un lien ou une jonction, main ne tourne pas
 - 2026-12-09 : tests regelés : 54c2ac8
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

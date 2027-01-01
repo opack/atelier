@@ -3,8 +3,6 @@ id: FEAT-79
 type: FEAT
 title: Autopilot
 status: done
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-79-autopilot
 created_at: 2026-12-06
 signed_by: Opack
@@ -126,3 +124,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier signé san
 - 2026-12-13 : mode direct de l'autopilot (§2 « Mode direct », « Version de Claude Code », « Hors périmètre », §3, AC-7, AC-12, AC-14, AC-15 ; tranche 7) : quand la profondeur d'imbrication permise (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`) est inférieure à 2, l'autopilot invoque la skill d'étape dans la session principale au lieu d'un `step-runner` ; choix automatique par la CLI, sans paramètre. Pourquoi : les sessions cloud fixent cette profondeur à 1, `step-runner` y refuse chaque étape et l'autopilot y est inutilisable ; l'essai de RD22 montre qu'un `env` dans `.claude/settings.json` du projet lève la limite, mais ce n'est pas documenté et impossible en compagnon (ADR 0021). Décision de l'utilisateur.
 - 2026-12-14 : tests rouverts (gel quitté : 3b96318) : fusion de main avant la revue du chantier : traces de relecture de FEAT-109 (ADR 0035) absentes des fixtures de deux tests d’AC-6 (autopilot-progress.test.mjs), ajoutées sans changer les assertions
 - 2026-12-14 : tests regelés : 2230e71
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

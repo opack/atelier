@@ -3,7 +3,6 @@ id: FEAT-27
 type: FEAT
 title: Modèle et effort réglés par étape
 status: done
-tdd: yes
 created_at: 2026-11-23
 signed_by: Opack
 signed_at: 2026-11-24
@@ -151,3 +150,4 @@ Les essais du 23/11/2026 sont à rejouer avec un plugin jetable installé par `c
 - 2026-11-25 : « défaut » devient « recommandé » dans ce que voit l'utilisateur : valeur d'option `recommandé (<valeur>)`, source « recommandé » dans l'annonce et le JSON, tableau de `modes.md` intitulé « Valeurs recommandées », vers lequel `configuration.md` renvoie. « Défaut » mêlait « non réglé » et « valeur de la version » (OD22, OD23, demande de Didier).
 - 2026-11-25 : tests rouverts (gel quitté : f7dd172) : amendement « recommandé » : valeur d'option et source (OD22, OD23)
 - 2026-11-25 : tests regelés : 842110c
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

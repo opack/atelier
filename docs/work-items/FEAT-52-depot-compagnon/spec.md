@@ -3,7 +3,6 @@ id: FEAT-52
 type: FEAT
 title: Dépôt compagnon
 status: done
-tdd: yes
 branch: feat/FEAT-52-depot-compagnon
 created_at: 2026-12-02
 rel_parent: EPIC-14
@@ -202,3 +201,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-05 : AC-22 ne fait redemander l'emplacement que si le motif d'un compagnon inutilisable porte sur l'emplacement (dossier introuvable, pas un dépôt git, plusieurs compagnons, chemin non absolu, compagnon non distinct du projet, ou dossier enregistré par erreur selon l'utilisateur) ; sinon (sous-dossier, configuration absente ou illisible, registre illisible, accès refusé), la skill fait réparer le compagnon enregistré, parce que redemander l'emplacement pouvait pointer le registre sur un compagnon vide et faire perdre de vue les chantiers et identifiants existants (RD40 de la revue 1 et RD49 de la revue 2 de la tranche 9, choix de Didier).
 - 2026-12-05 : la commande de commit des documents accepte aussi les fichiers du dossier des ADR (`decisionsDir`, sous la racine d'atelier), en plus du dossier du chantier ; tout autre chemin reste refusé (AC-17), parce que l'ADR proposé par `/atelier:close` vit dans ce dossier et n'était jamais commité ni poussé dans le compagnon, et qu'une seule commande doit commiter les documents, push sans invite compris (RD38 de la revue 2 de la tranche 8, choix de Didier en tranche 10).
 - 2026-12-05 : la clôture sans branche ni PR dans le projet ne vise que l'EPIC sans branche d'intégration (AC-23, §2) ; un EPIC à branche d'intégration en compagnon se clôt sur sa branche et reçoit une PR neutre vers sa `baseBranch`, parce que `/atelier:close` le fait depuis la correction de RD55 et que le texte, qui disait « un EPIC », la contredisait (RD60 de la revue 2 de la tranche 10, choix de Didier).
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

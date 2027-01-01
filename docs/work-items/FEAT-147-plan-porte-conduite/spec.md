@@ -3,8 +3,6 @@ id: FEAT-147
 type: FEAT
 title: Le plan porte la conduite du chantier : plan obligatoire, TDD et supervision par tranche
 status: done
-tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-147-plan-porte-conduite
 created_at: 2026-12-27
 signed_by: Opack
@@ -166,3 +164,4 @@ Dépôts git de fixture : chantier de chaque type signé sans plan ; chantier à
 - 2026-12-30 : tests regelés : 774e057
 - 2026-12-30 : tests rouverts (gel quitté : 774e057) : RD7 : import de COMMAND_SPEC_FIELDS depuis lib/spec-fields.mjs, commentaire périmé de helpers-autopilot.mjs, données de test qui portent encore tdd (D18)
 - 2026-12-30 : tests regelés : 513897e
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

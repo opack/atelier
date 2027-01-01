@@ -3,8 +3,6 @@ id: TEC-128
 type: TEC
 title: Version éprouvée du titre de session avec le plugin publié
 status: done
-tdd: no
-supervision: light
 branch: claude/titre-publie-179794333528043
 created_at: 2026-12-22
 signed_by: Opack
@@ -57,3 +55,4 @@ Revert du commit du site.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

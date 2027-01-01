@@ -3,8 +3,6 @@ id: FEAT-122
 type: FEAT
 title: Rendre le titre de session à atelier par /rename auto
 status: done
-tdd: yes
-supervision: light
 branch: claude/rename-auto-179743349123584
 created_at: 2026-12-16
 signed_by: Opack
@@ -94,3 +92,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-16 : tests rouverts (gel quitté : 8f5688d) : RD1 de la revue 1 : retirer l import devenu inutile de title.test.mjs après la scission
 - 2026-12-16 : tests regelés : 2594dc8
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

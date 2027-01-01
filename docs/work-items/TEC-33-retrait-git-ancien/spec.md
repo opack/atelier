@@ -3,7 +3,6 @@ id: TEC-33
 type: TEC
 title: Retirer le support de git avant 2.36
 status: done
-tdd: no
 created_at: 2026-11-25
 signed_by: Opack
 signed_at: 2026-11-25
@@ -65,3 +64,4 @@ FIX-32 (en cours) appelle `codeFilesSince` sans toucher à la version de git.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

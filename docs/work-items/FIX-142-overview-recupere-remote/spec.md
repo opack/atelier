@@ -3,8 +3,6 @@ id: FIX-142
 type: FIX
 title: /atelier:overview récupère le remote avant d'écrire la page
 status: done
-tdd: yes
-supervision: light        # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-142-overview-recupere-remote
 created_at: 2026-12-24
 source: constaté en session cloud le 2026-12-24
@@ -74,3 +72,4 @@ L'ADR 0026 a écarté l'idée de confier à la CLI les commandes git qui agissen
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

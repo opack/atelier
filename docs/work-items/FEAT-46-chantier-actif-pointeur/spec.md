@@ -3,7 +3,6 @@ id: FEAT-46
 type: FEAT
 title: Chantier actif par pointeur
 status: done
-tdd: yes
 created_at: 2026-11-30
 signed_by: Opack
 signed_at: 2026-11-30
@@ -168,3 +167,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 - 2026-11-30 : AC-20 ajouté, bandeau d’état adapté au pointeur : FEAT-44 (fusionné avant FEAT-46, décision Didier) suppose encore la source « commits » ; plus de mention de source, segment d’avertissement pour plusieurs candidats. Accord Didier le 2026-12-01.
 - 2026-11-30 : tests rouverts (gel quitté : 7e2db984572c2e120758ca94553105565282bb97) : AC-20 : bandeau d’état adapté au pointeur, test FEAT-44 AC-5 retiré
 - 2026-11-30 : tests regelés : 928285e
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,7 +3,6 @@ id: EPIC-97
 type: EPIC
 title: Réduire l'attente du contrôle de fin de tour
 status: done
-tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-97-attente-fin-de-tour
 epic_delivery: by_lot
 created_at: 2026-12-08
@@ -65,3 +64,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-09 : seule la commande complète d'un contrôle est reconnue ; l'AC-1 se mesure depuis un état vert complet ; sans vert complet lisible, la fin de tour lance la suite complète ; limite de l'état du shell de l'agent ; un seul ADR (niveaux de vert et sources d'un vert complet) porté par l'enfant des contrôles réduits ; un guide du site explique le réglage de la commande réduite. Pourquoi : manques relevés par le planner à la conception de l'EPIC, et demande de Didier pour le guide.
 - 2026-12-09 : la liste passée au niveau réduit porte sur les fichiers de code qui diffèrent du dernier état vu vert à n'importe quel niveau, et non plus du dernier vert complet. Pourquoi : relecture de la spec de FEAT-98 (SD3) ; avec la base complète, un fichier partagé touché (24 des 32 chantiers récents) fait relancer toute la suite à chaque tour jusqu'à la revue, sans rien rattraper de plus, puisqu'un fichier mal sélectionné l'est à chaque tour.
 - 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

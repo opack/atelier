@@ -3,8 +3,6 @@ id: FEAT-140
 type: FEAT
 title: Code lisible : fichiers de référence et relecture de la clarté
 status: done
-tdd: no
-supervision: full         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-140-code-lisible
 created_at: 2026-12-23
 signed_by: Opack
@@ -147,3 +145,4 @@ Un projet d'essai avec des références, deux petites tranches à la logique non
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-27 : règles de lisibilité du §2 portées de cinq à sept (règle 2 complétée, règles 6 et 7 ajoutées, langages précisés), AC-3 et AC-7 adaptés, la tranche 2 de l'essai étant refaite ; parce que le premier essai est partagé sur cette tranche et que les critères donnés par l'utilisateur n'étaient pas écrits.
+- 2027-01-01 : `tdd: no` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

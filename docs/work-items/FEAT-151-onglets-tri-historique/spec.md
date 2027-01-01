@@ -3,8 +3,6 @@ id: FEAT-151
 type: FEAT
 title: Onglets, tri et historique par chantier dans la vue d'ensemble
 status: done
-tdd: yes
-supervision: minimal  # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-151-onglets-tri-historique
 created_at: 2026-12-28
 signed_by: Opack
@@ -352,3 +350,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) ; dépôts git de tes
   - AC-57 : dans « Sans chantier », « Type » et « Auteur » se trient, et « Auteur » se filtre.
 - 2026-12-30 : tests rouverts (gel quitté : b5b0662) : RD70 à RD74, AC-27, AC-32, AC-36, AC-37, AC-39, AC-56, AC-57 : neuvième série d’ajustements demandés par l’utilisateur à la revue du chantier, spec amendée
 - 2026-12-30 : tests regelés : 9b4d3de
+- 2027-01-01 : `tdd: yes` et `supervision: minimal` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)
