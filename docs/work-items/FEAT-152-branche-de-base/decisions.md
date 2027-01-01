@@ -273,3 +273,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2027-01-01 : en compagnon, la preuve de livraison se cherche dans la branche de livraison du chantier
 - Portée : projet, ADR 0089
+
+## 2027-01-01 : décisions d'implémentation de la tranche 5
+- `overview` signale sur la sortie d'erreur une `branchBase` introuvable (clé, valeur, `git fetch`), même sans chantier à juger (AC-3). Écarté : la laisser muette. Conséquence : un test ajouté, par une réouverture ; `list --ready` ne change pas, un test figé l'impose.
+- `epic-base-unavailable` porte `{ code, epic, key, value, reason, remote, remotes? }`, d'où la page et le terminal tirent le même message. Écarté : `code` et `epic` seuls, qui ne disent pas quoi corriger. Conséquence : des champs publics de plus.
+- Parent introuvable et base du projet absente : `base-fallback` n'est plus dans le JSON, le lien cassé n'est dit que sur la sortie d'erreur. Écarté : un code dédié, pour un cas rare. Conséquence : un lecteur du JSON ne voit pas ce lien cassé tant que la base manque.
+- En compagnon, la base cachée par un EPIC illisible donne aussi `base-not-found`. Écarté : une cause distincte, l'EPIC étant déjà signalé lui-même. Conséquence : un texte approximatif tant que l'EPIC n'est pas corrigé.
