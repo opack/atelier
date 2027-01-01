@@ -6,7 +6,7 @@ import { basename, isAbsolute, join, normalize } from 'node:path'
 import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { nonCodePaths } from './common-code-paths.mjs'
 import { configFile } from './companion.mjs'
-import { headerProblem, headerProblemMessage, headerProblemMessages, unknownKeyProblem } from './header.mjs'
+import { headerProblem, headerProblemMessage, unknownKeyMessages, unknownKeyProblem } from './header.mjs'
 import { EPIC_DELIVERY_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
@@ -39,7 +39,7 @@ function unreadableRefusal(data, shownPath) {
     return null
   }
   if (!isKnownField(problem.key)) {
-    return `atelier : ${headerProblemMessages(shownPath, data).join(' ')} Toute autre correction, renommage compris, revient à l’utilisateur.`
+    return `atelier : ${unknownKeyMessages(shownPath, data).join(' ')} Toute autre correction, renommage compris, revient à l’utilisateur.`
   }
   return `atelier : ${headerProblemMessage(shownPath, problem)} La spec est signée : seul l’utilisateur peut corriger « ${problem.key} », à la main dans ce fichier. Signale-le-lui.`
 }

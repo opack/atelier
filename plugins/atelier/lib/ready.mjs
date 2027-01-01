@@ -35,7 +35,7 @@ function causeOf(dependency, projected, shown, currentBranch) {
 }
 
 // The index projected on each ref asked for (see projectIndex), each projection built once.
-function projectionsOf(index, currentBranch) {
+export function projectionsOf(index, currentBranch) {
   const projections = new Map()
   return (ref) => {
     if (!projections.has(ref)) {
@@ -46,9 +46,9 @@ function projectionsOf(index, currentBranch) {
 }
 
 // Whether a work item ({ id, parent, header }) is `done` in the branch where it is delivered, a ref given by
-// `deliveryRefOf`; null when that ref is (the branch is unknown or gone): neither delivered nor awaited.
-export function deliveryJudge(index, currentBranch, deliveryRefOf) {
-  const projectedOn = projectionsOf(index, currentBranch)
+// `deliveryRefOf` and read through `projectedOn` (see projectionsOf); null when that ref is (the branch is
+// unknown or gone): neither delivered nor awaited.
+export function deliveryJudge(projectedOn, deliveryRefOf) {
   return (workItem) => {
     const ref = deliveryRefOf(workItem)
     return ref === null ? null : statusHere(projectedOn(ref).get(workItem.id)) === 'done'
@@ -168,7 +168,7 @@ export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = 
   const steps = workItemSteps(shown)
 
   const projectedOn = projectionsOf(index, currentBranch)
-  const isDeliveredThere = deliveryJudge(index, currentBranch, deliveryRefOf)
+  const isDeliveredThere = deliveryJudge(projectedOn, deliveryRefOf)
   const causesOn = (id, base) => base.unavailable
     ? [{ cause: 'base-unavailable', branch: base.unavailable.branch, reason: base.unavailable.reason }]
     : knownLinks(index, id, 'dependsOn').map((dependency) => causeOf(dependency, projectedOn(base.ref), byId, currentBranch)).filter(Boolean)

@@ -18,7 +18,7 @@ import { clearBaseRefCache, currentBranch } from './identifiers.mjs'
 import { defaultBranchRemote, fetchRemote } from './remote.mjs'
 import { readProjectRefs, readWorkItemIndex } from './relations.mjs'
 import { declaredResolver, deliveryRefs, readyOfIndex } from './ready.mjs'
-import { projectDeclaredBase } from './integration.mjs'
+import { baseProblemOf, projectDeclaredBase } from './integration.mjs'
 import { parentsOf, parseRelations } from '../relations.mjs'
 import { problemsInputs, referenceFromRefs } from './problems.mjs'
 import { historyInputs } from './history.mjs'
@@ -37,14 +37,34 @@ function fullRefOf(branchRefs, name) {
   return found && `refs/${found.local ? 'heads' : 'remotes'}/${found.branch}`
 }
 
-// Where the code of a work item of a companion is proven delivered: the full ref, in the project, of the branch
-// where it is delivered (see deliveryRefs), `defaultRef` without a declared base, null when that base is gone.
-function proofRefs(projectRoot, config, index, branchRefs, defaultRef) {
+// The whole overview depends on the base that the configuration declares: when it cannot be read in the project,
+// it is said even without a work item to judge.
+function warnProjectBase(projectRoot, config) {
+  const declared = projectDeclaredBase(config)
+  const problem = declared && baseProblemOf(projectRoot, config, { declared })
+  if (problem) {
+    console.error(`Attention : ${problem}`)
+  }
+}
+
+// The branches of the project of a companion: its refs, its reference branch, which is the one that `branchBase`
+// declares (null when gone, never replaced), else the default branch (ADR 0083), and `declaredNameOf` (see
+// declaredResolver).
+function companionProjectBranches(projectRoot, config) {
+  const { branchRefs, symrefs } = readProjectRefs(projectRoot)
   const declaredNameOf = declaredResolver(projectRoot, new Set(branchRefs.map(({ branch }) => branch)), null)
+  const declared = projectDeclaredBase(config)
+  const referenceBranch = declared ? declaredNameOf(declared) : referenceFromRefs(projectRoot, branchRefs, symrefs)
+  return { refs: branchRefs, referenceBranch, declaredNameOf }
+}
+
+// Where the code of a work item of a companion is proven delivered: the full ref, in the project, of the branch
+// where it is delivered (see deliveryRefs), null when that base is gone.
+function proofRefs(config, index, { refs, referenceBranch, declaredNameOf }) {
   const deliveryRefOf = deliveryRefs(index, {
     projectDeclared: projectDeclaredBase(config),
-    defaultRef,
-    declaredRefOf: (declared) => fullRefOf(branchRefs, declaredNameOf(declared)) ?? null,
+    defaultRef: fullRefOf(refs, referenceBranch),
+    declaredRefOf: (declared) => fullRefOf(refs, declaredNameOf(declared)) ?? null,
   })
   return ({ id, data }) => deliveryRefOf({ parent: parentsOf(index, id, parseRelations(data).parent)[0] ?? null, header: data })
 }
@@ -131,19 +151,20 @@ export async function commandOverview(argumentList) {
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   // One construction of the index, shared by all the sections.
   const { index, refs, fullRefs, branchRefs, symrefs } = readWorkItemIndex(projectRoot, config, branch)
-  const { report, states, referenceBranch, deliveryRefOf, integrationOf } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const { report, states, referenceBranch, deliveryRefOf, integrationOf, saidProjectBase } = readyOfIndex(projectRoot, config, branch, index, refs)
+  if (!saidProjectBase) {
+    warnProjectBase(projectRoot, config)
+  }
   const versions = shownVersions(index, branch)
-  // In a companion, the index reads the refs of the companion: those of the project, and its own default
+  // In a companion, the index reads the refs of the companion: those of the project, and its own reference
   // branch, attach the bypasses of the history.
-  const project = config.mode === 'companion' ? readProjectRefs(projectRoot) : null
-  const projectBranches = project
-    ? { refs: project.branchRefs, referenceBranch: referenceFromRefs(projectRoot, project.branchRefs, project.symrefs) }
-    : { refs: branchRefs, referenceBranch }
-  // In a companion, git is asked whether the code of the done work items reached the branch where each is delivered. The
-  // remote is asked for the commits that the clone lacks only when the fetch above reached it.
+  const project = config.mode === 'companion' ? companionProjectBranches(projectRoot, config) : null
+  const projectBranches = project ?? { refs: branchRefs, referenceBranch }
+  // In a companion, git is asked whether the code of the done work items reached the branch where each is
+  // delivered. The remote is asked for the commits that the clone lacks only when the fetch above reached it.
   const proofs = project
     ? deliveryProofs(projectRoot, versions, {
-      referenceRefOf: proofRefs(projectRoot, config, index, project.branchRefs, fullRefOf(project.branchRefs, projectBranches.referenceBranch)),
+      referenceRefOf: proofRefs(config, index, project),
       remote: fetched.outcome === 'done' ? defaultBranchRemote(projectRoot).remote : null,
     })
     : new Map()
@@ -164,7 +185,7 @@ export async function commandOverview(argumentList) {
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt,
     historyInput: historyInputs(projectRoot, config, generatedAt, index, referenceRevision({ referenceBranch, branch, fullRefs }), { ...projectBranches, versions }),
-    problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf, projectRefs: project?.branchRefs }),
+    problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf, projectRefs: project?.refs }),
     deliveryProofs: proofs,
   })
   if (parsed.mode === 'json') {

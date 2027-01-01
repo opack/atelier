@@ -77,7 +77,9 @@ export function requireReadablePlan(projectRoot, config, workItem) {
 // Reports the unreadable work items among `versions` (see shownVersions) on the standard error.
 export function warnUnreadable(projectRoot, config, versions) {
   for (const { id, unreadable, data } of [...versions].sort(byNumber)) {
-    if (unreadable) console.error(`Attention : ${unreadableText(projectRoot, config, id, unreadable, data)}`)
+    if (unreadable) {
+      console.error(`Attention : ${unreadableText(projectRoot, config, id, unreadable, data)}`)
+    }
   }
 }
 

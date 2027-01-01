@@ -6,9 +6,8 @@ import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
 import { carriesCurrentBranch, carryingBranches, declaredName, shownVersions } from './list-versions.mjs'
 import { byNumber } from './list.mjs'
 import { isStale } from './overview-script.mjs'
-import { declaredRefChoice, hasIntegrationBranchHere, isEpicHeader } from './integration.mjs'
-import { EPIC_PLAN_TEXTS, epicChildProblems, epicPlanRefs, formatEpicPlanProblem, plansSkippedForWantOfBase, plansSkippedForWantOfReference } from './problems-epic-plans.mjs'
-import { remoteRefusalMessage } from './remote.mjs'
+import { hasIntegrationBranchHere, isEpicHeader } from './integration.mjs'
+import { EPIC_PLAN_TEXTS, epicBaseWarningText, epicBaseWarnings, epicChildProblems, epicPlanRefs, formatEpicPlanProblem, plansSkippedForWantOfReference } from './problems-epic-plans.mjs'
 import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 
 // Kept for the frozen tests of slice 4, which import parseWorktrees from this module.
@@ -33,24 +32,9 @@ export function problemsSection(index, { currentBranch, companion, refs, worktre
     warnings: [
       ...warnings,
       ...(plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch, projectDeclared }) ? [{ code: 'no-reference-branch' }] : []),
-      ...plansSkippedForWantOfBase(index, { currentBranch, companion, projectDeclared, declaredRefOf }).map((skipped) => epicBaseWarning(skipped, defaultRemote)),
+      ...epicBaseWarnings(index, { currentBranch, companion, projectDeclared, declaredRefOf, defaultRemote }),
     ],
   }
-}
-
-// The `epic-base-unavailable` warning of an EPIC whose plan is not read (see plansSkippedForWantOfBase): why
-// its declared base gives no ref, as declaredRefChoice judges it.
-function epicBaseWarning({ epic, declared }, { remote = null, remotes = [] } = {}) {
-  const { key, value } = declared
-  const refusal = remote === null && remotes.length > 0 ? remoteRefusalMessage(remotes, 'default') : null
-  const { reason } = declaredRefChoice({ declared, ref: null, remoteName: remote, refusal })
-  return { code: 'epic-base-unavailable', epic, key, value, reason, remote, ...(reason === 'remote-unchosen' && { remotes }) }
-}
-
-function epicBaseWarningText({ epic, key, value, reason, remote, remotes }) {
-  const declared = { key, value, branch: reason === 'base-invalid' ? null : value }
-  const refusal = reason === 'remote-unchosen' ? remoteRefusalMessage(remotes, 'default') : null
-  return `Attention : plan de ${epic} non vérifié : ${declaredRefChoice({ declared, ref: null, remoteName: remote, refusal }).error}`
 }
 
 // The threshold of the configuration (`staleDays`): { staleDays, warnings }. Absent: the default;

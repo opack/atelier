@@ -72,13 +72,15 @@ function bypassReasons(message) {
 }
 
 // The work items a commit is attached to by its branches: those whose `branch:` names a branch, local
-// or remote, that contains it while the default branch does not. Map hash → ids, empty when the default
+// or remote, that contains it while the reference branch does not. Map hash → ids, empty when the reference
 // branch is unknown. `graph` (parseCommitGraph): children before parents. `refs`: the branches,
 // [{ branch (short name), local, commit (hash of its tip) }]. `versions` (shownVersions): the known work
-// items. `referenceBranch`: short name of the default branch, null when unknown.
+// items. `referenceBranch`: short name of the reference branch, null when unknown.
 export function branchAttachments({ graph, refs, versions, referenceBranch }) {
-  const defaultTip = refs.find(({ branch }) => branch === referenceBranch)?.commit
-  if (!defaultTip) return new Map()
+  const referenceTip = refs.find(({ branch }) => branch === referenceBranch)?.commit
+  if (!referenceTip) {
+    return new Map()
+  }
   const attached = new Map()
   const attach = (hash, ids) => attached.set(hash, new Set([...(attached.get(hash) ?? []), ...ids]))
   const naming = Map.groupBy(versions, ({ data }) => data.branch)
@@ -86,7 +88,7 @@ export function branchAttachments({ graph, refs, versions, referenceBranch }) {
     const named = naming.get(declaredName(ref))
     if (named) attach(ref.commit, named.map(({ id }) => id))
   }
-  const delivered = new Set([defaultTip])
+  const delivered = new Set([referenceTip])
   for (const { hash, parents } of graph) {
     if (delivered.has(hash)) parents.forEach((parent) => delivered.add(parent))
     if (attached.has(hash)) parents.forEach((parent) => attach(parent, attached.get(hash)))

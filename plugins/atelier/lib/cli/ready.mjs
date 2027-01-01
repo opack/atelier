@@ -67,9 +67,8 @@ function baseSourceOf({ unreadableSpec, epicError, epic, declared }) {
 }
 
 // Whether a base (see workItemBase) cannot be used, asked once for each declaration, EPIC or unreadable spec and
-// said then on the standard error.
-function unusableBaseReader(projectRoot, config) {
-  const judged = new Map()
+// said then on the standard error; `judged` keeps the answers by source.
+function unusableBaseReader(projectRoot, config, judged) {
   return (base) => {
     const source = baseSourceOf(base)
     if (!source) {
@@ -117,32 +116,13 @@ export function deliveryRefs(index, { projectDeclared, defaultRef, declaredRefOf
   }
 }
 
-// The ready report of an index already built, the states of all its work items, the reference branch
-// used (the base of the project, null when unknown or gone), where each work item is delivered and whether a base asked for was unavailable. The warnings are written on
-// the standard error. Shared by `list --ready` and `overview`.
-export function readyOfIndex(projectRoot, config, branch, index, refs) {
-  if (!branch) {
-    console.error('Branche courante sans commit : fais un premier commit avant de lancer cette commande.')
-    process.exit(1)
-  }
-  const refNames = new Set(refs)
-  const companion = config.mode === 'companion'
-  const projectDeclared = companion ? null : projectDeclaredBase(config)
-  const declaredRefOf = declaredResolver(projectRoot, refNames, branch)
-  const defaultRef = companion ? branch : referenceBranchRef(projectRoot)
-  const reference = projectDeclared ? declaredRefOf(projectDeclared) : defaultRef
-  const remotes = remotesOf(projectRoot)
-  const remoteByBranch = {}
-  const warnings = []
-  const integrationOf = integrationResolver(projectRoot, refNames, branch, () => remotes, remoteByBranch)
-  const isUnusable = unusableBaseReader(projectRoot, config)
-  // Base of a candidate: the integration branch of an ancestor EPIC, the base it or the project declares,
-  // otherwise the default branch (null when unknown, or when the base of the candidate cannot be used: it is
-  // not judged). In a companion project the base is the branch of the companion.
-  const candidateBase = ({ id, parent, header }) => {
-    if (companion) {
-      return { ref: branch }
-    }
+// The function giving the base in which a candidate ({ id, parent, header }) of a project is judged: the
+// integration branch of an ancestor EPIC, the base it or the project declares, otherwise the default branch;
+// null when unknown, or when that base cannot be used: it is not judged. Completes `warnings` with the broken
+// parent links.
+function candidateBaseReader(projectRoot, config, index, { projectDeclared, defaultRef, declaredRefOf, integrationOf, judgedBases, warnings }) {
+  const isUnusable = unusableBaseReader(projectRoot, config, judgedBases)
+  return ({ id, parent, header }) => {
     const base = workItemBase(index, parent, null, projectDeclared, headerDeclaredBase(header))
     if (base.epic && !base.epicError) {
       return integrationOf(base.branch)
@@ -160,13 +140,40 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
     const ref = base.declared ? declaredRefOf(base.declared) : defaultRef
     return ref ? { ref } : null
   }
+}
+
+// The ready report of an index already built, the states of all its work items, the reference branch
+// used (the base of the project, null when unknown or gone), where each work item is delivered, whether
+// a base asked for was unavailable and whether the one of the configuration was said to be. The warnings
+// are written on the standard error. Shared by `list --ready` and `overview`.
+export function readyOfIndex(projectRoot, config, branch, index, refs) {
+  if (!branch) {
+    console.error('Branche courante sans commit : fais un premier commit avant de lancer cette commande.')
+    process.exit(1)
+  }
+  const refNames = new Set(refs)
+  const companion = config.mode === 'companion'
+  const projectDeclared = companion ? null : projectDeclaredBase(config)
+  const declaredRefOf = declaredResolver(projectRoot, refNames, branch)
+  const defaultRef = companion ? branch : referenceBranchRef(projectRoot)
+  const reference = projectDeclared ? declaredRefOf(projectDeclared) : defaultRef
+  const remotes = remotesOf(projectRoot)
+  const remoteByBranch = {}
+  const warnings = []
+  const judgedBases = new Map()
+  const integrationOf = integrationResolver(projectRoot, refNames, branch, () => remotes, remoteByBranch)
+  // In a companion project the base is the branch of the companion.
+  const candidateBase = companion
+    ? () => ({ ref: branch })
+    : candidateBaseReader(projectRoot, config, index, { projectDeclared, defaultRef, declaredRefOf, integrationOf, judgedBases, warnings })
   let baseUnavailable = false
   const baseOf = (candidate) => {
     const base = candidateBase(candidate)
     baseUnavailable ||= !base
     return base
   }
-  // A declared base that cannot be read is said by the work items that ask for it, never as the default branch.
+  // A declared base that cannot be read is said by the work items that ask for it, and by `overview` even
+  // when none does; never as the default branch.
   if (!reference && !projectDeclared) {
     warnings.push({ code: 'no-reference-branch' })
     console.error(`Attention : la branche de référence est introuvable (${defaultBranchUnknownDetail(projectRoot)}) : les chantiers qui en dépendent ne sont pas jugés.`)
@@ -181,7 +188,8 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
       console.error(configWarningMessage(warning))
     }
   }
-  return { report, states, referenceBranch: reference ?? null, deliveryRefOf, remoteByBranch, integrationOf, baseUnavailable }
+  const saidProjectBase = judgedBases.get(baseSourceOf({ declared: projectDeclared })) === true
+  return { report, states, referenceBranch: reference ?? null, deliveryRefOf, remoteByBranch, integrationOf, baseUnavailable, saidProjectBase }
 }
 
 export function commandReady(projectRoot, config, options, branch, index, refs) {

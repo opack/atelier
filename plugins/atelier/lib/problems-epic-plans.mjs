@@ -4,8 +4,9 @@
 import { specStatus } from './common.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
 import { declaredName, shownVersions } from './list-versions.mjs'
-import { declaredEpicBranch, hasIntegrationBranchHere, headerDeclaredBase, isEpicHeader, workItemBase } from './integration.mjs'
+import { declaredEpicBranch, declaredRefChoice, hasIntegrationBranchHere, headerDeclaredBase, isEpicHeader, workItemBase } from './integration.mjs'
 import { CLOSED_STATUSES, headerOf, parentsOf, parseRelations } from './relations.mjs'
+import { remoteRefusalMessage } from './remote.mjs'
 
 // Facts of the version of the work item `id` in the tree of `ref` (a branch of the index, or
 // `currentBranch` for its committed version), or null.
@@ -158,12 +159,25 @@ export function plansSkippedForWantOfReference(index, { currentBranch, companion
   return !referenceBranch && epicsCheckedInTheirBase(index, { currentBranch, companion, projectDeclared }).some(({ declared }) => !declared)
 }
 
-// The EPICs whose plan is left unchecked for want of the base they declare (`declaredRefOf` gives no ref for
-// it): [{ epic, declared }].
-export function plansSkippedForWantOfBase(index, { currentBranch, companion, projectDeclared = null, declaredRefOf = () => null }) {
+// The `epic-base-unavailable` warnings, one for each EPIC whose plan is left unchecked for want of the base it
+// takes (`declaredRefOf` gives no ref for it), saying why as declaredRefChoice judges it, from the remote
+// `defaultRemote` (see remoteChoice).
+export function epicBaseWarnings(index, { currentBranch, companion, projectDeclared = null, declaredRefOf = () => null, defaultRemote: { remote = null, remotes = [] } = {} }) {
+  const refusal = remote === null && remotes.length > 0 ? remoteRefusalMessage(remotes, 'default') : null
   return epicsCheckedInTheirBase(index, { currentBranch, companion, projectDeclared })
     .filter(({ declared }) => declared && !declaredRefOf(declared))
-    .map(({ id, declared }) => ({ epic: id, declared }))
+    .map(({ id, declared }) => {
+      const { key, value } = declared
+      const { reason } = declaredRefChoice({ declared, ref: null, remoteName: remote, refusal })
+      return { code: 'epic-base-unavailable', epic: id, key, value, reason, remote, ...(reason === 'remote-unchosen' && { remotes }) }
+    })
+}
+
+// The message of an `epic-base-unavailable` warning, from its fields only.
+export function epicBaseWarningText({ epic, key, value, reason, remote, remotes }) {
+  const declared = { key, value, branch: reason === 'base-invalid' ? null : value }
+  const refusal = reason === 'remote-unchosen' ? remoteRefusalMessage(remotes, 'default') : null
+  return `Attention : plan de ${epic} non vérifié : ${declaredRefChoice({ declared, ref: null, remoteName: remote, refusal }).error}`
 }
 
 // ---------- Text ----------

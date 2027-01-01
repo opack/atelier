@@ -101,7 +101,7 @@ function repositoriesOf(projectRoot, config) {
 // and their decisions, and why the merges cannot be read. `warnings`: those of an ignored setting of the
 // history. `knownIds` (a Map by id): the known work items. `reference`: revision of the reference branch in the
 // repository of the documents, undefined when unknown. `branches`: { refs, versions, referenceBranch } for
-// branchAttachments, the refs and the default branch being those of the repository of the project; the versions
+// branchAttachments, the refs and the reference branch being those of the repository of the project; the versions
 // also give the language of each work item.
 export function historyInputs(projectRoot, config, generatedAt, knownIds, reference, branches) {
   const { historyDays, warnings } = historyDaysOf(config)

@@ -12,7 +12,7 @@ import { FIXED_NAMES } from './common.mjs'
 import { byNumber, listEntry, workItemSteps } from './list.mjs'
 import { CLOSED_STATUSES, followUpCiters, followUpReference, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
 import { problemsSection, staleDaysOf } from './problems.mjs'
-import { deliveryJudge } from './ready.mjs'
+import { deliveryJudge, projectionsOf } from './ready.mjs'
 import { epicPlanRefs, factsAt } from './problems-epic-plans.mjs'
 import { sliceState } from './slices.mjs'
 
@@ -64,8 +64,8 @@ function lotFinder(index, { currentBranch, planRefOf }) {
 // index), `origin` normalized as parseRelations does; `parent` as the ready report reads it. Closed:
 // status of the shown version (ADR 0025). Awaiting delivery: done there and, in a project, not done in the
 // branch where it is delivered (`isDeliveredThere`, see deliveryJudge: null when unknown or gone) or, in a
-// companion, its delivery not established, a gone base excepted. In a companion, deliveryOf gives the `delivery` of a done work item
-// (`deliveryProofs`: id → answer of git); once established, its state is `delivered`.
+// companion, its delivery not established, a gone base excepted. In a companion, deliveryOf gives the
+// `delivery` of a done work item (`deliveryProofs`: id → answer of git); once established, its state is `delivered`.
 function workItemEntry(version, step, { index, isDeliveredThere, states, lotOf, companion, deliveryProofs, documents }) {
   const { id, type, title, status, parent: own } = listEntry(version)
   const union = (relation) => knownLinks(index, id, relation)
@@ -168,8 +168,8 @@ function followUpsOf(reference, reports, states) {
 // The model: `index` (buildWorkItemIndex), `versions` (shownVersions of it), `ready` (the ready report)
 // and `states` (both from readyAnalysis; without `states`, no work item has a `state` nor `causes`),
 // `referenceBranch` (null when unknown), `deliveryRefOf` (see deliveryJudge; without it, `referenceBranch` for all
-// work items), `fetch` (the fetch of the remote made before the reads,
-// of which only `outcome` is kept), `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
+// work items), `fetch` (the fetch of the remote made before the reads, of which only `outcome` is kept),
+// `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
 // `reports` (id → report text, read in the reference branch), `deliveryProofs` (in a companion, id →
 // { code: 'proven' | 'not-proven' } or { code: 'unverifiable', cause }, for the work items whose proof was
 // sought), `historyInput` ({ repositories, mergesUnavailable }, see
@@ -179,13 +179,14 @@ function followUpsOf(reference, reports, states) {
 // says where the lots are read) are given by the caller. `documents` (documentsOf): those of the current tree.
 // The `warnings` of `historyInput` join those of the problems. One line per section.
 export function overviewModel({ index, versions, ready, states = new Map(), referenceBranch, deliveryRefOf = () => referenceBranch, fetch = { outcome: 'no-remote' }, currentBranch, mode, generatedAt, reports = new Map(), documents = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) }, historyInput = { repositories: [] }, deliveryProofs = new Map() }) {
-  const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
+  const projectedOn = projectionsOf(index, currentBranch)
+  const reference = referenceBranch ? projectedOn(referenceBranch) : null
   const companion = mode === 'companion'
   const { warnings: historyWarnings = [], ...history } = historyInput
   const warnings = [...(problemsInput.warnings ?? []), ...historyWarnings]
   const planRefOf = epicPlanRefs(index, { ...problemsInput, currentBranch, companion, referenceBranch })
   const lotOf = lotFinder(index, { currentBranch, planRefOf })
-  const isDeliveredThere = deliveryJudge(index, currentBranch, deliveryRefOf)
+  const isDeliveredThere = deliveryJudge(projectedOn, deliveryRefOf)
   const workItems = workItemsOf(versions, { index, isDeliveredThere, states, lotOf, companion, deliveryProofs, documents })
   return {
     schemaVersion: SCHEMA_VERSION,
