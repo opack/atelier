@@ -4,16 +4,20 @@ export type BranchVerdict = 'deletable' | 'manual' | 'kept';
 
 export type BranchReasonCode =
   | 'reference-branch'
-  | 'default-branch'
+  /** Default branch, or a base that the project or a work item declares (ADR 0085). */
+  | 'protected-branch'
   | 'current-branch'
   | 'worktree'
   | 'worktree-prunable'
   | 'ambiguous-work-item'
   | 'no-work-item-contained'
   | 'no-work-item'
+  /** No proof possible: the delivery branch is unknown (base gone, or unreadable EPIC or work item spec). */
+  | 'base-not-found'
   | 'work-item-absent'
   | 'work-item-abandoned'
   | 'work-item-open'
+  /** No proof possible: the merge commit or the common base is not found. */
   | 'history-incomplete'
   | 'content-differs'
   /** Behind its remote branch, which carries the delivered content (ADR 0029). */
@@ -46,7 +50,10 @@ export interface BranchUpstream {
 
 export interface BranchWorkItem {
   id: string;
-  /** Status on the reference branch (`draft` when the spec states none); null when absent there. */
+  /**
+   * Status on the branch where the work item is delivered (`draft` when the spec states none); null when absent
+   * there, or when that branch is unknown.
+   */
   status: string | null;
 }
 
@@ -80,7 +87,7 @@ export interface BranchesUnavailable {
  */
 export interface BranchesResult {
   schemaVersion: 1;
-  /** Null only when unavailable. */
+  /** Base of the project (`branchBase`, else the default branch); null only when unavailable. */
   referenceBranch: string | null;
   /** Remote of the reference branch; null when it is local. */
   remote: string | null;
