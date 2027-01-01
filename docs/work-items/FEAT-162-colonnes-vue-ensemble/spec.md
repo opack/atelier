@@ -28,7 +28,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 **Préférence conservée.** Le choix est gardé par le navigateur (`localStorage`), tableau par tableau, sous une clé propre à l'emplacement de la page, comme les favoris : il survit à la réécriture de la page et ne vaut que pour ce projet. Seules les colonnes masquées sont retenues : une colonne ajoutée par une version suivante d'atelier est donc montrée.
 
-**Tri et filtre.** Masquer une colonne efface son tri et vide le champ de filtre de son en-tête ; la remontrer ne les rétablit pas. Aucune ligne n'est ainsi triée ou filtrée par un en-tête qui ne se voit plus. Le reste ne change pas :
+**Tri et filtre.** Masquer une colonne efface son tri et vide le champ de filtre de son en-tête ; la remontrer ne les rétablit pas. Aucune ligne n'est ainsi triée ou filtrée par un en-tête qui ne se voit plus, y compris à l'ouverture : si la colonne « Ordre » (FEAT-161) est masquée, le tableau s'ouvre dans l'ordre par défaut, même quand des chantiers ont un ordre. Le reste ne change pas :
 - les pastilles (état, type, favoris) et la recherche, au-dessus du tableau, agissent même si la colonne correspondante est masquée ; la recherche continue de lire les colonnes masquées ;
 - la couleur des lignes, la popup et les liens vers une ligne fonctionnent comme avant ;
 - « Effacer les filtres » et « Effacer les tris » ne remontrent aucune colonne.
@@ -72,6 +72,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-11 : Étant donné la page ouverte dans un navigateur à 1280 px, quand le menu est ouvert puis que plusieurs colonnes sont masquées, alors le menu se lit en entier au-dessus du tableau et les colonnes restantes prennent la place libérée (vérifié dans un navigateur à la revue).
 - [ ] AC-12 : Étant donné le site, quand le chantier est clos, alors il décrit le menu, et la limite de conservation du choix à côté de celle des favoris (vérifié à la revue).
 - [ ] AC-13 : Étant donné FEAT-92 fusionné dans la branche par défaut avant la clôture de ce chantier, quand la page est générée, alors le tableau de l'onglet « ADR » a le même menu, avec les comportements des AC-1 à AC-10 ; sinon ce critère est sans objet, ce que dit le bilan (vérifié à la revue).
+- [ ] AC-14 : Étant donné FEAT-161 fusionné, des ordres conservés et la colonne « Ordre » masquée, quand la page s'ouvre, alors le tableau est dans l'ordre par défaut ; la remontrer garde les ordres saisis et ne trie pas avant le rechargement. Sans FEAT-161 à la clôture, ce critère est sans objet, ce que dit le bilan.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
