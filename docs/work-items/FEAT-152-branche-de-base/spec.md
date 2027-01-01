@@ -169,3 +169,4 @@ Dépôts git construits par les tests, avec un remote portant `main`, `dev` et `
 - 2027-01-01 : tests regelés : f7cc610
 - 2027-01-01 : tests rouverts (gel quitté : f7cc610) : AC-29 : en compagnon, un chantier clos dont la base a disparu reste en attente de livraison jusqu’à sa déclaration (décision de l’utilisateur à la relecture de l’ADR 0089)
 - 2027-01-01 : tests regelés : 564c696
+- 2027-01-01 : tests rouverts (gel quitté : 83a794eab4efed48b24259c2de889fa57d21760f) : AC-26 : le motif default-branch d’atelier branches devient protected-branch, dans les tests figés de FEAT-100 AC-9 (décision de l’utilisateur)
