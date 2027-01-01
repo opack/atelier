@@ -129,7 +129,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 - Écrire au bilan la suite « convertir EPIC-85 et EPIC-94 » (voir `decisions.md`, 2027-01-01).
 - RD15 (AC-24) : juste après la prochaine fusion de `main`, vérifier toutes ses specs et convertir celles qui gardent une clé inconnue, FEAT-132 (`tdd`, `supervision`) au moins ; diff accepté par l'utilisateur.
 - Livraison : `projet/compagnon.md` (preuve cherchée dans la branche par défaut) ; `commandes.md` : `schemaVersion` 7, cause `base-not-found`, avertissement `epic-base-unavailable`, sens de `delivered` et `awaitingDelivery`. « Mise à jour vers X.Y » : `schemaVersion` 6 → 7.
-- `atelier branches --json` : motif `protected-branch` à la place de `default-branch`, à annoncer aussi dans « Mise à jour vers X.Y ».
+- `atelier branches --json` : `schemaVersion` 1 → 2, motif `protected-branch` à la place de `default-branch`, motif `base-not-found` ajouté, à annoncer aussi dans « Mise à jour vers X.Y » ; `commandes.md` dit encore que le statut et la preuve se lisent sur la branche de référence.
 
 ## Preuves ponctuelles
 Aucune.
