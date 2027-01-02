@@ -132,6 +132,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 - `atelier branches --json` : `schemaVersion` 1 → 2, motif `protected-branch` à la place de `default-branch`, motif `base-not-found` ajouté, à annoncer aussi dans « Mise à jour vers X.Y » ; `commandes.md` dit encore que le statut et la preuve se lisent sur la branche de référence.
 - Contrats de la tranche 7 : retrait de `defaultBranch` (`base --json`), `from` à `base-branch` (`review-measures --json`), `project.protected` (`remote --json`).
 - `site/cycle/cloture.md` et `site/cycle/revue.md` : la base et la cible de PR se lisent dans `atelier base --json` (RB2).
+- `site/cycle/cloture.md`, clôture d'un SPIKE : ne pousser que la branche d'un EPIC livré d'un bloc, une base protégée revient à l'utilisateur (RB3) ; la base du SPIKE est celle du chantier.
 - `templates/process.md`, sa version `en/` et `CLAUDE.md` : l'autorisation de pousser exclut toute branche protégée. `review-measures` exige désormais la configuration.
 
 ## Preuves ponctuelles
