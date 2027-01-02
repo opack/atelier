@@ -9,6 +9,7 @@ signed_by:
 signed_at:
 rel_depends_on: FEAT-134, FEAT-147
 rel_origin: FEAT-143/F1
+spec_reviewed_at: 2027-01-02
 ---
 
 # FEAT-158 Documents de chantier en tableaux
