@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { WORD_LIMITS } from '../lib/document-length.mjs'
+import { WORD_LIMITS, countWords } from '../lib/document-length.mjs'
 import { git, headOf, makeWorkItemsRepository, pointTo, setHeader, temporaryDirectory, workItemDirectoryOf } from './helpers.mjs'
 import { GIT_ENV, atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
@@ -54,6 +54,23 @@ function warnedNames(run) {
 
 const project = (...specs) => makeWorkItemsRepository({ main: specs })
 
+describe('compte des mots d’un document', () => {
+  it('ne compte pas la ponctuation isolée, et donne 0 à un document qui n’a qu’elle [FIX-163 AC-1]', () => {
+    assert.equal(countWords('| a | b |\n|---|---|\n- mot : « oui »'), 4)
+    assert.equal(countWords('## Titre ;\n\n- mot : oui'), 3)
+    assert.equal(countWords('| | |\n|---|---|\n## - : ; « »\n'), 0)
+    assert.equal(countWords('— → = + * … ✅'), 0)
+  })
+
+  it('compte une lettre accentuée ou non latine et un nombre seuls [FIX-163 AC-1]', () => {
+    assert.equal(countWords('- é : ß ; 日 | 2027 |'), 4)
+  })
+
+  it('compte pour un seul mot un élément dont la ponctuation n’est pas isolée [FIX-163 AC-1]', () => {
+    assert.equal(countWords("- l'arrondi : docs/adr/0070.md ; a|b"), 3)
+  })
+})
+
 describe('commit-docs et la longueur des documents', () => {
   it('commite chaque document trop long et donne sur la sortie d’erreur sa longueur, son seuil et la conduite à tenir [FEAT-145 AC-1]', () => {
     const directory = project({ id: 'FEAT-1' })
@@ -89,6 +106,25 @@ describe('commit-docs et la longueur des documents', () => {
 
     for (const name of DOCUMENTS) writeWords(directory, 'FEAT-1', name, WORD_LIMITS[name], `${comments}mot\n`)
     assert.deepEqual(warnedNames(commitNamed(directory, 'FEAT-1', DOCUMENTS)), [...DOCUMENTS].sort())
+  })
+
+  it('n’avertit pas au seuil exact malgré la ponctuation isolée, et donne au mot suivant la longueur sans elle [FIX-163 AC-2]', () => {
+    const directory = project({ id: 'FEAT-1' })
+    const punctuation = '| | |\n|---|---|\n- : ; « »\n'
+    for (const name of DOCUMENTS) {
+      writeWords(directory, 'FEAT-1', name, WORD_LIMITS[name], punctuation)
+    }
+    assert.equal(commitNamed(directory, 'FEAT-1', DOCUMENTS).stderr, '')
+
+    for (const name of DOCUMENTS) {
+      writeWords(directory, 'FEAT-1', name, WORD_LIMITS[name] + 1, punctuation)
+    }
+    const run = commitNamed(directory, 'FEAT-1', DOCUMENTS)
+    assert.deepEqual(warnedNames(run), [...DOCUMENTS].sort(), run.output)
+    for (const name of DOCUMENTS) {
+      const line = lengthWarnings(run).find((candidate) => candidate.includes(name))
+      assert.match(line, new RegExp(`\\b${WORD_LIMITS[name] + 1} mots\\b`), name)
+    }
   })
 
   it('signale une fois chaque document nommé trop long, même inchangé, jamais un document non nommé [FEAT-145 AC-3]', () => {

@@ -11,6 +11,16 @@ import { reviewedAdrRepository as adrRepository, adrRoot, adrText, changedPaths,
 const origins = "- Chantiers d'origine : FEAT-20"
 const words = (count) => Array.from({ length: count }, (_, index) => `mot${index}`).join(' ')
 
+// Words of `adrText('0014')` outside the text of « Contexte », counted by hand without the isolated
+// punctuation; the refusal message, which gives the length, confirms it.
+const WORDS_AROUND_CONTEXT = 25
+
+// Text of an ADR of exactly `count` words, to which isolated punctuation is added.
+function punctuatedAdr(count) {
+  const punctuation = '| | |\n|---|---|\n- : ; « »'
+  return adrText('0014', { body: { Contexte: `${words(count - WORDS_AROUND_CONTEXT)}\n${punctuation}` } })
+}
+
 // Accepting 0014 is refused, with the cause named, and nothing written, with and without --check.
 function assertRefused(directory, cause, number = '0014') {
   const before = changedPaths(directory)
@@ -37,6 +47,11 @@ describe('atelier adr accept --check', () => {
   it("compte au plus 1 500 mots hors commentaires [FEAT-53 AC-4]", () => {
     const directory = adrRepository({ proposed: { '0014-longue.md': adrText('0014', { body: { Contexte: `${words(1400)}\n<!-- ${words(300)} -->` } }) } })
     atelierOk(directory, 'adr', 'accept', '0014', '--check')
+  })
+
+  it('accepte 1 500 mots malgré la ponctuation isolée, et refuse le mot suivant [FIX-163 AC-3]', () => {
+    atelierOk(adrRepository({ proposed: { '0014-x.md': punctuatedAdr(1500) } }), 'adr', 'accept', '0014', '--check')
+    assertRefused(adrRepository({ proposed: { '0014-x.md': punctuatedAdr(1501) } }), /\b1501 mots\b/)
   })
 })
 
