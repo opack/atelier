@@ -294,3 +294,25 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `/atelier:amend`, spec close à clé inconnue : la skill ne dit pas sur quelle branche commiter.
   - L'étape 2 du §3 de `/atelier:new` est un très long paragraphe ; une liste se suivrait mieux.
   - `templates/process.md`, `CLAUDE.md` et les contrats JSON du site : tranche 8.
+
+## Revue 2 : tranche 7 : 2027-01-02
+
+- Commit revu : 517f1bf12fb27f52683ed2893a7ba76868e96d00
+- Base : 5c09af04c87f09d51034a0ff27f4e6d0ef793db5
+- Corrections depuis la revue 1 : 528a4f7, 9e527a8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. Le site dit encore de pousser la branche de base à la clôture d'un SPIKE, et la tranche 8 ne le prévoyait pas | `plan.md` | corrigé (a94b6d5, ligne ajoutée à la tranche 8) |
+
+- Informations :
+  - `/atelier:close` §1, SPIKE : la skill dit « pousse cette branche » sans donner la commande ; `base.remote` et `base.branch` donnent les valeurs.
+  - `/atelier:close` §3 : si la PR est demandée dans une session ultérieure, la base retenue est à relire.
+  - Les assertions de `docs.test.mjs` passaient déjà avant RB2 : elles ne protègent pas d'un retour à `baseBranch`.
+- Bilan de la revue : RB2, RB3 et RD21 réglés, aucune régression.
