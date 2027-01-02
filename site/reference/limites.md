@@ -61,7 +61,7 @@ Les règles sont dans [Branche de base](./configuration#branche-de-base). Leurs 
 - **Enfant livré sur une autre base** : un EPIC dont un enfant est livré ailleurs que dans la base de l’EPIC ne se clôt qu’après report de cet enfant.
 - **Hotfix** : son historique et ses suites, lus dans la base du projet, n’apparaissent qu’après report.
 - **EPIC déplacé** : après un `/atelier:move` d’un EPIC livré d’un bloc, `status`, la vue d’ensemble, `list`, `branches` et ce qui tourne à chaque tour peuvent montrer l’ancienne base, prise dans les versions déjà lues. `atelier base --json` donne la branche officielle.
-- **Protection et copie périmée** : après un `move`, une ancienne copie de la spec qui déclare encore l’ancienne branche peut lever la protection d’une base déclarée sur cette branche.
+- **Protection et copie périmée** : après un `move`, une ancienne copie de la spec qui déclare encore l’ancienne branche peut lever la protection d’un `branch_base` qui désigne cette branche.
 - **`push.default` à `upstream`** : la protection au push suppose une autre valeur. Avec celle-ci, le push depuis une branche locale qui suit une branche protégée part vers cette dernière.
 - **Base locale en avance** : une base déclarée se lit sur le remote. Des commits de la branche de base restés en local comptent donc comme du code du chantier.
 - **Filtres de branches de la CI** : ils sont à adapter aux bases et à la branche de l’EPIC, les déclencheurs des PR comme les protections de branche.
@@ -302,7 +302,7 @@ La [livraison chez le client](../projet/compagnon#livraison-chez-le-client) se p
 
 - **Code modifié entre la revue et la fusion** : conflit résolu, retouche dans la PR, numéro de version.
 - **Autre branche que celle de livraison** : un code fusionné dans `develop`, par exemple, n’est livré qu’une fois arrivé dans la [base du chantier](./configuration#branche-de-base).
-- **Fork** : un code fusionné dans le dépôt d’origine n’est pas vu tant qu’il n’atteint pas la branche de référence du [remote retenu](#le-remote-et-la-branche-par-defaut).
+- **Fork** : un code fusionné dans le dépôt d’origine n’est pas vu tant qu’il n’atteint pas la branche de livraison, lue sur le [remote retenu](#le-remote-et-la-branche-par-defaut).
 - **Squash commun** : de deux chantiers fusionnés en un seul squash, le premier n’est pas prouvé quand le second retouche ses lignes. De même, sur une branche partagée, un chantier n’est prouvé que si le code de ceux qui le précèdent est livré aussi.
 
 Cas d’une livraison non vérifiable, ou d’une recherche qui n’aboutit pas :

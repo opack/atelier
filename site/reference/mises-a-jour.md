@@ -69,6 +69,8 @@ git fetch origin
 git merge origin/main
 ```
 
+Pour l’enfant d’un EPIC livré d’un bloc, fusionner la branche par défaut dans la branche de l’EPIC, puis celle-ci dans l’enfant : la branche par défaut n’est pas sa base.
+
 ## Mise à jour vers 0.60
 
 Les tranches du plan changent de [forme](../cycle/conception#la-forme-dans-plan-md), et le plan peut régler le [modèle et l’effort](../cycle/conception#modele-et-effort-dans-le-plan) des sous-agents. L’ancienne forme n’est ni lue ni convertie. Rupture :

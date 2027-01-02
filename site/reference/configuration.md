@@ -216,7 +216,7 @@ Une base déclarée (`branchBase`, `branch_base`) se lit sur le remote de la bra
 
 ### Base indisponible
 
-Une base demandée et non obtenue n’est **jamais remplacée** par une autre : les commandes qui en ont besoin la signalent ou refusent. [`atelier base --json`](./commandes#ligne-de-commande-atelier) en donne le motif :
+Une base demandée et non obtenue n’est jamais remplacée par une autre : les commandes qui en ont besoin la signalent ou refusent. [`atelier base --json`](./commandes#ligne-de-commande-atelier) en donne le motif :
 
 | Motif | Cause |
 |---|---|
@@ -549,4 +549,10 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `branch_base` | [base](#branche-de-base) de ce chantier, sans le remote ; vide ou absent : la règle suivante s’applique | `/atelier:new`, sur demande ; après signature, par amendement |
 | `epic_delivery` | `whole`, `by_lot` ou vide (`EPIC` seulement) | Le template de spec `EPIC`, en brouillon ; figé à la signature |
 
-La liste des clés est fermée : s’y ajoutent `created_at`, `source`, `notion`, les `rel_*` et les traces de relecture (`spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed`). **Toute autre clé rend la spec illisible**, quel que soit le statut du chantier, clos compris, qu’elle soit vide, mal orthographiée ou propre à un usage personnel. Les commandes qui relisent la spec la traitent comme une [langue inconnue](#langue-inconnue), en nommant le fichier et la clé. Sur l’`EPIC`, la base de ses enfants qui n’en déclarent pas devient [indisponible](#base-indisponible). Les autres chantiers restent lus. Le retrait de la clé suit la [garde d’écriture](#garde-d-ecriture) ; les clés retirées par une version d’atelier sont dans les [mises à jour](./mises-a-jour).
+La liste des clés est fermée : s’y ajoutent `created_at`, `source`, `notion`, les `rel_*` et les traces de relecture (`spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed`).
+
+::: warning
+Toute autre clé rend la spec illisible, quel que soit le statut du chantier, clos compris, qu’elle soit vide, mal orthographiée ou propre à un usage personnel.
+:::
+
+Les commandes qui relisent une telle spec la traitent comme une [langue inconnue](#langue-inconnue), en nommant le fichier et la clé. Sur l’`EPIC`, la base de ses enfants qui n’en déclarent pas devient [indisponible](#base-indisponible). Les autres chantiers restent lus. Le retrait de la clé suit la [garde d’écriture](#garde-d-ecriture) ; les clés retirées par une version d’atelier sont dans les [mises à jour](./mises-a-jour).
