@@ -106,15 +106,15 @@ Dans un [dépôt compagnon](../projet/compagnon), certaines commandes et le dém
 
 ### Longueur des documents
 
-Après son commit, `atelier commit-docs` compte les mots de chaque document du chantier nommé dans la commande et présent sur le disque, même inchangé, hors en-tête et commentaires. Au-delà du seuil, elle avertit sur la sortie d’erreur, sans rien bloquer : le commit est fait, le code de sortie reste 0 et, en compagnon, le push a lieu.
+Après son commit, `atelier commit-docs` compte les mots de chaque document du chantier nommé dans la commande et présent sur le disque, même inchangé, hors en-tête et commentaires. Un mot est un élément entre deux espaces qui contient au moins une lettre ou un chiffre, de n’importe quelle écriture : la ponctuation isolée (barres d’un tableau, tirets de liste, `##`, `:`) ne compte pas. Au-delà du seuil, elle avertit sur la sortie d’erreur, sans rien bloquer : le commit est fait, le code de sortie reste 0 et, en compagnon, le push a lieu.
 
 | Document | Seuil en mots |
 |---|---|
-| `spec.md` | 1 350 |
-| `plan.md` | 500 |
-| `decisions.md` | 1 000 |
-| `review.md` | 800 |
-| `report.md` | 800 |
+| `spec.md` | 1 200 |
+| `plan.md` | 450 |
+| `decisions.md` | 850 |
+| `review.md` | 600 |
+| `report.md` | 650 |
 
 Les seuils valent pour tous les types de chantier et toutes les langues, sans réglage. Ne donnent jamais d’avertissement : un ADR, le `plan.md` d’un EPIC, et les documents d’un chantier `done` ou `abandoned`.
 

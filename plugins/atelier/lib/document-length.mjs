@@ -6,13 +6,13 @@ import { isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
 // In words: 30 % less than the median of the document over the closed work items, rounded to the nearest
-// fifty (FEAT-145, its decisions.md gives the measure). Fixed numbers: a document is judged alone.
+// fifty (the decisions.md of FIX-163 gives the measure). Fixed numbers: a document is judged alone.
 export const WORD_LIMITS = Object.freeze({
-  [FIXED_NAMES.spec]: 1350,
-  [FIXED_NAMES.plan]: 500,
-  [FIXED_NAMES.decisions]: 1000,
-  [FIXED_NAMES.review]: 800,
-  [FIXED_NAMES.report]: 800,
+  [FIXED_NAMES.spec]: 1200,
+  [FIXED_NAMES.plan]: 450,
+  [FIXED_NAMES.decisions]: 850,
+  [FIXED_NAMES.review]: 600,
+  [FIXED_NAMES.report]: 650,
 })
 
 // Text without its HTML comments; the line breaks inside them are kept, so that line `n` of the result
@@ -21,9 +21,13 @@ export function hideComments(text) {
   return text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''))
 }
 
-// Words of a document, without its front matter nor its comments.
+const LETTER_OR_DIGIT_PATTERN = /[\p{L}\p{N}]/u
+
+// Words of a document, without its front matter nor its comments: the runs between spaces that hold a
+// letter or a digit, of any script. Punctuation standing alone (`|`, `-`, `##`, `:`) is not one.
 export function countWords(text) {
-  return hideComments(parseFrontMatter(text).body).split(/\s+/).filter(Boolean).length
+  const runs = hideComments(parseFrontMatter(text).body).split(/\s+/)
+  return runs.filter((run) => LETTER_OR_DIGIT_PATTERN.test(run)).length
 }
 
 // Lines to print for the documents ({ name, text }, names among those of WORD_LIMITS) longer than their
