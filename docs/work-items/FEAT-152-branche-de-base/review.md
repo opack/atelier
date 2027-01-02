@@ -271,3 +271,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - L'amendement de réouverture ne cite que RD17 ; la retouche de commentaire OD27, dans le même commit, n'est tracée que dans `decisions.md`.
 - Bilan de la revue : RD17 à RD20 réglés, aucune régression.
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 7 : 2027-01-02
+
+- Commit revu : d76973c5e18d6e01b10a4f865ca9f57e23410871
+- Base : 5c09af04c87f09d51034a0ff27f4e6d0ef793db5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. La base et la cible de PR se lisent dans `status`, qui peut donner l'ancienne branche d'un EPIC déplacé | `plugins/atelier/skills/{close,plan,review}/SKILL.md` | corrigé (9e527a8 ; tests adaptés en 528a4f7, voir decisions.md) |
+| RB3. La clôture d'un SPIKE dit de pousser la branche de base, qui est protégée | `plugins/atelier/skills/close/SKILL.md` | corrigé (9e527a8) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD21. Base demandée sous un EPIC livré d'un bloc : la lecture qui le détecte n'est jamais demandée | `plugins/atelier/skills/new/SKILL.md` | corrigé (9e527a8) |
+
+- Informations :
+  - `/atelier:new` §3, branche gardée qui suit la base demandée : `atelier use` refuse après l'écriture du brouillon, avec un message clair.
+  - `/atelier:new` §3, branche gardée et base demandée : rien ne prévient que la branche peut porter des commits étrangers à cette base.
+  - `/atelier:amend`, spec close à clé inconnue : la skill ne dit pas sur quelle branche commiter.
+  - L'étape 2 du §3 de `/atelier:new` est un très long paragraphe ; une liste se suivrait mieux.
+  - `templates/process.md`, `CLAUDE.md` et les contrats JSON du site : tranche 8.
