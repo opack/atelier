@@ -36,7 +36,7 @@ function assertRefused(directory, label) {
 describe('review section of the scope under review, in the language of the work item', () => {
   const sliced = (data, reviewText) => ({ ...slicedWorkItem({ language: 'en', ...data }, { plan: englishPlan }), reviewText })
   const single = (reviewText) => ({ ...slicedWorkItem({ language: 'en' }, { plan: null }), reviewText })
-  const epic = (reviewText) => ({ ...slicedWorkItem({ language: 'en', integration_branch: 'yes' }, { plan: null, type: 'EPIC', tdd: 'no' }), reviewText })
+  const epic = (reviewText) => ({ ...slicedWorkItem({ language: 'en', epic_delivery: 'whole', branch: 'epic/EPIC-20-x' }, { plan: null, type: 'EPIC', tdd: 'no' }), reviewText })
   // Each scope under review: the work item, its English words, the French ones.
   const scopes = [
     ['tranche 2', (text) => sliced({ slice: '2' }, text), 'slice 2', 'tranche 2'],
@@ -80,12 +80,12 @@ describe('review section of the scope under review, in the language of the work 
   })
 
   it('une tranche déclarée sans code et restée vide est refusée en citant la déclaration dans la langue du plan [FEAT-62 AC-5]', () => {
-    for (const [language, keyword] of [[{ language: 'en' }, 'no code deliverable'], [{}, 'sans livrable de code']]) {
+    for (const [language, declaration] of [[{ language: 'en' }, 'Deliverable : no code'], [{}, 'Livrable : sans code']]) {
       const refusal = setReviewedRefusal({
         workItem: slicedWorkItem({ slice: '3', slice_tdd: 'no', ...language }),
         uncommittedCode: [], specUncommitted: false, changedTests: [], sliceDeliveredFiles: [], declaredNoCode: true,
       })
-      assert.ok(refusal?.includes(`« ${keyword} »`), refusal)
+      assert.ok(refusal?.includes(`« ${declaration} »`), refusal)
     }
   })
 })

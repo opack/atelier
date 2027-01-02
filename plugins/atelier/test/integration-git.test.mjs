@@ -16,7 +16,7 @@ function integrationRepository() {
   git(directory, 'remote', 'add', 'origin', directory)
   git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [EPIC-1] spec')
   deliverSibling(directory, 'FIX-4', { 'src/sibling.mjs': 'export const sibling = 1\n' }, EPIC_BRANCH)
@@ -34,7 +34,7 @@ function deliverSibling(directory, id, files, back) {
 }
 
 // FEAT-2 (without TDD), child of EPIC-1, on `branch` started from the integration branch.
-function childBranch(directory, { branch = 'feat/FEAT-2-x', plan = twoSlices } = {}) {
+function childBranch(directory, { branch = 'feat/FEAT-2-x', plan = planOf([1, 2], { tdd: 'no' }) } = {}) {
   git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
   writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: plan === null ? {} : { 'plan.md': plan } })
   git(directory, 'add', '-A')
@@ -177,7 +177,7 @@ describe('tests brought by a merge of the integration branch', () => {
   it('un test commun modifié par un frère et apporté par une fusion de la branche d’intégration ne bloque pas le gel de l’enfant [FEAT-21 AC-15]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     commitFiles(directory, { 'test/shared.test.mjs': 'ligne a\nligne b\n' }, 'docs(work-items): [EPIC-1] spec')
     const branch = 'feat/FEAT-2-x'
     git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
@@ -196,7 +196,7 @@ describe('tests changed since the freeze, with the integration branch merged', (
   it('un test commun modifié par un frère n’est pas cité ; retouché par l’enfant, il l’est [FEAT-21 AC-15]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     commitFiles(directory, { 'test/shared.test.mjs': 'ligne a\nligne b\n' }, 'docs(work-items): [EPIC-1] spec')
     const branch = 'feat/FEAT-2-x'
     git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)

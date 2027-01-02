@@ -3,8 +3,9 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
+import { headerProblemMessage, unknownKeyMessages, unknownKeyProblem } from './header.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
-import { hasIntegrationBranch, integrationBranchName, isEpicHeader } from './integration.mjs'
+import { epicDeliveryProblem, hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 
 // Names of the work item directories holding one of `files` (paths relative to the repository root).
 export function changedWorkItemDirectories(files, workItemsDir) {
@@ -19,16 +20,35 @@ export function changedWorkItemDirectories(files, workItemsDir) {
 
 // An EPIC is judged only for a pull request that leaves its integration branch out of the base: its
 // children write in its directory while it is open. `base` is a branch name, with or without its remote.
-function isJudged({ directory, data }, base) {
+function isJudged({ data }, base) {
   if (!isEpicHeader(data)) return true
-  const branch = integrationBranchName(directory)
-  return hasIntegrationBranch(data) && base !== branch && !base.endsWith(`/${branch}`)
+  return hasIntegrationBranch(data) && base !== data.branch && !base.endsWith(`/${data.branch}`)
+}
+
+// A spec the pull request changes with an unknown header key or EPIC delivery cannot be read, so its work
+// item cannot be judged: an EPIC kept on a renamed key or a former value would be merged before being closed.
+function unreadableSpecRefusal(workItems) {
+  const problems = workItems
+    .filter(({ specChanged }) => specChanged)
+    .flatMap(({ data, specFile }) => {
+      if (unknownKeyProblem(data)) {
+        return unknownKeyMessages(specFile, data)
+      }
+      const problem = epicDeliveryProblem(data)
+      return problem ? [`${headerProblemMessage(specFile, problem)} Corrige-la à la main.`] : []
+    })
+  return problems.length ? `Fusion refusée : la PR porte du code et modifie une spec illisible. ${problems.join(' ')} Puis relance la fusion.` : null
 }
 
 // Why the pull request cannot be merged, or null. `codeFiles` are the code files of its net diff,
-// `workItems` ([{ directory, data (spec header in HEAD) }]) those whose directory it changes.
+// `workItems` ([{ directory, data (spec header in HEAD), specFile, specChanged }]) those whose
+// directory it changes.
 export function checkMergeRefusal({ codeFiles, workItems, base }) {
   if (codeFiles.length === 0) return null
+  const unreadableRefusal = unreadableSpecRefusal(workItems)
+  if (unreadableRefusal) {
+    return unreadableRefusal
+  }
   const judged = workItems
     .filter((workItem) => isJudged(workItem, base))
     .map((workItem) => ({ id: workItemIdFromDirectoryName(workItem.directory), status: specStatus(workItem) }))

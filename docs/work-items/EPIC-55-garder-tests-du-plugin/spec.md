@@ -3,9 +3,8 @@ id: EPIC-55
 type: EPIC
 title: Refondre la suite de tests du plugin
 status: done
-tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-55-garder-tests-du-plugin
-integration_branch: no
+epic_delivery: by_lot
 created_at: 2026-12-02
 signed_by: Opack
 signed_at: 2026-12-03
@@ -114,3 +113,5 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-06 : l'ADR 0002 sort de l'AC-10 et garde sa mention de Node 20. Pourquoi : RD15 de la revue du chantier TEC-72 ; la règle des ADR interdit de le modifier, et un ADR qui le remplace pour une seule ligne de coût est disproportionné (décision de TEC-72).
 - 2026-12-09 : AC-9 réécrit sur une nouvelle référence (§2) : des comptes de processus (`node`, `git`), déterministes, deviennent la cible principale, la médiane de durée garde une cible relative ; le cache des lectures git par commande entre au §4. Pourquoi : la médiane de départ mesurée par TEC-75 (123 s) tenait déjà l'ancienne cible de 135 s, et l'écart de durée entre deux lancements (8 à 10 s) masque les gains ; décision du journal du 2026-12-08 (conception du lot 7 relancée, AC-9 à amender avant le lot 7).
 - 2026-12-23 : le cache des lectures git sort du §4, remplacé par la réduction des `git` des utilitaires de test (TEC-136) ; AC-9 : `node` et durée rapportés au nombre de tests, `git` mesuré sans plafond ; mesure du 2026-12-23 ajoutée au §2. Pourquoi : la suite a doublé depuis la référence (1 403 tests, puis 2 841), si bien que des plafonds absolus mesurent sa croissance et non son efficacité ; le cache n'éviterait que 5,5 % des `git` (REF-120, abandonné) ; le plafond de `node` était déjà à arbitrer (`TEC-83/F1`).
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, reviewTextOf, specData, specFileText, tracedSlice, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
+import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planNotAccepted, planOf, pointTo, reviewTextOf, specData, specFileText, tracedSlice, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
 
 // `atelier set-reviewed` requires, in review.md, a `## Revue …` section whose title carries the scope
 // under review: `tranche N` for slice N, `chantier` for the review of the whole work item and for a
@@ -52,7 +52,7 @@ function assertRecorded(directory, label) {
 function epicInOverallReview() {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', 'epic/EPIC-1-x')
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [EPIC-1] plan')
   pointTo(directory, 'EPIC-1')
@@ -199,6 +199,20 @@ describe('atelier set-reviewed : portées « chantier » et « ensemble »', () 
     const head = headOf(directory)
     assertRecorded(directory, 'revue d’ensemble')
     assert.equal(specData(directory, 'EPIC-1').reviewed_commit, head)
+  })
+})
+
+describe('atelier set-reviewed : plan accepté exigé', () => {
+  it('refuse une revue prête tant que le plan n’est pas accepté, en renvoyant à /atelier:plan, sans rien écrire [FEAT-147 AC-1]', () => {
+    for (const [scope, slice, plan] of [['tranche 2', 2, planOf([1, 2, 3])], ['chantier', 1, planOf([1])], ['chantier', 1, null]]) {
+      const { directory } = tracedSlice({ slice, plan, tdd: 'no', extra: planNotAccepted })
+      writeReview(directory, 'FEAT-20', [scope])
+      assert.match(assertRefused(directory, scope), /\/atelier:plan\b/, scope)
+    }
+    const epic = epicInOverallReview()
+    commitFiles(epic, { 'docs/work-items/EPIC-1-x/plan.md': null }, 'docs(work-items): [EPIC-1] remove the plan')
+    writeReview(epic, 'EPIC-1', ['ensemble'])
+    assert.match(assertRefused(epic, 'EPIC sans plan.md', 'EPIC-1'), /\/atelier:plan\b/)
   })
 })
 

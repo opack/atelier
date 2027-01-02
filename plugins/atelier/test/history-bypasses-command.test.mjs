@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { git, headOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
-import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
+import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository, unattachedSubjects } from './helpers-history.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the bypasses, read in the lines
 // `Atelier-Bypass: <reason>` of the commit messages, and the work items they are attached to.
@@ -49,7 +49,7 @@ describe('bypasses of the history', () => {
       commit: { repository: 'project', hash: unattached, committedAt: beforeNow(9), author: 'Grace Hopper', subject: 'répare le serveur' },
       reasons: ['pas de chantier'],
     }])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('ligne séparée du bloc de trailers par une ligne vide, ou lignes au milieu du message : toutes les raisons, dans l’ordre du message, une raison répétée une seule fois, à sa première place ; « Atelier-Bypass » au milieu d’une phrase n’est pas un débrayage [FEAT-90 AC-11]', () => {
@@ -74,8 +74,8 @@ describe('bypasses of the history', () => {
   it('débrayages du plus récent au plus ancien, seulement ceux de la fenêtre ; un débrayage compte dans l’activité de son chantier [FEAT-90 AC-11]', () => {
     const directory = historyRepository()
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
-    commitAt(directory, 'docs(work-items): [FEAT-2] spec', { at: beforeNow(40) })
-    bypassAt(directory, 'fix(page): [FEAT-1] hors fenêtre', 35)
+    commitAt(directory, 'docs(work-items): [FEAT-2] spec', { at: beforeNow(100) })
+    bypassAt(directory, 'fix(page): [FEAT-1] hors fenêtre', 95)
     bypassAt(directory, 'fix(page): [FEAT-1] ancien', 12)
     bypassAt(directory, 'sans identifiant, ancien', 11)
     commitAt(directory, 'fix(page): [FEAT-2] ordinaire', { at: beforeNow(8) })
@@ -113,7 +113,7 @@ describe('bypasses attached by the decisions of their commit', () => {
     assert.deepEqual(decisions.map(({ kind, commit }) => [kind, commit.hash]), [['merge', hash], ['signature', hash]])
     assert.deepEqual(bypasses.map(({ commit, reasons }) => [commit.hash, reasons]), [[hash, ['urgence']]])
     assert.deepEqual(history.unattachedBypasses, [])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('squash qui livre plusieurs chantiers : montré dans le bloc de chacun [FEAT-90 AC-11]', () => {
@@ -126,7 +126,7 @@ describe('bypasses attached by the decisions of their commit', () => {
   it('l’identifiant du sujet passe avant les décisions du commit, qui passent avant la branche qui le contient [FEAT-90 AC-11]', () => {
     const directory = historyRepository()
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
-    commitAt(directory, 'docs(work-items): [FEAT-3] spec', { at: beforeNow(40) })
+    commitAt(directory, 'docs(work-items): [FEAT-3] spec', { at: beforeNow(100) })
     startBranch(directory, 'FEAT-1')
     writeSigned(directory, 'FEAT-2')
     bypassAt(directory, 'signe FEAT-2', 10)
@@ -206,6 +206,19 @@ describe('bypasses attached by the branch that contains their commit', () => {
     })
   })
 
+  it('branchBase déclarée : un débrayage que contient cette branche reste sans chantier, même si la branche par défaut de git ne le contient pas', () => {
+    const directory = historyRepository({ branchBase: 'dev' })
+    git(directory, 'switch', '-q', '-c', 'dev')
+    bypassAt(directory, 'sur dev', 20)
+    startBranch(directory, 'FEAT-1', 'dev')
+    bypassAt(directory, 'sur la branche du chantier', 10)
+    const { history } = historyOf(directory)
+    assert.deepEqual(placesOf(history), {
+      'sur dev': [UNATTACHED],
+      'sur la branche du chantier': ['FEAT-1'],
+    })
+  })
+
   it('branche du chantier en retard en local : un débrayage que seule la branche distante du même nom contient est rattaché au chantier [FEAT-90 AC-11]', () => {
     const directory = historyRepository()
     startBranch(directory, 'FEAT-1')
@@ -222,14 +235,14 @@ describe('bypasses attached by the branch that contains their commit', () => {
     assert.deepEqual(placesOf(history), { 'poussé depuis une autre machine': ['FEAT-1'] })
   })
 
-  it('commitFormat null : le sujet ne rattache rien, la branche rattache toujours [FEAT-90 AC-11]', () => {
+  it('commitFormat null : un sujet sans « [<ID>] » ne rattache rien, la branche rattache toujours [FEAT-90 AC-11]', () => {
     const directory = historyRepository({ commitFormat: null })
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
-    commitAt(directory, 'brouillon', { at: beforeNow(40) })
+    commitAt(directory, 'brouillon', { at: beforeNow(100) })
     startBranch(directory, 'FEAT-1')
-    bypassAt(directory, 'fix(page): [FEAT-2] correctif', 10)
+    bypassAt(directory, 'fix: FEAT-2 cité, correctif', 10)
     const { history } = historyOf(directory)
-    assert.deepEqual(placesOf(history), { 'fix(page): [FEAT-2] correctif': ['FEAT-1'] })
+    assert.deepEqual(placesOf(history), { 'fix: FEAT-2 cité, correctif': ['FEAT-1'] })
   })
 
   it('branche par défaut inconnue : aucun débrayage rattaché par la branche [FEAT-90 AC-11]', () => {

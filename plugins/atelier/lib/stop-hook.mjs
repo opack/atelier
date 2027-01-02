@@ -25,7 +25,7 @@ import { VOCABULARY } from './vocabulary.mjs'
 // first failure as { check, command, output }, or null) }.
 export function decideStop(context) {
   const decision = stopDecision(context)
-  // The spec to correct is named whatever is decided, without being part of the state.
+  // The document to correct (spec or plan) is named whatever is decided, without being part of the state.
   if (!context.unreadable) return decision
   return { ...decision, message: [decision.message, context.unreadable].filter(Boolean).join('\n\n') }
 }
@@ -62,7 +62,7 @@ function stopDecision(context) {
   }
   const pass = (newState = state) => ({ block: false, state: { ...newState, lastBlock: null } })
   if (phase === 'implementing' && changedTests.length) {
-    return block(`atelier : des tests figés ont été modifiés (${changedTests.join(', ')}). Restaure-les (git checkout ${workItem.spec.data.tests_commit} -- <fichier>) et corrige l’implémentation. Si la modification vient d’une fusion de la branche par défaut (résolution de conflit), ne restaure rien : elle effacerait les apports de cette branche ; rouvre les tests (/atelier:write-tests <raison>) puis fige-les à nouveau. Si un test est réellement faux, arrête-toi et signale-le à l’utilisateur au lieu de le modifier.`)
+    return block(`atelier : des tests figés ont été modifiés (${changedTests.join(', ')}). Restaure-les (git checkout ${workItem.spec.data.tests_commit} -- <fichier>) et corrige l’implémentation. Si la modification vient d’une fusion, ne restaure rien : une restauration effacerait les apports de la branche fusionnée ; rouvre les tests (/atelier:write-tests <raison>) puis fige-les à nouveau. Si un test est réellement faux, arrête-toi et signale-le à l’utilisateur au lieu de le modifier.`)
   }
   const ignoredPaths = nonCodePaths(config)
   const codeFiles = changedFiles.filter((file) => !matchesAny(file, ignoredPaths, config.ignoreCase))

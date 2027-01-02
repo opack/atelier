@@ -272,6 +272,8 @@ describe('what counts as code in the project of a companion (OD6 of slice 2)', (
 
   it('atelier use refuse de quitter un chantier avec des documents du client non commités [FEAT-52 AC-12]', () => {
     const setup = companionClient({ items: [{ id: 'FEAT-1', tdd: 'yes', body: SPEC_BODY }, { id: 'FEAT-2', tdd: 'yes' }] })
+    git(setup.project, 'switch', '-q', '-c', 'feature/login')
+    pointTo(setup.project, 'FEAT-1')
     writeFileSync(join(setup.project, 'README.md'), '# Client modifié\n')
     const run = inClient(setup.project, setup.configDir, 'use', 'FEAT-2')
     assert.notEqual(run.status, 0, run.output)
@@ -309,6 +311,7 @@ describe('what counts as code in the project of a companion (OD6 of slice 2)', (
 
     it('n’empêchent pas atelier use de changer de chantier, contrairement à un fichier de code [FEAT-52 AC-12]', () => {
       const { configDir, project } = companionClient()
+      git(project, 'switch', '-q', '-c', 'feature/login')
       pointTo(project, 'FEAT-1')
       writeLocalSettings(project, { permissions: { additionalDirectories: ['/ailleurs'] } })
       const settingsOnly = inClient(project, configDir, 'use', 'FEAT-2')

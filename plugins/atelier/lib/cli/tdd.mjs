@@ -2,8 +2,10 @@
 
 import { atelierRootOf, matchesAny, FIXED_NAMES } from '../common.mjs'
 import { ERASED_TEST_TRACES, freezeTraceRefusal } from '../review-traces.mjs'
+import { currentSlice } from '../slices.mjs'
 import { parseAmendments } from '../spec.mjs'
 import {
+  effectiveTdd,
   freezeTestsPhaseRefusal,
   freezeTestsRefusal,
   freezeTestsValues,
@@ -13,7 +15,7 @@ import {
   reopenTestsEntry,
   reopenTestsRefusal,
   setTddRefusal,
-  setTddUpdate,
+  tddEntryTitle,
   testFilesChangedByWorkItem,
   unmatchedRemovedLines,
   withoutSpaces,
@@ -29,10 +31,11 @@ import {
   today,
   uncommittedFiles,
 } from './common.mjs'
+import { addConductEntry } from './decisions-log.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
+import { namedBaseOf, workItemBaseRefs, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
-import { requireWorkItemVocabulary } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
 
 // ---------- Test commands ----------
@@ -42,8 +45,8 @@ function uncommittedTestFiles(projectRoot, config) {
 }
 
 // Test files changed by the work item itself since `base` (its commits and the resolution of its
-// merges): files brought by a merge of the default branch, or of the integration branch of the
-// work item's EPIC (`baseRefs`), do not count (see codeFilesSince).
+// merges): files brought by a merge of the base of the work item (`baseRefs`, see workItemBaseRefs) do
+// not count (see codeFilesSince).
 function workItemTestFiles(projectRoot, config, base, baseRefs, to = 'HEAD') {
   return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs, to))]
     .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
@@ -66,30 +69,30 @@ function candidatesDiff(projectRoot, base, candidates, to = 'HEAD') {
 }
 
 // Test files changed since the tests were frozen at `commit`: uncommitted ones, and committed ones
-// that the work item itself touched (see workItemTestFiles) with a change that merges of the default
-// branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
+// that the work item itself touched (see workItemTestFiles) with a change that the branch's merges
+// do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
 // after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
-// `workItem` gives the integration branch whose merges do not count either; for a SPIKE whose work
-// item review is recorded, files brought back to the base are excluded too (see
+// `workItem` gives the base (read by `readBase`, see reviewFacts) whose merges do not count; for a SPIKE
+// whose work item review is recorded, files brought back to the base are excluded too (see
 // withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
-export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
+export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null, readBase = namedBaseOf) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
-    const baseRefs = workItem ? integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)) : []
+    const baseRefs = workItemBaseRefs(projectRoot, readBase(projectRoot, config, workItem, index))
     const candidates = workItemTestFiles(projectRoot, config, commit, baseRefs)
     committed = candidates.length ? committedTestChanges(projectRoot, commit, candidates) : []
   } else {
     committed = gitPaths(projectRoot, ['diff', '--name-only', '-z', commit, '--'])
       .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
   }
-  committed = withoutSpikeRevertedFiles(projectRoot, config, workItem, committed, index)
+  committed = withoutSpikeRevertedFiles(projectRoot, config, workItem, committed, index, readBase)
   return [...new Set([...committed, ...uncommittedTestFiles(projectRoot, config)])]
 }
 
 // Among `candidates`, the files whose changes since `commit` are not explained by the merged
 // commits (second parents of the branch's own merges since `commit`, read along the first-parent
-// chain: merges inside the default branch are already in those). Deleted and binary files count.
+// chain: merges inside a merged branch are already in those). Deleted and binary files count.
 function committedTestChanges(projectRoot, commit, candidates) {
   const { diff, deleted, binary } = candidatesDiff(projectRoot, commit, candidates)
   const merged = git(projectRoot, ['rev-list', '--merges', '--first-parent', `${commit}..HEAD`]).split('\n').filter(Boolean)
@@ -137,6 +140,7 @@ export function commandFreezeTests() {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const phaseRefusal = freezeTestsPhaseRefusal(workItem)
   if (phaseRefusal) {
     console.error(`Gel refusé : ${phaseRefusal}`)
@@ -161,7 +165,7 @@ export function commandFreezeTests() {
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
   const removedTestFiles = sliceBase && sliceBaseIsAncestor
-    ? testChangesBetween(projectRoot, config, sliceBase, integrationRefsOf(integrationBranchOf(projectRoot, config, workItem))).files
+    ? testChangesBetween(projectRoot, config, sliceBase, workItemBaseRefs(projectRoot, namedBaseOf(projectRoot, config, workItem))).files
     : []
   const refusal = freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles })
   if (refusal) {
@@ -198,6 +202,7 @@ export function commandReopenTests(words) {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const refusal = reopenTestsRefusal(workItem, { frozenBefore: testsFrozenBefore(projectRoot, config, workItem) })
   if (refusal) {
     console.error(`Réouverture refusée : ${refusal}`)
@@ -208,37 +213,37 @@ export function commandReopenTests(words) {
   console.log('Tests rouverts. Retour en phase « tests d’abord » : aucune implémentation jusqu’au prochain commit des tests.')
 }
 
-// Records the decision on TDD (who takes it: ADR 0063). After signature, the change is traced as an
-// amendment.
-export function commandSetTdd([value, ...reasonWords]) {
+// Changes the TDD of the slice in progress and traces it in decisions.md. `--ai`: decided by the AI without
+// the user.
+export function commandSetTdd(words) {
+  const ai = words.includes('--ai')
+  const [value, ...reasonWords] = words.filter((word) => word !== '--ai')
   if (!['yes', 'no'].includes(value)) {
-    console.error('Usage : atelier set-tdd <yes|no> [raison]')
+    console.error('Usage : atelier set-tdd [--ai] <yes|no> [raison]')
     process.exit(1)
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
-  requireWorkItemVocabulary(projectRoot, config, workItem)
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   const refusal = setTddRefusal(workItem, value)
   if (refusal) {
     console.error(`TDD refusé : ${refusal}`)
     process.exit(2)
   }
-  const { values, entry } = setTddUpdate(workItem, value, today(), reasonWords.join(' ').trim())
-  const { specPath } = updateSpec(projectRoot, config, values)
-  if (entry) {
-    appendAmendment(specPath, entry)
+  const slice = currentSlice(workItem)
+  if (effectiveTdd(workItem) === value) {
+    console.log(`Le TDD de la tranche ${slice} est déjà « ${value} » : rien n’est écrit.`)
+    return
   }
-  const forSlice = 'slice_tdd' in values
-  if (value === 'yes') {
-    console.log(forSlice
-      ? 'Tranche en TDD : tests écrits, commités et figés avant l’implémentation.'
-      : 'Chantier en TDD : tests écrits, commités et figés avant l’implémentation.')
-  } else {
-    console.log(forSlice
-      ? 'Tranche sans TDD : pas de phase tests d’abord imposée.'
-      : 'Chantier sans TDD : pas de phase tests d’abord imposée.')
-  }
+  updateSpec(projectRoot, config, { slice_tdd: value })
+  const title = tddEntryTitle(slice, value, vocabulary)
+  addConductEntry(workItem, { date: today(), title, reason: reasonWords.join(' ').trim(), ai }, vocabulary)
+  const outcome = value === 'yes'
+    ? 'Tranche en TDD : tests écrits, commités et figés avant l’implémentation.'
+    : 'Tranche sans TDD : pas de phase tests d’abord imposée.'
+  console.log(`${outcome} Commite la spec et ${FIXED_NAMES.decisions}.`)
 }
 
 export function commandTestsChanged() {

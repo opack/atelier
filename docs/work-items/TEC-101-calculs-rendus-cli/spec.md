@@ -3,8 +3,6 @@ id: TEC-101
 type: TEC
 title: Calculs rendus par la CLI
 status: done
-tdd: yes
-supervision: full
 branch: tec/TEC-101-calculs-rendus-cli
 created_at: 2026-12-08
 signed_by: Opack
@@ -100,3 +98,4 @@ Annuler le commit de fusion et monter la version du plugin : aucun fichier de ch
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

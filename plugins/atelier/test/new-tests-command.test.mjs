@@ -181,7 +181,7 @@ describe('point de départ d’un enfant d’EPIC à branche d’intégration', 
     git(directory, 'remote', 'add', 'origin', directory)
     git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [EPIC-1] spec')
     const epicHead = headOf(directory)

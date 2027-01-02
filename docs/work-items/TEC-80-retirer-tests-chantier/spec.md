@@ -3,8 +3,6 @@ id: TEC-80
 type: TEC
 title: Retirer les tests de chantier restants
 status: done
-tdd: no
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-80-retirer-tests-chantier
 created_at: 2026-12-06
 signed_by: Opack
@@ -84,3 +82,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-09 : le test « template revue et template bilan échouent » est réécrit (un template inconnu quelconque échoue) au lieu d'être retiré, et les commentaires d'en-tête des fichiers réduits suivent la réduction. Pourquoi : manques relevés par le planner ; ce test est le seul à vérifier le refus d'un template inconnu (AC-2), et les commentaires décriraient des tests retirés.
 - 2026-12-09 : la catégorie D ajoute un test de contrat entre chaque template de spec et les sections exigées de son type (aucune section exigée n'est absente d'un template intact), dans `spec.test.mjs`. Pourquoi : RD1 de la revue 1 de la tranche 2 ; une fois les instantanés retirés, plus rien ne relie les titres de section de TEC, REF et SPIKE à leur template, et un renommage casserait à la signature, pas en CI.
+- 2027-01-01 : `tdd: no` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

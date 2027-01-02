@@ -2,7 +2,6 @@
 // in decisions.md, the pointer written), or gives the git actions that reach the target branch first (or bring the
 // branch up to the official version), writing nothing.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
@@ -10,12 +9,13 @@ import { parseWorktrees } from '../common.mjs'
 import { actionsText } from '../pointer.mjs'
 import { appendEntry } from '../adr.mjs'
 import { decideMove, moveEntry, moveRuleApplies, officialSource } from '../pointer-move.mjs'
-import { decisionsLogText } from './adr.mjs'
+import { writeDecisionsLog } from './decisions-log.mjs'
 import { decideWithFetch, isShallow } from './pointer-fetch.mjs'
-import { workItemLanguage } from '../language.mjs'
 import { findProjectRoot, gitOutput, requireConfig, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
+import { protectionOfBranch } from './protected-branches.mjs'
+import { workItemIndex } from './relations.mjs'
 import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
 import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 import { specCommitOf } from './pointer-use.mjs'
@@ -71,7 +71,8 @@ export function commandMove(args) {
   const shallow = isShallow(projectRoot)
   // The facts of git are read again after a fetch (see decideWithFetch).
   const decision = decideWithFetch(projectRoot, (fetched) => {
-    const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data) : readOfficialBranch(projectRoot, config, id, branch))
+    const index = workItemIndex(projectRoot, config)
+    const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data) : readOfficialBranch(projectRoot, config, id, branch, index))
     const destination = official && (official.kind === 'found' || (official.kind === 'unfound' && official.header)) ? destinationOf(projectRoot, official, to, to === branch, remoteOf) : null
     return decideMove({
       headers,
@@ -86,6 +87,7 @@ export function commandMove(args) {
       header,
       official,
       defaultBranch: defaultBranchOf(projectRoot),
+      protection: protectionOfBranch(projectRoot, config, to, index),
       changedFiles: uncommittedFiles(projectRoot),
       worktrees: parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? ''),
       destination,
@@ -116,8 +118,8 @@ export function commandMove(args) {
     writeBranch: true,
     fail,
     alsoWrite: () => {
-      const current = existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : decisionsLogText(id, header.data?.title, workItemLanguage(header.data))
-      writeFileSync(decisionsPath, appendEntry(current, moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason, fromExists: decision.fromExists, companion }, vocabulary)))
+      const entry = moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason, fromExists: decision.fromExists, companion }, vocabulary)
+      writeDecisionsLog(header.directory, id, header.data, (text) => appendEntry(text, entry))
     },
   })
   if (json) {

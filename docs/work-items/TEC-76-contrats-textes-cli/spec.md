@@ -3,7 +3,6 @@ id: TEC-76
 type: TEC
 title: Contrats entre textes et CLI
 status: done
-tdd: no
 branch: tec/TEC-76-contrats-textes-cli
 created_at: 2026-12-06
 signed_by: Opack
@@ -88,3 +87,4 @@ Revert de la PR : seuls les tests et l'export de la table des commandes changent
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-08 : contrat 2, forme de lien relative `../x` ajoutée ; contrat 3, appel `atelier checks` de la skill `build` ajouté aux appels gardés. Manques relevés à la conception : `../x` porte la majorité des liens et des ancres entre dossiers ; `atelier checks` est un appel dont `build` dépend.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

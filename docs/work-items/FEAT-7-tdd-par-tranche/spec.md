@@ -3,7 +3,6 @@ id: FEAT-7
 type: FEAT
 title: Cycle tests, build, revue par tranche
 status: done
-tdd: yes
 created_at: 2026-11-20
 signed_by: Opack
 signed_at: 2026-11-21
@@ -191,3 +190,4 @@ Rejeu de bout en bout sur un dépôt jetable, plan à deux tranches au moins, en
 - 2026-11-21 : « tranche vide » (CA-20) ne compte plus les fichiers de test en TDD et ne contrôle rien sans base ; un `SPIKE` en TDD de l'ancien modèle reste dispensé de revue, pourquoi : revue tour 1 (D1 : en TDD, le commit des tests rendait le contrôle inopérant ; D2 : contradiction entre « Chantiers simples » et « Compatibilité »).
 - 2026-11-21 : tests rouverts (gel quitté : 5db2d52) : amendement 2026-11-21 (revue tour 1, D1/D2) : CA-20 et CA-25 précisés
 - 2026-11-21 : tests regelés : 15ced04
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

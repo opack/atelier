@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { git, headOf, template, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
-import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
+import { attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository, unattachedSubjects } from './helpers-history.mjs'
 import { setProjectLanguage } from './helpers-language.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the signatures and the verdicts,
@@ -62,7 +62,7 @@ describe('signatures of the history', () => {
       bypasses: [],
       commits: [],
     }])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('ni une spec draft qui porte signed_by et signed_at, ni une spec signed sans signataire ne sont une signature : elle est au commit qui réunit les trois [FEAT-90 AC-4]', () => {
@@ -100,7 +100,7 @@ describe('signatures of the history', () => {
     commitAt(directory, 'signature récente', { at: beforeNow(3) })
     const { history } = historyOf(directory)
     assert.deepEqual(history.workItems.map(({ id }) => id), ['FEAT-1', 'FEAT-2', 'FEAT-3'])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('chantiers qui ont une décision et des commits : rangés à la date de commit de leur action la plus récente, quelle que soit sa nature [FEAT-90 AC-4]', () => {
@@ -125,14 +125,14 @@ describe('signatures of the history', () => {
   it('signature dans un commit dont le sujet nomme un autre chantier : montrée sous le chantier signé, commit ni rattaché à l’autre ni compté non rattaché [FEAT-90 AC-4, AC-10]', () => {
     const directory = historyRepository()
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
-    commitAt(directory, 'chore: brouillon', { at: beforeNow(40) })
+    commitAt(directory, 'chore: brouillon', { at: beforeNow(100) })
     writeSigned(directory, 'FEAT-1')
     const signed = commitAt(directory, 'docs(work-items): [FEAT-2] suite', { at: beforeNow(10) })
     const { history, model } = historyOf(directory)
     assert.ok(model.workItems.some(({ id }) => id === 'FEAT-2'), 'la fixture doit porter FEAT-2 parmi les chantiers connus')
     assert.deepEqual(kindsOf(history, 'FEAT-1'), [['signature', signed]])
     assert.deepEqual(attachedSubjects(history), [])
-    assert.equal(history.unattachedCount, 0)
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('la décision d’un chantier supprimé de toutes les branches n’est pas montrée, son commit compte dans les non rattachés [FEAT-90 AC-4, AC-10]', () => {
@@ -144,7 +144,7 @@ describe('signatures of the history', () => {
     const { history } = historyOf(directory)
     assert.deepEqual(kindsOf(history, 'FEAT-1'), [['signature', known]])
     assert.deepEqual(history.workItems.map(({ id }) => id), ['FEAT-1'])
-    assert.equal(history.unattachedCount, 2)
+    assert.deepEqual(unattachedSubjects(history), ['chore: retire un dossier', 'docs(work-items): [FEAT-2] sign spec'])
   })
 })
 
@@ -233,7 +233,7 @@ describe('first commit of a decision', () => {
   }
   for (const [label, bringBack] of Object.entries(returns)) {
     it(`signature hors fenêtre ${label} dans la fenêtre : aucune signature montrée pour ce chantier [FEAT-90 AC-8]`, () => {
-      const { directory } = signedOnBranch(40)
+      const { directory } = signedOnBranch(100)
       bringBack(directory)
       const recent = signAt(directory, 'FEAT-2', 8)
       const { history } = historyOf(directory)
@@ -297,11 +297,11 @@ describe('decisions without attachment by the subject', () => {
     it(`commitFormat ${label} : signature montrée à son commit, les autres commits comptés non rattachés [FEAT-90 AC-10]`, () => {
       const directory = historyRepository({ commitFormat })
       const signed = signAt(directory, 'FEAT-1', 10)
-      commitAt(directory, 'docs(work-items): [FEAT-1] suite', { at: beforeNow(5) })
+      commitAt(directory, 'docs: FEAT-1 cité dans la suite', { at: beforeNow(5) })
       const { history } = historyOf(directory)
       assert.deepEqual(kindsOf(history, 'FEAT-1'), [['signature', signed]])
       assert.deepEqual(attachedSubjects(history), [])
-      assert.equal(history.unattachedCount, 1)
+      assert.deepEqual(unattachedSubjects(history), ['docs: FEAT-1 cité dans la suite'])
     })
   }
 })

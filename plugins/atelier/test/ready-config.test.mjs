@@ -23,6 +23,9 @@ function version(id, status, fields = {}, { plan = true } = {}) {
   return { id, directory: `${id}-x`, data, facts: versionFacts({ data, specBody: '', planText: '', files }) }
 }
 
+// The conduct `atelier check-plan` writes in the header of a work item whose plan it accepts.
+const planAccepted = { slice_tdd: 'no', slice_supervision: 'full' }
+
 // Index built from versions by branch name (a name starting with origin/ is a remote branch).
 function indexOf(branches) {
   return buildWorkItemIndex(
@@ -43,8 +46,8 @@ describe('work in progress of --ready', () => {
   // FIX-64 (signed on main, done on its unmerged branch, the shown version), FIX-65 (done), FIX-66 (draft).
   const index = indexOf({
     main: [
-      version('TEC-60', 'signed'),
-      version('TEC-61', 'signed'),
+      version('TEC-60', 'signed', planAccepted),
+      version('TEC-61', 'signed', planAccepted),
       version('FEAT-62', 'signed', {}, { plan: false }),
       version('EPIC-63', 'signed'),
       version('FIX-64', 'signed'),
@@ -74,7 +77,7 @@ describe('work in progress of --ready', () => {
   })
 
   it('aucun chantier non commencé avec wipLimit : la ligne des travaux en cours, puis une seule ligne [FEAT-86 AC-9]', () => {
-    const lines = formatReady(report(indexOf({ main: [version('TEC-60', 'signed')] }), { wipLimit: 1 })).trim().split(/\r?\n/).filter(Boolean)
+    const lines = formatReady(report(indexOf({ main: [version('TEC-60', 'signed', planAccepted)] }), { wipLimit: 1 })).trim().split(/\r?\n/).filter(Boolean)
     assert.deepEqual(lines, ['Travaux en cours : 1 / 1 (limite atteinte)', 'Aucun chantier non commencé.'])
   })
 

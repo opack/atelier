@@ -5,17 +5,18 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { atelierRootOf, parseFrontMatter, specStatus, FIXED_NAMES } from '../common.mjs'
-import { datedEntry, decisionRecords, decisionsReport, parseBlame, shallowWarning } from '../decisions.mjs'
+import { datedEntry, decisionRecords, decisionsReport, isToPresent, parseBlame, shallowWarning } from '../decisions.mjs'
 import { rawLines } from '../decisions-entries.mjs'
 import { lostBesideProofs, oneOffProofs } from '../decisions-proofs.mjs'
 import { reopeningRecords, reopeningsOf, workItemReviewRecords } from '../decisions-frozen-tests.mjs'
 import { sliceRecords, slicesBeforeHistory, slicesWithoutTdd, workItemReviewStart } from '../decisions-slices.mjs'
 import { isEpicHeader } from '../integration.mjs'
 import { reviewCodeFiles } from '../review.mjs'
+import { supervisionInForce } from '../supervision.mjs'
 import { catFileBatch, committedFileText, findProjectRoot, git, gitObjectExists, requireConfig, workItemFilePath } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
-import { requireWorkItemVocabulary } from './language.mjs'
+import { baseRefOf, namedBaseOf, workItemBaseRefs } from './integration.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { testChangesBetween } from './tdd.mjs'
 
@@ -79,12 +80,12 @@ function lostAfterProofs(projectRoot, proofs, comparisons) {
 // The slices without TDD that changed code, as { number, unknown, comparison }: unknown when a bound
 // is not an ancestor of HEAD (`history`), so that what the slice changed cannot be read; else
 // `comparison`, what its test files lost (see comparisonBetween). See slicesWithoutTdd.
-function slicesChangingCode(code, integration, slices, history) {
+function slicesChangingCode(code, namedBase, slices, history) {
   const { projectRoot, config, baseRefs } = code
   // From the end of the slice: from HEAD, a later merge of the base branch would move it forward.
   const workItemBase = (end) => {
     try {
-      const ref = baseRefOf(projectRoot, integration)
+      const ref = baseRefOf(projectRoot, namedBase)
       return ref ? git(projectRoot, ['merge-base', ref, end]) : null
     } catch {
       return null
@@ -134,6 +135,7 @@ export function commandDecisions(options) {
   if (specStatus(workItem.spec) === 'draft' || !data.signed_at) {
     refuse(`la spec de ${workItem.id} n’est pas signée.`)
   }
+  requireReadablePlan(projectRoot, config, workItem)
   // The documents live in the companion repository in companion mode.
   const root = atelierRootOf(projectRoot, config)
   const pathOf = (name) => workItemFilePath(root, workItem, name)
@@ -159,11 +161,11 @@ export function commandDecisions(options) {
   const rank = historyOf(root)
   const headers = specHeaders(root, pathOf(FIXED_NAMES.spec), specText)
   const codeHistory = companion ? historyOf(projectRoot) : rank
-  const integration = integrationBranchOf(projectRoot, config, workItem)
-  const code = { projectRoot, config, baseRefs: integrationRefsOf(integration) }
+  const namedBase = namedBaseOf(projectRoot, config, workItem)
+  const code = { projectRoot, config, baseRefs: workItemBaseRefs(projectRoot, namedBase) }
   const { reopenings, review } = frozenTestChanges(code, specText, headers, codeHistory, vocabulary)
-  const sliceChanges = slicesChangingCode(code, integration, slicesWithoutTdd(headers), codeHistory)
-  const proofs = oneOffProofs(workItem.plan, specText, vocabulary)
+  const sliceChanges = slicesChangingCode(code, namedBase, slicesWithoutTdd(headers), codeHistory)
+  const proofs = oneOffProofs(workItem.plan, vocabulary)
   const comparisons = [...reopenings, ...sliceChanges].map(({ comparison }) => comparison).concat(review).filter(Boolean)
   const lostIn = lostAfterProofs(projectRoot, proofs.proofs, comparisons)
   const lostOf = (comparison) => (comparison ? lostIn(comparison) : [])
@@ -175,10 +177,11 @@ export function commandDecisions(options) {
     ...(signatureInHistory ? [] : slicesBeforeHistory(headers, workItem.plan, vocabulary)),
     ...sliceChanges.map((slice) => ({ ...slice, lost: lostOf(slice.comparison) })),
   ]
-  const slices = sliceRecords({ slices: changing, planText: workItem.plan, signedWithoutTdd: data.tdd === 'no', signatureLine: signatureLine + 1 }, vocabulary)
+  const slices = sliceRecords({ slices: changing, planText: workItem.plan }, vocabulary)
   const { records, unmarkedCount } = decisionRecords({ reviewText: workItem.reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs }, vocabulary)
   const blames = new Map([...new Set(records.map((record) => record.file))]
     .map((file) => [file, file === FIXED_NAMES.spec ? specBlame : blame(root, pathOf(file))]))
-  const dossier = { warning, entries: records.map((record) => datedEntry(record, blames.get(record.file), rank, shallow)), unmarkedCount, signatureInHistory }
+  const toPresent = isToPresent(supervisionInForce(data).supervision, records)
+  const dossier = { toPresent, warning, entries: records.map((record) => datedEntry(record, blames.get(record.file), rank, shallow)), unmarkedCount, signatureInHistory }
   console.log(options.includes('--json') ? JSON.stringify(dossier, null, 2) : decisionsReport(workItem.id, dossier))
 }

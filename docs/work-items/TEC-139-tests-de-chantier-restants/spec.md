@@ -3,8 +3,6 @@ id: TEC-139
 type: TEC
 title: Retirer les tests de chantier ajoutés après TEC-80
 status: done
-tdd: no
-supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/clever-hawking-ovs3cl
 created_at: 2026-12-23
 signed_by: Opack
@@ -75,3 +73,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

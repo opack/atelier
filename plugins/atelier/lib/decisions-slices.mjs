@@ -3,12 +3,13 @@
 // they lost (second category). Pure functions: the history of spec.md and the files changed are read
 // by cli/decisions.mjs.
 
-import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
+import { FIXED_NAMES } from './common.mjs'
 import { CATEGORY } from './decisions-entries.mjs'
 import { lostFilesReason } from './decisions-frozen-tests.mjs'
-import { planSlices, slicesHeadingOf, WORK_ITEM_REVIEW } from './slices.mjs'
+import { planForm } from './slices-plan.mjs'
+import { planSlices, WORK_ITEM_REVIEW } from './slices.mjs'
 import { effectiveTdd } from './tdd.mjs'
-import { perVocabulary, VOCABULARY } from './vocabulary.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // The last version of each slice and of the review of the work item in `headers`, the front matter
 // of each version of spec.md, the most recent first; and the numbers of the slices.
@@ -61,65 +62,44 @@ export function slicesBeforeHistory(headers, planText, vocabulary = VOCABULARY) 
     .map(({ number }) => ({ number, unknown: true, lost: [] }))
 }
 
-// « — TDD : non (reason) » of a slice entry.
-const planReasonOf = perVocabulary(({ plan }) => new RegExp(
-  `\\s(?:${plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+${escapeRegExp(plan.tdd)}\\s*:\\s*${escapeRegExp(plan.no)}\\s*\\((.*)\\)`,
-  'i',
-))
-
-// The entry of each slice of a plan, by number: its `line` (from 1) and the reason it gives for
-// doing without TDD ('' without one).
+// The plan entry of each slice, by number: the `line` (from 1) of its TDD row, of its title without
+// one, and the `reason` it gives for doing without TDD, the detail of that row ('' without one).
 export function sliceTddReasons(planText, vocabulary = VOCABULARY) {
-  const [slicesHeading, planReason] = [slicesHeadingOf(vocabulary), planReasonOf(vocabulary)]
-  const lines = visibleLines(planText ?? '')
-  const start = lines.findIndex((line) => slicesHeading.test(line))
-  const entries = new Map()
-  for (let index = start + 1; start >= 0 && index < lines.length && !/^#{1,2}\s/.test(lines[index]); index += 1) {
-    const entry = /^(\d+)\.\s/.exec(lines[index])
-    if (entry) {
-      entries.set(Number(entry[1]), { line: index + 1, reason: planReason.exec(lines[index])?.[1].trim() ?? '' })
-    }
-  }
-  return entries
+  return new Map(planForm(planText, vocabulary).slices.map(({ number, line, tdd, tddRow }) => (
+    [number, { line: tddRow?.line ?? line, reason: tdd === 'no' ? tddRow.detail : '' }]
+  )))
 }
 
-const record = (reference, reason, problems, file, lines, category = CATEGORY.slices) => ({ category, reference, reason, problems, file, lines })
+const record = (reference, reason, problems, lines, category = CATEGORY.slices) => ({ category, reference, reason, problems, file: FIXED_NAMES.plan, lines })
 
 // The records of `slices`: { number, unknown, lost } for each slice without TDD that changed code,
 // or whose code cannot be known; `lost` holds its test files that lost a line (see
-// lostFilesReason). A work item signed
-// without TDD (`signedWithoutTdd`) has one record for all of them, held by the line of its signature
-// (`signatureLine`); else one per slice, held by its line of the plan. Each slice that lost test
-// lines has its own record of them too, held by the same line.
-export function sliceRecords({ slices, planText, signedWithoutTdd, signatureLine }, vocabulary = VOCABULARY) {
+// lostFilesReason). One record per slice, held by its line of the plan. Each slice that lost test lines
+// has its own record of them too, held by the same line. The record of code that cannot be known is for
+// the user (`forUser`, see isToPresent).
+export function sliceRecords({ slices, planText }, vocabulary = VOCABULARY) {
   if (!slices.length) {
     return []
   }
-  const { review: { scopes, slicesPlural, droppedAtSignature }, plan } = vocabulary
-  const named = (numbers) => `${numbers.length > 1 ? slicesPlural : scopes.slice} ${numbers.join(', ')}`
-  const unknownBound = (numbers) => `commit de début ou de fin introuvable, code modifié inconnu : ${named(numbers)}`
-  if (signedWithoutTdd) {
-    const unknown = slices.filter((slice) => slice.unknown).map((slice) => slice.number)
-    const reference = `${plan.tdd} ${droppedAtSignature} : ${named(slices.map((slice) => slice.number))}`
-    const lost = slices.filter((slice) => slice.lost.length)
-      .map((slice) => record(`${scopes.slice} ${slice.number}`, lostFilesReason(slice.lost), [], FIXED_NAMES.spec, [signatureLine], CATEGORY.frozenTests))
-    return [...lost, record(reference, '', unknown.length ? [unknownBound(unknown)] : [], FIXED_NAMES.spec, [signatureLine])]
-  }
+  const { review: { scopes }, plan } = vocabulary
   const planned = sliceTddReasons(planText, vocabulary)
+  const plannedWithTdd = planSlices(planText, vocabulary).filter(({ tdd }) => tdd === 'yes').map(({ number }) => number)
   return slices.flatMap(({ number, unknown, lost }) => {
     const entry = planned.get(number)
-    const problems = unknown ? [unknownBound([number])] : []
+    const problems = unknown ? [`commit de début ou de fin introuvable, code modifié inconnu : ${scopes.slice} ${number}`] : []
     if (!entry) {
       problems.push('tranche retirée du plan')
+    } else if (plannedWithTdd.includes(number)) {
+      problems.push(`raison absente du plan, qui prévoyait le TDD : voir ${FIXED_NAMES.decisions}`)
     } else if (!entry.reason) {
-      problems.push(`le plan ne donne pas la raison (« ${plan.tdd} : ${plan.no} (raison) »)`)
+      problems.push(`le plan ne donne pas la raison (« ${plan.columns.detail} » de la ligne « ${plan.tdd} »)`)
     }
     const [reference, reason, lines] = [`${scopes.slice} ${number}`, entry?.reason ?? '', entry ? [entry.line] : []]
-    const slice = record(reference, reason, problems, FIXED_NAMES.plan, lines)
+    const slice = { ...record(reference, reason, problems, lines), forUser: unknown }
     if (!lost.length) {
       return [slice]
     }
     const lostReason = [reason, lostFilesReason(lost)].filter(Boolean).join('\n')
-    return [record(reference, lostReason, problems, FIXED_NAMES.plan, lines, CATEGORY.frozenTests), slice]
+    return [record(reference, lostReason, problems, lines, CATEGORY.frozenTests), slice]
   })
 }

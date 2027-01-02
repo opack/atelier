@@ -1,4 +1,4 @@
-// Reads of git for the rule of the remote (ADR 0028, rule in ../remote.mjs): the remotes, the remote
+// Reads of git for the rule of the remote (ADR 0081, rule in ../remote.mjs): the remotes, the remote
 // a branch tracks, the refs that may designate the default branch.
 
 import { defaultBranchCandidates, fetchFailure, fetchPlan, remoteChoice, remoteRefusalMessage } from '../remote.mjs'

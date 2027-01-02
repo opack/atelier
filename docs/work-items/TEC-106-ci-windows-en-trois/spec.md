@@ -3,8 +3,6 @@ id: TEC-106
 type: TEC
 title: Découper la CI Windows en quatre
 status: done
-tdd: no
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-106-ci-windows-en-trois
 created_at: 2026-12-09
 signed_by: Opack
@@ -54,3 +52,4 @@ Revenir le commit du workflow : la CI repart à quatre jobs.
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-09 : quatre morceaux Windows au lieu de trois (titre, Quoi, Périmètre, Impacts, AC-1) et AC-1 comparé à la suite Windows entière au lieu de la suite Linux, parce que la CI de la PR #77 à trois morceaux a donné 5 min 35 pour le job le plus lent (AC-2 manqué, morceaux de 2 min 30 à 5 min 15) et que la suite Windows compte toujours 4 tests de moins que la suite Linux, sans lien avec le découpage.
+- 2027-01-01 : `tdd: no` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

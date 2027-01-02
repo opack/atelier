@@ -3,9 +3,8 @@ id: EPIC-50
 type: EPIC
 title: Ne plus rater les ADR
 status: done
-tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-50-ne-plus-rater-adr
-integration_branch: no
+epic_delivery: by_lot
 created_at: 2026-12-02
 signed_by: Opack
 signed_at: 2026-12-02
@@ -103,3 +102,5 @@ Les termes que le code lira (noms des champs d'en-tête, marqueur de portée de 
 - 2026-12-02 : §4, règles de contenu : un ADR énonce la règle voulue, un écart connu du code devient une suite du chantier qui l'écrit, jamais un retrait de la décision ni un contenu de l'ADR (Didier, revue de TEC-51).
 - 2026-12-02 : §4, format : l'état d'un ADR (proposé, accepté, rejeté, remplacé) est donné par l'emplacement de son fichier, plus par un champ `Statut` ; un ADR remplacé est rangé dans `superseded/`. Les transitions des critères AC-3 à AC-5 restent les mêmes ; la ligne `Statut :` des ADR 0001 à 0013 reste, inerte (Didier, cadrage de FEAT-53).
 - 2026-12-02 : dossier des ADR renommé `docs/adr/` (clé `adrDir`) au lieu de `docs/decisions/`, partout où cette spec le cite : `decisions.md` reste le journal du chantier, `adr/` désigne les ADR, proposés dans le dossier du chantier ou en vigueur dans `docs/adr/` (Didier, cadrage de FEAT-53).
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

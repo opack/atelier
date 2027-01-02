@@ -3,9 +3,8 @@ id: EPIC-61
 type: EPIC
 title: Conformité aux ADR
 status: signed
-tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-61-conformite-adr
-integration_branch: no  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
+epic_delivery: by_lot
 created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-08
@@ -76,3 +75,5 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-08 : AC-1, AC-3, AC-7 et §4 (Suites des bilans) : le `grep` final et les parties « vérifié en revue » de l'EPIC se consignent dans `report.md` à la clôture ; les entrées de l'inventaire sans destinataire vont à TEC-96, sauf `amend` (TEC-102) et `sign` (TEC-101) ; TEC-51/F2 n'est fermée par l'EPIC que si TEC-96 et TEC-102 sont `done` ; le remote d'une branche d'intégration divergée suit la règle du remote de TEC-96. Pourquoi : manques relevés par le planner à la conception (un EPIC sans branche d'intégration n'a pas de revue ; recettes non attribuées ; F2 fermée malgré un enfant abandonné ; remote `origin` en dur).
 - 2026-12-23 : AC-2 : `status --json` ne donne plus la prochaine tranche d'un SPIKE sans TDD ; `/atelier:build` la demande quand le plan en a plusieurs et que l'argument n'en nomme aucune. Cette part de TEC-51/F4 est traitée en retirant le calcul de la prose. Pourquoi : rien n'enregistre qu'une tranche de SPIKE est faite, et suivre cet état ajouterait un champ et une commande pour un usage sans cas réel (aucun SPIKE dans ce dépôt) ; décidé par l'utilisateur au cadrage de TEC-101.
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
+- 2026-12-31 : clé `tdd` retirée de l'en-tête, parce que la spec ne porte plus aucun réglage de conduite (FEAT-147, ADR 0071).

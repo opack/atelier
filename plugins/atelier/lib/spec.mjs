@@ -1,18 +1,16 @@
 // Spec of a work item: required sections and their completeness, and the amendments section.
 // Pure functions: no access to the disk, git or the environment.
 
-import { DEFAULT_CONFIG, WORK_ITEM_TYPES, escapeRegExp, parseFrontMatter } from './common.mjs'
-import { integrationOptionProblems, isEpicHeader } from './integration.mjs'
+import { WORK_ITEM_TYPES, escapeRegExp, parseFrontMatter } from './common.mjs'
+import { BRANCH_BASE_FIELD, headerDeclaredBase, integrationOptionProblems, wholeAncestor } from './integration.mjs'
+import { ledBranches } from './protected-branches.mjs'
+import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 import { workItemVocabulary } from './language.mjs'
+import { unknownFields, unknownFieldText } from './spec-fields.mjs'
 
 // ---------- Spec completeness and amendments ----------
-
-// Recommended answer to "should this work item follow TDD?", per type. Only a suggestion:
-// the human always decides, in the `tdd` field of the spec header. An EPIC implements nothing:
-// it is always `tdd: no`. A SPIKE is `tdd: no` by default, `yes` on request. Neither is asked the question.
-export const TDD_RECOMMENDATION = { FEAT: 'yes', FIX: 'yes', REF: 'yes', TEC: 'no', SPIKE: 'no', EPIC: 'no' }
 
 // What the spec checks read with a vocabulary:
 // - `required`: the sections required before signature, per work item type;
@@ -93,87 +91,14 @@ export function hideCode(text) {
   return kept.join('\n')
 }
 
-// ---------- Supervision level ----------
-
-export const SUPERVISION_LEVELS = ['full', 'light', 'minimal']
-export const DEFAULT_SUPERVISION = 'full'
-
-const ALLOWED_LEVELS = `valeurs admises : ${SUPERVISION_LEVELS.join(', ')}`
-
-// An empty or absent value means "not declared".
-const declared = (value) => value !== undefined && value !== ''
-
-// Problem of the `supervision` field of the spec header, or null.
-export function specSupervisionProblem(value) {
-  if (!declared(value) || SUPERVISION_LEVELS.includes(value)) {
-    return null
-  }
-  return `En-tête : « supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Corrige la valeur (par amendement si la spec est signée) ; en brouillon, un champ vide prend le défaut du projet.`
-}
-
-// Problem of the `supervision` key of the configuration file (`configLabel`), or null.
-// A declared `null` is an error, not an absence: the key is tested with `hasOwn`.
-export function configSupervisionProblem(config, configLabel) {
-  if (!config || !Object.hasOwn(config, 'supervision') || config.supervision === '') {
-    return null
-  }
-  if (SUPERVISION_LEVELS.includes(config.supervision)) {
-    return null
-  }
-  return `Configuration : « supervision » vaut ${JSON.stringify(config.supervision)} dans ${configLabel} (${ALLOWED_LEVELS}).`
-}
-
-// The supervision level of a work item: the spec field, else the project configuration, else the default (`full`).
-// { supervision, problem }: an invalid source gives a problem and never a fallback; a valid spec keeps
-// its level despite an invalid configuration (whose problem is still reported). An EPIC has no level.
-export function resolveSupervision(data, config, configLabel) {
-  const specProblem = specSupervisionProblem(data.supervision)
-  const configProblem = configSupervisionProblem(config, configLabel)
-  const problem = [specProblem, configProblem].filter(Boolean).join(' ') || null
-  if (isEpicHeader(data)) {
-    return { supervision: null, problem: configProblem }
-  }
-  if (specProblem) {
-    return { supervision: null, problem }
-  }
-  if (declared(data.supervision)) {
-    return { supervision: data.supervision, problem }
-  }
-  if (configProblem) {
-    return { supervision: null, problem }
-  }
-  return { supervision: declared(config?.supervision) ? config.supervision : DEFAULT_SUPERVISION, problem: null }
-}
-
-// Shown names of the supervision levels, and of a level that cannot be resolved: displayed text, the
-// same whatever the language of the documents.
-export const SUPERVISION_LABELS = Object.freeze({
-  full: 'supervision complète',
-  light: 'supervision légère',
-  minimal: 'supervision minimale',
-  invalid: 'supervision invalide',
-})
-
-// The shown name of the supervision of a work item summary (`supervision`, `supervisionProblem`, `type`),
-// or null: an EPIC and a work item without spec have no level to show, and a level that is missing
-// because of a problem is shown as invalid.
-export function supervisionLabel({ supervision, supervisionProblem, type }) {
-  if (supervision) {
-    return SUPERVISION_LABELS[supervision] ?? null
-  }
-  return supervisionProblem && !isEpicHeader({ type }) ? SUPERVISION_LABELS.invalid : null
-}
-
-// The problems of a spec text: { problems, configProblem }. The configuration problem (`configLabel`
-// names the file) is kept apart from the gaps of the spec, which are `problems`. The spec is read in the
-// language of its header.
-export function checkSpecParts(text, config = DEFAULT_CONFIG, configLabel) {
-  return specParts(text, config, configLabel, null)
+// The problems of a spec text, read in the language of its header.
+export function checkSpecInHeaderLanguage(text) {
+  return checkSpec(text, null)
 }
 
 // `vocabulary`: the one to read the sections with; without it, the one of the header. An unknown language
 // is a problem of the spec, whose sections then cannot be read.
-function specParts(text, config, configLabel, vocabulary) {
+export function checkSpec(text, vocabulary) {
   const problems = []
   const { data, body } = parseFrontMatter(text)
   for (const key of ['id', 'type', 'title']) {
@@ -181,32 +106,18 @@ function specParts(text, config, configLabel, vocabulary) {
       problems.push(`En-tête : « ${key} » manquant.`)
     }
   }
-  if (!['yes', 'no'].includes(data.tdd)) {
-    problems.push('En-tête : « tdd » doit valoir yes ou no. C’est une décision humaine : ce chantier suit-il le TDD (tests écrits, commités et figés avant l’implémentation) ?')
-  }
   const type = (data.type ?? '').toUpperCase()
-  if (type === 'EPIC' && data.tdd === 'yes') {
-    problems.push('En-tête : un EPIC n’implémente rien, il est toujours en « tdd: no ».')
-  }
-  problems.push(...integrationOptionProblems(data))
-  const specSupervision = type === 'EPIC' ? null : specSupervisionProblem(data.supervision)
-  if (specSupervision) {
-    problems.push(specSupervision)
-  }
-  if (type === 'EPIC' && declared(data.supervision)) {
-    problems.push('En-tête : un EPIC n’a pas de niveau de supervision, le champ « supervision » doit rester vide.')
-  }
-  const configProblem = configSupervisionProblem(config, configLabel)
+  problems.push(...integrationOptionProblems(data), ...unknownFields(data).map((key) => `En-tête : ${unknownFieldText(key)}`))
   if (!WORK_ITEM_TYPES.includes(type)) {
     problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${WORK_ITEM_TYPES.join(', ')}).`)
-    return { problems, configProblem }
+    return problems
   }
   let terms
   try {
     terms = termsOf(vocabulary ?? workItemVocabulary(data))
   } catch (error) {
     problems.push(error.message)
-    return { problems, configProblem }
+    return problems
   }
   const required = terms.required[type]
   const sections = splitSections(body)
@@ -228,13 +139,31 @@ function specParts(text, config, configLabel, vocabulary) {
       problems.push(`Section « ${title} » : aucun critère numéroté (${CRITERION_EXAMPLE}).`)
     }
   }
-  return { problems, configProblem }
+  return problems
 }
 
-// All the problems of a spec text, the configuration problem last.
-export function checkSpec(text, config = DEFAULT_CONFIG, vocabulary) {
-  const { problems, configProblem } = specParts(text, config, undefined, vocabulary)
-  return configProblem ? [...problems, configProblem] : problems
+// Problems of the `branch_base` of a spec header against the known work items (`index`, see buildWorkItemIndex):
+// a base has no place under an EPIC delivered as a whole, must be readable (`unavailable`, why it is not, or
+// null) and must not be the branch of an open work item. Nothing is said of a closed work item, whose base may
+// be gone.
+export function branchBaseProblems(data, index, unavailable) {
+  const declared = headerDeclaredBase(data)
+  if (!declared || CLOSED_STATUSES.includes(data.status)) {
+    return []
+  }
+  const epic = wholeAncestor(index, parseRelations(data).parent[0])
+  if (epic) {
+    return [`En-tête : « ${BRANCH_BASE_FIELD} » n’a pas sa place sous ${epic}, livré d’un bloc : la base est la branche de cet EPIC ; retire « ${BRANCH_BASE_FIELD} ».`]
+  }
+  if (unavailable) {
+    return [unavailable]
+  }
+  const carrier = ledBranches(index).get(declared.branch)
+  if (!carrier) {
+    return []
+  }
+  const parentAdvice = carrier.isEpic ? ` Pour partir de cet EPIC, rattache le chantier par « rel_parent: ${carrier.id} » et retire « ${BRANCH_BASE_FIELD} ».` : ''
+  return [`En-tête : « ${BRANCH_BASE_FIELD} » vaut « ${declared.branch} », la branche du chantier ouvert ${carrier.id} : une base est une branche qui reçoit des chantiers clos.${parentAdvice}`]
 }
 
 const SECTION_END = /^#{1,2}\s/

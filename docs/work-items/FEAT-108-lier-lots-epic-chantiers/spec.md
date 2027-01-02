@@ -3,8 +3,6 @@ id: FEAT-108
 type: FEAT
 title: Lier les lots d'un EPIC à leurs chantiers
 status: done
-tdd: yes
-supervision: full
 branch: feat/FEAT-108-lier-lots-epic-chantiers
 created_at: 2026-12-09
 signed_by: Opack
@@ -143,3 +141,4 @@ Tests : dépôts jetables avec un EPIC planifié (lots vides, à un et à plusie
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-09 : `--add` relancé ou pour un enfant déjà inscrit (sans effet si une ligne porte déjà l'enfant avec exactement cet objectif, refus sinon), objectif avec `|` ou saut de ligne refusé, avertissement de `check-spec` seulement sur un plan d'EPIC valide (sinon plan à corriger signalé), type de l'enfant lu dans la version montrée par `atelier list` ; trous relevés par le planner, validés par Didier.
 - 2026-12-10 : « en cours ailleurs » remplacé par « absent du plan, connu sur : <branches> » (§2, §3, AC-12), terme faux pour un enfant done ou abandonné non fusionné ; aligne la spec sur le libellé de la CLI choisi par Didier en tranche 5 (RD20 de la revue 1 de la tranche 5).
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

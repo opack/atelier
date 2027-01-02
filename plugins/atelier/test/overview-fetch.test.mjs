@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { git, makeRepository, temporaryDirectory } from './helpers.mjs'
+import { git, makeRepository, planNotAccepted, temporaryDirectory } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 import { overviewOf, run } from './helpers-overview.mjs'
 import { embeddedModel, headerText, NOT_FETCHED_WARNING, rowsNaming, visibleText } from './helpers-overview-page.mjs'
@@ -29,7 +29,7 @@ function pageOf(directory, option) {
 // A clone on `main` whose remote holds feat/FEAT-1-x, with FEAT-1, that the clone does not know.
 function cloneBehind() {
   const directory = clonedRepository()
-  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes' }])
+  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes', relations: planNotAccepted }])
   git(directory, 'switch', '-q', 'main')
   onRemoteOnly(directory, 'feat/FEAT-1-x')
   return directory
@@ -52,7 +52,7 @@ function assertShownWorkItem(html, state = 'Prêt') {
 // A clone that knows feat/FEAT-1-x, with FEAT-1, and whose remote can no longer be reached (`injoignable.git`).
 function unreachableRemote() {
   const directory = clonedRepository()
-  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes' }])
+  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes', relations: planNotAccepted }])
   git(directory, 'switch', '-q', 'main')
   git(directory, 'remote', 'set-url', 'origin', join(temporaryDirectory('atelier-gone-'), 'injoignable.git').replaceAll('\\', '/'))
   return directory
@@ -61,7 +61,7 @@ function unreachableRemote() {
 // A repository that knows feat/FEAT-1-x, with FEAT-1, and has two remotes, none of which the rule of the remote chooses.
 function unchosenRemote() {
   const directory = makeRepository('main')
-  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes' }])
+  branchWith(directory, 'feat/FEAT-1-x', [{ id: 'FEAT-1', tdd: 'yes', relations: planNotAccepted }])
   git(directory, 'switch', '-q', 'main')
   for (const name of ['alpha', 'beta']) git(directory, 'remote', 'add', name, bareRepository())
   return directory
@@ -140,9 +140,9 @@ describe('atelier overview: page written although the remote is not fetched', ()
 })
 
 describe('atelier overview --json: a fetch that fails', () => {
-  it('remote injoignable : JSON valide, schemaVersion 3, fetch.outcome failed sans le message de git, qui va sur la sortie d’erreur [FIX-142 AC-3]', () => {
+  it('remote injoignable : JSON valide, schemaVersion 7, fetch.outcome failed sans le message de git, qui va sur la sortie d’erreur [FIX-142 AC-3]', () => {
     const { model, result } = overviewOf(unreachableRemote())
-    assert.equal(model.schemaVersion, 3)
+    assert.equal(model.schemaVersion, 7)
     assert.deepEqual(model.fetch, { outcome: 'failed' })
     assert.doesNotMatch(result.stdout, /injoignable/)
     assert.match(result.stderr, /injoignable\.git/)

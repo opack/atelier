@@ -27,7 +27,7 @@ describe('chantier identifiers', () => {
 function addWorkItemSpec(directory, id, slug) {
   const workItemDirectory = join(directory, 'docs', 'work-items', `${id}-${slug}`)
   mkdirSync(workItemDirectory, { recursive: true })
-  writeFileSync(join(workItemDirectory, 'spec.md'), `---\nid: ${id}\ntype: TEC\ntitle: Essai ${id}\nstatus: draft\ntdd: yes\n---\n\n# ${id}\n`)
+  writeFileSync(join(workItemDirectory, 'spec.md'), `---\nid: ${id}\ntype: TEC\ntitle: Essai ${id}\nstatus: draft\n---\n\n# ${id}\n`)
   git(directory, 'add', '.')
   commit(directory, `docs(work-items): [${id}] spec draft`)
 }

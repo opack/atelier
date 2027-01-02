@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { git, headOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { configDirectory, writeRegistry } from './helpers-companion.mjs'
-import { attachedSubjects, beforeNow, commitAt, historyCallsOf, historyRepository, historyWith } from './helpers-history.mjs'
+import { attachedSubjects, beforeNow, commitAt, historyCallsOf, historyRepository, historyWith, unattachedSubjects } from './helpers-history.mjs'
 import { reachHttpsLocally } from './helpers-companion.mjs'
 
 // `atelier overview --json`, section `history`, in a project followed by a companion: the decisions come
@@ -35,7 +35,7 @@ function emptyProject() {
 function clientProject() {
   const project = emptyProject()
   writeFileSync(join(project, 'README.md'), '# Client\n')
-  commitAt(project, 'chore: init', { at: beforeNow(60) })
+  commitAt(project, 'chore: init', { at: beforeNow(200) })
   publishMain(project)
   return project
 }
@@ -90,12 +90,12 @@ describe('history of a project followed by a companion', () => {
       bypasses: [],
       commits: [{ repository: 'project', hash: code, committedAt: beforeNow(15), author: 'Test', subject: 'feat(login): [FEAT-1] ajoute la page' }],
     }])
-    assert.equal(history.unattachedCount, 1, 'seul « anciens documents » n’est pas rattaché')
+    assert.deepEqual(unattachedSubjects(history), ['anciens documents'], 'seul « anciens documents » n’est pas rattaché')
     assert.equal(history.mergesUnavailable, null)
     assert.equal(history.incomplete, false)
   })
 
-  it('commitFormat personnalisé : il rattache les commits du projet, le format par défaut ceux du compagnon ; commits des deux dépôts mêlés du plus récent au plus ancien, non rattachés des deux dépôts comptés [FEAT-90 AC-15]', () => {
+  it('commitFormat personnalisé : il rattache les commits du projet, comme « [<ID>] » après leur préfixe, et le format par défaut ceux du compagnon ; commits des deux dépôts mêlés du plus récent au plus ancien, non rattachés des deux dépôts comptés [FEAT-90 AC-15]', () => {
     const world = companionWorld({ commitFormat: '<ID>: <description>' })
     const { project, companion } = world
     commitAt(companion, 'docs(work-items): [FEAT-1] plan', { at: beforeNow(12) })
@@ -103,22 +103,24 @@ describe('history of a project followed by a companion', () => {
     commitAt(companion, 'docs(work-items): [FEAT-1] journal', { at: beforeNow(8) })
     commitAt(project, 'docs(login): [FEAT-1] autre format', { at: beforeNow(6) })
     commitAt(companion, 'sans identifiant', { at: beforeNow(4) })
+    commitAt(project, 'FEAT-99: chantier inconnu', { at: beforeNow(2) })
     const history = historyIn(world)
     assert.deepEqual((workItemOf(history, 'FEAT-1')?.commits ?? []).map(({ repository, subject }) => [repository, subject]), [
+      ['project', 'docs(login): [FEAT-1] autre format'],
       ['companion', 'docs(work-items): [FEAT-1] journal'],
       ['project', 'FEAT-1: ajoute la page'],
       ['companion', 'docs(work-items): [FEAT-1] plan'],
     ])
-    assert.equal(history.unattachedCount, 2)
+    assert.deepEqual(unattachedSubjects(history), ['FEAT-99: chantier inconnu', 'sans identifiant'])
   })
 
-  it('commitFormat null : les commits du compagnon restent rattachés par leur sujet, ceux du projet ne le sont pas [FEAT-90 AC-15]', () => {
+  it('commitFormat null : les commits du compagnon restent rattachés par leur sujet, ceux du projet par « [<ID>] » après leur préfixe [FEAT-90 AC-15]', () => {
     const world = companionWorld({ commitFormat: null })
     commitAt(world.companion, 'docs(work-items): [FEAT-1] plan', { at: beforeNow(12) })
     commitAt(world.project, 'feat(login): [FEAT-1] ajoute la page', { at: beforeNow(10) })
     const history = historyIn(world)
-    assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] plan'])
-    assert.equal(history.unattachedCount, 1)
+    assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] plan', 'feat(login): [FEAT-1] ajoute la page'])
+    assert.deepEqual(unattachedSubjects(history), [])
   })
 
   it('dépôt du projet sans commit : l’historique du compagnon est montré [FEAT-90 AC-15]', () => {
@@ -135,7 +137,7 @@ describe('bypasses of a project followed by a companion', () => {
   // Makes FEAT-1 name the branch feature/login of the project, out of the window.
   function nameLoginBranch(companion) {
     writeWorkItem(companion, { id: 'FEAT-1', status: 'draft', relations: { branch: 'feature/login' } })
-    commitAt(companion, 'docs(work-items): [FEAT-1] branche', { at: beforeNow(40) })
+    commitAt(companion, 'docs(work-items): [FEAT-1] branche', { at: beforeNow(100) })
   }
 
   it('débrayages du dépôt du projet rattachés par ses propres branches ; sans chantier quand sa propre branche par défaut les contient, même si sa branche locale du même nom est en retard [FEAT-90 AC-15]', () => {
@@ -171,6 +173,33 @@ describe('bypasses of a project followed by a companion', () => {
     const history = historyIn(world)
     assert.deepEqual((workItemOf(history, 'FEAT-1')?.bypasses ?? []).map(({ commit }) => commit.subject), ['sur la branche du chantier'])
     assert.deepEqual(history.unattachedBypasses.map(({ commit }) => commit.subject), ['sur develop'])
+  })
+
+  it('branchBase déclarée : un débrayage que contient cette branche du projet reste sans chantier, même si la branche par défaut de git ne le contient pas [FEAT-152 AC-4]', () => {
+    const world = companionWorld({ branchBase: 'dev' })
+    const { project, companion } = world
+    nameLoginBranch(companion)
+    git(project, 'switch', '-q', '-c', 'dev')
+    bypassAt(project, 'sur dev', 20)
+    git(project, 'update-ref', 'refs/remotes/origin/dev', 'HEAD')
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    // The local dev of the project is left behind origin/dev.
+    git(project, 'branch', '-f', 'dev', 'main')
+    bypassAt(project, 'sur la branche du chantier', 10)
+    const history = historyIn(world)
+    assert.deepEqual((workItemOf(history, 'FEAT-1')?.bypasses ?? []).map(({ commit }) => commit.subject), ['sur la branche du chantier'])
+    assert.deepEqual(history.unattachedBypasses.map(({ commit }) => commit.subject), ['sur dev'])
+  })
+
+  it('branchBase introuvable : aucun débrayage rattaché par la branche, la branche par défaut de git ne la remplace pas [FEAT-152 AC-3, AC-4]', () => {
+    const world = companionWorld({ branchBase: 'develop' })
+    const { project, companion } = world
+    nameLoginBranch(companion)
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    bypassAt(project, 'sur la branche du chantier', 10)
+    const history = historyIn(world)
+    assert.equal(workItemOf(history, 'FEAT-1'), undefined)
+    assert.deepEqual(history.unattachedBypasses.map(({ commit }) => commit.subject), ['sur la branche du chantier'])
   })
 
   it('branche par défaut du projet inconnue : aucun débrayage rattaché par la branche, les clôtures restent montrées [FEAT-90 AC-15]', () => {

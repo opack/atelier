@@ -3,8 +3,6 @@ id: FEAT-133
 type: FEAT
 title: Code minimal et refactorisation dans le cycle TDD
 status: done
-tdd: no
-supervision: full         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/wonderful-gates-i4ek8y
 created_at: 2026-12-23
 signed_by: Opack
@@ -138,3 +136,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : `/atelier:build` commite le code de la tranche au premier vert, avant la passe, et ce que la passe et les corrections changent dans un second commit (§2, §4, AC-2, AC-3) ; l'exception à la preuve vise l'ajout superflu de la tranche en cours, et non plus « pas encore commité » (§2, AC-10). Pourquoi : `HEAD` devient la version verte à rétablir, sans copie de fichiers, et l'historique garde la trace de la refactorisation ; avec ce commit, l'ancienne formule n'aurait plus jamais rien couvert.
 - 2026-12-23 : deux ADR au lieu d'un, l'un sur la justification des ajouts, l'autre sur la preuve des suppressions (§2, AC-8) ; un retrait demandé par la spec, un ADR en vigueur ou l'utilisateur s'appuie sur cette demande, sans autre preuve (§2). Pourquoi : ce sont deux décisions qu'on peut défaire séparément (AD5) ; à la lettre, la règle interdisait de retirer du code atteignable même sur demande, contre l'ADR 0037 (AB1).
 - 2026-12-23 : la passe a deux buts, réduire et clarifier, et la clarté l'emporte sur le nombre de lignes ; clarifier le code de la tranche, sans changer son comportement, ne demande pas de test (§2, AC-2, AC-3, AC-10). Pourquoi : la passe laissait un code court mais peu lisible, et la preuve exigée l'empêchait de clarifier presque tout code écrit sans TDD.
+- 2027-01-01 : `tdd: no` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

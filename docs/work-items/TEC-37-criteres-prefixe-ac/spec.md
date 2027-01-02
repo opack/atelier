@@ -3,7 +3,6 @@ id: TEC-37
 type: TEC
 title: Préfixe AC pour les critères d'acceptation
 status: done
-tdd: yes
 created_at: 2026-11-26
 signed_by: Opack
 signed_at: 2026-11-26
@@ -84,3 +83,4 @@ Revert de la PR : code, tests et specs migrées reviennent ensemble à `CA-n`. U
 - 2026-11-28 : tests rouverts (gel quitté : 47d7859) : OB1 : un nom de test cite AC-1, AC-2… hors de l'étiquette finale, ce que la règle d'AC-4 refuse ; renommer ce test, ajouter à AC-4 un cas refusé avec ellipse et un cas refusé en minuscules (OD2)
 - 2026-11-28 : tests regelés : 672edd4
 - 2026-11-28 : le site ne mentionne plus les anciennes formes `CA-n` et `V-n` (AC-6 n'exclut plus la nomenclature ni le glossaire, AC-7 ne les demande plus) et la nomenclature donne la forme `<ID>/<code>` d'un identifiant cité depuis un autre chantier (`FEAT-12/AC-2`), demande de Didier : le site est la doc de la méthode, les formes retirées n'existent dans aucun projet, et la forme suit celle des suites (`FIX-22/F1`)
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,8 +3,6 @@ id: FEAT-88
 type: FEAT
 title: Suites des bilans dans la vue d'ensemble
 status: done
-tdd: yes
-supervision: full
 branch: feat/FEAT-88-suites-vue-ensemble
 created_at: 2026-12-07
 signed_by: Opack
@@ -99,3 +97,4 @@ Dépôts jetables des tests existants de la vue d'ensemble (branche de référen
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

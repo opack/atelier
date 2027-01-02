@@ -3,7 +3,6 @@ id: TEC-19
 type: TEC
 title: Plugin atelier actif dans les sessions sur ce dépôt
 status: done
-tdd: no
 created_at: 2026-11-22
 signed_by: Opack
 signed_at: 2026-11-23
@@ -81,3 +80,4 @@ Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,7 +3,7 @@
 
 import { atelierRootOf, DEFAULT_CONFIG } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
-import { branchAttachments, commitsInWindow, parseCommitDetails, parseCommitGraph } from '../history.mjs'
+import { branchAttachments, commitsInWindow, historyDaysOf, parseCommitDetails, parseCommitGraph } from '../history.mjs'
 import { documentVersions, firstDecisions } from '../history-decisions.mjs'
 import { languageProblem, workItemVocabulary } from '../language.mjs'
 import { parseHistory } from '../merge-commit.mjs'
@@ -34,8 +34,8 @@ function readCommitGraph(root) {
 
 // The commits of the window with their author, subject and message, read for them only (on stdin: no
 // command line limit).
-function readWindowCommits(root, graph, generatedAt) {
-  const commits = commitsInWindow(graph, generatedAt)
+function readWindowCommits(root, graph, { generatedAt, historyDays }) {
+  const commits = commitsInWindow(graph, generatedAt, historyDays)
   if (!commits.length) return []
   const input = commits.map(({ hash }) => `${hash}\n`).join('')
   const details = parseCommitDetails(gitRaw(root, [...PLAIN_LOG, '--no-walk=unsorted', '--stdin', '-z', '--format=%H%x00%an%x00%s%x00%B'], { input }))
@@ -65,10 +65,10 @@ function readMerges(root, { workItemsDir, reference, knownIds, windowCommits, sh
 
 // What historySection reads of a repository. `documents`: it holds the work item documents. `code`: it
 // is the repository of the project, whose branches (`branches`) attach its bypasses.
-function readRepository({ repository, root, template, documents, code }, config, { knownIds, generatedAt, reference, branches, vocabularyOf }) {
+function readRepository({ repository, root, template, documents, code }, config, { knownIds, generatedAt, historyDays, reference, branches, vocabularyOf }) {
   const shallow = gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
   const graph = readCommitGraph(root)
-  const commits = readWindowCommits(root, graph, generatedAt)
+  const commits = readWindowCommits(root, graph, { generatedAt, historyDays })
   const { workItemsDir } = config
   const read = { workItemsDir, knownIds, windowCommits: commits, shallow }
   const kind = repository === 'companion' ? 'closure' : 'merge'
@@ -79,12 +79,11 @@ function readRepository({ repository, root, template, documents, code }, config,
   return { repository, template, shallow, commits, decisions, attachments }
 }
 
-// commitFormat of the project, null without convention; a refused one attaches no commit of the
-// project repository and is warned.
+// commitFormat of the project, null without convention; a refused one counts as none and is warned.
 function subjectTemplate(config) {
   const { template = null, error } = resolveTemplate(config, 'commitFormat')
   if (error) {
-    console.error(`Historique : aucun commit du dépôt du projet rattaché à un chantier par son sujet. ${error}`)
+    console.error(`Historique : seul « [<ID>] », en tête du sujet ou après son préfixe, rattache un commit du dépôt du projet par son sujet. ${error}`)
   }
   return template
 }
@@ -98,15 +97,18 @@ function repositoriesOf(projectRoot, config) {
   return [project, { repository: 'companion', root: atelierRootOf(projectRoot, config), template: DEFAULT_CONFIG.commitFormat, documents: true, code: false }]
 }
 
-// What historySection reads: the list of the repositories, their commits of the window and their
-// decisions, and why the merges cannot be read. `knownIds` (a Map by id): the known work items.
-// `reference`: revision of the reference branch in the repository of the documents, undefined when
-// unknown. `branches`: { refs, versions, referenceBranch } for branchAttachments, the refs and the
-// default branch being those of the repository of the project; the versions also give the language of
-// each work item.
+// What historySection reads: the days of the window, the list of the repositories, their commits of the window
+// and their decisions, and why the merges cannot be read. `warnings`: those of an ignored setting of the
+// history. `knownIds` (a Map by id): the known work items. `reference`: revision of the reference branch in the
+// repository of the documents, undefined when unknown. `branches`: { refs, versions, referenceBranch } for
+// branchAttachments, the refs and the reference branch being those of the repository of the project; the versions
+// also give the language of each work item.
 export function historyInputs(projectRoot, config, generatedAt, knownIds, reference, branches) {
-  const read = { knownIds, generatedAt, reference, branches, vocabularyOf: vocabulariesOf(branches.versions) }
+  const { historyDays, warnings } = historyDaysOf(config)
+  const read = { knownIds, generatedAt, historyDays, reference, branches, vocabularyOf: vocabulariesOf(branches.versions) }
   return {
+    historyDays,
+    warnings,
     repositories: repositoriesOf(projectRoot, config).map((repository) => readRepository(repository, config, read)),
     mergesUnavailable: reference ? null : 'no-reference-branch',
   }

@@ -16,7 +16,7 @@ Cherche :
 - **Valeurs codées en dur** qui reproduisent les sorties attendues des tests.
 - **Cas particuliers** pour les entrées des tests (`if (input === …)`), branches qui n'existent que pour eux.
 - **Comportement qui ne généralise pas** : propose 2 ou 3 entrées plausibles hors des tests, et raisonne (ou vérifie en lisant le code) sur ce que l'implémentation renverrait. Signale toute réponse fausse au regard de la spec.
-- **Critères de la spec non couverts par les tests**, et implémentation qui les ignore pour autant. Exception : un critère couvert par la seule preuve ponctuelle (test nommé au plan, ou à la spec, puis retiré) n'est pas signalé comme non couvert quand `decisions.md` porte la trace de son retrait (fichier et nom, commit, résultat) ; vérifie tout de même que le code le satisfait.
+- **Critères de la spec non couverts par les tests**, et implémentation qui les ignore pour autant. Exception : un critère couvert par la seule preuve ponctuelle (test nommé au plan puis retiré) n'est pas signalé comme non couvert quand `decisions.md` porte la trace de son retrait (fichier et nom, commit, résultat) ; vérifie tout de même que le code le satisfait.
 - **Tests contournés** : détection d'environnement de test, mocks introduits dans le code de production, comportement différent sous test.
 - **Tests trop faibles** qui laisseraient passer une implémentation fausse (assertions vagues, cas limites absents). Ne les corrige pas : signale-les.
 - **Superflu** dans le code de la tranche : code à supprimer ou à réécrire en plus court, test redondant.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { git, makeRepository, planNotAccepted, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 import { commitAll, overviewOf } from './helpers-overview.mjs'
 
@@ -17,7 +17,7 @@ const planOfLots = (...lots) => `# Plan\n\n## Lots\n${HEADER}\n${lots.map(([orde
 const writeEpic = (directory, id, lots, { status = 'signed', ...relations } = {}) =>
   writeWorkItem(directory, { id, status, relations: { branch: `epic/${id}-x`, ...relations }, files: { 'plan.md': planOfLots(...lots) } })
 const writeChild = (directory, id, parent, status = 'signed') =>
-  writeWorkItem(directory, { id, status, relations: { branch: `feat/${id}-x`, ...(parent && { rel_parent: parent }) } })
+  writeWorkItem(directory, { id, status, relations: { ...planNotAccepted, branch: `feat/${id}-x`, ...(parent && { rel_parent: parent }) } })
 
 // Creates `branch` from the current commit of main, runs `write` there, commits, then comes back to main.
 function onBranch(directory, branch, write) {
@@ -65,7 +65,7 @@ describe('lot of the work items of atelier overview --json', () => {
   })
 
   it('EPIC à branche d’intégration : lot lu dans cette branche tant qu’il est ouvert, dans la branche de référence quand il est clos ; null quand il est ouvert et que cette branche est introuvable [FEAT-143 AC-3]', () => {
-    const integration = { integration_branch: 'yes' }
+    const integration = { epic_delivery: 'whole' }
     const directory = makeRepository('main')
     writeEpic(directory, 'EPIC-10', [[1, '']], integration)
     commitAll(directory)

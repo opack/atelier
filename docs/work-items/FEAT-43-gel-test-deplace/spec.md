@@ -3,7 +3,6 @@ id: FEAT-43
 type: FEAT
 title: Le gel accepte un test seulement déplacé
 status: done
-tdd: yes
 created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
@@ -88,3 +87,4 @@ Dépôts jetables construits par les utilitaires existants (`atSliceTwo`, `commi
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,8 +3,7 @@ id: EPIC-40
 type: EPIC
 title: Auditer un projet existant
 status: signed
-tdd: no              # un EPIC n'implémente rien : toujours no
-integration_branch: no
+epic_delivery: by_lot
 created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
@@ -105,3 +104,5 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
+- 2026-12-31 : clé `tdd` retirée de l'en-tête, parce que la spec ne porte plus aucun réglage de conduite (FEAT-147, ADR 0071).

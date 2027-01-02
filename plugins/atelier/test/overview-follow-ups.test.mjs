@@ -30,12 +30,14 @@ function indexOf({ disk = [], head = disk, branches = {} }) {
   )
 }
 
-// The model of `index` with the report texts `reports` (id → text), the current branch being CURRENT.
-function modelOf(index, { referenceBranch = 'main', reports = {} } = {}) {
+// The model of `index` with the report texts `reports` (id → text) and the states of its work items `states`
+// (id → state), the current branch being CURRENT.
+function modelOf(index, { referenceBranch = 'main', reports = {}, states = {} } = {}) {
   return overviewModel({
     index,
     versions: shownVersions(index, CURRENT),
     ready: READY,
+    states: new Map(Object.entries(states).map(([id, state]) => [id, { state, causes: [] }])),
     referenceBranch,
     currentBranch: CURRENT,
     mode: 'project',
@@ -82,10 +84,10 @@ describe('reports to read in the reference branch', () => {
 })
 
 describe('follow-ups of the model, on an index in memory', () => {
-  it('clés du modèle dans l’ordre du contrat, followUps entre ready et unavailable, schemaVersion 3 [FEAT-88 AC-1]', () => {
+  it('clés du modèle dans l’ordre du contrat, followUps entre ready et unavailable, schemaVersion 7 [FEAT-88 AC-1]', () => {
     const model = modelOf(indexOf({ disk: [version('FEAT-10', 'signed')] }))
     assert.deepEqual(Object.keys(model), ['schemaVersion', 'generatedAt', 'mode', 'referenceBranch', 'fetch', 'workItems', 'relations', 'ready', 'followUps', 'problems', 'history', 'unavailable'])
-    assert.equal(model.schemaVersion, 3)
+    assert.equal(model.schemaVersion, 7)
   })
 
   it('chaque suite a exactement les clés de atelier follow-ups --json, dans l’ordre (date de clôture, numéro du chantier, numéro de la suite), closedAt vide quand done_at manque [FEAT-88 AC-1]', () => {
@@ -141,22 +143,35 @@ describe('follow-ups of the model, on an index in memory', () => {
           '- F6 : ouverte',
         ),
       },
+      states: { 'FEAT-10': 'delivered', 'FEAT-11': 'delivered', 'FEAT-12': 'in-progress', 'FEAT-13': 'abandoned' },
     })
     assert.deepEqual(model.followUps, [
-      { id: 'FEAT-10/F2', origin: 'FEAT-10', text: 'citée par un chantier en cours', state: 'in-progress', closedAt: '2026-12-01', by: [{ id: 'FEAT-12', branches: [] }] },
+      { id: 'FEAT-10/F2', origin: 'FEAT-10', text: 'citée par un chantier en cours', state: 'in-progress', closedAt: '2026-12-01', by: [{ id: 'FEAT-12', state: 'in-progress', branches: [] }] },
       { id: 'FEAT-10/F3', origin: 'FEAT-10', text: 'citée par un chantier abandonné', state: 'open', closedAt: '2026-12-01', by: [] },
       { id: 'FEAT-10/F6', origin: 'FEAT-10', text: 'ouverte', state: 'open', closedAt: '2026-12-01', by: [] },
     ])
   })
 
-  it('citeur absent de la branche de référence, passé done sur la branche courante sans être fusionné : la suite reste, in-progress avec la branche courante [FEAT-88 AC-2]', () => {
+  it('citeur absent de la branche de référence, passé done sur la branche courante sans être fusionné : la suite reste, done avec la branche courante [FEAT-88 AC-2]', () => {
     const origin = version('FEAT-10', 'done', { done_at: '2026-12-01' })
     const citer = version('FEAT-14', 'done', { rel_origin: 'FEAT-10/F1' })
     const index = indexOf({ disk: [origin, citer], branches: { main: [origin] } })
-    const model = modelOf(index, { reports: { 'FEAT-10': report('- F1 : citée sur la branche courante') } })
+    const model = modelOf(index, { reports: { 'FEAT-10': report('- F1 : citée sur la branche courante') }, states: { 'FEAT-10': 'delivered', 'FEAT-14': 'done' } })
     assert.deepEqual(model.followUps, [
-      { id: 'FEAT-10/F1', origin: 'FEAT-10', text: 'citée sur la branche courante', state: 'in-progress', closedAt: '2026-12-01', by: [{ id: 'FEAT-14', branches: [CURRENT] }] },
+      { id: 'FEAT-10/F1', origin: 'FEAT-10', text: 'citée sur la branche courante', state: 'done', closedAt: '2026-12-01', by: [{ id: 'FEAT-14', state: 'done', branches: [CURRENT] }] },
     ])
+  })
+
+  it('citeurs supprimés du disque, donc sans état : signé, il ne reprend rien ; done dans la branche de référence, il ferme toujours [FEAT-151 AC-13]', () => {
+    const origin = version('FEAT-10', 'done', { done_at: '2026-12-01' })
+    const deleted = [version('FEAT-14', 'signed', { rel_origin: 'FEAT-10/F1' }), version('FEAT-15', 'done', { rel_origin: 'FEAT-10/F2' })]
+    const model = modelOf(indexOf({ disk: [origin], head: [origin, ...deleted] }), {
+      referenceBranch: CURRENT,
+      reports: { 'FEAT-10': report('- F1 : citée par un signé', '- F2 : citée par un done') },
+      states: { 'FEAT-10': 'delivered' },
+    })
+
+    assert.deepEqual(model.followUps.map(({ id, state, by }) => ({ id, state, by })), [{ id: 'FEAT-10/F1', state: 'open', by: [] }])
   })
 
   it('chantier done seulement sur la branche courante ou sur une autre branche : aucune de ses suites, même si son bilan est fourni [FEAT-88 AC-3]', () => {

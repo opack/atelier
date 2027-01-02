@@ -13,7 +13,7 @@ La commande juge chaque branche locale : le verdict et la raison viennent d'elle
 
 ## 1. Lire l'état
 
-Lance `atelier branches --json` **sans `2>&1`** : sortie d'erreur et sortie standard ne se mélangent pas. Tu obtiens un objet `schemaVersion: 1` : `referenceBranch`, `remote` (`null` si la branche de référence est locale), `prunableWorktrees` (chemins des worktrees dont le dossier a disparu), `branches` (`name`, `workItem`, `verdict`, `reason`, `text`, `upstream`) et `unavailable`.
+Lance `atelier branches --json` **sans `2>&1`** : sortie d'erreur et sortie standard ne se mélangent pas. Tu obtiens un objet `schemaVersion: 2` : `referenceBranch`, `remote` (`null` si la branche de référence est locale), `prunableWorktrees` (chemins des worktrees dont le dossier a disparu), `branches` (`name`, `workItem`, `verdict`, `reason`, `text`, `upstream`) et `unavailable`.
 
 Si `unavailable` n'est pas `null` (la commande sort alors en code 1), relaie son `text` tel quel et arrête-toi : rien n'est supprimé. Toute autre erreur (code 1, message sur la sortie d'erreur) : relaie le message et arrête-toi.
 

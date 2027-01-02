@@ -36,6 +36,10 @@ function element(attributes = {}, children = []) {
       return child
     },
     appendChild: (child) => node.insertBefore(child, null),
+    remove() {
+      node.parentNode.children.splice(node.parentNode.children.indexOf(node), 1)
+      node.parentNode = null
+    },
     querySelectorAll: (selector) => descendants(node).filter((candidate) => matches(candidate, selector)),
     querySelector: (selector) => descendants(node).find((candidate) => matches(candidate, selector)) ?? null,
   }
@@ -52,19 +56,18 @@ function matches(node, selector) {
   return match[2] === undefined ? node.hasAttribute(match[1]) : node.getAttribute(match[1]) === match[2]
 }
 
-// A document with the none line and a list of started work items, in this order.
+// A document with a list of signed work items, in this order.
 function documentOf(ids) {
-  const none = element({ 'data-problems-none': '' })
   const items = ids.map((id) => element({ 'data-stale-id': id }, [element({ 'data-halted-mark': '' })]))
   const list = element({}, items)
-  const root = element({}, [none, list])
-  return { document: root, none, list, item: (id) => items[ids.indexOf(id)] }
+  const root = element({}, [list])
+  return { document: root, list, item: (id) => items[ids.indexOf(id)] }
 }
 const mark = (item) => item.querySelector('[data-halted-mark]').textContent
 const order = (list) => list.children.map((child) => child.getAttribute('data-stale-id'))
 
 describe('marking of the halted work items at display', () => {
-  it('chaque chantier à l’arrêt reçoit son âge, les autres rien ; ils passent en tête, les plus anciens d’abord ; la ligne « aucune incohérence » est masquée [FEAT-89 AC-13, AC-2]', () => {
+  it('chaque chantier à l’arrêt reçoit son âge, les plus anciens d’abord ; ceux qui avancent sont retirés [FEAT-89 AC-13]', () => {
     const stale = [
       { id: 'FEAT-20', lastCommitAt: before(20), stale: true },
       { id: 'FEAT-21', lastCommitAt: before(3), stale: false },
@@ -75,25 +78,19 @@ describe('marking of the halted work items at display', () => {
     markHalted(page.document, haltedWorkItems(stale, 14, DISPLAYED_AT), TEXTS)
     assert.equal(mark(page.item('FEAT-22')), ' (à l’arrêt : 30 jours sans commit)')
     assert.equal(mark(page.item('FEAT-20')), ' (à l’arrêt : 20 jours sans commit)')
-    assert.equal(mark(page.item('FEAT-21')), '')
-    assert.equal(mark(page.item('FEAT-23')), '')
-    assert.deepEqual(order(page.list), ['FEAT-22', 'FEAT-20', 'FEAT-21', 'FEAT-23'])
-    assert.equal(page.none.hidden, true)
+    assert.deepEqual(order(page.list), ['FEAT-22', 'FEAT-20'])
   })
 
-  it('aucun chantier à l’arrêt à l’affichage : rien ne change, la ligne « aucune incohérence » reste visible [FEAT-89 AC-13, AC-2]', () => {
+  it('aucun chantier à l’arrêt à l’affichage : aucun ne reste [FEAT-89 AC-13]', () => {
     const stale = [{ id: 'FEAT-21', lastCommitAt: before(3), stale: false }, { id: 'FEAT-23', lastCommitAt: before(5), stale: false }]
     const page = documentOf(['FEAT-21', 'FEAT-23'])
     markHalted(page.document, haltedWorkItems(stale, 14, DISPLAYED_AT), TEXTS)
-    assert.deepEqual(order(page.list), ['FEAT-21', 'FEAT-23'])
-    assert.equal(mark(page.item('FEAT-21')), '')
-    assert.equal(page.none.hidden, false)
+    assert.deepEqual(order(page.list), [])
   })
 
-  it('sans ligne « aucune incohérence » ni élément du chantier dans la page, le marquage ne plante pas [FEAT-89 AC-13]', () => {
+  it('un chantier à l’arrêt absent de la page est ignoré [FEAT-89 AC-13]', () => {
     const page = documentOf(['FEAT-21'])
-    page.document.children.splice(0, 1)
-    markHalted(page.document, [{ id: 'FEAT-99', lastCommitAt: before(40), age: 40 }], TEXTS)
+    markHalted(page.document, [{ id: 'FEAT-99', lastCommitAt: before(40), age: 40 }, { id: 'FEAT-21', lastCommitAt: before(20), age: 20 }], TEXTS)
     assert.deepEqual(order(page.list), ['FEAT-21'])
   })
 
@@ -123,7 +120,7 @@ describe('one rule of age for the CLI and the page', () => {
 // RD17 (review 1 of slice 5): the start of the page script, run as the browser runs it, on the model
 // embedded in a rendered page. The display date is the clock of the run: ages are given in days from now.
 describe('start of the page script', () => {
-  it('le script de la page lit le modèle embarqué et marque les chantiers à l’arrêt à la date d’affichage [FEAT-89 AC-13, AC-2]', () => {
+  it('le script de la page lit le modèle embarqué, marque les chantiers à l’arrêt à la date d’affichage et retire les autres [FEAT-89 AC-13]', () => {
     const ago = (days) => new Date(Date.now() - days * DAY).toISOString()
     const stale = [
       { id: 'FEAT-20', lastCommitAt: ago(20.5), stale: true },
@@ -140,19 +137,16 @@ describe('start of the page script', () => {
     new Function('document', code)(page.document)
     assert.equal(mark(page.item('FEAT-22')), `${PAGE_TEXTS.problems.haltedBefore}30${PAGE_TEXTS.problems.haltedAfter}`)
     assert.equal(mark(page.item('FEAT-20')), `${PAGE_TEXTS.problems.haltedBefore}20${PAGE_TEXTS.problems.haltedAfter}`)
-    assert.equal(mark(page.item('FEAT-21')), '')
-    assert.deepEqual(order(page.list), ['FEAT-22', 'FEAT-20', 'FEAT-21'])
-    assert.equal(page.none.hidden, true)
+    assert.deepEqual(order(page.list), ['FEAT-22', 'FEAT-20'])
   })
 
-  it('sans chantier à l’arrêt à la date d’affichage, le script de la page ne marque rien et laisse la ligne « aucune incohérence » [FEAT-89 AC-13, AC-2]', () => {
+  it('sans chantier à l’arrêt à la date d’affichage, le script de la page n’en laisse aucun [FEAT-89 AC-13]', () => {
     const stale = [{ id: 'FEAT-21', lastCommitAt: new Date(Date.now() - 3.5 * DAY).toISOString(), stale: false }]
     const html = renderOverviewPage(modelOf({ problems: { duplicates: [], stale, bypasses: [], epicPlans: [], staleDays: 14, warnings: [] } }))
     const page = documentOf(['FEAT-21'])
     const embedded = embeddedModel(html)
     page.document.getElementById = (id) => (id === 'atelier-overview' ? { textContent: embedded } : null)
     new Function('document', pageScripts(html)[0])(page.document)
-    assert.equal(mark(page.item('FEAT-21')), '')
-    assert.equal(page.none.hidden, false)
+    assert.deepEqual(order(page.list), [])
   })
 })

@@ -3,7 +3,6 @@ id: TEC-96
 type: TEC
 title: Valeurs git des skills et du reviewer rendues par la CLI
 status: done
-tdd: yes             # yes | no : décision humaine, obligatoire avant signature
 branch: tec/TEC-96-valeurs-git-cli
 created_at: 2026-12-07
 signed_by: Opack
@@ -11,7 +10,6 @@ signed_at: 2026-12-09
 rel_parent: EPIC-61
 rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
-supervision: full
 slice_tdd: 
 tests_commit: 
 slice: work-item
@@ -112,3 +110,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-10 : tests regelés : 995cc33
 - 2026-12-10 : tests rouverts (gel quitté : 995cc33) : RD33 (revue 1 de la tranche 5) : uncommittedCode de repo-state doit suivre la règle de set-reviewed (.claude/** compte comme code), sauf settings.local.json en compagnon
 - 2026-12-10 : tests regelés : 179519c
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

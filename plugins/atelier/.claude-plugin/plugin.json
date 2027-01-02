@@ -1,6 +1,6 @@
 {
   "name": "atelier",
-  "version": "0.56.0",
+  "version": "0.61.1",
   "description": "Process IA artisanal : chantiers identifiés, spec signée avant le code, tests d'abord, revue indépendante et bilan versionné.",
   "author": {
     "name": "opack"
@@ -42,7 +42,7 @@
     "implementer_model": {
       "type": "string",
       "title": "Modèle d'implementer",
-      "description": "Modèle du sous-agent implementer, implémentation (/atelier:build). Un argument de la commande (ex. « opus ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Modèle du sous-agent implementer, implémentation (/atelier:build). Un argument de la commande (ex. « opus ») l'emporte pour un appel ; à défaut, le plan du chantier l'emporte sur cette option. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (sonnet)",
       "options": [
         "recommandé (sonnet)",
@@ -55,7 +55,7 @@
     "implementer_effort": {
       "type": "string",
       "title": "Effort d'implementer",
-      "description": "Effort du sous-agent implementer, implémentation (/atelier:build). Un argument de la commande (ex. « high ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Effort du sous-agent implementer, implémentation (/atelier:build). Un argument de la commande (ex. « high ») l'emporte pour un appel ; à défaut, le plan du chantier l'emporte sur cette option. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (medium)",
       "options": [
         "recommandé (medium)",
@@ -69,7 +69,7 @@
     "overfit_checker_model": {
       "type": "string",
       "title": "Modèle d'overfit-checker",
-      "description": "Modèle du sous-agent overfit-checker, contrôle de surapprentissage (/atelier:build). Réglable seulement par cette option : l'argument de /atelier:build ne vaut que pour implementer. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Modèle du sous-agent overfit-checker, contrôle de surapprentissage (/atelier:build). Réglable par le plan du chantier, qui l'emporte, ou par cette option : l'argument de /atelier:build ne vaut que pour implementer. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (opus)",
       "options": [
         "recommandé (opus)",
@@ -82,7 +82,7 @@
     "overfit_checker_effort": {
       "type": "string",
       "title": "Effort d'overfit-checker",
-      "description": "Effort du sous-agent overfit-checker, contrôle de surapprentissage (/atelier:build). Réglable seulement par cette option : l'argument de /atelier:build ne vaut que pour implementer. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Effort du sous-agent overfit-checker, contrôle de surapprentissage (/atelier:build). Réglable par le plan du chantier, qui l'emporte, ou par cette option : l'argument de /atelier:build ne vaut que pour implementer. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (medium)",
       "options": [
         "recommandé (medium)",
@@ -123,7 +123,7 @@
     "reviewer_model": {
       "type": "string",
       "title": "Modèle de reviewer",
-      "description": "Modèle du sous-agent reviewer, revue de code (/atelier:review). Un argument de la commande (ex. « opus ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Modèle du sous-agent reviewer, revue de code (/atelier:review). Un argument de la commande (ex. « opus ») l'emporte pour un appel ; à défaut, le plan du chantier l'emporte sur cette option. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (opus)",
       "options": [
         "recommandé (opus)",
@@ -136,7 +136,7 @@
     "reviewer_effort": {
       "type": "string",
       "title": "Effort de reviewer",
-      "description": "Effort du sous-agent reviewer, revue de code (/atelier:review). Un argument de la commande (ex. « high ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Effort du sous-agent reviewer, revue de code (/atelier:review). Un argument de la commande (ex. « high ») l'emporte pour un appel ; à défaut, le plan du chantier l'emporte sur cette option. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (high)",
       "options": [
         "recommandé (high)",
@@ -177,7 +177,7 @@
     "test_reviewer_model": {
       "type": "string",
       "title": "Modèle de test-reviewer",
-      "description": "Modèle du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Modèle du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable par le plan du chantier, qui l'emporte, ou par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (opus)",
       "options": [
         "recommandé (opus)",
@@ -190,7 +190,7 @@
     "test_reviewer_effort": {
       "type": "string",
       "title": "Effort de test-reviewer",
-      "description": "Effort du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Effort du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable par le plan du chantier, qui l'emporte, ou par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (high)",
       "options": [
         "recommandé (high)",
@@ -204,7 +204,7 @@
     "test_writer_model": {
       "type": "string",
       "title": "Modèle de test-writer",
-      "description": "Modèle du sous-agent test-writer, écriture des tests d'une tranche (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Modèle du sous-agent test-writer, écriture des tests d'une tranche (/atelier:write-tests). Réglable par le plan du chantier, qui l'emporte, ou par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (opus)",
       "options": [
         "recommandé (opus)",
@@ -217,7 +217,7 @@
     "test_writer_effort": {
       "type": "string",
       "title": "Effort de test-writer",
-      "description": "Effort du sous-agent test-writer, écriture des tests d'une tranche (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Effort du sous-agent test-writer, écriture des tests d'une tranche (/atelier:write-tests). Réglable par le plan du chantier, qui l'emporte, ou par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (high)",
       "options": [
         "recommandé (high)",

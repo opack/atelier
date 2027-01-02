@@ -1,5 +1,5 @@
 // Version bump of the project: the `version` key of the configuration, and the commits that only bump
-// the version, which do not make a review stale (ADR 0045).
+// the version, which do not make a review stale (ADR 0086).
 // Pure functions: no access to the disk, git or the environment.
 
 import { matchesAny } from './common.mjs'

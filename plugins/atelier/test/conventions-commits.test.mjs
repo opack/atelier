@@ -212,7 +212,7 @@ describe('atelier check-commits without a base', () => {
     git(directory, 'remote', 'add', 'origin', directory)
     git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    commitSpec(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan }, 'docs(work-items): [EPIC-1] spec')
+    commitSpec(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan }, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x')
     commitSpec(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' } }, 'docs(work-items): [FEAT-2] spec')
     pointTo(directory, 'FEAT-2')

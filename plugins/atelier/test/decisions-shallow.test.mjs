@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { assertLine, atelierOk, commitFiles, git, headOf, pointTo, setHeader, temporaryDirectory } from './helpers.mjs'
-import { commitDocuments, decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf, reviewOf } from './helpers-decisions.mjs'
+import { commitDocuments, decisionsOf, decisionsRepository, entryOf, inTdd, journalEntry, journalOf, planOfSlices, referencesOf, reviewOf, withoutTdd } from './helpers-decisions.mjs'
 
 // `atelier decisions` in a shallow clone (FEAT-82): git gives the oldest commit it has for every older line, and the
 // history of spec.md stops there. What it cannot tell is said, never given wrong nor left out.
@@ -40,7 +40,7 @@ function shallowCloneOf(source, depth) {
 function sourceInThirdSlice() {
   const source = decisionsRepository({
     signed: false,
-    drafted: { 'plan.md': `# Plan : ${ID}\n\n## Tranches\n${['oui', 'non (réglage)', 'oui', 'non (mesure)'].map((tdd, index) => `${index + 1}. Étape ${index + 1} — AC couverts : AC-1 — TDD : ${tdd}\n`).join('')}` },
+    drafted: { 'plan.md': planOfSlices([inTdd, withoutTdd('réglage'), inTdd, withoutTdd('mesure')]) },
   })
   setHeader(source, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'yes' })
   setHeader(source, ID, { slice: '2', slice_base: headOf(source), slice_tdd: 'no' })
@@ -55,7 +55,7 @@ function sourceInThirdSlice() {
 function sourceWithMergeOfMain() {
   const source = decisionsRepository({
     drafted: {
-      'plan.md': `# Plan : ${ID}\n\n## Tranches\n1. Étape 1 — AC couverts : AC-1 — TDD : oui\n2. Étape 2 — AC couverts : AC-1 — TDD : non (réglage)\n`,
+      'plan.md': planOfSlices([inTdd, withoutTdd('réglage')]),
       'decisions.md': journalOf(journalEntry('cache en mémoire', ['Écarté : un fichier, parce que trop lent'], { marker: true })),
     },
   })

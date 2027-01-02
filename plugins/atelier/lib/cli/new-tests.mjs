@@ -7,9 +7,9 @@ import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
 import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { requireWorkItemVocabulary } from './language.mjs'
+import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
-import { baseRefChoiceOf, integrationOfBase, mergeBaseOf, workItemBaseOf } from './integration.mjs'
+import { baseRefChoiceOf, namedBaseFrom, mergeBaseOf, workItemBaseOf } from './integration.mjs'
 
 class StartError extends Error {
   constructor(reason, message) {
@@ -44,10 +44,10 @@ function gitMessageOf(error) {
 // { start: { commit, origin }, mergeBase, warning } of the new tests of `workItem`, or throws a StartError.
 function testsStartOfWorkItem(projectRoot, config, workItem, vocabulary) {
   const base = workItemBaseOf(projectRoot, config, workItem)
-  const choice = baseRefChoiceOf(projectRoot, integrationOfBase(projectRoot, base))
+  const choice = baseRefChoiceOf(projectRoot, namedBaseFrom(projectRoot, config, base))
   if (choice.error) {
-    const reasons = { diverged: 'integration-diverged', 'remote-unchosen': 'remote-unchosen' }
-    throw new StartError(reasons[choice.reason] ?? 'integration-missing', choice.error)
+    const reasons = { diverged: 'integration-diverged', missing: 'integration-missing' }
+    throw new StartError(reasons[choice.reason] ?? choice.reason, choice.error)
   }
   if (!choice.ref) {
     throw new StartError('default-branch-unknown', `branche par défaut introuvable (${defaultBranchUnknownDetail(projectRoot)}).`)
@@ -100,6 +100,7 @@ export function commandNewTests() {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
+  requireReadablePlan(projectRoot, config, workItem)
   try {
     const { start, mergeBase, warning } = testsStartOfWorkItem(projectRoot, config, workItem, vocabulary)
     // A merge-base that is an ancestor of the starting point counts for nothing: only the starting point does (OD9).

@@ -3,7 +3,6 @@ id: FIX-66
 type: FIX
 title: Suite de tests en échec sous Windows
 status: done
-tdd: no
 branch: fix/FIX-66-suite-tests-windows
 created_at: 2026-12-03
 source: bilan de TEC-56 (suite F1)
@@ -79,3 +78,4 @@ Aucune donnée à réparer.
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-03 : ajout du point 4 de la solution (`checkTimeoutSeconds` de 120 à 300 s) et de l'AC-5. Pourquoi : une fois les 17 échecs corrigés, `npm test` passe sous Windows (860/860) mais prend environ 2 min 35 s. `atelier checks` échoue alors par délai dépassé (`spawnSync … ETIMEDOUT`), et le hook de fin bloque toujours.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

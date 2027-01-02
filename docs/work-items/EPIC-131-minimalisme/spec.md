@@ -3,9 +3,8 @@ id: EPIC-131
 type: EPIC
 title: Minimalisme du code, des documents et des skills
 status: signed
-tdd: no              # un EPIC n'implémente rien : toujours no
 branch: claude/gallant-archimedes-36lk47
-integration_branch: no # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
+epic_delivery: by_lot
 created_at: 2026-12-23
 signed_by: Opack
 signed_at: 2026-12-23
@@ -84,3 +83,5 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-23 : la passe de refactorisation a deux buts, réduire et clarifier, et la clarté l'emporte sur le nombre de lignes ; sans TDD, clarifier le code de la tranche sans changer son comportement ne demande pas de test (AC-3, §4). Pourquoi : aligner l'EPIC sur l'amendement de FEAT-133 du même jour ; « laisser tel quel » le code non testé empêchait de clarifier presque tout code écrit sans TDD.
 - 2026-12-25 : l'objectif de mots se compte par rapport à la mesure prise à l'ouverture du lot 3, et non plus au commit `a421f42` ; le ratio de 30 % ne change pas (AC-6). Pourquoi : les chantiers fusionnés depuis la signature ont périmé le chiffre de départ, et un nouveau chiffre fixe se périmerait aussi.
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
+- 2026-12-31 : clé `tdd` retirée de l'en-tête, parce que la spec ne porte plus aucun réglage de conduite (FEAT-147, ADR 0071).

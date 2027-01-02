@@ -4,6 +4,7 @@ import { describe, it } from 'node:test'
 import { nextAction, nextStep } from '../lib/next-step.mjs'
 import { atelierOk, draftWorkItem, epicPlan, makeWorkItemsRepository, planOf, signedTec, signedWorkItem, slicedWorkItem, temporaryDirectory } from './helpers.mjs'
 import { clientWithDecoys, configDirectory, statusOf, writeRegistry } from './helpers-companion.mjs'
+import { commitFiles, commitSpec, makeSlicedRepository, planNotAccepted, specData, specFileText, writeReview } from './helpers.mjs'
 
 // The step command (`nextCommand`) given beside the label of the next step (`nextStep`).
 
@@ -20,11 +21,12 @@ function firstStepCommand(step) {
 
 const base = 'a'.repeat(40)
 const twoSlices = planOf([1, 2])
+const withoutPlan = (workItem) => ({ ...workItem, spec: { data: { ...workItem.spec.data, ...planNotAccepted } } })
 const withPlan = (workItem) => ({ ...workItem, files: ['spec.md', 'plan.md'] })
-const signed = (data, files = ['spec.md']) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files })
+const signed = (data, files = ['spec.md']) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', slice_tdd: data.tdd, slice_supervision: 'full', ...data }, body: '# x\n' }, files })
 const epic = (data = {}) => ({ id: 'EPIC-5', directory: '/p/docs/work-items/EPIC-5-x', spec: { data: { status: 'signed', type: 'EPIC', ...data }, body: '# x\n' }, files: ['spec.md', 'plan.md'] })
-const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
-const integrated = { integration_branch: 'yes' }
+const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { ...signedTec.spec.data, type: 'SPIKE' } } }
+const integrated = { epic_delivery: 'whole', branch: 'epic/EPIC-5-x' }
 const closedChildren = [{ id: 'FEAT-6', closed: true, status: 'done' }]
 
 // [label, arguments of nextStep, expected command]: one case per branch of the logic of nextStep.
@@ -36,7 +38,7 @@ const CASES = [
   ['chantier clos', [{ ...signedTec, spec: { data: { status: 'done', type: 'TEC' } } }], null],
   ['chantier abandonné', [{ ...signedTec, spec: { data: { status: 'abandoned', type: 'TEC' } } }], null],
   ['spec en brouillon', [draftWorkItem], '/atelier:sign'],
-  ['FEAT signé sans plan', [signedWorkItem], '/atelier:plan'],
+  ['FEAT signé sans plan', [withoutPlan(signedWorkItem)], '/atelier:plan'],
   ['EPIC sans plan', [{ ...epic(), files: ['spec.md'] }], '/atelier:plan'],
   ['EPIC sans enfant', [epic(), 'none', []], '/atelier:new'],
   ['EPIC aux enfants encore ouverts', [epic(), 'none', [{ id: 'FEAT-6', closed: true, status: 'done' }, { id: 'FEAT-7', closed: false, status: 'signed' }]], null],
@@ -61,7 +63,7 @@ const CASES = [
   ['revue à jour', [signedTec, 'current'], '/atelier:close'],
   ['revue obsolète', [signedTec, 'stale'], '/atelier:review'],
   ['SPIKE à implémenter', [spike, 'none', [], false], '/atelier:build'],
-  ['SPIKE implémenté', [spike, 'none', [], true], '/atelier:close'],
+  ['SPIKE implémenté', [spike, 'none', [], true], '/atelier:review'],
 ]
 
 describe('step command of the next step', () => {
@@ -122,5 +124,58 @@ describe('step command in status', () => {
     const summary = statusOf(project, configDir)
     assert.ok(summary.companionProblem, 'précondition : compagnon inutilisable')
     assert.equal(summary.nextCommand, '/atelier:init')
+  })
+})
+
+describe('step command and the plan of a signed work item', () => {
+  const nextCommandOf = (directory) => JSON.parse(atelierOk(directory, 'status', '--json')).nextCommand
+
+  it('/atelier:plan jusqu’à ce que atelier check-plan accepte le plan, que plan.md existe ou non, quel que soit le type hors EPIC ; ensuite l’étape de la tranche 1 [FEAT-147 AC-1]', () => {
+    for (const type of ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE']) {
+      const id = `${type}-20`
+      const folder = `docs/work-items/${id}-x`
+      const directory = makeSlicedRepository({ id, tdd: 'no', plan: null, header: planNotAccepted })
+      commitFiles(directory, { [`${folder}/spec.md`]: `${specFileText(directory, id)}\n- [ ] AC-1 : un.\n` }, 'docs: spec')
+      assert.equal(nextCommandOf(directory), '/atelier:plan', `${type} sans plan.md`)
+      commitFiles(directory, { [`${folder}/plan.md`]: planOf([1], { tdd: 'yes' }) }, 'docs: plan')
+      assert.equal(nextCommandOf(directory), '/atelier:plan', `${type}, plan.md pas encore accepté`)
+      atelierOk(directory, 'check-plan')
+      assert.equal(nextCommandOf(directory), '/atelier:write-tests', `${type}, plan accepté`)
+    }
+  })
+
+  // An absent `needsPlan` means an accepted plan, as the band reads it.
+  it('status --json : workItem.needsPlan est vrai tant que le plan reste à faire, même si plan.md existe ; pour un EPIC, tant que plan.md n’existe pas [FEAT-147 AC-1]', () => {
+    const needsPlanOf = (directory) => JSON.parse(atelierOk(directory, 'status', '--json')).workItem.needsPlan ?? false
+    for (const [label, options, expected] of [
+      ['FIX sans plan.md', { id: 'FIX-20', plan: null, header: planNotAccepted }, true],
+      ['FIX, plan.md pas encore accepté', { id: 'FIX-20', plan: planOf([1]), header: planNotAccepted }, true],
+      ['FIX, plan accepté', { id: 'FIX-20', plan: planOf([1]) }, false],
+      ['EPIC sans plan.md', { id: 'EPIC-20', tdd: 'no', plan: null }, true],
+      ['EPIC avec plan.md', { id: 'EPIC-20', tdd: 'no', plan: epicPlan['plan.md'] }, false],
+    ]) {
+      assert.equal(needsPlanOf(makeSlicedRepository(options)), expected, label)
+    }
+  })
+
+  it('les tranches sans TDD d’un SPIKE se succèdent jusqu’à la revue du chantier, puis la clôture [FEAT-147 AC-3]', () => {
+    const id = 'SPIKE-20'
+    const directory = makeSlicedRepository({ id, tdd: 'no', plan: planOf([1, 2], { tdd: 'no' }) })
+    // Records the review of `scope`, whose section joins those of the `earlier` ones, then commits it.
+    const review = (scope, earlier = []) => {
+      writeReview(directory, id, [...earlier, scope])
+      atelierOk(directory, 'set-reviewed')
+      commitSpec(directory)
+    }
+    for (const slice of [1, 2]) {
+      assert.equal(nextCommandOf(directory), '/atelier:build', `tranche ${slice} à implémenter`)
+      commitFiles(directory, { [`src/explore-${slice}.mjs`]: 'export const explore = 1\n' }, `feat: explore ${slice}`)
+      assert.equal(nextCommandOf(directory), '/atelier:review', `tranche ${slice} implémentée`)
+      review(`tranche ${slice}`, slice === 1 ? [] : ['tranche 1'])
+      assert.equal(specData(directory, id).slice, slice === 1 ? '2' : 'work-item', `tranche ${slice} validée`)
+    }
+    assert.equal(nextCommandOf(directory), '/atelier:review', 'revue du chantier')
+    review('chantier', ['tranche 1', 'tranche 2'])
+    assert.equal(nextCommandOf(directory), '/atelier:close', 'revue du chantier à jour')
   })
 })

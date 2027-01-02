@@ -38,6 +38,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - CI :
   - `.github/workflows/tests.yml` lance `npm test` sous Linux et Windows, à chaque PR vers `main` ou `epic/**` et à chaque push sur `main`
   - le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`)
+  - les filtres de branches du workflow (`main`, `epic/**`) sont à adapter aux bases déclarées (`branchBase`, `branch_base`) et à la branche d'un EPIC livré d'un bloc
   - sur les PR, il lance aussi `atelier check-merge`, qui refuse le code d'un chantier pas encore clos
   - `npm run build` dans `site/` contrôle le site construit
 - Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
@@ -52,6 +53,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 ## Conventions
 Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; son en-tête et son message d'échec en donnent le détail.
 - Node ≥ 22, ESM, **aucune dépendance** : le plugin doit fonctionner partout sans `npm install` (voir ADR 0026).
+- Atelier ne parle à un dépôt distant que par git, jamais par un hébergeur ni ses outils (ADR 0079).
 - Nouvelle logique dans le module de son domaine, sous forme de fonctions pures testées (`lib/<domaine>.mjs`) ; les lectures, écritures et affichages vont dans `lib/cli/<domaine>.mjs` (voir ADR 0026).
 - Une skill ou un agent ne déduit jamais une valeur de git (ref, hash, remote, branche, liste de fichiers ou de tests) qui conditionne une commande ou une décision : une commande de la CLI la calcule, la skill enchaîne les commandes git avec les valeurs qu'elle lui donne (voir ADR 0026).
 - Imports : `lib/common.mjs` n'importe rien de `lib/`, un module pur jamais `lib/cli/`, aucun cycle (`architecture.test.mjs`).
@@ -80,10 +82,10 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 
 ## Process (atelier)
 - Toute modification passe par un chantier : `docs/work-items/<ID>-<slug>/`, branche `<type>/<ID>-<slug>` (convention recommandée : atelier ne lit plus le nom de la branche, le chantier actif se désigne par `/atelier:use <ID>`).
-- Pas de modification de code tant que `spec.md` n'a pas `status: signed`.
+- Pas de modification de code ni de test tant que `spec.md` n'a pas `status: signed` et que son plan n'est pas accepté (`/atelier:plan`).
 - Avant de déclarer une tâche terminée : contrôles de `.claude/atelier.json` verts.
 - Commits : `<prefix>(<scope>): [<ID>] <description>` ; titre de PR : `[<ID>] <titre>`.
 - Décision prise en cours de chantier : une entrée datée dans `decisions.md`.
 - Décision de portée projet : un ADR proposé (dossier `adr/` du chantier, ligne `- Portée : projet, ADR NNNN` dans `decisions.md`), accepté par l'utilisateur via `/atelier:adr` (il passe alors dans `docs/adr/`) ; respecter les ADR en vigueur (`atelier adr list`).
 - Sujet qui couvre plusieurs livrables : un EPIC d'abord (`/atelier:new`), puis des chantiers rattachés par `rel_parent` ; les autres liens se déclarent dans l'en-tête de la spec (`rel_depends_on`, `rel_origin`, `rel_replaces`).
-- Autorisation permanente, sessions cloud comprises, sauf en mode compagnon : pousser la branche d'un chantier (celle que déclare le `branch:` de sa spec) sans demander. Elle ne vaut ni pour la branche par défaut, ni pour un push forcé, ni pour la suppression d'une branche distante.
+- Autorisation permanente, sessions cloud comprises, sauf en mode compagnon : pousser la branche d'un chantier (celle que déclare le `branch:` de sa spec) sans demander. Elle ne vaut ni pour une branche protégée (branche par défaut ou base déclarée), ni pour un push forcé, ni pour la suppression d'une branche distante.

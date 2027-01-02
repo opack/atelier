@@ -3,7 +3,6 @@ id: FEAT-100
 type: FEAT
 title: Nettoyer les branches locales des chantiers terminés
 status: done
-tdd: yes
 branch: feat/FEAT-100-nettoyer-branches-locales
 created_at: 2026-12-08
 signed_by: Opack
@@ -180,3 +179,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-10 : tests rouverts (gel quitté : 77d4ce2) : revue 2 du chantier, RB2 : un seul git log par ref sur les deux passages de la comparaison (ADR 0025)
 - 2026-12-10 : tests regelés : 5d8f229
 - 2026-12-10 : §2 : la règle 9 (livrée par sa distante) se supprime par `git branch -D` et enrichit l'AC-12 d'EPIC-73 ; la skill propose `git fetch --no-prune <remote>`, pour qu'un réglage `fetch.prune` n'élague pas non plus. Pourquoi : RD25 et RD26 de la revue 2 du chantier (choix de Didier) ; l'AC-15 (« sans `--prune` ») est inchangé.
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

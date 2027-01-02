@@ -10,6 +10,7 @@ import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles, uncom
 import { activeWorkItem } from './identifiers.mjs'
 import { activeUnreadable, unreadableText } from './language.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
+import { shownBaseOf } from './integration.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Stop hook ----------
@@ -38,8 +39,9 @@ function gate(projectRoot) {
   }
   const { branch, workItem: active } = activeWorkItem(projectRoot, config)
   const unreadable = activeUnreadable(config, active)
-  // The checks do not depend on the language: an unreadable work item keeps the phase its header gives.
-  const workItem = unreadable ? headerOnly(active) : active
+  // The checks do not depend on the language: an unreadable header leaves the phase it gives. With an
+  // unreadable plan the spec is still read, or a pending reopening of the tests would be lost.
+  const workItem = unreadable && !unreadable.problems ? headerOnly(active) : active
   ensureAtelierDirectory(projectRoot, config)
   const atelierRoot = atelierRootOf(projectRoot, config)
   const tree = workingTreeId(projectRoot)
@@ -47,7 +49,7 @@ function gate(projectRoot) {
   const decision = decideStop({
     config,
     workItem,
-    unreadable: unreadable ? unreadableText(projectRoot, config, workItem.id, unreadable) : undefined,
+    unreadable: unreadable ? unreadableText(projectRoot, config, workItem.id, unreadable, workItem.spec.data) : undefined,
     bypass: readBypass(projectRoot, branch),
     changedFiles: uncommittedFiles(projectRoot),
     // In a companion the ADRs live in the companion, not in the code repository.
@@ -56,7 +58,7 @@ function gate(projectRoot) {
     adrTree: inCompanion ? workingTreeId(atelierRoot, join(projectRoot, '.atelier', 'adr-index')) : undefined,
     adrRoot: inCompanion ? atelierRoot : null,
     changedTests: testDrivenPhase(workItem) === 'implementing'
-      ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem)
+      ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem, null, shownBaseOf)
       : [],
     state: readGateState(projectRoot),
     codeFilesSince: (base) => changedPathsBetween(projectRoot, base, tree),

@@ -3,7 +3,6 @@ id: FEAT-44
 type: FEAT
 title: Bandeau d'état du chantier
 status: done
-tdd: yes
 created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
@@ -171,3 +170,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieu
 - 2026-12-01 : rafraîchissement aussi après l'outil PowerShell (Windows), second outil shell de Claude Code (RD13 de la revue 1 du chantier) ; `CLAUDE_PROJECT_DIR` passé à la commande, que Claude Code ne transmet pas aux commandes d'un mod, pour lire le même projet que les hooks (RD12) : §2 Rafraîchissement, §3 Projet lu, AC-9.
 - 2026-11-30 : tests rouverts (gel quitté : 2db2259457b599064053a0441072c028babc1536) : RD12 et RD13 (revue 1 du chantier) : CLAUDE_PROJECT_DIR passé à la commande, outil PowerShell
 - 2026-11-30 : tests regelés : 18d7d1a
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

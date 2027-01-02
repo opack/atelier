@@ -3,7 +3,6 @@ id: FIX-18
 type: FIX
 title: next-id ne compte plus les CA-n des commits
 status: done
-tdd: yes
 created_at: 2026-11-22
 source: constat sur ce dépôt (EPIC-14 attribué après FEAT-7) ; hors périmètre d'EPIC-17, spec §« Hors périmètre »
 signed_by: Didier
@@ -79,3 +78,4 @@ Données déjà corrompues : aucune réparation. `CA-17` reste dans l'historique
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-23 : tests rouverts (gel quitté : b396098) : OD2 : couvrir la casse, le crochet fermant non exigé et l'identifiant en fin de nom de branche
 - 2026-11-23 : tests regelés : 2aee2d3
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

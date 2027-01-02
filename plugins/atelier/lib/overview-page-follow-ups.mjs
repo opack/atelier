@@ -3,101 +3,138 @@
 // import cycle; every datum of the model goes through one of them. The `data-` attributes are read by
 // `startTable` (overview-table-script.mjs).
 
-import { workItemNumber } from './identifiers.mjs'
 import { rowAnchor } from './overview-page-links.mjs'
-import { bulletList, filterBarHtml, identifier, identifierChoices, identifiersCell, rowHtml, tableHtml } from './overview-page-table.mjs'
+import { bulletList, citedField, columnFilterHtml, countersHtml, filterBarHtml, identifier, identifierRanks, identifiersCell, namedAttribute, namedItems, rowHtml, tableHtml, titlesById } from './overview-page-table.mjs'
 import { TEXTS, textOf } from './overview-page-texts.mjs'
+import { GROUPS } from './overview-page-work-items.mjs'
 import { followUpReference } from './relations.mjs'
 
-// The text takes the largest part of the width; the state keeps enough of it for the names of branches, so
-// that the height of a row comes from its text.
-// The state rule is tied to the text column, which only this table has: the work items also have a state one.
-export const FOLLOW_UPS_STYLE = 'th[data-column=text]{width:45%}th[data-column=text]~th[data-column=state]{width:25%}'
+// The text takes the largest part of the width. A row and its pill take the colors of its state, those of
+// the table of the work items; "Ouverte" is the one state that no work item has: its color is given here.
+export const FOLLOW_UPS_STYLE = [
+  'th[data-column=text]{width:55%}',
+  '.state-open{--pill:#ffd0a8}',
+].join('')
 
-// Below this number, the follow-ups of one work item are told apart in the rank of a reference.
+// Above any follow-up number, so that the work item comes first in the rank of a reference.
 const FOLLOW_UP_SPAN = 1000
+// Order of the states when sorted: the open ones, then the order of the table of the work items.
+const STATE_ORDER = ['open', ...GROUPS]
 
-const stateLabel = (state) => textOf(TEXTS.followUps.states, state) ?? state
-
-// The columns of the table, in order (see `tableHtml`). A row is a follow-up with the parents of its origin.
+// The columns of the table, in order (see `tableHtml`). A row is a follow-up with what `withOrigins` adds.
 const COLUMNS = [
-  { key: 'id', cell: (followUp, { e }) => ({ html: identifier(followUp.id, e), sortValue: referenceRank(followUp.id), searched: true }) },
-  { key: 'origin', cell: (followUp, { link }) => identifiersCell([followUp.origin], link) },
-  { key: 'epic', cell: (followUp, { link }) => identifiersCell(followUp.epics, link) },
+  { key: 'id', cell: referenceCell, sortKeys: ['id', 'number'], centered: true },
+  { key: 'epic', cell: (followUp, { link }) => ({ ...identifiersCell(followUp.epics, link), tieValue: followUp.lot }), centered: true },
   { key: 'text', cell: (followUp, { link }) => ({ html: link(followUp.text), searched: true }) },
-  { key: 'state', cell: stateCell },
-  { key: 'closedAt', cell: closedAtCell },
+  { key: 'state', cell: stateCell, centered: true },
+  { key: 'by', cell: citersCell, sortKeys: ['id', 'number'], centered: true },
+  { key: 'created', cell: createdCell, centered: true },
 ]
 
-// By the number of the work item, then by the number of the follow-up: F2 before F10.
-function referenceRank(id) {
+// The ranks of a reference by sort key (see `identifierRanks`), F2 before F10.
+function referenceRanks(id) {
   const reference = followUpReference(id)
   if (!reference) {
-    return null
+    return { number: null, id: null }
   }
   const [workItemId, followUpId] = reference
+  const ranks = identifierRanks(workItemId)
+  const rankOf = (workItemRank) => workItemRank * FOLLOW_UP_SPAN + Number(followUpId.slice(1))
 
-  return workItemNumber(workItemId) * FOLLOW_UP_SPAN + Number(followUpId.slice(1))
+  return { number: rankOf(ranks.number), id: rankOf(ranks.id) }
 }
 
-// The state and, for a follow-up in progress, the work items that treat it with their branches.
-function stateCell(followUp, { e, link }) {
-  const items = followUp.by.map((citer) => {
-    const branches = citer.branches.length ? citer.branches.join(', ') : TEXTS.followUps.referenceBranchOnly
-    return TEXTS.followUps.citer(identifier(citer.id, link), e(branches))
-  })
+// The reference of the follow-up (`TEC-1/F2`), where the part of its work item leads to that one.
+function referenceCell({ id }, { e, link }) {
+  const slash = id.lastIndexOf('/')
+  const html = identifier(id, () => link(id.slice(0, slash)) + e(id.slice(slash)))
 
-  return {
-    html: `${e(stateLabel(followUp.state))} ${bulletList(items)}`,
-    sortValue: Object.keys(TEXTS.followUps.states).indexOf(followUp.state),
-  }
+  return { html, sortValues: referenceRanks(id), searched: true }
 }
 
-function closedAtCell({ closedAt }, { e }) {
+// A follow-up is born with the report of its work item: the date of its closing.
+function createdCell({ closedAt }, { e }) {
   const time = Date.parse(closedAt)
-  const date = closedAt || TEXTS.followUps.dateUnknown
 
-  return { html: `<span class="date">${e(date)}</span>`, sortValue: Number.isNaN(time) ? null : time }
+  return { html: `<span class="date">${e(closedAt || TEXTS.followUps.dateUnknown)}</span>`, sortValue: Number.isNaN(time) ? null : time }
 }
 
-function row(followUp, writers) {
+// The state, in a pill as the table of the work items shows it, with the same colors.
+function stateCell({ state }, { e }) {
+  const text = textOf(TEXTS.followUps.states, state) ?? state
+
+  return { html: `<span class="pill state-${e(state)}">${e(text)}</span>`, sortValue: STATE_ORDER.indexOf(state) }
+}
+
+const citersOf = ({ by }) => by.map((citer) => citer.id)
+
+// The work items that resume the follow-up, sorted by the first one; a list when there are several.
+function citersCell({ by }, { link }) {
+  const citers = by.map((citer) => identifier(citer.id, link))
+  const html = citers.length > 1 ? bulletList(citers) : citers.join('')
+
+  return { html, sortValues: identifierRanks(by[0]?.id) }
+}
+
+function row(followUp, titles, writers) {
   const { e } = writers
-  const attributes = `id="${e(rowAnchor(followUp.id))}" data-row data-filter-origin="${e(followUp.origin)}" data-filter-epic="${e(followUp.epics.join(' '))}" data-filter-state="${e(followUp.state)}"`
+  const named = { workItem: namedItems([followUp.origin], titles), epic: namedItems(followUp.epics, titles), citer: namedItems(citersOf(followUp), titles) }
+  const attributes = `id="${e(rowAnchor(followUp.id))}" class="state-${e(followUp.state)}" data-row ${namedAttribute(named, e)} data-filter-state="${e(followUp.state)}"`
 
   return rowHtml(followUp, COLUMNS, attributes, writers)
 }
 
-// The lists of the filter bar: the origins and the EPICs present, by number, and the states.
-function filterLists(followUps) {
-  const titles = TEXTS.followUps.columns
+// One counter by state present, in the order of the states.
+function stateCounters(followUps, e) {
+  const values = followUps.map((followUp) => followUp.state)
+  const choices = Object.entries(TEXTS.followUps.states).filter(([state]) => values.includes(state))
 
-  return [
-    { key: 'origin', label: titles.origin, choices: identifierChoices(followUps.map((followUp) => followUp.origin)) },
-    { key: 'epic', label: titles.epic, choices: identifierChoices(followUps.flatMap((followUp) => followUp.epics)) },
-    { key: 'state', label: titles.state, choices: Object.entries(TEXTS.followUps.states) },
-  ]
+  return countersHtml({ key: 'state', label: TEXTS.followUps.columns.state, choices, values, colors: 'state' }, e)
 }
 
-// The follow-ups of the model, each with `epics`: the parents of its origin, none when it is not in the model.
-function withEpics({ followUps, workItems }) {
-  const parents = new Map(workItems.map((item) => [item.id, item.parent]))
+// The fields of the headers, by column key: that of the origin proposes the origins present, by number, each
+// with its title; « EPIC », the EPICs of the rows; « Traitée par », the work items that resume one.
+function headerFields(followUps, titles, e) {
+  const origins = followUps.map((followUp) => followUp.origin)
+  const originField = { key: 'origin', kind: 'workItem', label: TEXTS.followUps.originField }
+  const epics = followUps.flatMap((followUp) => followUp.epics)
+  const epicField = { key: 'origin-epic', kind: 'epic', label: TEXTS.followUps.columns.epic }
+  const citers = followUps.flatMap(citersOf)
+  const citerField = { key: 'origin-citer', kind: 'citer', label: TEXTS.followUps.columns.by }
 
-  return followUps.map((followUp) => ({ ...followUp, epics: parents.get(followUp.origin) ?? [] }))
+  return {
+    id: columnFilterHtml(citedField(originField, origins, titles), e),
+    epic: columnFilterHtml(citedField(epicField, epics, titles), e),
+    by: columnFilterHtml(citedField(citerField, citers, titles), e),
+  }
+}
+
+// The follow-ups of the model, each with what its origin gives: `epics`, its parents, and its `lot`; none and
+// null when it is not in the model.
+function withOrigins({ followUps, workItems }) {
+  const itemsById = new Map(workItems.map((item) => [item.id, item]))
+
+  return followUps.map((followUp) => {
+    const origin = itemsById.get(followUp.origin)
+    return { ...followUp, epics: origin?.parent ?? [], lot: origin?.lot ?? null }
+  })
 }
 
 function table(model, writers) {
   const { e } = writers
-  const followUps = withEpics(model)
-  const rows = followUps.map((followUp) => row(followUp, writers))
-  const controls = filterBarHtml({ lists: filterLists(followUps) }, e)
+  const followUps = withOrigins(model)
+  const titles = titlesById(model.workItems)
+  const rows = followUps.map((followUp) => row(followUp, titles, writers))
+  const controls = stateCounters(followUps, e) + filterBarHtml(e)
+  const extras = headerFields(followUps, titles, e)
 
-  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, noResult: TEXTS.followUps.noResult }, e)
+  return tableHtml({ columns: COLUMNS, titles: TEXTS.followUps.columns, rows, controls, extras, noResult: TEXTS.followUps.noResult }, e)
 }
 
-// The whole section: its heading gives the number of follow-ups.
-export function followUpsSection(model, { e, link }) {
+// The content of the section: its heading gives the number of follow-ups.
+export function followUpsContent(model, { e, link }) {
   const count = model.followUps.length
   const body = count ? table(model, { e, link }) : `<p>${e(TEXTS.followUps.none)}</p>`
 
-  return `<section><h2>${e(TEXTS.followUps.title(count))}</h2>${body}</section>`
+  return `<h2>${e(TEXTS.followUps.title(count))}</h2>${body}`
 }

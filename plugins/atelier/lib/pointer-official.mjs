@@ -1,4 +1,4 @@
-// The official branch of a work item (ADR 0050): the branch of its unique self-declared version, or of
+// The official branch of a work item (ADR 0084): the branch of its unique self-declared version, or of
 // the one that contains the others. Pure functions: the facts of git come in as data and as the two
 // questions `contains` and `independent`, answered by lib/cli/pointer-official.mjs.
 
@@ -6,7 +6,7 @@
 // one), declared (its `branch:`), commit (its version commit, null when none), current, data (its header) }.
 
 // Groups the ref versions by branch: a local ref `b` and the ref `<r>/b` form one branch when `r` is the
-// remote of `b` (`remoteOf(b)`, by the rule of the remote, ADR 0028: the one `b` tracks, else origin, else the
+// remote of `b` (`remoteOf(b)`, by the rule of the remote, ADR 0081: the one `b` tracks, else origin, else the
 // only remote; it never depends on which refs exist). A remote ref `r/b` whose `r` is not the remote of `b`
 // belongs to no group. For a branch with no local ref, `remoteOf` gives the remote of the default branch.
 // → [{ branch, local: version | null, remote: version | null }], in order of first appearance.

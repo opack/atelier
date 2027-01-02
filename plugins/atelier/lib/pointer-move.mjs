@@ -1,8 +1,9 @@
-// `atelier move` (ADR 0050): the current branch becomes the official branch of a work item. Pure functions: the
+// `atelier move` (ADR 0084): the current branch becomes the official branch of a work item. Pure functions: the
 // facts of git come in as data (see lib/cli/pointer-move.mjs).
 
 import { VOCABULARY } from './vocabulary.mjs'
-import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, worktreeRefusal } from './pointer.mjs'
+import { shellArgument } from './common-shell.mjs'
+import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, protectedRefusal, switchAction, trackAction, UNKNOWN_BRANCH, worktreeRefusal } from './pointer.mjs'
 import { fetchNote, fetchWarning, shallowAdvice, unknownRefusal } from './pointer-fetch.mjs'
 import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
 import { companionAbsentRefusal, companionDiscardedRefusal, companionDivergedRefusal, companionTargetRefusal } from './pointer-companion.mjs'
@@ -31,9 +32,15 @@ export function moveEntry({ date, id, from, to, reason = '', fromExists = true, 
   return lines.join('\n')
 }
 
-// Messages shared by the found and the unfound paths.
-function defaultBranchRefusal(id, to) {
-  return `${to} est la branche par défaut : elle ne peut pas devenir la branche officielle de ${id}. Passe sur une branche de travail, puis relance la commande.`
+// Why `to` cannot become the official branch of `id` (see protectionOf), or null. Shared by the found and the unfound
+// paths.
+function targetRefusal({ id, to, branch, protection, defaultBranch }) {
+  if (!protection) {
+    return null
+  }
+  // `git branch --unset-upstream` alone would untrack the current branch.
+  const untrack = to === branch ? undefined : `git branch --unset-upstream ${shellArgument(to)}`
+  return protectedRefusal({ branch: to, protection, defaultBranch, consequence: `elle ne peut pas devenir la branche officielle de ${id}`, untrack })
 }
 
 function staleBranchWarning(from, defaultBranch, companion = false) {
@@ -55,7 +62,8 @@ export function moveRuleApplies({ branch, header = null, official = null }) {
 
 // Decides `atelier move <id> [target]` from the current `branch`. `header` is the spec of the work item in the
 // current tree ({ id, data }, null when absent); `official` is the official branch (see readOfficialBranch);
-// `defaultBranch`, `changedFiles` and `worktrees` ([{ path, branch }]) are facts of git; `destination` describes
+// `defaultBranch`, `protection` (why the branch to reach is protected, see protectionOf, null when it is not),
+// `changedFiles` and `worktrees` ([{ path, branch }]) are facts of git; `destination` describes
 // the branch to reach (the target, else the current one): { local (it exists locally), remoteRef (its remote ref
 // `r/b` when it has no local branch, else null), discarded (the refs `r/b` of the remotes the rule does not
 // designate, when it has no local branch nor designated remote ref), holds (it contains the official version), behind (it is an
@@ -66,7 +74,7 @@ export function moveRuleApplies({ branch, header = null, official = null }) {
 // outcome it never asks again (undefined: no fetch is asked). `shallow`: the repository is a shallow clone.
 // `headers`, `entries`, `freePaths`, `workItemsDir`, `mode` and `ignoreCase` feed the guards of an attachment (see leavingGuard).
 // → { refusal }, { actions, warnings } (git to run first, nothing is written) or { move, from, to, fromExists, warnings }.
-export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false, fetched = undefined, shallow = false }) {
+export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, protection = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false, fetched = undefined, shallow = false }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -86,7 +94,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
       }
       return fetched === null ? { fetch: { branch: null } } : { refusal: unknownRefusal(id, fetched) }
     }
-    return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, fetched })
+    return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, protection, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, fetched })
   }
   if (official.kind === 'ambiguous') {
     return { refusal: ambiguousRefusal(id, official, shallow) }
@@ -95,8 +103,9 @@ export function decideMove({ id, branch, target = null, header = null, official,
     return { refusal: official.companion ? companionDivergedRefusal(official) + shallowAdvice(shallow) : divergedRefusal(id, official, shallow) }
   }
   const to = target ?? branch
-  if (to === defaultBranch) {
-    return { refusal: defaultBranchRefusal(id, to) }
+  const blocked = targetRefusal({ id, to, branch, protection, defaultBranch })
+  if (blocked) {
+    return { refusal: blocked }
   }
   if (to === official.branch) {
     return { refusal: `${to} est déjà la branche officielle de ${id} : rien à déplacer ; si le déplacement n’est pas encore commité, commite la spec et ${FIXED_NAMES.decisions}.` }
@@ -153,12 +162,13 @@ export function decideMove({ id, branch, target = null, header = null, official,
   return { move: true, from: official.branch, to, fromExists: exists, warnings: [...stale, ...guard.warnings] }
 }
 
-// `move` when the official branch cannot be found (AC-25): the move is the remedy, allowed from any non-default
+// `move` when the official branch cannot be found (AC-25): the move is the remedy, allowed from any unprotected
 // branch that holds the work item, without containment. A target is only switched to when it holds the work item.
-function decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, fetched }) {
+function decideUnfoundMove({ id, branch, target, header, official, defaultBranch, protection, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, fetched }) {
   const to = target ?? branch
-  if (to === defaultBranch) {
-    return { refusal: defaultBranchRefusal(id, to) }
+  const blocked = targetRefusal({ id, to, branch, protection, defaultBranch })
+  if (blocked) {
+    return { refusal: blocked }
   }
   // The fetch comes before any refusal and before the remedy; in a companion only when its declared branch is missing
   // from the project (the companion itself is never fetched: ADR 0018).

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { describe, it } from 'node:test'
-import { atelierBin, atelierRun, commit, commitFiles, draftsWithoutCause, epicPlan, git, makeRepository, planOf, pointTo, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { atelierBin, atelierRun, commit, commitFiles, draftsWithoutCause, epicPlan, git, headOf, makeRepository, planOf, pointTo, setHeader, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // The rule of the remote (ADR 0028) applied by the commands that read a remote: the remote of a
@@ -53,10 +53,10 @@ const ids = (items) => items.map((item) => item.id)
 // (without TDD, two slices) on CHILD_BRANCH started from the integration branch, pointed to.
 function childOfIntegration(directory) {
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
   commitAll(directory, 'docs(work-items): [EPIC-1] spec')
   git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
-  writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': planOf([1, 2]) } })
+  writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': planOf([1, 2], { tdd: 'no' }) } })
   commitAll(directory, 'docs(work-items): [FEAT-2] spec')
   pointTo(directory, 'FEAT-2')
 }
@@ -101,7 +101,7 @@ describe('list --ready reads the remote of the rule', () => {
 
   it('branche d’intégration lue sur le remote qu’elle suit, pas sur origin [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } })
     writeWorkItem(directory, { id: 'FIX-4', status: 'signed', files: { 'plan.md': '# Plan\n' } })
     commitAll(directory)
@@ -206,6 +206,7 @@ describe('close-check reads the remote of the rule', () => {
     pointTo(directory, 'SPIKE-20')
     git(directory, 'branch', '-q', '-D', 'main')
     commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n' }, 'chore: explore')
+    setHeader(directory, 'SPIKE-20', { reviewed_commit: headOf(directory) })
     commitFiles(directory, { 'src/explore.mjs': null }, 'chore: remove exploration code')
 
     const result = atelierRun(directory, 'close-check')
@@ -288,7 +289,7 @@ describe('several remotes without a choice: the commands that judge refuse', () 
 
   it('list --ready : branche d’intégration sans remote choisi, le chantier qui en dépend n’est pas jugé prêt et le message nomme les remotes [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } })
     writeWorkItem(directory, { id: 'FIX-4', status: 'signed', files: { 'plan.md': '# Plan\n' } })
     commitAll(directory)

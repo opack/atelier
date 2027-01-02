@@ -3,8 +3,6 @@ id: TEC-136
 type: TEC
 title: Moins de git dans les utilitaires de test
 status: done
-tdd: no
-supervision: light
 branch: tec/TEC-136-git-utilitaires-de-test
 created_at: 2026-12-23
 rel_parent: EPIC-55
@@ -55,3 +53,4 @@ Annuler le commit : aucun format ni aucune donnée ne change.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

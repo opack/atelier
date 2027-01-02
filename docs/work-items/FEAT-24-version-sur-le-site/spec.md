@@ -3,7 +3,6 @@ id: FEAT-24
 type: FEAT
 title: Afficher la version d'atelier sur le site
 status: done
-tdd: no
 created_at: 2026-11-23
 signed_by: Opack
 signed_at: 2026-11-23
@@ -75,3 +74,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-11-23 : §3, la page lit la version avec `useData()` (`{{ theme.version }}`) au lieu de `{{ $theme.version }}`, parce que VitePress n'expose pas `$theme` aux pages (voir decisions.md) ; RD2. Contrôle CI précisé : il cherche le balisage rendu, la version brute figurant aussi dans le JSON de données du site de chaque page ; RD1.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

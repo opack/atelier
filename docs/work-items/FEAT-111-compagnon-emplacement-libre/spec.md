@@ -3,8 +3,6 @@ id: FEAT-111
 type: FEAT
 title: Compagnon à n'importe quel emplacement, y compris dans le projet
 status: done
-tdd: yes
-supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-111-compagnon-emplacement-libre
 created_at: 2026-12-10
 signed_by: Opack
@@ -174,3 +172,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-15 : AC-2, le refus d'un compagnon qui est le projet lui-même ou qui le contient ne garde plus « le message actuel » : le message ne dit plus « ni dans son arbre », que l'ADR 0039 autorise (RD28 de la revue 1 du chantier, choix A de Didier)
 - 2026-12-15 : tests rouverts (gel quitté : 95d9c77) : RD33 de la revue 2 du chantier (choix A de Didier) : le test d'AC-2 du refus du projet ou d'un dossier qui le contient est renommé et vérifie l'absence de « dans son arbre », selon AC-2 amendé (d608138)
 - 2026-12-15 : tests regelés : c69c7a0
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -172,7 +172,7 @@ describe('who validates, by supervision and scope', () => {
 
   it('la revue d’ensemble d’un EPIC à branche d’intégration revient à l’utilisateur [FEAT-77 AC-2]', () => {
     const reviewText = reviewTextOf([{ title: `Revue 1 : ensemble : ${DATE}`, discuss: [['RD1. Corrigé', '`a.mjs`', 'corrigé (aaa1111)']] }])
-    const workItem = { ...slicedWorkItem({ integration_branch: 'yes' }, { plan: null, type: 'EPIC', tdd: 'no' }), reviewText }
+    const workItem = { ...slicedWorkItem({ epic_delivery: 'whole', branch: 'epic/EPIC-20-x' }, { plan: null, type: 'EPIC', tdd: 'no' }), reviewText }
     const result = reviewValidation({ workItem, supervision: null, supervisionProblem: null })
     assert.equal(result.validation, 'user')
   })
@@ -289,23 +289,7 @@ describe('review sections and points that cannot be read as the scope under revi
   })
 })
 
-describe('configuration problem and unrecognized titles', () => {
-  const cleanSliceTwo = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD2. Corrigé', '`b.mjs`', 'corrigé (bbb2222)']] }])
-  const configProblem = '.claude/atelier.json : « supervision » vaut « max » (full, light, minimal).'
-
-  it('une spec valide garde son niveau avec une configuration invalide, dont le problème est cité [FEAT-77 AC-2]', () => {
-    const result = reviewValidation({ workItem: sliceTwo(cleanSliceTwo), supervision: 'light', supervisionProblem: configProblem })
-    assert.equal(result.validation, 'ai')
-    assert.ok(result.validationReason?.includes(configProblem), result.validationReason)
-    const full = reviewValidation({ workItem: sliceTwo(cleanSliceTwo), supervision: 'full', supervisionProblem: configProblem })
-    assert.equal(full.validation, 'user')
-    assert.ok(full.validationReason?.includes(configProblem), full.validationReason)
-    const dismissed = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD2. Point', '`b.mjs`', 'écarté : doublon']] }])
-    const waitingOne = reviewValidation({ workItem: sliceTwo(dismissed), supervision: 'light', supervisionProblem: configProblem })
-    assert.equal(waitingOne.validation, 'user')
-    assert.ok(waitingOne.validationReason?.includes(configProblem), waitingOne.validationReason)
-  })
-
+describe('unrecognized titles', () => {
   it('sans revue reconnue de la tranche, un titre ## non reconnu renvoie à l’utilisateur et est listé [FEAT-77 AC-1]', () => {
     const title = `Revue 1 : tranche 2 (relance) : ${DATE}`
     const reviewText = reviewTextOf([sliceOneReview, { title, discuss: [['RD2. Point', '`b.mjs`', 'écarté : doublon']] }])

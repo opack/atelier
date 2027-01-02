@@ -4,11 +4,13 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
-  atSliceTwo, commit, commitSpec, epicPlan, git, implementedSlice, makeRepository, makeSlicedRepository, pointTo, setHeader, tracedSlice,
+  atSliceTwo, commit, commitSpec, epicPlan, git, implementedSlice, makeRepository, makeSlicedRepository, planNotAccepted, pointTo, setHeader, tracedSlice,
   temporaryDirectory, workItemDirectoryOf, writeWorkItem,
 } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, configDirectory, writeRegistry } from './helpers-companion.mjs'
 import { epicPlanIn } from './helpers-language.mjs'
+import { threeSlices } from './helpers.mjs'
+import { withUnknownField, writePlan } from './helpers-plan-unreadable.mjs'
 
 // `atelier title`: the title of the active work item, rendered with the format of the option or of the argument.
 
@@ -68,7 +70,7 @@ describe('title of the active work item', () => {
 
   it('sans parent EPIC et sans plan, les placeholders de l’EPIC et des tranches sont vides, {progress} vaut l’étape [FEAT-107 AC-3]', () => {
     assert.equal(
-      titleOk(makeSlicedRepository({ plan: null }), {}, ALL_PLACEHOLDERS),
+      titleOk(makeSlicedRepository({ plan: null, header: planNotAccepted }), {}, ALL_PLACEHOLDERS),
       'id=FEAT-20;title=Essai FEAT-20;type=FEAT;epic=;epic_id=;lot=;slice=;slices=;progress=plan;step=plan;branch=feat/FEAT-20-x',
     )
   })
@@ -276,6 +278,12 @@ describe('title of a work item that cannot be read', () => {
       const label = JSON.stringify(values)
       assert.equal(titleOk(childWith('FEAT-20', values), {}, PLACEHOLDERS), 'id=FEAT-20;title=Essai FEAT-20;epic=55;lot=1;slice=;slices=', label)
     }
+  })
+
+  it('un chantier actif dont le plan est illisible garde son identifiant, son titre et son EPIC, sans tranche [FEAT-134 AC-7]', () => {
+    const directory = childOfLots(['FEAT-20'])
+    writePlan(directory, 'FEAT-20', withUnknownField(threeSlices))
+    assert.equal(titleOk(directory, {}, PLACEHOLDERS), 'id=FEAT-20;title=Essai FEAT-20;epic=55;lot=1;slice=;slices=')
   })
 
   it('un EPIC parent illisible laisse {lot} vide, le reste du titre se lit [FEAT-62 AC-4]', () => {

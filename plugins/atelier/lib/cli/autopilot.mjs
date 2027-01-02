@@ -40,13 +40,10 @@ export function commandAutopilot(options) {
       process.exit(2)
     }
   }
-  const { summary, workItem } = readStatus(['--json'])
+  const summary = readStatus(['--json'])
   const directory = summary.workItem?.directory
-  // `tdd` of the spec header, as written (not the effective TDD of the slice).
-  const tdd = workItem?.spec?.data.tdd ?? null
   const facts = {
     ...summary,
-    workItem: summary.workItem ? { ...summary.workItem, tdd } : null,
     proposedAdrs: directory ? proposedAdrNames(directory) : [],
     // Raw value, undefined when absent: the decision reads it.
     subagentSpawnDepth: process.env.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH,
