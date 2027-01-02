@@ -38,6 +38,6 @@ Aucune.
 ## 7. Verdict de revue
 Points et traitements : `review.md` (une revue, aucun point).
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2027-01-02
