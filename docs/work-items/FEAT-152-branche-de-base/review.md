@@ -340,3 +340,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `lib/common.mjs` est à 400 lignes : le prochain ajout demandera une scission.
   - « Conversion des specs » ne dit pas comment commiter une conversion faite par script ou à la main.
 - Bilan de la revue : RD15 réglé, AC-25 couvert ; RB4 et RD23 à RD25, texte seul, corrigés sans seconde revue (choix de l'utilisateur), relus par la revue du chantier.
+- Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
