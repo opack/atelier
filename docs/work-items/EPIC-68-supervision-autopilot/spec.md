@@ -2,12 +2,13 @@
 id: EPIC-68
 type: EPIC
 title: Supervision ajustable et autopilot
-status: signed
+status: done
 branch: epic/EPIC-68-supervision-autopilot
 epic_delivery: by_lot
 created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-04
+done_at: 2027-01-01
 ---
 
 # EPIC-68 Supervision ajustable et autopilot
