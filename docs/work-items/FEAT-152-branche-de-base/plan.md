@@ -125,7 +125,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 - Commentaires du code et skill `plan` qui citent encore les ADR remplacés 0028, 0029, 0041, 0045, 0050, 0075, 0076 et 0077.
 - « Mise à jour vers X.Y » : les specs closes de chaque projet, compagnons compris, sont à convertir ; donner les clés à retirer et l'entrée d'amendement.
 - `configuration.md` et `amendement.md` : la liste fermée des clés et les champs figés disent encore `integration_branch`, et que les chantiers clos ne sont pas lus.
-- « Mise à jour vers X.Y » et ADR 0080 : `integration_branch: yes` se remplace à la main par `epic_delivery: whole` et ne se retire jamais seule, car l'EPIC passerait en `by_lot` et ses enfants changeraient de base. Nuancer la phrase de l'ADR « rien de ce qu'atelier lit ne change ».
+- « Mise à jour vers X.Y » : `integration_branch: yes` se remplace à la main par `epic_delivery: whole` et ne se retire jamais seule, car l'EPIC passerait en `by_lot` et ses enfants changeraient de base.
 - Écrire au bilan la suite « convertir EPIC-85 et EPIC-94 » (voir `decisions.md`, 2027-01-01).
 - RD15 (AC-24) : juste après la prochaine fusion de `main`, vérifier toutes ses specs et convertir celles qui gardent une clé inconnue, FEAT-132 (`tdd`, `supervision`) au moins ; diff accepté par l'utilisateur.
 - Livraison : `projet/compagnon.md` (preuve cherchée dans la branche par défaut) ; `commandes.md` : `schemaVersion` 7, cause `base-not-found`, avertissement `epic-base-unavailable`, sens de `delivered` et `awaitingDelivery`. « Mise à jour vers X.Y » : `schemaVersion` 6 → 7.

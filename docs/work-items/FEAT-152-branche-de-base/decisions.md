@@ -365,3 +365,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Les skills `close`, `plan` et `review` ne lisent plus `baseBranch` d'`atelier status --json`, qui garde l'ancienne branche d'un EPIC déplacé (SB1, ADR 0084). Deux assertions figées de `docs.test.mjs` (FEAT-21 AC-12) exigeaient ce mot : elles vérifient désormais `atelier base --json`. Écarté : remettre le mot dans les skills pour les seuls tests.
 - RB3 : à la clôture d'un SPIKE, l'agent ne pousse que la branche d'un EPIC livré d'un bloc ; une base protégée est laissée à l'utilisateur (ADR 0085).
 - En tranche 8 : `site/cycle/cloture.md` et `site/cycle/revue.md` disent encore `baseBranch`.
+
+## 2027-01-02 : fusion de `main`, FEAT-132 converti (RD15)
+- `main` est fusionné à l'ouverture de la tranche 8 (EPIC-68 clos, FEAT-132 abandonné). La spec de FEAT-132 perd `tdd` et `supervision`, avec son entrée d'amendement. EPIC-68 est déjà au bon format. Restent EPIC-85 et EPIC-94, sur leurs branches, par la suite du bilan.
+
+## 2027-01-02 : l'ADR 0080 garde sa phrase « rien de ce qu'atelier lit ne change »
+- Une clé inconnue n'a plus de sens pour atelier : la retirer ne change rien à ce qu'il lit. Le remplacement d'`integration_branch: yes` par `epic_delivery: whole` est une étape de migration, décrite par « Mise à jour vers X.Y ». Écarté : une exception dans l'ADR, prévue au plan.
