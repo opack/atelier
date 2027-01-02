@@ -25,9 +25,9 @@ Au-dessus du tableau « Chantiers », une rangée « Vues » permet d'enregistre
 
 - **Enregistrer** : un bouton « Enregistrer la vue » ouvre un champ de nom et son bouton de validation. Entrée valide, Échap abandonne. Un nom vide ou fait d'espaces ne s'enregistre pas ; les espaces autour du nom sont retirés.
 - **Rappeler** : chaque vue est un bouton à son nom, dans l'ordre de création. Un clic remplace tous les réglages du tableau par ceux de la vue : ce qu'elle ne contient pas est vidé, pas conservé. Le résultat ne dépend donc jamais de ce qui était réglé avant.
-- **Supprimer** : chaque vue a une croix, qui la supprime sans confirmation et sans toucher aux réglages en cours.
+- **Supprimer** : chaque vue a une croix, qui la supprime sans confirmation et sans toucher aux réglages du tableau.
 
-**Contenu d'une vue** (Q1) :
+**Contenu d'une vue** :
 - les pastilles choisies, « Ouverts » et « Favoris » comprises ;
 - tous les champs de recherche remplis (FEAT-165) ;
 - le texte des champs des en-têtes ;
@@ -35,11 +35,16 @@ Au-dessus du tableau « Chantiers », une rangée « Vues » permet d'enregistre
 
 Une vue retient des critères, pas une liste de chantiers : rappelée plus tard, elle montre les chantiers qui y répondent alors. « Favoris » y vaut pour les favoris du moment.
 
-**Remplacer une vue** (Q2) : enregistrer sous un nom déjà pris remplace la vue, qui garde sa place. Le bouton de validation dit alors « Remplacer » au lieu d'« Enregistrer ». Deux noms sont les mêmes s'ils s'écrivent à l'identique.
+**Remplacer une vue** : enregistrer sous un nom déjà pris remplace la vue, qui garde sa place. Le bouton de validation dit alors « Remplacer » au lieu d'« Enregistrer ». Deux noms sont les mêmes s'ils s'écrivent à l'identique.
 
-**À l'ouverture** (Q3) : la page s'ouvre comme aujourd'hui, sans vue rappelée.
+**Vue en cours.** Une vue rappelée ou enregistrée devient la vue en cours : son bouton est marqué, et elle le reste quand les réglages sont ensuite retouchés. Il n'y en a plus :
+- quand on clique de nouveau sur son bouton : le tableau revient à ses réglages d'ouverture sans vue (« Ouverts », ordre d'ouverture) ;
+- avec « Effacer les filtres », dont l'effet sur les réglages ne change pas ;
+- quand elle est supprimée : les réglages restent.
 
-**Critère absent de la page** (Q4) : une pastille, un champ ou un tri que la page n'a plus (le dernier SPIKE retiré, une colonne supprimée par une version d'atelier) est ignoré, les autres critères s'appliquent et un message au-dessus du tableau nomme ce qui manque. La vue enregistrée n'est pas modifiée : le critère s'applique de nouveau si la page le retrouve. Une pastille présente mais à zéro, ou un champ qui cite un chantier inconnu, n'est pas un critère absent : le tableau est simplement vide.
+**À l'ouverture**, la page rappelle la vue qui était en cours la fois précédente, telle qu'elle est enregistrée : les retouches faites depuis sont perdues. Sans vue en cours, elle s'ouvre comme aujourd'hui. Le tri de la vue passe alors avant le tri à l'ouverture de FEAT-161. Un lien vers une ligne que la vue masque remet les filtres à zéro, comme aujourd'hui, sans changer la vue en cours. Entre deux onglets de la même page, le dernier choix l'emporte.
+
+**Critère absent de la page** : une pastille, un champ ou un tri que la page n'a plus (le dernier SPIKE retiré, une colonne supprimée par une version d'atelier) est ignoré, les autres critères s'appliquent et un message au-dessus du tableau nomme ce qui manque. La vue enregistrée n'est pas modifiée : le critère s'applique de nouveau si la page le retrouve. Une pastille présente mais à zéro, ou un champ qui cite un chantier inconnu, n'est pas un critère absent : le tableau est simplement vide.
 
 **Conservation** : comme les favoris, dans le navigateur, sur ce poste, pour la page de ce projet. Rien n'est écrit dans le dépôt ni partagé.
 
@@ -50,14 +55,15 @@ Une vue retient des critères, pas une liste de chantiers : rappelée plus tard,
 **Hors périmètre** :
 - combiner plusieurs jeux de critères par « ou » (« les FEAT en brouillon et les EPIC bloqués »), écarté au cadrage de FEAT-165 ;
 - les vues dans les autres tableaux ;
-- une vue rappelée à l'ouverture, renommer ou réordonner les vues ;
-- signaler la vue en cours, ou qu'elle a été modifiée depuis son rappel ;
+- désigner une vue par défaut, renommer ou réordonner les vues ;
+- signaler que les réglages ont été retouchés depuis le rappel de la vue, ou les retenir ;
 - partager, exporter ou versionner des vues, les passer par l'adresse de la page ;
 - retenir les colonnes affichées (FEAT-162) ou les lignes cochées (FEAT-166).
 
 ## 3. Points techniques identifiés
 <!-- Contraintes, dépendances ; fichiers seulement s'ils bornent le périmètre, leur liste va dans plan.md. Optionnel. -->
 - **Stockage** : reprendre le mécanisme de `startFavorites` (`lib/overview-favorites-script.mjs`) : `localStorage`, clé propre à l'emplacement de la page (`location.pathname`) et distincte de celle des favoris, relecture de la liste avant chaque écriture pour ne pas perdre ce qu'un autre onglet a enregistré, repli en mémoire si le navigateur refuse le stockage.
+- **Vue en cours** : conservée avec les vues, selon le même mécanisme.
 - **État du tableau** : les critères et le tri vivent dans `startTable` (`lib/overview-table-script.mjs`), qui ne permet aujourd'hui de les lire ou de les remplacer que de l'intérieur. C'est le point de conception principal.
 - **JavaScript** : module de `lib/` sans import, embarqué fonction par fonction (ADR 0034). Textes dans `lib/overview-page-texts.mjs`. Le modèle JSON ne change pas (ADR 0024).
 - **« Le numéro commence par 12 »** s'obtient déjà en tapant `12` dans le champ « Chantier » ; ce champ lit aussi le titre, et `FEAT-12` y désigne ce seul chantier (`matchesIdentifier`).
@@ -68,12 +74,7 @@ Une vue retient des critères, pas une liste de chantiers : rappelée plus tard,
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-La spec est écrite selon la recommandation de chaque point ; à confirmer ou à changer avant la signature.
-
-- **Q1. Une vue retient-elle le tri ?** Recommandation : oui. Sans lui, la même vue sortirait dans un ordre différent selon le tri en cours.
-- **Q2. Mettre à jour ou renommer une vue ?** Recommandation : remplacer en enregistrant sous le même nom, sans commande de plus ; pour renommer, enregistrer sous le nouveau nom et supprimer l'ancienne. Il faut de toute façon une règle pour un nom déjà pris.
-- **Q3. Choisir une vue à l'ouverture ?** Recommandation : non dans cette version. Le gain est d'un clic, et il faudrait une vue par défaut à désigner, à signaler et à concilier avec « Ouverts », le tri à l'ouverture de FEAT-161 et les liens vers une ligne. À rouvrir si l'usage montre qu'une même vue est rappelée à chaque ouverture.
-- **Q4. Que faire d'un critère qui n'existe plus ?** Recommandation : l'ignorer et le dire. Refuser la vue priverait des autres critères ; l'ignorer en silence montrerait trop de lignes sans explication.
+Aucune : les quatre points du cadrage sont tranchés dans `decisions.md`.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -86,8 +87,8 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-5 : Étant donné une vue « Brouillons » enregistrée, quand un chantier passe en brouillon et un autre est signé, puis que la page est réécrite au même emplacement et la vue rappelée, alors elle montre le premier et pas le second.
 - [ ] AC-6 : Étant donné le champ de nom ouvert, quand il est vide ou ne contient que des espaces, alors rien ne s'enregistre ; Entrée enregistre un nom valide, débarrassé des espaces qui l'entourent ; Échap ferme le champ sans rien enregistrer.
 - [ ] AC-7 : Étant donné trois vues, quand on enregistre sous le nom de la deuxième, alors le bouton de validation dit « Remplacer », la vue prend les nouveaux réglages et garde sa place, et il y a toujours trois vues.
-- [ ] AC-8 : Étant donné deux vues, quand la croix de l'une est activée, alors elle disparaît, y compris après rechargement ; l'autre, les réglages en cours et les lignes montrées ne changent pas.
-- [ ] AC-9 : Étant donné des vues enregistrées, quand la page est rechargée ou réécrite au même emplacement, alors elles sont toujours là, dans le même ordre, et aucune n'est rappelée ; la page d'un autre projet, ouverte dans le même navigateur, ne les a pas ; les favoris sont inchangés.
+- [ ] AC-8 : Étant donné deux vues, quand la croix de l'une est activée, alors elle disparaît, y compris après rechargement ; l'autre, les réglages du tableau et les lignes montrées ne changent pas.
+- [ ] AC-9 : Étant donné des vues enregistrées, quand la page est rechargée ou réécrite au même emplacement, alors elles sont toujours là, dans le même ordre ; la page d'un autre projet, ouverte dans le même navigateur, ne les a pas ; les favoris sont inchangés.
 - [ ] AC-10 : Étant donné un navigateur qui refuse le stockage, quand une vue est enregistrée, alors elle peut être rappelée et supprimée jusqu'à la fermeture de la page, sans erreur. Une valeur conservée illisible vaut aucune vue, et une vue illisible est ignorée sans perdre les autres. Deux onglets de la même page qui enregistrent chacun une vue ne s'effacent pas la leur.
 - [ ] AC-11 : Étant donné une vue qui contient la pastille « SPIKE » et « Brouillon », quand elle est rappelée dans une page sans aucun SPIKE, alors « Brouillon » s'applique et un message nomme le critère absent ; il en va de même d'un champ ou d'un tri dont la colonne n'existe plus. Le message disparaît au rappel suivant ou avec « Effacer les filtres ». Rappelée dans une page qui a de nouveau un SPIKE, la vue applique tous ses critères, sans message.
 - [ ] AC-12 : Étant donné FEAT-162 fusionné avant la clôture de ce chantier et la colonne « EPIC » masquée, quand une vue qui filtre ou trie par « EPIC » est rappelée, alors la colonne est remontrée et le critère s'applique ; une vue sans critère sur cette colonne la laisse masquée. Sinon ce critère est sans objet, ce que dit le bilan.
@@ -96,6 +97,10 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-15 : Étant donné la page sans JavaScript ou sans aucun chantier, quand elle s'affiche, alors la rangée « Vues » n'est pas montrée.
 - [ ] AC-16 : Étant donné la page ouverte dans un navigateur à 1280 px, quand une dizaine de vues sont enregistrées, alors la rangée passe à la ligne sans élargir la page (vérifié dans un navigateur à la revue).
 - [ ] AC-17 : Étant donné le site et la skill `overview`, quand le chantier est clos, alors ils décrivent l'enregistrement, le rappel, le remplacement et la suppression d'une vue, et la limite de conservation à côté de celle des favoris (vérifié à la revue).
+- [ ] AC-18 : Étant donné une vue rappelée ou qui vient d'être enregistrée, quand la page est rechargée ou réécrite au même emplacement, alors cette vue est rappelée et marquée, même si des filtres avaient été retouchés depuis, et ces retouches ne sont pas rétablies ; sans vue en cours, la page s'ouvre sur « Ouverts », sans vue marquée.
+- [ ] AC-19 : Étant donné une vue en cours, quand son bouton est activé de nouveau, alors aucune vue n'est marquée et le tableau a ses réglages d'ouverture sans vue ; quand « Effacer les filtres » est activé ou que la vue est supprimée, alors aucune vue n'est marquée non plus ; dans les trois cas, la page rechargée ne rappelle aucune vue.
+- [ ] AC-20 : Étant donné deux vues, quand l'une puis l'autre est rappelée, alors seule la seconde est marquée, à l'écran comme pour un lecteur d'écran ; retoucher un filtre la laisse marquée.
+- [ ] AC-21 : Étant donné une vue en cours, quand la page est ouverte par un lien vers une ligne que la vue masque, alors la ligne est montrée et la vue reste celle de l'ouverture suivante ; quand un critère de la vue en cours manque à l'ouverture, alors le message d'AC-11 est montré.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
