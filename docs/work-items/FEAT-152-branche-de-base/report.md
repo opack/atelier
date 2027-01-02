@@ -78,6 +78,7 @@ Documents longs :
 
 ## 6. Suites
 - F1 : convertir les brouillons EPIC-85 et EPIC-94 une fois ce chantier fusionné : dans la branche de chacun, fusionner `main`, puis remplacer `integration_branch: no` par `epic_delivery: by_lot` (EPIC-94) et `integration_branch` vide par `epic_delivery` vide (EPIC-85).
+  - faite le 2027-01-02 : specs d’EPIC-85 (3e207f8) et d’EPIC-94 (fb32d99) converties sur leurs branches, `main` fusionné
 - F2 : essayer les trois réglages sur un projet réel qui travaille sur `dev`, avec un hotfix ou des branches de version ; les preuves viennent jusqu'ici de dépôts construits par les tests et la revue (SD12).
 - F3 : ouvrir un `FIX` : une ligne d'en-tête mal formée (`clé : valeur`, ligne indentée) échappe au contrôle des clés dans `parseFrontMatter` (RD3, défaut antérieur au chantier).
 
