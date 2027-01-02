@@ -8,6 +8,7 @@ created_at: 2027-01-02
 signed_by:
 signed_at:
 rel_parent: EPIC-73
+spec_reviewed_at: 2027-01-02
 ---
 
 # FEAT-165 Rechercher plusieurs termes dans la vue d'ensemble
