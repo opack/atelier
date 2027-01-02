@@ -2,11 +2,11 @@
 id: FEAT-166
 type: FEAT
 title: Exporter les tableaux de la vue d'ensemble
-status: draft
+status: signed
 branch: feat/FEAT-166-export-vue-ensemble
 created_at: 2027-01-02
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2027-01-02
 rel_parent: EPIC-73
 rel_origin: FEAT-143
 rel_depends_on: FEAT-162
