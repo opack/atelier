@@ -73,6 +73,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-12 : Étant donné le site, quand le chantier est clos, alors il décrit le menu, et la limite de conservation du choix à côté de celle des favoris (vérifié à la revue).
 - [ ] AC-13 : Étant donné FEAT-92 fusionné dans la branche par défaut avant la clôture de ce chantier, quand la page est générée, alors le tableau de l'onglet « ADR » a le même menu, avec les comportements des AC-1 à AC-10 ; sinon ce critère est sans objet, ce que dit le bilan (vérifié à la revue).
 - [ ] AC-14 : Étant donné FEAT-161 fusionné, des ordres conservés et la colonne « Ordre » masquée, quand la page s'ouvre, alors le tableau est dans l'ordre par défaut ; la remontrer garde les ordres saisis et ne trie pas avant le rechargement. Sans FEAT-161 à la clôture, ce critère est sans objet, ce que dit le bilan.
+- [ ] AC-15 : Étant donné FEAT-167 présent dans la branche à l'acceptation du plan et une colonne masquée, quand une vue enregistrée qui filtre ou trie par cette colonne est rappelée, à l'ouverture comprise, alors la colonne est remontrée, le reste après rechargement, et le critère s'applique ; une vue sans critère sur cette colonne la laisse masquée. Sinon ce critère est sans objet, ce que dit le bilan : FEAT-167 porte le même.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
