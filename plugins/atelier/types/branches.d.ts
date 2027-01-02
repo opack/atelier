@@ -20,7 +20,7 @@ export type BranchReasonCode =
   /** No proof possible: the merge commit or the common base is not found. */
   | 'history-incomplete'
   | 'content-differs'
-  /** Behind its remote branch, which carries the delivered content (ADR 0029). */
+  /** Behind its remote branch, which carries the delivered content (ADR 0082). */
   | 'delivered-upstream'
   | 'delivered';
 

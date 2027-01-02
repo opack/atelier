@@ -113,7 +113,7 @@ export function judgeBranch(branch, context) {
   }
 
   // Rule 9: a file differs from the merge commit, unless the branch is only behind its remote branch
-  // (its last commit is an ancestor of it) and that remote branch passes the comparison itself (ADR 0029).
+  // (its last commit is an ancestor of it) and that remote branch passes the comparison itself (ADR 0082).
   if (delivery.differingFiles.length > 0) {
     const { upstream, upstreamDelivery } = branch
     if (upstream && !upstream.gone && upstream.ahead === 0 && upstreamDelivery?.commit && upstreamDelivery.base && upstreamDelivery.differingFiles?.length === 0) {

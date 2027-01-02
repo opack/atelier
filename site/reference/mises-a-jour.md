@@ -2,6 +2,73 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
+## Mise à jour vers 0.61
+
+La [branche de base](./configuration#branche-de-base) d’un projet, d’un EPIC et d’un chantier devient réglable par `branchBase`, `branch_base` et `epic_delivery`. Un projet sans ces réglages garde la même base. Il n’y a ni migration ni lecture de l’ancien format. Rupture :
+
+- **`integration_branch` est retirée** : `epic_delivery` la remplace (tableau ci-dessous) ;
+- **clé d’en-tête inconnue** : elle [rend la spec illisible](./configuration#en-tete-de-spec-md), chantier clos compris, clés personnelles comprises. `tdd` et `supervision`, retirées en [0.59](#mise-a-jour-vers-0-59), en font partie ;
+- **EPIC livré d’un bloc** : la base de ses enfants est le `branch:` de l’EPIC, et non plus un nom calculé d’après son dossier. Un EPIC ouvert dont ce champ est vide se rattache par `/atelier:use <ID>` ;
+- **[branches protégées](./configuration#branches-protegees)** : plus aucun nouveau chantier ne se rattache à l’une d’elles et atelier n’y pousse jamais. Un chantier ouvert sur `dev` avant `branchBase: "dev"` se [déplace](./limites#la-branche-de-base) ;
+- **revue** : seule la fusion de la base du chantier la laisse à jour. La fusion de la branche par défaut, quand elle n’est pas la base, compte comme du code du chantier ;
+- **codes JSON** : les scripts qui lisent ces sorties sont à adapter.
+
+| En-tête d’un `EPIC` avant | À partir de 0.61 |
+|---|---|
+| `integration_branch: yes` | `epic_delivery: whole` |
+| `integration_branch: no` ou vide | `epic_delivery: by_lot`, ou la ligne retirée |
+
+::: warning
+`integration_branch: yes` se remplace à la main par `epic_delivery: whole` et ne se retire jamais seule : l’EPIC passerait en `by_lot` et ses enfants changeraient de base.
+:::
+
+| Sortie | Avant | À partir de 0.61 |
+|---|---|---|
+| `schemaVersion` de `atelier overview --json` | 6 | 7 |
+| `delivered` et `awaitingDelivery` de `overview --json`, dans un projet | jugés dans la branche par défaut | jugés dans la branche où le chantier est livré |
+| `delivery.cause` de `overview --json`, en compagnon | sans `base-not-found` | `base-not-found` ajoutée |
+| `unreadable.key` de `overview --json`, `list --json` et `workItem.unreadable` de `status --json` | `language` ou `slice` | toute clé d’en-tête, `epic_delivery` comprise |
+| `problems.warnings` de `overview --json`, `warnings` de `list --problems --json` | sans code pour une base d’EPIC | `epic-base-unavailable` ajouté |
+| raison d’un avertissement `base-fallback` (`list --ready --json`, `overview --json`) | dont `epic-directory-not-found` | ce code disparaît |
+| `schemaVersion` de `atelier branches --json` | 1 | 2 |
+| `reason` de `atelier branches --json` | `default-branch` | `protected-branch` ; `base-not-found` ajouté |
+| `referenceBranch` de `atelier branches --json` et, dans un projet, de `overview --json` | branche par défaut | base du projet |
+| `atelier base --json` | champ `defaultBranch` | champ retiré ; [motifs](./configuration#base-indisponible) ajoutés dans `base.error.reason` ; option `--branch-base` |
+| `error.reason` de `atelier new-tests --json` | motifs de la branche d’intégration | aussi `base-invalid`, `base-missing`, `spec-unreadable`, `ambiguous`, `epic-branch-empty` |
+| `from` d’une fusion, `atelier review-measures --json` | `default-branch` | `base-branch` ; la commande exige `.claude/atelier.json` |
+| `push.reason` de `atelier remote --json` | `default-branch` | `protected-branch` |
+| `atelier remote --json` | sans `project.protected` | `project.protected` ajouté |
+| `baseBranch` de `atelier status --json` | branche d’intégration, sinon branche par défaut | base du chantier, quelle que soit la règle qui la donne |
+
+### Section « Process »
+
+L’autorisation de pousser la branche d’un chantier exclut désormais toute branche protégée. Dans chaque projet, relancer `/atelier:init`, puis retirer à la main l’ancienne ligne restée à côté de la nouvelle.
+
+### Conversion des specs
+
+Toutes les specs de chaque projet sont concernées, closes, [compagnons](../projet/compagnon) et autres branches compris.
+
+1. Après la mise à jour, lancer `git fetch` dans le dépôt des chantiers, puis `atelier list --all` : les specs à convertir y sont « illisibles ».
+2. **Brouillon** : corriger l’en-tête.
+3. **Chantier signé ou clos** : ajouter une entrée datée dans « Amendements » (`## Amendments` dans une spec en anglais), puis corriger l’en-tête. Comme tout amendement, la correction demande l’accord de l’utilisateur avant le commit et périme une revue enregistrée.
+
+Par `/atelier:amend`, l’agent retire seulement une clé inconnue. Un renommage, dont `integration_branch` vers `epic_delivery`, revient à l’utilisateur, à la main. Pour de nombreuses specs, un script ponctuel, non commité, peut faire la conversion : relire le diff complet avant le commit.
+
+```markdown
+## Amendements
+- AAAA-MM-JJ : mise au format 0.61. `tdd: yes` et `supervision: light` retirés de l’en-tête, clés inconnues.
+- AAAA-MM-JJ : mise au format 0.61. `integration_branch: yes` remplacé par `epic_delivery: whole`.
+```
+
+### Branches ouvertes avant la mise à jour
+
+Avant de reprendre une telle branche, y fusionner d’abord la branche par défaut, qui apporte les specs converties. Avec `origin` et `main` :
+
+```bash
+git fetch origin
+git merge origin/main
+```
+
 ## Mise à jour vers 0.60
 
 Les tranches du plan changent de [forme](../cycle/conception#la-forme-dans-plan-md), et le plan peut régler le [modèle et l’effort](../cycle/conception#modele-et-effort-dans-le-plan) des sous-agents. L’ancienne forme n’est ni lue ni convertie. Rupture :
@@ -81,7 +148,7 @@ La spec ne porte plus aucun réglage de conduite : le TDD et la [supervision](..
 
 Dans la section « Process » du `CLAUDE.md` de chaque projet, remplacer la ligne « Pas de modification de code tant que… » par celle de `atelier template process` : elle exige désormais aussi un plan accepté.
 
-Un chantier clos n’est pas contrôlé : il n’y a rien à y corriger. Les autres chantiers sont à reprendre sur leur branche, [compagnons](../projet/compagnon) compris.
+En 0.59, un chantier clos n’est pas contrôlé ; la [0.61](#mise-a-jour-vers-0-61) change cela. Les autres chantiers sont à reprendre sur leur branche, [compagnons](../projet/compagnon) compris.
 
 **Brouillon** : retirer les deux clés de l’en-tête.
 

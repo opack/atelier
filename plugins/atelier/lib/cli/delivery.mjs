@@ -219,7 +219,7 @@ function lotsToSimulate(read, graph, tip, based) {
 }
 
 // Fills `proofs` with the answer of git for every work item of `pending` ([{ id, commit }]), in a number
-// of git processes that does not grow with them (ADR 0077), the requests of absent commits being bounded.
+// of git processes that does not grow with them (ADR 0083), the requests of absent commits being bounded.
 // Called once for each ref, with the work items for which it is the branch where it is delivered.
 function seekProofs(run, referenceRef, pending, proofs, fetchAbsent) {
   const read = readerOf(run)

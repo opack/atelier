@@ -1,4 +1,4 @@
-// `atelier remote --json` (ADR 0028, 0026): what the skills read instead of asking git themselves.
+// `atelier remote --json` (ADR 0081, 0026): what the skills read instead of asking git themselves.
 
 import { pushPlan } from '../remote.mjs'
 import { repositoryKeys } from './companion-roots.mjs'

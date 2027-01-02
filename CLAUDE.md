@@ -38,6 +38,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - CI :
   - `.github/workflows/tests.yml` lance `npm test` sous Linux et Windows, à chaque PR vers `main` ou `epic/**` et à chaque push sur `main`
   - le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`)
+  - les filtres de branches du workflow (`main`, `epic/**`) sont à adapter aux bases déclarées (`branchBase`, `branch_base`) et à la branche d'un EPIC livré d'un bloc
   - sur les PR, il lance aussi `atelier check-merge`, qui refuse le code d'un chantier pas encore clos
   - `npm run build` dans `site/` contrôle le site construit
 - Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
@@ -87,4 +88,4 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Décision prise en cours de chantier : une entrée datée dans `decisions.md`.
 - Décision de portée projet : un ADR proposé (dossier `adr/` du chantier, ligne `- Portée : projet, ADR NNNN` dans `decisions.md`), accepté par l'utilisateur via `/atelier:adr` (il passe alors dans `docs/adr/`) ; respecter les ADR en vigueur (`atelier adr list`).
 - Sujet qui couvre plusieurs livrables : un EPIC d'abord (`/atelier:new`), puis des chantiers rattachés par `rel_parent` ; les autres liens se déclarent dans l'en-tête de la spec (`rel_depends_on`, `rel_origin`, `rel_replaces`).
-- Autorisation permanente, sessions cloud comprises, sauf en mode compagnon : pousser la branche d'un chantier (celle que déclare le `branch:` de sa spec) sans demander. Elle ne vaut ni pour la branche par défaut, ni pour un push forcé, ni pour la suppression d'une branche distante.
+- Autorisation permanente, sessions cloud comprises, sauf en mode compagnon : pousser la branche d'un chantier (celle que déclare le `branch:` de sa spec) sans demander. Elle ne vaut ni pour une branche protégée (branche par défaut ou base déclarée), ni pour un push forcé, ni pour la suppression d'une branche distante.

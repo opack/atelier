@@ -77,7 +77,7 @@ export function unattachedWorkItems(headers) {
 
 // The fork of the active work item: { branch } when the `branch:` of the current tree names a branch other than
 // the current one, else null (empty `branch:`, EPIC without integration branch, detached HEAD, closed work item (done, abandoned)). `header` is the
-// header data of the work item in the current tree. Only the current tree is read (ADR 0050).
+// header data of the work item in the current tree. Only the current tree is read (ADR 0084).
 export function forkOf({ branch, header }) {
   const declared = header?.branch
   if (!declared || typeof declared !== 'string' || !isOnBranch(branch) || declared === branch) return null

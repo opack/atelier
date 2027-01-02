@@ -247,7 +247,7 @@ function reachRegistry(root, { remote, remotes }, task) {
   }
 }
 
-// Reserves the next number of `type` on the remote of the default branch (ADR 0028), whatever the current branch,
+// Reserves the next number of `type` on the remote of the default branch (ADR 0081), whatever the current branch,
 // after the catch-up of the pending numbers.
 // → { id, reserved, reason, message, caughtUp, collisions, belowCounter, created, problem, noteProblem,
 // removeProblem }.

@@ -1,5 +1,5 @@
 // The rules of the remotes, pure functions with no access to the disk or git: the remote and the default branch
-// (ADR 0028), the environment of a git command that reaches a remote without prompting, and the credentials masked
+// (ADR 0081), the environment of a git command that reaches a remote without prompting, and the credentials masked
 // in an address. Every command, skill or agent that needs a remote goes through these rules; the reads of git are in
 // cli/remote.mjs, and those of the environment of a remote command (`remoteEnv`) in cli/common.mjs.
 

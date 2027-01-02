@@ -76,7 +76,7 @@ function readWorkItems(projectRoot, config, { index, refs }, reference, current)
 }
 
 // Proofs of the branches `judged`, all delivered in `deliveryBranch`: { deliveries, upstreamDeliveries }, Maps
-// name → delivery of the branch, and of its remote branch when it may prove it (ADR 0029).
+// name → delivery of the branch, and of its remote branch when it may prove it (ADR 0082).
 function proofsIn(projectRoot, config, deliveryBranch, judged) {
   const commits = mergeCommits(projectRoot, config, deliveryBranch, [...new Set(judged.map(({ candidates }) => candidates[0]))])
   const mergeCommitOf = ({ candidates }) => commits.get(candidates[0]) ?? null
@@ -110,7 +110,7 @@ function readResult(projectRoot, config, reference, current) {
   const locals = parseLocalBranches(gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(upstream:short)%00%(upstream:track)%00%(upstream)', 'refs/heads']))
   const worktrees = parseWorktrees(gitRaw(projectRoot, ['worktree', 'list', '--porcelain', '-z']))
   const contained = gitRaw(projectRoot, ['for-each-ref', `--merged=${reference}`, '--format=%(refname)', 'refs/heads']).split('\n').filter(Boolean).map(shortRefName)
-  // The remote of the reference branch is that of the rule (ADR 0028), when the reference is a remote ref.
+  // The remote of the reference branch is that of the rule (ADR 0081), when the reference is a remote ref.
   const remote = gitObjectExists(projectRoot, `refs/remotes/${reference}^{commit}`) ? defaultBranchRemote(projectRoot).remote : null
   const context = {
     reference,

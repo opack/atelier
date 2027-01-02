@@ -35,6 +35,7 @@ export const FIXED_NAMES = Object.freeze({
 export const DEFAULT_CONFIG = {
   workItemsDir: FIXED_NAMES.workItemsDir,
   adrDir: FIXED_NAMES.adrDir,
+  branchBase: undefined, // base branch of the project, without the remote; unset: the default branch of git
   checks: [],
   checkTimeoutSeconds: 300,
   // The most passes a reviewer makes over one scope before the agent stops relaunching it by itself (FEAT-150).

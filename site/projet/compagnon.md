@@ -126,10 +126,10 @@ Aucun geste de plus que dans un projet atelier n’est nécessaire : clore, cré
 
 ### La preuve par git
 
-Le code d’un chantier est livré quand fusionner son commit revu (`reviewed_commit`) dans la branche de référence n’y changerait rien. Cette branche est la [branche par défaut](../reference/limites#le-remote-et-la-branche-par-defaut) du projet. La fusion est simulée : ni branche, ni index, ni fichier du client n’est touché.
+Le code d’un chantier est livré quand fusionner son commit revu (`reviewed_commit`) dans sa branche de livraison n’y changerait rien. Cette branche est la [base du chantier](../fondations/chantier#la-base-d-un-chantier), lue dans le dépôt du projet ; pour l’enfant d’un EPIC livré d’un bloc, c’est celle où l’EPIC est livré. Un `branchBase` de la configuration désigne une branche du dépôt du projet, jamais du compagnon. La fusion est simulée : ni branche, ni index, ni fichier du client n’est touché.
 
 - La preuve compare le contenu, pas l’historique : elle vaut après une fusion simple, un squash ou un rebase, quels que soient le nom de la branche et le message.
-- Elle s’applique aussi aux états passés de la branche de référence, depuis le départ du chantier : un code livré puis retouché ou annulé par le client reste livré.
+- Elle s’applique aussi aux états passés de la branche de livraison, depuis le départ du chantier : un code livré puis retouché ou annulé par le client reste livré.
 - Elle exige tout le code revu : une fusion partielle, ou faite avant la fin du chantier, ne le livre pas.
 - Le code ajouté après la clôture n’y entre pas : un complément à suivre passe par un nouveau chantier (`rel_origin`).
 
@@ -139,7 +139,9 @@ Le code d’un chantier est livré quand fusionner son commit revu (`reviewed_co
 |---|---|---|
 | Fusionner n’ajouterait rien | Livré | livraison à enregistrer |
 | Fusionner changerait quelque chose, ou serait en conflit | Clos | livraison non prouvée |
-| Pas de réponse : commit revu introuvable, branche de référence inconnue, historique incomplet, délai dépassé, échec de git | Clos | livraison non vérifiable, avec la cause |
+| Pas de réponse : commit revu introuvable, branche de livraison introuvable ou inconnue, historique incomplet, délai dépassé, échec de git | Clos | livraison non vérifiable, avec la cause |
+
+Quand la branche de livraison est introuvable, la preuve ne se cherche dans aucune autre : le chantier reste en attente de livraison jusqu’à ce qu’elle soit prouvée ou [enregistrée](#enregistrer-une-livraison), même si une branche de version a été supprimée.
 
 « Non prouvée » ne veut pas dire « pas livré » : voir les [limites de la livraison](../reference/limites#la-livraison-en-compagnon).
 
@@ -169,7 +171,7 @@ atelier ne déplace pas un compagnon existant à la place de l’utilisateur. Po
 - **`.claude/settings.local.json` avec BOM.** Il est refusé comme du JSON invalide, et `init` n’y écrit rien : retirer le BOM.
 - **Session cloud.** Le scope utilisateur et le registre ne survivent pas à un conteneur neuf : le compagnon n’est pas retrouvé en session Claude Code cloud.
 - **Branche partagée avec l’équipe du client.** Dans un compagnon, `atelier check-commits` part du point où la branche du projet quitte sa base : sur une branche que l’équipe du client alimente aussi, il vérifie leurs commits en plus de ceux de l’utilisateur. Le partage du compagnon lui-même avec l’équipe n’est pas prévu.
-- **Un EPIC à branche d’intégration.** Sa branche `epic/<ID>-<slug>` est nommée par atelier et laisserait l’identifiant chez le client ; rien ne la refuse. Le suivi (nommer la branche selon `branchFormat`, la retrouver par le `branch:` de l’EPIC) est à traiter avant d’ouvrir un tel EPIC chez un client. Un EPIC sans branche d’intégration fonctionne.
+- **Un EPIC à branche d’intégration.** `/atelier:plan` propose pour sa branche `epic/<ID>-<slug>`, qui laisserait l’identifiant chez le client ; rien ne la refuse. Un autre nom est admis, seul le `branch:` de l’EPIC comptant : le choisir selon les usages du client. Un EPIC sans branche d’intégration fonctionne.
 - **Azure DevOps et Bitbucket Server.** Leurs adresses https et ssh ne se rapprochent pas (le chemin n’est pas le même) : enregistrer les deux, par alias.
 - **Plusieurs machines.** Le compagnon n’est jamais tiré : deux copies divergeraient.
 - **Tranche « Livrable : sans code ».** Dans un compagnon, cette déclaration du plan est ignorée : les documents du chantier vivent dans le compagnon, `atelier set-reviewed` refuse comme « tranche vide » toute tranche sans commit de code dans le projet.

@@ -1,4 +1,4 @@
-// `atelier move` (ADR 0050): the current branch becomes the official branch of a work item. Pure functions: the
+// `atelier move` (ADR 0084): the current branch becomes the official branch of a work item. Pure functions: the
 // facts of git come in as data (see lib/cli/pointer-move.mjs).
 
 import { VOCABULARY } from './vocabulary.mjs'
