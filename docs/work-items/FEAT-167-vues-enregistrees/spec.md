@@ -9,6 +9,7 @@ signed_by:
 signed_at:
 rel_parent: EPIC-73
 rel_depends_on: FEAT-165
+spec_reviewed_at: 2027-01-02
 ---
 
 # FEAT-167 Vues enregistrées dans la vue d'ensemble
