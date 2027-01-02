@@ -3,8 +3,6 @@ id: FEAT-145
 type: FEAT
 title: Documents de chantier courts
 status: done
-tdd: yes
-supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-145-documents-courts
 created_at: 2026-12-25
 signed_by: Opack
@@ -127,3 +125,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

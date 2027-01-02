@@ -3,8 +3,6 @@ id: FEAT-82
 type: FEAT
 title: Supervision minimal
 status: done
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-82-supervision-minimal
 created_at: 2026-12-06
 signed_by: Opack
@@ -161,3 +159,4 @@ Dépôts git de fixture : chantier à plusieurs tranches avec réouverture par l
 - 2026-12-23 : tests regelés : c702fc9
 - 2026-12-23 : tests rouverts (gel quitté : c702fc9) (Claude) : RD5 : ajouter un test pour trois règles de lecture des preuves (nom cité hors d’une déclaration, nom en double sans « non rattaché », commentaire non refermé au plan ; AC-5, AC-6), sans modifier d’assertion
 - 2026-12-23 : tests regelés : 36e410f
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

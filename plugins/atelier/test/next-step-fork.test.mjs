@@ -180,7 +180,7 @@ describe('fork shown by atelier status', () => {
     const directory = makeRepository('main')
     branchWith(directory, 'epic/EPIC-5-x', [
       { id: 'EPIC-5', files: epicPlan },
-      { id: 'EPIC-6', files: epicPlan, relations: { integration_branch: 'yes' } },
+      { id: 'EPIC-6', files: epicPlan, relations: { epic_delivery: 'whole' } },
     ])
     git(directory, 'switch', '-q', '-c', 'feat/other')
 

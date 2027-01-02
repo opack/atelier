@@ -3,8 +3,6 @@ id: FIX-116
 type: FIX
 title: /atelier:new crée toujours la branche du chantier, sauf demande explicite de rester
 status: done
-tdd: no
-supervision: full
 branch: fix/FIX-116-travailler-branche-chantier
 created_at: 2026-12-11
 source:
@@ -102,3 +100,4 @@ Contournement en attendant : écrire « sur une nouvelle branche » dans la dema
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

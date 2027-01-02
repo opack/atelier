@@ -84,7 +84,7 @@ L’autopilot s’arrête en disant pourquoi et quelle commande l’utilisateur 
 |---|---|---|
 | `reserved-command` | la prochaine commande est réservée à l’utilisateur | `/atelier:sign`, `/atelier:close` |
 | `adr-to-accept` | la prochaine commande est `/atelier:close` et un ADR du chantier est encore proposé | `/atelier:adr NNNN` |
-| `unreadable` | l’en-tête de la spec porte une valeur inconnue (`language`, `slice`), ou le [plan est illisible](../reference/configuration#plan-illisible) | corriger la spec ou le plan à la main |
+| `unreadable` | l’en-tête de la spec porte une clé inconnue ou une valeur inconnue (`language`, `slice`, `epic_delivery`), ou le [plan est illisible](../reference/configuration#plan-illisible) | corriger la spec ou le plan à la main |
 | `no-spec` | le chantier désigné n’a pas de spec | `/atelier:new` |
 | `epic` | un EPIC : l’autopilot ne mène que les chantiers, un par un | un chantier enfant |
 | `not-installed`, `companion` | projet non installé, compagnon inutilisable | `/atelier:init` |

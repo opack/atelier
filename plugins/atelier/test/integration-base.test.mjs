@@ -9,11 +9,11 @@ import { atelierWithEnv } from './helpers-companion.mjs'
 //   atelier base --json --parent <ID>    a work item to open under <ID> (new §3)
 //   atelier base --json --no-parent      a work item to open without a parent (new §3)
 // Contract:
-//   { parent, epic, warning, base, mergeBase, defaultBranch, epics }
+//   { parent, epic, warning, base, mergeBase, epics }
 // `parent`: the parent considered (rel_parent of the active work item, <ID>, or null); `epic`: the EPIC
 // whose integration branch is the base, null when it is the default branch; `warning`: the fallback
 // warning (parent not found, cycle), or null.
-// `base` and `defaultBranch`: { branch, remote, ref, error }, where `branch` is the short name of the
+// `base`: { branch, remote, ref, error }, where `branch` is the short name of the
 // branch, `remote` the remote of the rule for it, `ref` the reference to fetch from, start from, merge
 // or compare with (short name: `upstream/main`, `epic/EPIC-1-x`…), null with `error` { reason, message },
 // reason among missing, diverged, remote-unchosen, default-branch-unknown.
@@ -66,13 +66,21 @@ const byId = (epics) => [...epics].sort((a, b) => a.id.localeCompare(b.id))
 // CHILD_BRANCH started from the integration branch, pointed to.
 function childOfIntegration(directory) {
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
   commitAll(directory, 'docs(work-items): [EPIC-1] spec')
   git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
   writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
   commitAll(directory, 'docs(work-items): [FEAT-2] spec')
   pointTo(directory, 'FEAT-2')
 }
+
+describe('atelier base --json: the fields of the result', () => {
+  // A skill merges and compares with the branch it reads here: no other branch may pass for the base.
+  it('la base est la seule branche rendue à côté de celles des EPIC ouverts [FEAT-152 AC-30]', () => {
+    const fields = Object.keys(baseOf(makeRepository('main'), '--no-parent'))
+    assert.deepEqual(fields.sort(), ['base', 'epic', 'epics', 'mergeBase', 'parent', 'warning'])
+  })
+})
 
 describe('atelier base --json: the base of the active work item', () => {
   it('sans parent, sans origin : la branche par défaut lue sur l’unique remote, sa ref distante et la base de fusion avec HEAD [TEC-96 AC-2]', () => {
@@ -90,9 +98,7 @@ describe('atelier base --json: the base of the active work item', () => {
     assert.equal(result.parent, null)
     assert.equal(result.epic, null)
     assert.equal(result.warning, null)
-    const expected = { branch: 'main', remote: 'upstream', ref: 'upstream/main', error: null }
-    assert.deepEqual(result.base, expected)
-    assert.deepEqual(result.defaultBranch, expected)
+    assert.deepEqual(result.base, { branch: 'main', remote: 'upstream', ref: 'upstream/main', error: null })
     assert.equal(result.mergeBase, mergeBaseOf(directory, 'upstream/main'))
     assert.deepEqual(result.epics, [])
   })
@@ -117,7 +123,6 @@ describe('atelier base --json: the base of the active work item', () => {
     assert.equal(result.epic, 'EPIC-1')
     assert.deepEqual(result.base, { branch: EPIC_BRANCH, remote: 'fork', ref: `fork/${EPIC_BRANCH}`, error: null })
     assert.equal(result.mergeBase, mergeBaseOf(directory, `fork/${EPIC_BRANCH}`))
-    assert.deepEqual(result.defaultBranch, { branch: 'main', remote: 'origin', ref: 'origin/main', error: null })
   })
 
   it('branche d’intégration locale en avance sur sa distante : la locale [TEC-96 AC-2]', () => {
@@ -168,14 +173,12 @@ describe('atelier base --json: the base of the active work item', () => {
     pointTo(directory, 'FEAT-3')
 
     const result = baseOf(directory)
-    for (const branch of [result.base, result.defaultBranch]) {
-      assert.equal(branch.remote, null)
-      assert.equal(branch.ref, null)
-      assert.equal(branch.error.reason, 'default-branch-unknown')
-      assert.match(branch.error.message, /alpha/)
-      assert.match(branch.error.message, /beta/)
-      assert.match(branch.error.message, /git remote rename/)
-    }
+    assert.equal(result.base.remote, null)
+    assert.equal(result.base.ref, null)
+    assert.equal(result.base.error.reason, 'default-branch-unknown')
+    assert.match(result.base.error.message, /alpha/)
+    assert.match(result.base.error.message, /beta/)
+    assert.match(result.base.error.message, /git remote rename/)
     assert.equal(result.mergeBase, null)
   })
 
@@ -226,17 +229,17 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     const directory = makeRepository('main')
     addRemote(directory, 'origin')
     // EPIC-3 is signed on main but done on its integration branch: closed. EPIC-5 has no integration branch.
-    writeWorkItem(directory, { id: 'EPIC-3', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-3', relations: { epic_delivery: 'whole', branch: 'epic/EPIC-3-x' } })
     writeWorkItem(directory, { id: 'EPIC-5' })
     commitAll(directory)
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', 'epic/EPIC-3-x')
-    writeWorkItem(directory, { id: 'EPIC-3', status: 'done', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-3', status: 'done', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-3] done')
     git(directory, 'switch', '-q', 'main')
     // EPIC-1: open, its integration branch only on the remote (not named after a local branch).
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', EPIC_BRANCH)
     git(directory, 'switch', '-q', 'main')
@@ -253,7 +256,7 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     push(directory, 'origin', 'main')
     // EPIC-1: local and origin diverged.
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', EPIC_BRANCH)
     pushAhead(directory, 'origin', EPIC_BRANCH, EPIC_BRANCH)
@@ -261,7 +264,7 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     git(directory, 'switch', '-q', 'main')
     // EPIC-7: only on fork, while the rule reads it on origin (no local branch, so no tracking).
     git(directory, 'switch', '-q', '-c', 'epic/EPIC-7-x')
-    writeWorkItem(directory, { id: 'EPIC-7', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-7', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-7] spec')
     push(directory, 'fork', 'epic/EPIC-7-x')
     git(directory, 'switch', '-q', 'main')
@@ -281,7 +284,7 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     addRemote(directory, 'origin')
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'push', '-q', '-u', 'origin', EPIC_BRANCH)
     pointTo(directory, 'EPIC-1')
@@ -302,16 +305,14 @@ describe('atelier base --json: bases without a remote, missing or without a merg
     pointTo(directory, 'FEAT-3')
 
     const result = baseOf(directory)
-    const expected = { branch: 'main', remote: null, ref: 'main', error: null }
-    assert.deepEqual(result.base, expected)
-    assert.deepEqual(result.defaultBranch, expected)
+    assert.deepEqual(result.base, { branch: 'main', remote: null, ref: 'main', error: null })
     assert.equal(result.mergeBase, mergeBaseOf(directory, 'main'))
   })
 
   it('enfant d’un EPIC dont la branche d’intégration n’existe ni en local ni sur son remote : pas de ref, l’erreur missing, pas de base de fusion [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
     addRemote(directory, 'origin')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
@@ -332,15 +333,15 @@ describe('atelier base --json: bases without a remote, missing or without a merg
     const chosen = makeRepository('main')
     addRemote(chosen, 'origin')
     git(chosen, 'switch', '-q', '-c', 'feat/FEAT-3-x')
-    const { defaultBranch } = baseOf(chosen, '--no-parent')
-    assert.equal(defaultBranch.error.reason, 'default-branch-unknown')
-    assert.ok(defaultBranch.error.message.includes('git fetch origin'), defaultBranch.error.message)
-    assert.ok(defaultBranch.error.message.includes('git remote set-head origin --auto'), defaultBranch.error.message)
+    const { base } = baseOf(chosen, '--no-parent')
+    assert.equal(base.error.reason, 'default-branch-unknown')
+    assert.ok(base.error.message.includes('git fetch origin'), base.error.message)
+    assert.ok(base.error.message.includes('git remote set-head origin --auto'), base.error.message)
 
     const unchosen = makeRepository('main')
     addRemote(unchosen, 'alpha')
     addRemote(unchosen, 'beta')
-    const other = baseOf(unchosen, '--no-parent').defaultBranch
+    const other = baseOf(unchosen, '--no-parent').base
     assert.equal(other.error.reason, 'default-branch-unknown')
     assert.doesNotMatch(other.error.message, /git fetch|set-head/)
   })
@@ -352,11 +353,11 @@ describe('atelier base --json: the version of an EPIC read on the current branch
     addRemote(directory, 'origin')
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'push', '-q', '-u', 'origin', EPIC_BRANCH)
     // The local integration branch, current, is ahead of origin: it is the ref of the rule, and EPIC-1 is done there.
-    writeWorkItem(directory, { id: 'EPIC-1', status: 'done', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', status: 'done', relations: { epic_delivery: 'whole' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] done')
 
     assert.deepEqual(baseOf(directory, '--no-parent').epics, [])
@@ -367,7 +368,7 @@ describe('atelier base --json: the version of an EPIC kept on its integration br
   it('l’option déclarée sur main mais retirée dans la version retenue de sa branche d’intégration : l’EPIC n’est pas listé [TEC-96 AC-3]', () => {
     const directory = makeRepository('main')
     addRemote(directory, 'origin')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)

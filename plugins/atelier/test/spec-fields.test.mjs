@@ -3,13 +3,13 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { INTEGRATION_FIELD } from '../lib/integration.mjs'
+import { BRANCH_BASE_FIELD, EPIC_DELIVERY_FIELD } from '../lib/integration.mjs'
 import { RELATION_FIELDS } from '../lib/relations.mjs'
 import { COMMAND_SPEC_FIELDS } from '../lib/spec-fields.mjs'
 import { checkSpec } from '../lib/spec.mjs'
 import { assertLine, atelierOk, atelierRun, makeWorkItemsRepository, mjsFiles, specData, specFileText, specText, workItemDirectoryOf } from './helpers.mjs'
 
-// The keys of a spec header: atelier knows a closed list of them and reports any other in a work item still open.
+// The keys of a spec header: atelier knows a closed list of them and reports any other, in a closed work item too.
 
 const UPDATES_PAGE = /https:\/\/opack\.github\.io\/atelier\/(reference\/mises-a-jour)(?=[\s).,;]|$)/
 
@@ -59,18 +59,13 @@ describe('header keys atelier does not know', () => {
     }
   })
 
-  it('status signale la clé dans un brouillon comme dans un chantier signé, en texte comme en --json ; ni status ni check-spec dans un chantier clos [FEAT-147 AC-14]', () => {
-    for (const [id, status] of [['TEC-40', 'draft'], ['TEC-40', 'signed'], ['EPIC-40', 'signed']]) {
+  it('status signale la clé quel que soit le statut du chantier, clos compris, en texte comme en --json ; check-spec aussi [FEAT-152 AC-23]', () => {
+    for (const [id, status] of [['TEC-40', 'draft'], ['TEC-40', 'signed'], ['EPIC-40', 'signed'], ['TEC-40', 'done'], ['TEC-40', 'abandoned']]) {
       const directory = repositoryOf(id, { status, header: { tdd: 'no' } })
       assertLine(atelierOk(directory, 'status'), [/« tdd »/, UPDATES_PAGE], `${id} ${status}`)
       const { specProblems } = JSON.parse(atelierOk(directory, 'status', '--json')).workItem
       assert.equal(reportsUnknown(specProblems).length, 1, `${id} ${status}\n${specProblems.join('\n')}`)
-    }
-    for (const status of ['done', 'abandoned']) {
-      const directory = repositoryOf('TEC-40', { status, header: { tdd: 'no' } })
-      for (const output of [checkSpecOf(directory, 'TEC-40').output, atelierOk(directory, 'status'), atelierOk(directory, 'status', '--json')]) {
-        assert.doesNotMatch(output, UPDATES_PAGE, status)
-      }
+      assertLine(checkSpecOf(directory, id).output, [/« tdd »/, UPDATES_PAGE], `check-spec, ${id} ${status}`)
     }
   })
 
@@ -88,7 +83,7 @@ describe('header keys atelier knows', () => {
     const libDirectory = fileURLToPath(new URL('../lib/', import.meta.url))
     const read = mjsFiles(libDirectory).flatMap((path) => [...readFileSync(path, 'utf8').matchAll(/\bdata\??\.([a-z_]+)/g)].map(([, key]) => key))
     assert.ok(read.includes('slice_base') && read.includes('created_at'), 'la lecture des modules ne trouve plus les clés')
-    const keys = new Set([...read, ...COMMAND_SPEC_FIELDS, ...Object.values(RELATION_FIELDS), INTEGRATION_FIELD, 'language', 'source', 'notion'])
+    const keys = new Set([...read, ...COMMAND_SPEC_FIELDS, ...Object.values(RELATION_FIELDS), EPIC_DELIVERY_FIELD, BRANCH_BASE_FIELD, 'language', 'source', 'notion'])
     assert.deepEqual(unknownAmong(['colour']), ['colour'])
     assert.deepEqual(unknownAmong([...keys]), [])
   })

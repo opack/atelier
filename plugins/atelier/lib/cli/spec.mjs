@@ -2,15 +2,17 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, parseFrontMatter, setFrontMatterValues, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
-import { appendAmendmentEntry, checkSpecInHeaderLanguage } from '../spec.mjs'
+import { appendAmendmentEntry, branchBaseProblems, checkSpecInHeaderLanguage } from '../spec.mjs'
+import { headerDeclaredBase } from '../integration.mjs'
 import { workItemVocabulary } from '../language.mjs'
 import { requireReadableSpec, shownDocumentFile } from './language.mjs'
 import { findProjectRoot, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { baseProblemOf } from './integration.mjs'
 import { lotWarningFor } from './epic-lots.mjs'
 import { citedFollowUps, readWorkItemIndex } from './relations.mjs'
 import { requireUserName } from './user.mjs'
@@ -35,18 +37,22 @@ export function appendAmendment(specPath, entry) {
   writeFileSync(specPath, appendAmendmentEntry(text, entry, workItemVocabulary(parseFrontMatter(text).data)))
 }
 
-// Spec problems, relations included when atelier is installed: { problems, notes }.
+// Spec problems, relations and declared base included when atelier is installed: { problems, notes }.
 function specProblems(projectRoot, config, text, tree = null) {
   const problems = checkSpecInHeaderLanguage(text)
   const { data } = parseFrontMatter(text)
-  if (!hasRelations(data)) {
+  const declared = headerDeclaredBase(data)
+  if (!hasRelations(data) && !declared) {
     return { problems, notes: [] }
   }
   if (!config) {
-    return { problems, notes: ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] }
+    const notes = hasRelations(data) ? ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] : []
+    return { problems, notes }
   }
   const { index } = tree ?? readTree(projectRoot, config)
-  return { problems: [...problems, ...relationProblems(data, index, citedFollowUps(index, data))], notes: [] }
+  const relationGaps = relationProblems(data, index, citedFollowUps(index, data))
+  const baseGaps = branchBaseProblems(data, index, baseProblemOf(projectRoot, config, { declared }))
+  return { problems: [...problems, ...relationGaps, ...baseGaps], notes: [] }
 }
 
 // The current branch and the index of the work items, read once.

@@ -62,7 +62,7 @@ function epicPlansWorld() {
   writeChild(directory, 'FEAT-1', 'EPIC-7')
   writeChild(directory, 'FEAT-2', 'EPIC-8')
   writeEpic(directory, 'EPIC-9', planWithoutColumn)
-  writeEpic(directory, 'EPIC-10', epicPlan([row(1, 'FEAT-12')]), { integration_branch: 'yes' })
+  writeEpic(directory, 'EPIC-10', epicPlan([row(1, 'FEAT-12')]), { epic_delivery: 'whole' })
   writeEpic(directory, 'EPIC-13', INVALID_PLAN)
   commitAll(directory)
   onBranch(directory, 'feat/FEAT-4-x', 'main', () => writeChild(directory, 'FEAT-4', 'EPIC-7'))
@@ -72,7 +72,7 @@ function epicPlansWorld() {
   })
   onBranch(directory, 'epic/EPIC-7-x', 'main', () => writeEpic(directory, 'EPIC-7', planWithoutColumn))
   onBranch(directory, 'epic/EPIC-9-x', 'main', () => writeEpic(directory, 'EPIC-9', epicPlan([row(1, 'FEAT-99')])))
-  onBranch(directory, 'epic/EPIC-10-x', 'main', () => writeEpic(directory, 'EPIC-10', epicPlan([row(1, 'FEAT-11')]), { integration_branch: 'yes' }))
+  onBranch(directory, 'epic/EPIC-10-x', 'main', () => writeEpic(directory, 'EPIC-10', epicPlan([row(1, 'FEAT-11')]), { epic_delivery: 'whole' }))
   onBranch(directory, 'feat/FEAT-11-x', 'main', () => writeChild(directory, 'FEAT-11', 'EPIC-10'))
   pushToOrigin(directory)
   return directory
@@ -113,7 +113,7 @@ describe('atelier list --problems: EPIC plans and children', () => {
     const entries = problemsOf(directory).epicPlans.filter((entry) => entry.epic === 'EPIC-10')
     assert.deepEqual(entries, [])
     git(directory, 'switch', '-q', 'epic/EPIC-10-x')
-    writeEpic(directory, 'EPIC-10', epicPlan([row(1, '')]), { integration_branch: 'yes' })
+    writeEpic(directory, 'EPIC-10', epicPlan([row(1, '')]), { epic_delivery: 'whole' })
     commitAll(directory)
     git(directory, 'switch', '-q', 'main')
     assert.deepEqual(problemsOf(directory).epicPlans.filter((entry) => entry.epic === 'EPIC-10'), [

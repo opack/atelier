@@ -6,6 +6,7 @@ import { nextStep } from '../lib/next-step.mjs'
 import { reviewCodeFiles } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
 import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview, pointTo } from './helpers.mjs'
+import { repositoryWithBases, startWork } from './helpers-base.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, seed, writeRegistry } from './helpers-companion.mjs'
 
 describe('close decision', () => {
@@ -228,5 +229,50 @@ describe('close-check : aucune trace de relecture exigée', () => {
       assert.equal(data[field], undefined, `${field} absent`)
     }
     atelierOk(directory, 'close-check')
+  })
+})
+
+describe('close-check et set-status done : base indisponible', () => {
+  // The work item `id` of a project based on dev: code committed and reviewed, then dev, which has moved on, merged
+  // into its branch and dropped from the clone.
+  function reviewedThenBaseMergedAndDropped(id) {
+    const directory = repositoryWithBases({ config: { branchBase: 'dev' }, workItems: [{ id, tdd: 'no' }] })
+    startWork(directory, { start: 'origin/dev', id })
+    commitFiles(directory, { 'src/a.mjs': 'export const a = 1\n' }, `feat(a): [${id}] code`)
+    setHeader(directory, id, { reviewed_commit: headOf(directory) })
+    git(directory, 'add', '-A')
+    commit(directory, `docs(work-items): [${id}] review`)
+    git(directory, 'switch', '-q', '-c', 'moved-dev', 'origin/dev')
+    commitFiles(directory, { 'src/dev.mjs': 'export const d = 1\n' }, 'feat(d): [FEAT-9] code on dev')
+    git(directory, 'switch', '-q', '-')
+    git(directory, 'merge', '-q', '--no-ff', '--no-edit', 'moved-dev')
+    git(directory, 'update-ref', '-d', 'refs/remotes/origin/dev')
+    return directory
+  }
+
+  const NAMES_THE_BASE = [/\bbranchBase\b/, /\bdev\b/, /git fetch origin\b/]
+
+  it('close-check et set-status done la signalent, que la clôture soit refusée ou acceptée [FEAT-152 AC-3]', () => {
+    const directory = reviewedThenBaseMergedAndDropped('FEAT-2')
+    const closings = [['close-check'], ['set-status', 'done']]
+    const assertSignalled = (expectedStatus) => closings.map((command) => {
+      const { status, stderr, output } = atelierRun(directory, ...command)
+      assert.equal(status, expectedStatus, output)
+      assertLine(stderr, NAMES_THE_BASE, command.join(' '))
+      return stderr
+    })
+
+    assertSignalled(2).forEach((stderr) => assert.match(stderr, /Revue obsolète/))
+
+    setHeader(directory, 'FEAT-2', { reviewed_commit: headOf(directory) })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-2] new review')
+    assertSignalled(0)
+  })
+
+  it('un SPIKE, refusé pour cette base, ne la signale qu’une fois [FEAT-152 AC-3]', () => {
+    const { status, stderr, output } = atelierRun(reviewedThenBaseMergedAndDropped('SPIKE-2'), 'close-check')
+    assert.equal(status, 2, output)
+    assert.equal(stderr.match(/git fetch origin\b/g)?.length, 1, output)
   })
 })

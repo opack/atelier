@@ -150,7 +150,7 @@ describe('delivery of the work items of the model, from proofs given in memory',
 
   it('un chantier done est delivered si git prouve sa livraison ; non prouvée ou non vérifiable, il reste done et attend, avec la cause [FEAT-146 AC-1]', () => {
     const headers = ['FEAT-1', 'FEAT-2', 'FEAT-3'].map((id) => ({ id, status: 'done' }))
-    headers.push({ id: 'EPIC-4', status: 'done', integration_branch: 'yes' }, { id: 'EPIC-5', status: 'done', integration_branch: 'yes' })
+    headers.push({ id: 'EPIC-4', status: 'done', epic_delivery: 'whole' }, { id: 'EPIC-5', status: 'done', epic_delivery: 'whole' })
     const proofs = {
       'FEAT-1': { code: 'proven' },
       'FEAT-2': { code: 'not-proven' },

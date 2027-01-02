@@ -6,6 +6,7 @@
 // (overview-table-script.mjs), `startHistoryPanel` (overview-history-script.mjs) and `startFavorites`
 // (overview-favorites-script.mjs).
 
+import { isKnownField } from './spec-fields.mjs'
 import { byNumber } from './list.mjs'
 import { dayOf, HISTORY_PAGE_TEXTS, HISTORY_PANEL_ID, historyWindowHtml, latestActionDate } from './overview-page-history.mjs'
 import { rowAnchor, urlPathOf } from './overview-page-links.mjs'
@@ -100,6 +101,12 @@ function stateText(item) {
   return textOf(TEXTS.states, item.state) ?? item.state
 }
 
+function unreadableText({ step, unreadable: { key, value } }) {
+  return isKnownField(key)
+    ? TEXTS.unreadableStep(stepLabel(step), key, value)
+    : TEXTS.unknownKeyStep(stepLabel(step), key)
+}
+
 // What git answered of an awaited delivery, in a companion (`delivery` is null in a project); '' when
 // it tells nothing.
 function deliveryDetail({ delivery }) {
@@ -123,7 +130,7 @@ function stateHtml(item, e) {
 // Step and slice of a work item in progress; the mention of an unreadable one, whatever its state.
 function progressText(item) {
   if (item.unreadable) {
-    return TEXTS.unreadableStep(stepLabel(item.step), item.unreadable.key, item.unreadable.value)
+    return unreadableText(item)
   }
   if (item.state !== 'in-progress') {
     return ''

@@ -74,9 +74,9 @@ export function parseMergeLog(output) {
   })
 }
 
-// Origin of a merge: 'default-branch' when its second parent is reachable from the default branch, 'other'
-// otherwise, null when the default branch is unknown (`reachable` is null).
+// Origin of a merge: 'base-branch' when its second parent is reachable from the base of the work item, 'other'
+// otherwise, null when that base is unavailable (`reachable` is null).
 export function mergeOrigin(secondParent, reachable) {
   if (!reachable) return null
-  return reachable(secondParent) ? 'default-branch' : 'other'
+  return reachable(secondParent) ? 'base-branch' : 'other'
 }

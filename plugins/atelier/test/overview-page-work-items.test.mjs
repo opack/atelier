@@ -317,16 +317,15 @@ describe('page of the overview: work in progress and warnings above the table', 
       { code: 'no-reference-branch' },
       { code: 'base-fallback', id: 'FEAT-60', reason: 'parent-not-found', parent: 'EPIC-61' },
       { code: 'base-fallback', id: 'FEAT-62', reason: 'parent-cycle', parent: 'EPIC-63' },
-      { code: 'base-fallback', id: 'FEAT-64', reason: 'epic-directory-not-found', parent: 'EPIC-65' },
       { code: 'invalid-wip-limit', value: 'trois' },
       { code: 'invalid-epic-priority', value: 42 },
       { code: 'unknown-epic', id: 'EPIC-77' },
     ]
     const text = textAboveTable({ warnings })
-    for (const expected of ['FEAT-60', 'EPIC-61', 'FEAT-62', 'EPIC-63', 'FEAT-64', 'EPIC-65', 'trois', '42', 'EPIC-77']) {
+    for (const expected of ['FEAT-60', 'EPIC-61', 'FEAT-62', 'EPIC-63', 'trois', '42', 'EPIC-77']) {
       assert.ok(text.includes(expected), `« ${expected} » absent des avertissements`)
     }
-    for (const code of ['no-reference-branch', 'base-fallback', 'parent-not-found', 'parent-cycle', 'epic-directory-not-found', 'invalid-wip-limit', 'invalid-epic-priority', 'unknown-epic']) {
+    for (const code of ['no-reference-branch', 'base-fallback', 'parent-not-found', 'parent-cycle', 'invalid-wip-limit', 'invalid-epic-priority', 'unknown-epic']) {
       assert.ok(!text.includes(code), `code « ${code} » affiché au lieu d’une phrase`)
     }
     const alone = textAboveTable({ warnings: [{ code: 'no-reference-branch' }] })

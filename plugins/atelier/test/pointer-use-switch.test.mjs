@@ -201,7 +201,7 @@ describe('atelier use: EPIC without integration branch', () => {
 
   it('un EPIC à branche d’intégration se mène sur sa branche : bascule rendue sans rien écrire, présent ou absent de l’arbre courant [FEAT-119 AC-15]', () => {
     const directory = makeRepository('main')
-    branchWith(directory, 'epic/x', [{ id: 'EPIC-8', relations: { integration_branch: 'yes' } }])
+    branchWith(directory, 'epic/x', [{ id: 'EPIC-8', relations: { epic_delivery: 'whole' } }])
     git(directory, 'switch', '-q', '-c', 'copie', 'epic/x')
     const present = { pointer: pointerOf(directory), spec: specOf(directory, 'EPIC-8') }
     const fromCopy = use(directory, 'EPIC-8', '--json')

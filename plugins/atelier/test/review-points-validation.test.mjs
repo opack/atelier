@@ -172,7 +172,7 @@ describe('who validates, by supervision and scope', () => {
 
   it('la revue d’ensemble d’un EPIC à branche d’intégration revient à l’utilisateur [FEAT-77 AC-2]', () => {
     const reviewText = reviewTextOf([{ title: `Revue 1 : ensemble : ${DATE}`, discuss: [['RD1. Corrigé', '`a.mjs`', 'corrigé (aaa1111)']] }])
-    const workItem = { ...slicedWorkItem({ integration_branch: 'yes' }, { plan: null, type: 'EPIC', tdd: 'no' }), reviewText }
+    const workItem = { ...slicedWorkItem({ epic_delivery: 'whole', branch: 'epic/EPIC-20-x' }, { plan: null, type: 'EPIC', tdd: 'no' }), reviewText }
     const result = reviewValidation({ workItem, supervision: null, supervisionProblem: null })
     assert.equal(result.validation, 'user')
   })

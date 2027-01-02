@@ -148,6 +148,12 @@ export function headerOf(entry) {
   return entry?.here ?? entry?.branches[0]?.data ?? null
 }
 
+// Why the version headerOf gives cannot be read (see unreadableCause), or null.
+export function unreadableOf(entry) {
+  const facts = entry?.here ? entry.hereFacts : entry?.branches[0]?.facts
+  return facts?.unreadable ?? null
+}
+
 // Status in the current tree; null for a work item found only on other branches (not merged).
 export function statusHere(entry) {
   return entry?.here ? entry.here.status || 'draft' : null
@@ -318,7 +324,7 @@ export function openChildren(index, id) {
   return childrenOf(index, id).map((entry) => describeRelation(index, entry.id)).filter((child) => !child.closed)
 }
 
-// `delivery` says how a closed work item reaches this branch: the default branch merged into it,
+// `delivery` says how a closed work item reaches this branch: its base merged into it,
 // or, for the children of an EPIC with an integration branch, their own merge into it. `awaited`
 // is the state the child must reach before that.
 function openChildProblem(child, delivery, awaited) {
@@ -327,15 +333,27 @@ function openChildProblem(child, delivery, awaited) {
     : `Enfant ${child.id} pas fusionné dans cette branche (vit sur ${child.branches.join(', ')}) : ${delivery} une fois ${child.id} ${awaited}, ou supprime sa branche s’il est abandonné.`
 }
 
+// How to bring into a branch what its base `base` (see workItemBase) has received: never another branch
+// (ADR 0086).
+function mergeAdvice({ branch, epic, declared, epicError, unreadableSpec }) {
+  if (epicError || unreadableSpec || (declared && !branch)) {
+    return 'fusionne la base de ce chantier dans celle-ci, une fois disponible'
+  }
+  if (epic) {
+    return `fusionne la branche d’intégration ${branch} dans celle-ci`
+  }
+  return declared ? `fusionne la base ${branch} dans celle-ci` : 'fusionne la branche par défaut dans celle-ci'
+}
+
 // Why the relations prevent closing (`done`) a work item, as a list. `id` is the work item's
 // identifier (from its branch and directory), `data` its spec header, `index` comes from
 // buildWorkItemIndex. Statuses are judged in the current tree only. `integration` = {
-// branch (integration branch the work item is based on, or null), deliveries (dependencies done only
+// base (that of the work item, see workItemBase: the branch to merge into it), deliveries (dependencies done only
 // in the integration branch of their EPIC: Map id → { branch, epic }), ownBranch (true for an EPIC
 // with an integration branch: its children are merged into it) }.
-export function relationCloseProblems(id, data, index, { branch = null, deliveries = new Map(), ownBranch = false } = {}) {
+export function relationCloseProblems(id, data, index, { base = {}, deliveries = new Map(), ownBranch = false } = {}) {
   const problems = []
-  const mergeHint = branch ? `fusionne la branche d’intégration ${branch} dans celle-ci` : 'fusionne la branche par défaut dans celle-ci'
+  const mergeHint = mergeAdvice(base)
   for (const dependency of parseRelations(data).dependsOn.map((target) => describeRelation(index, target))) {
     const { status, branches } = dependency
     const dependencyId = dependency.id
@@ -346,9 +364,10 @@ export function relationCloseProblems(id, data, index, { branch = null, deliveri
       problems.push(`Dépendance ${dependencyId} abandonnée (statut : abandoned) : retire la relation (/atelier:amend) ou dépends du chantier qui la remplace.`)
     } else if (status) {
       problems.push(`Dépendance ${dependencyId} pas close (statut : ${status}) : attends sa clôture et sa fusion, puis ${mergeHint}.`)
-    } else if (!branch && deliveries.has(dependencyId)) {
+    } else if (!base.epic && deliveries.has(dependencyId)) {
       const delivery = deliveries.get(dependencyId)
-      problems.push(`Dépendance ${dependencyId} close seulement dans la branche d’intégration ${delivery.branch} : attends la clôture de ${delivery.epic}, qui la fusionnera dans la branche par défaut, puis fusionne la branche par défaut dans celle-ci.`)
+      const merger = base.declared ? '' : ', qui la fusionnera dans la branche par défaut'
+      problems.push(`Dépendance ${dependencyId} close seulement dans la branche d’intégration ${delivery.branch} : attends la clôture de ${delivery.epic}${merger}, puis ${mergeHint}.`)
     } else if (branches.length) {
       problems.push(`Dépendance ${dependencyId} pas fusionnée dans cette branche (présente seulement sur ${branches.join(', ')}) : ${mergeHint} une fois ${dependencyId} close et fusionnée.`)
     } else {
@@ -357,7 +376,7 @@ export function relationCloseProblems(id, data, index, { branch = null, deliveri
   }
   if ((data.type ?? '').toUpperCase() === 'EPIC') {
     const open = openChildren(index, id)
-    const delivery = ownBranch ? 'fusionne-le dans cette branche par un commit de fusion' : 'fusionne la branche par défaut dans celle-ci'
+    const delivery = ownBranch ? 'fusionne-le dans cette branche par un commit de fusion' : mergeHint
     const awaited = ownBranch ? 'clos' : 'clos et fusionné'
     problems.push(...open.map((child) => openChildProblem(child, delivery, awaited)))
     const children = childrenOf(index, id)

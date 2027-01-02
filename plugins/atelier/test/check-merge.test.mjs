@@ -7,7 +7,7 @@ import { assertLine, atelierRun, commitFiles, git, headOf, makeRepository, specT
 // active work item, the base read as a remote-tracking branch.
 
 const CODE = { 'src/a.mjs': 'export const a = 1\n' }
-const INTEGRATION = { integration_branch: 'yes' }
+const INTEGRATION = { epic_delivery: 'whole' }
 
 let directory
 before(() => {
@@ -99,7 +99,7 @@ describe('check-merge: a pull request with code needs a closed work item', () =>
         { id: 'FEAT-20', status: 'signed' },
         { id: 'FEAT-21', status: 'draft' },
         { id: 'FEAT-22', status: 'abandoned' },
-        { id: 'EPIC-1', relations: INTEGRATION },
+        { id: 'EPIC-1', relations: { ...INTEGRATION, branch: 'epic/EPIC-1-x' } },
       ],
       files: { 'docs/adr/0001-choix.md': '# 0001. Choix\n', 'README.md': '# Projet décrit\n' },
     })
@@ -114,7 +114,7 @@ describe('check-merge: a pull request with code needs a closed work item', () =>
 
 describe('check-merge: EPIC with an integration branch', () => {
   const closedChild = { id: 'FEAT-2', status: 'done', relations: { rel_parent: 'EPIC-1' } }
-  const epic = (id, status = 'signed', relations = {}) => ({ id, status, relations: { ...INTEGRATION, ...relations } })
+  const epic = (id, status = 'signed', relations = {}) => ({ id, status, relations: { ...INTEGRATION, branch: `epic/${id}-x`, ...relations } })
 
   it('refuse la PR de l’EPIC encore signed dont les enfants sont done, en nommant l’EPIC, puis l’accepte une fois done [FEAT-114 AC-12]', () => {
     pullRequest({ workItems: [epic('EPIC-1'), closedChild], files: CODE })
@@ -135,6 +135,58 @@ describe('check-merge: EPIC with an integration branch', () => {
     setRemoteBranch('epic/EPIC-1-x')
     pullRequest({ base: 'epic/EPIC-1-x', workItems: [epic('EPIC-3', 'signed', { rel_parent: 'EPIC-1' }), closedChild], files: CODE })
     assertRefused([/\bEPIC-3\b/], 'epic/EPIC-1-x')
+  })
+})
+
+describe('check-merge: EPIC delivered as a whole', () => {
+  const EPIC_BRANCH = 'epic/EPIC-1-x'
+  const epic = (status) => ({ id: 'EPIC-1', status, relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
+  const closedChild = { id: 'FEAT-2', status: 'done', relations: { rel_parent: 'EPIC-1' } }
+
+  it('refuse vers la branche par défaut l’EPIC encore signed, en le nommant, et l’accepte une fois done [FEAT-152 AC-15]', () => {
+    pullRequest({ workItems: [epic('signed'), closedChild], files: CODE })
+    assertRefused([/\bEPIC-1\b/])
+    commitWork({ workItems: [epic('done')] })
+    assertAccepted()
+  })
+
+  it('accepte vers la branche de l’EPIC signed un enfant done qui écrit dans son dossier [FEAT-152 AC-15]', () => {
+    pullRequest({ workItems: [epic('signed')] })
+    setRemoteBranch(EPIC_BRANCH)
+    pullRequest({ base: EPIC_BRANCH, workItems: [closedChild], files: { ...CODE, 'docs/work-items/EPIC-1-x/decisions.md': '# Décisions\n' } })
+    assertAccepted(EPIC_BRANCH)
+  })
+})
+
+describe('check-merge: unknown header key', () => {
+  it('refuse du code dont une spec modifiée porte une clé inconnue, en nommant la spec et la clé [FEAT-152 AC-23]', () => {
+    for (const [id, relations] of [['FEAT-20', { rel_parents: 'EPIC-1' }], ['EPIC-1', { integration_branch: 'no' }]]) {
+      pullRequest({ workItems: [{ id, status: 'done', relations }, { id: 'FEAT-2', status: 'done' }], files: CODE })
+      assertRefused([new RegExp(`docs/work-items/${id}-x/spec\\.md`), new RegExp(`\\b${Object.keys(relations)[0]}\\b`)])
+    }
+  })
+
+  it('le refus dit de retirer la clé, par une entrée d’amendement si la spec est signée ou close [FEAT-152 AC-23]', () => {
+    for (const [status, isAmended] of [['draft', false], ['signed', true], ['done', true]]) {
+      pullRequest({ workItems: [{ id: 'FEAT-20', status, relations: { tdd: 'yes' } }], files: CODE })
+      assertRefused([/FEAT-20-x\/spec\.md/, /\btdd\b/, /retir/i])
+      assert.equal(/amendement/i.test(checkMerge().output), isAmended, status)
+    }
+  })
+
+  it('accepte une PR sans code dont une spec modifiée porte une clé inconnue [FEAT-152 AC-23]', () => {
+    pullRequest({ workItems: [{ id: 'EPIC-1', relations: { integration_branch: 'no' } }], files: { 'docs/adr/0001-choix.md': '# 0001. Choix\n' } })
+    assertAccepted()
+  })
+})
+
+describe('check-merge: unknown delivery of an EPIC', () => {
+  // Read as delivered by lots, the open EPIC would not be judged, and its closed child would let the code in.
+  it('refuse du code avec un enfant done et la spec modifiée d’un EPIC signed dont epic_delivery n’est pas admis, en nommant la spec et la clé [FEAT-152 AC-15, AC-23]', () => {
+    const epic = { id: 'EPIC-1', relations: { epic_delivery: 'yes' } }
+    const closedChild = { id: 'FEAT-2', status: 'done', relations: { rel_parent: 'EPIC-1' } }
+    pullRequest({ workItems: [epic, closedChild], files: CODE })
+    assertRefused([/docs\/work-items\/EPIC-1-x\/spec\.md/, /\bepic_delivery\b/])
   })
 })
 
@@ -186,5 +238,20 @@ describe('check-merge: unusable base', () => {
       assert.notEqual(status, 0, output)
       assertLine(output, [/Usage : atelier check-merge --base/])
     }
+  })
+})
+
+describe('check-merge: EPIC delivered as a whole on a branch not named after its directory', () => {
+  it('juge l’EPIC signed vers main, pas vers la branche qu’il déclare, où un enfant done est accepté [FEAT-152 AC-12, AC-15]', () => {
+    pullRequest({ workItems: [{ id: 'EPIC-1', relations: { ...INTEGRATION, branch: 'epic/crm' } }] })
+    setRemoteBranch('epic/crm')
+    pullRequest({
+      base: 'epic/crm',
+      workItems: [{ id: 'FEAT-2', status: 'done', relations: { rel_parent: 'EPIC-1' } }],
+      files: { ...CODE, 'docs/work-items/EPIC-1-x/decisions.md': '# Décisions\n' },
+    })
+
+    assertAccepted('epic/crm')
+    assertRefused([/\bEPIC-1\b/], 'main')
   })
 })

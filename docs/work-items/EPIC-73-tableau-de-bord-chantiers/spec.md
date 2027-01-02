@@ -4,7 +4,7 @@ type: EPIC
 title: Vue d'ensemble des chantiers
 status: signed
 branch: epic/EPIC-73-tableau-de-bord-chantiers
-integration_branch: no  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
+epic_delivery: by_lot
 created_at: 2026-12-06
 signed_by: Opack
 signed_at: 2026-12-06
@@ -130,5 +130,6 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-24 : cadre, le début du travail se lit dans les seuls documents du chantier (date `started_at` écrite par la CLI au lancement de `plan`, `write-tests` ou `build`, à défaut plan, tests, tranche ou revue), et non plus dans les commits de sa branche. Pourquoi : dans un compagnon, la signature et le code sont dans deux dépôts, sans ordre entre eux ; l'ADR 0041 fait lire « commencé » dans la version montrée ; un clone superficiel peut ne pas connaître le commit de signature (relecture de FEAT-143, SB1, SB2, SD3, SD4, SD12). Un EPIC est commencé dès qu'il a un enfant (SD1) ; « Git est la seule source » est précisé en conséquence (SD17).
 - 2026-12-27 : cadre, un chantier est commencé quand son plan existe ; `started_at` est abandonné avant d'avoir été écrit. Pourquoi : FEAT-147 rendra le plan obligatoire pour tous les types, et le plan suffit alors à dire qu'un chantier est pris. D'ici là, un FIX, TEC ou SPIKE reste commencé dès sa signature, comme aujourd'hui.
 - 2026-12-28 : AC-10, l'état d'une suite est « ouverte » ou celui du chantier qui la reprend (le plus avancé s'ils sont plusieurs) ; la branche de ces chantiers n'est plus demandée. Pourquoi : « en cours » se disait même d'une suite reprise par un simple brouillon, et la branche se lit déjà dans la ligne du chantier (cadrage de FEAT-151, qui l'applique).
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
 - 2026-12-30 : AC-3 et hors périmètre, la fenêtre de l'historique passe de 30 à 90 jours et se règle par projet. Pourquoi : la limite de 30 jours servait à garder lisible une longue section, remplacée par un panneau par chantier ; une limite reste utile à un projet ancien (revue de FEAT-151, qui l'applique).
 - 2026-12-31 : clé `tdd` retirée de l'en-tête, parce que la spec ne porte plus aucun réglage de conduite (FEAT-147, ADR 0071).

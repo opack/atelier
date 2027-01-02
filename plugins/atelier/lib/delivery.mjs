@@ -1,6 +1,6 @@
-// Delivery of a work item to the client, followed in a companion only (ADR 0078): what may be written
+// Delivery of a work item to the client, followed in a companion only (ADR 0089): what may be written
 // in the header of its spec (`delivered_at`), what the overview says of it, and the rule of the proof
-// by git that its reviewed code is in the reference branch of the project.
+// by git that its reviewed code is in the branch of the project where it is delivered.
 // Pure functions: no access to the disk, git or the environment.
 
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
@@ -55,6 +55,7 @@ export function deliveryRefusal(id, header) {
 export const UNVERIFIABLE_CAUSES = {
   'commit-not-found': 'commit revu introuvable',
   'no-reference-branch': 'branche de référence inconnue',
+  'base-not-found': 'base du chantier introuvable',
   'incomplete-history': 'historique incomplet',
   timeout: 'délai dépassé',
   'git-failed': 'échec de git',
@@ -178,9 +179,12 @@ export function proofsFromSimulations(simulations, output, cause = 'timeout') {
   return proofs
 }
 
+// The proofs the command says on its outputs: a gone base is only in the model, not to be repeated at each run.
+const reportedProofs = (proofs) => [...proofs].filter(([, proof]) => proof.cause !== 'base-not-found')
+
 // One line per cause for the deliveries that git cannot verify, `proofs` being Map id → proof.
 export function unverifiableWarnings(proofs) {
-  const unverified = [...proofs].filter(([, proof]) => proof.code === 'unverifiable')
+  const unverified = reportedProofs(proofs).filter(([, proof]) => proof.code === 'unverifiable')
   return [...Map.groupBy(unverified, ([, proof]) => proof.cause)].map(([cause, entries]) => {
     const ids = entries.map(([id]) => id)
     return `Livraison non vérifiable pour ${ids.join(', ')} : ${UNVERIFIABLE_CAUSES[cause]}.`
@@ -194,7 +198,7 @@ const PROOF_LABELS = { proven: 'Livraison à enregistrer', 'not-proven': 'Livrai
 // One line per case, naming its work items, `proofs` being Map id → proof.
 export function deliveryLines(proofs) {
   return Object.entries(PROOF_LABELS).flatMap(([code, label]) => {
-    const ids = [...proofs].filter(([, proof]) => proof.code === code).map(([id]) => id)
+    const ids = reportedProofs(proofs).filter(([, proof]) => proof.code === code).map(([id]) => id)
     return ids.length ? [`${label} pour ${ids.join(', ')}.`] : []
   })
 }

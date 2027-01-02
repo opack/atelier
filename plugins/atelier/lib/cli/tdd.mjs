@@ -33,7 +33,7 @@ import {
 } from './common.mjs'
 import { addConductEntry } from './decisions-log.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
+import { namedBaseOf, workItemBaseRefs, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
@@ -45,8 +45,8 @@ function uncommittedTestFiles(projectRoot, config) {
 }
 
 // Test files changed by the work item itself since `base` (its commits and the resolution of its
-// merges): files brought by a merge of the default branch, or of the integration branch of the
-// work item's EPIC (`baseRefs`), do not count (see codeFilesSince).
+// merges): files brought by a merge of the base of the work item (`baseRefs`, see workItemBaseRefs) do
+// not count (see codeFilesSince).
 function workItemTestFiles(projectRoot, config, base, baseRefs, to = 'HEAD') {
   return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs, to))]
     .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
@@ -69,30 +69,30 @@ function candidatesDiff(projectRoot, base, candidates, to = 'HEAD') {
 }
 
 // Test files changed since the tests were frozen at `commit`: uncommitted ones, and committed ones
-// that the work item itself touched (see workItemTestFiles) with a change that merges of the default
-// branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
+// that the work item itself touched (see workItemTestFiles) with a change that the branch's merges
+// do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
 // after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
-// `workItem` gives the integration branch whose merges do not count either; for a SPIKE whose work
-// item review is recorded, files brought back to the base are excluded too (see
+// `workItem` gives the base (read by `readBase`, see reviewFacts) whose merges do not count; for a SPIKE
+// whose work item review is recorded, files brought back to the base are excluded too (see
 // withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
-export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
+export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null, readBase = namedBaseOf) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
-    const baseRefs = workItem ? integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)) : []
+    const baseRefs = workItemBaseRefs(projectRoot, readBase(projectRoot, config, workItem, index))
     const candidates = workItemTestFiles(projectRoot, config, commit, baseRefs)
     committed = candidates.length ? committedTestChanges(projectRoot, commit, candidates) : []
   } else {
     committed = gitPaths(projectRoot, ['diff', '--name-only', '-z', commit, '--'])
       .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
   }
-  committed = withoutSpikeRevertedFiles(projectRoot, config, workItem, committed, index)
+  committed = withoutSpikeRevertedFiles(projectRoot, config, workItem, committed, index, readBase)
   return [...new Set([...committed, ...uncommittedTestFiles(projectRoot, config)])]
 }
 
 // Among `candidates`, the files whose changes since `commit` are not explained by the merged
 // commits (second parents of the branch's own merges since `commit`, read along the first-parent
-// chain: merges inside the default branch are already in those). Deleted and binary files count.
+// chain: merges inside a merged branch are already in those). Deleted and binary files count.
 function committedTestChanges(projectRoot, commit, candidates) {
   const { diff, deleted, binary } = candidatesDiff(projectRoot, commit, candidates)
   const merged = git(projectRoot, ['rev-list', '--merges', '--first-parent', `${commit}..HEAD`]).split('\n').filter(Boolean)
@@ -165,7 +165,7 @@ export function commandFreezeTests() {
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
   const removedTestFiles = sliceBase && sliceBaseIsAncestor
-    ? testChangesBetween(projectRoot, config, sliceBase, integrationRefsOf(integrationBranchOf(projectRoot, config, workItem))).files
+    ? testChangesBetween(projectRoot, config, sliceBase, workItemBaseRefs(projectRoot, namedBaseOf(projectRoot, config, workItem))).files
     : []
   const refusal = freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles })
   if (refusal) {

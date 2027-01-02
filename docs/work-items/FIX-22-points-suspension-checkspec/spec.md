@@ -3,7 +3,6 @@ id: FIX-22
 type: FIX
 title: Faux positifs de checkSpec sur « … »
 status: done
-tdd: yes
 created_at: 2026-11-23
 source: revue tranche 6 de TEC-15, point RD20
 signed_by: Claude
@@ -111,3 +110,4 @@ Pas de données à réparer : le contrôle ne modifie aucun fichier.
 - 2026-11-23 : la clôture d'un bloc n'accepte plus de puce devant elle (CA-11 complété) ; limite ajoutée en §6 pour un `<!--` cité en code. Pourquoi : points D1 et D2 de la revue 1.
 - 2026-11-23 : tests rouverts (gel quitté : e0f1408) : D1 de la revue 1 : une ligne '- ```' dans un bloc ne doit pas le fermer (CA-11 amendé)
 - 2026-11-23 : tests regelés : 4ff0cdc
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

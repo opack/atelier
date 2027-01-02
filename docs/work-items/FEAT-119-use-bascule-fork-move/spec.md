@@ -3,8 +3,6 @@ id: FEAT-119
 type: FEAT
 title: /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
 status: done
-tdd: yes
-supervision: light  # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-119-use-bascule-fork-move
 created_at: 2026-12-13
 signed_by: Opack
@@ -212,3 +210,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-16 : tests regelés : 58dd917
 - 2026-12-16 : §2 « En compagnon », AC-26, AC-28 : divergence de `b` et `r/b` refusée par `use` et `--here` (AC-26 renvoie à AC-7), refus propre d'un X absent du compagnon, textes de `move` sans `branch:` périmé ni `/atelier:branches` ; RB3 et RD21 (revue 1, tranche 7, décisions de l'utilisateur) et RD20, couverts par les tests regelés en 58dd917.
 - 2026-12-17 : §3 et AC-29 : la skill `plan` passe par `move` pour la branche d'intégration d'un EPIC (`use` ne réécrit plus un `branch:` rempli), la skill `close` s'arrête sur une bascule rendue par `use` ; RB4 et RD22 (revue 1, tranche 8, décisions de l'utilisateur).
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

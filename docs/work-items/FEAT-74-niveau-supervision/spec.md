@@ -3,7 +3,6 @@ id: FEAT-74
 type: FEAT
 title: Niveau de supervision
 status: done
-tdd: yes
 branch: feat/FEAT-74-niveau-supervision
 created_at: 2026-12-06
 signed_by: Opack
@@ -101,3 +100,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-06 : tests regelés : c5c249a
 - 2026-12-07 : niveau par défaut `full` au lieu de `light` (§2 « Déclarer » et « Résoudre », AC-1, AC-8), parce que le défaut doit être celui qui met le plus l'humain dans la boucle et ne rien changer à la mise à jour : l'allègement se choisit, par projet (`.claude/atelier.json`) ou par chantier. Le cas d'AC-1 « spec vide et projet `full` » devient « spec vide et projet `minimal` », pour rester distinct du défaut. Point RD42 de la revue 1 du chantier ; EPIC-68 amendé de même.
 - 2026-12-08 : fin de l'amendement du défaut `full` (RB2 de la revue 2 du chantier) : AC-3 « sans repli sur le défaut », AC-13 « `minimal` si le projet déclare `minimal`, `full` sans déclaration » (cas configuré distinct du défaut, comme AC-1) ; §6 Node ≥ 22, exigé par le dépôt depuis TEC-72.
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

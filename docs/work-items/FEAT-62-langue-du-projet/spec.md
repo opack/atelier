@@ -3,8 +3,6 @@ id: FEAT-62
 type: FEAT
 title: Langue du projet
 status: done
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-62-langue-du-projet
 created_at: 2026-12-03
 signed_by: Opack
@@ -161,3 +159,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-25 : intégration de `main` (0.48.1) avant la revue du chantier, ce qui répond à RD21 : sans nom d'utilisateur réglé, la signature est refusée dans toutes les langues au lieu d'écrire `unknown` (AC-5), parce que l'ADR 0065 interdit de lire ce nom dans git ; le dossier de décisions (`atelier decisions`) et l'historique de la vue d'ensemble suivent la langue du chantier (AC-5, AC-9), parce que `main` les a ajoutés depuis ; 58 specs à corriger au lieu de 50, et le renommage des valeurs n'est plus la dernière tranche, qui reste menée en TDD (§3) ; l'annonce de la rupture va dans la page des mises à jour (AC-17)
 - 2026-12-25 : tests rouverts (gel quitté : ede549b) : RD24 : un texte recopié dans un document s’écrit dans la langue du document (AC-12), décision de l’utilisateur
 - 2026-12-25 : tests regelés : 2478e90
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

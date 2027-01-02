@@ -3,8 +3,6 @@ id: FEAT-109
 type: FEAT
 title: Rendre les relectures obligatoires
 status: done
-tdd: yes
-supervision: full   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-109-relectures-obligatoires
 created_at: 2026-12-09
 signed_by: Opack
@@ -143,3 +141,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-11 : tests regelés : a41f4c7
 - 2026-12-12 : tests rouverts (gel quitté : 9bf0b12) : OD12, OD15, OD17 (overfit tranche 9) : cas CASES de la revue obsolète sans trace, trace faite d'espaces dans reviewTraces, libellé de build TDD qui nomme overfit-checker
 - 2026-12-12 : tests regelés : 418fe89
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,8 +3,6 @@ id: FEAT-107
 type: FEAT
 title: Titres de session configurables
 status: done
-tdd: yes
-supervision: full
 branch: feat/FEAT-107-titres-de-session
 rel_depends_on: FEAT-108
 created_at: 2026-12-09
@@ -181,3 +179,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests regelés : c903cc9
 - 2026-12-15 : tests rouverts (gel quitté : c903cc9) : Revue du chantier : RB1 (le helper commandTitle de title-hook.test.mjs lance le binaire, contre l'ADR 0033), RD23 (en-tête et noms de tests périmés, assertions inchangées), RD22 (test pur de isOff déplacé dans lib/title.mjs)
 - 2026-12-15 : tests regelés : 470b0a9
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

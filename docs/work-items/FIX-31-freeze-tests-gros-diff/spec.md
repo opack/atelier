@@ -3,7 +3,6 @@ id: FIX-31
 type: FIX
 title: freeze-tests plante sur un gros diff et compte les tests venus de main
 status: done
-tdd: yes
 created_at: 2026-11-24
 source: FIX-20, gel de la tranche 2 (decisions.md du 2026-11-24)
 rel_origin: FIX-20
@@ -58,3 +57,4 @@ Confiance forte (les deux reproductions passent par là).
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

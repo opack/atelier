@@ -3,7 +3,6 @@ id: FIX-26
 type: FIX
 title: La prochaine étape ignore l'implémentation déjà commitée
 status: done
-tdd: yes
 created_at: 2026-11-23
 source: constat sur REF-16 (tranche 4/4), signalé par Didier
 signed_by: Opack
@@ -104,3 +103,4 @@ Pas de données à réparer : la prochaine étape est recalculée à chaque appe
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-23 : tests rouverts (gel quitté : 6a82789) : OD3 : aucun test de bout en bout du signal calculé depuis la base de fusion (sans TDD, sans slice_base)
 - 2026-11-23 : tests regelés : 0df1e7d
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

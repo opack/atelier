@@ -3,7 +3,6 @@ id: FIX-42
 type: FIX
 title: Règles de rangement des tests et du code, critères des TEC et REF
 status: done
-tdd: yes
 created_at: 2026-11-29
 source: EPIC-17, lot 3 (AC-3, AC-4, AC-6 de l'EPIC)
 rel_parent: EPIC-17
@@ -107,3 +106,4 @@ AC-4 à AC-7 se testent par motifs dans les consignes (voir §4) ; que les agent
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-29 : ajout du point 6 de la §4 et de AC-7 (consignes de `/atelier:new` et `spec-critic` : un critère vérifié hors test est admis), parce qu'exiger un AC aux TEC contredit des consignes qui veulent un critère « qui devient un test automatique » (RD2 de la revue 1, tranche 1).
 - 2026-11-29 : le point 6 de la §4 couvre aussi le template `spec-feat.md` (« Chacun testable automatiquement » devient « Chacun vérifiable »), modifié en tranche 3, parce qu'il contredit AC-7 et que `/atelier:new` se guide sur ses commentaires (OD6 de la vérification de surapprentissage, tranche 2).
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

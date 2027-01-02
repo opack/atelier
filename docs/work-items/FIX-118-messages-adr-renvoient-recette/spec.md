@@ -3,8 +3,6 @@ id: FIX-118
 type: FIX
 title: Faire renvoyer les messages ADR de la CLI à la recette de création
 status: done
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-118-messages-adr-renvoient-recette
 created_at: 2026-12-13
 source: FIX-113 bilan, suite F1 (RD5 de la revue 1)
@@ -78,3 +76,4 @@ Dans ces critères, « la recette » désigne un texte qui renvoie à `/atelier:
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

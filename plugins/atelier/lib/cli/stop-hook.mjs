@@ -10,6 +10,7 @@ import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles, uncom
 import { activeWorkItem } from './identifiers.mjs'
 import { activeUnreadable, unreadableText } from './language.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
+import { shownBaseOf } from './integration.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Stop hook ----------
@@ -48,7 +49,7 @@ function gate(projectRoot) {
   const decision = decideStop({
     config,
     workItem,
-    unreadable: unreadable ? unreadableText(projectRoot, config, workItem.id, unreadable) : undefined,
+    unreadable: unreadable ? unreadableText(projectRoot, config, workItem.id, unreadable, workItem.spec.data) : undefined,
     bypass: readBypass(projectRoot, branch),
     changedFiles: uncommittedFiles(projectRoot),
     // In a companion the ADRs live in the companion, not in the code repository.
@@ -57,7 +58,7 @@ function gate(projectRoot) {
     adrTree: inCompanion ? workingTreeId(atelierRoot, join(projectRoot, '.atelier', 'adr-index')) : undefined,
     adrRoot: inCompanion ? atelierRoot : null,
     changedTests: testDrivenPhase(workItem) === 'implementing'
-      ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem)
+      ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem, null, shownBaseOf)
       : [],
     state: readGateState(projectRoot),
     codeFilesSince: (base) => changedPathsBetween(projectRoot, base, tree),

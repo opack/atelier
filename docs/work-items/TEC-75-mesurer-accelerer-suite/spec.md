@@ -3,7 +3,6 @@ id: TEC-75
 type: TEC
 title: Mesurer et accélérer la suite de tests
 status: done
-tdd: no
 branch: tec/TEC-75-mesurer-accelerer-suite
 created_at: 2026-12-06
 signed_by: Opack
@@ -63,3 +62,4 @@ Revert du commit de fusion : rien hors des tests, de `scripts/`, du `package.jso
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-07 : référence ramenée à la médiane de départ (123 s), `maintenance.auto false` ajouté comme premier levier, `companionRepository` retiré du périmètre, dépôts modèles gardés sous condition de gain mesuré (au moins 1 500 `git` de moins), AC-3 vérifié par fichier, seuils de l'AC-5 fixés (au plus 6 500 ou 8 000 `git` des tests, médiane au plus 115 s), pas de montée de version ; parce que la mesure de départ (`decisions.md`, `measure-baseline.json`) montre une suite à 123 s, un gain des modèles de l'ordre du bruit (environ 15 s) et 2 148 `git maintenance` inutiles (RD4, SB1).
 - 2026-12-07 : seuil de garde des dépôts modèles ramené de 1 500 à 1 400 `git` des tests et seuil principal de l'AC-5 de 6 500 à 6 550, parce que la mesure avec modèles donne 1 418 `git` de moins (1 443 hors test de l'AC-4, 6 516 au total) et que le coût sur lequel le seuil avait été fixé (environ 100 lignes et un risque d'état partagé) s'est révélé bien plus bas : 28 lignes, signatures inchangées, aucun test existant touché, indépendance des copies vérifiée par le test de l'AC-4 ; déplacement de cible assumé après le résultat, décision d'Opack.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

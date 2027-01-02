@@ -3,7 +3,6 @@ id: TEC-95
 type: TEC
 title: Sortir les recettes git des skills vers la CLI
 status: done
-tdd: yes
 branch: tec/TEC-95-recettes-git-cli
 created_at: 2026-12-07
 signed_by: Opack
@@ -103,3 +102,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-08 : tests regelés : abe22b7
 - 2026-12-08 : tests rouverts (gel quitté : 14fd08a) : OD17 et OD18 du contrôle de surapprentissage de la tranche 4 : objet git manquant en erreur, message tiré du stderr de git, chemin accentué avec espace, fichier de test supprimé
 - 2026-12-08 : tests regelés : 8fbe49b
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

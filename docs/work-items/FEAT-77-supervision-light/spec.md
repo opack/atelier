@@ -3,8 +3,6 @@ id: FEAT-77
 type: FEAT
 title: Supervision light
 status: done
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-77-supervision-light
 created_at: 2026-12-06
 signed_by: Opack
@@ -121,3 +119,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests regelés : 7999259
 - 2026-12-10 : tests rouverts (gel quitté : 7999259) : RD36 de la revue 2 du chantier (choix de Didier) : la raison de la validation dit qu une revue enregistrée est devenue obsolète
 - 2026-12-10 : tests regelés : e9657a8
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

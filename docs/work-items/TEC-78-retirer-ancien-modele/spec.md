@@ -3,8 +3,6 @@ id: TEC-78
 type: TEC
 title: Retirer l'ancien modèle d'avant les tranches
 status: done
-tdd: no
-supervision: full
 branch: tec/TEC-78-retirer-ancien-modele
 created_at: 2026-12-06
 signed_by: Opack
@@ -66,3 +64,4 @@ Revert du commit de squash de la PR.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

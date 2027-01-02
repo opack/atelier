@@ -3,7 +3,6 @@ id: TEC-71
 type: TEC
 title: Ton de documentation pour le site
 status: done
-tdd: no
 branch: tec/TEC-71-ton-documentation-site
 created_at: 2026-12-05
 signed_by: Opack
@@ -97,3 +96,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-22 : les sections « Mise à jour vers 0.xx » de `projet/installation.md` (0.11, 0.16, 0.29) et de `reference/configuration.md` (0.11, 0.16, 0.18) sont retirées du site, seule exception à « aucun retrait de contenu » ; toute règle encore actuelle qu'elles portent est gardée ailleurs sur le site. Personne n'a besoin de ces migrations et elles alourdissent la documentation. La règle de l'ADR 0037 reste : une future rupture de format est annoncée dans sa propre section.
 - 2026-12-22 : le §1, AC-1 et AC-4 suivent l'ADR 0049, précisé pendant les tranches 1 à 9 (RD13, RD22) : gras admis à la première apparition d'un terme clé du glossaire, libellés jamais interrogatifs et parfois en phrase entière, titre repère admis comme complément ; garde-fou qui ignore les commentaires HTML ouverts en début de ligne et refuse un bloc de code ou un commentaire non refermé. Sans cet alignement, la spec serait plus étroite que l'ADR accepté et que les pages livrées. Aucun changement de page ni de test.
 - 2026-12-22 : le §1 et AC-1 renvoient à l'ADR 0049, accepté, qui fait foi pour le détail du style ; sa relecture y a ajouté trois précisions (AD2, AD3, AD4) : gras admis sur le libellé d'un groupe dans une cellule, messages de l'outil et consignes à l'agent admis comme citations, tutoiement interdit. Le renvoi évite de recopier chaque précision ici. Le §4 cite l'ADR 0037 au lieu de l'ADR 0011, remplacé (AD1). Aucun changement de page ni de test.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

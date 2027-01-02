@@ -3,8 +3,6 @@ id: REF-120
 type: REF
 title: Moins de git par commande de la CLI
 status: abandoned
-tdd: yes
-supervision: full
 branch: ref/REF-120-cache-git-par-commande
 created_at: 2026-12-15
 rel_parent: EPIC-55
@@ -95,3 +93,4 @@ Laissé en l'état : les relectures hors périmètre (§1), les lectures distinc
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

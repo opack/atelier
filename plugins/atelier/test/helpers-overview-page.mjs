@@ -38,10 +38,10 @@ function workItemOf(id, fields = {}) {
   }
 }
 
-// A model of the contract (schemaVersion 6); `fields` replaces the defaults.
+// A model of the contract (schemaVersion 7); `fields` replaces the defaults.
 function modelOf(fields = {}) {
   return {
-    schemaVersion: 6,
+    schemaVersion: 7,
     generatedAt: '2026-12-08T18:30:00.000Z',
     mode: 'project',
     referenceBranch: 'origin/main',

@@ -3,19 +3,22 @@
 
 import { WORK_ITEM_TYPES, shortRefName, specStatus } from './common.mjs'
 import { branchNameIdentifiers } from './identifiers.mjs'
+import { projectionsOf } from './ready.mjs'
+import { parentsOf, parseRelations, unreadableOf } from './relations.mjs'
 
 export const BRANCH_VERDICTS = ['deletable', 'manual', 'kept']
 
 // Closed list of reason codes: one per outcome of a rule, in the order of the rules.
 export const BRANCH_REASON_CODES = [
   'reference-branch',
-  'default-branch',
+  'protected-branch',
   'current-branch',
   'worktree',
   'worktree-prunable',
   'ambiguous-work-item',
   'no-work-item-contained',
   'no-work-item',
+  'base-not-found',
   'work-item-absent',
   'work-item-abandoned',
   'work-item-open',
@@ -26,9 +29,9 @@ export const BRANCH_REASON_CODES = [
 ]
 
 // Candidate work items of a branch: those whose `branch:` names it, otherwise those whose identifier
-// is read in its name (work item types of atelier only). referenceWorkItems: [{ id, branch }].
-export function workItemOfBranch(name, referenceWorkItems) {
-  const named = referenceWorkItems.filter((item) => item.branch === name).map((item) => item.id)
+// is read in its name (work item types of atelier only). workItems: [{ id, branch }].
+export function workItemOfBranch(name, workItems) {
+  const named = workItems.filter((item) => item.branch === name).map((item) => item.id)
   if (named.length > 0) return { candidates: [...new Set(named)] }
   const read = identifiersInName(name).filter((id) => WORK_ITEM_TYPES.includes(id.split('-')[0]))
   return { candidates: [...new Set(read)] }
@@ -49,16 +52,19 @@ function identifiersInName(name) {
 
 const verdictOf = (branch, verdict, reason, text) => ({ name: branch.name, verdict, reason, text })
 
-// branch = { name, worktree, candidates, status, contained, delivery, upstream, upstreamDelivery }
+// branch = { name, worktree, candidates, status, contained, delivery, upstream, upstreamDelivery, deliveryBranch }
 // (`upstream`: { name, gone, ahead } or null; `upstreamDelivery`: the content comparison applied to the
-// remote branch, { commit, base, differingFiles } or null when not computed), context = { reference,
-// defaultBranch, currentBranch } → { name, verdict, reason, text }. The first rule that applies wins.
+// remote branch, { commit, base, differingFiles } or null when not computed; `deliveryBranch`: name of the branch
+// where the work item is delivered, null when unknown, absent when no single known work item matches the
+// branch), context = { reference, defaultBranch, currentBranch, protectedBranches } (`protectedBranches`: Set of names, optional) →
+// { name, verdict, reason, text }. The first rule that applies wins.
 export function judgeBranch(branch, context) {
   const kept = (reason, text) => verdictOf(branch, 'kept', reason, text)
 
-  // Rule 1: protected branches.
+  // Rule 1: the reference, protected (ADR 0085) and current branches.
   if (branch.name === context.reference) return kept('reference-branch', 'branche de référence')
-  if (branch.name === context.defaultBranch) return kept('default-branch', 'branche par défaut')
+  if (branch.name === context.defaultBranch) return kept('protected-branch', 'branche par défaut')
+  if (context.protectedBranches?.has(branch.name)) return kept('protected-branch', 'branche protégée (base déclarée)')
   if (branch.name === context.currentBranch) return kept('current-branch', 'branche courante')
 
   // Rule 2: checked out in a worktree.
@@ -81,8 +87,16 @@ export function judgeBranch(branch, context) {
       : kept('no-work-item', 'sans chantier, dernier commit absent de la branche de référence')
   }
 
-  // Rule 5: work item absent from the reference branch.
-  if (branch.status == null) return kept('work-item-absent', 'chantier absent de la branche de référence')
+  // Without the branch where the work item is delivered, nothing can prove it (ADR 0082).
+  if (branch.deliveryBranch === null) {
+    return kept('base-not-found', 'preuve impossible : branche de livraison du chantier inconnue (base introuvable, ou spec illisible : voir `atelier list --all`)')
+  }
+  const deliveredIn = branch.deliveryBranch && branch.deliveryBranch !== context.reference
+    ? `sa branche de livraison ${branch.deliveryBranch}`
+    : 'la branche de référence'
+
+  // Rule 5: work item absent from the branch where it is delivered.
+  if (branch.status == null) return kept('work-item-absent', `chantier absent de ${deliveredIn}`)
 
   // Rule 6: abandoned work item.
   if (branch.status === 'abandoned') {
@@ -90,7 +104,7 @@ export function judgeBranch(branch, context) {
   }
 
   // Rule 7: open work item.
-  if (branch.status !== 'done') return kept('work-item-open', `chantier ${branch.status} sur la branche de référence`)
+  if (branch.status !== 'done') return kept('work-item-open', `chantier ${branch.status} sur ${deliveredIn}`)
 
   // Rule 8: merge commit or common base not found.
   const delivery = branch.delivery
@@ -99,7 +113,7 @@ export function judgeBranch(branch, context) {
   }
 
   // Rule 9: a file differs from the merge commit, unless the branch is only behind its remote branch
-  // (its last commit is an ancestor of it) and that remote branch passes the comparison itself (ADR 0029).
+  // (its last commit is an ancestor of it) and that remote branch passes the comparison itself (ADR 0082).
   if (delivery.differingFiles.length > 0) {
     const { upstream, upstreamDelivery } = branch
     if (upstream && !upstream.gone && upstream.ahead === 0 && upstreamDelivery?.commit && upstreamDelivery.base && upstreamDelivery.differingFiles?.length === 0) {
@@ -136,7 +150,7 @@ export function deletionTargets(judgments, names) {
 
 // ---------- Facts read from git, assembled into the result of `atelier branches` ----------
 
-export const BRANCHES_SCHEMA_VERSION = 1
+export const BRANCHES_SCHEMA_VERSION = 2
 
 // Local branches printed by `git for-each-ref --format=%(refname)%00%(upstream:short)%00%(upstream:track)%00%(upstream)
 // refs/heads` → [{ name, upstream: null | { name, gone, ahead }, upstreamRef? }]. `ahead` is the number of
@@ -152,30 +166,46 @@ export function parseLocalBranches(output) {
   })
 }
 
-// Inputs of the verdict for each local branch: { name, worktree, candidates, status, contained, upstream }.
-// `referenceItems`: [{ id, branch, status }] of the work items of the reference branch (status already
-// normalized, `draft` when the spec states none); `contained`: names of the branches whose last commit is
-// in the reference branch.
-export function branchInputs({ locals, worktrees, referenceItems, contained }) {
+// Inputs of the verdict for each local branch: { name, worktree, candidates, status, deliveryBranch, contained,
+// upstream }. `workItems`: the work items (see workItemsWhereDelivered); `contained`: names of the
+// branches whose last commit is in the reference branch.
+export function branchInputs({ locals, worktrees, workItems, contained }) {
   const checkedOut = new Map(worktrees.filter(({ branch }) => branch).map(({ branch, path, prunable }) => [branch, { path, prunable }]))
-  const statuses = new Map(referenceItems.map(({ id, status }) => [id, status]))
+  const items = new Map(workItems.map((item) => [item.id, item]))
   const containedNames = new Set(contained)
   return locals.map(({ name, upstream, upstreamRef }) => {
-    const { candidates } = workItemOfBranch(name, referenceItems)
-    const status = candidates.length === 1 ? statuses.get(candidates[0]) ?? null : null
-    return { name, upstream, upstreamRef, worktree: checkedOut.get(name) ?? null, candidates, status, contained: containedNames.has(name) }
+    const { candidates } = workItemOfBranch(name, workItems)
+    const { status = null, deliveryBranch } = (candidates.length === 1 && items.get(candidates[0])) || {}
+    return { name, upstream, upstreamRef, worktree: checkedOut.get(name) ?? null, candidates, status, deliveryBranch, contained: containedNames.has(name) }
   })
 }
 
-// Status of a work item of the reference branch from its projected entry: normalized (`draft` by
-// default), never the raw header status.
-export const referenceStatus = (header) => specStatus({ data: header })
+// The work items as the branch where each one is delivered knows them: [{ id, branch, status, deliveryBranch }],
+// `status` normalized (`draft` by default, never the raw header status), null when absent there. `versions`: their
+// shown versions (see shownVersions), which say where each one is delivered, through `deliveryRefOf({ parent, header })`
+// (see deliveryRefs). `deliveryBranch` is null when that branch is gone or hidden, or when an unreadable spec of the
+// work item says nothing of it.
+export function workItemsWhereDelivered(index, versions, { currentBranch, reference, deliveryRefOf }) {
+  const projectedOn = projectionsOf(index, currentBranch)
+  return versions.map(({ id, data, unreadable }) => {
+    const parent = parentsOf(index, id, parseRelations(data).parent)[0] ?? null
+    const ref = unreadable ? null : deliveryRefOf({ parent, header: data })
+    const entry = ref ? projectedOn(ref).get(id) : null
+    const header = entry?.here
+    const deliveryBranch = header && unreadableOf(entry) ? null : ref
+    // Away from the reference branch, a branch that only its `branch:` names must not pass for one without a work item.
+    const branch = header?.branch ?? (ref === reference ? undefined : data.branch)
+    const status = deliveryBranch && header ? specStatus({ data: header }) : null
+    return { id, branch, status, deliveryBranch }
+  })
+}
 
 // Branches whose verdict needs the merge commit and the content comparison: a single `done` work item
 // and none of the protections of rules 1 and 2 (those are judged without it).
 export function needsDelivery(input, context) {
   return input.candidates.length === 1 && input.status === 'done' && !input.worktree
     && ![context.reference, context.defaultBranch, context.currentBranch].includes(input.name)
+    && !context.protectedBranches?.has(input.name)
 }
 
 // Branches whose remote branch may prove the delivery: the content differs from the merge commit, and the
@@ -207,6 +237,10 @@ export function branchEntries(inputs, deliveries, context, upstreamDeliveries = 
 export function branchesResult({ referenceBranch = null, remote = null, prunableWorktrees = [], branches = [], unavailable = null }) {
   return { schemaVersion: BRANCHES_SCHEMA_VERSION, referenceBranch, remote, prunableWorktrees, branches, unavailable }
 }
+
+// Explanation when the base that the project declares cannot be used (`problem`, see baseRefChoiceOf): no other
+// branch is taken instead.
+export const unusableBaseText = (problem) => `Les branches ne peuvent pas être jugées : ${problem}`
 
 // Explanation of an unavailable command; `detail`: why the reference branch is unknown (the candidates tried, or the remotes to choose from).
 export function unavailableText(reason, detail) {

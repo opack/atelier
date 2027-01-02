@@ -65,7 +65,7 @@ describe('lot of the work items of atelier overview --json', () => {
   })
 
   it('EPIC à branche d’intégration : lot lu dans cette branche tant qu’il est ouvert, dans la branche de référence quand il est clos ; null quand il est ouvert et que cette branche est introuvable [FEAT-143 AC-3]', () => {
-    const integration = { integration_branch: 'yes' }
+    const integration = { epic_delivery: 'whole' }
     const directory = makeRepository('main')
     writeEpic(directory, 'EPIC-10', [[1, '']], integration)
     commitAll(directory)

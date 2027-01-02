@@ -66,7 +66,7 @@ describe('atelier record-delivery', () => {
   it('writes every given work item, an EPIC with an integration branch included [FEAT-146 AC-5]', () => {
     const { companion, run } = world([
       { id: 'FEAT-1', status: 'done' },
-      { id: 'EPIC-3', status: 'done', relations: { integration_branch: 'yes' } },
+      { id: 'EPIC-3', status: 'done', relations: { epic_delivery: 'whole' } },
       { id: 'FEAT-4', status: 'done' },
     ])
 

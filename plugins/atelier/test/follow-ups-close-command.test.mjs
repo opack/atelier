@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierBin, atelierOk, commitFiles, git, makeWorkItemsRepository, workItemDirectoryOf } from './helpers.mjs'
+import { DECLARED_BASES, followBranch, namesBranch, PROTECTED_BRANCHES, repositoryWithProtectedBranches } from './helpers-base.mjs'
 
 // The `atelier close-follow-up <ID>/Fn <done|dismissed>` command: the closing text read on the standard
 // input, the dated closing line written in the report of origin, without commit; refusals leave every file as is.
@@ -184,6 +185,21 @@ describe('atelier close-follow-up : refus', () => {
 
   it('sur la branche par défaut, ne ferme rien et propose de créer une branche [FEAT-67 AC-6]', () => {
     assertRefused(repository({ checkout: 'main' }), ['FIX-22/F2', 'dismissed'], 'inutile', [/main/, /branche/i])
+  })
+
+  it('sur une base déclarée, ou sur une branche locale qui suit une branche protégée, ne ferme rien et la nomme [FEAT-152 AC-17]', () => {
+    const directory = repositoryWithProtectedBranches({ workItems: [done('FIX-22', '2026-11-20', FIX_22_SUITES)] })
+    const refusedOn = (branch, tracked, patterns) => {
+      followBranch(directory, tracked, branch)
+      assertRefused(directory, ['FIX-22/F2', 'dismissed'], 'inutile', [namesBranch(tracked), ...patterns], `${branch} suit ${tracked}`)
+    }
+
+    for (const base of DECLARED_BASES) {
+      refusedOn(base, base, [])
+    }
+    for (const tracked of PROTECTED_BRANCHES) {
+      refusedOn('local-work', tracked, [/git branch --unset-upstream/])
+    }
   })
 
   it('sans branche courante (HEAD détachée), ne ferme rien et propose de créer une branche [FEAT-67 AC-6]', () => {

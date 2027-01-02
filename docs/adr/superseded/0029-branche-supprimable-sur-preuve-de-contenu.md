@@ -2,6 +2,7 @@
 
 - Date : 2026-12-10
 - Chantiers d'origine : FEAT-100
+- Remplacée par : 0082
 
 ## Contexte
 Les PR de ce dépôt sont fusionnées par squash : le commit livré sur la branche de référence n'est pas un descendant des commits de la branche, et `git branch -d`, qui vérifie la contenance, refuse de supprimer une branche pourtant livrée ; `git branch -D` ne vérifie rien. Une branche locale ou distante de chantier peut aussi porter, après la fusion de sa PR, un commit qui n'a jamais été livré (une correction faite trop tard, un essai). La seule information d'atelier qui dit qu'un chantier est livré est son statut `done` sur la branche de référence ; elle ne dit rien de ce que la branche porte en plus. EPIC-73 (AC-12, refs supprimables signalées) et FEAT-100 (`atelier branches`, suppression des branches locales) jugent tous deux qu'une branche peut disparaître ; FEAT-91 et l'app de gestion (EPIC-85) en feront autant.

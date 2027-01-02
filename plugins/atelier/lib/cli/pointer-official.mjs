@@ -1,4 +1,4 @@
-// Reads of git for the official branch of a work item (rule in ../pointer-official.mjs, ADR 0050).
+// Reads of git for the official branch of a work item (rule in ../pointer-official.mjs, ADR 0084).
 
 import { gitOutput, isAncestor, isAncestorOfHead } from './common.mjs'
 import { remoteOfBranchFunction, remotesOf } from './remote.mjs'
@@ -17,8 +17,7 @@ function versionCommit(projectRoot, ref, folder) {
 // plus `header`, the header of the work item as seen on a branch (null when `id` exists nowhere).
 // Versions of other branches come from the index (one pass over every branch), the version of the current
 // branch from the disk (its `branch:`) and from the last commit of HEAD that touches its folder.
-export function readOfficialBranch(projectRoot, config, id, current) {
-  const { index } = readWorkItemIndex(projectRoot, config, current)
+export function readOfficialBranch(projectRoot, config, id, current, index = readWorkItemIndex(projectRoot, config, current).index) {
   const entry = index.get(id)
   if (!entry) {
     return { kind: 'unfound', branch: null, ref: null, commit: null, candidates: [], data: null, holders: [], closedHolders: [], discarded: [], discardedTracks: [], headHasVersion: false, local: false, localBehind: false, remoteRef: null, header: null }

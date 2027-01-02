@@ -7,7 +7,7 @@ import { buildBranchName, buildCommitSubject, closesFollowUp, resolveTemplate, s
 import { findProjectRoot, git, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
-import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { baseRefOf, namedBaseOf, workItemBaseRefs } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { refsToExclude } from './slices.mjs'
 
@@ -58,11 +58,11 @@ function acceptedIds(projectRoot, config, workItem) {
 }
 
 // Commits of the work item, oldest first, as [{ hash, subject }]: first parent from the base, merges
-// left out, nothing reachable from the base or from the default branch, and starting from the commit
+// left out, nothing reachable from the base, and starting from the commit
 // that added the spec when it is in that range.
-function workItemCommits(projectRoot, config, workItem, baseRef, integration) {
+function workItemCommits(projectRoot, config, workItem, baseRef, namedBase) {
   const from = git(projectRoot, ['merge-base', baseRef, 'HEAD'])
-  const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, integrationRefsOf(integration)).map((ref) => `^${ref}`)]
+  const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, workItemBaseRefs(projectRoot, namedBase)).map((ref) => `^${ref}`)]
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
   const specPath = projectDocumentPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec))
@@ -84,16 +84,16 @@ export function commandCheckCommits() {
   if (template === null) return
   const workItem = requireActiveWorkItem(projectRoot, config)
   let baseRef
-  let integration
+  let namedBase
   try {
-    integration = integrationBranchOf(projectRoot, config, workItem)
-    baseRef = baseRefOf(projectRoot, integration)
+    namedBase = namedBaseOf(projectRoot, config, workItem)
+    baseRef = baseRefOf(projectRoot, namedBase)
   } catch (error) {
     fail(error.message)
   }
   if (!baseRef) fail(`Branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)}) : les commits du chantier ne peuvent pas être lus.`)
   const ids = acceptedIds(projectRoot, config, workItem)
-  const wrong = workItemCommits(projectRoot, config, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
+  const wrong = workItemCommits(projectRoot, config, workItem, baseRef, namedBase).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
   if (!wrong.length) return
   console.error(`Commits qui ne suivent pas commitFormat :\n${wrong.map((commit) => `- ${commit.short} ${commit.subject}`).join('\n')}\nFormat attendu : ${template}`)
   process.exit(2)

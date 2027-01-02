@@ -4,8 +4,9 @@
 import { specStatus } from './common.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
 import { declaredName, shownVersions } from './list-versions.mjs'
-import { hasIntegrationBranchHere, integrationBranchName, isEpicHeader } from './integration.mjs'
-import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
+import { declaredEpicBranch, declaredRefChoice, hasIntegrationBranchHere, headerDeclaredBase, isEpicHeader, workItemBase } from './integration.mjs'
+import { CLOSED_STATUSES, headerOf, parentsOf, parseRelations } from './relations.mjs'
+import { remoteRefusalMessage } from './remote.mjs'
 
 // Facts of the version of the work item `id` in the tree of `ref` (a branch of the index, or
 // `currentBranch` for its committed version), or null.
@@ -99,41 +100,84 @@ export function epicChildProblems(index, { currentBranch, planRefOf }) {
 // The function giving, for an EPIC id, the ref where its plan is read (see epicChildProblems):
 // - in a companion, the current branch;
 // - for an EPIC not closed with an integration branch, the ref `integrationRefOf(name)` chooses for
-//   `epic/<directory>` (ADR 0077): { ref }, or anything else when unavailable, then null (not read,
-//   never the reference branch);
-// - for the others, closed ones included, the reference branch (`referenceBranch`, null when unknown).
-// Never the branch a plain EPIC names in `branch:`, nor the one an EPIC with an integration branch
-// declares. `integrationRefOf` is called only for an EPIC not closed with an integration branch.
-export function epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf }) {
+//   the branch it declares (ADR 0083): { ref }, or anything else when unavailable, then null (not read,
+//   never another branch);
+// - for the others, closed ones included, their own base: the ref `declaredRefOf(declared)` gives for the
+//   base they declare, their EPIC ancestor or the project (`projectDeclared`), null when missing or hidden
+//   by an unreadable spec; without a declared one, the reference branch (`referenceBranch`, null when unknown).
+// Never the branch a plain EPIC names in `branch:`. `integrationRefOf` is called only for an EPIC not closed
+// with an integration branch.
+export function epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf = () => null, projectDeclared = null, declaredRefOf = () => null }) {
   const integration = integrationEpics(index, currentBranch, companion)
   return (epicId) => {
     if (companion) {
       return currentBranch
     }
-    return integration.has(epicId) ? integrationRefOf(integration.get(epicId))?.ref ?? null : referenceBranch
+    if (integration.has(epicId)) {
+      const name = integration.get(epicId)
+      return name ? integrationRefOf(name)?.ref ?? null : null
+    }
+    const { declared, unreadableSpec } = ownBaseOf(index, epicId, projectDeclared)
+    if (unreadableSpec) {
+      return null
+    }
+    return declared ? declaredRefOf(declared) : referenceBranch
   }
+}
+
+// The base of the EPIC `id` (see workItemBase), from its header as for the parents of the children.
+function ownBaseOf(index, id, projectDeclared) {
+  const header = headerOf(index.get(id))
+  return workItemBase(index, parseRelations(header).parent[0] ?? null, null, projectDeclared, headerDeclaredBase(header))
 }
 
 // The EPICs not closed that have an integration branch, the option being judged as workItemBase
 // judges the parents of the children (the header of the current tree, otherwise of the first branch,
-// not the version shown): Map of the id to the name of the integration branch. Empty in a companion.
+// not the version shown): Map of the id to the name of the integration branch, null when it declares
+// none. Empty in a companion.
 function integrationEpics(index, currentBranch, companion) {
   return new Map(shownVersions(index, currentBranch)
     .filter(({ id, data }) => !companion && isOpenEpic(data) && hasIntegrationBranchHere(index, id))
-    .map(({ id }) => [id, integrationBranchName(index.get(id)?.directory)]))
+    .map(({ id }) => [id, declaredEpicBranch(id, index.get(id)).branch]))
 }
 
-// Whether the reference branch being unknown (`referenceBranch` null, outside a companion) leaves
-// unchecked the plan of at least one EPIC not closed, without integration branch, whose shown
-// version has a plan that would have been checked (a table of lots, valid or not).
-export function plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch }) {
-  if (companion || referenceBranch) {
-    return false
+// The EPICs not closed, without integration branch, whose shown version has a plan that is checked (a table of
+// lots, valid or not), each with its own base (see workItemBase). Empty in a companion.
+function epicsCheckedInTheirBase(index, { currentBranch, companion, projectDeclared }) {
+  if (companion) {
+    return []
   }
   const integration = integrationEpics(index, currentBranch, companion)
-  return shownVersions(index, currentBranch).some(({ id, data, lots }) =>
-    isOpenEpic(data) && !integration.has(id)
-    && Boolean(lots) && !UNCHECKED_PLAN_KINDS.includes(lots.kind))
+  return shownVersions(index, currentBranch)
+    .filter(({ id, data, lots }) => isOpenEpic(data) && !integration.has(id) && Boolean(lots) && !UNCHECKED_PLAN_KINDS.includes(lots.kind))
+    .map(({ id }) => ({ id, ...ownBaseOf(index, id, projectDeclared) }))
+}
+
+// Whether the reference branch being unknown (`referenceBranch` null, outside a companion) leaves unchecked the
+// plan of at least one EPIC without a declared base.
+export function plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch, projectDeclared = null }) {
+  return !referenceBranch && epicsCheckedInTheirBase(index, { currentBranch, companion, projectDeclared }).some(({ declared }) => !declared)
+}
+
+// The `epic-base-unavailable` warnings, one for each EPIC whose plan is left unchecked for want of the base it
+// takes (`declaredRefOf` gives no ref for it), saying why as declaredRefChoice judges it, from the remote
+// `defaultRemote` (see remoteChoice).
+export function epicBaseWarnings(index, { currentBranch, companion, projectDeclared = null, declaredRefOf = () => null, defaultRemote: { remote = null, remotes = [] } = {} }) {
+  const refusal = remote === null && remotes.length > 0 ? remoteRefusalMessage(remotes, 'default') : null
+  return epicsCheckedInTheirBase(index, { currentBranch, companion, projectDeclared })
+    .filter(({ declared }) => declared && !declaredRefOf(declared))
+    .map(({ id, declared }) => {
+      const { key, value } = declared
+      const { reason } = declaredRefChoice({ declared, ref: null, remoteName: remote, refusal })
+      return { code: 'epic-base-unavailable', epic: id, key, value, reason, remote, ...(reason === 'remote-unchosen' && { remotes }) }
+    })
+}
+
+// The message of an `epic-base-unavailable` warning, from its fields only.
+export function epicBaseWarningText({ epic, key, value, reason, remote, remotes }) {
+  const declared = { key, value, branch: reason === 'base-invalid' ? null : value }
+  const refusal = reason === 'remote-unchosen' ? remoteRefusalMessage(remotes, 'default') : null
+  return `Attention : plan de ${epic} non vérifié : ${declaredRefChoice({ declared, ref: null, remoteName: remote, refusal }).error}`
 }
 
 // ---------- Text ----------

@@ -3,7 +3,6 @@ id: FEAT-65
 type: FEAT
 title: Statut du chantier en fin de réponse
 status: done
-tdd: yes
 branch: feat/FEAT-65-statut-en-fin-de-reponse
 created_at: 2026-12-03
 signed_by: Opack
@@ -105,3 +104,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-03 : tests rouverts (gel quitté : 37453936833bf703d4bb8416cf63f9c1d0d91a8f) : moteur simulé déplacé dans helpers-mod.mjs et paramétré par les options (plan, tranche 2), sans changer ce que vérifient les tests de FEAT-44
 - 2026-12-03 : tests regelés : 7ebf610
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

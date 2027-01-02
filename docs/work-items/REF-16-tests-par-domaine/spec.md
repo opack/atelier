@@ -3,7 +3,6 @@ id: REF-16
 type: REF
 title: Tests rangés par domaine
 status: done
-tdd: no
 rel_parent: EPIC-17
 created_at: 2026-11-21
 signed_by: Opack
@@ -131,3 +130,4 @@ Chaque étape laisse la suite verte et peut être fusionnée seule.
 - 2026-11-23 : §4 et §5, revue 2 de la tranche 2 (D1). Plus de nom ancien toléré : tous les tests encore dans `core.test.mjs` sont renommés sur place pendant la tranche 2, avant les déplacements des tranches 3 et 4, et chaque nom de la base doit avoir sa forme nouvelle, quel que soit son fichier. La tolérance des noms anciens laissait passer un test déplacé sans renommage, puis s'écartait du contrôle corrigé ; renommer d'abord la supprime.
 - 2026-11-23 : §5, revue 3 de la tranche 2 (D1). L'étape 3 n'étiquette plus de tests, déjà tous étiquetés par l'étape 2 ; l'étape 2 a suivi les déplacements de la tranche 2, pas précédé. Le §5 décrivait encore l'ordre d'avant l'amendement précédent.
 - 2026-11-23 : §1 et §7, revue du chantier (D5). Une ligne dans la section Structure du `CLAUDE.md` décrit le rangement de `test/` (CA-5 ajouté), parce que sans ce repère un chantier qui ajoute des tests entre la fusion de REF-16 et le lot 3 d'EPIC-17 n'a que le plan de REF-16 pour savoir où les mettre. Les consignes de `write-tests` et `build` restent aux lots 3 et 4.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

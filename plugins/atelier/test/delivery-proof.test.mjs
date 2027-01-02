@@ -100,7 +100,7 @@ function mergesWorld() {
     { id: 'FEAT-22', status: 'done', relations: { reviewed_commit: UNKNOWN_COMMIT, delivered_at: '2026-12-20' } },
     { id: 'SPIKE-23', status: 'done', relations: { reviewed_commit: UNKNOWN_COMMIT } },
     { id: 'EPIC-24', status: 'done', relations: { reviewed_commit: UNKNOWN_COMMIT } },
-    { id: 'EPIC-25', status: 'done', relations: { integration_branch: 'yes', reviewed_commit: waiting } },
+    { id: 'EPIC-25', status: 'done', relations: { epic_delivery: 'whole', reviewed_commit: waiting } },
   ])
   return { ...world, commits: { merged, waiting } }
 }

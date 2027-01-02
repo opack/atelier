@@ -3,7 +3,6 @@ id: TEC-1
 type: TEC
 title: Plugin atelier minimal
 status: done
-tdd: no
 created_at: 2026-11-09
 signed_by: Opack
 signed_at: 2026-11-19
@@ -127,3 +126,4 @@ Dans les deux cas, `docs/chantiers/` et `docs/decisions/` restent comme historiq
 - 2026-11-13 : le TDD est décidé chantier par chantier (`tdd: yes | no`, obligatoire avant signature) au lieu d'être imposé par type. Ce chantier est en `tdd: no`, car les tests ont été écrits en même temps que le code.
 - 2026-11-19 : l'essai réel sur envo-admin ne conditionne plus la clôture ni la fusion de TEC-1. Décision de l'utilisateur : terminer TEC-1 puis TEC-2 (documentation de la méthode, à mettre à jour après ce chantier), puis tester le plugin en conditions réelles ; les corrections éventuelles feront l'objet de nouveaux chantiers.
 - 2026-11-19 : revue avant clôture : `.claude/settings*.json` reste modifiable par les outils d'édition, ce qui permet de désactiver atelier ; c'est ajouté aux limites connues (§5) plutôt que protégé, parce que `/atelier:init` et les réglages du projet ont besoin d'y écrire.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

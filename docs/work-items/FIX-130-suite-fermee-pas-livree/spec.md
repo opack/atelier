@@ -3,8 +3,6 @@ id: FIX-130
 type: FIX
 title: La fermeture d'une suite ne compte pas comme un livrable
 status: done
-tdd: yes
-supervision: light
 branch: claude/festive-pascal-168pam
 created_at: 2026-12-22
 source:
@@ -108,3 +106,4 @@ Aucune donnée à réparer.
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-23 : tests rouverts (gel quitté : 18ea995) (Claude) : OD1, OD3 : tests ajoutés (AC-1, AC-5), casse du dossier des chantiers et modèles de commit où la description ne finit pas le sujet
 - 2026-12-23 : tests regelés : 06a3f3c
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

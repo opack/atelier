@@ -205,6 +205,7 @@ describe('creating .atelier/ with a companion', () => {
   for (const [name, create] of Object.entries(CREATIONS)) {
     it(`exclut .atelier/ une seule fois quand ${name} le crée dans une copie jamais configurée [FEAT-52 AC-10]`, () => {
       const { configDir, project } = companionClient(CHECKS)
+      git(project, 'switch', '-q', '-c', 'feature/login')
       for (const round of ['premier', 'second']) {
         const run = create(project, configDir)
         assert.equal(run.status, 0, `${round} : ${run.stdout}${run.stderr}`)
@@ -235,6 +236,7 @@ describe('creating .atelier/ with a companion', () => {
     writeWorkItem(project, { id: 'FEAT-1', tdd: 'yes' })
     git(project, 'add', '.')
     commit(project, 'docs(work-items): [FEAT-1] spec')
+    git(project, 'switch', '-q', '-c', 'feature/login')
     const before = readOrNull(excludeFileOf(project))
     for (const [name, create] of Object.entries(CREATIONS)) {
       const run = create(project, configDir)

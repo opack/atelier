@@ -66,7 +66,7 @@ Une vision plus large qu’un chantier, que plusieurs chantiers rattachés réal
 - **Spec** : vision, pourquoi, critères d’acceptation globaux (au moins un `AC-x`), cadre fonctionnel et technique commun, hors périmètre.
 - **Plan** : les lots prévus, avec leur type, leur ordre et leurs dépendances pressenties. Écrit une fois puis laissé tel quel : les écarts vont dans `decisions.md`, la confrontation prévu / réalisé dans le bilan. Deux exceptions, que seule la CLI écrit : la colonne « Chantier » du tableau « Lots » et les lots ajoutés en fin de tableau (voir ci-dessous).
 - **Lien lot ↔ chantier** : le tableau « Lots » a une colonne « Chantier », juste après « Ordre », qui dit quels chantiers réalisent chaque lot. Elle porte des identifiants séparés par « , » (`FEAT-88, FEAT-100`), ou rien. Tout enfant d’un EPIC planifié doit y figurer, dans un seul lot ; plusieurs chantiers peuvent réaliser le même lot. Après le premier commit du plan, seule la commande [`atelier epic-lot`](../reference/commandes) y écrit, et seulement deux choses : un identifiant dans la colonne, et une ligne de lot ajoutée en fin de tableau pour un enfant qu’aucun lot ne décrit. Le reste du plan n’est jamais réécrit. Retirer un identifiant de la colonne ou le déplacer d’un lot à l’autre, hors reprise, n’a pas de commande : cela se fait à la main, en exception tracée dans le `decisions.md` de l’EPIC. Le rattachement reste déclaré chez l’enfant (`rel_parent`) : la colonne ne fait que le situer dans un lot.
-- **Conduite** : le plan ne porte ni TDD ni supervision, un `EPIC` n’ayant pas de tranche. Aucun code sur sa branche `epic/<ID>-<slug>`, ni revue (sauf la revue d’ensemble d’un [EPIC à branche d’intégration](#epic-a-branche-d-integration)).
+- **Conduite** : le plan ne porte ni TDD ni supervision, un `EPIC` n’ayant pas de tranche. Aucun code sur sa branche, ni revue (sauf la revue d’ensemble d’un [EPIC à branche d’intégration](#epic-a-branche-d-integration)).
 - **Clôture** : quand tous ses enfants sont clos et qu’au moins l’un d’eux est `done`. Sinon la vision n’a pas été réalisée : l’EPIC est abandonné.
 
 Un enfant ne s’inscrit dans un lot que si l’objectif du lot et le sien concordent (même intention, même formulée autrement), jamais dans « le moins mauvais » : sinon, un lot est ajouté au plan. La skill propose, l’utilisateur décide ; la CLI ne juge pas. La proposition a lieu à l’ouverture de l’enfant (`/atelier:new`), à la conception du plan de l’EPIC pour les enfants déjà ouverts (`/atelier:plan`), et à la signature ou à l’amendement d’un chantier qui se rattache après coup.
@@ -77,21 +77,21 @@ Quand une demande couvre plusieurs livrables indépendants, `/atelier:new` propo
 
 ### EPIC à branche d’intégration
 
-Par défaut, chaque enfant d’un EPIC part de la branche par défaut et y est fusionné dès qu’il est clos. Quand les lots ne doivent rejoindre la branche par défaut qu’ensemble (une fonctionnalité incomplète tant que tous ne sont pas livrés), l’EPIC déclare dans l’en-tête de sa spec :
+Par défaut (`by_lot`), chaque enfant d’un EPIC part de la [base](./chantier#la-base-d-un-chantier) de l’EPIC et y est fusionné dès qu’il est clos. Quand les lots ne doivent rejoindre cette base qu’ensemble (une fonctionnalité incomplète tant que tous ne sont pas livrés), l’EPIC est livré d’un bloc et le déclare dans l’en-tête de sa spec :
 
 ```yaml
-integration_branch: yes
+epic_delivery: whole
 ```
 
-Sa branche `epic/<ID>-<slug>` devient alors la **branche d’intégration** de ses enfants, du début à la fin de l’EPIC :
+Sa branche, celle que déclare son `branch:` (`/atelier:plan` propose `epic/<ID>-<slug>`), devient alors la **branche d’intégration** de ses enfants, du début à la fin de l’EPIC :
 
-- **Ouverture d’un enfant** : `/atelier:new` demande le parent avant de créer la branche ; `atelier base --json --parent <ID>` donne le point de départ, la branche d’intégration à jour.
-- **Revue d’un enfant** : sa base est la branche d’intégration, pas la branche par défaut. Fusionner la branche d’intégration dans un enfant déjà revu ne périme pas sa revue, sauf résolution de conflits sur du code.
+- **Ouverture d’un enfant** : `/atelier:new` demande le parent avant de créer la branche ; `atelier base --json --parent <ID>` donne le point de départ, la branche d’intégration à jour. Rien n’est recopié chez l’enfant : il suit l’EPIC si `/atelier:move` le déplace. Il ne déclare pas de `branch_base`.
+- **Revue d’un enfant** : sa base est la branche d’intégration. Fusionner la branche d’intégration dans un enfant déjà revu ne périme pas sa revue, sauf résolution de conflits sur du code.
 - **Clôture d’un enfant** : sa PR vise la branche d’intégration et se fusionne par un commit de fusion, ni squash ni rebase.
-- **La branche par défaut avance** : on la fusionne dans la branche d’intégration (`git merge`), jamais de rebase, qui réécrirait les commits revus des enfants.
-- **Clôture de l’EPIC** : une revue d’ensemble est obligatoire (cohérence entre lots, critères globaux, résolutions de conflits), puis une seule PR fusionne la branche d’intégration dans la branche par défaut. Un point bloquant se corrige par un **enfant correctif** (`FIX` ou `REF` rattaché à l’EPIC), jamais par du code sur la branche de l’EPIC.
+- **La base de l’EPIC avance** : on la fusionne dans la branche d’intégration (`git merge`), jamais de rebase, qui réécrirait les commits revus des enfants.
+- **Clôture de l’EPIC** : une revue d’ensemble est obligatoire (cohérence entre lots, critères globaux, résolutions de conflits), puis une seule PR fusionne la branche d’intégration dans la base de l’EPIC. Un point bloquant se corrige par un **enfant correctif** (`FIX` ou `REF` rattaché à l’EPIC), jamais par du code sur la branche de l’EPIC.
 
-Un enfant peut être lui-même un EPIC : la base d’un chantier est la branche d’intégration de l’EPIC ancêtre le plus proche qui déclare l’option, à défaut la branche par défaut. L’option se fige à la signature de l’EPIC, et un dépôt réglé pour n’accepter que le squash ne peut pas l’utiliser. Un chantier hors de l’EPIC qui dépend d’un enfant clos seulement dans la branche d’intégration attend la clôture de l’EPIC.
+Un enfant peut être lui-même un EPIC : un chantier qui ne déclare pas de base prend celle que fixe son EPIC ancêtre le plus proche qui en fixe une. `epic_delivery` se fige à la signature de l’EPIC, et un dépôt réglé pour n’accepter que le squash ne peut pas utiliser `whole`. Un chantier hors de l’EPIC qui dépend d’un enfant clos seulement dans la branche d’intégration attend la clôture de l’EPIC.
 
 ## Raisons de se limiter à six types
 

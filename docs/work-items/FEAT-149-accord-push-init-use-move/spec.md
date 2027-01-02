@@ -3,8 +3,6 @@ id: FEAT-149
 type: FEAT
 title: Accord de push proposé par /atelier:init, respecté par /atelier:use et /atelier:move
 status: done
-tdd: no
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-149-accord-push-init-use-move
 created_at: 2026-12-27
 signed_by: Opack
@@ -94,3 +92,4 @@ Montage des trois essais d'AC-5 et d'AC-6 (SD6) : un dépôt jetable à remote l
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2027-01-01 : `tdd: no` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

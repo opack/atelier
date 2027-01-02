@@ -74,6 +74,7 @@ Livré avec la CLI, les hooks, les skills, les agents, six ADR et le site. C'est
 - F3 : reconnaître une tranche unique déclarée « sans livrable de code » (`sliceIsDeclaredNoCode`) : `atelier status` y propose `/atelier:build` une fois le document commité, et l'autopilot s'arrête (RD20).
 - F4 : revoir l'objectif « moins de cinq minutes de surcoût » de `site/cycle/correction.md`, le plan étant désormais obligatoire pour une correction.
 - F5 : reprendre les chantiers ouverts de ce dépôt, `EPIC` compris, selon « Mise à jour vers 0.59 » du site.
+  - faite le 2027-01-01 : tous les chantiers ouverts sont repris, EPIC compris, FEAT-152 en dernier.
 - F6 : amender EPIC-68 : AC-7 et « Coût en code » ne disent pas tout ce qui est livré, le renvoi à l'ADR 0006 est dépassé, la clé `tdd` est à retirer.
   - faite le 2026-12-31 : amendement d'EPIC-68 : AC-7, « Coût en code », renvois aux ADR et clé tdd (EPIC-68, 2026-12-31)
 
