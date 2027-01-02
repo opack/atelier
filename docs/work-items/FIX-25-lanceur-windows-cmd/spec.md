@@ -3,7 +3,6 @@ id: FIX-25
 type: FIX
 title: Lancer atelier depuis PowerShell et cmd sous Windows
 status: done
-tdd: yes
 created_at: 2026-11-23
 source: constaté par Didier sous Windows (PowerShell), plugin 0.4.0
 signed_by: Opack
@@ -81,3 +80,4 @@ Aucune donnée à réparer.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

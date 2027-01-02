@@ -43,3 +43,28 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la première numérotation suivait le récit (nettoyage, puis vitesse), pas l'ordre conseillé ; or des suites lancées en parallèle à 269 s dépassent le délai des contrôles.
 - Écarté : garder l'ordre du récit en conseillant un autre ordre à part, parce qu'un plan dont l'ordre affiché n'est pas l'ordre à suivre trompe ; laisser la correction au seul journal, parce que le plan venait d'être commité, sans fusion ni lot ouvert.
 - Conséquence : lots renumérotés : 1 suite portable, 2 mesure et dépôts partagés, 3 ancien modèle, 4 contrats, 5 règle, 6 retrait A et D, 7 CLI dans le processus ; au plus deux lots en même temps tant que le lot 2 n'est pas livré. La CI protège tous les lots suivants, chacun lance une suite moins coûteuse, et `test/helpers.mjs` est réécrit avant l'ouverture des branches du nettoyage.
+
+## 2026-12-07 : lot 2 sans scission de `test/helpers.mjs` (TEC-75, SD7)
+- Contexte : le plan prévoyait de scinder `test/helpers.mjs` au lot 2 ; il compte 311 lignes, sous la limite de 400.
+- Écarté : la scission, parce qu'elle grossit le diff et multiplie les conflits avec les branches ouvertes sans rien gagner ; mettre le code des dépôts modèles dans un nouveau fichier suffit, signatures exportées inchangées.
+- Conséquence : TEC-75 ajoute un fichier d'utilitaires et laisse `helpers.mjs` entier.
+
+## 2026-12-08 : mesure du lot 2, conception du lot 7 à relancer et AC-9 à amender (TEC-75, RD17, RD19)
+- Contexte : TEC-75 mesure une médiane de départ de 123 s (`TEC-75/decisions.md`) : la référence de 269 s du §2 n'est plus valable, et l'AC-9 (au plus 135 s) était déjà tenu avant tout levier. Après le lot 2, la CLI lance plus de `git` que les tests (9 478 contre 6 518), dont environ 63 % de `rev-parse` : la condition posée au plan (« la spec amendée avant le lot 7 si ce levier domine ») est remplie.
+- Écarté : garder l'AC-9 et la cible du lot 7 en l'état, parce qu'un critère déjà atteint ne prouverait rien à la clôture.
+- Conséquence : avant le lot 7, relancer la conception (CLI dans le processus et REF « moins de `git` par commande ») et amender l'AC-9 sur une nouvelle référence. Le script `npm run measure:tests` repère la CLI à son processus `bin/atelier` : une fois la CLI appelée dans le processus du test, ses `git` seront comptés avec ceux des tests (colonne CLI vers 0) ; sa répartition est à revoir au lot 7, le total reste comparable.
+
+## 2026-12-08 : mesures pour la conception du lot 7 (session hors chantier, EPIC-97)
+- Contexte : mesure sous WSL (Ubuntu 26.04, Node 22.23.5, 12 cœurs) : `npm test` de 44 à 54 s ; 214 s en série, fichier par fichier.
+- Constats : la suite lance 1188 fois `bin/atelier` (217 `status`, 116 `adr`, 89 `list`) ; un lancement coûte de 55 à 70 ms de plus qu'un appel de `main` dans le processus, soit environ 75 s de CPU sur 214 ; `status --band` lance 21 `git`, dont 7 relisent dans la même commande une valeur déjà lue (`origin/HEAD` 4 fois, `rev-parse --abbrev-ref HEAD` 2 fois) ; l'index des relations relit toutes les branches quand le chantier a des liens.
+- Conséquence : entrée pour la conception à relancer du lot 7 ; un cache limité à une commande, vidé après chaque écriture git de la commande, supprime les doublons sans risque de lecture périmée.
+
+## 2026-12-23 : lot 8 sans cache des lectures git, REF-120 abandonné et remplacé par TEC-136
+- Contexte : mesure sur `b864350` (Linux, 2 841 tests) : 51 095 `git` sur la suite, dont 27 308 lancés par la CLI. Le cache prévu au lot 8 en éviterait 2 820 (5,5 %), et un seul au plus par hook courant. Détail dans `REF-120/decisions.md`.
+- Écarté : le cache, parce que ses règles de vidage et le risque de valeur périmée coûtent plus que ce gain ; transmettre les valeurs déjà lues dans la CLI, parce que le gain (1 613 `git`) ne justifie pas de toucher à du code sensible.
+- Conséquence : TEC-136 prend le lot 8 et ne garde que la suite `TEC-75/F1` (5 006 `git` des utilitaires de test). L'objectif du lot 8 écrit au plan ne se réécrit pas (ADR 0030) : cette entrée porte l'écart. Le §4 et l'AC-9 de la spec sont à amender.
+
+## 2026-12-23 : dernier enfant TEC-139 avant la clôture, avec une exception au garde-fou des branches ouvertes
+- Contexte : à la clôture, l'AC-1 et l'AC-3 ne tenaient plus. Entre le recensement de TEC-80 (2026-12-09) et la règle de FEAT-81 (2026-12-23), d'autres chantiers ont ajouté des tests de chantier et de formulation. TEC-139 les retire, au lot 6. Il modifie `docs.test.mjs`, que la branche ouverte de FEAT-62 modifie aussi.
+- Écarté : clore avec exceptions et reporter le nettoyage en suite, parce que sortir ces tests est l'objet de l'EPIC ; attendre la fusion de FEAT-62 (§4), parce que les blocs modifiés sont distincts et que FEAT-62 ne touche aucun des tests visés.
+- Conséquence : exception ponctuelle décidée par l'utilisateur, sans amendement du §4 ; l'EPIC se clôt après la fusion de TEC-139 et la mesure de la médiane.

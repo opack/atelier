@@ -3,13 +3,12 @@ id: FEAT-21
 type: FEAT
 title: EPIC en branche d'intégration
 status: done
-tdd: yes
 created_at: 2026-11-23
 rel_depends_on: REF-29
 signed_by: Opack
 signed_at: 2026-11-23
 tests_commit: d9746c1
-slice: chantier
+slice: work-item
 slice_base: 051c560e52b83ac4cdc4c3d6a5d3715016d026e1
 slice_tdd: 
 last_slice: 4
@@ -126,3 +125,4 @@ Dépôts git temporaires construits par les tests : branche par défaut, `epic/E
   §3 : `reviewFacts` exclut aussi les commits apportés par une fusion de la branche d'intégration (CA-15) ; §2 : une fusion de la branche par défaut dans la branche d'intégration après la revue d'ensemble suit la règle de FIX-28, seules ses résolutions de conflits sur du code périment cette revue.
 - 2026-11-26 : tests rouverts (gel quitté : c0e257d) : RD10 (revue 1 du chantier) : le correctif OD5 (dépendance déjà done dans la branche par défaut) n'a aucun test
 - 2026-11-26 : tests regelés : d9746c1
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

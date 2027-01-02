@@ -3,7 +3,8 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { codeLogArguments } from '../lib/common.mjs'
-import { atelierOk, atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, setHeader } from './helpers.mjs'
+import { atelierOk, atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, setHeader, writeReview } from './helpers.mjs'
+import { advanceRemoteBranch, jsonOf, repositoryWithBases, startWork } from './helpers-base.mjs'
 
 const status = (directory) => JSON.parse(atelierOk(directory, 'status', '--json'))
 const reviewPattern = /Implémentation commitée : faire relire : \/atelier:review/
@@ -67,6 +68,7 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     const directory = sliceTwoWithoutTdd()
     advanceMain(directory, 'feat/FEAT-20-x', { 'src/main.mjs': 'export const main = 1\n' })
     mergeMain(directory)
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const onlyMerge = atelierRun(directory, 'set-reviewed')
     assert.notEqual(onlyMerge.status, 0, onlyMerge.output)
     assert.match(onlyMerge.output, /tranche vide/i)
@@ -100,12 +102,13 @@ describe('code apporté par une fusion de la branche par défaut', () => {
 
     const slice = sliceTwoWithoutTdd()
     withRemote(slice, 'feat/FEAT-20-x')
+    writeReview(slice, 'FEAT-20', ['tranche 2'])
     const result = atelierRun(slice, 'set-reviewed')
     assert.notEqual(result.status, 0, result.output)
     assert.match(result.output, /tranche vide/i)
   })
 
-  it('sans référence à exclure, le calcul actuel s’applique sans erreur [FIX-28 AC-7]', () => {
+  it('sans référence à exclure (pas de branche par défaut, ou branche déjà fusionnée), tout le code commité depuis la revue compte, sans erreur [FIX-28 AC-7]', () => {
     const noDefault = reviewedFix()
     git(noDefault, 'branch', '-m', 'main', 'trunk')
     commitFiles(noDefault, { 'src/after.mjs': 'export const after = 1\n' }, 'fix: after')
@@ -172,3 +175,98 @@ function gitExitStatus(directory, gitArguments) {
     return error.status ?? 1
   }
 }
+
+describe('code brought by a merge, by the base of the work item', () => {
+  const EPIC_BRANCH = 'epic/crm'
+
+  // The review of the work item in progress, as status gives it, its problems joined.
+  function reviewOf(directory) {
+    const { reviewState, reviewProblems } = jsonOf(directory, 'status', '--json').workItem
+    return { state: reviewState, problems: reviewProblems.join('\n') }
+  }
+
+  // FIX-20, started from `start` in a project of configuration `config`, its code committed and reviewed.
+  // `header` completes its spec, `epic` that of EPIC-1, its parent if any.
+  function reviewedFixFrom(start, { config = {}, header = {}, epic = null } = {}) {
+    const fix = { id: 'FIX-20', relations: { ...header, ...(epic && { rel_parent: 'EPIC-1' }) } }
+    const directory = repositoryWithBases({ config, workItems: [fix, ...(epic ? [{ id: 'EPIC-1', relations: epic }] : [])] })
+    advanceRemoteBranch(directory, 'origin', EPIC_BRANCH)
+
+    startWork(directory, { start, id: 'FIX-20' })
+    commitFiles(directory, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
+    setHeader(directory, 'FIX-20', { reviewed_commit: headOf(directory) })
+    return directory
+  }
+
+  // Runs `change` on top of the remote-tracking branch `branch` of origin, moves that branch to the result, then comes back.
+  function onRemoteBranch(directory, branch, change) {
+    git(directory, 'switch', '-q', '--detach', `origin/${branch}`)
+    change()
+    git(directory, 'update-ref', `refs/remotes/origin/${branch}`, 'HEAD')
+    git(directory, 'switch', '-q', '-')
+  }
+
+  function deliver(directory, branch, file) {
+    onRemoteBranch(directory, branch, () => commitFiles(directory, { [file]: 'export const delivered = 1\n' }, `feat: ${file}`))
+  }
+
+  const merge = (directory, ref) => git(directory, 'merge', '-q', '--no-edit', ref)
+
+  for (const { rule, base, declaredIn } of [
+    { rule: 'sa branch_base', base: 'release/1.x', declaredIn: { config: { branchBase: 'dev' }, header: { branch_base: 'release/1.x' } } },
+    { rule: 'la branch_base de son EPIC livré lot par lot', base: 'release/1.x', declaredIn: { epic: { branch_base: 'release/1.x' } } },
+    { rule: 'la branche de son EPIC livré d’un bloc', base: EPIC_BRANCH, declaredIn: { epic: { epic_delivery: 'whole', branch: EPIC_BRANCH } } },
+    { rule: 'la branchBase du projet', base: 'dev', declaredIn: { config: { branchBase: 'dev' } } },
+  ]) {
+    it(`base donnée par ${rule} : la fusionner laisse la revue à jour, fusionner main la périme [FEAT-152 AC-22]`, () => {
+      const directory = reviewedFixFrom(`origin/${base}`, declaredIn)
+      deliver(directory, base, 'src/base.mjs')
+      merge(directory, `origin/${base}`)
+      assert.deepEqual(reviewOf(directory), { state: 'current', problems: '' })
+
+      deliver(directory, 'main', 'src/main.mjs')
+      git(directory, 'branch', '-q', '-f', 'main', 'origin/main') // as after a git pull
+      merge(directory, 'main')
+      const { state, problems } = reviewOf(directory)
+      assert.equal(state, 'stale')
+      assert.match(problems, /src\/main\.mjs/)
+      assert.doesNotMatch(problems, /src\/base\.mjs/)
+    })
+  }
+
+  it('les commits de main que la base contient déjà ne périment pas la revue, les suivants si [FEAT-152 AC-22]', () => {
+    const directory = reviewedFixFrom('origin/dev', { config: { branchBase: 'dev' } })
+    deliver(directory, 'main', 'src/shared.mjs')
+    onRemoteBranch(directory, 'dev', () => merge(directory, 'origin/main'))
+    merge(directory, 'origin/main')
+    assert.deepEqual(reviewOf(directory), { state: 'current', problems: '' })
+
+    deliver(directory, 'main', 'src/later.mjs')
+    merge(directory, 'origin/main')
+    const { state, problems } = reviewOf(directory)
+    assert.equal(state, 'stale')
+    assert.match(problems, /src\/later\.mjs/)
+    assert.doesNotMatch(problems, /src\/shared\.mjs/)
+  })
+
+  it('base déclarée absente du clone : main ne la remplace pas, la fusionner périme la revue [FEAT-152 AC-22]', () => {
+    const directory = reviewedFixFrom('main', { config: { branchBase: 'develop' } })
+    deliver(directory, 'main', 'src/main.mjs')
+    merge(directory, 'origin/main')
+
+    const { state, problems } = reviewOf(directory)
+    assert.equal(state, 'stale')
+    assert.match(problems, /src\/main\.mjs/)
+  })
+
+  it('fusionner la branche d’un autre chantier périme la revue [FEAT-152 AC-22]', () => {
+    const directory = reviewedFixFrom('main')
+    advanceRemoteBranch(directory, 'origin', 'feat/FEAT-9-x')
+    deliver(directory, 'feat/FEAT-9-x', 'src/other.mjs')
+    merge(directory, 'origin/feat/FEAT-9-x')
+
+    const { state, problems } = reviewOf(directory)
+    assert.equal(state, 'stale')
+    assert.match(problems, /src\/other\.mjs/)
+  })
+})

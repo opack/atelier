@@ -9,10 +9,10 @@ D'abord le rattrapage : écrire et faire accepter les ADR des décisions déjà 
 
 ## Lots
 <!-- Un lot = un chantier enfant à ouvrir (/atelier:new, avec rel_parent: EPIC-50), livrable seul. -->
-| Ordre | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
-|---|---|---|---|---|
-| 1 | Rattrapage des ADR : décisions A à J du §4 en ADR 0002 et suivants, chacun accepté par l'utilisateur et tracé dans le `decisions.md` du chantier ; lignes de `CLAUDE.md` concernées renvoyées vers leur ADR ; documentation seule, `tdd: no`, sans montée de version | TEC | — | AC-1, AC-2 |
-| 2 | Détection des ADR au fil du chantier : commande d'acceptation réservée à l'utilisateur, garde sur les ADR, `close-check` (marqueur de portée, ADR `proposée`, doublons), numéro donné par la CLI, consignes des skills et des agents, template, section Process, site ; son plan produit l'ADR de la règle des ADR | FEAT | lot 1 (`rel_depends_on`) | AC-3 à AC-9 |
+| Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
+|---|---|---|---|---|---|
+| 1 | TEC-51 | Rattrapage des ADR : décisions A à J du §4 en ADR 0002 et suivants, chacun accepté par l'utilisateur et tracé dans le `decisions.md` du chantier ; lignes de `CLAUDE.md` concernées renvoyées vers leur ADR ; documentation seule, `tdd: no`, sans montée de version | TEC | — | AC-1, AC-2 |
+| 2 | FEAT-53 | Détection des ADR au fil du chantier : commande d'acceptation réservée à l'utilisateur, garde sur les ADR, `close-check` (marqueur de portée, ADR `proposée`, doublons), numéro donné par la CLI, consignes des skills et des agents, template, section Process, site ; son plan produit l'ADR de la règle des ADR | FEAT | lot 1 (`rel_depends_on`) | AC-3 à AC-9 |
 
 ## Risques et points d'attention
 <!-- - risque : parade -->

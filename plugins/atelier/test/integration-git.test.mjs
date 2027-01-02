@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, setHeader, writeWorkItem } from './helpers.mjs'
+import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, setHeader, writeReview, writeWorkItem } from './helpers.mjs'
 
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 const REMOTE_EPIC = `refs/remotes/origin/${EPIC_BRANCH}`
@@ -13,8 +13,10 @@ const status = (directory) => JSON.parse(atelierOk(directory, 'status', '--json'
 // main, then the integration branch of EPIC-1 (option on) where a sibling FIX-4 delivered code.
 function integrationRepository() {
   const directory = makeRepository('main')
+  git(directory, 'remote', 'add', 'origin', directory)
+  git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [EPIC-1] spec')
   deliverSibling(directory, 'FIX-4', { 'src/sibling.mjs': 'export const sibling = 1\n' }, EPIC_BRANCH)
@@ -32,7 +34,7 @@ function deliverSibling(directory, id, files, back) {
 }
 
 // FEAT-2 (without TDD), child of EPIC-1, on `branch` started from the integration branch.
-function childBranch(directory, { branch = 'feat/FEAT-2-x', plan = twoSlices } = {}) {
+function childBranch(directory, { branch = 'feat/FEAT-2-x', plan = planOf([1, 2], { tdd: 'no' }) } = {}) {
   git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
   writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: plan === null ? {} : { 'plan.md': plan } })
   git(directory, 'add', '-A')
@@ -47,6 +49,7 @@ function onlyRemote(directory) {
 }
 
 function emptySliceRefusal(directory) {
+  writeReview(directory, 'FEAT-2', ['tranche 1'])
   const result = atelierRun(directory, 'set-reviewed')
   assert.notEqual(result.status, 0, result.output)
   assert.match(result.output, /tranche vide/i)
@@ -65,6 +68,7 @@ describe('code of a child counted from the integration branch', () => {
 
     commitFiles(directory, { 'src/own.mjs': 'export const own = 1\n' }, 'feat(own): [FEAT-2] own code')
     assert.equal(status(directory).workItem.codeCommitted, true)
+    writeReview(directory, 'FEAT-2', ['tranche 1'])
     const result = atelierRun(directory, 'set-reviewed')
     assert.equal(result.status, 0, result.output)
   })
@@ -116,6 +120,7 @@ describe('git reference of the integration branch', () => {
     git(directory, 'reset', '-q', '--hard', 'HEAD~1')
     commit(directory, 'docs(work-items): [EPIC-1] local side')
     git(directory, 'switch', '-q', branch)
+    writeReview(directory, 'FEAT-2', ['tranche 1'])
     const result = atelierRun(directory, 'set-reviewed')
     assert.notEqual(result.status, 0, result.output)
     assert.match(result.output, /epic\/EPIC-1-x/)
@@ -127,6 +132,7 @@ describe('git reference of the integration branch', () => {
     childBranch(directory)
     commitFiles(directory, { 'src/own.mjs': 'export const own = 1\n' }, 'feat(own): [FEAT-2] own code')
     git(directory, 'branch', '-q', '-D', EPIC_BRANCH)
+    writeReview(directory, 'FEAT-2', ['tranche 1'])
     const result = atelierRun(directory, 'set-reviewed')
     assert.notEqual(result.status, 0, result.output)
     assert.match(result.output, /epic\/EPIC-1-x/)
@@ -171,13 +177,13 @@ describe('tests brought by a merge of the integration branch', () => {
   it('un test commun modifié par un frère et apporté par une fusion de la branche d’intégration ne bloque pas le gel de l’enfant [FEAT-21 AC-15]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     commitFiles(directory, { 'test/shared.test.mjs': 'ligne a\nligne b\n' }, 'docs(work-items): [EPIC-1] spec')
     const branch = 'feat/FEAT-2-x'
     git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
     writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': twoSlices } })
     commitFiles(directory, { 'test/one.test.mjs': 'un\n', 'src/one.mjs': 'export const one = 1\n' }, 'feat(one): [FEAT-2] slice 1')
-    setHeader(directory, 'FEAT-2', { slice: '2', slice_base: headOf(directory) })
+    setHeader(directory, 'FEAT-2', { slice: '2', slice_base: headOf(directory), tests_reviewed_at: '2026-12-10' })
     deliverSibling(directory, 'FIX-5', { 'test/shared.test.mjs': 'ligne a\nligne b modifiée par le frère\n' }, branch)
     git(directory, 'merge', '-q', '--no-edit', EPIC_BRANCH)
     commitFiles(directory, { 'test/two.test.mjs': 'deux\n' }, 'test(two): [FEAT-2] add failing tests for AC-2')
@@ -190,11 +196,11 @@ describe('tests changed since the freeze, with the integration branch merged', (
   it('un test commun modifié par un frère n’est pas cité ; retouché par l’enfant, il l’est [FEAT-21 AC-15]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     commitFiles(directory, { 'test/shared.test.mjs': 'ligne a\nligne b\n' }, 'docs(work-items): [EPIC-1] spec')
     const branch = 'feat/FEAT-2-x'
     git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': twoSlices } })
+    writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1', tests_reviewed_at: '2026-12-10' }, files: { 'plan.md': twoSlices } })
     commitFiles(directory, { 'test/one.test.mjs': 'un\n' }, 'test(one): [FEAT-2] add failing tests for AC-1')
     atelierOk(directory, 'freeze-tests')
     git(directory, 'add', '-A')

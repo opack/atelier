@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { nextStep } from '../lib/next-step.mjs'
-import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, atelier, makeWorkItemsRepository, assertLine, epicPlan, slicedWorkItem, makeSlicedRepository, atelierOk, atSliceTwo, planOf, commitFiles, setHeader, headOf, git } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, atelier, makeWorkItemsRepository, assertLine, epicPlan, slicedWorkItem, makeSlicedRepository, atelierOk, atSliceTwo, planOf, commitFiles, setHeader, headOf, git, planNotAccepted } from './helpers.mjs'
 
 describe('next step', () => {
   it('follows the process order', () => {
     assert.match(nextStep(null), /\/atelier:new/)
     assert.match(nextStep(draftWorkItem), /\/atelier:sign/)
-    assert.match(nextStep(signedWorkItem), /\/atelier:plan/)
+    const notPlanned = { ...signedWorkItem, spec: { data: { ...signedWorkItem.spec.data, ...planNotAccepted } } }
+    assert.match(nextStep(notPlanned), /\/atelier:plan/)
     assert.match(nextStep({ ...signedWorkItem, files: ['spec.md', 'plan.md'] }), /\/atelier:write-tests/)
     assert.match(nextStep({ ...implementingWorkItem, files: ['spec.md', 'plan.md'] }), /\/atelier:build.*\/atelier:review/)
-    const signedFix = { ...signedWorkItem, spec: { data: { status: 'signed', type: 'FIX', tdd: 'yes' } } }
+    const signedFix = { ...signedWorkItem, spec: { data: { ...signedWorkItem.spec.data, type: 'FIX' } } }
     assert.match(nextStep(signedFix), /\/atelier:write-tests/)
     assert.match(nextStep(signedTec), /\/atelier:build.*\/atelier:review/)
   })
@@ -22,12 +23,12 @@ describe('next step', () => {
     assert.match(nextStep({ ...signedWorkItem, files: ['spec.md', 'plan.md'] }, 'current'), /\/atelier:write-tests/, 'tests reopened after the review')
   })
 
-  it('takes a SPIKE from build to close, without review', () => {
-    const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
-    for (const review of ['none', 'stale', 'current']) {
-      assert.match(nextStep(spike, review), /\/atelier:build.*\/atelier:close/, review)
-      assert.doesNotMatch(nextStep(spike, review), /\/atelier:review/, review)
-    }
+  it('takes a SPIKE from build to review, then to close', () => {
+    const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { ...signedTec.spec.data, type: 'SPIKE' } } }
+    assert.match(nextStep(spike), /\/atelier:build.*\/atelier:review/)
+    assert.match(nextStep(spike, 'stale'), /\/atelier:review/)
+    assert.match(nextStep(spike, 'current'), /\/atelier:close/)
+    assert.doesNotMatch(nextStep(spike, 'current'), /\/atelier:build|\/atelier:review/)
   })
 })
 
@@ -126,7 +127,7 @@ describe('relations shown by status', () => {
     assert.doesNotMatch(reminder, /\/atelier:review/)
   })
 
-  it('compatibilité : un chantier sans rel_* s’affiche comme avant', () => {
+  it('un chantier sans rel_* n’affiche aucune ligne de relation', () => {
     const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-8-x': [{ id: 'TEC-8' }] }, checkout: 'tec/TEC-8-x' })
     assert.doesNotMatch(atelier(directory, 'status'), /^(Parent|Dépendances|Origine|Remplace|Enfants) :/m)
   })
@@ -140,7 +141,7 @@ describe('next step of a sliced chantier', () => {
   })
 
   it('en revue du chantier, demande la revue de l’ensemble, puis la clôture [FEAT-7 AC-24]', () => {
-    const workItem = slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
+    const workItem = slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
     assert.match(nextStep(workItem, 'none'), /^Revue du chantier : faire relire l.ensemble : \/atelier:review/)
     assert.match(nextStep(workItem, 'current'), /\/atelier:close/)
   })
@@ -159,22 +160,20 @@ describe('next step once the implementation is committed', () => {
   const plain = (text) => text.replaceAll('’', "'")
   const sameText = (actual, expected, label) => assert.equal(plain(actual), plain(expected), label)
   const toReview = 'Implémentation commitée : faire relire : /atelier:review (ou reprendre /atelier:build si elle n\'est pas finie)'
-  const toClose = 'Implémentation commitée : clôturer : /atelier:close (ou reprendre /atelier:build si elle n\'est pas finie)'
   const buildWithoutTdd = 'Implémenter (sans TDD pour ce chantier), puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
   const buildWithTdd = 'Implémenter jusqu\'à ce que tous les tests passent, sans modifier les tests, puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
-  const slicedWithoutTdd = slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' })
-  const slicedImplementing = slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices })
-  const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files: ['spec.md'] })
-  const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1' })
+  const slicedWithoutTdd = slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: '' }, { plan: twoSlices, type: 'REF', tdd: 'no' })
+  const slicedImplementing = slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234', overfit_checked_at: '2026-12-10' }, { plan: twoSlices })
+  const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', slice_tdd: data.tdd, slice_supervision: 'full', ...data }, body: '# x\n' }, files: ['spec.md'] })
+  const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1', overfit_checked_at: '2026-12-10' })
   const singleWithoutTdd = fix({ tdd: 'no' })
-  const legacyImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234' })
-  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
+  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { ...signedTec.spec.data, type: 'SPIKE' } } }
 
   it('tranche en cours sans TDD, code commité : faire relire [FIX-26 AC-1]', () => {
     sameText(nextStep(slicedWithoutTdd, 'none', [], true), `Tranche 2/2 : ${toReview}`)
   })
 
-  it('tranche en cours sans TDD, sans code commité ou signal absent : texte actuel [FIX-26 AC-2]', () => {
+  it('tranche en cours sans TDD, sans code commité ou signal absent : implémenter, préfixé par la tranche [FIX-26 AC-2]', () => {
     for (const codeCommitted of [false, null, undefined]) {
       sameText(nextStep(slicedWithoutTdd, 'none', [], codeCommitted), `Tranche 2/2 : ${buildWithoutTdd}`, String(codeCommitted))
     }
@@ -187,13 +186,12 @@ describe('next step once the implementation is committed', () => {
     sameText(nextStep(singleImplementing, 'none', [], false), buildWithTdd)
   })
 
-  it('chantier single et legacy, code commité : faire relire, sans préfixe de tranche [FIX-26 AC-4]', () => {
+  it('chantier single, code commité : faire relire, sans préfixe de tranche [FIX-26 AC-4]', () => {
     sameText(nextStep(singleWithoutTdd, 'none', [], true), toReview, 'single')
-    sameText(nextStep(legacyImplementing, 'none', [], true), toReview, 'legacy')
   })
 
-  it('SPIKE sans TDD, code commité : clôturer [FIX-26 AC-5]', () => {
-    sameText(nextStep(spike, 'none', [], true), toClose)
+  it('SPIKE sans TDD, code commité : faire relire [FIX-26 AC-5]', () => {
+    sameText(nextStep(spike, 'none', [], true), toReview)
   })
 
   it('le signal ne change rien en écriture des tests, avec une revue, ni en revue du chantier [FIX-26 AC-6]', () => {
@@ -204,8 +202,8 @@ describe('next step once the implementation is committed', () => {
       ['revue stale', singleWithoutTdd, 'stale'],
       ['revue current sliced', slicedWithoutTdd, 'current'],
       ['revue stale sliced', slicedWithoutTdd, 'stale'],
-      ['tranche chantier', slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'none'],
-      ['tranche chantier revue current', slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'current'],
+      ['tranche chantier', slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'none'],
+      ['tranche chantier revue current', slicedWorkItem({ slice: 'work-item', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'current'],
     ]
     for (const [label, workItem, review] of cases) {
       assert.equal(nextStep(workItem, review, [], true), nextStep(workItem, review, [], false), label)
@@ -220,7 +218,7 @@ describe('status and session start once the implementation is committed', () => 
 
   // REF-20 without TDD, slice 2/2 started after slice 1's code, only the spec committed since.
   function refAtSliceTwo() {
-    const directory = makeSlicedRepository({ id: 'REF-20', tdd: 'no', plan: planOf([1, 2]) })
+    const directory = makeSlicedRepository({ id: 'REF-20', tdd: 'no', plan: planOf([1, 2], { tdd: 'no' }) })
     commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n' }, 'refactor: one')
     setHeader(directory, 'REF-20', { slice: '2', slice_base: headOf(directory) })
     return directory
@@ -259,12 +257,27 @@ describe('status and session start once the implementation is committed', () => 
     assert.equal(status(codeBeforeFreeze).workItem.codeCommitted, false, 'code commité avant le gel')
 
     commitFiles(codeBeforeFreeze, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
+    setHeader(codeBeforeFreeze, 'FIX-20', { overfit_checked_at: '2026-12-10' })
     const after = status(codeBeforeFreeze)
     assert.equal(after.workItem.codeCommitted, true, 'code commité après le gel')
     assert.match(after.nextStep, reviewPattern)
   })
 
-  it('début de tranche introuvable ou hors de l’historique : null, texte actuel, sans échec [FIX-26 AC-10]', () => {
+  it('TDD, tranche validée (trace de surapprentissage) : le code se compte depuis le début de la tranche, même avant un regel', () => {
+    const validated = (code) => {
+      const directory = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
+      if (code) commitFiles(directory, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
+      commitFiles(directory, { 'test/fix.test.mjs': 'test\n' }, 'test: fix')
+      setHeader(directory, 'FIX-20', { tests_commit: headOf(directory), slice: '1', overfit_checked_at: '2026-12-10' })
+      return status(directory)
+    }
+    const beforeRefreeze = validated(true)
+    assert.equal(beforeRefreeze.workItem.codeCommitted, true, 'code commité avant le regel')
+    assert.match(beforeRefreeze.nextStep, reviewPattern)
+    assert.equal(validated(false).workItem.codeCommitted, false, 'aucun code depuis le début de la tranche')
+  })
+
+  it('début de tranche introuvable ou hors de l’historique : code commité inconnu (null), prochaine étape implémenter, sans échec [FIX-26 AC-10]', () => {
     const missing = refAtSliceTwo()
     commitFiles(missing, { 'src/two.mjs': 'export const two = 2\n' }, 'refactor: two')
     setHeader(missing, 'REF-20', { slice_base: 'f'.repeat(40) })
@@ -297,12 +310,12 @@ describe('status and session start once the implementation is committed', () => 
     assertLine(atelierOk(directory, 'hook-session-start'), [/^Prochaine étape :/, reviewPattern])
   })
 
-  it('SPIKE sans TDD, code commité : status propose la clôture [FIX-26 AC-5]', () => {
+  it('SPIKE sans TDD, code commité : status propose la revue [FIX-26 AC-5]', () => {
     const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no', plan: null })
     commitFiles(directory, { 'src/spike.mjs': 'export const spike = 1\n' }, 'chore: spike')
     const summary = status(directory)
     assert.equal(summary.workItem.codeCommitted, true)
-    assert.match(summary.nextStep, /^Implémentation commitée : clôturer : \/atelier:close/)
+    assert.match(summary.nextStep, reviewPattern)
   })
 
   it('revue obsolète : codeCommitted vaut null [FIX-26 AC-11]', () => {

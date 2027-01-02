@@ -3,16 +3,16 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, parseTreeEntries, FIXED_NAMES, shortRefName } from '../common.mjs'
 import {
   branchNameIdentifiers,
   commitSubjectIdentifiers,
-  nextWorkItemId,
 } from '../identifiers.mjs'
 import { resolveTemplate, subjectIdentifier } from '../conventions.mjs'
 import { noActiveWorkItemMessage, resolveActiveWorkItem } from '../pointer.mjs'
+import { defaultBranchCandidatesOf, defaultBranchRemote } from './remote.mjs'
 import { readPointerEntries, readSpecHeaders } from './pointer.mjs'
-import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
+import { catFileBatch, gitOutput, gitRaw } from './common.mjs'
 
 // ---------- Active work item and identifiers in use ----------
 
@@ -45,22 +45,53 @@ export function readWorkItem(projectRoot, config, workItemId) {
   return { id: workItemId, directory, spec, files: readdirSync(directory), plan, reviewText }
 }
 
-// refs/remotes/origin/HEAD is missing from cloud clones, hence the fallbacks.
-const BASE_REF_CANDIDATES = ['refs/remotes/origin/HEAD', 'origin/main', 'origin/master', 'main', 'master']
+// The refs that may designate the default branch come from the rule of the remote (cli/remote.mjs):
+// <R>/HEAD is missing from cloud clones, hence <R>/main and <R>/master.
 
-export function defaultBaseRef(projectRoot) {
-  return BASE_REF_CANDIDATES.find(
-    (ref) => gitOutput(projectRoot, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) !== null,
-  ) ?? null
+// Resolved once per repository root and per call of `main` (ADR 0033: emptied by clearBaseRefCache at the
+// start of each call): only the fetches of the not-found path (`decideWithFetch`) and of `overview` move
+// these refs during a call, and each then empties this cache.
+const baseRefByRoot = new Map()
+const abbreviatedByRef = new Map()
+
+export function clearBaseRefCache() {
+  baseRefByRoot.clear()
+  abbreviatedByRef.clear()
 }
 
-// Short name of the default branch behind a base ref: origin/HEAD → origin/main → main.
-// null when origin/HEAD cannot be resolved: the default branch is then unknown.
+export function defaultBaseRef(projectRoot) {
+  if (!baseRefByRoot.has(projectRoot)) {
+    baseRefByRoot.set(projectRoot, defaultBranchCandidatesOf(projectRoot).candidates.find(
+      (ref) => gitOutput(projectRoot, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) !== null,
+    ) ?? null)
+  }
+  return baseRefByRoot.get(projectRoot)
+}
+
+// `rev-parse --abbrev-ref <ref>`, read once per root and ref.
+function abbreviatedRef(projectRoot, ref) {
+  const key = `${projectRoot}\0${ref}`
+  if (!abbreviatedByRef.has(key)) abbreviatedByRef.set(key, gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', ref]))
+  return abbreviatedByRef.get(key)
+}
+
+// Short name of the default branch behind a base ref: <R>/HEAD → <R>/main → main.
+// null when <R>/HEAD cannot be resolved: the default branch is then unknown.
 export function defaultBranchName(projectRoot, base) {
-  const resolved = base === 'refs/remotes/origin/HEAD'
-    ? gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', base])
-    : base
-  return resolved ? resolved.replace(/^origin\//, '') : null
+  const resolved = base.endsWith('/HEAD')
+    ? abbreviatedRef(projectRoot, base)
+    : shortRefName(base)
+  if (!resolved) return null
+  const remote = defaultBranchRemote(projectRoot).remote
+  return remote && resolved.startsWith(`${remote}/`) ? resolved.slice(remote.length + 1) : resolved
+}
+
+// Reference branch as the ref the index knows it by (`origin/main`, `main`), or null when unknown:
+// the default base ref, with <R>/HEAD resolved to its target (the remote-tracking ref is read,
+// never the local branch of the same name).
+export function referenceBranchRef(projectRoot, base = defaultBaseRef(projectRoot)) {
+  if (!base) return null
+  return base.endsWith('/HEAD') ? abbreviatedRef(projectRoot, base) || null : shortRefName(base)
 }
 
 // The pointer entry of the branch, else the unique work item declaring it (see resolveActiveWorkItem).
@@ -118,14 +149,32 @@ export function collectUsedIdentifiers(projectRoot, config, commitTemplate = nul
   return names
 }
 
-export function commandNextId([type]) {
-  const projectRoot = findProjectRoot()
-  const config = requireConfig(projectRoot)
+// The work item folders of the current tree (uncommitted ones included, `branch` null), then those of every local and
+// remote branch: [{ name, branch }].
+export function workItemFolders(atelierRoot, config) {
+  const workItemsRoot = join(atelierRoot, config.workItemsDir)
+  const current = existsSync(workItemsRoot) ? readdirSync(workItemsRoot).map((name) => ({ name, branch: null })) : []
+  if (gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null) return current
+  const branches = gitRaw(atelierRoot, ['for-each-ref', '--format=%(refname)%00%(symref)', 'refs/heads', 'refs/remotes'])
+    .split('\n')
+    .map((line) => line.split('\0'))
+    .filter(([ref, symref]) => ref && !symref)
+    .map(([ref]) => ref)
+  const trees = catFileBatch(atelierRoot, branches.map((ref) => `${ref}:${config.workItemsDir}`))
+  return [...current, ...branches.flatMap((ref, index) => {
+    const tree = trees[index]
+    if (tree?.type !== 'tree') return []
+    return parseTreeEntries(tree.content, tree.id.length / 2).filter(({ mode }) => mode === '40000').map(({ name }) => ({ name, branch: shortRefName(ref) }))
+  })]
+}
+
+// The identifiers the current sources show, or the end of the command on an invalid commit convention.
+export function usedIdentifiers(projectRoot, config) {
   // commitFormat only governs the project repository: the commits of a companion follow the default convention.
   const resolved = config.mode === 'companion' ? { template: DEFAULT_CONFIG.commitFormat } : resolveTemplate(config, 'commitFormat')
   if (resolved.error) {
     console.error(resolved.error)
     process.exit(1)
   }
-  console.log(nextWorkItemId(type ?? '', collectUsedIdentifiers(projectRoot, config, resolved.template)))
+  return collectUsedIdentifiers(projectRoot, config, resolved.template)
 }

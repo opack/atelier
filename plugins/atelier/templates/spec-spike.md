@@ -3,7 +3,6 @@ id: {{ID}}
 type: SPIKE
 title: {{TITLE}}
 status: draft
-tdd: no              # no par défaut pour un SPIKE ; yes reste possible (process complet : tranches, gel des tests, revues)
 branch:              # rempli par `atelier use`, ne pas éditer à la main
 created_at: {{DATE}}
 signed_by:
@@ -31,4 +30,4 @@ signed_at:
 <!-- Options envisagées. Optionnel. -->
 
 ## Amendements
-<!-- Après signature : une entrée datée par modification de la spec. -->
+<!-- Après signature : une entrée datée par modification de la spec. Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->

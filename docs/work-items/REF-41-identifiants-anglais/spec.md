@@ -3,14 +3,13 @@ id: REF-41
 type: REF
 title: Identifiants du code en anglais
 status: done
-tdd: no
 created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 rel_parent: EPIC-17
 rel_depends_on: TEC-39
 slice_tdd: 
-slice: chantier
+slice: work-item
 slice_base: f480283b34290bddf37392a615881a2ad8ab5005
 tests_commit: 
 last_slice: 3
@@ -96,3 +95,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-29 : AC-3 et §4 : la preuve devient deux comparaisons à 0 écart, le renommage pur (avant / après, commits notés dans `decisions.md`) puis la fin de la tranche 2 contre la fin du chantier (commentaires seuls) ; les ajouts voulus par AC-2 et AC-4 dans des fichiers existants rendaient la comparaison unique contradictoire (RB1).
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

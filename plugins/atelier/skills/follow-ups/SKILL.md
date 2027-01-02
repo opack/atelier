@@ -1,6 +1,6 @@
 ---
-description: Liste les suites ouvertes et en cours des bilans de chantiers clos, filtrées selon une demande en langage naturel, ou ferme une suite (faite ou écartée) en écrivant la fermeture dans le bilan d'origine.
-argument-hint: "[demande : « les suites de FIX-22 », « ce qui parle de tests », « celles en cours », « écarte TEC-1/F2 : plus d'actualité », « FIX-25/F1 est faite par la CI »…]"
+description: Liste les suites non fermées des bilans de chantiers clos, filtrées selon une demande en langage naturel, ou ferme une suite (faite ou écartée) en écrivant la fermeture dans le bilan d'origine.
+argument-hint: "[demande : « les suites de FIX-22 », « ce qui parle de tests », « celles que personne ne reprend », « écarte TEC-1/F2 : plus d'actualité », « FIX-25/F1 est faite par la CI »…]"
 ---
 
 # Lister et fermer les suites
@@ -15,19 +15,23 @@ Une suite est un travail ou une vérification laissé à faire par un chantier c
 
 Une demande de fermeture qui donne une référence `<ID>/Fn` va directement au §4, sans liste ; le fetch du §4 reste unique pour toute la demande.
 
-Si le dépôt a un remote (`git remote`), lance d'abord `GIT_TERMINAL_PROMPT=0 git fetch --all --prune --quiet` : l'état « en cours » et les chantiers qui traitent une suite viennent aussi des branches distantes. Un échec (réseau, droits) se signale en une ligne et ne bloque pas. Sans remote, ne lance pas de fetch et ne dis rien.
+Lis `atelier remote --json` (sans `2>&1`) ; si `project.remotes` n'est pas vide (`project.push.reason` autre que `no-remote`), lance d'abord `GIT_TERMINAL_PROMPT=0 git fetch --all --prune --quiet` : l'état d'une suite et les chantiers qui la reprennent viennent aussi des branches distantes. Un échec (réseau, droits) se signale en une ligne et ne bloque pas. Sans remote, ne lance pas de fetch et ne dis rien.
 
-Puis lance `atelier follow-ups --json` **sans `2>&1`** : sortie d'erreur et sortie standard ne se mélangent pas. Tu obtiens un tableau d'objets `id`, `origin`, `text`, `state` (`open` ou `in-progress`), `closedAt` et `by` (les chantiers qui la traitent, avec « ici » ou leurs branches). En cas d'échec, relaie le message et arrête-toi.
+Puis lance `atelier follow-ups --json` **sans `2>&1`** : sortie d'erreur et sortie standard ne se mélangent pas. Tu obtiens un tableau d'objets `id`, `origin`, `text`, `state`, `closedAt` et `by` (les chantiers qui la reprennent, chacun avec son `id`, son `state` et ses `branches`, vide pour la branche courante ou, à l'état `done` ou `delivered`, quand il n'y a pas d'autre branche à citer). `state` vaut `open` quand aucun chantier ne la reprend, sinon l'état du plus avancé : `draft`, `signed`, `blocked`, `ready`, `in-progress`, `done` ou `delivered`. En cas d'échec, relaie le message et arrête-toi.
 
 ## 2. Filtrer selon la demande
 
-Filtre toi-même le tableau selon la demande : un sujet (mot présent dans le texte de la suite), un chantier d'origine (`FIX-22`), un état (ouverte ou en cours). Sans demande, montre tout. Une demande de fermeture ne se filtre pas : elle se traite au §4. Une demande que ces filtres ne savent pas traduire (par auteur, par date…) : dis ce qui ne se filtre pas, et ne l'approche pas par un autre critère.
+Filtre toi-même le tableau selon la demande : un sujet, un chantier d'origine (`FIX-22`), un état (ouverte, reprise, ou l'un de ceux du §3). Sans demande, montre tout.
+
+Un sujet se comprend par son sens, pas seulement par ses mots : lis le texte de chaque suite, retiens celles qui en traitent même en d'autres termes (« la lenteur des tests » retient une suite sur leur durée d'exécution) et écarte celles qui n'en partagent qu'un mot. Quand le lien n'est pas évident, dis en quelques mots pourquoi la suite est retenue.
+
+Une demande de fermeture ne se filtre pas : elle se traite au §4. Une demande que ces filtres ne savent pas traduire (par auteur, par date…) : dis ce qui ne se filtre pas, et ne l'approche pas par un autre critère.
 
 ## 3. Présenter
 
-Pour chaque suite : son identifiant complet `<ID>/Fn` (par exemple `FIX-22/F1`), son texte, son état en français (« ouverte » ou « en cours »), la date de clôture du chantier d'origine et, pour une suite en cours, les chantiers qui la traitent (ici ou sur quelles branches). Sans suite, dis-le. Sans demande de fermeture, la commande liste et s'arrête là : elle ne demande pas de choisir et ne lance rien.
+Pour chaque suite : son identifiant complet `<ID>/Fn` (par exemple `FIX-22/F1`), son texte, son état en français (« ouverte », « brouillon », « signé », « bloqué », « prêt », « en cours », « clos » ou « livré »), la date de clôture du chantier d'origine et, pour une suite reprise, les chantiers qui la reprennent, avec leur état et où ils sont (ici ou sur quelles branches ; aucun lieu pour un chantier « clos » ou « livré » sans autre branche). Sans suite, dis-le. Sans demande de fermeture, la commande liste et s'arrête là : elle ne demande pas de choisir et ne lance rien.
 
-Seulement si l'utilisateur dit vouloir traiter une suite, propose `/atelier:new` pour un nouveau chantier avec `rel_origin: <ID>/Fn` (par exemple `rel_origin: FIX-22/F1`) : la suite se ferme alors automatiquement quand ce chantier est `done`. Une suite en cours est déjà traitée par le chantier indiqué : dis-le si l'utilisateur la retient.
+Seulement si l'utilisateur dit vouloir traiter une suite, propose `/atelier:new` pour un nouveau chantier avec `rel_origin: <ID>/Fn` (par exemple `rel_origin: FIX-22/F1`) : la suite se ferme alors automatiquement quand ce chantier est `done`. Une suite reprise l'est déjà par le chantier indiqué : dis-le si l'utilisateur la retient.
 
 ## 4. Fermer une suite
 
@@ -47,7 +51,7 @@ le texte, tel que l'utilisateur le donne
 EOF
 ```
 
-Si le texte contient une ligne `EOF`, prends un autre délimiteur entre apostrophes (`<<'FIN_TEXTE'`). La commande écrit la fermeture dans le bilan d'origine, sans commiter, et affiche trois lignes : la référence normalisée, le chemin du bilan (relatif à la racine du projet ; chemin complet quand le bilan vit dans un compagnon, hors du projet) et la ligne écrite. Un refus (suite déjà fermée ou en cours, bilan modifié, texte invalide…) sort en erreur : relaie son message. En mode projet, sur la branche par défaut, elle refuse et propose de créer une branche : relaie-le et propose d'en créer une avant de recommencer. En compagnon, elle ne refuse pas la branche par défaut (la branche unique du compagnon) : ne propose jamais d'y créer une branche. Une ligne de fermeture mal formée déjà présente sous la suite reste en place : la ligne valide ajoutée l'emporte.
+Si le texte contient une ligne `EOF`, prends un autre délimiteur entre apostrophes (`<<'FIN_TEXTE'`). La commande écrit la fermeture dans le bilan d'origine, sans commiter, et affiche trois lignes : la référence normalisée, le chemin du bilan (relatif à la racine du projet ; chemin complet quand le bilan vit dans un compagnon, même rangé dans l'arbre du projet) et la ligne écrite. Un refus (suite déjà fermée ou reprise par un chantier, bilan modifié, texte invalide…) sort en erreur : relaie son message. En mode projet, elle refuse sur une branche protégée et sur une branche qui suit une branche protégée : relaie son message et, avant de recommencer, propose ce qu'il dit, créer une branche (`git switch --no-track -c <nom>`) ou retirer le suivi (`git branch --unset-upstream`). En compagnon, elle ne refuse pas la branche par défaut (la branche unique du compagnon) : ne propose jamais d'y créer une branche. Une ligne de fermeture mal formée déjà présente sous la suite reste en place : la ligne valide ajoutée l'emporte.
 
 Avant de commiter, compare le texte de la ligne écrite (troisième ligne affichée, après `<genre> le <date> : `) au texte donné par l'utilisateur : un antislash double peut arriver simple, la réduction ayant lieu avant le shell (entre l'agent et l'outil), hors de portée du heredoc. Si elle diffère, ne commite pas : lance `git restore <bilan>` (en compagnon : `git -C "<atelierRoot>" restore "<bilan>"`) et dis-le à l'utilisateur, avec la différence.
 
@@ -59,4 +63,4 @@ atelier commit-docs <ID> 'close <ID>/Fn' "<bilan>"
 
 Si le commit échoue, rapporte le message et indique `git restore <bilan>` pour défaire l'écriture (en compagnon : `git -C "<atelierRoot>" restore "<bilan>"`).
 
-Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler (en compagnon : `git -C "<atelierRoot>" revert <hash>`, puis, si le compagnon a un remote, `git -C "<atelierRoot>" push <remote> <branche>` : le remote suivi par la branche, sinon `origin`, sinon l’unique remote, comme `commit-docs`), et, en mode projet, dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée (en compagnon, la fermeture vaut dès son commit : le compagnon n'a qu'une branche).
+Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler (en compagnon : `git -C "<atelierRoot>" revert <hash>`, puis, si `companion.push.args` de `atelier remote --json` est une liste, `git -C "<atelierRoot>"` suivi de ces arguments, comme `commit-docs` ; sinon selon `companion.push.reason` : `no-remote` (rien à pousser, ne dis rien), `detached` (dis-le : HEAD détaché, rien n'est poussé), `remote-unchosen` (relaie `companion.push.message`) ; `companion` vaut `null` quand le compagnon est inutilisable : relaie `companionProblem` de `atelier status --json`), et, en mode projet, dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée (en compagnon, la fermeture vaut dès son commit : le compagnon n'a qu'une branche).

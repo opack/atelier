@@ -5,12 +5,14 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { nextStep } from '../lib/next-step.mjs'
 import { reviewCodeFiles } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
-import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview, pointTo } from './helpers.mjs'
+import { repositoryWithBases, startWork } from './helpers-base.mjs'
+import { clientWithDecoys, companionRepository, configDirectory, inClient, seed, writeRegistry } from './helpers-companion.mjs'
 
 describe('close decision', () => {
   const reviewed = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
   const nominal = { workItem: signedTec, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null }
-  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
+  const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE' } } }
   const refused = (overrides, message, label = JSON.stringify(overrides)) => {
     const problems = closeProblems({ ...nominal, ...overrides })
     assert.ok(problems.length, label)
@@ -46,9 +48,10 @@ describe('close decision', () => {
     refused({ workItem: draftWorkItem }, /pas signée/)
   })
 
-  it('lets a SPIKE close without review, or after changes since its review, other checks still applied', () => {
-    assert.deepEqual(closeProblems({ ...nominal, workItem: spike, reviewFacts: { reviewedCommit: null } }), [])
-    assert.deepEqual(closeProblems({ ...nominal, workItem: spike, reviewFacts: { ...reviewed, isAncestor: false, codeFilesSince: ['src/a.ts'], amendmentsChanged: true } }), [])
+  it('asks a SPIKE for a current review, as any other type, other checks still applied', () => {
+    assert.deepEqual(closeProblems({ ...nominal, workItem: spike }), [])
+    refused({ workItem: spike, reviewFacts: { reviewedCommit: null } }, /Aucune revue/)
+    refused({ workItem: spike, ...since(['src/a.ts']) }, /src\/a\.ts/)
     refused({ workItem: spike, reviewFacts: { reviewedCommit: null }, uncommittedCode: ['src/a.ts'] }, /pas commité/)
   })
 })
@@ -77,9 +80,26 @@ describe('dependencies checked at close', () => {
       branches: { 'spike/SPIKE-13-x': [{ id: 'SPIKE-13', relations: { rel_depends_on: 'TEC-10' } }] },
       checkout: 'spike/SPIKE-13-x',
     })
+    setHeader(directory, 'SPIKE-13', { reviewed_commit: headOf(directory) })
     const { status, output } = atelierRun(directory, 'set-status', 'done')
     assert.equal(status, 0, output)
     assert.equal(specData(directory, 'SPIKE-13').status, 'done')
+  })
+
+  it('en compagnon, laisse clore quand une dépendance est done mais pas livrée chez le client [FEAT-146 AC-10]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([])
+    seed(companion, { id: 'FEAT-10', status: 'done', relations: { reviewed_commit: 'a'.repeat(40) } })
+    seed(companion, { id: 'SPIKE-13', relations: { rel_depends_on: 'FEAT-10' } })
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    git(project, 'switch', '-q', '-c', 'spike/explore')
+    setHeader(companion, 'SPIKE-13', { reviewed_commit: headOf(project), reviewed_companion_commit: headOf(companion) })
+    pointTo(project, 'SPIKE-13')
+
+    const { status, output } = inClient(project, configDir, 'set-status', 'done')
+    assert.equal(status, 0, output)
+    assert.equal(specData(companion, 'SPIKE-13').status, 'done')
   })
 })
 
@@ -149,7 +169,7 @@ describe('closing an EPIC', () => {
 
 describe('close of a sliced chantier', () => {
   // Code committed, then the review recorded by hand at that commit (spec committed after it).
-  function reviewedWorkItem({ plan = threeSlices, header = {}, tdd = 'no', id = 'FEAT-20' } = {}) {
+  function reviewedWorkItem({ tdd = 'no', plan = planOf([1, 2, 3], { tdd }), header = {}, id = 'FEAT-20' } = {}) {
     const directory = makeSlicedRepository({ plan, tdd, id })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
     setHeader(directory, id, { ...header, reviewed_commit: headOf(directory) })
@@ -166,66 +186,93 @@ describe('close of a sliced chantier', () => {
   })
 
   it('en revue du chantier sans reviewed_commit, demande la revue du chantier [FEAT-7 AC-21]', () => {
-    const { directory } = implementedSlice({ slice: 'chantier', tdd: 'no', extra: { last_slice: '3' } })
+    const { directory } = implementedSlice({ slice: 'work-item', tdd: 'no', extra: { last_slice: '3' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /revue du chantier/i)
   })
 
   it('refuse la clôture quand le plan compte une tranche après last_slice [FEAT-7 AC-22]', () => {
-    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4]), header: { slice: 'chantier', last_slice: '3' } })
+    const directory = reviewedWorkItem({ plan: planOf([1, 2, 3, 4], { tdd: 'no' }), header: { slice: 'work-item', last_slice: '3' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /tranche 4 du plan non revue/i)
   })
 
-  it('clôture possible avec la revue du chantier à jour, et pour un chantier de l’ancien modèle revu [FEAT-7 AC-23]', () => {
-    const sliced = reviewedWorkItem({ header: { slice: 'chantier', last_slice: '3' } })
+  it('clôture possible avec la revue du chantier à jour [FEAT-7 AC-23]', () => {
+    const sliced = reviewedWorkItem({ header: { slice: 'work-item', last_slice: '3' } })
     const slicedResult = atelierRun(sliced, 'close-check')
     assert.equal(slicedResult.status, 0, slicedResult.output)
-    const legacy = makeSlicedRepository({ tdd: 'yes' })
-    commitFiles(legacy, { 'test/a.test.mjs': 'test\n' }, 'test: a')
-    const testsCommit = git(legacy, 'rev-parse', '--short', 'HEAD').trim()
-    commitFiles(legacy, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    setHeader(legacy, 'FEAT-20', { tests_commit: testsCommit, reviewed_commit: headOf(legacy) })
-    const legacyResult = atelierRun(legacy, 'close-check')
-    assert.equal(legacyResult.status, 0, legacyResult.output)
   })
 
   it('un SPIKE en TDD suit le cycle par tranche et sa clôture exige la revue du chantier [FEAT-7 AC-25]', () => {
     const spike = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40) }, { type: 'SPIKE' })
     assert.equal(sliceState(spike).model, 'sliced')
     assert.match(nextStep(spike), /^Tranche 2\/3 : .*\/atelier:write-tests/)
-    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes', header: { slice: 'chantier', last_slice: '3', tests_commit: 'abc1234' } })
+    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes', header: { slice: 'work-item', last_slice: '3', tests_commit: 'abc1234' } })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /revue du chantier/i)
   })
+})
 
-  it('un SPIKE en TDD de l’ancien modèle se clôt sans revue exigée [FEAT-7 AC-25]', () => {
-    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes' })
-    commitFiles(directory, { 'test/a.test.mjs': 'test\n' }, 'test: a')
-    const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
+describe('close-check : aucune trace de relecture exigée', () => {
+  it('accepte la clôture d’un chantier signé sans aucune trace de relecture dans l’en-tête [FEAT-109 AC-17]', () => {
+    const directory = makeSlicedRepository({ tdd: 'no' })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    commitFiles(directory, { 'src/a.mjs': null, 'test/a.test.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
-    setHeader(directory, 'SPIKE-20', { tests_commit: testsCommit })
-    const { status, output } = atelierRun(directory, 'close-check')
-    assert.equal(status, 0, output)
+    writeReview(directory, 'FEAT-20', ['chantier'])
+    git(directory, 'add', '-A')
+    git(directory, 'commit', '-q', '-m', 'docs(work-items): [FEAT-20] review')
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
+    const data = specData(directory, 'FEAT-20')
+    for (const field of ['spec_reviewed_at', 'tests_reviewed_at', 'overfit_checked_at', 'adrs_reviewed']) {
+      assert.equal(data[field], undefined, `${field} absent`)
+    }
+    atelierOk(directory, 'close-check')
+  })
+})
+
+describe('close-check et set-status done : base indisponible', () => {
+  // The work item `id` of a project based on dev: code committed and reviewed, then dev, which has moved on, merged
+  // into its branch and dropped from the clone.
+  function reviewedThenBaseMergedAndDropped(id) {
+    const directory = repositoryWithBases({ config: { branchBase: 'dev' }, workItems: [{ id, tdd: 'no' }] })
+    startWork(directory, { start: 'origin/dev', id })
+    commitFiles(directory, { 'src/a.mjs': 'export const a = 1\n' }, `feat(a): [${id}] code`)
+    setHeader(directory, id, { reviewed_commit: headOf(directory) })
+    git(directory, 'add', '-A')
+    commit(directory, `docs(work-items): [${id}] review`)
+    git(directory, 'switch', '-q', '-c', 'moved-dev', 'origin/dev')
+    commitFiles(directory, { 'src/dev.mjs': 'export const d = 1\n' }, 'feat(d): [FEAT-9] code on dev')
+    git(directory, 'switch', '-q', '-')
+    git(directory, 'merge', '-q', '--no-ff', '--no-edit', 'moved-dev')
+    git(directory, 'update-ref', '-d', 'refs/remotes/origin/dev')
+    return directory
+  }
+
+  const NAMES_THE_BASE = [/\bbranchBase\b/, /\bdev\b/, /git fetch origin\b/]
+
+  it('close-check et set-status done la signalent, que la clôture soit refusée ou acceptée [FEAT-152 AC-3]', () => {
+    const directory = reviewedThenBaseMergedAndDropped('FEAT-2')
+    const closings = [['close-check'], ['set-status', 'done']]
+    const assertSignalled = (expectedStatus) => closings.map((command) => {
+      const { status, stderr, output } = atelierRun(directory, ...command)
+      assert.equal(status, expectedStatus, output)
+      assertLine(stderr, NAMES_THE_BASE, command.join(' '))
+      return stderr
+    })
+
+    assertSignalled(2).forEach((stderr) => assert.match(stderr, /Revue obsolète/))
+
+    setHeader(directory, 'FEAT-2', { reviewed_commit: headOf(directory) })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-2] new review')
+    assertSignalled(0)
   })
 
-  it('un SPIKE sans TDD reste hors tranches : pas de slice, pas de message de tranche, clôture sans revue [FEAT-7 AC-25]', () => {
-    const spike = slicedWorkItem({}, { type: 'SPIKE', tdd: 'no' })
-    assert.equal(sliceState(spike).model, 'none')
-    assert.doesNotMatch(nextStep(spike), /tranche/i)
-    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no' })
-    commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    commitFiles(directory, { 'src/a.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
-    const summary = JSON.parse(atelierOk(directory, 'status', '--json'))
-    assert.equal(summary.workItem.slice, null)
-    assert.equal(summary.workItem.sliceCount, null)
-    const closeResult = atelierRun(directory, 'close-check')
-    assert.equal(closeResult.status, 0, closeResult.output)
-    atelierOk(directory, 'set-reviewed')
-    assert.equal(specData(directory, 'SPIKE-20').slice, undefined)
+  it('un SPIKE, refusé pour cette base, ne la signale qu’une fois [FEAT-152 AC-3]', () => {
+    const { status, stderr, output } = atelierRun(reviewedThenBaseMergedAndDropped('SPIKE-2'), 'close-check')
+    assert.equal(status, 2, output)
+    assert.equal(stderr.match(/git fetch origin\b/g)?.length, 1, output)
   })
 })

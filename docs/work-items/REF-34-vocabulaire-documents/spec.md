@@ -3,12 +3,11 @@ id: REF-34
 type: REF
 title: Regrouper le vocabulaire des documents lu par le code
 status: done
-tdd: no
 created_at: 2026-11-25
 signed_by: Opack
 signed_at: 2026-11-25
 rel_parent: EPIC-17
-slice: chantier
+slice: work-item
 slice_base: 2e7f3f871395468038bb87b84bd44ca652a9db4f
 tests_commit: 
 slice_tdd: 
@@ -89,3 +88,4 @@ Laissé en l'état : les textes des messages et les mots employés dans leurs ph
 - 2026-11-25 : clé `review.postponedSlice` (« tranche ») ajoutée à la liste du §3, pourquoi : la regex de « reporté (tranche N) » contient ce mot, et CA-3 fige exactement les clés du §3 (oubli relevé à la conception).
 - 2026-11-26 : clés `plan.coverage` (« CA couverts »), `plan.tdd` (« TDD »), `plan.yes` (« oui »), `plan.no` (« non ») et `amendmentEntries.leftFreeze` (« gel quitté ») ajoutées au §1 et au §3, pourquoi : `slices.mjs` lit ces termes dans les tranches du plan et `tdd.mjs` écrit « gel quitté » ; un plan dans une autre langue perdrait en silence les CA et le TDD de chaque tranche (RD2, revue 1 de la tranche 1).
 - 2026-11-26 : CA-2 vise aussi un titre écrit en dur (`## ` ou `### ` suivi du terme, en début de chaîne, de gabarit ou après un saut de ligne), pourquoi : la création de la section « Amendements », citée au §1, n'était protégée par aucune position (RD13, revue 1 de la tranche 3) ; les citations composées (« TDD : oui ») restent hors du test, notées pour EPIC-14.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

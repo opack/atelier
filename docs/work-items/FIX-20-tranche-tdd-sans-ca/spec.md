@@ -3,13 +3,12 @@ id: FIX-20
 type: FIX
 title: TDD décidé tranche par tranche
 status: done
-tdd: yes            # yes | no : décision humaine, obligatoire avant signature
 created_at: 2026-11-23
 source: TEC-15, tranche 6 (site, README, montée de version)
 signed_by: Opack
 signed_at: 2026-11-23
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: e0e601939dc8b57d53e2f5e28eb074bb4559ddeb
 slice_tdd: 
 last_slice: 6
@@ -118,3 +117,4 @@ Les CA de la spec sont les identifiants `CA-n` en tête d'un élément de liste 
 - 2026-11-24 : tests regelés : a48e750
 - 2026-11-25 : tests rouverts (gel quitté : a48e750) : test/tdd.test.mjs au-delà de 400 lignes après fusion de main (FIX-31, FIX-32) : bloc slice_tdd déplacé tel quel dans test/tdd-slice.test.mjs
 - 2026-11-25 : tests regelés : 5a27a5a
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

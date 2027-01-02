@@ -3,14 +3,13 @@ id: TEC-39
 type: TEC
 title: Noms de fichiers et de dossiers des chantiers en anglais
 status: done
-tdd: yes
 created_at: 2026-11-27
 signed_by: Opack
 signed_at: 2026-11-27
 rel_depends_on: TEC-37, FEAT-35
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: d4bcc8439fd468638a7da31f2137350b5751afad
 last_slice: 5
 reviewed_commit: 7e874b4015241b4aab197a6355ef43e84d127cd6
@@ -106,3 +105,4 @@ Revert de la PR : code, templates et migration du dépôt sont dans le même com
 - 2026-11-28 : tests rouverts (gel quitté : 4f1dc7ea081e634f99ced6e7a90dd4e681f01187) : RD5 de la revue de la tranche 2 : le contrôle AC-4 doit voir un nom après une séquence d'échappement à lettre
 - 2026-11-28 : tests regelés : 974f1e6
 - 2026-11-28 : version cible 0.9.0 → 0.11.0 et note du site « mise à jour depuis 0.8 » → « Mise à jour vers 0.11 » (AC-8, puces Site et Version), car `main` est déjà en 0.10.0 depuis TEC-37 ; contenu des critères inchangé (accord de Didier, decisions.md de la tranche 4)
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

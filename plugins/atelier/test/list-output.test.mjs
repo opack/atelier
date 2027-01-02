@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { realpathSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, workItemDirectoryOf, commitFiles, epicPlan, listed, listedIds, makeWorkItemsRepository } from './helpers.mjs'
+import { parseListArguments } from '../lib/list.mjs'
+import { atelierOk, atelierRun, workItemDirectoryOf, commitFiles, epicPlan, listed, listedIds, makeWorkItemsRepository, planNotAccepted } from './helpers.mjs'
 
 // `atelier list`: refused arguments, JSON output, empty list, directories without spec, and the
 // type of a work item (read in its header, the prefix of its identifier when the header has none).
@@ -40,16 +41,72 @@ describe('atelier list: refused arguments', () => {
   })
 })
 
+describe('parseListArguments: --ready', () => {
+  it('--ready seul ou avec --json est accepté ; sans --ready, ready est faux [FEAT-86 AC-13]', () => {
+    assert.equal(parseListArguments(['--ready']).ready, true)
+    const options = parseListArguments(['--ready', '--json'])
+    assert.equal(options.error, undefined)
+    assert.equal(options.ready, true)
+    assert.equal(options.json, true)
+    assert.equal(parseListArguments(['--json']).ready, false)
+  })
+
+  it('--ready avec un mot, --status, --type, --parent, --all ou --sort : refusé, le mot ou l’option nommé [FEAT-86 AC-13]', () => {
+    for (const [cliArguments, named] of [
+      [['--ready', 'page'], 'page'],
+      [['--ready', '--status', 'draft'], '--status'],
+      [['--type', 'FEAT', '--ready'], '--type'],
+      [['--ready', '--parent', 'EPIC-73'], '--parent'],
+      [['--ready', '--all'], '--all'],
+      [['--ready', '--sort', 'type'], '--sort'],
+    ]) {
+      const { error } = parseListArguments(cliArguments)
+      assert.ok(error, `${cliArguments.join(' ')} devrait être refusé`)
+      const message = error.split('\n')[0]
+      assert.ok(message.includes(named) && message.includes('--ready'), `${cliArguments.join(' ')} : ${message}`)
+    }
+  })
+})
+
+describe('parseListArguments: --problems', () => {
+  it('--problems seul ou avec --json est accepté ; sans --problems, problems est faux [FEAT-89 AC-1]', () => {
+    assert.equal(parseListArguments(['--problems']).problems, true)
+    const options = parseListArguments(['--problems', '--json'])
+    assert.equal(options.error, undefined)
+    assert.equal(options.problems, true)
+    assert.equal(options.json, true)
+    assert.equal(parseListArguments(['--json']).problems, false)
+  })
+
+  it('--problems avec un mot, --status, --type, --parent, --all, --sort ou --ready : refusé, le mot ou l’option nommé [FEAT-89 AC-1]', () => {
+    for (const [cliArguments, named] of [
+      [['--problems', 'page'], 'page'],
+      [['--problems', '--status', 'draft'], '--status'],
+      [['--type', 'FEAT', '--problems'], '--type'],
+      [['--problems', '--parent', 'EPIC-73'], '--parent'],
+      [['--problems', '--all'], '--all'],
+      [['--problems', '--sort', 'type'], '--sort'],
+      [['--problems', '--ready'], '--ready'],
+      [['--ready', '--problems', '--json'], '--problems'],
+    ]) {
+      const { error } = parseListArguments(cliArguments)
+      assert.ok(error, `${cliArguments.join(' ')} devrait être refusé`)
+      const message = error.split('\n')[0]
+      assert.ok(message.includes(named) && message.includes('--problems'), `${cliArguments.join(' ')} : ${message}`)
+    }
+  })
+})
+
 describe('atelier list --json', () => {
   const directory = makeWorkItemsRepository({
     main: [
       { id: 'EPIC-17', files: epicPlan, relations: { title: 'Rendre le plugin lisible' } },
-      { id: 'FEAT-20', tdd: 'yes', relations: { rel_parent: 'EPIC-17', title: 'Lister les chantiers' } },
+      { id: 'FEAT-20', tdd: 'yes', relations: { ...planNotAccepted, rel_parent: 'EPIC-17', title: 'Lister les chantiers' } },
       { id: 'FIX-21', tdd: 'yes', relations: { tests_commit: 'abc1234' } },
       { id: 'TEC-22', status: 'done' },
     ],
   })
-  commitFiles(directory, { 'docs/work-items/FEAT-23-x/spec.md': '---\nid: FEAT-23\ntype: FEAT\ntitle: Sans statut\ntdd: yes\n---\n\n# FEAT-23\n' })
+  commitFiles(directory, { 'docs/work-items/FEAT-23-x/spec.md': '---\nid: FEAT-23\ntype: FEAT\ntitle: Sans statut\n---\n\n# FEAT-23\n' })
 
   it('un tableau d’objets { id, type, title, status, step, stepLabel, location, path, parent } [FEAT-35 AC-13]', () => {
     const workItems = listed(directory)
@@ -122,11 +179,11 @@ describe('atelier list: current tree only, directories without spec', () => {
 describe('type of a chantier: its header, the prefix of its identifier when the header has none', () => {
   const directory = makeWorkItemsRepository({
     main: [
-      { id: 'FEAT-1', relations: { type: 'feat' } },
+      { id: 'FEAT-1', relations: { ...planNotAccepted, type: 'feat' } },
       { id: 'FEAT-2' },
     ],
   })
-  commitFiles(directory, { 'docs/work-items/EPIC-3-x/spec.md': '---\nid: EPIC-3\ntitle: Sans type\nstatus: signed\ntdd: no\n---\n\n# EPIC-3\n' })
+  commitFiles(directory, { 'docs/work-items/EPIC-3-x/spec.md': '---\nid: EPIC-3\ntitle: Sans type\nstatus: signed\n---\n\n# EPIC-3\n' })
 
   it('un type en minuscules dans l’en-tête est le même type, pour la colonne, le filtre et l’étape [FEAT-35 AC-7]', () => {
     const feat = listed(directory).find((workItem) => workItem.id === 'FEAT-1')

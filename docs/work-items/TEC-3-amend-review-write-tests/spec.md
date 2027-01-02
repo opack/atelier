@@ -3,7 +3,6 @@ id: TEC-3
 type: TEC
 title: Amender la spec, rouvrir les tests, séparer revue et clôture
 status: done
-tdd: no
 created_at: 2026-11-20
 signed_by: Opack
 signed_at: 2026-11-20
@@ -142,3 +141,4 @@ Revenir à la version 0.1.1 du plugin (revert de la fusion, puis `npm run versio
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-20 : « sort » remplacé par « traitement » pour ce qui est fait de chaque point de revue (§4 Revue, point 4), « sort » étant ambigu et peu clair.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

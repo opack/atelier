@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { workItemSteps, versionFacts } from '../lib/list.mjs'
-import { planOf, threeSlices } from './helpers.mjs'
+import { planNotAccepted, planOf, threeSlices } from './helpers.mjs'
 
 // The step of a work item, as `atelier list` shows it: computed from the shown version of each
 // known work item (header, spec body, plan, files of the directory), without any git command.
@@ -28,28 +28,30 @@ function assertStep(workItem, step, stepLabel, others = []) {
   assert.deepEqual(stepOf([workItem, ...others], workItem.id), { step, stepLabel }, workItem.id)
 }
 
-const signed = (extra = {}) => ({ status: 'signed', ...extra })
+// The header of a signed work item whose plan is accepted: the slice in progress follows the `tdd` given, and
+// the review of the whole work item has none, unless `extra` gives the conduct itself.
+const signed = ({ tdd = '', ...extra } = {}) => ({ status: 'signed', slice_tdd: extra.slice === 'work-item' ? '' : tdd, slice_supervision: 'full', ...extra })
 
 describe('step of a chantier: the table of the spec, first case that applies', () => {
   it('abandonné, puis clos, l’emportent sur tout le reste [FEAT-35 AC-7]', () => {
-    assertStep(version('EPIC-3', { status: 'abandoned', tdd: 'no' }), 'abandoned', 'abandonné', [version('FEAT-4', signed({ rel_parent: 'EPIC-3' }))])
-    assertStep(version('FEAT-5', { status: 'abandoned', tdd: 'yes' }), 'abandoned', 'abandonné')
-    assertStep(version('FEAT-6', { status: 'done', tdd: 'yes' }), 'done', 'clos')
-    assertStep(version('EPIC-7', { status: 'done', tdd: 'no' }, { plan: '# Plan\n' }), 'done', 'clos', [version('FEAT-8', signed({ rel_parent: 'EPIC-7', tdd: 'yes' }))])
+    assertStep(version('EPIC-3', { status: 'abandoned' }), 'abandoned', 'abandonné', [version('FEAT-4', signed({ rel_parent: 'EPIC-3' }))])
+    assertStep(version('FEAT-5', { status: 'abandoned' }), 'abandoned', 'abandonné')
+    assertStep(version('FEAT-6', { status: 'done' }), 'done', 'clos')
+    assertStep(version('EPIC-7', { status: 'done' }, { plan: '# Plan\n' }), 'done', 'clos', [version('FEAT-8', signed({ rel_parent: 'EPIC-7', tdd: 'yes' }))])
   })
 
   it('brouillon : statut draft ou absent, plan ou pas [FEAT-35 AC-7]', () => {
-    assertStep(version('FEAT-9', { status: 'draft', tdd: 'yes' }), 'draft', 'brouillon')
-    assertStep(version('FIX-10', { tdd: 'yes' }), 'draft', 'brouillon')
-    assertStep(version('FEAT-11', { status: 'draft', tdd: 'yes' }, { plan: threeSlices }), 'draft', 'brouillon')
+    assertStep(version('FEAT-9', { status: 'draft' }), 'draft', 'brouillon')
+    assertStep(version('FIX-10', {}), 'draft', 'brouillon')
+    assertStep(version('FEAT-11', { status: 'draft' }, { plan: threeSlices }), 'draft', 'brouillon')
   })
 
-  it('à planifier : FEAT, REF ou EPIC signé sans plan.md, pas les autres types [FEAT-35 AC-7]', () => {
-    assertStep(version('FEAT-12', signed({ tdd: 'yes' })), 'plan', 'à planifier')
-    assertStep(version('REF-13', signed({ tdd: 'yes' })), 'plan', 'à planifier')
+  it('à planifier : chantier signé dont le plan n’est pas accepté, EPIC signé sans plan.md [FEAT-35 AC-7]', () => {
+    assertStep(version('FEAT-12', signed({ tdd: 'yes', ...planNotAccepted })), 'plan', 'à planifier')
+    assertStep(version('REF-13', signed({ tdd: 'yes', ...planNotAccepted })), 'plan', 'à planifier')
     assertStep(version('EPIC-14', signed({ tdd: 'no' })), 'plan', 'à planifier', [version('FEAT-15', signed({ rel_parent: 'EPIC-14', tdd: 'yes' }))])
-    assertStep(version('FIX-16', signed({ tdd: 'yes' })), 'tests', 'tests d’abord')
-    assertStep(version('TEC-17', signed({ tdd: 'no' })), 'build', 'implémentation')
+    assertStep(version('FIX-16', signed({ tdd: 'yes', ...planNotAccepted })), 'plan', 'à planifier')
+    assertStep(version('TEC-17', signed({ tdd: 'no', ...planNotAccepted })), 'plan', 'à planifier')
   })
 
   it('tests d’abord : TDD sans tests figés, y compris tests rouverts et revue déjà enregistrée [FEAT-35 AC-7]', () => {
@@ -60,18 +62,17 @@ describe('step of a chantier: the table of the spec, first case that applies', (
   })
 
   it('revue du chantier : tranche du chantier sans revue enregistrée, sauf tests rouverts [FEAT-35 AC-7]', () => {
-    const atWorkItem = (extra, options = {}) => version('FEAT-22', signed({ tdd: 'yes', slice: 'chantier', ...extra }), { plan: threeSlices, ...options })
-    assertStep(atWorkItem({}), 'chantier-review', 'revue du chantier')
-    assertStep(atWorkItem({}, { body: refrozenBody }), 'chantier-review', 'revue du chantier')
-    assertStep(atWorkItem({ tests_commit: 'def5678' }, { body: refrozenBody }), 'chantier-review', 'revue du chantier')
+    const atWorkItem = (extra, options = {}) => version('FEAT-22', signed({ tdd: 'yes', slice: 'work-item', ...extra }), { plan: threeSlices, ...options })
+    assertStep(atWorkItem({}), 'work-item-review', 'revue du chantier')
+    assertStep(atWorkItem({}, { body: refrozenBody }), 'work-item-review', 'revue du chantier')
+    assertStep(atWorkItem({ tests_commit: 'def5678' }, { body: refrozenBody }), 'work-item-review', 'revue du chantier')
     assertStep(atWorkItem({}, { body: reopenedBody }), 'tests', 'tests d’abord')
   })
 
-  it('revue enregistrée : tranche unique, ancien modèle ou revue du chantier faite [FEAT-35 AC-7]', () => {
-    assertStep(version('FIX-23', signed({ tdd: 'yes', tests_commit: 'abc1234', reviewed_commit: 'def5678' })), 'reviewed', 'revue enregistrée')
+  it('revue enregistrée : tranche unique ou revue du chantier faite [FEAT-35 AC-7]', () => {
     assertStep(version('TEC-24', signed({ tdd: 'no', reviewed_commit: 'def5678' })), 'reviewed', 'revue enregistrée')
     assertStep(version('FEAT-25', signed({ tdd: 'yes', tests_commit: 'abc1234', reviewed_commit: 'def5678' }), { plan: '# Plan\n' }), 'reviewed', 'revue enregistrée')
-    assertStep(version('FEAT-26', signed({ tdd: 'yes', slice: 'chantier', reviewed_commit: 'def5678' }), { plan: threeSlices }), 'reviewed', 'revue enregistrée')
+    assertStep(version('FEAT-26', signed({ tdd: 'yes', slice: 'work-item', reviewed_commit: 'def5678' }), { plan: threeSlices }), 'reviewed', 'revue enregistrée')
   })
 
   it('implémentation : TDD figé, sans TDD, SPIKE sans TDD [FEAT-35 AC-7]', () => {
@@ -100,13 +101,13 @@ describe('step of a chantier split into slices', () => {
   })
 
   it('pas de préfixe pour la revue du chantier [FEAT-35 AC-7]', () => {
-    assertStep(version('FEAT-36', signed({ tdd: 'yes', slice: 'chantier' }), { plan: threeSlices }), 'chantier-review', 'revue du chantier')
+    assertStep(version('FEAT-36', signed({ tdd: 'yes', slice: 'work-item' }), { plan: threeSlices }), 'work-item-review', 'revue du chantier')
   })
 })
 
 describe('step of an EPIC: its children among all the known chantiers', () => {
   const epic = version('EPIC-40', signed({ tdd: 'no' }), { plan: '# Plan : EPIC-40\n\n## Lots\n- FEAT-41, FEAT-42\n' })
-  const child = (id, status, extra = {}) => version(id, { status, tdd: 'yes', rel_parent: 'EPIC-40', ...extra })
+  const child = (id, status, extra = {}) => version(id, { status, rel_parent: 'EPIC-40', ...extra })
 
   it('« 2 enfant(s) ouvert(s) » avec deux enfants ouverts et un clos [FEAT-35 AC-8]', () => {
     const others = [child('FEAT-41', 'signed'), child('FIX-43', 'draft'), child('FEAT-42', 'done')]
@@ -117,8 +118,8 @@ describe('step of an EPIC: its children among all the known chantiers', () => {
     assertStep(epic, 'epic-close', 'enfants clos : à clôturer', [child('FEAT-41', 'done'), child('FEAT-42', 'abandoned')])
   })
 
-  it('« enfants clos, aucun livré : à abandonner » quand tous sont abandonnés [FEAT-35 AC-8]', () => {
-    assertStep(epic, 'epic-abandon', 'enfants clos, aucun livré : à abandonner', [child('FEAT-41', 'abandoned'), child('FEAT-42', 'abandoned')])
+  it('« enfants tous abandonnés : à abandonner » quand tous sont abandonnés [FEAT-35 AC-8]', () => {
+    assertStep(epic, 'epic-abandon', 'enfants tous abandonnés : à abandonner', [child('FEAT-41', 'abandoned'), child('FEAT-42', 'abandoned')])
   })
 
   it('« aucun enfant » sans enfant, même avec d’autres chantiers connus [FEAT-35 AC-8]', () => {
@@ -141,12 +142,21 @@ describe('step of an EPIC: its children among all the known chantiers', () => {
   })
 })
 
-describe('step of a chantier: cases added after the review of slice 1', () => {
-  it('ancien modèle : plan à tranches, pas de slice, tests rouverts : « tests d’abord » sans préfixe [FEAT-35 AC-7]', () => {
-    assertStep(version('FEAT-50', signed({ tdd: 'yes' }), { plan: threeSlices, body: reopenedBody }), 'tests', 'tests d’abord')
-  })
-
+describe('step of a sliced chantier whose review is recorded', () => {
   it('tranche numérotée dont la revue est enregistrée : préfixe de tranche [FEAT-35 AC-7]', () => {
     assertStep(version('FEAT-51', signed({ tdd: 'yes', slice: '2', tests_commit: 'abc1234', reviewed_commit: 'def5678' }), { plan: threeSlices }), 'reviewed', 'Tranche 2/3 : revue enregistrée')
+  })
+})
+
+describe('step of a signed chantier and its plan', () => {
+  it('à planifier tant que le plan n’est pas accepté, plan.md écrit ou non, quel que soit le type ; ensuite la phase de la tranche en cours [FEAT-147 AC-1]', () => {
+    for (const type of ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE']) {
+      const id = `${type}-60`
+      for (const plan of [null, planOf([1])]) {
+        assertStep(version(id, signed(planNotAccepted), { plan }), 'plan', 'à planifier')
+      }
+      assertStep(version(id, signed({ slice_tdd: 'yes', slice_supervision: 'full' }), { plan: planOf([1]) }), 'tests', 'tests d’abord')
+      assertStep(version(id, signed({ slice_tdd: 'no', slice_supervision: 'light', slice: '2' }), { plan: threeSlices }), 'build', 'Tranche 2/3 : implémentation')
+    }
   })
 })
