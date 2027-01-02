@@ -371,3 +371,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2027-01-02 : l'ADR 0080 garde sa phrase « rien de ce qu'atelier lit ne change »
 - Une clé inconnue n'a plus de sens pour atelier : la retirer ne change rien à ce qu'il lit. Le remplacement d'`integration_branch: yes` par `epic_delivery: whole` est une étape de migration, décrite par « Mise à jour vers X.Y ». Écarté : une exception dans l'ADR, prévue au plan.
+
+## 2027-01-02 (Claude) : tranche 8, place des réglages et valeur de `branchBase`
+- Les trois réglages et leurs usages sont décrits dans `fondations/chantier.md`, la priorité et les motifs d'erreur dans `configuration.md`. Écarté : `intention.md` ou `types.md`, parce que la base vaut pour tout chantier.
+- `branchBase` vaut `undefined` dans `DEFAULT_CONFIG`. Écarté : `null` ou une chaîne vide, que la lecture de la base jugerait invalides. Conséquence : sans la clé, rien ne change, et `configuration.md` doit la documenter.
+- Section Process d'un projet existant : relancer `/atelier:init`, puis retirer l'ancienne ligne à la main, parce qu'`init` ajoute sans retirer.
