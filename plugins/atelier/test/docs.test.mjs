@@ -47,8 +47,8 @@ describe('commands and fields used by the EPIC skills and template', () => {
       assert.match(pluginText(file), /`atelier check-commits`/)
     })
 
-    it(`${file} lit la base dans baseBranch [FEAT-21 AC-12]`, () => {
-      assert.match(pluginText(file), /baseBranch/)
+    it(`${file} lit la base par atelier base --json [FEAT-21 AC-12]`, () => {
+      assert.match(pluginText(file), /atelier base --json/)
     })
   }
 
