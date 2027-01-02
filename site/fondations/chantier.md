@@ -80,7 +80,7 @@ La **base** d’un chantier est la branche dont il part, contre laquelle il est 
 | `branch_base` | en-tête de spec, tout type | nom de branche, sans remote | base de ce chantier, quand elle diffère |
 | `epic_delivery` | en-tête de spec, `EPIC` seulement | `whole` ou `by_lot` (vide : `by_lot`) | façon de livrer l’EPIC ; avec `whole`, sa branche est la [base de ses enfants](./types#epic-a-branche-d-integration) |
 
-Un chantier qui ne déclare rien prend la base que fixe son EPIC ancêtre le plus proche, à défaut celle du projet. L’ordre exact, les branches protégées et les cas de base indisponible sont dans [Hooks et configuration](../reference/configuration). La commande `atelier base --json` donne la base d’un chantier : les skills la lisent là. Une base déclarée et introuvable n’est jamais remplacée par une autre.
+Un chantier qui ne déclare rien prend la base que fixe son EPIC ancêtre le plus proche, à défaut celle du projet. La référence donne [l’ordre exact](../reference/configuration#branche-de-base), les [branches protégées](../reference/configuration#branches-protegees) et les cas de [base indisponible](../reference/configuration#base-indisponible). La commande `atelier base --json` donne la base d’un chantier : les skills la lisent là. Une base déclarée et introuvable n’est jamais remplacée par une autre.
 
 `/atelier:new` ne pose pas de question sur la base : l’utilisateur la demande quand elle diffère (« à partir de release/1.x »), et la spec porte alors `branch_base`.
 
@@ -88,9 +88,9 @@ Une base déclarée est une **branche protégée**, comme la branche par défaut
 
 ### Usages
 
-- **Projet qui travaille sur `dev`** : déclarer `"branchBase": "dev"`. Sans cette clé, un clone sans `<remote>/HEAD`, comme un clone cloud, prend `main`. Un chantier ouvert sur `dev` avant la déclaration se trouve alors sur une branche protégée : le déplacer par `/atelier:move` vers une branche créée depuis `dev`.
+- **Projet qui travaille sur `dev`** : déclarer `"branchBase": "dev"`. Sans cette clé, un clone sans `<remote>/HEAD`, comme un clone cloud, prend `main`. Pour un chantier ouvert sur `dev` avant la déclaration, voir les [limites](../reference/limites#la-branche-de-base).
 - **Correctif urgent depuis `main`** (hotfix) : demander cette base à l’ouverture (`/atelier:new FIX … à partir de main`). La branche part de `main`, la spec porte `branch_base: main` et la PR vise `main`. Le report vers `dev` se fait hors d’atelier ; l’historique et les suites du correctif n’apparaissent dans la vue d’ensemble qu’après ce report.
-- **Une branche par version** (`release/1.x`) : chaque correctif déclare `branch_base: release/1.x`, et sa revue ne porte que sur son propre travail. Pour une série, un `EPIC` livré lot par lot qui déclare `branch_base` la donne à ses enfants. Reporter aussi `branchBase` dans la configuration de la branche de version : sans cette clé, les listes lancées depuis elle sont faussées ([Garanties et limites](../reference/limites)). atelier ne suit pas le report d’un correctif d’une version à l’autre.
+- **Une branche par version** (`release/1.x`) : chaque correctif déclare `branch_base: release/1.x`, et sa revue ne porte que sur son propre travail. Pour une série, un `EPIC` livré lot par lot qui déclare `branch_base` la donne à ses enfants. Reporter aussi `branchBase` dans la configuration de la branche de version : sans cette clé, les listes lancées depuis elle sont faussées ([Garanties et limites](../reference/limites#la-branche-de-base)). atelier ne suit pas le report d’un correctif d’une version à l’autre.
 - **Branches d’environnement** (`staging`, `preprod`) : elles relèvent du déploiement. Elles ne sont ni `branchBase` ni `branch_base`, et atelier ne suit pas les promotions.
 
 ## Le chantier actif
