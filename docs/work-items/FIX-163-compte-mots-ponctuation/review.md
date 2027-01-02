@@ -25,3 +25,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Les messages de `commit-docs` et du refus d'un ADR ne citent pas la ponctuation isolée : ils restent exacts, et la définition d'un mot est sur le site.
   - Les chiffres de la spec §4 sur la limite des ADR n'ont pas été recalculés ; aucun critère n'en dépend.
 - Bilan de la revue : AC-1 à AC-3 vérifiés par test, suite entière verte. AC-4 : mesure relancée, identique à `decisions.md` et à `WORD_LIMITS`. AC-5 : page conforme au code, `npm run build` réussi dans `site/` ; CI non consultée.
+- Validée par : utilisateur (chantier à tranche unique : validé par l’utilisateur)
