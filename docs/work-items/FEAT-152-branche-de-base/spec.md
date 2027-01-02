@@ -9,13 +9,13 @@ rel_origin: FEAT-52/F2
 signed_by: Opack
 signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
-slice_tdd: yes
+slice_tdd: no
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0089
-tests_reviewed_at: 2027-01-02
-tests_commit: 528a4f7
-slice: 7
-overfit_checked_at: 2027-01-02
-slice_base: 5c09af04c87f09d51034a0ff27f4e6d0ef793db5
+tests_reviewed_at: 
+tests_commit: 
+slice: 8
+overfit_checked_at: 
+slice_base: b4e32754ae65c47a03ada7ec7db65b111157ed27
 slice_supervision: light
 ---
 

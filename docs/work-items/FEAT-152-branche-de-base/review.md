@@ -316,3 +316,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `/atelier:close` §3 : si la PR est demandée dans une session ultérieure, la base retenue est à relire.
   - Les assertions de `docs.test.mjs` passaient déjà avant RB2 : elles ne protègent pas d'un retour à `baseBranch`.
 - Bilan de la revue : RB2, RB3 et RD21 réglés, aucune régression.
+- Validée par : utilisateur (supervision light, mais 2 point(s) attendent l’utilisateur)
