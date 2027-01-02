@@ -2,11 +2,11 @@
 id: FEAT-167
 type: FEAT
 title: Vues enregistrées dans la vue d'ensemble
-status: draft
+status: signed
 branch: feat/FEAT-167-vues-enregistrees
 created_at: 2027-01-02
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2027-01-02
 rel_parent: EPIC-73
 rel_depends_on: FEAT-165
 spec_reviewed_at: 2027-01-02
