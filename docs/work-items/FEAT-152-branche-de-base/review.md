@@ -193,7 +193,7 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
 |---|---|---|
 | RD13. `referenceRefOf` ne désigne pas la branche de référence | `plugins/atelier/lib/cli/delivery.mjs` | corrigé (e63a516), renommée `proofRefOf` |
 | RD14. Le refus de `record-delivery` décrit l'ancienne règle | `plugins/atelier/lib/cli/delivery.mjs` | corrigé (e63a516) |
-| RD15. `main` porte une spec close à clés inconnues, FEAT-132, absente de la conversion | `docs/work-items/FEAT-132-supervision-par-tranche/spec.md` | reporté (tranche 8), voir `decisions.md` |
+| RD15. `main` porte une spec close à clés inconnues, FEAT-132, absente de la conversion | `docs/work-items/FEAT-132-supervision-par-tranche/spec.md` | corrigé (963af3b), reporté de la tranche 8, voir `decisions.md` |
 
 - Informations :
   - Spec close elle-même illisible : `overview` la dit « livrée » si elle est `done` dans la base du projet, même quand la clé fautive est un `branch_base` mal écrit.
@@ -317,3 +317,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Les assertions de `docs.test.mjs` passaient déjà avant RB2 : elles ne protègent pas d'un retour à `baseBranch`.
 - Bilan de la revue : RB2, RB3 et RD21 réglés, aucune régression.
 - Validée par : utilisateur (supervision light, mais 2 point(s) attendent l’utilisateur)
+
+## Revue 1 : tranche 8 : 2027-01-02
+
+- Commit revu : 6b3a9c18de345484d9802875c9da1fda4a42ca82
+- Base : b4e32754ae65c47a03ada7ec7db65b111157ed27
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB4. Gras d'insistance dans le corps d'une phrase, interdit par l'ADR 0049 | `site/reference/configuration.md` | corrigé (9b87a1d) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD23. « Branches ouvertes avant la mise à jour » conseille une mauvaise fusion à l'enfant d'un EPIC livré d'un bloc | `site/reference/mises-a-jour.md` | corrigé (9b87a1d) |
+| RD24. La limite « Protection et copie périmée » vise toute base déclarée, au lieu de `branch_base` seul | `site/reference/limites.md` | corrigé (9b87a1d) |
+| RD25. La limite « Fork » garde l'ancien terme « branche de référence » | `site/reference/limites.md` | corrigé (9b87a1d) |
+
+- Informations :
+  - ADR remplacés encore cités hors de la liste du plan : 0016 → 0039 (`lib/pointer-companion.mjs`), 0025 → 0083 (`lib/relations.mjs`, `lib/overview.mjs`), 0002 → 0026 (`lib/band.mjs`) ; `lib/cli/merge-commit.mjs` cite 0025 pour une règle qui n'y figure pas. Les tests en citent aussi.
+  - `lib/common.mjs` est à 400 lignes : le prochain ajout demandera une scission.
+  - « Conversion des specs » ne dit pas comment commiter une conversion faite par script ou à la main.
+- Bilan de la revue : RD15 réglé, AC-25 couvert ; RB4 et RD23 à RD25, texte seul, corrigés sans seconde revue (choix de l'utilisateur), relus par la revue du chantier.
