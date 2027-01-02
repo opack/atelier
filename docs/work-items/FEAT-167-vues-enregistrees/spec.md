@@ -42,7 +42,7 @@ Une vue retient des critères, pas une liste de chantiers : rappelée plus tard,
 - avec « Effacer les filtres », dont l'effet sur les réglages ne change pas ;
 - quand elle est supprimée : les réglages restent.
 
-**À l'ouverture**, la page rappelle la vue qui était en cours la fois précédente, telle qu'elle est enregistrée : les retouches faites depuis sont perdues. Sans vue en cours, elle s'ouvre comme aujourd'hui. Le tri de la vue passe alors avant le tri à l'ouverture de FEAT-161. Un lien vers une ligne que la vue masque remet les filtres à zéro, comme aujourd'hui, sans changer la vue en cours. Entre deux onglets de la même page, le dernier choix l'emporte.
+**À l'ouverture**, la page rappelle la vue qui était en cours la fois précédente, telle qu'elle est enregistrée : les retouches faites depuis sont perdues. Sans vue en cours, elle s'ouvre comme aujourd'hui. Le tri d'une vue rappelée à l'ouverture passe avant le tri à l'ouverture de FEAT-161. Un lien vers une ligne que la vue masque remet les filtres à zéro, comme aujourd'hui, sans changer la vue en cours. Entre deux onglets de la même page, le dernier choix l'emporte.
 
 **Critère absent de la page** : une pastille, un champ ou un tri que la page n'a plus (le dernier SPIKE retiré, une colonne supprimée par une version d'atelier) est ignoré, les autres critères s'appliquent et un message au-dessus du tableau nomme ce qui manque. La vue enregistrée n'est pas modifiée : le critère s'applique de nouveau si la page le retrouve. Une pastille présente mais à zéro, ou un champ qui cite un chantier inconnu, n'est pas un critère absent : le tableau est simplement vide.
 
