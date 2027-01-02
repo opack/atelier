@@ -131,6 +131,7 @@ Séparer les deux rôles de la « branche par défaut » : la base (`projectBase
 - Livraison : `projet/compagnon.md` (preuve cherchée dans la branche par défaut) ; `commandes.md` : `schemaVersion` 7, cause `base-not-found`, avertissement `epic-base-unavailable`, sens de `delivered` et `awaitingDelivery`. « Mise à jour vers X.Y » : `schemaVersion` 6 → 7.
 - `atelier branches --json` : `schemaVersion` 1 → 2, motif `protected-branch` à la place de `default-branch`, motif `base-not-found` ajouté, à annoncer aussi dans « Mise à jour vers X.Y » ; `commandes.md` dit encore que le statut et la preuve se lisent sur la branche de référence.
 - Contrats de la tranche 7 : retrait de `defaultBranch` (`base --json`), `from` à `base-branch` (`review-measures --json`), `project.protected` (`remote --json`).
+- `site/cycle/cloture.md` et `site/cycle/revue.md` : la base et la cible de PR se lisent dans `atelier base --json` (RB2).
 - `templates/process.md`, sa version `en/` et `CLAUDE.md` : l'autorisation de pousser exclut toute branche protégée. `review-measures` exige désormais la configuration.
 
 ## Preuves ponctuelles

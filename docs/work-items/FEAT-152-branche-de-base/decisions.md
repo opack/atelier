@@ -360,3 +360,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2027-01-02 : surapprentissage de la tranche 7
 - OD29, « base demandée » à double sens dans `/atelier:new` §3 : corrigé, la puce vise la branche courante qui est la base demandée.
 - OD30, base locale en avance sur le remote non testée dans `review-measures` : laissé tel quel, sur décision de l'utilisateur. Écarté : ajouter un test. Conséquence : une régression changerait seulement l'ordre de relecture des fusions.
+
+## 2027-01-02 : base et cible de PR lues par `atelier base --json` (RB2)
+- Les skills `close`, `plan` et `review` ne lisent plus `baseBranch` d'`atelier status --json`, qui garde l'ancienne branche d'un EPIC déplacé (SB1, ADR 0084). Deux assertions figées de `docs.test.mjs` (FEAT-21 AC-12) exigeaient ce mot : elles vérifient désormais `atelier base --json`. Écarté : remettre le mot dans les skills pour les seuls tests.
+- RB3 : à la clôture d'un SPIKE, l'agent ne pousse que la branche d'un EPIC livré d'un bloc ; une base protégée est laissée à l'utilisateur (ADR 0085).
+- En tranche 8 : `site/cycle/cloture.md` et `site/cycle/revue.md` disent encore `baseBranch`.
