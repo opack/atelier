@@ -28,6 +28,16 @@ function reviewBaseRefs(root) {
   return { refs: workItemBaseRefs(root, namedBase).filter((ref) => gitObjectExists(root, `${ref}^{commit}`)) }
 }
 
+// The merges made on the branch since `baseHash`, each with its origin (see mergeOrigin), and the warning that says
+// why no origin is determined, or null.
+function mergesSince(root, baseHash) {
+  const { refs, cause } = reviewBaseRefs(root)
+  const reachable = refs ? (commit) => refs.some((ref) => isAncestor(root, commit, ref)) : null
+  const merges = parseMergeLog(gitRaw(root, ['log', '--first-parent', '--merges', '--reverse', '--format=%H%x00%P%x00%s', `${baseHash}..HEAD`]))
+    .map(({ commit, secondParent, subject }) => ({ commit, subject, from: mergeOrigin(secondParent, reachable) }))
+  return { merges, warning: cause ? `l’origine des fusions n’est pas déterminée : ${cause}` : null }
+}
+
 export function commandReviewMeasures(rest) {
   const at = rest.indexOf('--base')
   const base = at >= 0 ? rest[at + 1] : undefined
@@ -53,10 +63,6 @@ export function commandReviewMeasures(rest) {
   const atHead = linesAt(root, 'HEAD', entries.filter((entry) => entry.status !== 'deleted').map((entry) => entry.path))
   const files = measuredFiles(entries, (path) => atBase.get(path), (path) => atHead.get(path))
 
-  const { refs, cause } = reviewBaseRefs(root)
-  const reachable = refs ? (commit) => refs.some((ref) => isAncestor(root, commit, ref)) : null
-  const merges = parseMergeLog(gitRaw(root, ['log', '--first-parent', '--merges', '--reverse', '--format=%H%x00%P%x00%s', `${baseHash}..HEAD`]))
-    .map(({ commit, secondParent, subject }) => ({ commit, subject, from: mergeOrigin(secondParent, reachable) }))
-  const warning = cause ? `l’origine des fusions n’est pas déterminée : ${cause}` : null
+  const { merges, warning } = mergesSince(root, baseHash)
   console.log(JSON.stringify({ base: baseHash, files, merges, warning }, null, 2))
 }

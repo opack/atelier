@@ -5,8 +5,7 @@ import { repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, resolveConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { baseProblemOf, defaultBranchOf, projectDeclaredBase } from './integration.mjs'
-import { workItemIndex } from './relations.mjs'
-import { protectedBranchesOf, protectionOfBranch } from './protected-branches.mjs'
+import { protectedBranchesOf, protectionAmong } from './protected-branches.mjs'
 import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch, remotesOf } from './remote.mjs'
 
 // What the skills read about a repository (`atelier remote --json`): its remotes, the remote of the rule
@@ -34,10 +33,10 @@ function remoteReport(root, companion, pushLimits = {}) {
 }
 
 // What the push of the project must know of the branches it may not push to (see pushPlan).
-function projectPushLimits(projectRoot, config, index) {
+function projectPushLimits(projectRoot, config) {
   const projectBase = config ? projectDeclaredBase(config) : null
   return {
-    protectedBranches: protectedBranchesOf(projectRoot, config, index),
+    protectedBranches: protectedBranchesOf(projectRoot, config),
     projectBaseReadable: Boolean(projectBase) && !baseProblemOf(projectRoot, config, { declared: projectBase }),
   }
 }
@@ -45,10 +44,10 @@ function projectPushLimits(projectRoot, config, index) {
 // The project: its report, and `protected`, whether its current branch, or the one it follows, is protected
 // (false in detached HEAD), whatever the remotes allow to push.
 function projectReport(projectRoot, config) {
-  const index = config ? workItemIndex(projectRoot, config) : null
-  const report = remoteReport(projectRoot, false, projectPushLimits(projectRoot, config, index))
+  const limits = projectPushLimits(projectRoot, config)
+  const report = remoteReport(projectRoot, false, limits)
   const { branch } = report
-  return { ...report, protected: Boolean(branch && protectionOfBranch(projectRoot, config, branch, index)) }
+  return { ...report, protected: Boolean(branch && protectionAmong(projectRoot, branch, limits.protectedBranches)) }
 }
 
 // `atelier remote --json`: the project and, in companion mode, the companion.

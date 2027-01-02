@@ -19,7 +19,12 @@ function upstreamOf(projectRoot, branch) {
   return gitOutput(projectRoot, ['config', '--get', `branch.${branch}.merge`])?.replace(/^refs\/heads\//, '') ?? null
 }
 
-// Why `branch` of the project is protected (see protectionOf), or null.
+// Why `branch` of the project is protected among `names` (see protectionOf), or null.
+export function protectionAmong(projectRoot, branch, names) {
+  return protectionOf(branch, upstreamOf(projectRoot, branch), names)
+}
+
+// Same among the protected branches of the project, for a caller that has not read them.
 export function protectionOfBranch(projectRoot, config, branch, index = null) {
-  return protectionOf(branch, upstreamOf(projectRoot, branch), protectedBranchesOf(projectRoot, config, index))
+  return protectionAmong(projectRoot, branch, protectedBranchesOf(projectRoot, config, index))
 }
