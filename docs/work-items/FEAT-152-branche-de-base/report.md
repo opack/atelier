@@ -84,6 +84,6 @@ Documents longs :
 ## 7. Verdict de revue
 Points et traitements : `review.md`. Aucun point `RB` ou `RD` accepté en exception, écarté ou traité par un amendement de la spec.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2027-01-02

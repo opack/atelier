@@ -2,7 +2,7 @@
 id: FEAT-152
 type: FEAT
 title: Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
-status: signed
+status: done
 branch: feat/FEAT-152-branche-de-base
 created_at: 2026-12-28
 rel_origin: FEAT-52/F2
@@ -19,6 +19,7 @@ slice_base: 1f24791fadd0563d1911fb62e2683743b4f5ee80
 slice_supervision: light
 last_slice: 8
 reviewed_commit: 21b93b4237f729906e189b2bf5e9ff6a36cb7643
+done_at: 2027-01-02
 ---
 
 # FEAT-152 Choisir la branche de base d'un projet, d'un EPIC et d'un chantier
