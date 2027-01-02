@@ -11,15 +11,15 @@ Le premier lot livre un audit minimal mais complet : on peut mener un vrai audit
 ## Lots
 <!-- Un lot = un chantier enfant à ouvrir (/atelier:new, avec rel_parent: EPIC-40), livrable seul. -->
 
-| Ordre | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
-|---|---|---|---|---|
-| 1 | Audit minimal : type `AUDIT` (template de spec, champ `scope:`, signature qui fige grille, commit audité et copie de la grille composée), garde propre à l'audit, fichiers `findings/<N>.md`, agent `audit-verifier` et revue adaptée (tranche vide, fraîcheur), `close-check` (verdicts, concordance, branche de l'audit), rapport généré par `atelier` (tableau, stats, sections par point), grille `general` réduite (une dizaine de points) | FEAT | fin d'EPIC-14 | AC-1, AC-2, AC-3, AC-5, AC-8 |
-| 2 | Parallélisme et questions : agent `auditor` (une instance par groupe de points, réglages de modèle et d'effort), commandes autorisées lancées une seule fois par la session principale, identifiants `Qn`, réponses intégrées dans la tranche et revérifiées | FEAT | lot 1 | AC-5 (complément) |
-| 3 | Grilles complètes : grille `general` entière (anglais pivot), composition de grilles, grilles de projet (`C1000` et plus), refus des doublons d'identifiants | FEAT | lot 1 | AC-3 (toute grille) |
-| 4 | Suites d'audit : `Fx` par piste, conformes compris, ordre par priorité | FEAT | lot 1, FEAT des suites | AC-4 |
-| 5 | Propositions et installation : `proposals/`, décisions au statut « constatée », tranche « Installation » (cibles limitées, commit par chemins), chargement du CLAUDE.md du compagnon, proposition d'audit par `/atelier:init` | FEAT | lot 1, EPIC-14 lot 3 | AC-7 |
-| 6 | Mesures et re-audit : `baseline.json` au commit audité, comparaison avec le dernier audit `done` de même `scope:` | FEAT | lot 1 | AC-6 |
-| 7 | Présenter l'audit : page guide « Auditer un projet », catalogue des grilles, Nomenclature (`C`, `Q`), Référence > Templates, audit d'atelier par la grille `general` publié en exemple, README | TEC | lots 1 à 6 | AC-9 |
+| Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
+|---|---|---|---|---|---|
+| 1 | | Audit minimal : type `AUDIT` (template de spec, champ `scope:`, signature qui fige grille, commit audité et copie de la grille composée), garde propre à l'audit, fichiers `findings/<N>.md`, agent `audit-verifier` et revue adaptée (tranche vide, fraîcheur), `close-check` (verdicts, concordance, branche de l'audit), rapport généré par `atelier` (tableau, stats, sections par point), grille `general` réduite (une dizaine de points) | FEAT | fin d'EPIC-14 | AC-1, AC-2, AC-3, AC-5, AC-8 |
+| 2 | | Parallélisme et questions : agent `auditor` (une instance par groupe de points, réglages de modèle et d'effort), commandes autorisées lancées une seule fois par la session principale, identifiants `Qn`, réponses intégrées dans la tranche et revérifiées | FEAT | lot 1 | AC-5 (complément) |
+| 3 | | Grilles complètes : grille `general` entière (anglais pivot), composition de grilles, grilles de projet (`C1000` et plus), refus des doublons d'identifiants | FEAT | lot 1 | AC-3 (toute grille) |
+| 4 | | Suites d'audit : `Fx` par piste, conformes compris, ordre par priorité | FEAT | lot 1, FEAT des suites | AC-4 |
+| 5 | | Propositions et installation : `proposals/`, décisions au statut « constatée », tranche « Installation » (cibles limitées, commit par chemins), chargement du CLAUDE.md du compagnon, proposition d'audit par `/atelier:init` | FEAT | lot 1, EPIC-14 lot 3 | AC-7 |
+| 6 | | Mesures et re-audit : `baseline.json` au commit audité, comparaison avec le dernier audit `done` de même `scope:` | FEAT | lot 1 | AC-6 |
+| 7 | | Présenter l'audit : page guide « Auditer un projet », catalogue des grilles, Nomenclature (`C`, `Q`), Référence > Templates, audit d'atelier par la grille `general` publié en exemple, README | TEC | lots 1 à 6 | AC-9 |
 
 ## Risques et points d'attention
 <!-- - risque : parade -->

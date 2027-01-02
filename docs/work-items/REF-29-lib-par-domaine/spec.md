@@ -3,13 +3,12 @@ id: REF-29
 type: REF
 title: lib/ rangé par domaine
 status: done
-tdd: no
 rel_parent: EPIC-17
 rel_depends_on: REF-16, FIX-28
 created_at: 2026-11-24
 signed_by: Opack
 signed_at: 2026-11-24
-slice: chantier
+slice: work-item
 slice_base: ece45379b595fb184afe0ce87eca880531b3768d
 tests_commit: 
 last_slice: 6
@@ -195,3 +194,4 @@ Chaque étape laisse la suite verte et peut être fusionnée seule. Aucun autre 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-24 : troisième exception tolérée aux noms de tests figés, le test de `spec-ellipsis.test.mjs` « les critères CA-17 et CA-18 de TEC-15, en code en ligne, ne sont pas signalés [FIX-22 CA-1] » est renommé « les critères de TEC-15 en code en ligne ne sont pas signalés [FIX-22 CA-1] », car il cite des critères hors de l'étiquette finale et ferait échouer la règle de CA-4 sur ce dépôt (choix de Didier en tranche 6).
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,7 +3,6 @@ id: TEC-56
 type: TEC
 title: README réduit à un résumé qui renvoie au site
 status: done
-tdd: no
 branch: tec/TEC-56-readme-resume
 created_at: 2026-12-02
 signed_by: Opack
@@ -63,3 +62,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

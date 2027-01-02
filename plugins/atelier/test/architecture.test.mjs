@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { mjsFiles } from './helpers.mjs'
 import { WORK_ITEM_TYPES } from '../lib/common.mjs'
 import { CRITERION_ID, FINAL_TAG } from '../lib/criteria.mjs'
+import { readTestDeclarations } from '../lib/test-names.mjs'
 
 // Structural rules of lib/ and test/ (EPIC-17). The checks are plain functions of source texts, so
 // that each rule can be shown failing on a fabricated example. This file is left out of the name
@@ -13,8 +14,6 @@ import { CRITERION_ID, FINAL_TAG } from '../lib/criteria.mjs'
 
 const pluginDirectory = join(dirname(fileURLToPath(import.meta.url)), '..')
 const MAX_LINES = 400
-// Criterion prefixes retired by TEC-37: a test name that still cites one is refused.
-const RETIRED_CRITERION_ID = /\b(?:CA|V)-\d+\b/
 const WORK_ITEM_ID = new RegExp(`\\b(?:${WORK_ITEM_TYPES.join('|')})-\\d+\\b`)
 
 // files: [{ path, text }] → paths over MAX_LINES lines (a final newline does not count as a line).
@@ -22,53 +21,13 @@ function oversizedFiles(files) {
   return files.filter(({ text }) => text.replace(/\n$/, '').split('\n').length > MAX_LINES).map(({ path }) => path)
 }
 
-// Reads the string starting at text[start] (quote, double quote or backquote). Returns its static
-// part (template expressions dropped), or null when it is not closed.
-function readLiteral(text, start) {
-  const quote = text[start]
-  let value = ''
-  for (let index = start + 1; index < text.length; index++) {
-    const char = text[index]
-    if (char === '\\') { value += text[++index] ?? ''; continue }
-    if (char === quote) return value
-    if (quote === '`' && char === '$' && text[index + 1] === '{') {
-      let depth = 1
-      index += 2
-      while (index < text.length && depth > 0) {
-        if (text[index] === '{') depth++
-        else if (text[index] === '}') depth--
-        index++
-      }
-      index--
-      value += ' '
-      continue
-    }
-    value += char
-  }
-  return null
-}
-
-// Names given to describe / it / test in a source: a literal whole, a template by its static part;
-// a variable or any other expression is ignored.
-function testNames(source) {
-  const names = []
-  for (const match of source.matchAll(/(?<![\w.$])(describe|it|test)(?:\.(?:only|skip|todo))?\(\s*/g)) {
-    const start = match.index + match[0].length
-    if (!['\'', '"', '`'].includes(source[start])) continue
-    const name = readLiteral(source, start)
-    if (name !== null) names.push({ kind: match[1] === 'describe' ? 'describe' : 'test', name })
-  }
-  return names
-}
-
 function nameProblems(source) {
   const problems = []
-  for (const { kind, name } of testNames(source)) {
+  for (const { kind, name } of readTestDeclarations(source).declarations) {
     if (kind === 'describe' && WORK_ITEM_ID.test(name)) problems.push(`describe nommé d'après un chantier : « ${name} »`)
     else if (kind === 'test' && CRITERION_ID.test(name.replace(FINAL_TAG, ''))) {
       problems.push(`critère hors de l'étiquette finale [<ID> AC-n] : « ${name} »`)
     }
-    else if (kind === 'test' && RETIRED_CRITERION_ID.test(name)) problems.push(`ancien préfixe de critère (CA-n, V-n) : « ${name} »`)
   }
   return problems
 }
@@ -146,12 +105,9 @@ describe('architecture de lib/ et de test/', () => {
     assert.deepEqual(nameProblems("it(\"sans critère\", () => {})"), [])
   })
 
-  it('une étiquette finale en AC-n est acceptée, une ancienne forme est refusée [TEC-37 AC-4]', () => {
+  it('une étiquette finale en AC-n est acceptée, un AC-n ailleurs ou en minuscules est refusé [TEC-37 AC-4]', () => {
     assert.deepEqual(nameProblems("it('lance node [FEAT-40 AC-3]', () => {})"), [])
     assert.deepEqual(nameProblems("it('lance node [FEAT-40 AC-3, AC-4]', () => {})"), [])
-    assert.equal(nameProblems("it('lance node [FEAT-4 CA-3]', () => {})").length, 1)
-    assert.equal(nameProblems("it('lance node [TEC-5 V-1]', () => {})").length, 1)
-    assert.equal(nameProblems("it('lance node [FEAT-40 CA-1, AC-2]', () => {})").length, 1, 'mélange')
     assert.equal(nameProblems("it('AC-3 : lance node', () => {})").length, 1, 'AC-3 hors de l’étiquette finale')
     assert.equal(nameProblems("it('AC-1, AC-2… : lance node', () => {})").length, 1, 'exemple à ellipse hors de l’étiquette finale')
     assert.equal(nameProblems("it('lance node [FEAT-40 ac-3]', () => {})").length, 1, 'étiquette en minuscules')

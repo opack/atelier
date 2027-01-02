@@ -3,8 +3,8 @@ import { describe, it } from 'node:test'
 import { workItemBase } from '../lib/integration.mjs'
 import { integrationRefChoice } from '../lib/integration.mjs'
 import { buildWorkItemIndex } from '../lib/relations.mjs'
-import { checkSpec } from '../lib/spec.mjs'
-import { git, commit, makeRepository, atelier, atelierRun, specText, writeWorkItem, makeWorkItemsRepository } from './helpers.mjs'
+import { assertLine } from './helpers.mjs'
+import { git, commit, makeRepository, atelier, atelierRun, writeWorkItem, makeWorkItemsRepository } from './helpers.mjs'
 
 // Index of work items in the current tree, each one { id, data } with its directory `<id>-demo`.
 function indexOf(headers) {
@@ -15,27 +15,35 @@ function indexOf(headers) {
   })), [])
 }
 
-describe('integration_branch in the spec header', () => {
-  const epicText = (header) => specText({ id: 'EPIC-1', relations: header })
-  const featText = (header) => specText({ id: 'FEAT-2', tdd: 'yes', relations: header })
-  const optionProblems = (text) => checkSpec(text).filter((problem) => problem.includes('integration_branch'))
+describe('epic_delivery in the spec header', () => {
+  // The run of check-spec on a spec, complete but for its `epic_delivery` (absent when undefined).
+  function checkedSpec(id, delivery) {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id, relations: delivery === undefined ? {} : { epic_delivery: delivery } })
+    return atelierRun(directory, 'check-spec', `docs/work-items/${id}-x/spec.md`)
+  }
 
-  it('accepte yes et no sur un EPIC, et l’absence du champ [FEAT-21 AC-2]', () => {
-    assert.deepEqual(optionProblems(epicText({ integration_branch: 'yes' })), [])
-    assert.deepEqual(optionProblems(epicText({ integration_branch: 'no' })), [])
-    assert.deepEqual(optionProblems(epicText({})), [])
-    assert.deepEqual(optionProblems(featText({})), [])
-  })
-
-  it('signale une valeur autre que yes ou no [FEAT-21 AC-2]', () => {
-    for (const value of ['oui', 'true', 'YES']) {
-      assert.equal(optionProblems(epicText({ integration_branch: value })).length, 1, value)
+  it('check-spec accepte whole, by_lot, une valeur vide ou l’absence du champ sur un EPIC [FEAT-152 AC-16]', () => {
+    for (const delivery of ['whole', 'by_lot', '', undefined]) {
+      const { status, output } = checkedSpec('EPIC-1', delivery)
+      assert.equal(status, 0, `${delivery} : ${output}`)
     }
   })
 
-  it('signale integration_branch sur un chantier qui n’est pas un EPIC, même à no [FEAT-21 AC-2]', () => {
-    assert.equal(optionProblems(featText({ integration_branch: 'yes' })).length, 1)
-    assert.equal(optionProblems(featText({ integration_branch: 'no' })).length, 1)
+  it('check-spec refuse toute autre valeur, en donnant celles admises [FEAT-152 AC-16]', () => {
+    for (const delivery of ['yes', 'no', 'WHOLE']) {
+      const { status, output } = checkedSpec('EPIC-1', delivery)
+      assert.equal(status, 2, `${delivery} : ${output}`)
+      assertLine(output, [/\bepic_delivery\b/, /\bwhole\b/, /\bby_lot\b/], delivery)
+    }
+  })
+
+  it('check-spec refuse le champ sur un chantier qui n’est pas un EPIC [FEAT-152 AC-16]', () => {
+    for (const delivery of ['whole', 'by_lot']) {
+      const { status, output } = checkedSpec('TEC-2', delivery)
+      assert.equal(status, 2, `${delivery} : ${output}`)
+      assertLine(output, [/\bepic_delivery\b/, /\bEPIC\b/], delivery)
+    }
   })
 })
 
@@ -43,7 +51,7 @@ describe('base of a chantier', () => {
   it('sans EPIC ancêtre, ou avec des EPIC ancêtres sans l’option ou à no : la branche par défaut [FEAT-21 AC-1]', () => {
     const index = indexOf([
       { id: 'EPIC-1' },
-      { id: 'EPIC-2', integration_branch: 'no', rel_parent: 'EPIC-1' },
+      { id: 'EPIC-2', epic_delivery: 'by_lot', rel_parent: 'EPIC-1' },
       { id: 'FEAT-3', rel_parent: 'EPIC-2' },
       { id: 'FEAT-4' },
     ])
@@ -52,17 +60,17 @@ describe('base of a chantier', () => {
     assert.deepEqual(workItemBase(index, 'EPIC-1', null), { branch: null, epic: null, warning: null }, 'branche par défaut inconnue')
   })
 
-  it('enfant direct d’un EPIC à l’option : sa branche d’intégration, déduite de son dossier [FEAT-21 AC-4]', () => {
-    const index = indexOf([{ id: 'EPIC-1', integration_branch: 'yes' }, { id: 'FEAT-2', rel_parent: 'EPIC-1' }])
+  it('enfant direct d’un EPIC à l’option : la branche que déclare l’EPIC [FEAT-21 AC-4]', () => {
+    const index = indexOf([{ id: 'EPIC-1', epic_delivery: 'whole', branch: 'epic/EPIC-1-demo' }, { id: 'FEAT-2', rel_parent: 'EPIC-1' }])
     assert.deepEqual(workItemBase(index, 'EPIC-1', 'main'), { branch: 'epic/EPIC-1-demo', epic: 'EPIC-1', warning: null })
   })
 
   it('EPIC imbriqués : l’EPIC à l’option le plus proche impose sa branche ; un EPIC n’est pas son propre ancêtre [FEAT-21 AC-5]', () => {
     const index = indexOf([
-      { id: 'EPIC-1', integration_branch: 'yes' },
+      { id: 'EPIC-1', epic_delivery: 'whole', branch: 'epic/EPIC-1-demo' },
       { id: 'EPIC-2', rel_parent: 'EPIC-1' },
-      { id: 'EPIC-3', integration_branch: 'yes', rel_parent: 'EPIC-1' },
-      { id: 'EPIC-4', integration_branch: 'yes' },
+      { id: 'EPIC-3', epic_delivery: 'whole', branch: 'epic/EPIC-3-demo', rel_parent: 'EPIC-1' },
+      { id: 'EPIC-4', epic_delivery: 'whole', branch: 'epic/EPIC-4-demo' },
       { id: 'FEAT-5', rel_parent: 'EPIC-2' },
       { id: 'FEAT-6', rel_parent: 'EPIC-3' },
     ])
@@ -74,10 +82,10 @@ describe('base of a chantier', () => {
 
   it('parent introuvable ou cycle rel_parent : la branche par défaut et un avertissement', () => {
     const index = indexOf([
-      { id: 'EPIC-7', integration_branch: 'yes', rel_parent: 'EPIC-8' },
-      { id: 'EPIC-8', integration_branch: 'no', rel_parent: 'EPIC-7' },
-      { id: 'EPIC-10', integration_branch: 'no', rel_parent: 'EPIC-11' },
-      { id: 'EPIC-11', integration_branch: 'no', rel_parent: 'EPIC-10' },
+      { id: 'EPIC-7', epic_delivery: 'whole', branch: 'epic/EPIC-7-demo', rel_parent: 'EPIC-8' },
+      { id: 'EPIC-8', epic_delivery: 'by_lot', rel_parent: 'EPIC-7' },
+      { id: 'EPIC-10', epic_delivery: 'by_lot', rel_parent: 'EPIC-11' },
+      { id: 'EPIC-11', epic_delivery: 'by_lot', rel_parent: 'EPIC-10' },
     ])
     const missing = workItemBase(index, 'EPIC-9', 'main')
     assert.equal(missing.branch, 'main')
@@ -85,6 +93,20 @@ describe('base of a chantier', () => {
     const cycle = workItemBase(index, 'EPIC-10', 'main')
     assert.equal(cycle.branch, 'main')
     assert.match(cycle.warning ?? '', /cycle/)
+  })
+
+  it('repli sur la branche par défaut : sa raison et le parent en cause (parent introuvable, cycle) [FEAT-86 AC-8]', () => {
+    const index = buildWorkItemIndex([
+      { id: 'EPIC-10', directory: 'EPIC-10-demo', data: { id: 'EPIC-10', type: 'EPIC', status: 'signed', rel_parent: 'EPIC-11' } },
+      { id: 'EPIC-11', directory: 'EPIC-11-demo', data: { id: 'EPIC-11', type: 'EPIC', status: 'signed', rel_parent: 'EPIC-10' } },
+      { id: 'EPIC-13', directory: 'EPIC-13-demo', data: { id: 'EPIC-13', type: 'EPIC', status: 'signed', rel_parent: 'EPIC-9' } },
+    ], [])
+    const missing = workItemBase(index, 'EPIC-13', 'main')
+    assert.equal(missing.branch, 'main')
+    assert.deepEqual(missing.fallback, { reason: 'parent-not-found', parent: 'EPIC-9' })
+    const cycle = workItemBase(index, 'EPIC-10', 'main')
+    assert.equal(cycle.branch, 'main')
+    assert.deepEqual(cycle.fallback, { reason: 'parent-cycle', parent: 'EPIC-10' })
   })
 })
 
@@ -107,7 +129,7 @@ describe('base shown by the commands', () => {
     const plain = makeWorkItemsRepository({ main: [], branches: { 'feat/FEAT-2-x': [{ id: 'FEAT-2', status: 'draft', tdd: 'yes' }] }, checkout: 'feat/FEAT-2-x' })
     assert.equal(statusOf(plain).baseBranch, 'main')
     assert.equal(statusOf(plain).baseEpic, null)
-    const withoutOption = epicRepository({ integration_branch: 'no' })
+    const withoutOption = epicRepository({ epic_delivery: 'by_lot' })
     assert.equal(statusOf(withoutOption).baseBranch, 'main')
     const unknown = makeRepository('trunk')
     git(unknown, 'switch', '-q', '-c', 'feat/FEAT-2-x')
@@ -118,19 +140,20 @@ describe('base shown by the commands', () => {
   })
 
   it('status --json d’un enfant expose la branche d’intégration et l’EPIC qui l’impose [FEAT-21 AC-4]', () => {
-    const workItem = statusOf(epicRepository({ integration_branch: 'yes' }))
+    const workItem = statusOf(epicRepository({ epic_delivery: 'whole' }))
     assert.equal(workItem.baseBranch, epicBranch)
     assert.equal(workItem.baseEpic, 'EPIC-1')
   })
 
-  it('base --parent, depuis la branche par défaut où la spec de l’EPIC n’existe pas [FEAT-21 AC-4]', () => {
-    const directory = epicRepository({ integration_branch: 'yes' })
+  it('base --json --parent, depuis la branche par défaut où la spec de l’EPIC n’existe pas [FEAT-21 AC-4]', () => {
+    const baseBranchOf = (directory, id) => JSON.parse(atelier(directory, 'base', '--json', '--parent', id)).base.branch
+    const directory = epicRepository({ epic_delivery: 'whole' })
     git(directory, 'switch', '-q', 'main')
-    assert.equal(atelier(directory, 'base', '--parent', 'EPIC-1').trim(), epicBranch)
-    assert.equal(atelier(directory, 'base', '--parent', 'epic-1').trim(), epicBranch, 'identifiant en minuscules')
-    const withoutOption = epicRepository({ integration_branch: 'no' })
+    assert.equal(baseBranchOf(directory, 'EPIC-1'), epicBranch)
+    assert.equal(baseBranchOf(directory, 'epic-1'), epicBranch, 'identifiant en minuscules')
+    const withoutOption = epicRepository({ epic_delivery: 'by_lot' })
     git(withoutOption, 'switch', '-q', 'main')
-    assert.equal(atelier(withoutOption, 'base', '--parent', 'EPIC-1').trim(), 'main')
+    assert.equal(baseBranchOf(withoutOption, 'EPIC-1'), 'main')
   })
 
   it('base --parent sans identifiant : refusé avec l’usage', () => {
@@ -143,7 +166,7 @@ describe('base shown by the commands', () => {
 
 describe('base of an EPIC with an integration branch, shown by status', () => {
   it('sur sa propre branche, un EPIC à l’option a pour base celle de son parent, pas sa branche [FEAT-21 AC-5]', () => {
-    const directory = makeWorkItemsRepository({ main: [], branches: { 'epic/EPIC-1-x': [{ id: 'EPIC-1', relations: { integration_branch: 'yes' } }] }, checkout: 'epic/EPIC-1-x' })
+    const directory = makeWorkItemsRepository({ main: [], branches: { 'epic/EPIC-1-x': [{ id: 'EPIC-1', relations: { epic_delivery: 'whole' } }] }, checkout: 'epic/EPIC-1-x' })
     const workItem = JSON.parse(atelier(directory, 'status', '--json')).workItem
     assert.equal(workItem.baseBranch, 'main')
     assert.equal(workItem.baseEpic, null)
@@ -172,5 +195,11 @@ describe('divergence of an integration branch', () => {
     assert.match(error ?? '', /git merge (--no-edit )?origin\/epic\/EPIC-1-x/)
     assert.match(error ?? '', /jamais un rebase/)
     assert.doesNotMatch(error ?? '', /avec le message|\[<ID|merge origin\/\S+ »/)
+  })
+
+  // The user copies the command into a shell, and the name comes from a file.
+  it('le git merge à lancer protège du shell un nom de branche qu’il interpréterait [FEAT-152 AC-14]', () => {
+    const { error } = integrationRefChoice({ branch: "epic/l'essai$(id)", local: true, remote: true })
+    assert.ok(error.includes("git merge --no-edit 'origin/epic/l'\\''essai$(id)'"), error)
   })
 })

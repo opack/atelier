@@ -1,29 +1,22 @@
 // Companion repository (FEAT-52): the registry file and the resolution of the two roots of a command.
 // Imports nothing from cli/common.mjs (which calls resolveRoots): git is run here directly.
 
-import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { configFile, decideRoots, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
+import { configFile, decideRoots, insideTree, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
+import { gitText, ignoresCase, placementOf, registerProposal, repositoryLayout } from './companion-place.mjs'
 
-// Where the file system usually ignores the case of paths.
-export function ignoresCase() {
-  return ['win32', 'darwin'].includes(process.platform)
+export { ignoresCase }
+
+// The user's Claude folder: $CLAUDE_CONFIG_DIR, else ~/.claude.
+export function claudeDirectory() {
+  return process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')
 }
 
-function gitText(directory, gitArguments) {
-  try {
-    return execFileSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-  } catch {
-    return null
-  }
-}
-
-// $CLAUDE_CONFIG_DIR, else ~/.claude, then atelier/companions.json.
+// In the Claude folder, atelier/companions.json.
 export function registryPath() {
-  const configDirectory = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')
-  return join(configDirectory, 'atelier', 'companions.json')
+  return join(claudeDirectory(), 'atelier', 'companions.json')
 }
 
 // The registry read from disk; absent means empty, a broken one throws.
@@ -123,6 +116,15 @@ export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
           input.states = Object.fromEntries(candidates.map((path) => [path, companionState(path)]))
           if (candidates.length > 0) {
             input.repository = repositoryRoots(codeRoot)
+            const layout = input.repository ? repositoryLayout(input.repository.rootCanonical) : null
+            for (const [path, state] of Object.entries(input.states)) {
+              if (input.repository && state.canonical) {
+                state.placementProblem = placementOf(input.repository, path, state.canonical, layout)
+              }
+              if (input.repository && !state.exists) {
+                state.registerProposal = registerProposal(input.repository, layout)
+              }
+            }
           }
         }
       }
@@ -157,4 +159,11 @@ export function registeredAsCompanion(directory) {
       return false
     }
   })
+}
+
+// Whether the companion of `roots` lies strictly inside the project's tree (FEAT-111): the session then
+// already reaches it, so the working copy needs no additional directory.
+export function companionInTree(roots) {
+  if (typeof roots.codeRoot !== 'string' || typeof roots.atelierRoot !== 'string') return false
+  return insideTree(canonicalPath(roots.codeRoot), canonicalPath(roots.atelierRoot), ignoresCase())
 }

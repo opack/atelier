@@ -3,14 +3,13 @@ id: FEAT-67
 type: FEAT
 title: Fermer une suite depuis /atelier:follow-ups
 status: done
-tdd: yes
 branch: feat/FEAT-67-fermer-suites
 created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-03
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: e4a76214c2926e5898c1d3ba3548b32ed344ba69
 last_slice: 3
 reviewed_commit: be6f60b85f6ce1f0568f6fd6de90284da10ed19a
@@ -90,3 +89,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-04 : tests rouverts (gel quitté : d87f7d9) : RD7 : tests des refus HEAD détachée et argument en trop, test pur de closeRefusal, assertRefused sans trace de pile, U+2028 et U+2029 en échappements
 - 2026-12-04 : tests regelés : 20fb621
 - 2026-12-04 : `README.md` retiré d'AC-11 et des points techniques, parce qu'il ne liste plus aucune commande depuis TEC-56 (résumé qui renvoie au site) ; le site porte le renvoi vers `/atelier:follow-ups` (constaté en tranche 3)
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,8 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, makeWorkItemsRepository, pointTo, setHeader, writeWorkItem } from './helpers.mjs'
-import { atelierBin, threeSlices } from './helpers.mjs'
+import { assertLine, atelierBin, atelierOk, atelierRun, commit, commitFiles, commitSpec, epicPlan, git, headOf, makeRepository, makeWorkItemsRepository, planOf, pointTo, setHeader, threeSlices, writeReview, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // Folder of the ADR read from the configuration, never the default one: the guard must read it there.
@@ -43,7 +42,7 @@ function namedAsFollowUp(output, file) {
 // conforming) on its own branch `spike/SPIKE-20-x`, which it declares.
 function spikeRepository({ defaultBranch = 'main', mainFiles = {} } = {}) {
   const directory = makeRepository(defaultBranch)
-  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', decisionsDir: ADR_DIR }))
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', adrDir: ADR_DIR }))
   commitFiles(directory, { 'src/kept.mjs': 'export const kept = 1\n', ...mainFiles }, 'chore: project')
   git(directory, 'switch', '-q', '-c', SPIKE_BRANCH)
   writeWorkItem(directory, { id: 'SPIKE-20', tdd: 'no' })
@@ -51,6 +50,11 @@ function spikeRepository({ defaultBranch = 'main', mainFiles = {} } = {}) {
   commit(directory, 'docs(work-items): [SPIKE-20] spec')
   pointTo(directory, 'SPIKE-20')
   return directory
+}
+
+// Records the review of the whole work item `id` at HEAD, the code of the exploration still there.
+function recordReview(directory, id = 'SPIKE-20') {
+  setHeader(directory, id, { reviewed_commit: headOf(directory) })
 }
 
 describe('close of a SPIKE: only its documents are delivered', () => {
@@ -71,9 +75,10 @@ describe('close of a SPIKE: only its documents are delivered', () => {
   it('accepte un SPIKE dont le code a été retiré par un commit et qui ajoute un ADR dans un sous-dossier du dossier des ADR configuré [FIX-54 AC-2]', () => {
     const directory = spikeRepository()
     commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n' }, 'chore: explore')
+    commitFiles(directory, { [`${ADR_DIR}/proposed/0001-choix.md`]: '# ADR 0001\n', 'docs/work-items/SPIKE-20-x/decisions.md': '# Décisions\n' }, 'docs(work-items): [SPIKE-20] adr')
+    recordReview(directory)
     refused(directory, 'précondition : code de l’exploration présent')
     commitFiles(directory, { 'src/explore.mjs': null, 'src/kept.mjs': 'export const kept = 1\n' }, 'chore: remove exploration code')
-    commitFiles(directory, { [`${ADR_DIR}/proposed/0001-choix.md`]: '# ADR 0001\n', 'docs/work-items/SPIKE-20-x/decisions.md': '# Décisions\n' }, 'docs(work-items): [SPIKE-20] adr')
     accepted(directory, 'documents du chantier et ADR seulement')
   })
 
@@ -95,6 +100,7 @@ describe('close of a SPIKE: only its documents are delivered', () => {
   it('ne signale pas les fichiers apportés par une fusion de la branche par défaut qui a avancé [FIX-54 AC-4]', () => {
     const directory = spikeRepository()
     commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n' }, 'chore: explore')
+    recordReview(directory)
     git(directory, 'switch', '-q', 'main')
     commitFiles(directory, { 'src/main-only.mjs': 'export const m = 1\n', 'src/kept.mjs': 'export const kept = 3\n' }, 'feat(m): [FEAT-9] code on main')
     git(directory, 'switch', '-q', SPIKE_BRANCH)
@@ -109,7 +115,7 @@ describe('close of a SPIKE: only its documents are delivered', () => {
   it('compare un SPIKE enfant d’un EPIC à branche d’intégration à cette branche, sans signaler le code des frères [FIX-54 AC-5]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'switch', '-q', '-c', 'fix/FIX-4-x')
@@ -122,6 +128,7 @@ describe('close of a SPIKE: only its documents are delivered', () => {
     commit(directory, 'docs(work-items): [SPIKE-3] spec')
     pointTo(directory, 'SPIKE-3')
     commitFiles(directory, { 'src/own.mjs': 'export const own = 1\n' }, 'chore: explore')
+    recordReview(directory, 'SPIKE-3')
     const output = refused(directory, 'code propre au SPIKE')
     namedAsCode(output, 'src/own.mjs')
     assert.doesNotMatch(output, /sibling\.mjs/)
@@ -134,8 +141,10 @@ describe('close of a SPIKE: only its documents are delivered', () => {
     assert.match(refused(orphan, 'ni origin, ni main, ni master'), /base/i)
 
     const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'switch', '-q', '-c', 'spike/SPIKE-3-x')
@@ -208,7 +217,7 @@ function reviewedTddSpike() {
   commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
   const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
   commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n', [PLAN_PATH]: threeSlices }, 'feat(explore): [SPIKE-20] explore')
-  setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: 'chantier', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
+  setHeader(directory, 'SPIKE-20', { slice: 'work-item', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
   return directory
 }
 
@@ -268,14 +277,42 @@ describe('close of a SPIKE: code removed after the review', () => {
   })
 })
 
+describe('close of a SPIKE without TDD: its review', () => {
+  it('refuse sans revue enregistrée, même sans code restant, puis accepte une fois la revue faite et le code retiré [FEAT-147 AC-3]', () => {
+    const directory = spikeRepository()
+    commitFiles(directory, { [PLAN_PATH]: planOf([1], { tdd: 'no' }), 'src/explore.mjs': 'export const explore = 1\n' }, 'feat(explore): [SPIKE-20] explore')
+    const removal = { 'src/explore.mjs': null }
+    const reviewed = headOf(directory)
+    commitFiles(directory, removal, 'chore(explore): [SPIKE-20] remove exploration code')
+    const output = refused(directory, 'aucune revue')
+    assertLine(output, [/aucune revue enregistrée/i], 'revue exigée')
+    assert.match(output, /\/atelier:review/)
+
+    git(directory, 'reset', '-q', '--hard', reviewed)
+    writeReview(directory, 'SPIKE-20', ['chantier'])
+    atelierOk(directory, 'set-reviewed')
+    commitSpec(directory)
+    commitFiles(directory, removal, 'chore(explore): [SPIKE-20] remove exploration code')
+    accepted(directory, 'revue faite avant le retrait du code')
+  })
+
+  it('refuse tant qu’une tranche est en cours ou que la revue du chantier n’est pas enregistrée [FEAT-147 AC-3]', () => {
+    const directory = spikeRepository()
+    commitFiles(directory, { [PLAN_PATH]: planOf([1, 2], { tdd: 'no' }) }, 'docs(work-items): [SPIKE-20] plan')
+    assert.match(refused(directory, 'tranche 1 en cours'), /tranche 1\/2/i)
+    setHeader(directory, 'SPIKE-20', { slice: 'work-item', last_slice: '2', slice_tdd: '' })
+    assert.match(refused(directory, 'revue du chantier à faire'), /revue du chantier non enregistrée/i)
+  })
+})
+
 describe('frozen tests of a SPIKE before the review of the work item', () => {
   it('signale un test figé supprimé ou une modification figée annulée tant que la revue du chantier n’est pas enregistrée (OB1) [FIX-54 AC-9]', () => {
-    for (const header of [{ slice: '1' }, { slice: 'chantier', last_slice: '3' }]) {
+    for (const header of [{ slice: '1' }, { slice: 'work-item', last_slice: '3' }]) {
       const directory = spikeRepository({ mainFiles: { 'test/kept.test.mjs': KEPT_TEST } })
       commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
       const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
       commitFiles(directory, { [PLAN_PATH]: threeSlices }, 'docs(work-items): [SPIKE-20] plan')
-      setHeader(directory, 'SPIKE-20', { tdd: 'yes', tests_commit: testsCommit, ...header })
+      setHeader(directory, 'SPIKE-20', { tests_commit: testsCommit, ...header })
       commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'test/explore.test.mjs': null, 'test/kept.test.mjs': KEPT_TEST }, 'feat(explore): [SPIKE-20] explore')
       const changed = atelierRun(directory, 'tests-changed')
       assert.notEqual(changed.status, 0, `slice ${header.slice}\n${changed.output}`)
@@ -294,7 +331,7 @@ describe('close of a SPIKE with a single slice: code removed after the review', 
     commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
     const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
     commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n' }, 'feat(explore): [SPIKE-20] explore')
-    setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: '1', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
+    setHeader(directory, 'SPIKE-20', { slice: '1', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
     commitFiles(directory, backToBase, 'chore(explore): [SPIKE-20] remove exploration code')
     accepted(directory, 'retrait après la revue, tranche unique')
     const changed = atelierRun(directory, 'tests-changed')
@@ -305,11 +342,11 @@ describe('close of a SPIKE with a single slice: code removed after the review', 
 // ---------- FEAT-52 (RD28): close of a SPIKE in a companion ----------
 
 // A client repository with decoys on the branch `spike/explore`, without any commit of its own, and
-// its registered companion (`decisionsDir`: docs/decisions) holding SPIKE-20, signed, without TDD,
+// its registered companion (`adrDir`: docs/adr) holding SPIKE-20, signed, without TDD,
 // with a conforming report, active on that branch.
 function spikeInCompanion() {
   const configDir = configDirectory()
-  const companion = companionRepository([], { decisionsDir: 'docs/decisions' })
+  const companion = companionRepository([], { adrDir: 'docs/adr' })
   writeWorkItem(companion, { id: 'SPIKE-20', tdd: 'no' })
   git(companion, 'add', '-A')
   commit(companion, 'docs(work-items): [SPIKE-20] spec')
@@ -317,21 +354,22 @@ function spikeInCompanion() {
   writeRegistry(configDir, { 'github.com/client/app': companion })
   git(project, 'switch', '-q', '-c', 'spike/explore')
   pointTo(project, 'SPIKE-20')
-  return { configDir, project }
+  return { configDir, companion, project }
 }
 
 describe('close of a SPIKE in a companion', () => {
-  it('signale un fichier du projet sous docs/decisions/ comme tout autre fichier de son diff net [FEAT-52 AC-26]', () => {
+  it('signale un fichier du projet sous docs/adr/ comme tout autre fichier de son diff net [FEAT-52 AC-26]', () => {
     const { configDir, project } = spikeInCompanion()
-    commitFiles(project, { 'docs/decisions/0001-choix.md': '# ADR du client\n', 'docs/guide.md': '# Guide\n' }, 'docs: notes')
+    commitFiles(project, { 'docs/adr/0001-choix.md': '# ADR du client\n', 'docs/guide.md': '# Guide\n' }, 'docs: notes')
     const run = inClient(project, configDir, 'close-check')
     assert.notEqual(run.status, 0, run.output)
     namedAsCode(run.output, 'docs/guide.md')
-    namedAsCode(run.output, 'docs/decisions/0001-choix.md')
+    namedAsCode(run.output, 'docs/adr/0001-choix.md')
   })
 
   it('accepte un SPIKE sans aucun commit dans le projet [FEAT-52 AC-26]', () => {
-    const { configDir, project } = spikeInCompanion()
+    const { configDir, companion, project } = spikeInCompanion()
+    setHeader(companion, 'SPIKE-20', { reviewed_commit: headOf(project), reviewed_companion_commit: headOf(companion) })
     const run = inClient(project, configDir, 'close-check')
     assert.equal(run.status, 0, run.output)
   })

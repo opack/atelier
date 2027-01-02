@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, commitFiles, git, headOf, makeSlicedRepository, setHeader } from './helpers.mjs'
+import { atelierOk, atelierRun, commitFiles, git, headOf, makeSlicedRepository, setHeader, writeReview } from './helpers.mjs'
 import { planOf } from './helpers.mjs'
 
 // Slice 2 of a work item with `tdd` (work item) and `sliceTdd` (slice_tdd of slice 2): slice 1's
@@ -19,6 +19,7 @@ describe('slice TDD in status and in the code of the slice', () => {
   it('tranche sans TDD d’un chantier TDD : un commit de tests seul est du code, set-reviewed ne la dit pas vide [FIX-20 AC-13]', () => {
     const directory = atSliceTwoWith({ tdd: 'yes', sliceTdd: 'no' })
     commitFiles(directory, { 'test/site.test.mjs': 'test\n' }, 'test: site')
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const result = atelierRun(directory, 'set-reviewed')
     assert.doesNotMatch(result.output, /tranche vide/i)
     assert.equal(result.status, 0, result.output)
@@ -27,7 +28,8 @@ describe('slice TDD in status and in the code of the slice', () => {
   it('tranche TDD d’un chantier sans TDD : le commit des tests ne compte pas, set-reviewed la dit vide [FIX-20 AC-13]', () => {
     const directory = atSliceTwoWith({ tdd: 'no', sliceTdd: 'yes' })
     commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
-    setHeader(directory, 'FEAT-20', { tests_commit: shortHead(directory) })
+    setHeader(directory, 'FEAT-20', { tests_commit: shortHead(directory), tests_reviewed_at: '2026-12-10', overfit_checked_at: '2026-12-10' })
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const result = atelierRun(directory, 'set-reviewed')
     assert.equal(result.status, 2, result.output)
     assert.match(result.output, /tranche vide/i)

@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierBin, atelierOk, commitFiles, git, makeWorkItemsRepository, workItemDirectoryOf } from './helpers.mjs'
+import { DECLARED_BASES, followBranch, namesBranch, PROTECTED_BRANCHES, repositoryWithProtectedBranches } from './helpers-base.mjs'
 
 // The `atelier close-follow-up <ID>/Fn <done|dismissed>` command: the closing text read on the standard
 // input, the dated closing line written in the report of origin, without commit; refusals leave every file as is.
@@ -120,6 +121,27 @@ describe('atelier close-follow-up : suite déjà fermée ou en cours', () => {
   })
 })
 
+describe('atelier close-follow-up : suite reprise par un chantier qui n’existe que sur sa branche', () => {
+  const citedOnItsBranch = (status) => makeWorkItemsRepository({
+    main: [done('FIX-22', '2026-11-20', '- F1 : relire les messages')],
+    branches: { 'feat/FEAT-9-x': [citing('FEAT-9', status, 'FIX-22/F1')], 'chore/tri': [] },
+    checkout: 'chore/tri',
+  })
+
+  it('ferme une suite que seul un chantier abandonné reprenait [FEAT-151 AC-15]', () => {
+    const directory = citedOnItsBranch('abandoned')
+    const before = reportOf(directory, 'FIX-22')
+    const result = closeRun(directory, ['FIX-22/F1', 'dismissed'], 'plus utile')
+
+    assert.equal(result.status, 0, result.output)
+    assert.equal(reportOf(directory, 'FIX-22'), insertedAfter(before, '- F1 : relire les messages\n', `  - écartée le ${today()} : plus utile\n`))
+  })
+
+  it('refuse une suite reprise par un brouillon, en donnant cet état et sa branche [FEAT-151 AC-15]', () => {
+    assertRefused(citedOnItsBranch('draft'), ['FIX-22/F1', 'dismissed'], 'inutile', [/FIX-22\/F1 est reprise par FEAT-9 \(brouillon\), sur feat\/FEAT-9-x/])
+  })
+})
+
 describe('atelier close-follow-up : refus', () => {
   it('refuse une référence mal formée ou inconnue [FEAT-67 AC-6]', () => {
     const directory = repository()
@@ -163,6 +185,21 @@ describe('atelier close-follow-up : refus', () => {
 
   it('sur la branche par défaut, ne ferme rien et propose de créer une branche [FEAT-67 AC-6]', () => {
     assertRefused(repository({ checkout: 'main' }), ['FIX-22/F2', 'dismissed'], 'inutile', [/main/, /branche/i])
+  })
+
+  it('sur une base déclarée, ou sur une branche locale qui suit une branche protégée, ne ferme rien et la nomme [FEAT-152 AC-17]', () => {
+    const directory = repositoryWithProtectedBranches({ workItems: [done('FIX-22', '2026-11-20', FIX_22_SUITES)] })
+    const refusedOn = (branch, tracked, patterns) => {
+      followBranch(directory, tracked, branch)
+      assertRefused(directory, ['FIX-22/F2', 'dismissed'], 'inutile', [namesBranch(tracked), ...patterns], `${branch} suit ${tracked}`)
+    }
+
+    for (const base of DECLARED_BASES) {
+      refusedOn(base, base, [])
+    }
+    for (const tracked of PROTECTED_BRANCHES) {
+      refusedOn('local-work', tracked, [/git branch --unset-upstream/])
+    }
   })
 
   it('sans branche courante (HEAD détachée), ne ferme rien et propose de créer une branche [FEAT-67 AC-6]', () => {

@@ -3,7 +3,6 @@ id: FIX-32
 type: FIX
 title: Les tests venus de main comptent comme tests modifiés depuis le gel
 status: done
-tdd: yes
 created_at: 2026-11-25
 source: FIX-20, revue de la tranche 2 après fusion de main (14753db)
 rel_origin: FIX-20
@@ -71,3 +70,4 @@ Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données dé
 - 2026-11-25 : tests regelés : 0d150dc
 - 2026-11-25 : tests rouverts (gel quitté : 0d150dc) : OD3 : couvrir une ligne ajoutée par le chantier dans un test figé
 - 2026-11-25 : tests regelés : ceb8ad9
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

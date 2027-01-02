@@ -3,7 +3,6 @@ id: TEC-51
 type: TEC
 title: Rattraper les ADR
 status: done
-tdd: no
 branch: tec/TEC-51-rattrapage-adr
 created_at: 2026-12-02
 signed_by: Opack
@@ -77,3 +76,4 @@ Documentation seule : un revert du commit de fusion suffit.
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-02 : AC-4, un ADR énonce la règle voulue ; un écart connu du code devient une suite du bilan (ou un critère d'un chantier prévu), jamais un retrait de la décision ni un contenu de l'ADR (Didier, après la revue 3 : « ne pas faire correspondre les specs au code »). Retrait des renvois aux points de relecture de la spec, qui ne se citent pas.
 - 2026-12-02 : §3 et AC-7, la spec d'EPIC-50 peut changer par amendement dans son corps, pas seulement dans sa section « Amendements » (amendement du §4 sur les règles de contenu des ADR, accord de Didier).
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

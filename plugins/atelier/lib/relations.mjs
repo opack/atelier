@@ -54,9 +54,13 @@ export function workItemTreesOf(content, idLength = 20) {
 // (facts and absolute path of its directory in the current tree), hereDirectories (names of its
 // directories in the current tree: several when the identifier is duplicated, the last one is
 // kept), branches ([{ branch, data, ... }] in the other branches, with whatever else the reader
-// recorded: facts, date, local) }. `here` is [{ id, directory, data, facts, path }] and
-// `branchHeaders` [{ branch, id, directory, data, ... }]; `directory` may be missing.
-export function buildWorkItemIndex(here, branchHeaders) {
+// recorded: facts, date, local, and `directory`, the name of its directory in that branch) }.
+// `here` is [{ id, directory, data, facts, path }], `branchHeaders` [{ branch, id, directory, data,
+// ... }] and `heads` [{ id, directory, data, facts }] (committed versions of the current branch);
+// `directory` may be missing. The heads create no entry: they are kept apart, in the non-enumerable
+// `heads` property of the index (a Map id → { directory, data, facts }), for `projectIndex` and
+// `knownLinks`.
+export function buildWorkItemIndex(here, branchHeaders, heads = []) {
   const index = new Map()
   const entry = (id) => {
     if (!index.has(id)) {
@@ -73,16 +77,81 @@ export function buildWorkItemIndex(here, branchHeaders) {
   })
   branchHeaders.forEach(({ id, directory, ...version }) => {
     const known = entry(id)
-    known.branches.push(version)
+    known.branches.push({ ...version, directory: directory ?? null })
     known.directory ??= directory ?? null
   })
+  const committed = new Map(heads.map(({ id, directory, data, facts }) => [id, { directory: directory ?? null, data, facts: facts ?? null }]))
+  Object.defineProperty(index, 'heads', { value: committed, enumerable: false })
   return index
+}
+
+function headsOf(index, caller) {
+  if (!index.heads) {
+    throw new Error(`index sans versions de HEAD : ${caller} demande un index rendu par buildWorkItemIndex`)
+  }
+  return index.heads
+}
+
+// Projection of the index on a ref (a branch name as listed in the index, or `currentBranch` for its
+// committed version): each work item takes as its version « here » its version in the tree of the
+// ref (null when absent, and no path). Its other versions stay known among its branches: other
+// branches, committed version of the current branch, and version on disk when it differs from the
+// committed one or when there is none (under the current branch's name, `uncommitted: true`). The
+// raw index is left untouched. The versions added to `branches` (committed and on disk) have no
+// `date`: the projected index is not meant for `shownVersions` or `mostRecent`. The projected
+// entry's `directory` is the one of the version of the ref (the committed one on the current
+// branch), the raw one when the ref has no version. Same version = same header, slice count and refreezing; the list of files
+// is not compared (read from the disk on one side, from the tree on the other). In the projected
+// index `herePath` is null and `hereDirectories` is emptied.
+export function projectIndex(index, { ref, currentBranch }) {
+  const signature = ({ data, facts }) => JSON.stringify([data, facts?.sliceCount, facts?.refreezing])
+  const sameVersion = (a, b) => signature(a) === signature(b)
+  const projected = new Map()
+  const heads = headsOf(index, 'projectIndex')
+  if (!currentBranch) {
+    throw new Error('projectIndex demande une branche courante : une branche sans commit n’a pas de version commitée à projeter')
+  }
+  const onCurrent = ref === currentBranch
+  const raw = new Map(index)
+  for (const id of heads.keys()) {
+    if (!raw.has(id)) {
+      raw.set(id, { id, directory: heads.get(id).directory, here: null, hereFacts: null, herePath: null, hereDirectories: [], branches: [] })
+    }
+  }
+  for (const [id, entry] of raw) {
+    const disk = entry.here ? { data: entry.here, facts: entry.hereFacts } : null
+    const head = heads.has(id) ? { directory: heads.get(id).directory, data: heads.get(id).data, facts: heads.get(id).facts } : null
+    const inRef = onCurrent ? head : entry.branches.find((branch) => branch.branch === ref) ?? null
+    const branches = entry.branches.filter((branch) => branch.branch !== ref)
+    if (head && !onCurrent) {
+      branches.push({ branch: currentBranch, local: true, ...head })
+    }
+    if (disk && !(head && sameVersion(disk, head))) {
+      branches.push({ branch: currentBranch, local: true, ...disk, uncommitted: true })
+    }
+    projected.set(id, {
+      ...entry,
+      directory: inRef ? inRef.directory ?? null : entry.directory,
+      here: inRef?.data ?? null,
+      hereFacts: inRef?.facts ?? null,
+      herePath: null,
+      hereDirectories: [],
+      branches,
+    })
+  }
+  return projected
 }
 
 // Header of a work item as the index knows it: in the current tree first, otherwise its first
 // version found on another branch; null when unknown.
 export function headerOf(entry) {
   return entry?.here ?? entry?.branches[0]?.data ?? null
+}
+
+// Why the version headerOf gives cannot be read (see unreadableCause), or null.
+export function unreadableOf(entry) {
+  const facts = entry?.here ? entry.hereFacts : entry?.branches[0]?.facts
+  return facts?.unreadable ?? null
 }
 
 // Status in the current tree; null for a work item found only on other branches (not merged).
@@ -103,9 +172,29 @@ function typeOf(entry) {
   return versions(entry).map((data) => (data.type ?? '').toUpperCase()).find(Boolean) ?? ''
 }
 
-// Ids an entry is linked to through `relation`: union of all its known versions.
+// Ids an entry is linked to through `relation`: union of its current and other-branch versions,
+// without the committed version of the current branch, kept apart in `heads` (unlike `knownLinks`).
 function linksOf(entry, relation) {
   return new Set(versions(entry).flatMap((data) => parseRelations(data)[relation]))
+}
+
+// Ids a work item is linked to through `relation`, in the union of all its known versions: current
+// tree, other branches and committed version of the current branch (ADR 0025).
+export function knownLinks(index, id, relation) {
+  const entry = index.get(id)
+  const head = headsOf(index, 'knownLinks').get(id)
+  const datas = [...(entry ? versions(entry) : []), ...(head ? [head.data] : [])]
+  return [...new Set(datas.flatMap((data) => parseRelations(data)[relation]))]
+}
+
+// Parents of a work item: those of its shown version (`own`), otherwise the first one known in the
+// union of its versions (knownLinks), otherwise none. Shared by the ready report and the overview.
+export function parentsOf(index, id, own) {
+  if (own.length) {
+    return own
+  }
+  const first = knownLinks(index, id, 'parent')[0]
+  return first ? [first] : []
 }
 
 // Direct children of a work item: those whose header, in any version, names it as parent.
@@ -121,7 +210,7 @@ export function describeRelation(index, id) {
     id,
     status: statusHere(entry),
     closed: isClosedHere(entry),
-    branches: entry && !entry.here ? entry.branches.map((branch) => branch.branch) : [],
+    branches: entry && !entry.here ? [...new Set(entry.branches.map((branch) => branch.branch))] : [],
   }
 }
 
@@ -130,10 +219,11 @@ export function followUpReferencesOf(entry) {
   return versions(entry).flatMap((data) => parseRelations(data).origin.map(followUpReference).filter(Boolean))
 }
 
-// Work items citing at least one follow-up: [{ ...describeRelation(index, id), references }].
-export function followUpCiters(index) {
+// Work items citing at least one follow-up: [{ ...describeRelation(index, id), state, references }].
+// `states` (readyAnalysis): id → { state }; a work item it does not know has an undefined `state`.
+export function followUpCiters(index, states) {
   return [...index.values()]
-    .map((entry) => ({ ...describeRelation(index, entry.id), references: followUpReferencesOf(entry) }))
+    .map((entry) => ({ ...describeRelation(index, entry.id), state: states.get(entry.id)?.state, references: followUpReferencesOf(entry) }))
     .filter((citer) => citer.references.length)
 }
 
@@ -234,23 +324,36 @@ export function openChildren(index, id) {
   return childrenOf(index, id).map((entry) => describeRelation(index, entry.id)).filter((child) => !child.closed)
 }
 
-// `delivery` says how a delivered work item reaches this branch: the default branch merged into it,
-// or, for the children of an EPIC with an integration branch, their own merge into it.
-function openChildProblem(child, delivery) {
+// `delivery` says how a closed work item reaches this branch: its base merged into it,
+// or, for the children of an EPIC with an integration branch, their own merge into it. `awaited`
+// is the state the child must reach before that.
+function openChildProblem(child, delivery, awaited) {
   return child.status
-    ? `Enfant ${child.id} encore ouvert ici (statut : ${child.status}) : une fois livré, ${delivery}.`
-    : `Enfant ${child.id} pas fusionné dans cette branche (vit sur ${child.branches.join(', ')}) : ${delivery} une fois ${child.id} livré, ou supprime sa branche s’il est abandonné.`
+    ? `Enfant ${child.id} encore ouvert ici (statut : ${child.status}) : une fois ${awaited}, ${delivery}.`
+    : `Enfant ${child.id} pas fusionné dans cette branche (vit sur ${child.branches.join(', ')}) : ${delivery} une fois ${child.id} ${awaited}, ou supprime sa branche s’il est abandonné.`
+}
+
+// How to bring into a branch what its base `base` (see workItemBase) has received: never another branch
+// (ADR 0086).
+function mergeAdvice({ branch, epic, declared, epicError, unreadableSpec }) {
+  if (epicError || unreadableSpec || (declared && !branch)) {
+    return 'fusionne la base de ce chantier dans celle-ci, une fois disponible'
+  }
+  if (epic) {
+    return `fusionne la branche d’intégration ${branch} dans celle-ci`
+  }
+  return declared ? `fusionne la base ${branch} dans celle-ci` : 'fusionne la branche par défaut dans celle-ci'
 }
 
 // Why the relations prevent closing (`done`) a work item, as a list. `id` is the work item's
 // identifier (from its branch and directory), `data` its spec header, `index` comes from
 // buildWorkItemIndex. Statuses are judged in the current tree only. `integration` = {
-// branch (integration branch the work item is based on, or null), deliveries (dependencies done only
+// base (that of the work item, see workItemBase: the branch to merge into it), deliveries (dependencies done only
 // in the integration branch of their EPIC: Map id → { branch, epic }), ownBranch (true for an EPIC
 // with an integration branch: its children are merged into it) }.
-export function relationCloseProblems(id, data, index, { branch = null, deliveries = new Map(), ownBranch = false } = {}) {
+export function relationCloseProblems(id, data, index, { base = {}, deliveries = new Map(), ownBranch = false } = {}) {
   const problems = []
-  const mergeHint = branch ? `fusionne la branche d’intégration ${branch} dans celle-ci` : 'fusionne la branche par défaut dans celle-ci'
+  const mergeHint = mergeAdvice(base)
   for (const dependency of parseRelations(data).dependsOn.map((target) => describeRelation(index, target))) {
     const { status, branches } = dependency
     const dependencyId = dependency.id
@@ -260,20 +363,22 @@ export function relationCloseProblems(id, data, index, { branch = null, deliveri
     if (status === 'abandoned') {
       problems.push(`Dépendance ${dependencyId} abandonnée (statut : abandoned) : retire la relation (/atelier:amend) ou dépends du chantier qui la remplace.`)
     } else if (status) {
-      problems.push(`Dépendance ${dependencyId} pas livrée (statut : ${status}) : attends sa clôture, puis ${mergeHint}.`)
-    } else if (!branch && deliveries.has(dependencyId)) {
+      problems.push(`Dépendance ${dependencyId} pas close (statut : ${status}) : attends sa clôture et sa fusion, puis ${mergeHint}.`)
+    } else if (!base.epic && deliveries.has(dependencyId)) {
       const delivery = deliveries.get(dependencyId)
-      problems.push(`Dépendance ${dependencyId} livrée seulement dans la branche d’intégration ${delivery.branch} : attends la clôture de ${delivery.epic}, qui la fusionnera dans la branche par défaut, puis fusionne la branche par défaut dans celle-ci.`)
+      const merger = base.declared ? '' : ', qui la fusionnera dans la branche par défaut'
+      problems.push(`Dépendance ${dependencyId} close seulement dans la branche d’intégration ${delivery.branch} : attends la clôture de ${delivery.epic}${merger}, puis ${mergeHint}.`)
     } else if (branches.length) {
-      problems.push(`Dépendance ${dependencyId} pas fusionnée dans cette branche (présente seulement sur ${branches.join(', ')}) : ${mergeHint} une fois ${dependencyId} livrée.`)
+      problems.push(`Dépendance ${dependencyId} pas fusionnée dans cette branche (présente seulement sur ${branches.join(', ')}) : ${mergeHint} une fois ${dependencyId} close et fusionnée.`)
     } else {
       problems.push(`Dépendance ${dependencyId} introuvable dans les branches du projet.`)
     }
   }
   if ((data.type ?? '').toUpperCase() === 'EPIC') {
     const open = openChildren(index, id)
-    const delivery = ownBranch ? 'fusionne-le dans cette branche par un commit de fusion' : 'fusionne la branche par défaut dans celle-ci'
-    problems.push(...open.map((child) => openChildProblem(child, delivery)))
+    const delivery = ownBranch ? 'fusionne-le dans cette branche par un commit de fusion' : mergeHint
+    const awaited = ownBranch ? 'clos' : 'clos et fusionné'
+    problems.push(...open.map((child) => openChildProblem(child, delivery, awaited)))
     const children = childrenOf(index, id)
     if (!open.length && !children.some((entry) => statusHere(entry) === 'done')) {
       problems.push(children.length

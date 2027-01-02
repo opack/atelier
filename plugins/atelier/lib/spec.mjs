@@ -1,28 +1,38 @@
 // Spec of a work item: required sections and their completeness, and the amendments section.
 // Pure functions: no access to the disk, git or the environment.
 
-import { WORK_ITEM_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
-import { integrationOptionProblems } from './integration.mjs'
+import { WORK_ITEM_TYPES, escapeRegExp, parseFrontMatter } from './common.mjs'
+import { BRANCH_BASE_FIELD, headerDeclaredBase, integrationOptionProblems, wholeAncestor } from './integration.mjs'
+import { ledBranches } from './protected-branches.mjs'
+import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
-import { VOCABULARY } from './vocabulary.mjs'
+import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
+import { workItemVocabulary } from './language.mjs'
+import { unknownFields, unknownFieldText } from './spec-fields.mjs'
 
 // ---------- Spec completeness and amendments ----------
 
-// Recommended answer to "should this work item follow TDD?", per type. Only a suggestion:
-// the human always decides, in the `tdd` field of the spec header. An EPIC implements nothing:
-// it is always `tdd: no`. A SPIKE is `tdd: no` by default, `yes` on request. Neither is asked the question.
-export const TDD_RECOMMENDATION = { FEAT: 'yes', FIX: 'yes', REF: 'yes', TEC: 'no', SPIKE: 'no', EPIC: 'no' }
+// What the spec checks read with a vocabulary:
+// - `required`: the sections required before signature, per work item type;
+// - `criteria`: per type, the section that must contain a numbered acceptance criterion (AC-1, AC-2...);
+// - `amendmentsHeading`: the heading of the amendments section.
+const termsOf = perVocabulary((vocabulary) => ({
+  required: Object.fromEntries(Object.entries(vocabulary.sections).map(([type, titles]) => [type, Object.values(titles)])),
+  criteria: Object.fromEntries(Object.entries(vocabulary.criteria).map(([type, key]) => [type, vocabulary.sections[type][key]])),
+  amendmentsHeading: new RegExp(`^## ${escapeRegExp(vocabulary.amendments)}[ \\t]*$`),
+}))
 
-// Sections required before signature, per work item type.
-// A section matches when its heading (without its number) starts with the given title.
-export const REQUIRED_SECTIONS = Object.fromEntries(
-  Object.entries(VOCABULARY.sections).map(([type, titles]) => [type, Object.values(titles)]),
-)
+// The required sections in French.
+export const REQUIRED_SECTIONS = termsOf(workItemVocabulary({})).required
 
-// Sections that must contain at least one numbered acceptance criterion (AC-1, AC-2...).
-const CRITERIA_SECTIONS = Object.fromEntries(
-  Object.entries(VOCABULARY.criteria).map(([type, key]) => [type, VOCABULARY.sections[type][key]]),
-)
+// A section matches when its heading (without its number) starts with the whole words of the title:
+// the case does not count, the accents do (they tell « Verification » from « Vérification »), written
+// composed or decomposed.
+function headingMatches(heading, title) {
+  const fold = (text) => text.normalize('NFC').toLowerCase()
+  const [written, expected] = [fold(heading), fold(title)]
+  return written.startsWith(expected) && !/^[\p{L}\p{M}\p{N}]/u.test(written.slice(expected.length))
+}
 
 export function splitSections(body) {
   const sections = []
@@ -39,14 +49,15 @@ export function splitSections(body) {
   return sections
 }
 
-// Content that only consists of template guidance or empty list markers counts as empty.
+// Content that only consists of template guidance, empty list markers or labels alone (with or without
+// a space before the colon) counts as empty.
 export function meaningfulContent(lines) {
   return lines
     .join('\n')
     .replace(/<!--[\s\S]*?-->/g, '')
     .split('\n')
     .map((line) => line.replace(/^\s*(?:[-*]|\d+\.)\s*(?:\[[ xX]\])?\s*/, '').trim())
-    .filter((line) => line.length > 0 && !/^[A-Za-zÀ-ÿ' /]+ :$/.test(line))
+    .filter((line) => line.length > 0 && !/^[\p{L}\p{M}' /]+\s?:$/u.test(line))
     .join('\n')
 }
 
@@ -80,7 +91,14 @@ export function hideCode(text) {
   return kept.join('\n')
 }
 
-export function checkSpec(text) {
+// The problems of a spec text, read in the language of its header.
+export function checkSpecInHeaderLanguage(text) {
+  return checkSpec(text, null)
+}
+
+// `vocabulary`: the one to read the sections with; without it, the one of the header. An unknown language
+// is a problem of the spec, whose sections then cannot be read.
+export function checkSpec(text, vocabulary) {
   const problems = []
   const { data, body } = parseFrontMatter(text)
   for (const key of ['id', 'type', 'title']) {
@@ -88,22 +106,23 @@ export function checkSpec(text) {
       problems.push(`En-tête : « ${key} » manquant.`)
     }
   }
-  if (!['yes', 'no'].includes(data.tdd)) {
-    problems.push('En-tête : « tdd » doit valoir yes ou no. C’est une décision humaine : ce chantier suit-il le TDD (tests écrits, commités et figés avant l’implémentation) ?')
-  }
   const type = (data.type ?? '').toUpperCase()
-  if (type === 'EPIC' && data.tdd === 'yes') {
-    problems.push('En-tête : un EPIC n’implémente rien, il est toujours en « tdd: no ».')
-  }
-  problems.push(...integrationOptionProblems(data))
-  const required = REQUIRED_SECTIONS[type]
-  if (!required) {
+  problems.push(...integrationOptionProblems(data), ...unknownFields(data).map((key) => `En-tête : ${unknownFieldText(key)}`))
+  if (!WORK_ITEM_TYPES.includes(type)) {
     problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${WORK_ITEM_TYPES.join(', ')}).`)
     return problems
   }
+  let terms
+  try {
+    terms = termsOf(vocabulary ?? workItemVocabulary(data))
+  } catch (error) {
+    problems.push(error.message)
+    return problems
+  }
+  const required = terms.required[type]
   const sections = splitSections(body)
   for (const title of required) {
-    const section = sections.find((candidate) => normalize(candidate.title).startsWith(normalize(title)))
+    const section = sections.find((candidate) => headingMatches(candidate.title, title))
     if (!section) {
       problems.push(`Section « ${title} » absente.`)
       continue
@@ -116,24 +135,51 @@ export function checkSpec(text) {
     if (UNFINISHED_TEXT.test(hideCode(section.lines.join('\n').replace(/<!--[\s\S]*?-->/g, 'x')))) {
       problems.push(`Section « ${title} » : texte à compléter (« … » isolé). S'il est voulu, mets-le en code en ligne.`)
     }
-    if (CRITERIA_SECTIONS[type] === title && !CRITERION_ID.test(content)) {
+    if (terms.criteria[type] === title && !CRITERION_ID.test(content)) {
       problems.push(`Section « ${title} » : aucun critère numéroté (${CRITERION_EXAMPLE}).`)
     }
   }
   return problems
 }
 
-const AMENDMENTS_HEADING = new RegExp(`^## ${escapeRegExp(VOCABULARY.amendments)}[ \\t]*$`)
+// Problems of the `branch_base` of a spec header against the known work items (`index`, see buildWorkItemIndex):
+// a base has no place under an EPIC delivered as a whole, must be readable (`unavailable`, why it is not, or
+// null) and must not be the branch of an open work item. Nothing is said of a closed work item, whose base may
+// be gone.
+export function branchBaseProblems(data, index, unavailable) {
+  const declared = headerDeclaredBase(data)
+  if (!declared || CLOSED_STATUSES.includes(data.status)) {
+    return []
+  }
+  const epic = wholeAncestor(index, parseRelations(data).parent[0])
+  if (epic) {
+    return [`En-tête : « ${BRANCH_BASE_FIELD} » n’a pas sa place sous ${epic}, livré d’un bloc : la base est la branche de cet EPIC ; retire « ${BRANCH_BASE_FIELD} ».`]
+  }
+  if (unavailable) {
+    return [unavailable]
+  }
+  const carrier = ledBranches(index).get(declared.branch)
+  if (!carrier) {
+    return []
+  }
+  const parentAdvice = carrier.isEpic ? ` Pour partir de cet EPIC, rattache le chantier par « rel_parent: ${carrier.id} » et retire « ${BRANCH_BASE_FIELD} ».` : ''
+  return [`En-tête : « ${BRANCH_BASE_FIELD} » vaut « ${declared.branch} », la branche du chantier ouvert ${carrier.id} : une base est une branche qui reçoit des chantiers clos.${parentAdvice}`]
+}
 
 const SECTION_END = /^#{1,2}\s/
 
-export const ENTRY_START = /^- \d{4}-\d{2}-\d{2} : /
+// The space before the colon is optional when reading.
+export const ENTRY_START = /^- \d{4}-\d{2}-\d{2}\s?: /
 
-// Line ranges [start, end) of every `## Amendements` section, heading included, in LF lines.
-function amendmentSectionRanges(lines) {
+// Same, the list dash being optional (an entry with or without the dash that parseAmendments keeps).
+export const ENTRY_START_OPTIONAL_DASH = /^(?:- )?\d{4}-\d{2}-\d{2}\s?: /
+
+// Line ranges [start, end) of every amendments section, heading included, in LF lines.
+function amendmentSectionRanges(lines, vocabulary) {
+  const { amendmentsHeading } = termsOf(vocabulary)
   const ranges = []
   for (let start = 0; start < lines.length; start += 1) {
-    if (!AMENDMENTS_HEADING.test(lines[start])) {
+    if (!amendmentsHeading.test(lines[start])) {
       continue
     }
     let end = start + 1
@@ -145,14 +191,14 @@ function amendmentSectionRanges(lines) {
   return ranges
 }
 
-// Reads the `## Amendements` section of a spec (or of its body).
+// Reads the amendments section of a spec (or of its body).
 // Returns { sectionCount, entries, rest }: `entries` are the dated first-level list items with
 // their indented continuation lines (HTML comments of the section ignored); `rest` is the text
 // outside the entries — the rest of the file, plus any other text of the section, which counts
 // as spec body. With several sections, only `sectionCount` is meaningful.
-export function parseAmendments(text) {
+export function parseAmendments(text, vocabulary = VOCABULARY) {
   const lines = text.replace(/\r\n/g, '\n').split('\n')
-  const ranges = amendmentSectionRanges(lines)
+  const ranges = amendmentSectionRanges(lines, vocabulary)
   if (ranges.length !== 1) {
     return { sectionCount: ranges.length, entries: [], rest: lines.join('\n') }
   }
@@ -178,15 +224,15 @@ export function parseAmendments(text) {
   return { sectionCount: 1, entries: entries.map((entryLines) => entryLines.join('\n')), rest }
 }
 
-// Adds `- <entry>` at the end of the `## Amendements` section, wherever it is, or creates the
+// Adds `- <entry>` at the end of the amendments section, wherever it is, or creates the
 // section at the end of the file. Keeps the file's line endings.
-export function appendAmendmentEntry(text, entry) {
+export function appendAmendmentEntry(text, entry, vocabulary = VOCABULARY) {
   const lineEnding = text.includes('\r\n') ? '\r\n' : '\n'
   const lines = text.replace(/\r\n/g, '\n').split('\n')
-  const [range] = amendmentSectionRanges(lines)
+  const [range] = amendmentSectionRanges(lines, vocabulary)
   let result
   if (!range) {
-    result = `${lines.join('\n').replace(/\s*$/, '')}\n\n## ${VOCABULARY.amendments}\n- ${entry}\n`
+    result = `${lines.join('\n').replace(/\s*$/, '')}\n\n## ${vocabulary.amendments}\n- ${entry}\n`
   } else {
     // After the last non-blank line of the section, so that blank lines before the next heading stay.
     let last = range[1] - 1
@@ -198,9 +244,13 @@ export function appendAmendmentEntry(text, entry) {
   return result.replace(/\n/g, lineEnding)
 }
 
-// Whether the amendment entries differ between two versions of the spec text.
+// Whether the amendment entries differ between two versions of the spec text, each read in the language
+// of its header.
 export function amendmentsDiffer(text, otherText) {
-  const entries = (candidate) => parseAmendments(parseFrontMatter(candidate).body)
+  const entries = (candidate) => {
+    const { data, body } = parseFrontMatter(candidate)
+    return parseAmendments(body, workItemVocabulary(data))
+  }
   const [one, other] = [entries(text), entries(otherText)]
   return one.sectionCount !== other.sectionCount || one.entries.join('\0') !== other.entries.join('\0')
 }

@@ -3,7 +3,6 @@ id: FIX-54
 type: FIX
 title: Livrables d'un SPIKE perdus faute de fusion
 status: done
-tdd: yes
 branch: fix/FIX-54-livrables-spike
 created_at: 2026-12-02
 source: discussion avec Didier, 2026-12-02 (site, page Fondations > Types, section SPIKE)
@@ -11,7 +10,7 @@ signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: bfd5ba911f9c7c61d483a30148a949d9de243067
 last_slice: 4
 reviewed_commit: 7746ef0571219e4c4ced7cce2f6848640ec2bfc3
@@ -97,3 +96,4 @@ Tout autre type garde la règle actuelle : un FEAT qui retire du code revu a une
 - 2026-12-02 : ajout d'AC-13 (un SPIKE se clôt sur la branche que déclare son `branch:`) et précision du classement « code et tests » / « autres fichiers » (code = tout fichier hors des chemins non-code de la configuration), pourquoi : à la conception, un SPIKE mené sur la branche par défaut a un diff net vide et la garde ne voyait rien ; et `package.json` passait pour de la configuration alors que c'est du code au sens des chemins non-code.
 - 2026-12-02 : tests rouverts (gel quitté : 6ae982b) : OD8 de la tranche 2 : couvrir OB1, un SPIKE en TDD qui supprime ou annule un test figé avant la revue du chantier reste signalé
 - 2026-12-02 : tests regelés : d5e2e53
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,13 +3,12 @@ id: FEAT-35
 type: FEAT
 title: Lister et retrouver les chantiers
 status: done
-tdd: yes
 created_at: 2026-11-25
 signed_by: Opack
 signed_at: 2026-11-26
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: f5a2716c259c95d13b6ecfbc0f6aa63ebdcdc040
 last_slice: 5
 reviewed_commit: db05734e60fba95b3a20071805774e3d91523873
@@ -165,3 +164,4 @@ Dépôts jetables construits par les tests : chantiers dans l'arbre courant et s
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-11-27 : tests rouverts (gel quitté : 862826e) : RD12 : le test des doublons appelle cp, absent sous Windows ; remplacé par cpSync de node:fs
 - 2026-11-27 : tests regelés : 2b04c5e
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

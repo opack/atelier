@@ -3,7 +3,6 @@ id: TEC-2
 type: TEC
 title: Site VitePress de la méthode
 status: done
-tdd: no
 created_at: 2026-11-18
 signed_by: Opack
 signed_at: 2026-11-20
@@ -49,3 +48,4 @@ La méthode vit dans des pages Notion difficiles à parcourir et à partager. Un
 - Abandon du site : désactiver Pages dans les réglages du dépôt et supprimer `.github/workflows/site.yml`. Le plugin n'est pas affecté.
 
 ## Amendements
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,14 +3,13 @@ id: FEAT-49
 type: FEAT
 title: Sous-agent planner et site recentré sur la méthode
 status: done
-tdd: yes
 branch: feat/FEAT-49-sous-agent-planner
 created_at: 2026-12-01
 signed_by: Opack
 signed_at: 2026-12-01
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: 253a72ad69ed9e71b2bdb6efdc1c8fe5235557d3
 last_slice: 2
 reviewed_commit: eccc8a07383584a3fc96b77f4e9a2524516f54b7
@@ -100,3 +99,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

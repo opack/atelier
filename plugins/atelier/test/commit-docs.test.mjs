@@ -4,7 +4,6 @@ import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, writeFi
 import { createServer } from 'node:http'
 import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { pushRemote } from '../lib/commit-docs.mjs'
 import { atelierBin, commit, git, headOf, makeRepository, pointTo, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
@@ -137,10 +136,10 @@ describe('commit-docs in a companion', () => {
     }
   })
 
-  it('commite aussi un ADR du decisionsDir du compagnon, jamais un fichier du decisionsDir du projet [FEAT-52 AC-17]', () => {
+  it('commite aussi un ADR du adrDir du compagnon, jamais un fichier du adrDir du projet [FEAT-52 AC-17]', () => {
     const { configDir, companion, project } = companionClient()
     editSpec(companion, 'FEAT-1')
-    const adr = join(companion, 'docs', 'decisions', '0030-nouvel-adr.md')
+    const adr = join(companion, 'docs', 'adr', '0030-nouvel-adr.md')
     mkdirSync(join(adr, '..'), { recursive: true })
     writeFileSync(adr, '# 0030 Nouvel ADR\n')
     const run = commitDocs(project, configDir, 'FEAT-1', 'close', specPathOf(companion, 'FEAT-1'), adr)
@@ -149,7 +148,7 @@ describe('commit-docs in a companion', () => {
     assert.deepEqual(filesOfHead(companion), [relativeTo(companion, adr), relativeTo(companion, specPathOf(companion, 'FEAT-1'))].sort())
 
     // The ADR folder of the client is not the one of the companion.
-    const clientAdr = join(project, 'docs', 'decisions', '0001-du-client.md')
+    const clientAdr = join(project, 'docs', 'adr', '0001-du-client.md')
     mkdirSync(join(clientAdr, '..'), { recursive: true })
     writeFileSync(clientAdr, '# 0001 Du client\n')
     const companionHead = headOf(companion)
@@ -330,6 +329,16 @@ describe('commit-docs pushes the companion over ssh', () => {
     assert.equal(run.status, 0, run.output)
     assert.match(recorder.calls(), /forge-client\.example/, `la GIT_SSH_COMMAND de l’utilisateur n’a pas servi\n${run.output}`)
   })
+
+  it('ajoute à la GIT_SSH_COMMAND de l’utilisateur le mode sans question, sans borne de temps [FEAT-52 AC-18]', () => {
+    const recorder = sshRecorder()
+    const { configDir, companion, project } = companionClient({ remotes: { origin: 'ssh://forge-client.example/equipe/compagnon.git' } })
+    editSpec(companion, 'FEAT-1')
+    const run = atelierWithEnv(project, { CLAUDE_CONFIG_DIR: configDir, ...GIT_ENV, GIT_SSH_COMMAND: recorder.command }, 'commit-docs', 'FEAT-1', 'amend spec', specPathOf(companion, 'FEAT-1'))
+    assert.equal(run.status, 0, run.output)
+    assert.match(recorder.calls(), /BatchMode=yes/, run.output)
+    assert.doesNotMatch(recorder.calls(), /ConnectTimeout|ServerAliveInterval/)
+  })
 })
 
 describe('commit-docs, cases without a push or without a change', () => {
@@ -355,17 +364,6 @@ describe('commit-docs, cases without a push or without a change', () => {
   })
 })
 
-describe('pushRemote', () => {
-  it('choisit le remote suivi, sinon origin, sinon l’unique remote, sinon aucun [FEAT-52 AC-18]', () => {
-    assert.equal(pushRemote({ tracked: 'perso', remotes: ['origin', 'perso'] }), 'perso')
-    assert.equal(pushRemote({ tracked: 'https://forge.example/x.git', remotes: ['origin', 'perso'] }), 'origin')
-    assert.equal(pushRemote({ tracked: null, remotes: ['origin', 'perso'] }), 'origin')
-    assert.equal(pushRemote({ tracked: null, remotes: ['sauvegarde'] }), 'sauvegarde')
-    assert.equal(pushRemote({ tracked: null, remotes: ['perso', 'sauvegarde'] }), null)
-    assert.equal(pushRemote({ tracked: null, remotes: [] }), null)
-  })
-})
-
 // ---------- OD46 (review 1 of slice 7): the advice given on a held index.lock ----------
 
 describe('commit-docs and a held index.lock', () => {
@@ -378,5 +376,22 @@ describe('commit-docs and a held index.lock', () => {
     assert.match(run.output, /verrouillé par une autre opération git/)
     assert.match(run.output, /réessaie/)
     assert.match(run.output, /ne supprime le verrou que si aucune autre session git n’est en cours/)
+  })
+})
+
+// ---------- The warning of a companion push without a chosen remote ----------
+
+describe('commit-docs, companion with several remotes and no choice', () => {
+  it('l’avertissement dit « dans le dépôt compagnon » avant les commandes, rien n’est poussé et le code est 0 [TEC-96 AC-2]', () => {
+    const alpha = bareRemote()
+    const beta = bareRemote()
+    const { configDir, companion, project } = companionClient({ remotes: { alpha, beta } })
+    editSpec(companion, 'FEAT-1')
+    const run = commitDocs(project, configDir, 'FEAT-1', 'amend spec', specPathOf(companion, 'FEAT-1'))
+    assert.equal(run.status, 0, run.output)
+    assert.match(run.output, /alpha, beta/)
+    assert.match(run.output, /dépôt compagnon[^\n]*git remote rename/)
+    assert.equal(remoteHead(alpha), null)
+    assert.equal(remoteHead(beta), null)
   })
 })

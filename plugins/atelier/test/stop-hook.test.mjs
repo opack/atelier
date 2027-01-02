@@ -3,6 +3,10 @@ import { describe, it } from 'node:test'
 import { decideStop } from '../lib/stop-hook.mjs'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, git } from './helpers.mjs'
+import { join } from 'node:path'
+import { writeFileSync } from 'node:fs'
+import { workItemDirectoryOf } from './helpers.mjs'
+import { clientWithCompanionInside, commitInCompanion, hookIn, PLACES } from './helpers-companion.mjs'
 
 describe('stop hook', () => {
   const checksConfig = { ...DEFAULT_CONFIG, checks: [{ name: 'tests', command: 'npm test' }] }
@@ -86,4 +90,23 @@ describe('stop hook', () => {
     assert.equal(later.checksRun, 0)
     assert.equal(stop({ state: first.state, tree: 'tree-2', runChecksResult: failure }).block, true)
   })
+})
+
+describe('the files of a companion inside the project are not code', () => {
+  it('le hook d’arrêt ne signale pas un fichier du compagnon modifié puis commité, mais signale le code [FEAT-111 AC-6]', () => {
+    for (const place of PLACES) {
+      const { configDir, companion, project } = clientWithCompanionInside({ relativePath: place })
+      commitInCompanion(companion)
+      writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-1'), 'plan.md'), '# Plan\n')
+      const quiet = hookIn(project, configDir, 'hook-gate')
+      assert.equal(quiet.status, 0, `${place} : ${quiet.stderr}`)
+      assert.equal(quiet.stdout.trim(), '', place)
+      writeFileSync(join(project, 'app.js'), 'x\n')
+      const code = hookIn(project, configDir, 'hook-gate')
+      assert.equal(code.status, 2, `${place} : ${code.stdout}`)
+      assert.match(code.stderr, /app\.js/, place)
+      assert.ok(!code.stderr.includes('companion'), `${place} : ${code.stderr}`)
+    }
+  })
+
 })

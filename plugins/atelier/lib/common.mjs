@@ -16,16 +16,30 @@ export const FIXED_NAMES = Object.freeze({
   report: 'report.md',
   decisions: 'decisions.md',
   workItemsDir: 'docs/work-items',
-  decisionsDir: 'docs/decisions',
+  adrDir: 'docs/adr',
+  codeReferencesDir: 'docs/code-references',
+  adr: 'adr',
+  rejected: 'rejected',
+  superseded: 'superseded',
   commitPrefix: 'docs',
   commitScope: 'work-items',
+  // Number registry (ADR 0055): its branch, its two counter files, the file of the numbers of a clone waiting to be
+  // reserved, and the first word of its commit subjects.
+  numberRegistryBranch: 'atelier',
+  lastWorkItemId: 'last-work-item-id',
+  lastAdrId: 'last-adr-id',
+  pendingNumbers: 'atelier-pending-ids',
+  reserveWord: 'reserve',
 })
 
 export const DEFAULT_CONFIG = {
   workItemsDir: FIXED_NAMES.workItemsDir,
-  decisionsDir: FIXED_NAMES.decisionsDir,
+  adrDir: FIXED_NAMES.adrDir,
+  branchBase: undefined, // base branch of the project, without the remote; unset: the default branch of git
   checks: [],
   checkTimeoutSeconds: 300,
+  // The most passes a reviewer makes over one scope before the agent stops relaunching it by itself (FEAT-150).
+  maxReviewPasses: 2,
   // Conventions of branch and commit subject (FEAT-47): templates with variables, null for none.
   branchFormat: '<type>/<ID>-<slug>',
   commitFormat: '<prefix>(<scope>): [<ID>] <description>',
@@ -35,6 +49,12 @@ export const DEFAULT_CONFIG = {
   sensitivePaths: ['.env', '.env.*', '*.pem', '*.key', '**/secrets/**'],
   // Paths considered as tests (test files, fixtures, snapshots).
   testPaths: ['*.test.*', '*.spec.*', '*.snap', '**/__tests__/**', '**/__snapshots__/**', 'test/**', 'tests/**', 'e2e/**'],
+}
+
+// A plugin option left unset reaches a skill as the literal placeholder, or empty.
+export function isUnsetOption(value) {
+  const text = String(value ?? '').trim()
+  return text === '' || /^\$\{user_config\.[^}]*\}$/.test(text)
 }
 
 // Escapes a text so that a RegExp built from it matches it literally.
@@ -50,6 +70,11 @@ export function visibleLines(text) {
   return scanVisibleLines(text).lines
 }
 
+// The numbers (from 1) of the lines that `visibleLines` blanks as part of an HTML comment block.
+export function commentLineNumbers(text) {
+  return scanVisibleLines(text).commentLines
+}
+
 // Whether the text ends inside an HTML comment block that is never closed (which hides what follows).
 export function hasUnclosedComment(text) {
   return scanVisibleLines(text).unclosedComment
@@ -60,11 +85,26 @@ export function hasUnclosedCodeBlock(text) {
   return scanVisibleLines(text).unclosedFence
 }
 
+// What an unclosed HTML comment or code block of the text hides, as problems (empty when the text is
+// well closed); `hidden` completes « il masque … » (`la fin du bilan`).
+export function unclosedBlockProblems(text, hidden) {
+  const problems = []
+  if (hasUnclosedComment(text)) {
+    problems.push(`commentaire HTML non refermé (\`<!--\` sans \`-->\`) : il masque ${hidden}.`)
+  }
+  if (hasUnclosedCodeBlock(text)) {
+    problems.push(`bloc de code non refermé (\`\`\` ou ~~~ sans fermeture) : il masque ${hidden}.`)
+  }
+  return problems
+}
+
 function scanVisibleLines(text) {
   let fence = null
   let comment = false
-  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line) => {
+  const commentLines = new Set()
+  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line, index) => {
     if (comment) {
+      commentLines.add(index + 1)
       comment = !line.includes('-->')
       return ''
     }
@@ -81,12 +121,13 @@ function scanVisibleLines(text) {
     }
     const open = /^ {0,3}<!--/.exec(line)
     if (open) {
+      commentLines.add(index + 1)
       comment = !line.slice(open[0].length).includes('-->')
       return ''
     }
     return line
   })
-  return { lines, unclosedComment: comment, unclosedFence: fence !== null }
+  return { lines, commentLines, unclosedComment: comment, unclosedFence: fence !== null }
 }
 
 // ---------- Front matter ----------
@@ -127,31 +168,12 @@ export function setFrontMatterValues(text, values) {
   return `---\n${lines.join('\n')}\n---${text.slice(match[0].length)}`
 }
 
-// ---------- Paths ----------
-
-// Local settings of Claude Code in the working copy (written by `atelier companion setup`).
-export const LOCAL_SETTINGS = '.claude/settings.local.json'
-
-// Patterns of the paths that are not code in the code repository: the free paths, the work item
-// documents and the atelier state. `config` = { freePaths, workItemsDir, mode }. With a companion
-// (mode `companion`) the work items live elsewhere and `freePaths` holds only the ones the companion
-// declared: the client's README.md, docs/ or work item folders are code, `.claude/settings.local.json`
-// (written by `atelier companion`) is not.
-export function nonCodePaths(config) {
-  if (config.mode === 'companion') {
-    return [...config.freePaths, '.atelier/**', LOCAL_SETTINGS]
-  }
-  return [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
-}
-
 // ---------- Text ----------
 
-export function normalize(text) {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim()
+// A date written YYYY-MM-DD that exists in the calendar.
+export function isRealDate(date) {
+  const parsed = new Date(`${date}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
 }
 
 // ---------- Paths and tool edits ----------
@@ -198,9 +220,15 @@ export function toProjectRelativePath(projectRoot, filePath, pathApi = nodePath)
   return relativePath.split(pathApi.sep).join('/')
 }
 
-// Paths listed by `git status --porcelain -z`: NUL-separated and never quoted, so non-ASCII
-// names come out as they are. A rename or copy is followed by its original path, skipped.
-export function parsePorcelainPaths(output) {
+// Path of a work item document relative to the project, or null in companion mode: the documents
+// then live in the companion repository, even one placed inside the project's tree.
+export function projectDocumentPath(projectRoot, config, filePath, pathApi = nodePath) {
+  return config.mode === 'companion' ? null : toProjectRelativePath(projectRoot, filePath, pathApi)
+}
+
+// A rename or copy is followed by its original path, kept after its destination when
+// `keepSources` is true, skipped otherwise.
+function porcelainPaths(output, keepSources) {
   const entries = output.split('\0')
   const paths = []
   for (let index = 0; index < entries.length; index += 1) {
@@ -211,9 +239,23 @@ export function parsePorcelainPaths(output) {
     paths.push(entry.slice(3))
     if (/[RC]/.test(entry.slice(0, 2))) {
       index += 1
+      if (keepSources && entries[index]) {
+        paths.push(entries[index])
+      }
     }
   }
   return paths
+}
+
+// Paths listed by `git status --porcelain -z`: NUL-separated and never quoted, so non-ASCII
+// names come out as they are. The original path of a rename or copy is skipped.
+export function parsePorcelainPaths(output) {
+  return porcelainPaths(output, false)
+}
+
+// Same listing, keeping the original path of a rename or copy after its destination.
+export function parsePorcelainPathsWithSources(output) {
+  return porcelainPaths(output, true)
 }
 
 // Text of a file after an Edit, MultiEdit or Write, with normalized line endings, or null when
@@ -247,7 +289,7 @@ export function shortRefName(ref) {
 }
 
 // Name of a remote branch without its remote (`origin/feat/x` → `feat/x`): the name a spec
-// declares in `branch:`. Shared by `atelier use` and `atelier list`.
+// declares in `branch:`. Used by `atelier list` (`list-versions.mjs`).
 export function withoutRemote(remoteBranch) {
   return remoteBranch.split('/').slice(1).join('/')
 }
@@ -275,6 +317,25 @@ export function parseCatFileBatch(output) {
   return objects
 }
 
+// Ids printed by `git cat-file --batch-check`, in the order of the requests: the id of each object
+// found, null for a missing one (`<request> missing`). Any other line (`ambiguous`, `dangling`…) is an
+// error: it is never an absence.
+export function parseBatchCheck(output) {
+  return output
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const found = line.match(/^([0-9a-f]{40,64}) \w+ \d+$/)
+      if (found) {
+        return found[1]
+      }
+      if (/ missing$/.test(line)) {
+        return null
+      }
+      throw new Error(`git cat-file --batch-check: unexpected line "${line}"`)
+    })
+}
+
 // Entries of a raw tree object (`<mode> <name>\0<binary id>`), as { mode, name, id } with a hex id.
 // `idLength` is the length in bytes of an object id (20 for SHA-1, 32 for SHA-256).
 export function parseTreeEntries(content, idLength = 20) {
@@ -299,15 +360,41 @@ export const specStatus = (spec) => spec?.data?.status || 'draft'
 
 // ---------- Git log arguments ----------
 
-// Arguments of the `git log` listing the files changed by the work item since `from`: its own
+// Arguments of the `git log` listing the files changed by the work item since `from` up to `to`: its own
 // commits, and of a merge commit only its resolution (what differs from the automatic merge), the
 // commits of the default branch (`excludedRefs`) left out (`--diff-merges=remerge`). Without any
 // ref to exclude, falls back to the caller's former command (`--diff-merges=<fallbackDiffMerges>`
 // when given).
-export function codeLogArguments({ from, excludedRefs = [], fallbackDiffMerges = null }) {
+export function codeLogArguments({ from, to = 'HEAD', excludedRefs = [], fallbackDiffMerges = null }) {
   const common = ['log', '--name-only', '-z', '--no-renames']
   if (excludedRefs.length) {
-    return [...common, '--diff-merges=remerge', '--format=', `${from}..HEAD`, ...excludedRefs.map((ref) => `^${ref}`)]
+    return [...common, '--diff-merges=remerge', '--format=', `${from}..${to}`, ...excludedRefs.map((ref) => `^${ref}`)]
   }
-  return [...common, ...(fallbackDiffMerges ? [`--diff-merges=${fallbackDiffMerges}`] : []), '--format=', `${from}..HEAD`]
+  return [...common, ...(fallbackDiffMerges ? [`--diff-merges=${fallbackDiffMerges}`] : []), '--format=', `${from}..${to}`]
+}
+
+// The worktrees of `git worktree list --porcelain -z`: [{ path, branch (short name; null: detached
+// HEAD), prunable }], in the order of git (the main worktree first); a bare repository is left out.
+export function parseWorktrees(output) {
+  const worktrees = []
+  let current = null
+  for (const field of output.split('\0')) {
+    if (field === '') {
+      current = null
+      continue
+    }
+    const [key, ...rest] = field.split(' ')
+    const value = rest.join(' ')
+    if (key === 'worktree') {
+      current = { path: value, branch: null, prunable: false, bare: false }
+      worktrees.push(current)
+    } else if (current && key === 'branch') {
+      current.branch = value.replace(/^refs\/heads\//, '')
+    } else if (current && key === 'prunable') {
+      current.prunable = true
+    } else if (current && key === 'bare') {
+      current.bare = true
+    }
+  }
+  return worktrees.filter((worktree) => !worktree.bare).map(({ path, branch, prunable }) => ({ path, branch, prunable }))
 }

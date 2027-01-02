@@ -8,7 +8,7 @@ import { atelier, atelierBin, atelierRun, commit, decide, git, makeRepository, s
 import { pointTo } from './helpers.mjs'
 
 // The folder of the work items (TEC-39): declared by `workItemsDir` in .claude/atelier.json,
-// `docs/work-items` when the key is absent; the former key `chantiersDir` is no longer read.
+// `docs/work-items` when the key is absent.
 
 const DECLARED = 'suivi/items'
 
@@ -50,13 +50,6 @@ describe('dossier des chantiers déclaré par workItemsDir', () => {
   it('sans clé workItemsDir, atelier lit docs/work-items [TEC-39 AC-1]', () => {
     const directory = repositoryWith({}, 'docs/work-items', [{ id: 'FEAT-12', type: 'FEAT', tdd: 'yes' }])
     assert.equal(activeId(directory), 'FEAT-12')
-  })
-
-  it('la clé chantiersDir n’est plus lue : seul docs/work-items compte [TEC-39 AC-1]', () => {
-    const old = repositoryWith({ 'chantiersDir': 'docs/chantiers' }, 'docs/chantiers', [{ id: 'FEAT-12', type: 'FEAT', tdd: 'yes' }])
-    assert.equal(activeId(old), null)
-    const migrated = repositoryWith({ 'chantiersDir': 'docs/chantiers' }, 'docs/work-items', [{ id: 'FEAT-12', type: 'FEAT', tdd: 'yes' }])
-    assert.equal(activeId(migrated), 'FEAT-12')
   })
 
   it('atelier next-id compte les chantiers du dossier déclaré [TEC-39 AC-1]', () => {

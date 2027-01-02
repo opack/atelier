@@ -3,13 +3,12 @@ id: TEC-15
 type: TEC
 title: Identifiants stables des points de relecture
 status: done
-tdd: yes
 created_at: 2026-11-21
 signed_by: Opack
 signed_at: 2026-11-21
 rel_depends_on: FEAT-7
 tests_commit: bdbeb40
-slice: chantier
+slice: work-item
 slice_base: 3d7f912d9ad9e7285fa1ccb7acdb396d33418c5f
 last_slice: 6
 reviewed_commit: 4a22813bcba96a33b0f99625992d40658d56bd07
@@ -174,3 +173,4 @@ Revert de la PR et publication d'une version suivante du plugin. Les `revue.md` 
 - 2026-11-23 : tests rouverts (gel quitté : 546ad74) : CA-11 : doubler l'échappement de \b et \d dans mentions
 - 2026-11-23 : tests regelés : aa41f9f
 - 2026-11-23 : critère ajouté (§5, CA-19) : `reference/commandes.md` et `reference/glossaire.md` du site sont vérifiés par un test de contenu, parce que la tranche 6 n'avait aucun critère et qu'une tranche TDD sans test ne peut pas être figée (`freeze-tests` exige un commit de test), et que la documentation des commandes dérive facilement
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

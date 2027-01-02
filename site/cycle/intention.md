@@ -1,40 +1,40 @@
 # 1. Intention : écrire la spec
 
-**Objectif** : décrire ce qui doit devenir vrai, assez précisément pour que l’agent ne devine pas, et pour que vous sachiez quand c’est fini.
+Objectif : décrire ce qui doit devenir vrai, assez précisément pour que l’agent ne devine pas, et pour que l’utilisateur sache quand le chantier est fini.
 
 ## Entrée et sortie
 
 - **Entrée** : un besoin, un brouillon (Notion, notes), un lien Sentry ou une issue.
-- **Sortie** : `spec.md` complet selon son type, avec la décision TDD.
+- **Sortie** : `spec.md` complet selon son type.
 
 ## Avec atelier
 
 ```text
-/atelier:new [type] [description, lien Notion ou Sentry]
+/atelier:new [type] [description, lien Notion ou Sentry] [--switch | --no-switch]
 ```
 
-1. atelier choisit l’identifiant (après un `git fetch`, sauf si vous le fournissez), puis la branche : hors de la branche par défaut, il vous propose de **rester sur la branche courante** (par exemple une branche imposée par l’environnement) ou d’en **créer une** nommée selon la convention de branche du projet (`atelier conventions branch`, voir les [conventions déclarées](../reference/configuration#conventions-de-branche-et-de-commit)). Depuis la branche par défaut, il crée toujours la branche ; sans convention de branche, il vous demande son nom. Puis il crée le dossier et copie le template du type.
-2. **Rattachement** : `atelier use <ID>` rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec). Pour rattacher plus tard un chantier existant, ou le changer de branche : `/atelier:use <ID>`, qui commite la spec (description `use branch`) et la pousse.
-3. Il exploite d’abord vos sources : brouillon, trace Sentry, code existant.
-4. Il remplit ce qu’il peut **sans rien inventer**, et ne vous interroge que sur les manques.
-5. Il vous demande si le chantier se fait en **TDD**, sauf pour un `SPIKE`, dont la valeur par défaut est `tdd: no` (`tdd: yes` reste possible), et pour un EPIC.
-6. atelier propose les suites ouvertes proches du sujet (`atelier follow-ups` ; `/atelier:follow-ups` les liste à tout moment) ; si vous en retenez une, `rel_origin: <ID>/Fn`.
-7. `atelier check-spec` vérifie la complétude.
-8. **Commit du brouillon** : la spec est commitée seule (`docs(work-items): [<ID>] spec draft` avec la convention par défaut) puis poussée, sauf si vous refusez le push. Jamais sur la branche par défaut. Le brouillon ne se perd pas avec la session, et le commit poussé **réserve l’identifiant** dès que sa branche ou son sujet le porte : après un `git fetch`, `atelier next-id` le voit. Quand ni l’un ni l’autre ne le porte (`atelier conventions reserves-id`), atelier vous prévient : voir [L’identifiant non réservé](../reference/limites#l-identifiant-non-reserve). Chaque retouche du brouillon est commitée et poussée de la même façon.
+1. atelier demande d’abord le type, le titre (lu dans la source quand elle le donne) et l’EPIC parent. Il réserve ensuite l’identifiant (`atelier reserve`, dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs)) ; si l’utilisateur le fournit, il le contrôle (`atelier reserve --check`) et lui fait confirmer la reprise. Un identifiant non réservé (hors ligne) est signalé sans bloquer. La branche est alors nommée selon la convention de branche du projet (`atelier conventions branch`, voir les [conventions déclarées](../reference/configuration#conventions-de-branche-et-de-commit)) ; sans convention de branche, atelier demande le nom de la branche à créer. Il crée toujours la branche du chantier et bascule dessus, quelle que soit la branche courante (branche par défaut, branche imposée par l’environnement, branche d’un autre chantier, `HEAD` détachée), sans poser la question, en annonçant son nom et son point de départ ; si la création échoue, il s’arrête et donne l’identifiant réservé à reprendre. La nouvelle branche part de la [base du chantier](../fondations/chantier#la-base-d-un-chantier), que donne `atelier base --json`, sans suivre celle-ci (`git switch --no-track -c`) ; une base différente se demande à l’ouverture et s’écrit dans `branch_base`. Seule une demande explicite (« reste sur cette branche ») fait garder la branche courante, sauf sur une branche protégée, sur la base demandée ou en `HEAD` détachée. Puis il crée le dossier et copie le template du type.
+2. **Rattachement** : `atelier use <ID>` rattache le chantier à la branche courante (pointeur local ; le chantier est neuf, `branch:` est vide et prend la branche courante). Pour reprendre plus tard un chantier existant : `/atelier:use <ID>`, qui bascule sur sa branche officielle (ou `/atelier:use <ID> --here` pour le mener sur la branche courante sans changer `branch:`). Pour changer sa branche officielle : `/atelier:move <ID> [branche]`. `/atelier:new` commite la spec à sa fin ; la description `use branch` concerne `use` sur un chantier dont `branch:` était vide, et `move branch` un changement de branche officielle ; dans les deux cas la spec est poussée, sauf sur une branche protégée, où le commit reste local.
+3. Il exploite d’abord les sources de l’utilisateur : brouillon, trace Sentry, code existant.
+4. Il remplit ce qu’il peut sans rien inventer, et n’interroge l’utilisateur que sur les manques.
+5. atelier propose les suites ouvertes proches du sujet (`atelier follow-ups` ; `/atelier:follow-ups` les liste à tout moment) ; si l’utilisateur en retient une, `rel_origin: <ID>/Fn`.
+6. `atelier check-spec` vérifie la complétude. Pour l’enfant d’un EPIC dont le plan existe, il avertit, sans bloquer, que le chantier n’est cité par aucun lot ; atelier propose alors les lots dont l’objectif concorde avec celui du chantier (en disant pourquoi) ou, si aucun ne concorde, d’ajouter un lot. Le choix est écrit par `atelier epic-lot` ; sans lot retenu, rien n’est écrit au plan.
+7. **Commit du brouillon** : après `atelier reserve --sync` (le [rattrapage](../fondations/chantier#travailler-hors-ligne) des numéros en attente), la spec est commitée seule, ou avec le plan de l’EPIC parent si un lot y a été écrit, dans un seul commit (`docs(work-items): [<ID>] spec draft` avec la convention par défaut) puis poussée, sauf si l’utilisateur refuse le push ; en [session cloud](../projet/installation#installation-dans-une-session-cloud) qui restreint le push, l’accord est demandé d’abord. Jamais sur une branche protégée. Le brouillon ne se perd pas avec la session et peut faire l’objet d’une PR avant la réalisation. Chaque retouche du brouillon est commitée et poussée de la même façon.
+9. **Bascule** : quand une branche a été créée, atelier reste dessus, revient sur la branche d’origine ou le demande, selon le paramètre `--switch` / `--no-switch` ou l’option [`switch_after_new`](../reference/configuration#branche-apres-atelier-new). Après un retour, la suite (retouches, `/atelier:sign`) se fait sur la branche du chantier, par exemple dans son worktree.
 
 ## Les questions : seulement sur les manques
 
-atelier ne vous fait jamais confirmer ce qui est déjà écrit et correct. Il intervient quand une section est :
+atelier ne demande jamais à l’utilisateur de confirmer ce qui est déjà écrit et correct. Il intervient quand une section est :
 
 - **absente ou vide** ;
 - **imprécise** : « rapide », « simple », sans valeur ni seuil ;
 - **invérifiable** : un critère qu’aucun moyen observable ne permet de vérifier ;
 - **contredite par le code** ;
-- marquée **« N/A » sans raison**.
+- **marquée « N/A » sans raison**.
 
 ## Écrire de bons critères d’acceptation
 
-Un critère d’acceptation (AC, *Acceptance Criterion*) dit **quand le chantier est réussi**. Format :
+Un critère d’acceptation (AC, *Acceptance Criterion*) dit quand le chantier est réussi. Format :
 
 ```markdown
 - [ ] AC-1 : Étant donné un budget avec trois enveloppes,
@@ -48,6 +48,8 @@ Un bon AC est :
 - **observable** : il décrit un comportement, pas une implémentation ;
 - **complet** : on pense aux cas limites (liste vide, doublon, très grand volume, hors-ligne, utilisateur non autorisé).
 
+Un objectif de réduction (taille, durée, nombre de tests…) s’écrit en ratio par rapport à une mesure de départ (« 30 % de moins »), jamais en valeur précise : une cible exacte pousse à grappiller au détriment du contenu. `/atelier:new` le formule ainsi, et `spec-critic` signale une cible précise comme point à discuter. Un écart avec le ratio se justifie au bilan, sans se combler à tout prix. Une limite imposée de l’extérieur (quota, délai contractuel) et un plafond qui garde un résultat déjà obtenu ne sont pas des objectifs de réduction.
+
 ::: tip Le test du critère
 Si ni un test ni un moyen observable nommé ne le vérifie, ce n’est pas encore un critère.
 :::
@@ -56,24 +58,19 @@ Si ni un test ni un moyen observable nommé ne le vérifie, ce n’est pas encor
 
 Pour un `FEAT`, une ligne chacun, ou « N/A » avec la raison :
 
-- **Sécurité / autorisation** : qui peut lire ou écrire quoi, et où est-ce vérifié côté serveur ?
-- **Performance** : quel volume réaliste ?
+- **Sécurité / autorisation** : droits de lecture et d’écriture, et lieu de leur vérification côté serveur.
+- **Performance** : volume réaliste à prévoir.
 - **Accessibilité** : clavier, lecteur d’écran, contraste.
 - **Données personnelles** : ce qui est stocké, envoyé à des tiers.
 
-Découvertes à la revue, ces questions arrivent trop tard.
+Découverts à la revue, ces points arrivent trop tard.
 
-## TDD ou pas ?
+## La conduite du chantier
 
-C’est **votre décision**, obligatoire avant signature (`tdd: yes | no`). atelier vous fait une recommandation :
+La spec dit ce qui est attendu, jamais comment conduire le travail : le TDD et la [supervision](../fondations/supervision) se décident à la [conception](./conception), tranche par tranche.
 
-- **plutôt oui** : logique métier, calculs, règles d’autorisation, transformation de données, bug reproductible, refactor sensible ;
-- **plutôt non** : configuration, montée de version, texte, mise en page, prototype, exploration, câblage trivial.
+## Équivalent sans le plugin
 
-« Non » ne veut pas dire « aucun test » : des tests là où ils ont de la valeur, sans phase imposée. Pas de test pour le principe. Voir [Tests d’abord](./tests).
-
-## Sans le plugin
-
-Copiez le [template](../reference/templates) du type, remplissez-le, puis demandez à Claude :
+Copier le [template](../reference/templates) du type, le remplir, puis demander à Claude :
 
 > Lis `docs/work-items/<ID>/spec.md`. Ne pose des questions que sur ce qui manque, est imprécis, invérifiable ou contredit par le code. Ne réécris pas ce qui est déjà bon.

@@ -3,11 +3,10 @@ id: FEAT-30
 type: FEAT
 title: Calibrer la rigueur des relectures
 status: done
-tdd: no
 created_at: 2026-11-24
 signed_by: Opack
 signed_at: 2026-11-24
-slice: chantier
+slice: work-item
 slice_base: a295c5a0f0c15a458b199456a95b5833eaf28706
 tests_commit: 
 last_slice: 2
@@ -112,3 +111,4 @@ Essai réel au premier chantier qui suit : comparer le nombre de points à discu
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

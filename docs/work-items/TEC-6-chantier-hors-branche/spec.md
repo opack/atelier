@@ -3,7 +3,6 @@ id: TEC-6
 type: TEC
 title: Reconnaître un chantier hors branche <type>/<ID>-<slug>
 status: done
-tdd: yes
 created_at: 2026-11-20
 signed_by: Opack
 signed_at: 2026-11-20
@@ -101,3 +100,4 @@ Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré
 - 2026-11-20 : tests rouverts (gel quitté : af0da4a) : spec amendée : ajout de V-10 (garde d'écriture sur un chantier déduit des commits), relevé par la revue tour 2
 - 2026-11-20 : tests regelés : 2dd24e6
 - 2026-11-20 : §3, `/atelier:new` ne propose de rester sur la branche courante que si son nom ne porte pas d'identifiant (`chantierSource` différent de `"branch"`) ; sinon il crée `<type>/<ID>-<slug>` depuis la branche par défaut. Pourquoi : revue tour 3, sur la branche conforme d'un autre chantier le nom de branche reste prioritaire, et `set-tdd` écrivait dans la spec de cet autre chantier.
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)
