@@ -18,6 +18,7 @@ overfit_checked_at:
 slice_base: 1f24791fadd0563d1911fb62e2683743b4f5ee80
 slice_supervision: light
 last_slice: 8
+reviewed_commit: 21b93b4237f729906e189b2bf5e9ff6a36cb7643
 ---
 
 # FEAT-152 Choisir la branche de base d'un projet, d'un EPIC et d'un chantier

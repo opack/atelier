@@ -385,3 +385,4 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - Sur le site, seule `limites.md` mentionne l'avertissement de `close-check` ; `commandes.md` et `configuration.md` n'en parlent pas.
   - L'absence d'avertissement sans base déclarée est constatée par essai, sans test.
 - Bilan de la revue : RD26 réglé ; mêmes verdicts que la version précédente sur 24 dépôts d'essai.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
