@@ -341,3 +341,26 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - « Conversion des specs » ne dit pas comment commiter une conversion faite par script ou à la main.
 - Bilan de la revue : RD15 réglé, AC-25 couvert ; RB4 et RD23 à RD25, texte seul, corrigés sans seconde revue (choix de l'utilisateur), relus par la revue du chantier.
 - Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
+
+## Revue 1 : chantier : 2027-01-02
+
+- Commit revu : 02fb4ec23a0f3b8bb76afc08454eb2aa29c186a3
+- Base : 08adffaeef2a9ac50ec65fb1b8b2e74304848e1a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. `close-check` annonce « Revue obsolète » sans dire que la base est introuvable (AC-3) | `plugins/atelier/lib/cli/close.mjs` | corrigé (25684ca), voir `decisions.md` |
+
+- Informations :
+  - Clôture : `onClose: "patch"` donnerait 0.60.1 ; la spec (§6) et le site demandent une mineure, donc `/atelier:close minor`.
+  - Suites à écrire au bilan : EPIC-85 et EPIC-94, essai sur un projet réel (SD12), ligne d'en-tête mal formée (RD3).
+  - `lib/check-merge.mjs`, `isJudged` : comparaison par suffixe, qui confondrait un EPIC mené sur `1.x` avec une cible `release/1.x`.
+  - `deliveryProofs` : l'option `referenceRef` ne sert plus qu'à des tests figés.
+  - `lib/common.mjs` et `lib/cli/next-step.mjs` sont à 400 lignes.
+- Bilan de la revue : essai de bout en bout conforme hors RD26, 30 AC couverts, corrections de la tranche 8 (RB4, RD23 à RD25) relues et réglées.

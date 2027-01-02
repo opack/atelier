@@ -376,3 +376,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Les trois réglages et leurs usages sont décrits dans `fondations/chantier.md`, la priorité et les motifs d'erreur dans `configuration.md`. Écarté : `intention.md` ou `types.md`, parce que la base vaut pour tout chantier.
 - `branchBase` vaut `undefined` dans `DEFAULT_CONFIG`. Écarté : `null` ou une chaîne vide, que la lecture de la base jugerait invalides. Conséquence : sans la clé, rien ne change, et `configuration.md` doit la documenter.
 - Section Process d'un projet existant : relancer `/atelier:init`, puis retirer l'ancienne ligne à la main, parce qu'`init` ajoute sans retirer.
+
+## 2027-01-02 : une base introuvable se signale à la clôture sans la refuser (RD26)
+- `close-check` et `set-status done` avertissent de la base indisponible, clé, valeur et `git fetch` compris. Écarté : en faire un motif de refus, qui bloquerait des clôtures aujourd'hui possibles ; ne rien changer, parce qu'AC-3 demande de nommer la base.
+- L'avertissement est omis quand un refus porte déjà ce message (SPIKE). Il vient de la base déjà lue pour la revue, pour ne pas relire git. Rien n'est signalé quand aucune base n'est déclarée.
