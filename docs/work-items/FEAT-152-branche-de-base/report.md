@@ -46,6 +46,7 @@ Documents longs :
 - `plan.md` : 2087 mots pour 500, parce qu'il découpe huit tranches et garde les reports reçus par les dernières.
 - `decisions.md` : 6854 mots pour 1000, parce qu'il journalise les choix de huit tranches, sans recopier les ADR.
 - `review.md` : 3279 mots pour 800, parce qu'il consigne les revues de huit tranches et du chantier.
+- `report.md` : 1088 mots pour 800, parce que le tableau couvre 30 critères et que huit ADR et trois suites y sont cités.
 
 ## 3. Choix techniques
 - ADR 0080 : spec signée, amendement et rupture de format.
