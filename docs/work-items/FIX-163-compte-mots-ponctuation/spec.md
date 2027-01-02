@@ -16,6 +16,7 @@ slice_supervision: light
 tests_reviewed_at: 2027-01-02
 tests_commit: 08b8405
 slice: 1
+overfit_checked_at: 2027-01-02
 ---
 
 # FIX-163 Le compte de mots des documents compte la ponctuation isolée
