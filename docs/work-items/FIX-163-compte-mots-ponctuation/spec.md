@@ -2,14 +2,14 @@
 id: FIX-163
 type: FIX
 title: Le compte de mots des documents compte la ponctuation isolée
-status: draft
+status: signed
 branch: fix/FIX-163-compte-mots-ponctuation
 created_at: 2027-01-01
 source: FEAT-134 bilan, suite F3
 rel_parent: EPIC-131
 rel_origin: FEAT-134/F3
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2027-01-02
 spec_reviewed_at: 2027-01-02
 ---
 
@@ -46,10 +46,10 @@ Question si manquant : qu'est-ce qui prouve la cause, au-delà de l'intuition ? 
 ## 4. Solution proposée
 <!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés : leur liste va dans plan.md.
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
-Correction de la cause, dans `countWords` seul :
+Correction de la cause, dans `document-length.mjs` seul (`countWords`, `WORD_LIMITS` et son commentaire, qui citera la nouvelle mesure) (SD4) :
 
 - **Un mot est un élément entre deux espaces qui contient au moins une lettre ou un chiffre**, de n'importe quelle écriture (« é », « ß » et « 日 » comptent). Le découpage aux espaces ne change pas : `l'arrondi`, `docs/adr/0070.md` et `a|b` valent toujours un mot. L'en-tête et les commentaires restent exclus.
-- **Seuils mesurés de nouveau** avec la méthode de FEAT-145 (`decisions.md` de FEAT-145, « seuils mesurés sur `main` ») : 30 % de moins que la médiane des chantiers clos, arrondi à la cinquantaine, hors plans d'EPIC. Choix de l'utilisateur : garder le commit de cette mesure, `fe03b95c491fc6da3814dee7c563a8bb59e754e4`, pour que seul le compteur change. Le `main` actuel mêlerait la correction et l'évolution des documents depuis les seuils. Mesure faite au cadrage avec la règle ci-dessus :
+- **Seuils mesurés de nouveau** avec la méthode de FEAT-145 (`decisions.md` de FEAT-145, « seuils mesurés sur `main` ») : 30 % de moins que la médiane des chantiers clos, arrondi à la cinquantaine, hors plans d'EPIC. Choix de l'utilisateur : garder le commit de cette mesure, `fe03b95c491fc6da3814dee7c563a8bb59e754e4`, pour que seul le compteur change. Le `main` actuel mêlerait la correction et l'évolution des documents depuis les seuils. Mesure faite au cadrage avec la règle ci-dessus, à titre indicatif (SD2) :
 
   | Document | Mesurés | Médiane avant | Médiane après | Moins 30 % | Seuil avant | Seuil après |
   |---|---|---|---|---|---|---|
@@ -60,7 +60,9 @@ Correction de la cause, dans `countWords` seul :
   | `report.md` | 100 | 1 121 | 926,5 | 648,55 | 800 | 650 |
 
   La mesure est relancée avec le `countWords` corrigé et consignée dans `decisions.md` ; en cas d'écart, elle fait foi.
-- **Limite des ADR gardée à 1 500 mots**, choix de l'utilisateur. Elle se desserre d'environ 10 % : l'ADR médian passe de 590,5 à 545,5 mots, et le plus long accepté sous cette limite, de 1 499 à 1 408. Aucun texte ni template ne change pour elle.
+
+  Les documents riches en tableaux y gagnent, ceux en prose sont jugés plus strictement ; c'est voulu, le ratio de 30 % ne change pas (SD3).
+- **Limite des ADR gardée à 1 500 mots**, choix de l'utilisateur. Elle se desserre de 6 à 8 % (SD1) : l'ADR médian passe de 590,5 à 545,5 mots, et le plus long accepté sous cette limite, de 1 499 à 1 408. Aucun texte ni template ne change pour elle.
 - **Site** : dans `site/reference/commandes.md`, section « Longueur des documents », le tableau des seuils et la définition d'un mot.
 
 Aucune donnée à réparer : les longueurs citées dans les bilans clos restent celles de leur date. Aucun format lu par atelier ne change.
@@ -71,7 +73,7 @@ Aucune donnée à réparer : les longueurs citées dans les bilans clos restent 
 - [ ] AC-1 : Étant donné un document fait de mots et de ponctuation isolée (barres et ligne de séparation d'un tableau, tirets de liste, `##`, `:`, `;`, guillemets), quand on compte ses mots, alors seuls comptent les éléments qui contiennent une lettre ou un chiffre, lettres accentuées ou non latines et nombres seuls compris ; un document fait de la seule ponctuation vaut 0 (vérifié par test).
 - [ ] AC-2 : Étant donné un document exactement à son seuil, auquel on ajoute de la ponctuation isolée, quand `atelier commit-docs` le commite, alors elle n'avertit pas ; avec un mot de plus, elle avertit et donne la longueur sans la ponctuation (vérifié par test).
 - [ ] AC-3 : Étant donné un ADR proposé de 1 500 mots ou moins, que la ponctuation isolée ferait passer au-dessus, quand on lance `atelier adr accept <NNNN> --check`, alors il n'est pas refusé pour sa longueur ; au-dessus de 1 500 mots, il l'est toujours (vérifié par test).
-- [ ] AC-4 : Étant donné la mesure consignée dans `decisions.md` avec sa commande et son commit, quand on lit `WORD_LIMITS`, alors chaque seuil vaut 30 % de moins que la médiane mesurée avec le nouveau compte, à l'arrondi près (vérifié par revue, en relançant la commande).
+- [ ] AC-4 : Étant donné la mesure consignée dans `decisions.md` avec son commit et sa commande, ou un renvoi vers celle de FEAT-145 (SD2), quand on lit `WORD_LIMITS`, alors chaque seuil vaut 30 % de moins que la médiane mesurée avec le nouveau compte, à l'arrondi près (vérifié par revue, en relançant la commande).
 - [ ] AC-5 : Étant donné `site/reference/commandes.md`, quand on lit « Longueur des documents », alors le tableau donne les valeurs de `WORD_LIMITS`, le texte dit ce qui compte pour un mot, et `npm run build` passe dans `site/` (vérifié par revue et par la CI).
 
 
