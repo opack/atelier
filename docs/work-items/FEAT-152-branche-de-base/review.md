@@ -364,3 +364,24 @@ Validation : à la validation d'une portée, sa dernière revue reçoit `- Valid
   - `deliveryProofs` : l'option `referenceRef` ne sert plus qu'à des tests figés.
   - `lib/common.mjs` et `lib/cli/next-step.mjs` sont à 400 lignes.
 - Bilan de la revue : essai de bout en bout conforme hors RD26, 30 AC couverts, corrections de la tranche 8 (RB4, RD23 à RD25) relues et réglées.
+
+## Revue 2 : chantier : 2027-01-02
+
+- Commit revu : b8a8ffb3431ee8c3e45519070bd0ebbbad4130d5
+- Base : 08adffaeef2a9ac50ec65fb1b8b2e74304848e1a
+- Corrections depuis la revue 1 : 25684ca
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Sur le site, seule `limites.md` mentionne l'avertissement de `close-check` ; `commandes.md` et `configuration.md` n'en parlent pas.
+  - L'absence d'avertissement sans base déclarée est constatée par essai, sans test.
+- Bilan de la revue : RD26 réglé ; mêmes verdicts que la version précédente sur 24 dépôts d'essai.
