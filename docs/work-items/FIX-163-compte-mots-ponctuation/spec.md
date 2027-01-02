@@ -10,6 +10,7 @@ rel_parent: EPIC-131
 rel_origin: FEAT-134/F3
 signed_by:
 signed_at:
+spec_reviewed_at: 2027-01-02
 ---
 
 # FIX-163 Le compte de mots des documents compte la ponctuation isolée
