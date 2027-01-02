@@ -11,7 +11,7 @@ signed_at: 2026-12-28
 spec_reviewed_at: 2026-12-28
 slice_tdd: yes
 adrs_reviewed: 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0089
-tests_reviewed_at: 
+tests_reviewed_at: 2027-01-02
 tests_commit: 
 slice: 7
 overfit_checked_at: 
