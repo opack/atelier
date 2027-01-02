@@ -13,6 +13,7 @@ signed_at: 2027-01-02
 spec_reviewed_at: 2027-01-02
 slice_tdd: yes
 slice_supervision: light
+tests_reviewed_at: 2027-01-02
 ---
 
 # FIX-163 Le compte de mots des documents compte la ponctuation isolée
