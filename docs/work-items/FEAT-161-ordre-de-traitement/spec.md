@@ -56,6 +56,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-7 : Étant donné la page ouverte dans un navigateur à 1280 px, quand des ordres d'un à trois chiffres sont saisis, alors la colonne reste étroite et les valeurs lisibles (vérifié dans un navigateur à la revue).
 - [ ] AC-8 : Étant donné le site et la skill `overview`, quand le chantier est clos, alors ils décrivent la colonne « Ordre », son tri et la limite de conservation (vérifié à la revue).
 - [ ] AC-9 : Étant donné au moins un chantier de la page qui a un ordre conservé, quand la page est ouverte, alors le tableau est trié par « Ordre » croissant et son en-tête l'annonce ; sans ordre, ou si les seuls ordres conservés sont ceux de chantiers absents de la page, il est dans l'ordre par défaut ; saisir un premier ordre ne déclenche pas le tri avant le rechargement.
+- [ ] AC-10 : Étant donné FEAT-167 présent dans la branche à l'acceptation du plan et des chantiers qui ont un ordre, quand la page s'ouvre sur une vue enregistrée, alors le tableau a le tri de la vue, pas celui de la colonne « Ordre » ; sans vue en cours, ou quand on quitte la vue, il est trié par « Ordre ». Sinon ce critère est sans objet, ce que dit le bilan : FEAT-167 porte le même.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
