@@ -11,6 +11,8 @@ rel_origin: FEAT-134/F3
 signed_by: Opack
 signed_at: 2027-01-02
 spec_reviewed_at: 2027-01-02
+slice_tdd: yes
+slice_supervision: light
 ---
 
 # FIX-163 Le compte de mots des documents compte la ponctuation isolée
