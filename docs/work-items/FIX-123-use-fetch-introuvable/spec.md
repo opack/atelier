@@ -3,8 +3,6 @@ id: FIX-123
 type: FIX
 title: atelier use récupère le remote quand le chantier est introuvable
 status: done
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-123-use-fetch-introuvable
 created_at: 2026-12-17
 source: test de l'utilisateur après la fusion de FEAT-119 (opack/atelier#97), session cloud
@@ -108,3 +106,4 @@ Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données dé
 - 2026-12-17 : tests regelés : ebeef2b
 - 2026-12-17 : tests rouverts (gel quitté : ebeef2b) (Claude) : OD3 (overfit-checker, correction directe) : test du conseil git fetch --unshallow sur le refus « divergé » en compagnon (AC-13)
 - 2026-12-17 : tests regelés : 9e63521
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

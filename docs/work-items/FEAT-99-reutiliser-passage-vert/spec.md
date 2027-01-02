@@ -3,8 +3,6 @@ id: FEAT-99
 type: FEAT
 title: Réutiliser le passage vert d'un contrôle lancé par l'agent
 status: done
-tdd: yes
-supervision: light
 branch: feat/FEAT-99-reutiliser-passage-vert
 created_at: 2026-12-08
 signed_by: Opack
@@ -103,3 +101,4 @@ Entrées de hook `PostToolUse` simulées (commande, `run_in_background`, `cwd`, 
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-23 : tests rouverts (gel quitté : 9b7b069) : OD1 (paramètre Bash inconnu, AC-4), OD2 (mode compagnon, AC-1 et AC-4), OD3 (réponse sans stdout ni stderr, AC-4) : tests ajoutés
 - 2026-12-23 : tests regelés : 5287ba1
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

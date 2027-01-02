@@ -3,8 +3,6 @@ id: FIX-104
 type: FIX
 title: Signataire juste en session cloud
 status: done
-tdd: yes
-supervision: full
 branch: fix/FIX-104-signataire-session-cloud
 created_at: 2026-12-08
 source: TEC-51/F6, TEC-95/F11
@@ -109,3 +107,4 @@ Fichiers touchés : `lib/cli/common.mjs` (`gitUserName` remplacée), `lib/cli/sp
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-23 : tests rouverts (gel quitté : c416c47) : OD1, cas oublié : set-user doit refuser un nom qui commence par un tiret (une option comme --help), AC-6
 - 2026-12-23 : tests regelés : 6dd5f68
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

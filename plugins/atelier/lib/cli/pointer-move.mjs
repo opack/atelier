@@ -14,6 +14,8 @@ import { decideWithFetch, isShallow } from './pointer-fetch.mjs'
 import { findProjectRoot, gitOutput, requireConfig, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
+import { protectionOfBranch } from './protected-branches.mjs'
+import { workItemIndex } from './relations.mjs'
 import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
 import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 import { specCommitOf } from './pointer-use.mjs'
@@ -69,7 +71,8 @@ export function commandMove(args) {
   const shallow = isShallow(projectRoot)
   // The facts of git are read again after a fetch (see decideWithFetch).
   const decision = decideWithFetch(projectRoot, (fetched) => {
-    const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data) : readOfficialBranch(projectRoot, config, id, branch))
+    const index = workItemIndex(projectRoot, config)
+    const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data) : readOfficialBranch(projectRoot, config, id, branch, index))
     const destination = official && (official.kind === 'found' || (official.kind === 'unfound' && official.header)) ? destinationOf(projectRoot, official, to, to === branch, remoteOf) : null
     return decideMove({
       headers,
@@ -84,6 +87,7 @@ export function commandMove(args) {
       header,
       official,
       defaultBranch: defaultBranchOf(projectRoot),
+      protection: protectionOfBranch(projectRoot, config, to, index),
       changedFiles: uncommittedFiles(projectRoot),
       worktrees: parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? ''),
       destination,

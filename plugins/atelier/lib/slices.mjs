@@ -4,7 +4,7 @@
 import { escapeRegExp, parseFrontMatter, FIXED_NAMES } from './common.mjs'
 import { listedCriteria } from './criteria.mjs'
 import { isEpicHeader } from './integration.mjs'
-import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
+import { workItemVocabulary } from './language.mjs'
 import { noSliceProblem, planForm, tddDeclaration } from './slices-plan.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { strictestLevel } from './supervision.mjs'
@@ -23,19 +23,6 @@ export const WORK_ITEM_REVIEW = 'work-item'
 export function sliceProblem(data) {
   const value = String(data.slice ?? '').trim()
   return value === '' || value === WORK_ITEM_REVIEW || /^[1-9]\d*$/.test(value) ? null : { key: 'slice', value }
-}
-
-// { key, value } of the first header value atelier does not know, which makes the documents of the
-// work item unreadable, else null.
-export function headerProblem(data) {
-  return languageProblem(data) ?? sliceProblem(data)
-}
-
-// What is said of the problem (see headerProblem) of the spec `origin`.
-export function headerProblemMessage(origin, { key, value }) {
-  return key === 'language'
-    ? languageMessage(origin, value)
-    : `${origin} : « slice » vaut ${JSON.stringify(value)} (valeurs admises : numéro de tranche, ${WORK_ITEM_REVIEW}).`
 }
 
 // ---------- Slices ----------

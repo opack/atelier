@@ -74,7 +74,7 @@ describe('atelier sign : trace de relecture de la spec exigée', () => {
   it('exige la trace pour un SPIKE sans TDD et pour un EPIC sans branche d’intégration [FEAT-109 AC-17]', () => {
     for (const [id, body] of [['SPIKE-40', spikeBody], ['EPIC-40', completeBodies.EPIC]]) {
       const without = draftRepository({ id, body })
-      assert.equal(specData(without, id).integration_branch, undefined, `${id} : sans branche d’intégration`)
+      assert.equal(specData(without, id).epic_delivery, undefined, `${id} : sans branche d’intégration`)
       assertSignRefused(without, id, `${id} sans trace`)
       const reviewed = draftRepository({ id, body })
       atelierOk(reviewed, 'record-review', 'spec-critic')

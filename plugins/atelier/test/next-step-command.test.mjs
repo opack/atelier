@@ -26,7 +26,7 @@ const withPlan = (workItem) => ({ ...workItem, files: ['spec.md', 'plan.md'] })
 const signed = (data, files = ['spec.md']) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', slice_tdd: data.tdd, slice_supervision: 'full', ...data }, body: '# x\n' }, files })
 const epic = (data = {}) => ({ id: 'EPIC-5', directory: '/p/docs/work-items/EPIC-5-x', spec: { data: { status: 'signed', type: 'EPIC', ...data }, body: '# x\n' }, files: ['spec.md', 'plan.md'] })
 const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { ...signedTec.spec.data, type: 'SPIKE' } } }
-const integrated = { integration_branch: 'yes' }
+const integrated = { epic_delivery: 'whole', branch: 'epic/EPIC-5-x' }
 const closedChildren = [{ id: 'FEAT-6', closed: true, status: 'done' }]
 
 // [label, arguments of nextStep, expected command]: one case per branch of the logic of nextStep.

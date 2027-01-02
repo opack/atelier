@@ -3,7 +3,6 @@ id: REF-36
 type: REF
 title: Supprimer la façade lib/core.mjs
 status: done
-tdd: no              # suppression de code mort : la suite existante est la preuve
 rel_parent: EPIC-17
 rel_origin: REF-29
 created_at: 2026-11-26
@@ -72,3 +71,4 @@ Laissé en l'état : les mentions de `core.mjs` dans les documents des chantiers
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

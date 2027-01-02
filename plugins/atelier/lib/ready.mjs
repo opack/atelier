@@ -34,6 +34,27 @@ function causeOf(dependency, projected, shown, currentBranch) {
   return { cause: 'not-done', dependency, status: shownStatus }
 }
 
+// The index projected on each ref asked for (see projectIndex), each projection built once.
+export function projectionsOf(index, currentBranch) {
+  const projections = new Map()
+  return (ref) => {
+    if (!projections.has(ref)) {
+      projections.set(ref, projectIndex(index, { ref, currentBranch }))
+    }
+    return projections.get(ref)
+  }
+}
+
+// Whether a work item ({ id, parent, header }) is `done` in the branch where it is delivered, a ref given by
+// `deliveryRefOf` and read through `projectedOn` (see projectionsOf); null when that ref is (the branch is
+// unknown or gone): neither delivered nor awaited.
+export function deliveryJudge(projectedOn, deliveryRefOf) {
+  return (workItem) => {
+    const ref = deliveryRefOf(workItem)
+    return ref === null ? null : statusHere(projectedOn(ref).get(workItem.id)) === 'done'
+  }
+}
+
 // Valid `wipLimit` (positive integer) or null; a declared invalid value adds an `invalid-wip-limit` warning.
 function validWipLimit(value, warnings) {
   if (value === undefined) {
@@ -100,8 +121,8 @@ function hasStarted(version, step, parents) {
   return step !== 'plan'
 }
 
-// { state, causes } of a work item. `delivered`: done in the reference branch, which prevails on the
-// shown version. `causesOf()` gives the blocking causes, or null when the base is unknown; it is asked
+// { state, causes } of a work item. `delivered`: done in the branch where it is delivered, which prevails
+// on the shown version. `causesOf()` gives the blocking causes, or null when the base is unknown; it is asked
 // only for a draft and for a signed work item not started.
 function stateOf({ status, step, delivered, started, causesOf }) {
   if (delivered) {
@@ -129,30 +150,25 @@ function stateOf({ status, step, delivered, started, causesOf }) {
 // { states, report }. `states`: Map id → { state, causes }, EPIC included. `report`: { ready, blocked,
 // drafts, wip, warnings }, EPIC excluded (a warning may still name one).
 // - `index`: index of the known work items (buildWorkItemIndex) and `currentBranch`;
-// - `baseOf({ id, parent })` (parent: the one that fixes the base, or null): { ref } (a branch of
-//   the index, or `currentBranch` for its committed version), { unavailable: { branch, reason } },
-//   or null when the base is unknown (a signed candidate is then `signed`, neither ready nor blocked,
-//   a draft has no cause);
-// - `referenceBranch`: the branch of a project (a ref as for `baseOf`) where a `done` work item is
-//   delivered, whatever its shown version says; null when unknown, and for a companion;
+// - `baseOf({ id, parent, header })` (parent: the one that fixes the base, or null; header: that of
+//   the shown version): { ref } (a branch of the index, or `currentBranch` for its committed version),
+//   { unavailable: { branch, reason } }, or null when the base is unknown (a signed candidate is then
+//   `signed`, neither ready nor blocked, a draft has no cause);
+// - `deliveryRefOf({ id, parent, header })`: the branch (a ref as for `baseOf`) where a `done` work item is
+//   delivered, whatever its shown version says; null when unknown or gone. Without it, `referenceBranch` for
+//   all: that of a project, null when unknown and for a companion;
 // - `config`: the raw `wipLimit` and `epicPriority` of the project (validated here, an invalid value is
 //   ignored and gives a warning);
 // - `warnings`: those already collected by the caller, completed and passed on to the report.
-export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = null, config = {}, warnings = [] }) {
+export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = null, deliveryRefOf = () => referenceBranch, config = {}, warnings = [] }) {
   const shown = shownVersions(index, currentBranch)
   const byId = new Map(shown.map((version) => [version.id, version]))
   const wipLimit = validWipLimit(config.wipLimit, warnings)
   const epicRanks = epicPriorityRanks(config.epicPriority, byId, warnings)
   const steps = workItemSteps(shown)
 
-  const projections = new Map()
-  const projectedOn = (ref) => {
-    if (!projections.has(ref)) {
-      projections.set(ref, projectIndex(index, { ref, currentBranch }))
-    }
-    return projections.get(ref)
-  }
-  const delivered = (id) => referenceBranch !== null && statusHere(projectedOn(referenceBranch).get(id)) === 'done'
+  const projectedOn = projectionsOf(index, currentBranch)
+  const isDeliveredThere = deliveryJudge(projectedOn, deliveryRefOf)
   const causesOn = (id, base) => base.unavailable
     ? [{ cause: 'base-unavailable', branch: base.unavailable.branch, reason: base.unavailable.reason }]
     : knownLinks(index, id, 'dependsOn').map((dependency) => causeOf(dependency, projectedOn(base.ref), byId, currentBranch)).filter(Boolean)
@@ -168,12 +184,13 @@ export function readyAnalysis(index, { currentBranch, baseOf, referenceBranch = 
     const { id, type, title, status, parent: own } = listEntry(version)
     const { step } = steps.get(id)
 
+    const workItem = { id, parent: parentsOf(index, id, own)[0] ?? null, header: version.data }
     const causesOf = () => {
-      const base = baseOf({ id, parent: parentsOf(index, id, own)[0] ?? null })
+      const base = baseOf(workItem)
       return base ? causesOn(id, base) : null
     }
     const started = hasStarted(version, step, idsNamedAsParent)
-    const { state, causes } = stateOf({ status, step, delivered: delivered(id), started, causesOf })
+    const { state, causes } = stateOf({ status, step, delivered: isDeliveredThere(workItem) === true, started, causesOf })
     states.set(id, { state, causes })
 
     if (type === 'EPIC') {
@@ -281,21 +298,26 @@ function sectionsLines(sections, remotes) {
 // Text of the report: the work in progress (when a limit is declared), then the ready work items,
 // the blocked ones and the drafts; an empty section takes one line, no work item not started takes one line.
 // `remotes`: remote read for each integration branch (branch → remote), for the action of a diverged one.
-export function formatReady({ ready, blocked, drafts, wip, warnings = [] }, remotes = {}) {
+// `baseUnavailable`: a work item was not judged for want of its base, which the report does not say.
+export function formatReady({ ready, blocked, drafts, wip, warnings = [] }, remotes = {}, baseUnavailable = false) {
   const sections = []
   const line = wipLine(wip)
   if (line) {
     sections.push([line])
   }
   if (!ready.length && !blocked.length && !drafts.length) {
-    // Without a reference branch nothing was judged: do not claim there is nothing to judge.
-    const unjudged = warnings.some((warning) => warning.code === 'no-reference-branch')
-    sections.push([unjudged ? 'Aucun chantier jugé : branche de référence introuvable.' : 'Aucun chantier non commencé.'])
+    // Without a base nothing was judged: do not claim there is nothing to judge.
+    const nothingListed = baseUnavailable ? 'Aucun chantier jugé : base indisponible.' : 'Aucun chantier non commencé.'
+    const noReference = warnings.some((warning) => warning.code === 'no-reference-branch')
+    sections.push([noReference ? 'Aucun chantier jugé : branche de référence introuvable.' : nothingListed])
   } else {
     const [readyLines, blockedLines, draftLines] = sectionsLines([ready, blocked, drafts], remotes)
     sections.push(ready.length ? ['Prêts', ...readyLines] : ['Prêts : aucun'])
     sections.push(blocked.length ? ['Bloqués', ...blockedLines] : ['Bloqués : aucun'])
     sections.push(drafts.length ? ['Brouillons', ...draftLines] : ['Brouillons : aucun'])
+    if (baseUnavailable) {
+      sections.push(['Des chantiers ne sont pas jugés : base indisponible.'])
+    }
   }
   return sections.map((lines) => lines.join('\n')).join('\n\n')
 }

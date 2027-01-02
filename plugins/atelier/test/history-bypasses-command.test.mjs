@@ -206,6 +206,19 @@ describe('bypasses attached by the branch that contains their commit', () => {
     })
   })
 
+  it('branchBase déclarée : un débrayage que contient cette branche reste sans chantier, même si la branche par défaut de git ne le contient pas', () => {
+    const directory = historyRepository({ branchBase: 'dev' })
+    git(directory, 'switch', '-q', '-c', 'dev')
+    bypassAt(directory, 'sur dev', 20)
+    startBranch(directory, 'FEAT-1', 'dev')
+    bypassAt(directory, 'sur la branche du chantier', 10)
+    const { history } = historyOf(directory)
+    assert.deepEqual(placesOf(history), {
+      'sur dev': [UNATTACHED],
+      'sur la branche du chantier': ['FEAT-1'],
+    })
+  })
+
   it('branche du chantier en retard en local : un débrayage que seule la branche distante du même nom contient est rattaché au chantier [FEAT-90 AC-11]', () => {
     const directory = historyRepository()
     startBranch(directory, 'FEAT-1')

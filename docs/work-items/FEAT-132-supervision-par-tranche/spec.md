@@ -3,8 +3,6 @@ id: FEAT-132
 type: FEAT
 title: Supervision par tranche
 status: abandoned
-tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-132-supervision-par-tranche
 created_at: 2026-12-23
 signed_by: Opack
@@ -122,3 +120,5 @@ Dépôts git de fixture : chantier à trois tranches (`full` par défaut, une tr
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+
+- 2027-01-02 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,14 +3,12 @@ id: TEC-83
 type: TEC
 title: CLI dans le processus des tests
 status: done
-tdd: yes                # yes | no : décision humaine, obligatoire avant signature
 branch: tec/TEC-83-cli-processus-tests
 created_at: 2026-12-06
 signed_by: Opack
 signed_at: 2026-12-09
 rel_parent: EPIC-55
 rel_depends_on: TEC-75, TEC-76, TEC-80
-supervision: full
 slice_tdd: 
 tests_commit: 56f346a
 slice: work-item
@@ -74,3 +72,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-10 : AC-3 : le plafond de 400 `node` vaut pour les fichiers de test présents au commit de base (`fa25470`), les fichiers ajoutés depuis sont comptés à part au bilan. Pourquoi : à la tranche 3, la suite compte 421 `node`, dont 328 pour les fichiers de la base ; les 80 de plus viennent de tests fusionnés dans `main` après la référence (67 pour les sondes de bout en bout de `checks-reduced`, FEAT-98), les 12 autres des tests du harnais ; choix de Didier.
 - 2026-12-10 : tests rouverts (gel quitté : 0d5f0df290162817e06e59aa77b6249841326f80) : revue 1 du chantier : RB1 (commit racine de la branche orpheline de new-tests-command identique à celui du dépôt modèle, CI instable) et RD16 (en-tête de checks-reduced.test.mjs), accord Didier
 - 2026-12-10 : tests regelés : 56f346a
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

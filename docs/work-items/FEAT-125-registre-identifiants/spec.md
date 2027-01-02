@@ -3,8 +3,6 @@ id: FEAT-125
 type: FEAT
 title: Réserver identifiants et numéros d'ADR par une branche registre
 status: done
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-125-registre-identifiants
 created_at: 2026-12-17
 signed_by: Opack
@@ -261,3 +259,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-23 : rattrapage : un numéro en attente n'est rattrapé que s'il est réservé au registre pour le même identifiant et le même titre ; même identifiant sous un autre titre, chantier ou ADR : collision signalée (code 5) ; limite : un `--check` hors ligne sous un titre modifié depuis la réservation donne une collision, à retirer par `--drop`. Pourquoi : comparé au seul identifiant, deux clones qui prennent le même FEAT-131 (l'un hors ligne, l'autre en ligne) ne voyaient aucune collision, et l'AC-25 (collision d'ADR) était impossible ; constat à l'implémentation de la tranche 5, choix d'Opack (decisions.md) ; AC-20 précisé (même titre), AC-27 ajouté
 - 2026-12-23 : tests rouverts (gel quitté : b1d1de3) : Amendement du rattrapage (choix d’Opack) : les deux tests AC-20 « sous un autre titre : rattrapé » (registry-catch-up-plan.test.mjs:71, registry-catch-up.test.mjs:234) deviennent des collisions ; tests de l’AC-27 (même identifiant sous un autre titre : collision, chantier et ADR)
 - 2026-12-23 : tests regelés : ecb6460
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

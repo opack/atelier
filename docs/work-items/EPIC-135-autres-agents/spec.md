@@ -4,7 +4,7 @@ type: EPIC
 title: Atelier avec d'autres agents que Claude Code
 status: signed
 branch: claude/hopeful-albattani-vgsrw3
-integration_branch:  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
+epic_delivery: by_lot
 created_at: 2026-12-23
 signed_by: Opack
 signed_at: 2026-12-23
@@ -129,4 +129,5 @@ Le SPIKE répond aussi à ces questions, sans qu'elles arrêtent l'agent :
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-30 : `integration_branch` devient `epic_delivery: by_lot`, à sens égal. Pourquoi : rupture de format de FEAT-152 (ADR 0080) ; la livraison lot par lot ne change pas.
 - 2026-12-31 : clé `tdd` retirée de l'en-tête, parce que la spec ne porte plus aucun réglage de conduite (FEAT-147, ADR 0071).

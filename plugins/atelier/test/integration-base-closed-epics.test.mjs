@@ -14,7 +14,7 @@ function commitAll(directory, subject) {
 // On its own branch from main: the EPIC `id` with an integration branch, at `status`.
 function epicOnBranch(directory, id, status) {
   git(directory, 'switch', '-q', '-c', `epic/${id}-x`, 'main')
-  writeWorkItem(directory, { id, status, relations: { integration_branch: 'yes' } })
+  writeWorkItem(directory, { id, status, relations: { epic_delivery: 'whole' } })
   commitAll(directory, `docs(work-items): [${id}] spec`)
 }
 

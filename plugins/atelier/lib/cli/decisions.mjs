@@ -15,7 +15,7 @@ import { reviewCodeFiles } from '../review.mjs'
 import { supervisionInForce } from '../supervision.mjs'
 import { catFileBatch, committedFileText, findProjectRoot, git, gitObjectExists, requireConfig, workItemFilePath } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { baseRefOf, namedBaseOf, workItemBaseRefs } from './integration.mjs'
 import { requireReadablePlan, requireWorkItemVocabulary } from './language.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { testChangesBetween } from './tdd.mjs'
@@ -80,12 +80,12 @@ function lostAfterProofs(projectRoot, proofs, comparisons) {
 // The slices without TDD that changed code, as { number, unknown, comparison }: unknown when a bound
 // is not an ancestor of HEAD (`history`), so that what the slice changed cannot be read; else
 // `comparison`, what its test files lost (see comparisonBetween). See slicesWithoutTdd.
-function slicesChangingCode(code, integration, slices, history) {
+function slicesChangingCode(code, namedBase, slices, history) {
   const { projectRoot, config, baseRefs } = code
   // From the end of the slice: from HEAD, a later merge of the base branch would move it forward.
   const workItemBase = (end) => {
     try {
-      const ref = baseRefOf(projectRoot, integration)
+      const ref = baseRefOf(projectRoot, namedBase)
       return ref ? git(projectRoot, ['merge-base', ref, end]) : null
     } catch {
       return null
@@ -161,10 +161,10 @@ export function commandDecisions(options) {
   const rank = historyOf(root)
   const headers = specHeaders(root, pathOf(FIXED_NAMES.spec), specText)
   const codeHistory = companion ? historyOf(projectRoot) : rank
-  const integration = integrationBranchOf(projectRoot, config, workItem)
-  const code = { projectRoot, config, baseRefs: integrationRefsOf(integration) }
+  const namedBase = namedBaseOf(projectRoot, config, workItem)
+  const code = { projectRoot, config, baseRefs: workItemBaseRefs(projectRoot, namedBase) }
   const { reopenings, review } = frozenTestChanges(code, specText, headers, codeHistory, vocabulary)
-  const sliceChanges = slicesChangingCode(code, integration, slicesWithoutTdd(headers), codeHistory)
+  const sliceChanges = slicesChangingCode(code, namedBase, slicesWithoutTdd(headers), codeHistory)
   const proofs = oneOffProofs(workItem.plan, vocabulary)
   const comparisons = [...reopenings, ...sliceChanges].map(({ comparison }) => comparison).concat(review).filter(Boolean)
   const lostIn = lostAfterProofs(projectRoot, proofs.proofs, comparisons)

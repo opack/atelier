@@ -3,7 +3,6 @@ id: FIX-48
 type: FIX
 title: Tranche sans code jugée vide
 status: done
-tdd: yes
 branch: fix/FIX-48-tranche-sans-code-vide
 created_at: 2026-12-01
 source: FEAT-45, tranche 4 (migration des bilans refusée par set-reviewed)
@@ -81,3 +80,4 @@ Aucune donnée à réparer.
 - 2026-12-01 : tests rouverts (gel quitté : a39c17e) : RD1 : import de helpers.mjs placé au milieu du fichier, à remonter en tête
 - 2026-12-01 : tests regelés : c9dc7f9
 - 2026-12-02 : `rel_origin` cite aussi `TEC-37/F1` (suite du bilan de TEC-37 : « tranche vide » d'une tranche qui ne livre que des documents de chantier), pour la fermer à la clôture ; accord Didier.
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

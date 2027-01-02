@@ -14,18 +14,18 @@ La revue se fait par tranche, juste après son implémentation : un diff de la t
 
 | Revue | Moment | Diff relu | Mandat |
 |---|---|---|---|
-| **De tranche** | Après chaque tranche | Depuis le début de la tranche (`slice_base`), depuis la branche par défaut pour la tranche 1 | Ligne à ligne, les huit dimensions ci-dessous |
-| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme (ou par une [preuve ponctuelle](#tests-de-chantier-et-preuves-ponctuelles) retirée et tracée), cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
+| **De tranche** | Après chaque tranche | Depuis le début de la tranche (`slice_base`), depuis la base du chantier pour la tranche 1 | Ligne à ligne, les huit dimensions ci-dessous |
+| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis sa base | Transversal : chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme (ou par une [preuve ponctuelle](#tests-de-chantier-et-preuves-ponctuelles) retirée et tracée), cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
 
 Un chantier à une seule tranche a une seule revue, sur tout le diff, ligne à ligne : il n’y a pas de revue du chantier.
 
 La revue d’une tranche suit le niveau de [supervision](../fondations/supervision) de cette tranche ; la revue du chantier, le plus strict des niveaux du plan, et l’utilisateur la valide toujours. Un `SPIKE` suit le même cycle : sa revue vérifie que le code exploré soutient la réponse donnée, avant qu’il soit [retiré](./cloture#cloture-d-un-spike).
 
-La « branche par défaut » du tableau désigne la **base** du chantier (`baseBranch` dans `atelier status --json`) : pour l’enfant d’un [EPIC à branche d’intégration](../fondations/types#epic-a-branche-d-integration), c’est la branche d’intégration de l’EPIC. Fusionner la branche d’intégration dans un enfant déjà revu ne compte, comme une fusion de la branche par défaut, que par ses résolutions de conflits sur du code.
+La [base du chantier](../fondations/chantier#la-base-d-un-chantier) est celle que donne `atelier base --json` : pour l’enfant d’un [EPIC à branche d’intégration](../fondations/types#epic-a-branche-d-integration), la branche d’intégration de l’EPIC. Fusionner la base dans un chantier déjà revu ne compte que par ses résolutions de conflits sur du code.
 
 ### Revue d’ensemble d’un EPIC à branche d’intégration
 
-Un EPIC sans l’option n’a pas de revue. Un EPIC à branche d’intégration en a une, obligatoire avant sa clôture : la **revue d’ensemble**, sur tout le diff de la branche d’intégration depuis sa base (en général la branche par défaut). Chaque enfant a été revu seul, contre une base qui bougeait ; la revue d’ensemble relit l’assemblage : cohérence entre lots, atteinte des critères globaux, résolutions de conflits des fusions de la branche par défaut. Elle ne refait pas la revue ligne à ligne de chaque enfant. Un point bloquant se corrige par un **enfant correctif** (`FIX` ou `REF` rattaché à l’EPIC) fusionné dans la branche d’intégration, puis une nouvelle revue d’ensemble ; jamais par du code écrit sur la branche de l’EPIC.
+Un EPIC sans l’option n’a pas de revue. Un EPIC à branche d’intégration en a une, obligatoire avant sa clôture : la **revue d’ensemble**, sur tout le diff de la branche d’intégration depuis la base de l’EPIC. Chaque enfant a été revu seul, contre une base qui bougeait ; la revue d’ensemble relit l’assemblage : cohérence entre lots, atteinte des critères globaux, résolutions de conflits des fusions de cette base. Elle ne refait pas la revue ligne à ligne de chaque enfant. Un point bloquant se corrige par un **enfant correctif** (`FIX` ou `REF` rattaché à l’EPIC) fusionné dans la branche d’intégration, puis une nouvelle revue d’ensemble ; jamais par du code écrit sur la branche de l’EPIC.
 
 ## 1. Contrôles
 
@@ -217,7 +217,7 @@ Une **entrée contestée** devient un nouveau point `RD7. Contestation de <réf�
 
 La [clôture](./cloture) vérifie que le code clôturé est celui qui a été relu. La revue devient obsolète, et il faut la refaire, après :
 
-- un commit de code depuis le commit revu, tests compris ; une fusion de la branche par défaut ne compte que par sa résolution, c’est-à-dire ce qui diffère de la fusion automatique sur un fichier de code (conflit résolu, retouche), pas par le code qu’elle apporte de la branche par défaut ([version de git](../reference/limites#la-version-de-git)) ;
+- un commit de code depuis le commit revu, tests compris ; une fusion de la base du chantier ne compte que par sa résolution, c’est-à-dire ce qui diffère de la fusion automatique sur un fichier de code (conflit résolu, retouche), pas par le code qu’elle apporte de cette base ; le code qu’apporte la fusion d’une autre branche, branche par défaut comprise quand elle n’est pas la base, compte comme celui du chantier ([version de git](../reference/limites#la-version-de-git)) ;
 - une modification de `.claude/` : on ne doit pas pouvoir affaiblir les contrôles ou les hooks après la revue ;
 - un amendement de la spec : le code a été relu contre une autre version ;
 - un rebase, qui fait disparaître le commit revu de l’historique. Pour un EPIC à branche d’intégration, un rebase de la branche d’intégration ou un enfant fusionné par squash efface les commits revus des enfants : la clôture de l’EPIC le refuse en nommant l’enfant.

@@ -3,8 +3,6 @@ id: FIX-121
 type: FIX
 title: Titre de session appliqué en session cloud
 status: done
-tdd: yes
-supervision: light
 branch: claude/kind-clarke-mukbzb
 created_at: 2026-12-15
 source: https://github.com/anthropics/claude-code/issues/104473
@@ -87,3 +85,4 @@ Contournement temporaire : son retrait se trace par une suite du bilan liée à 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-16 : AC-7 scindé : l'essai fait avant la fusion (canal de l'agent vers le serveur, renommage dans l'app, reprise de session) reste dans le chantier, noté dans `decisions.md` ; l'enchaînement complet avec le plugin publié (premier prompt, changement d'étape, `/rename` gardé) devient une suite du bilan, faisable seulement après la fusion, le plugin actif sur ce dépôt étant celui de `main` (ADR 0008) ; RB1 de la revue 1. `site/reference/configuration.md` entre dans le périmètre : son renvoi aux limites cite aussi la session cloud ; RD3 de la revue 1.
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

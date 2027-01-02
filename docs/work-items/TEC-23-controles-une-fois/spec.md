@@ -3,7 +3,6 @@ id: TEC-23
 type: TEC
 title: Lancer les contrôles une seule fois par état du code
 status: done
-tdd: yes
 created_at: 2026-11-23
 source: diagnostic de lenteur des scripts atelier (fil « Accélérer les contrôles d'atelier », 2026-11-23)
 signed_by: Opack
@@ -74,3 +73,4 @@ Revert de la PR. Supprimer `.atelier/gate.json` vide le cache sans autre effet q
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

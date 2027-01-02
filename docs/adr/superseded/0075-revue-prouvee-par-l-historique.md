@@ -3,6 +3,7 @@
 - Date : 2026-12-27
 - Chantiers d'origine : TEC-3, FIX-28, FEAT-21, FIX-54, FEAT-114, FEAT-147
 - Remplace : 0045
+- Remplacée par : 0086
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
 - Remplace : NNNN (numéro d'un ADR, jamais une règle sans ADR : celle-ci se cite dans le Contexte) -->

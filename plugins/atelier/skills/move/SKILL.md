@@ -47,7 +47,7 @@ atelier commit-docs <ID> 'move branch' "<spec.path>" "<decisions.path>"
 **En compagnon** : c'est la première étape après le §2, avant le §3 ; `atelier commit-docs` (§3) commite et pousse ensuite le compagnon. Hors compagnon, l'ordre est celui des §3 puis §4. La branche du projet se pousse toujours selon ce qui suit.
 
 Lance `atelier remote --json` (sans `2>&1`) et lis `project.push`, sauf si l'utilisateur refuse de pousser. Avant de pousser, suis la règle « Push restreint » de `/atelier:new` (§7) ; en cas de refus, ne pousse pas et, hors compagnon, préviens que le commit, local seulement, disparaît avec le conteneur. En compagnon, l'autorisation de la section Process ne vaut pas, et l'avertissement d'un refus est celui du §3 (la branche du projet n'est pas publiée, dit avant le commit du compagnon). Cas :
-1. `reason` vaut `default-branch` : ne devrait pas arriver (`move` refuse la branche par défaut) ; ne pousse pas et dis-le.
+1. `reason` vaut `protected-branch` : ne devrait pas arriver (`move` refuse une branche protégée) ; ne pousse pas et dis-le.
 2. `args` est une liste : lance `git` avec ces arguments, tels quels (la CLI a choisi le remote et la forme du push).
 3. `args` est `null` : ne pousse pas ; selon `reason` : `no-remote` (rien à pousser, ne dis rien), `detached` (dis-le), `remote-unchosen` ou `default-branch-unknown` (relaie `message`).
 

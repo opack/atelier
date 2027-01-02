@@ -3,7 +3,6 @@ id: FEAT-53
 type: FEAT
 title: Détecter les ADR au fil du chantier
 status: done
-tdd: yes
 branch: feat/FEAT-53-detecter-adr
 created_at: 2026-12-02
 signed_by: Opack
@@ -145,3 +144,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-06 : tests rouverts (gel quitté : ad06d61) : OB1 et OD40 du contrôle de surapprentissage de la tranche 10 : seconde retouche d'ADR du compagnon, chemins de adr list, remplacement en compagnon, ADR proposé déjà commité
 - 2026-12-06 : tests regelés : 6e78702
 - 2026-12-08 : AC-16 ne vise plus `README.md`, et `rel_origin` reçoit FIX-54/F4 : la fusion cd39d3a a gardé le README réduit de main (TEC-56), qui renvoie au site sans table des commandes ni arborescence, et a fait la suite FIX-54/F4 (`adrDir` dans `spikeDeliveryOf` et `close-spike.test.mjs`) (RD64, RD65 de la revue 1 du chantier).
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

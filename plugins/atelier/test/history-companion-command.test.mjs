@@ -175,6 +175,33 @@ describe('bypasses of a project followed by a companion', () => {
     assert.deepEqual(history.unattachedBypasses.map(({ commit }) => commit.subject), ['sur develop'])
   })
 
+  it('branchBase déclarée : un débrayage que contient cette branche du projet reste sans chantier, même si la branche par défaut de git ne le contient pas [FEAT-152 AC-4]', () => {
+    const world = companionWorld({ branchBase: 'dev' })
+    const { project, companion } = world
+    nameLoginBranch(companion)
+    git(project, 'switch', '-q', '-c', 'dev')
+    bypassAt(project, 'sur dev', 20)
+    git(project, 'update-ref', 'refs/remotes/origin/dev', 'HEAD')
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    // The local dev of the project is left behind origin/dev.
+    git(project, 'branch', '-f', 'dev', 'main')
+    bypassAt(project, 'sur la branche du chantier', 10)
+    const history = historyIn(world)
+    assert.deepEqual((workItemOf(history, 'FEAT-1')?.bypasses ?? []).map(({ commit }) => commit.subject), ['sur la branche du chantier'])
+    assert.deepEqual(history.unattachedBypasses.map(({ commit }) => commit.subject), ['sur dev'])
+  })
+
+  it('branchBase introuvable : aucun débrayage rattaché par la branche, la branche par défaut de git ne la remplace pas [FEAT-152 AC-3, AC-4]', () => {
+    const world = companionWorld({ branchBase: 'develop' })
+    const { project, companion } = world
+    nameLoginBranch(companion)
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    bypassAt(project, 'sur la branche du chantier', 10)
+    const history = historyIn(world)
+    assert.equal(workItemOf(history, 'FEAT-1'), undefined)
+    assert.deepEqual(history.unattachedBypasses.map(({ commit }) => commit.subject), ['sur la branche du chantier'])
+  })
+
   it('branche par défaut du projet inconnue : aucun débrayage rattaché par la branche, les clôtures restent montrées [FEAT-90 AC-15]', () => {
     const world = companionWorld()
     const { project, companion } = world

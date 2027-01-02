@@ -4,7 +4,7 @@
 import { adrCloseProblems } from './adr.mjs'
 import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { nonCodePaths } from './common-code-paths.mjs'
-import { workItemBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
+import { hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
 import { parseRelations, relationCloseProblems } from './relations.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { workItemVocabulary } from './language.mjs'
@@ -137,9 +137,10 @@ function sliceCloseProblems(workItem) {
 // (working copy) must all be treated, a point postponed to a slice included.
 // `spikeDelivery` = { delivery, paths } (see spikeDeliveryProblems), only for a SPIKE.
 // `childReviews` (see childReviewProblems) only for an EPIC with an integration branch;
-// `defaultBranch` is the name of the default branch, or null when unknown.
+// `base` (see workItemBase) is that of the work item and `epicBranchOf` reads the branch of an EPIC (see
+// there), both used with `index`; `defaultBranch` is the name of the default branch, or null when unknown.
 // `adrFacts` (see adrCloseProblems) adds the problems of the ADRs, for any type of work item; null skips them.
-export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommittedError, reviewUncommitted = false, checksFailure, index = null, childReviews = [], defaultBranch = null, spikeDelivery = null, adrFacts = null }) {
+export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommittedError, reviewUncommitted = false, checksFailure, index = null, childReviews = [], base = {}, epicBranchOf, defaultBranch = null, spikeDelivery = null, adrFacts = null }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return [`La spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée (statut : ${specStatus(workItem?.spec)}).`]
   }
@@ -157,10 +158,9 @@ export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommit
   if (index) {
     const data = workItem.spec.data
     const relations = parseRelations(data)
-    const base = workItemBase(index, relations.parent[0] ?? null, null)
     problems.push(...relationCloseProblems(workItem.id, data, index, {
-      branch: base.epic ? base.branch : null,
-      deliveries: integrationDeliveries(index, relations.dependsOn, defaultBranch),
+      base,
+      deliveries: integrationDeliveries(index, relations.dependsOn, base.declared ? base.branch : defaultBranch, epicBranchOf),
       ownBranch: hasIntegrationBranch(data),
     }))
   }

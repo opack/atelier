@@ -1,4 +1,4 @@
-// The official branch of a work item in a companion (ADR 0016, ADR 0050): the `branch:` of its only version, the
+// The official branch of a work item in a companion (ADR 0016, ADR 0084): the `branch:` of its only version, the
 // one of the companion's current tree. The branches live in the project's repository, the facts of git come in as
 // data (see lib/cli/pointer-official.mjs). Pure functions; imports no other module of the domain but the rule.
 

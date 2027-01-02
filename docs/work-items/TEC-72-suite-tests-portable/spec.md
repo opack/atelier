@@ -3,7 +3,6 @@ id: TEC-72
 type: TEC
 title: Suite de tests portable
 status: done
-tdd: yes
 branch: tec/TEC-72-suite-tests-portable
 created_at: 2026-12-06
 signed_by: Opack
@@ -107,3 +106,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-06 : retrait de `init.templateDir` vide du fichier de configuration des tests (§3), parce que la configuration globale et système neutralisée et `GIT_TEMPLATE_DIR` supprimé suffisent, et que ce réglage ferait disparaître `.git/info/exclude` sous deux utilitaires de test (décision du plan, `decisions.md`) ; l'ADR 0002 retiré du § Node 22 et de l'AC-6, parce que la règle des ADR sur `main` interdit de modifier un ADR et qu'un ADR de remplacement est disproportionné pour une ligne de coût : 0002 garde sa mention de Node 20, historique.
 - 2026-12-06 : tests rouverts (gel quitté : 1b43b93) : OD3 : les tests ne vérifient que 3 des variables GIT_* à retirer et pas la conservation de GIT_TRACE* et GIT_EXEC_PATH ; le défaut OD1 est passé
 - 2026-12-06 : tests regelés : fc2de5d
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

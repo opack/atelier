@@ -3,8 +3,6 @@ id: FEAT-81
 type: FEAT
 title: Règle des tests de chantier
 status: done
-tdd: no
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-81-regle-tests-chantier
 created_at: 2026-12-06
 signed_by: Opack
@@ -113,3 +111,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2027-01-01 : `tdd: no` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -3,8 +3,6 @@ id: FEAT-126
 type: FEAT
 title: L'autopilot ne réclame un ADR proposé qu'avant la clôture
 status: done
-tdd: yes
-supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/beautiful-wozniak-chr0ox
 created_at: 2026-12-22
 signed_by: Opack
@@ -99,3 +97,4 @@ Utilitaires existants : `facts()` et `adrRepository` (`autopilot.test.mjs`, `hel
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

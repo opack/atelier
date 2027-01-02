@@ -3,7 +3,6 @@ id: FEAT-47
 type: FEAT
 title: Conventions de branche et de commit déclarées
 status: done
-tdd: yes
 branch: feat/FEAT-47-conventions-branche-commit
 created_at: 2026-12-01
 signed_by: Opack
@@ -142,3 +141,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests rouverts (gel quitté : dd45fb5) : OD14 et OD17 du contrôle de surapprentissage de la tranche 4 : formulations du cas null dans VOCABULARY (clé process du test REF-34), titre de PR rendu et ligne de branche sans « convention recommandée » (OD13)
 - 2026-12-02 : tests regelés : c340e7b
 - 2026-12-02 : `check-commits` ne signale pas un commit qui ferme une suite d'un autre chantier (`docs(work-items): [FIX-22] close FIX-22/F1`, FEAT-45), et AC-18 le vérifie, pour que `/atelier:review` et `/atelier:close`, qui s'appuient désormais sur `check-commits`, gardent la dispense que FEAT-45 a écrite dans leurs consignes (décision de la tranche 2).
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

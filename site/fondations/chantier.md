@@ -70,6 +70,29 @@ Le type de chantier est indépendant du préfixe de commit : un chantier `TEC` p
 
 Pour parcourir les chantiers du projet sans fouiller `docs/work-items/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant. Pour une vue d’ensemble (tous les chantiers, prêts et bloqués, suites ouvertes des bilans, incohérences, historique des 90 derniers jours par défaut, graphe des relations), `/atelier:overview` écrit une page locale et l’ouvre dans le navigateur.
 
+## La base d’un chantier
+
+La **base** d’un chantier est la branche dont il part, contre laquelle il est revu, que vise sa PR et où sa livraison est jugée. Sans réglage, c’est la [branche par défaut](../reference/limites#le-remote-et-la-branche-par-defaut) de git. Trois réglages facultatifs la changent :
+
+| Réglage | Lieu | Valeur | Rôle |
+|---|---|---|---|
+| `branchBase` | `.claude/atelier.json` | nom de branche, sans remote | base du projet |
+| `branch_base` | en-tête de spec, tout type | nom de branche, sans remote | base de ce chantier, quand elle diffère |
+| `epic_delivery` | en-tête de spec, `EPIC` seulement | `whole` ou `by_lot` (vide : `by_lot`) | façon de livrer l’EPIC ; avec `whole`, sa branche est la [base de ses enfants](./types#epic-a-branche-d-integration) |
+
+Un chantier qui ne déclare rien prend la base que fixe son EPIC ancêtre le plus proche, à défaut celle du projet. La référence donne [l’ordre exact](../reference/configuration#branche-de-base), les [branches protégées](../reference/configuration#branches-protegees) et les cas de [base indisponible](../reference/configuration#base-indisponible). La commande `atelier base --json` donne la base d’un chantier : les skills la lisent là. Une base déclarée et introuvable n’est jamais remplacée par une autre.
+
+`/atelier:new` ne pose pas de question sur la base : l’utilisateur la demande quand elle diffère (« à partir de release/1.x »), et la spec porte alors `branch_base`.
+
+Une base déclarée est une **branche protégée**, comme la branche par défaut : atelier n’y rattache aucun nouveau chantier et n’y pousse pas.
+
+### Usages
+
+- **Projet qui travaille sur `dev`** : déclarer `"branchBase": "dev"`. Sans cette clé, un clone sans `<remote>/HEAD`, comme un clone cloud, prend `main`. Pour un chantier ouvert sur `dev` avant la déclaration, voir les [limites](../reference/limites#la-branche-de-base).
+- **Correctif urgent depuis `main`** (hotfix) : demander cette base à l’ouverture (`/atelier:new FIX … à partir de main`). La branche part de `main`, la spec porte `branch_base: main` et la PR vise `main`. Le report vers `dev` se fait hors d’atelier ; l’historique et les suites du correctif n’apparaissent dans la vue d’ensemble qu’après ce report.
+- **Une branche par version** (`release/1.x`) : chaque correctif déclare `branch_base: release/1.x`, et sa revue ne porte que sur son propre travail. Pour une série, un `EPIC` livré lot par lot qui déclare `branch_base` la donne à ses enfants. Reporter aussi `branchBase` dans la configuration de la branche de version : sans cette clé, les listes lancées depuis elle sont faussées ([Garanties et limites](../reference/limites#la-branche-de-base)). atelier ne suit pas le report d’un correctif d’une version à l’autre.
+- **Branches d’environnement** (`staging`, `preprod`) : elles relèvent du déploiement. Elles ne sont ni `branchBase` ni `branch_base`, et atelier ne suit pas les promotions.
+
 ## Le chantier actif
 
 Le chantier actif est celui que l’utilisateur a rattaché à la branche avec `/atelier:use <ID>` (ou que `/atelier:new` y a rattaché). Chaque chantier a une **branche officielle** : celle que déclare sa version officielle (le `branch:` de sa spec sur cette branche). atelier ne lit ni le nom de la branche ni les commits pour le trouver : la convention de branche, quelle qu’elle soit, est sans effet sur la reconnaissance du chantier.
@@ -77,7 +100,7 @@ Le chantier actif est celui que l’utilisateur a rattaché à la branche avec `
 `atelier use` écrit à deux endroits :
 
 - le **pointeur** `.atelier/pointer.json`, qui associe la branche à l’identifiant. Il est propre à la copie de travail et jamais versionné : chaque clone, chaque worktree a le sien ;
-- le champ `branch:` de l’en-tête de la spec, versionné, qui dit sur quelle branche le chantier se mène. `atelier use` ne le remplit que s’il est vide (chantier neuf) et demande alors de commiter la spec ; `/atelier:use` s’en charge (description `use branch`) et pousse, sauf sur la branche par défaut où le commit reste local.
+- le champ `branch:` de l’en-tête de la spec, versionné, qui dit sur quelle branche le chantier se mène. `atelier use` ne le remplit que s’il est vide (chantier neuf) et demande alors de commiter la spec ; `/atelier:use` s’en charge (description `use branch`) et pousse, sauf sur une branche protégée, où le commit reste local.
 
 `/atelier:use <ID>` sur un chantier dont `branch:` est rempli bascule sur sa branche officielle (`git switch` ; si la branche locale est en retard sur son remote, un avertissement le dit, sans mise à jour) au lieu de réécrire `branch:`. Il refuse quand la branche officielle est introuvable, ambiguë, ou que la branche locale et sa distante ont divergé (les fusionner d’abord), ou quand l’arbre n’est pas propre. `/atelier:use <ID> --here` mène le chantier sur la branche courante sans changer `branch:` : un fork, utile par exemple dans une session cloud dont la branche `claude/…` est imposée. S’il ne contient pas la version officielle mais en est un ancêtre, `HEAD` est d’abord mis à niveau (`merge --ff-only`). Le fork ne vit que dans le pointeur de cette copie de travail ; `atelier status` et le bandeau le signalent (`--json` : `workItem.fork`). Pour changer la branche officielle (décision d’équipe, par exemple un renommage ou une branche disparue), `/atelier:move <ID> [branche]` est la seule commande : elle demande la raison, la consigne dans `decisions.md`, commite la spec et `decisions.md`, puis pousse.
 
@@ -96,7 +119,7 @@ Un chantier sans `branch:` n’est reconnu par aucune branche. Au démarrage d�
 
 Le code est bloqué :
 
-- sur une branche sans chantier actif (`main` tant qu’aucun chantier n’y est rattaché, HEAD détachée, toute branche sans chantier rattaché) ; ne pas travailler directement sur la branche principale reste une convention recommandée, pas une règle d’atelier ;
+- sur une branche sans chantier actif (`main` tant qu’aucun chantier n’y est rattaché, HEAD détachée, toute branche sans chantier rattaché) ; atelier ne rattache aucun nouveau chantier à une [branche protégée](#la-base-d-un-chantier) ;
 - tant que la spec est en brouillon ;
 - tant que le plan n’est pas accepté par `atelier check-plan` ;
 - une fois le chantier clos (`done` ou `abandoned`) : une nouvelle modification, c’est un nouveau chantier.
@@ -145,7 +168,7 @@ rel_depends_on: FEAT-41, TEC-42
 - **Rattachement après coup** : ajouter `rel_parent` à une spec signée passe par un amendement. Un chantier déjà clos ne se rattache pas : l’EPIC le cite dans son contexte.
 - **Lot de l’EPIC** : un enfant d’un EPIC planifié est inscrit dans la colonne « Chantier » du plan de l’EPIC ; atelier avertit, sans bloquer, quand il ne l’est pas (voir [EPIC : ensemble de chantiers](./types#epic-ensemble-de-chantiers)).
 - `atelier status` affiche les relations du chantier courant et, pour un EPIC, ses enfants calculés.
-- **Base d’un chantier** : la branche dont il part et contre laquelle il est revu. C’est la branche par défaut, sauf pour l’enfant d’un [EPIC à branche d’intégration](./types#epic-a-branche-d-integration) : sa base est la branche d’intégration de l’EPIC ancêtre le plus proche qui déclare `integration_branch: yes`. `atelier status --json` l’expose (`baseBranch`, et l’EPIC qui l’impose dans `baseEpic`).
+- `rel_parent` compte aussi pour la [base du chantier](#la-base-d-un-chantier).
 
 Supprimer le plugin ne fait rien perdre : tout est lisible dans git.
 

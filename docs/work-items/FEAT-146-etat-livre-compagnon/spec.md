@@ -3,8 +3,6 @@ id: FEAT-146
 type: FEAT
 title: État « Livré » d'un chantier en mode compagnon
 status: done
-tdd: yes
-supervision: light      # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-146-etat-livre-compagnon
 created_at: 2026-12-25
 signed_by: Opack
@@ -150,3 +148,4 @@ Dépôts git temporaires avec un remote local, fusionnés par commit de fusion, 
 - 2026-12-31 : tests regelés : 095002f
 - 2026-12-31 : tests rouverts (gel quitté : 095002f) : RD11 (accord de l’utilisateur) : « enfants tous abandonnés : à abandonner » au lieu de « enfants clos, aucun livré : à abandonner »
 - 2026-12-31 : tests regelés : 9861631
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

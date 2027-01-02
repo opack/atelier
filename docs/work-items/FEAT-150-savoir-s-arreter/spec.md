@@ -3,8 +3,6 @@ id: FEAT-150
 type: FEAT
 title: Savoir s'arrêter : relectures bornées et objectifs en ratio
 status: done
-tdd: no
-supervision: minimal # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-150-savoir-s-arreter
 created_at: 2026-12-28
 signed_by: Opack
@@ -103,3 +101,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). Un point de relecture s'y cite en une ligne qui se comprend seule : « SDn accepté : le seuil avertit sans bloquer ». -->
+- 2027-01-01 : `tdd: no` et `supervision: minimal` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

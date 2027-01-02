@@ -16,7 +16,7 @@ import { currentTreePaths } from './adr-inventory.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
-import { defaultBranchOf, netDiffOf } from './integration.mjs'
+import { baseRefChoiceOf, defaultBranchOf, namedBaseFrom, netDiffOf, officialEpicBranches, workItemBaseOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex, specFileOf } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
@@ -35,7 +35,7 @@ function childReviewsOf(projectRoot, config, workItem, index) {
     return []
   }
   const done = childrenOf(index, workItem.id).filter((entry) => entry.here?.status === 'done')
-  warnUnreadable(projectRoot, config, done.map((entry) => ({ id: entry.id, unreadable: unreadableCause(entry.here, specFileOf(config, basename(entry.herePath))) })))
+  warnUnreadable(projectRoot, config, done.map((entry) => ({ id: entry.id, data: entry.here, unreadable: unreadableCause(entry.here, specFileOf(config, basename(entry.herePath))) })))
   return done
     .filter((entry) => !isReviewExempt({ spec: { data: entry.here } }))
     .map((entry) => {
@@ -46,7 +46,7 @@ function childReviewsOf(projectRoot, config, workItem, index) {
 }
 
 // What a SPIKE delivers (see spikeDeliveryProblems), null for any other type.
-function spikeDeliveryOf(projectRoot, config, workItem, index) {
+function spikeDeliveryOf(projectRoot, config, workItem, index, readBase) {
   if (!isSpike(workItem)) {
     return null
   }
@@ -56,7 +56,7 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
     .filter((header) => header.id !== workItem.id && branch && header.data.branch === branch)
     .map((header) => header.id)
   return {
-    delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index) },
+    delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index, readBase) },
     paths: { workItemDirectory: projectDocumentPath(projectRoot, config, workItem.directory), adrDir: config.adrDir, config },
   }
 }
@@ -89,17 +89,24 @@ function closeCheckProblems(projectRoot, config, workItem) {
     decisionsText: existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : null,
     config,
   }
+  // One reading of the base, shared by the review, the delivery, the relations and the warning.
+  const epicBranchOf = officialEpicBranches(projectRoot, config, index)
+  const base = workItemBaseOf(projectRoot, config, workItem, index, () => epicBranchOf)
+  const namedBase = namedBaseFrom(projectRoot, config, base)
+  const readBase = () => namedBase
   // closeProblems integrates the ADR rule; adrCloseProblems is only called again to know whether ADRs are the only blockers.
-  const spikeDelivery = spikeDeliveryOf(projectRoot, config, workItem, index)
+  const spikeDelivery = spikeDeliveryOf(projectRoot, config, workItem, index, readBase)
   const problems = closeProblems({
     workItem,
-    reviewFacts: reviewFacts(projectRoot, config, workItem, index),
+    reviewFacts: reviewFacts(projectRoot, config, workItem, index, readBase),
     uncommittedCode,
     uncommittedError,
     reviewUncommitted,
     checksFailure: runChecksOnce(projectRoot, config).failure,
     index,
     childReviews: childReviewsOf(projectRoot, config, workItem, index),
+    base,
+    epicBranchOf,
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
     spikeDelivery,
     adrFacts,
@@ -108,7 +115,11 @@ function closeCheckProblems(projectRoot, config, workItem) {
   // Only the delivery of a SPIKE is refused (code to remove): the review stands, closing again is enough.
   const deliveryProblems = spikeDelivery ? spikeDeliveryProblems(spikeDelivery.delivery, spikeDelivery.paths) : []
   const reviewKept = problems.length > 0 && problems.every((problem) => deliveryProblems.includes(problem))
-  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, adrOnly: problems.length > 0 && problems.every((problem) => adrProblems.includes(problem)), reviewKept, hasReportProblems: reportProblems.length > 0 }
+  // An unavailable base may be the real cause of a refusal, a stale review for one: it is named, without refusing.
+  const baseProblem = namedBase ? baseRefChoiceOf(projectRoot, namedBase).error : null
+  // The refusal of a SPIKE already names it.
+  const baseWarning = baseProblem && !problems.some((problem) => problem.includes(baseProblem)) ? baseProblem : null
+  return { baseWarning, problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, adrOnly: problems.length > 0 && problems.every((problem) => adrProblems.includes(problem)), reviewKept, hasReportProblems: reportProblems.length > 0 }
 }
 
 function formatCloseProblems(workItem, { problems, reportOnly, adrOnly, reviewKept, hasReportProblems }) {
@@ -116,6 +127,12 @@ function formatCloseProblems(workItem, { problems, reportOnly, adrOnly, reviewKe
   const adrAfter = `Traite les ${adrTerm} signalés (/atelier:${FIXED_NAMES.adr} pour un ${adrTerm} proposé ; pour un ${adrTerm} en double ou un nom de fichier non reconnu, recrée l'${adrTerm} proposé du chantier selon la ${ADR_CREATION_RECIPE}, puis reporte-y le contenu de l'ancien sous le titre numéroté par la nouvelle création, mets à jour la ligne de portée de ${FIXED_NAMES.decisions} et les citations prévues, supprime l'ancien fichier et commite ce remplacement par atelier commit-docs ${workItem.id} 'renumber ${adrTerm} <ancien numéro>' avec l'ancien fichier, le nouveau et ${FIXED_NAMES.decisions} (il tient lieu du commit ${adrTerm} NNNN draft de la recette), puis pousse, comme la renumérotation de /atelier:close)${hasReportProblems ? ', corrige le bilan' : ''}, puis relance : atelier close-check`
   const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : adrOnly ? adrAfter : isReviewExempt(workItem) || reviewKept ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
+}
+
+function warnUnavailableBase({ baseWarning }) {
+  if (baseWarning) {
+    console.error(baseWarning)
+  }
 }
 
 export function commandCloseCheck() {
@@ -126,6 +143,7 @@ export function commandCloseCheck() {
   const result = closeCheckProblems(projectRoot, config, workItem)
   // A warning, not a refusal: a SPIKE or an EPIC has no version to bump.
   for (const warning of versionKeyWarnings(projectRoot, config)) console.error(warning)
+  warnUnavailableBase(result)
   if (result.problems.length) {
     console.error(formatCloseProblems(workItem, result))
     process.exitCode = 2
@@ -153,6 +171,7 @@ export function commandSetStatus([status]) {
     // Before the checks, which write their green: a refusal leaves nothing behind.
     requireUserName()
     const result = closeCheckProblems(projectRoot, config, workItem)
+    warnUnavailableBase(result)
     if (result.problems.length) {
       console.error(formatCloseProblems(workItem, result))
       process.exit(2)

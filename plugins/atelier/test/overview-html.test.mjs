@@ -260,6 +260,15 @@ describe('deliveries named after the path of the page', () => {
     assert.deepEqual(linesOf(result), [defaultPage(project)])
   })
 
+  it('--html en compagnon avec un chantier clos dont la base a disparu : le chemin de la page, rien sur sa livraison [FEAT-152 AC-29]', () => {
+    const client = clientWithDecoys()
+    const orphan = { id: 'FIX-9', status: 'done', relations: { reviewed_commit: headOf(client), branch_base: 'release/2.x' } }
+    const { project, run } = followed(client, [orphan])
+    const result = run('overview', '--html')
+    assert.equal(result.status, 0, result.output)
+    assert.deepEqual(linesOf(result), [defaultPage(project)])
+  })
+
   it('--html en projet, même avec un chantier clos pas encore dans la branche de référence : le chemin de la page, rien d’autre [FEAT-146 AC-14]', () => {
     const directory = makeWorkItemsRepository({ main: [reviewedAt('FEAT-1', UNKNOWN_COMMIT)], branches: { 'feat/FEAT-2-x': [reviewedAt('FEAT-2', UNKNOWN_COMMIT)] } })
     const result = inProject(directory, 'overview', '--html')

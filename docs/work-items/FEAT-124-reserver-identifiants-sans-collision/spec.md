@@ -3,8 +3,6 @@ id: FEAT-124
 type: FEAT
 title: Réserver identifiants et numéros d'ADR sans collision entre développeurs
 status: abandoned
-tdd: yes
-supervision: light       # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-124-reserver-identifiants-sans-collision
 created_at: 2026-12-17
 signed_by: Opack
@@ -115,3 +113,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113.
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-17 : §3, AC-4 et ajout d'AC-17 : une branche n'est écartée comme celle du porteur que si elle contient sa réservation, jamais par son seul nom ni par son suivi ; AC-9 : « en local, rien en cloud » devient « branche créée, branche gardée ». Pourquoi : ADR 0054 accepté (AD11, AD13 de sa relecture) ; un push refusé par une branche du même nom faisait écarter la branche de l'autre porteur, qui répondait « libre ».
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

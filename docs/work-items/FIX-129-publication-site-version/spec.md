@@ -3,8 +3,6 @@ id: FIX-129
 type: FIX
 title: Publication du site bloquée par le contrôle de version
 status: done
-tdd: no
-supervision: light
 branch: claude/laughing-fermat-tlys08
 created_at: 2026-12-22
 source: https://github.com/opack/atelier/actions/runs/51183502949
@@ -71,3 +69,4 @@ Correction de la cause : le contrôle porte sur le texte affiché, et il est ex�
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2027-01-01 : `tdd: no` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

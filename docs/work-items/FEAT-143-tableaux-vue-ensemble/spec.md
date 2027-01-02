@@ -3,8 +3,6 @@ id: FEAT-143
 type: FEAT
 title: Tableaux exploitables dans la vue d'ensemble
 status: done
-tdd: yes
-supervision: minimal     # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-143-tableaux-vue-ensemble
 created_at: 2026-12-24
 signed_by: Opack
@@ -194,3 +192,4 @@ Modèles fournis en mémoire (`helpers-overview-page.mjs`) pour la page ; dépô
 - 2026-12-27 : tests regelés : b097edf
 - 2026-12-27 : tests rouverts (gel quitté : b097edf) (Claude) : OD6, trois règles de la popup (AC-15) sans test
 - 2026-12-27 : tests regelés : a1b16c5
+- 2027-01-01 : `tdd: yes` et `supervision: minimal` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

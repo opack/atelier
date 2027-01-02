@@ -3,7 +3,6 @@ id: EPIC-17
 type: EPIC
 title: Un plugin qui reste lisible en grandissant
 status: done
-tdd: no              # un EPIC n'implémente rien : toujours no
 created_at: 2026-11-21
 signed_by: Opack
 signed_at: 2026-11-21
@@ -73,3 +72,4 @@ Format : - AC-1 : Étant donné…, quand…, alors… -->
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-28 : TEC-37 : les critères s'écrivent AC-n (CA-n → AC-n de même numéro, dans la spec et le plan) ; les mentions des anciennes vérifications de TEC-5 et TEC-6 sont reformulées sans leur ancienne forme. Aucun critère ne change de sens.
+- 2027-01-01 : `tdd: no` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

@@ -4,7 +4,6 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { escapeRegExp } from '../lib/common.mjs'
 import { defaultCompanionPlace } from '../lib/companion-place.mjs'
-import { INTEGRATION_FIELD } from '../lib/integration.mjs'
 import { VOCABULARY } from '../lib/vocabulary.mjs'
 
 const { markers, treatments } = VOCABULARY.review
@@ -48,8 +47,8 @@ describe('commands and fields used by the EPIC skills and template', () => {
       assert.match(pluginText(file), /`atelier check-commits`/)
     })
 
-    it(`${file} lit la base dans baseBranch [FEAT-21 AC-12]`, () => {
-      assert.match(pluginText(file), /baseBranch/)
+    it(`${file} lit la base par atelier base --json [FEAT-21 AC-12]`, () => {
+      assert.match(pluginText(file), /atelier base --json/)
     })
   }
 
@@ -57,8 +56,8 @@ describe('commands and fields used by the EPIC skills and template', () => {
     assert.match(pluginText('skills/new/SKILL.md'), /atelier base --json/)
   })
 
-  it('le template spec-epic propose integration_branch [FEAT-21 AC-12]', () => {
-    assert.match(pluginText('templates/spec-epic.md'), new RegExp(escapeRegExp(INTEGRATION_FIELD)))
+  it('le template spec-epic propose epic_delivery [FEAT-21 AC-12]', () => {
+    assert.match(pluginText('templates/spec-epic.md'), /^epic_delivery:/m)
   })
 })
 

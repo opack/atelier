@@ -81,12 +81,12 @@ describe('atelier base --json: no merge base', () => {
   it('enfant d’un EPIC dont la branche d’intégration n’a aucun ancêtre commun avec HEAD : merge-base-missing nomme sa ref courte, sans --unshallow hors clone superficiel [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
     addRemote(directory, 'origin')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: 'epic/EPIC-1-x' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] spec')
     push(directory, 'origin', 'main')
     // The integration branch on the remote holds a history unrelated to HEAD.
     git(directory, 'switch', '-q', '--orphan', 'unrelated')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: 'epic/EPIC-1-x' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] unrelated')
     push(directory, 'origin', 'unrelated:epic/EPIC-1-x')
     git(directory, 'switch', '-q', '-f', '-c', 'feat/FEAT-2-x', 'main')

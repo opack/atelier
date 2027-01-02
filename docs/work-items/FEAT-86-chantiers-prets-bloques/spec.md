@@ -3,7 +3,6 @@ id: FEAT-86
 type: FEAT
 title: Chantiers prêts et bloqués dans atelier list
 status: done
-tdd: yes
 branch: feat/FEAT-86-chantiers-prets-bloques
 created_at: 2026-12-07
 signed_by: Opack
@@ -199,3 +198,4 @@ Dépôts de fixture avec : branche par défaut seule (sans remote, avec remote s
 - 2026-12-07 : tests regelés : 3f81c0a
 - 2026-12-08 : tests rouverts (gel quitté : e867f0f) : RD10, RD11, RD13 (revue 1 tranche 4) et OD18 avancé de la tranche 5 : tests manquants
 - 2026-12-08 : tests regelés : 34821e5
+- 2027-01-01 : `tdd: yes` retiré de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

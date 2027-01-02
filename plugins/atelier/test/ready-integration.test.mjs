@@ -11,7 +11,7 @@ import { atelierWithEnv } from './helpers-companion.mjs'
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 const LOCAL_EPIC = `refs/heads/${EPIC_BRANCH}`
 const REMOTE_EPIC = `refs/remotes/origin/${EPIC_BRANCH}`
-const INTEGRATION = { integration_branch: 'yes' }
+const INTEGRATION = { epic_delivery: 'whole', branch: EPIC_BRANCH }
 const PLAN = { 'plan.md': '# Plan\n' }
 
 function commitAll(directory, subject = 'docs(work-items): chantiers') {
@@ -262,5 +262,18 @@ describe('fallback of the base on the reference branch', () => {
     assert.deepEqual(result.blocked, [])
     const codes = result.warnings.map((warning) => warning.code).sort()
     assert.deepEqual(codes, ['base-fallback', 'no-reference-branch'])
+  })
+})
+
+describe('integration branch not named after the directory of its EPIC', () => {
+  it('la dépendance se juge dans la branche que déclare l’EPIC [FEAT-152 AC-12]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { ...INTEGRATION, branch: 'epic/crm' } })
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } })
+    writeWorkItem(directory, { id: 'FIX-4', status: 'signed', files: PLAN })
+    commitAll(directory)
+    commitOn(directory, 'epic/crm', [{ id: 'FIX-4', status: 'done', files: PLAN }], { from: 'main' })
+
+    assert.deepEqual(ids(draftsWithoutCause(ready(directory))), ['FEAT-2'])
   })
 })

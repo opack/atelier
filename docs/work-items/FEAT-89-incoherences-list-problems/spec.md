@@ -3,8 +3,6 @@ id: FEAT-89
 type: FEAT
 title: Incohérences des chantiers dans atelier list
 status: done
-tdd: yes
-supervision: full
 branch: feat/FEAT-89-incoherences-list-problems
 created_at: 2026-12-07
 signed_by: Opack
@@ -171,3 +169,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-13 : tests regelés : 6f83890
 - 2026-12-13 : tests rouverts (gel quitté : 9b5cfdf4c95a3e1f341f0831fb1ca76830237e43) : revue 1 du chantier : RB1 worktree sur un autre volume hors du modèle (ADR 0024) avec avertissement worktree-other-volume, RD42 option d'intégration d'un EPIC jugée sur headerOf pour l'arrêt, accord Didier
 - 2026-12-13 : tests regelés : 236a700
+- 2027-01-01 : `tdd: yes` et `supervision: full` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

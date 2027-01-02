@@ -2,11 +2,13 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { WORK_ITEM_TYPES, escapeRegExp, parseFrontMatter } from './common.mjs'
-import { integrationOptionProblems } from './integration.mjs'
+import { BRANCH_BASE_FIELD, headerDeclaredBase, integrationOptionProblems, wholeAncestor } from './integration.mjs'
+import { ledBranches } from './protected-branches.mjs'
+import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 import { workItemVocabulary } from './language.mjs'
-import { unknownFieldProblems } from './spec-fields.mjs'
+import { unknownFields, unknownFieldText } from './spec-fields.mjs'
 
 // ---------- Spec completeness and amendments ----------
 
@@ -105,7 +107,7 @@ export function checkSpec(text, vocabulary) {
     }
   }
   const type = (data.type ?? '').toUpperCase()
-  problems.push(...integrationOptionProblems(data), ...unknownFieldProblems(data))
+  problems.push(...integrationOptionProblems(data), ...unknownFields(data).map((key) => `En-tête : ${unknownFieldText(key)}`))
   if (!WORK_ITEM_TYPES.includes(type)) {
     problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${WORK_ITEM_TYPES.join(', ')}).`)
     return problems
@@ -138,6 +140,30 @@ export function checkSpec(text, vocabulary) {
     }
   }
   return problems
+}
+
+// Problems of the `branch_base` of a spec header against the known work items (`index`, see buildWorkItemIndex):
+// a base has no place under an EPIC delivered as a whole, must be readable (`unavailable`, why it is not, or
+// null) and must not be the branch of an open work item. Nothing is said of a closed work item, whose base may
+// be gone.
+export function branchBaseProblems(data, index, unavailable) {
+  const declared = headerDeclaredBase(data)
+  if (!declared || CLOSED_STATUSES.includes(data.status)) {
+    return []
+  }
+  const epic = wholeAncestor(index, parseRelations(data).parent[0])
+  if (epic) {
+    return [`En-tête : « ${BRANCH_BASE_FIELD} » n’a pas sa place sous ${epic}, livré d’un bloc : la base est la branche de cet EPIC ; retire « ${BRANCH_BASE_FIELD} ».`]
+  }
+  if (unavailable) {
+    return [unavailable]
+  }
+  const carrier = ledBranches(index).get(declared.branch)
+  if (!carrier) {
+    return []
+  }
+  const parentAdvice = carrier.isEpic ? ` Pour partir de cet EPIC, rattache le chantier par « rel_parent: ${carrier.id} » et retire « ${BRANCH_BASE_FIELD} ».` : ''
+  return [`En-tête : « ${BRANCH_BASE_FIELD} » vaut « ${declared.branch} », la branche du chantier ouvert ${carrier.id} : une base est une branche qui reçoit des chantiers clos.${parentAdvice}`]
 }
 
 const SECTION_END = /^#{1,2}\s/

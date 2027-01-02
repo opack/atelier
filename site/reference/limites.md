@@ -52,11 +52,27 @@ La fin de tour signale une modification non commitée, mais ne la défait jamais
 
 Le numéro d’un ADR est réservé par `atelier adr new` dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs). Un numéro donné hors ligne peut encore être pris deux fois : la [collision](#l-identifiant-non-reserve) est signalée au rattrapage. Elle apparaît aussi à l’acceptation, qui récupère d’abord le remote, si l’autre ADR est visible ; sinon, à la clôture d’un chantier dont l’arbre contient les deux, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre par `atelier adr new`. Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
 
+### La branche de base
+
+Les règles sont dans [Branche de base](./configuration#branche-de-base). Leurs limites :
+
+- **Chantier ouvert sur une branche devenue base** : un chantier mené sur `dev` avant `branchBase: "dev"` ne s’y rattache plus. Le déplacer par `/atelier:move <ID> <branche>`.
+- **Branche de version sans `branchBase`** : la configuration lue est celle de la copie de travail. Lancés depuis une branche de version dont la configuration ne porte pas la clé, `atelier list --ready`, `overview` et `branches` sont faussés, tant que la clé n’y est pas reportée.
+- **Enfant livré sur une autre base** : un EPIC dont un enfant est livré ailleurs que dans la base de l’EPIC ne se clôt qu’après report de cet enfant.
+- **Hotfix** : son historique et ses suites, lus dans la base du projet, n’apparaissent qu’après report.
+- **EPIC déplacé** : après un `/atelier:move` d’un EPIC livré d’un bloc, `status`, la vue d’ensemble, `list`, `branches` et ce qui tourne à chaque tour peuvent montrer l’ancienne base, prise dans les versions déjà lues. `atelier base --json` donne la branche officielle.
+- **Protection et copie périmée** : après un `move`, une ancienne copie de la spec qui déclare encore l’ancienne branche peut lever la protection d’un `branch_base` qui désigne cette branche.
+- **`push.default` à `upstream`** : la protection au push suppose une autre valeur. Avec celle-ci, le push depuis une branche locale qui suit une branche protégée part vers cette dernière.
+- **Base locale en avance** : une base déclarée se lit sur le remote. Des commits de la branche de base restés en local comptent donc comme du code du chantier.
+- **Filtres de branches de la CI** : ils sont à adapter aux bases et à la branche de l’EPIC, les déclencheurs des PR comme les protections de branche.
+- **Specs existantes** : une clé inconnue rend une spec illisible, close ou non. Les specs de chaque projet sont à [convertir](./mises-a-jour#mise-a-jour-vers-0-61), et les branches ouvertes auparavant à mettre à niveau.
+
 ### Le nettoyage des branches locales
 
-`/atelier:branches` juge chaque branche par son contenu et par le chantier lu sur la branche de référence. Ses limites connues :
+`/atelier:branches` juge chaque branche par son contenu et par le chantier lu dans sa branche de livraison. Ses limites connues :
 
-- un enfant d’un EPIC à branche d’intégration est comparé à la branche de référence, pas à celle de l’EPIC : il reste en général gardé, avec la raison « fichiers différents » ;
+- un enfant d’un EPIC à branche d’intégration est comparé à la branche de livraison de l’EPIC, pas à la branche de l’EPIC : il reste gardé tant que l’EPIC n’y est pas, et, après une fusion de l’EPIC par squash, quand un enfant suivant a modifié un de ses fichiers ;
+- une branche de version supprimée après sa fin de vie ne prouve plus rien : les branches de ses chantiers restent gardées ;
 - une fusion par rebase dont la clôture n’est pas le dernier commit de la branche (montée de version ou correction posée après) laisse la branche gardée, avec la même raison ;
 - une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, avec la raison « fichiers différents » : sans la distante, rien ne prouve que son contenu est livré. La branche se supprime avec git si l’utilisateur sait que le contenu en est livré. `/atelier:list` et `/atelier:follow-ups` lancent `git fetch --all --prune` et élaguent donc ces distantes : lancer `/atelier:branches` avant eux permet de garder la preuve ;
 - le verdict vaut au moment où l’utilisateur lance la commande, pas à l’instant de chaque suppression : une branche qui avance entre le jugement et la suppression par `git branch -D` est supprimée sans que son nouveau commit soit jugé ;
@@ -88,6 +104,7 @@ La commande `atelier bump-version` a aussi les limites suivantes :
 
 - **Blocage selon la CI** : la fusion n’est empêchée que là où le job qui le lance est obligatoire. Ailleurs, par exemple vers une branche `epic/**` non protégée, le résultat n’est qu’indicatif.
 - **Base par son nom** : avec un hash au lieu d’un nom de branche, la branche d’intégration d’un EPIC n’est pas reconnue, et la PR d’un enfant est refusée tant que l’EPIC est ouvert.
+- **EPIC déplacé** : la branche de l’EPIC se lit dans sa spec à `HEAD`. Après un `move`, une PR d’enfant qui porte l’ancienne copie de l’EPIC est jugée d’après l’ancienne branche.
 - **Dossier de chantier renommé ou supprimé** : absent de `HEAD`, il n’est pas jugé.
 - **Compagnon** : la CI du dépôt de code ne voit pas les chantiers, le contrôle n’y est pas disponible.
 
@@ -210,24 +227,24 @@ Une spec signée ne repasse jamais en brouillon : sinon, il suffirait de la repa
 
 atelier demande git 2.39 ou plus récent : la [preuve de livraison en compagnon](../projet/compagnon#livraison-chez-le-client) simule toutes ses fusions en un seul appel, `git merge-tree --stdin`, apparu dans cette version.
 
-La détection du code du chantier (revue obsolète, tranche vide, prochaine étape) ignore le code que la branche par défaut apporte par une fusion : seule compte la résolution de la fusion. Ce calcul utilise `git log --diff-merges=remerge`, qui ne garde d’un commit de fusion que ce qui diffère de la fusion automatique ; cette option date de git 2.36.
+La détection du code du chantier (revue obsolète, tranche vide, prochaine étape) ignore le code que la [base du chantier](./configuration#branche-de-base) apporte par une fusion : seule compte la résolution de la fusion. Ce calcul utilise `git log --diff-merges=remerge`, qui ne garde d’un commit de fusion que ce qui diffère de la fusion automatique ; cette option date de git 2.36.
 
-Sans référence connue de la branche par défaut, ou quand la branche par défaut contient déjà des commits du chantier depuis le début (branche courante = branche par défaut, branche déjà fusionnée dans `main`, fusion de `main` en avance rapide), atelier revient au calcul précédent : une fusion de la branche par défaut compte alors comme du code du chantier, et rend la revue obsolète.
+Sans référence utilisable de la base, ou quand la base contient déjà des commits du chantier depuis le début (branche courante = base, branche déjà fusionnée dans la base, fusion de la base en avance rapide), atelier revient au calcul précédent : une fusion de la base compte alors comme du code du chantier, et rend la revue obsolète.
 
 Ce calcul suppose que la PR du chantier n’est pas fusionnée avant la clôture (voir [Clôture](../cycle/cloture)). Si elle l’est, puis que la branche reçoit par un `git pull` du code commité après la revue depuis un autre poste, ce code peut échapper au contrôle de la revue obsolète.
 
-Seule la branche par défaut (sa branche distante, `origin/main` par exemple, et la branche locale du même nom) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
+Seule la base est ignorée (sa branche distante, `origin/main` par exemple, et, pour la branche par défaut ou celle d’un EPIC, la branche locale du même nom) : le code apporté par toute autre branche (la branche par défaut quand elle n’est pas la base, `upstream/main` d’un fork) compte comme du code du chantier.
 
 ### Le remote et la branche par défaut
 
-atelier désigne le remote par une seule règle, la même pour toutes ses commandes et ses skills :
+atelier désigne le remote par une seule règle, la même pour toutes ses commandes et ses skills. Les [bases déclarées](./configuration#branche-de-base) se lisent sur le remote de la branche par défaut.
 
 - **Remote d’une branche** (branche courante à pousser ou récupérer, branche d’intégration d’un EPIC à lire) : celui qu’elle suit en local, s’il existe encore ; sinon `origin` ; sinon l’unique remote du dépôt. Une branche d’intégration se lit toujours sur son propre remote, quelle que soit la branche courante.
-- **Branche par défaut** : lue sur `origin`, sinon sur l’unique remote : `<remote>/HEAD`, sinon `<remote>/main`, sinon `<remote>/master`. Les branches locales `main` et `master` ne la désignent que dans un dépôt sans aucun remote. La base de la revue, le point de départ d’un chantier et la fusion de la branche par défaut dans une branche d’intégration ou un `SPIKE` prennent donc la branche distante, jamais une branche locale en retard ou en avance.
+- **Branche par défaut** : lue sur `origin`, sinon sur l’unique remote : `<remote>/HEAD`, sinon `<remote>/main`, sinon `<remote>/master`. Les branches locales `main` et `master` ne la désignent que dans un dépôt sans aucun remote. Quand la branche par défaut est la base, la revue et le point de départ prennent donc la branche distante, jamais une branche locale en retard ou en avance.
 
 Ce choix a des limites :
 
-- **Plusieurs remotes sans `origin`** : si la branche concernée ne suit aucun d’eux, atelier ne choisit pas à la place de l’utilisateur. `atelier check-commits` et `branches` refusent ; `close-check` refuse la clôture d’un `SPIKE` (base introuvable) et `set-reviewed` la première tranche d’un chantier dont la branche d’intégration ne peut pas être lue ; sinon, ces deux commandes ne vérifient pas ce qui dépend de la base ; `atelier base --json` rend l’erreur dans son JSON (`base.error`, code 0) ; `atelier list --ready` avertit et ne juge pas les chantiers concernés ; `atelier status --json` rend `baseBranch: null`. Ni fetch ni push ne sont faits. Le message nomme les remotes et la façon de trancher : renommer en `origin` celui à utiliser (`git remote rename <remote> origin`) ou, pour une branche lue ou poussée, régler son suivi (`git branch --set-upstream-to=<remote>/<branche> <branche>`). La branche par défaut ignore le suivi : seul le renommage la tranche.
+- **Plusieurs remotes sans `origin`** : si la branche concernée ne suit aucun d’eux, atelier ne choisit pas à la place de l’utilisateur. `atelier check-commits` et `branches` refusent ; `close-check` refuse la clôture d’un `SPIKE` (base introuvable) et `set-reviewed` la première tranche d’un chantier dont la branche d’intégration ne peut pas être lue ; sinon, ces deux commandes ne vérifient pas ce qui dépend de la base (`close-check` avertit toutefois quand une base déclarée ou d’intégration ne peut pas être lue) ; `atelier base --json` rend l’erreur dans son JSON (`base.error`, code 0) ; `atelier list --ready` avertit et ne juge pas les chantiers concernés ; `atelier status --json` rend `baseBranch: null` quand aucune base n’est déclarée. Ni fetch ni push ne sont faits. Le message nomme les remotes et la façon de trancher : renommer en `origin` celui à utiliser (`git remote rename <remote> origin`) ou, pour une branche lue ou poussée, régler son suivi (`git branch --set-upstream-to=<remote>/<branche> <branche>`). La branche par défaut ignore le suivi : seul le renommage la tranche.
 - **Branche par défaut introuvable sur le remote** (ni `<remote>/HEAD`, ni `main`, ni `master`, par exemple une branche par défaut nommée autrement et jamais récupérée) : elle est inconnue, même si une branche locale de ce nom existe. Lancer `git fetch <remote>` puis `git remote set-head <remote> --auto`.
 
 ### Le chantier actif par pointeur
@@ -237,7 +254,7 @@ Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis
 - **Pointeur propre à la copie de travail** : un nouveau clone ou un autre poste n’a pas d’entrée. Le repli par `branch:` retrouve le chantier tant que la spec commitée porte la branche ; sinon, `/atelier:use <ID>`.
 - **Chantier déplacé alors que son ancienne branche existe encore** : `atelier move` change `branch:` sur la nouvelle branche, mais l’ancienne branche, si elle existe encore, garde son entrée de pointeur et sa version de la spec. La commande avertit ; supprimer l’ancienne branche, ou ne pas reprendre le chantier dessus. `/atelier:branches` la juge en général « gardée » (elle refuse alors de la supprimer) : supprimer cette branche avec git.
 - **Branche officielle introuvable, ambiguë ou divergée** : `atelier use` refuse. Introuvable (la branche déclarée a disparu) : `/atelier:move <ID>` depuis une branche qui porte le chantier. Ambiguë (plusieurs branches déclarent le chantier sans que l’une contienne l’autre) ou divergée de son remote : atelier ne fusionne rien, la fusion se fait avec git (ou la branche périmée se supprime avec `/atelier:branches`).
-- **Chantier livré dont la branche a été supprimée** : vu depuis une branche qui ne contient pas sa livraison, il est jugé « introuvable » ; le message invite à un `move` inutile, voire impossible depuis la branche par défaut.
+- **Chantier livré dont la branche a été supprimée** : vu depuis une branche qui ne contient pas sa livraison, il est jugé « introuvable » ; le message invite à un `move` inutile, voire impossible depuis une branche protégée.
 - **Nouvelle branche supprimée alors que l’ancienne existe** : l’ancienne redevient la branche officielle sans avertissement, dans une version périmée de la spec.
 - **`move` ne récupère le remote que sur le chemin « introuvable »** (branche officielle ou cible absente des refs connues, ADR 0052) : quand la branche est trouvée, il ne lit que les refs connues ; depuis une ref distante périmée, ou avec deux `move` concurrents depuis deux clones, il peut rendre la branche ambiguë ; le refus de `use` la signale ensuite.
 - **Fork propre au poste** : `use --here` n’écrit que dans le pointeur, non versionné ; ailleurs, le fork se refait par `use --here`. Réintégrer le fork dans la branche officielle est une fusion git ordinaire, hors atelier, et `/atelier:close` refuse de clore depuis un fork.
@@ -284,8 +301,8 @@ La [livraison chez le client](../projet/compagnon#livraison-chez-le-client) se p
 « Non prouvée » ne veut pas dire « pas livré ». Cas d’un code livré que git ne reconnaît pas, que `/atelier:delivered` déclare :
 
 - **Code modifié entre la revue et la fusion** : conflit résolu, retouche dans la PR, numéro de version.
-- **Autre branche que la branche par défaut** : un code fusionné dans `develop`, par exemple, n’est livré qu’une fois arrivé dans la branche par défaut.
-- **Fork** : un code fusionné dans le dépôt d’origine n’est pas vu tant qu’il n’atteint pas la branche de référence du [remote retenu](#le-remote-et-la-branche-par-defaut).
+- **Autre branche que celle de livraison** : un code fusionné dans `develop`, par exemple, n’est livré qu’une fois arrivé dans la [base du chantier](./configuration#branche-de-base).
+- **Fork** : un code fusionné dans le dépôt d’origine n’est pas vu tant qu’il n’atteint pas la branche de livraison, lue sur le [remote retenu](#le-remote-et-la-branche-par-defaut).
 - **Squash commun** : de deux chantiers fusionnés en un seul squash, le premier n’est pas prouvé quand le second retouche ses lignes. De même, sur une branche partagée, un chantier n’est prouvé que si le code de ceux qui le précèdent est livré aussi.
 
 Cas d’une livraison non vérifiable, ou d’une recherche qui n’aboutit pas :

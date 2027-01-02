@@ -12,17 +12,17 @@ import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, unreadableStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { hasTrace, reviewTraces } from '../review-traces.mjs'
+import { CLOSED_STATUSES } from '../relations.mjs'
 import { needsPlan, sliceCriteria, sliceLabel } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecInHeaderLanguage } from '../spec.mjs'
-import { isUnknownFieldProblem } from '../spec-fields.mjs'
 import { configSupervisionProblem, supervisionInForce, supervisionLabel } from '../supervision.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, gitOutput, isAncestorOfHead, resolveConfig } from './common.mjs'
 import { renderProcessResult } from './docs.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { workItemBaseOf } from './integration.mjs'
+import { baseProblemOf, declaredEpicBranches, shownBaseOf, workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
@@ -113,8 +113,7 @@ function supervisionFacts(projectRoot, config, workItem) {
     return { supervision: null, supervisionProblem: null, supervisionDefaultProblem: null }
   }
   const inForce = supervisionInForce(workItem.spec.data)
-  const supervisionDefaultProblem = configSupervisionProblem(config, configFileLabel(projectRoot, config))
-  return { ...inForce, supervisionDefaultProblem }
+  return { ...inForce, supervisionDefaultProblem: configSupervisionProblem(config, configFileLabel(projectRoot, config)) }
 }
 
 const specProblemsOf = (workItem) => checkSpecInHeaderLanguage(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'))
@@ -142,10 +141,10 @@ export function activeState(projectRoot, config, indexNeeded) {
   const unreadable = activeUnreadable(config, workItem)
   if (unreadable) {
     const review = { reviewedCommit: null, reviewState: 'none', reviewProblems: [] }
-    const next = unreadableStep(unreadableText(projectRoot, config, workItem.id, unreadable))
+    const next = unreadableStep(unreadableText(projectRoot, config, workItem.id, unreadable, workItem.spec.data))
     return { branch, workItem, source, candidates, index, review, relations, codeCommitted: null, next, unreadable }
   }
-  const review = reviewSummary(projectRoot, config, workItem, index)
+  const review = reviewSummary(projectRoot, config, workItem, index, shownBaseOf)
   const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
   const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
   return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable }
@@ -167,9 +166,15 @@ export function readStatus(options) {
   const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable } = activeState(projectRoot, config, needsIndex)
   const languageProblem = configLanguageProblem(projectRoot, config)
   const bypass = readBypass(projectRoot, branch)
-  const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index) : null
+  const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index, declaredEpicBranches) : null
   if (base?.warning) {
     console.error(base.warning)
+  }
+  // Silent for a closed work item (its base may be deleted, ADR 0081) and an unreadable one (the next step says it).
+  const isBaseShown = base && !unreadable && !CLOSED_STATUSES.includes(workItem.spec.data.status)
+  const baseProblem = isBaseShown ? baseProblemOf(projectRoot, config, base) : null
+  if (baseProblem) {
+    console.error(baseProblem)
   }
   const summary = {
     installed: true,
@@ -185,7 +190,7 @@ export function readStatus(options) {
     ...(languageProblem && { languageProblem }),
     languageInstruction: activeLanguageInstruction(config, workItem),
     branch,
-    // Only the JSON output carries it (full hash of HEAD, to write in a review section).
+    // Only in the JSON output: full hash of HEAD, to write in a review section.
     head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
     workItemSource: source,
     candidates,
@@ -264,7 +269,6 @@ function formatStatus(summary) {
         lines.push(problem)
       }
     }
-    lines.push(...specProblems.filter(isUnknownFieldProblem))
     if (summary.workItem.fork) {
       lines.push(`Fork : le \`branch:\` de ce chantier est ${summary.workItem.fork.branch}, pas la branche courante.`)
     }
@@ -325,7 +329,7 @@ function codeCommittedFact(projectRoot, config, workItem, review, index = null) 
     const sinceFreeze = testDriven && !hasTrace(workItem.spec.data, 'overfit-checker')
     const start = (sinceFreeze ? workItem.spec.data.tests_commit : workItem.spec.data.slice_base) || null
     if (start && !isAncestorOfHead(projectRoot, start)) return null
-    const files = sliceDeliveredFiles(projectRoot, config, workItem, start, testDriven, index)
+    const files = sliceDeliveredFiles(projectRoot, config, workItem, start, testDriven, index, shownBaseOf)
     return files === null ? null : files.length > 0
   } catch {
     return null

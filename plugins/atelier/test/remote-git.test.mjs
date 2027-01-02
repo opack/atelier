@@ -53,7 +53,7 @@ const ids = (items) => items.map((item) => item.id)
 // (without TDD, two slices) on CHILD_BRANCH started from the integration branch, pointed to.
 function childOfIntegration(directory) {
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole' }, files: epicPlan })
   commitAll(directory, 'docs(work-items): [EPIC-1] spec')
   git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
   writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': planOf([1, 2], { tdd: 'no' }) } })
@@ -101,7 +101,7 @@ describe('list --ready reads the remote of the rule', () => {
 
   it('branche d’intégration lue sur le remote qu’elle suit, pas sur origin [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } })
     writeWorkItem(directory, { id: 'FIX-4', status: 'signed', files: { 'plan.md': '# Plan\n' } })
     commitAll(directory)
@@ -289,7 +289,7 @@ describe('several remotes without a choice: the commands that judge refuse', () 
 
   it('list --ready : branche d’intégration sans remote choisi, le chantier qui en dépend n’est pas jugé prêt et le message nomme les remotes [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
-    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { epic_delivery: 'whole', branch: EPIC_BRANCH } })
     writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } })
     writeWorkItem(directory, { id: 'FIX-4', status: 'signed', files: { 'plan.md': '# Plan\n' } })
     commitAll(directory)

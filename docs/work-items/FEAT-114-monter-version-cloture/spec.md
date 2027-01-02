@@ -3,8 +3,6 @@ id: FEAT-114
 type: FEAT
 title: Monter la version à la clôture
 status: done
-tdd: yes
-supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-114-monter-version-cloture
 created_at: 2026-12-10
 signed_by: Opack
@@ -168,3 +166,4 @@ Dépôts jetables des tests avec un `package.json` ou un `plugin.json` et un scr
 - 2026-12-23 : tests rouverts (gel quitté : 46634c5) (Claude) : OD8 et OD9 : ajouter un test AC-8 (montée reçue de la branche d’intégration d’un EPIC), un test AC-1 (clé invalide avec none et sur un SPIKE) et un test AC-6 (sans argument sur un chantier done)
 - 2026-12-23 : tests regelés : 7c108b4
 - 2026-12-23 : seul un commit neutre du chantier fait répondre « déjà montée », pas une montée reçue par fusion de la branche par défaut ou de la branche d'intégration ; `bump-version` est refusé sur un chantier `draft` ou `abandoned`, même avec `none` (§2, AC-8), parce que la spec doit dire ce que le code et les tests font déjà (RD6).
+- 2027-01-01 : `tdd: yes` et `supervision: light` retirés de l’en-tête, qui ne porte plus la conduite du chantier (ADR 0071, FEAT-152)

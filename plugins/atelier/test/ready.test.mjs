@@ -167,7 +167,7 @@ describe('report of --ready: the state of the example of the spec', () => {
     branches: {
       main: [
         version('EPIC-73', 'signed'),
-        version('EPIC-95', 'signed', { integration_branch: 'yes' }),
+        version('EPIC-95', 'signed', { epic_delivery: 'whole', branch: 'epic/EPIC-95-x' }),
         version('FEAT-86', 'signed', { rel_parent: 'EPIC-73', ...planAccepted }),
         version('TEC-92', 'signed', planAccepted),
         version('FIX-12', 'abandoned'),

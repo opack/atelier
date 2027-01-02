@@ -3,6 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { WORK_ITEM_TYPES, specStatus } from './common.mjs'
+import { isKnownField } from './spec-fields.mjs'
 import { compareWorkItemIds } from './identifiers.mjs'
 import { normalize } from './overview-rows-script.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
@@ -35,7 +36,8 @@ function stepOf(version, versions) {
   const type = (data.type ?? '').toUpperCase()
   if (version.unreadable) {
     const { key, value } = version.unreadable
-    return { step: 'unreadable', stepLabel: `illisible (${key} : ${JSON.stringify(value)})` }
+    const cause = isKnownField(key) ? `${key} : ${JSON.stringify(value)}` : `clé inconnue : ${key}`
+    return { step: 'unreadable', stepLabel: `illisible (${cause})` }
   }
   if (status === 'abandoned') {
     return { step: 'abandoned', stepLabel: 'abandonné' }

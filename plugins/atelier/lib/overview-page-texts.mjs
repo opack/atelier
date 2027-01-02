@@ -56,10 +56,10 @@ export const TEXTS = {
   },
   states: STATES,
   unreadableStep: (label, key, value) => `${label} (${key} : « ${value} »)`,
+  unknownKeyStep: (label, key) => `${label} (clé inconnue : ${key})`,
   fallbackReasons: {
     'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
     'parent-cycle': (parent) => `cycle rel_parent sur ${parent}`,
-    'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
   },
   baseUnavailable: {
     diverged: (branch) => `base indisponible : la branche d’intégration ${branch} a divergé de sa branche distante ; synchronise-la par une fusion de sa branche distante, jamais un rebase (sur elle : git merge --no-edit <remote>/${branch}, puis git push ; atelier list --ready nomme le remote)`,
@@ -96,6 +96,7 @@ export const TEXTS = {
     'invalid-stale-days': PROBLEMS_WARNING_TEXTS['invalid-stale-days'],
     'invalid-history-days': PROBLEMS_WARNING_TEXTS['invalid-history-days'],
     'worktree-other-volume': PROBLEMS_WARNING_TEXTS['worktree-other-volume'],
+    'epic-base-unavailable': PROBLEMS_WARNING_TEXTS['epic-base-unavailable'],
     'unknown-epic': (warning) => `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`,
   },
   relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },

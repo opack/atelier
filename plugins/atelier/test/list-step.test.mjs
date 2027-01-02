@@ -28,22 +28,22 @@ function assertStep(workItem, step, stepLabel, others = []) {
   assert.deepEqual(stepOf([workItem, ...others], workItem.id), { step, stepLabel }, workItem.id)
 }
 
-// The header of a signed work item whose plan is accepted: the slice in progress follows the `tdd` of `extra`, and
+// The header of a signed work item whose plan is accepted: the slice in progress follows the `tdd` given, and
 // the review of the whole work item has none, unless `extra` gives the conduct itself.
-const signed = (extra = {}) => ({ status: 'signed', slice_tdd: extra.slice === 'work-item' ? '' : extra.tdd ?? '', slice_supervision: 'full', ...extra })
+const signed = ({ tdd = '', ...extra } = {}) => ({ status: 'signed', slice_tdd: extra.slice === 'work-item' ? '' : tdd, slice_supervision: 'full', ...extra })
 
 describe('step of a chantier: the table of the spec, first case that applies', () => {
   it('abandonné, puis clos, l’emportent sur tout le reste [FEAT-35 AC-7]', () => {
-    assertStep(version('EPIC-3', { status: 'abandoned', tdd: 'no' }), 'abandoned', 'abandonné', [version('FEAT-4', signed({ rel_parent: 'EPIC-3' }))])
-    assertStep(version('FEAT-5', { status: 'abandoned', tdd: 'yes' }), 'abandoned', 'abandonné')
-    assertStep(version('FEAT-6', { status: 'done', tdd: 'yes' }), 'done', 'clos')
-    assertStep(version('EPIC-7', { status: 'done', tdd: 'no' }, { plan: '# Plan\n' }), 'done', 'clos', [version('FEAT-8', signed({ rel_parent: 'EPIC-7', tdd: 'yes' }))])
+    assertStep(version('EPIC-3', { status: 'abandoned' }), 'abandoned', 'abandonné', [version('FEAT-4', signed({ rel_parent: 'EPIC-3' }))])
+    assertStep(version('FEAT-5', { status: 'abandoned' }), 'abandoned', 'abandonné')
+    assertStep(version('FEAT-6', { status: 'done' }), 'done', 'clos')
+    assertStep(version('EPIC-7', { status: 'done' }, { plan: '# Plan\n' }), 'done', 'clos', [version('FEAT-8', signed({ rel_parent: 'EPIC-7', tdd: 'yes' }))])
   })
 
   it('brouillon : statut draft ou absent, plan ou pas [FEAT-35 AC-7]', () => {
-    assertStep(version('FEAT-9', { status: 'draft', tdd: 'yes' }), 'draft', 'brouillon')
-    assertStep(version('FIX-10', { tdd: 'yes' }), 'draft', 'brouillon')
-    assertStep(version('FEAT-11', { status: 'draft', tdd: 'yes' }, { plan: threeSlices }), 'draft', 'brouillon')
+    assertStep(version('FEAT-9', { status: 'draft' }), 'draft', 'brouillon')
+    assertStep(version('FIX-10', {}), 'draft', 'brouillon')
+    assertStep(version('FEAT-11', { status: 'draft' }, { plan: threeSlices }), 'draft', 'brouillon')
   })
 
   it('à planifier : chantier signé dont le plan n’est pas accepté, EPIC signé sans plan.md [FEAT-35 AC-7]', () => {
@@ -107,7 +107,7 @@ describe('step of a chantier split into slices', () => {
 
 describe('step of an EPIC: its children among all the known chantiers', () => {
   const epic = version('EPIC-40', signed({ tdd: 'no' }), { plan: '# Plan : EPIC-40\n\n## Lots\n- FEAT-41, FEAT-42\n' })
-  const child = (id, status, extra = {}) => version(id, { status, tdd: 'yes', rel_parent: 'EPIC-40', ...extra })
+  const child = (id, status, extra = {}) => version(id, { status, rel_parent: 'EPIC-40', ...extra })
 
   it('« 2 enfant(s) ouvert(s) » avec deux enfants ouverts et un clos [FEAT-35 AC-8]', () => {
     const others = [child('FEAT-41', 'signed'), child('FIX-43', 'draft'), child('FEAT-42', 'done')]

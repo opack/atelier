@@ -1,5 +1,5 @@
 // Follow-ups of a report (« Suites » section): reading the F<n> items and their closing lines, inserting
-// a closing line, and the state of a follow-up given the work items that cite it (ADR 0077). Pure functions: no
+// a closing line, and the state of a follow-up given the work items that cite it (ADR 0083). Pure functions: no
 // access to the disk.
 
 import { escapeRegExp, isRealDate, unclosedBlockProblems, visibleLines, FIXED_NAMES } from './common.mjs'
