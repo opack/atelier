@@ -10,6 +10,7 @@ signed_at:
 rel_parent: EPIC-73
 rel_origin: FEAT-143
 rel_depends_on: FEAT-162
+spec_reviewed_at: 2027-01-02
 ---
 
 # FEAT-166 Exporter les tableaux de la vue d'ensemble
